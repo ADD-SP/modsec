@@ -235,7 +235,10 @@ fn wildcard_and_case_variant_controls_remain_separate_from_logdata() {
     assert_eq!(tx.tx_get("regex_count").unwrap(), Some(b"2".as_slice()));
     assert_eq!(tx.tx_get("literal_count").unwrap(), Some(b"2".as_slice()));
 
-    let nonmatching = [Header { name: b"Y-Basket", value: b"kumquat" }];
+    let nonmatching = [Header {
+        name: b"Y-Basket",
+        value: b"kumquat",
+    }];
     let mut miss = rules.transaction(Request::new("GET").with_response_headers(&nonmatching));
     assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(miss.tx_get("case").unwrap(), None);

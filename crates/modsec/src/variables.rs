@@ -904,7 +904,9 @@ pub(crate) fn collection_indices(names: &[&[u8]]) -> Option<Vec<usize>> {
     // Flatten names into a call-owned byte buffer and checked boundaries. The
     // generated CXX bridge borrows both slices only during this synchronous
     // call and returns an owned index vector; no native pointer is retained.
-    let total = names.iter().try_fold(0usize, |total, name| total.checked_add(name.len()))?;
+    let total = names
+        .iter()
+        .try_fold(0usize, |total, name| total.checked_add(name.len()))?;
     let mut bytes = Vec::with_capacity(total);
     let mut offsets = Vec::with_capacity(names.len() + 1);
     offsets.push(0);
