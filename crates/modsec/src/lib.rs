@@ -253,8 +253,8 @@ impl fmt::Display for TransactionReadError {
 }
 impl Error for TransactionReadError {}
 mod sources;
-pub use sources::SourceError;
 pub use sources::SourceRead;
+pub use sources::{IncludeSite, SourceError, SourceFailure};
 pub mod cookies;
 mod fields;
 mod multipart;
@@ -3114,6 +3114,47 @@ impl Engine {
         Ok((rules, reads))
     }
 
+    /// Load a memory root with opt-in containing-Include diagnostics and optional receipts.
+    /// The source identity is metadata; it is not opened as a root file.
+    ///
+    /// ```
+    /// use modsec::{Engine, EngineConfig};
+    /// let (_, reads) = Engine.load_with_source_and_includes_with_diagnostics(
+    ///     "# apple\n", "apple.conf", &EngineConfig::default(), true,
+    /// )?;
+    /// assert!(reads.is_empty());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_source_and_includes_with_diagnostics(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+        capture: bool,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceFailure> {
+        let loaded =
+            sources::load_memory_root_with_receipt_diagnostic(path.as_ref(), source, capture)?;
+        let reads = loaded.reads;
+        let lines = loaded.lines;
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let rules = self
+            .load_impl(
+                &expanded,
+                Some(&lines),
+                &config.operators,
+                &config.variables,
+                &config.actions,
+                &config.transformations,
+                None,
+            )
+            .map_err(|error| map_expanded_source_error(error, &lines))?;
+        Ok((rules, reads))
+    }
+
     /// Compile ordered caller-owned memory roots, expanding each root's ordinary
     /// local `Include` relative to that root's own source path. Root contents are
     /// never opened; only explicitly included children are read. The resulting
@@ -4333,7 +4374,19 @@ impl Engine {
         config: &EngineConfig,
         capture: bool,
     ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
-        let loaded = sources::load_with_receipt(path, capture)?;
+        self.load_file_with_diagnostics(path, config, capture)
+            .map_err(|failure| failure.error)
+    }
+
+    /// Load a file with opt-in containing-Include diagnostics.
+    /// `capture` selects receipts without returning partial results on failure.
+    pub fn load_file_with_diagnostics(
+        &self,
+        path: &std::path::Path,
+        config: &EngineConfig,
+        capture: bool,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceFailure> {
+        let loaded = sources::load_with_receipt_diagnostic(path, capture)?;
         let reads = loaded.reads;
         let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
