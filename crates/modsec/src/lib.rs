@@ -1598,8 +1598,8 @@ enum RuleCondition {
         regex: Option<Result<regex::Regex, String>>,
         /// Literal names removed before operator evaluation and action replay.
         exclusions: Vec<String>,
-        /// Ordered literal, pattern, or query projections; duplicates are retained.
-        /// Empty retains the standalone whole-TX path.
+        /// Explicit ordered whole, literal, pattern, or query projections.
+        /// Duplicates are retained; an empty list selects nothing.
         targets: Vec<TxProjection>,
         operator: MethodOperator,
         parameter: String,
@@ -1609,6 +1609,7 @@ enum RuleCondition {
 /// Ordered TX or query projection, preserving literal query spelling.
 #[derive(Debug, Clone)]
 enum TxProjection {
+    Whole,
     Pattern(Result<regex::Regex, String>),
     Literal(String),
     Query(String),
@@ -4459,11 +4460,108 @@ impl Engine {
                 });
                 continue;
             }
+            let terminal_suffix = |document: &str, end: usize| -> Option<String> {
+                let suffix = document.get(end..)?;
+                // Literal words belong to the generated terminal-tag envelope.
+                // Unmerged source bytes may only be physical EOF framing;
+                // otherwise a rejected declaration could be recovered here.
+                suffix
+                    .bytes()
+                    .all(|byte| matches!(byte, b'\r' | b'\n'))
+                    .then(|| suffix.to_owned())
+            };
+            let physical_ending = if let Some(origins) = origins {
+                let terminal_line = source_map
+                    .position(logical.content_end_byte())
+                    .ok()
+                    .and_then(|position| origins.get(position.line.saturating_sub(1)));
+                terminal_line.and_then(|terminal| {
+                    let starts_in_same_file = source_line.is_some_and(|start| {
+                        start.path == terminal.path
+                            && std::sync::Arc::ptr_eq(&start.source, &terminal.source)
+                    });
+                    starts_in_same_file
+                        .then(|| terminal_suffix(&terminal.source, terminal.bytes.end))
+                        .flatten()
+                        .map(|mut suffix| {
+                            // Include expansion retains an empty origin record for
+                            // each directive. Native's terminal scanner observes
+                            // that directive's physical line ending after the
+                            // included document's own terminal bytes.
+                            let terminal_index = source_map
+                                .position(logical.content_end_byte())
+                                .ok()
+                                .map(|position| position.line.saturating_sub(1));
+                            if let Some(index) = terminal_index {
+                                // Only include directives on this terminal
+                                // source's expansion ancestry contribute their
+                                // physical ending. Earlier unrelated Include
+                                // markers are not containing origins.
+                                let mut child_path = terminal.path.as_path();
+                                let mut cursor = index;
+                                while cursor > 0 {
+                                    let marker_index = (0..cursor).rev().find(|&candidate| {
+                                        let marker = &origins[candidate];
+                                        marker.text.is_empty()
+                                            && marker.path != child_path
+                                            && origins
+                                                .get(candidate + 1)
+                                                .is_some_and(|child| child.path == child_path)
+                                    });
+                                    let Some(marker_index) = marker_index else {
+                                        break;
+                                    };
+                                    let parent = &origins[marker_index];
+                                    let end = parent.bytes.end;
+                                    let after =
+                                        end + usize::from(
+                                            parent.source.as_bytes().get(end) == Some(&b'\r'),
+                                        ) + usize::from(
+                                            parent.source.as_bytes().get(
+                                                end + usize::from(
+                                                    parent.source.as_bytes().get(end)
+                                                        == Some(&b'\r'),
+                                                ),
+                                            ) == Some(&b'\n'),
+                                        );
+                                    suffix.push_str(parent.source.get(end..after).unwrap_or(""));
+                                    child_path = parent.path.as_path();
+                                    cursor = marker_index;
+                                }
+                            }
+                            suffix
+                        })
+                })
+            } else {
+                terminal_suffix(source, logical.content_end_byte())
+            };
+            // Resource predicates can own plain physical text through EOF,
+            // not just line endings. Keep this separate from the more restrictive
+            // metadata recovery envelope and do not cross expanded file origins.
+            let resource_ending = if origins.is_none() {
+                source.get(logical.content_end_byte()..)
+            } else {
+                physical_ending.as_deref()
+            };
             if let Ok(action) = statement::parse_action(text) {
+                let recovered = resource_ending.and_then(|ending| {
+                    action_list::recover_terminal_resource(
+                        action.actions.trim_matches('"'),
+                        &format!(
+                            "{}{ending}",
+                            &text[text.trim_end_matches([' ', '\t']).len()..]
+                        ),
+                    )
+                });
+                let resource_tail = recovered.is_some();
                 statements.push(compile::Statement::Action {
-                    actions: action.actions.trim_matches('"').to_owned(),
+                    actions: recovered
+                        .unwrap_or_else(|| action.actions.trim_matches('"').to_owned()),
                     line,
                 });
+                if resource_tail {
+                    break;
+                }
                 continue;
             }
             if let Ok(directive) = statement::parse_directive(text)
@@ -4582,82 +4680,19 @@ impl Engine {
             // document. A record's content range excludes its line ending, so
             // accept only the exact empty/LF/CRLF suffix through physical EOF.
             // This preserves provenance and cannot consume another declaration.
-            let terminal_suffix = |document: &str, end: usize| -> Option<String> {
-                let suffix = document.get(end..)?;
-                // Literal words belong to the generated terminal-tag envelope.
-                // Unmerged source bytes may only be physical EOF framing;
-                // otherwise a rejected declaration could be recovered here.
-                suffix
-                    .bytes()
-                    .all(|byte| matches!(byte, b'\r' | b'\n'))
-                    .then(|| suffix.to_owned())
-            };
-            let physical_ending = if let Some(origins) = origins {
-                let terminal_line = source_map
-                    .position(logical.content_end_byte())
-                    .ok()
-                    .and_then(|position| origins.get(position.line.saturating_sub(1)));
-                terminal_line.and_then(|terminal| {
-                    let starts_in_same_file = source_line.is_some_and(|start| {
-                        start.path == terminal.path
-                            && std::sync::Arc::ptr_eq(&start.source, &terminal.source)
-                    });
-                    starts_in_same_file
-                        .then(|| terminal_suffix(&terminal.source, terminal.bytes.end))
-                        .flatten()
-                        .map(|mut suffix| {
-                            // Include expansion retains an empty origin record for
-                            // each directive. Native's terminal scanner observes
-                            // that directive's physical line ending after the
-                            // included document's own terminal bytes.
-                            let terminal_index = source_map
-                                .position(logical.content_end_byte())
-                                .ok()
-                                .map(|position| position.line.saturating_sub(1));
-                            if let Some(index) = terminal_index {
-                                // Only include directives on this terminal
-                                // source's expansion ancestry contribute their
-                                // physical ending. Earlier unrelated Include
-                                // markers are not containing origins.
-                                let mut child_path = terminal.path.as_path();
-                                let mut cursor = index;
-                                while cursor > 0 {
-                                    let marker_index = (0..cursor).rev().find(|&candidate| {
-                                        let marker = &origins[candidate];
-                                        marker.text.is_empty()
-                                            && marker.path != child_path
-                                            && origins
-                                                .get(candidate + 1)
-                                                .is_some_and(|child| child.path == child_path)
-                                    });
-                                    let Some(marker_index) = marker_index else {
-                                        break;
-                                    };
-                                    let parent = &origins[marker_index];
-                                    let end = parent.bytes.end;
-                                    let after =
-                                        end + usize::from(
-                                            parent.source.as_bytes().get(end) == Some(&b'\r'),
-                                        ) + usize::from(
-                                            parent.source.as_bytes().get(
-                                                end + usize::from(
-                                                    parent.source.as_bytes().get(end)
-                                                        == Some(&b'\r'),
-                                                ),
-                                            ) == Some(&b'\n'),
-                                        );
-                                    suffix.push_str(parent.source.get(end..after).unwrap_or(""));
-                                    child_path = parent.path.as_path();
-                                    cursor = marker_index;
-                                }
-                            }
-                            suffix
-                        })
-                })
-            } else {
-                terminal_suffix(source, logical.content_end_byte())
-            };
             let terminal_action_eof = parsed.actions_closed && physical_ending.is_some();
+            let mut resource_tail = false;
+            if parsed.actions_closed
+                && let Some(recovered) = resource_ending.and_then(|ending| {
+                    action_list::recover_terminal_resource(
+                        &actions,
+                        &format!("{}{ending}", &text[parsed.actions_padding.clone()]),
+                    )
+                })
+            {
+                actions = recovered;
+                resource_tail = true;
+            }
             let terminal_physical_ending = physical_ending.unwrap_or_default();
             let terminal_action_padding =
                 if parsed.actions_padding.end > parsed.actions_padding.start {
@@ -4677,7 +4712,7 @@ impl Engine {
                 line,
                 source_path: rule_source_path,
             });
-            if numeric_tail.is_some() {
+            if numeric_tail.is_some() || resource_tail {
                 break;
             }
         }

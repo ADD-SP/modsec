@@ -1,0 +1,25 @@
+accepted
+transaction POST
+861403 "later" ";;papaya;lychee"
+host melon Some("papaya")
+host fern Some("lychee")
+host trail None
+host echo None
+transaction GET
+861403 "later" ";;;"
+host melon None
+host fern None
+host trail None
+host echo None
+transaction POST
+861403 "later" ";;papaya;lychee"
+host melon Some("papaya")
+host fern Some("lychee")
+host trail None
+host echo None
+transaction GET
+861403 "later" ";;;"
+host melon None
+host fern None
+host trail None
+host echo None

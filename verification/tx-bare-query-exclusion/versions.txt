@@ -1,0 +1,8 @@
+a4c6d2b867a9ab7042486585d083f86539722f82
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+cargo 1.102.0-nightly (7eba9fe95 2026-12-11)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+ModSecurity v3.0.17 (Linux)
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz

@@ -71,6 +71,20 @@ peg::parser! {
         rule logdata_item() -> (usize, usize) = ws() start:position!() ['l' | 'L'] ['o' | 'O'] ['g' | 'G'] ['d' | 'D'] ['a' | 'A'] ['t' | 'T'] ['a' | 'A'] ":" (quoted() / logdata_bare()) end:position!() ws() { (start,end) }
         rule ordinary_item() -> (usize, usize) = message_item() / logdata_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
+        // At physical EOF the released scanner treats the outer quote after
+        // setrsc: as an opening predicate quote. The following physical text
+        // supplies the resource label; this is not an empty key.
+        pub rule terminal_resource_prefix() -> usize =
+            (item() ",")* ws() start:position!()
+            ['s' | 'S'] ['e' | 'E'] ['t' | 'T'] ['r' | 'R'] ['s' | 'S'] ['c' | 'C'] ":" ![_]
+            { start }
+
+        // Plain terminal text stays in the native double-quoted predicate,
+        // including apparent comments and unquoted directive words. Escapes,
+        // nested quotes and macro-bearing suffixes need separate lowering.
+        pub rule terminal_resource_text() =
+            (!['"' | '\'' | '\\' | '%' | '\0'] [_])+ ![_]
+
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
 
         // Released scanner FREE_TEXT_QUOTE excludes apostrophes, not commas
@@ -130,6 +144,13 @@ peg::parser! {
             ![_]
             { (label_start, label_start + label.len(), prefix.len()) }
     }
+}
+
+/// Lower only the released terminal predicate-quote spelling, preserving bytes.
+pub(crate) fn recover_terminal_resource(source: &str, ending: &str) -> Option<String> {
+    actions::terminal_resource_text(ending).ok()?;
+    actions::terminal_resource_prefix(source).ok()?;
+    Some(format!("{source}'{ending}'"))
 }
 
 pub(crate) fn incomplete_action(source: &str) -> Option<&str> {

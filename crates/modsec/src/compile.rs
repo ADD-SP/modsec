@@ -1916,12 +1916,16 @@ pub(super) fn compile(
                 let resource_value = variable.strip_prefix("RESOURCE:");
                 // Reuse the generated target grammar so alternation inside a
                 // slash selector is not mistaken for a target separator. Lower
-                // positive TX patterns/literals, literal TX exclusions and literal query
-                // projections through the established ordered TX candidate path.
+                // ordered whole/pattern/literal TX and literal query projections,
+                // keeping standalone scalar TX lowering unchanged.
                 let tx_targets = crate::target_list::parse(&variable).ok();
                 let tx_pattern_targets = tx_targets.as_ref().filter(|targets| {
-                    // Keep existing scalar literal lowering unchanged.
                     (targets.len() > 1
+                        || targets.iter().any(|target| {
+                            target.variable.eq_ignore_ascii_case("TX")
+                                && target.selector.is_none()
+                                && !target.excluded
+                        })
                         || targets.iter().any(|target| {
                             target
                                 .selector
@@ -1929,22 +1933,25 @@ pub(super) fn compile(
                         }))
                         && targets.iter().all(|target| {
                             if target.variable.eq_ignore_ascii_case("TX") {
-                                target.selector.is_some_and(|selector| {
-                                    if target.excluded || !selector.starts_with('/') {
+                                match target.selector {
+                                    None => !target.excluded,
+                                    Some(selector)
+                                        if target.excluded || !selector.starts_with('/') =>
+                                    {
                                         crate::state::TxReference::parse_rule(&format!(
                                             "TX:{}",
                                             selector.trim_matches(['\'', '"'])
                                         ))
                                         .is_ok()
-                                    } else {
+                                    }
+                                    Some(selector) => {
                                         // Opening and closing delimiters must be distinct.
                                         selector.len() >= 2
-                                        && selector.starts_with('/')
-                                        && selector.ends_with('/')
-                                        // Native compound syntax does not own interior pipes.
-                                        && (targets.len() == 1 || !selector.contains('|'))
+                                            && selector.ends_with('/')
+                                            // Native compound syntax does not own interior pipes.
+                                            && (targets.len() == 1 || !selector.contains('|'))
                                     }
-                                })
+                                }
                             } else if target.variable.eq_ignore_ascii_case("ARGS_GET") {
                                 target.selector.is_some_and(|key| {
                                     !key.is_empty()
@@ -1958,13 +1965,10 @@ pub(super) fn compile(
                                     && target.selector.is_none()
                             }
                         })
+                        && targets.iter().any(|target| !target.excluded)
                         && targets
                             .iter()
-                            .filter(|target| {
-                                !target.excluded && target.variable.eq_ignore_ascii_case("TX")
-                            })
-                            .count()
-                            >= 1
+                            .any(|target| target.variable.eq_ignore_ascii_case("TX"))
                 });
                 let tx_regex = tx_pattern_targets.and_then(|targets| {
                     targets
@@ -2747,7 +2751,9 @@ pub(super) fn compile(
                                 .filter(|target| !target.excluded)
                                 .filter_map(|target| {
                                     if target.variable.eq_ignore_ascii_case("TX") {
-                                        let selector = target.selector?;
+                                        let Some(selector) = target.selector else {
+                                            return Some(crate::TxProjection::Whole);
+                                        };
                                         Some(
                                             if let Some(pattern) = selector
                                                 .strip_prefix('/')
