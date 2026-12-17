@@ -1,0 +1,22 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 8.64s
+     Running tests/chained_rules.rs (target/debug/build/modsec/eb798566e77213df/out/chained_rules-eb798566e77213df)
+
+running 1 test
+/orchard?fruit=PAPAYA: ["solo=PAPAYA", "count=1;capture=PAPAYA"]
+
+thread 'standalone_uri_rounds::published_standalone_uri_capture_rounds' (1110) panicked at crates/modsec/tests/chained_rules/standalone_uri_rounds.rs:28:9:
+assertion `left == right` failed: /orchard?fruit=PAPAYA
+  left: ["solo=PAPAYA", "count=1;capture=PAPAYA"]
+ right: ["solo=PAPAYA", "solo=papaya", "count=2;capture=papaya"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test standalone_uri_rounds::published_standalone_uri_capture_rounds ... FAILED
+
+failures:
+
+failures:
+    standalone_uri_rounds::published_standalone_uri_capture_rounds
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 73 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test chained_rules`
