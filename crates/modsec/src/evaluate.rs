@@ -3063,8 +3063,15 @@ pub(super) fn request_headers(
                                     binding.set(member, value).map_err(StateError::from)?;
                                 }
                             } else {
-                                // Ordinary RESOURCE assignment without an initcol target
-                                // evaluates its RHS but has no collection to update.
+                                if relative {
+                                    collections
+                                        .add_unbound_resource_numeric(&member, &value)
+                                        .map_err(StateError::from)?;
+                                } else {
+                                    collections
+                                        .set_unbound_resource(&member, value)
+                                        .map_err(StateError::from)?;
+                                }
                             }
                             continue;
                         }

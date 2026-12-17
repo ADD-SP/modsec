@@ -636,7 +636,7 @@ impl TransactionState {
                 })?;
                 let value = match resource_key {
                     Some(key) => collections.get_resource(key, &member.to_ascii_lowercase()),
-                    None => Ok(None),
+                    None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
                 }
                 .map_err(StateError::from)?;
                 if let Some(value) = value {
