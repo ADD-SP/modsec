@@ -392,6 +392,7 @@ pub(super) fn request_headers(
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
         let mut query_round_captures = Vec::new();
+        let mut ordinary_query_capture_replay = false;
         for (
             member_position,
             (condition, member_transformations, member_multi_match, member_actions),
@@ -449,6 +450,7 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
+            ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
             let query_candidate_effects = query_chain_effects || ordinary_query_effects;
             let mut query_effects = Vec::new();
             let (leaf_matches, leaf_matched) = match condition {
@@ -1400,6 +1402,7 @@ pub(super) fn request_headers(
                             });
                     if ordinary_keyed_query && !chain_member && !multi_match {
                         leaf_matched_contexts.reverse();
+                        leaf_query_captures.reverse();
                     }
                     let yes = if matches!(operator, MethodOperator::Phrase(_)) {
                         crate::operators::negate(any, *negated)
@@ -2688,6 +2691,14 @@ pub(super) fn request_headers(
                 captures = round_captures.clone();
                 capture_subject = round_subject.clone();
             }
+            // Ordinary replay finishes at the first operator-traversal candidate.
+            // Retain that capture even when no TX assignment needs replay.
+            if ordinary_query_capture_replay
+                && let Some((final_captures, final_subject)) = query_round_captures.last()
+            {
+                captures = final_captures.clone();
+                capture_subject = final_subject.clone();
+            }
             if rule
                 .actions
                 .iter()
@@ -2749,18 +2760,31 @@ pub(super) fn request_headers(
                     }
                 }
                 if end > action_index {
-                    for context in matched_values {
+                    for (candidate_index, context) in matched_values.iter().enumerate() {
                         for action in &rule.actions[action_index..end] {
-                            schedule.push((action, Some(context)));
+                            schedule.push((action, Some(context), Some(candidate_index)));
                         }
                     }
                     action_index = end;
                 } else {
-                    schedule.push((&rule.actions[action_index], None));
+                    schedule.push((&rule.actions[action_index], None, None));
                     action_index += 1;
                 }
             }
-            for (action, replay_context) in schedule {
+            for (action, replay_context, candidate_index) in schedule {
+                // Match snapshots and contexts are reversed together, so duplicate
+                // values keep their own physical occurrence and capture subject.
+                // Publish immediately before RHS expansion, not before scheduling.
+                if ordinary_query_capture_replay
+                    && let Some(index) = candidate_index
+                    && let Some((Some(ranges), Some(subject))) = query_round_captures.get(index)
+                {
+                    for (index, range) in ranges.iter().enumerate() {
+                        if let Some(range) = range {
+                            state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
+                        }
+                    }
+                }
                 if execute_count_rounds
                     && round_index + 1 != count_round_len
                     && !matches!(action, RuleAction::SetVar { .. })
