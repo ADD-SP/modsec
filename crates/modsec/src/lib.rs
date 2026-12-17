@@ -2027,6 +2027,28 @@ impl RuleSet {
         self
     }
 
+    /// Select explicit host-owned RESOURCE state for this immutable ruleset.
+    ///
+    /// Independent loads remain isolated unless given clones of the same handle.
+    /// Existing transactions retain their original ruleset and store selection.
+    /// Legacy collection access, IP and GLOBAL are not redirected.
+    ///
+    /// ```
+    /// use modsec::{collections::ResourceCollection, Engine, Request};
+    /// let state = ResourceCollection::new();
+    /// let first = Engine.load("SecRuleEngine On\n")?.with_resource_state(&state);
+    /// let second = Engine.load("SecRuleEngine On\n")?.with_resource_state(&state);
+    /// first.transaction(Request::new("GET")).bind_resource("fruit")?
+    ///     .set("label", b"apple".as_slice())?;
+    /// assert_eq!(second.transaction(Request::new("GET")).bind_resource("fruit")?
+    ///     .get("label")?.as_deref(), Some(b"apple".as_slice()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn with_resource_state(mut self, state: &collections::ResourceCollection) -> Self {
+        self.resource_collection = state.clone();
+        self
+    }
+
     /// Configuration provenance, distinct from effective DetectionOnly fallback.
     /// Omission reports `PropertyNotSet`; it does not change the effective fallback.
     pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
@@ -6195,6 +6217,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
+            &self.ruleset.resource_collection,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
@@ -6345,6 +6368,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
+            &self.ruleset.resource_collection,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
@@ -7421,6 +7445,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
+            &self.ruleset.resource_collection,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
