@@ -1,0 +1,22 @@
+{
+  "bare": {
+    "snapshots": 50,
+    "equal": 25
+  },
+  "case-reduction": {
+    "snapshots": 50,
+    "equal": 25
+  },
+  "msg-miss": {
+    "snapshots": 50,
+    "equal": 50
+  },
+  "quoted": {
+    "snapshots": 50,
+    "equal": 25
+  },
+  "tag-control": {
+    "snapshots": 50,
+    "equal": 20
+  }
+}

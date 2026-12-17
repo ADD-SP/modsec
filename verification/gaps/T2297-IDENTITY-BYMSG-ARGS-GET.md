@@ -41,14 +41,16 @@ At implementation checkpoint `cba5f8c6a2a81f706a59cb670b2654c6a2a1135e`:
 * `cargo clippy -p modsec --test target_update --locked -- -D warnings` — passed.
 * `cargo +nightly fmt --all -- --check` — passed.
 
-Participating-Designer scratch prototype evidence reported 200/200 paired
-phase snapshots equal across public case-reduction, bare, quoted, and message
-miss configurations, reusing saved native BEFORE observations; native was
-not rerun and these are not exact-production-checkpoint AFTER observations.
-The Designer explicitly reports no production AFTER comparison yet. Rust-only
-supplemental same-key controls were not native-validated. These limitations
-remain open for the production paired report; no broad compatibility claim is
-made here.
+Paired BEFORE / exact-production-AFTER evidence is retained in
+`verification/gaps/T2305-evidence/t2305-pairs/`; `AFTER-REPORT.md` documents
+endpoint provenance, commands, raw ordered observations, normalized outputs,
+assertions, versions and limitations. At PR head
+`310a2d8089064cf3ad6893f50b26690f8c23d183`, all 200 scoped ByMsg message
+snapshots matched the original unmodified v3.0.17 observations, compared with
+125/200 at BEFORE; separate ByTag control remained unchanged at 20/50. Native
+BEFORE data is explicitly reused, not freshly rerun. Historical fixture bytes
+not specified by the public report and uninterrupted inode continuity are not
+claimed. This is scoped evidence, not a broad compatibility claim.
 
 ## 中文摘要
 
@@ -60,5 +62,8 @@ made here.
 
 实现只标记 ByMsg 添加的普通 `ARGS_GET` 目标，并从所选物理候选携带的名称读取身份；
 不改变选择匹配、ByTag 或其他明确排除范围。目标测试、workspace、Clippy 和格式检查
-均通过，命令及版本见上文。Designer 的原生 BEFORE 快照未重跑；目前缺少精确生产提交
-的 AFTER 对照，因此该对照证据仍待补充。
+均通过，命令及版本见上文。精确生产提交的配对观察、原始数据及局限见
+`verification/gaps/T2305-evidence/t2305-pairs/AFTER-REPORT.md`：ByMsg 范围内
+200/200 快照与原版 v3.0.17 的既有 BEFORE 原始记录相符（修复前 Rust 为125/200）；
+ByTag 对照仍为20/50。原生 BEFORE 数据被明确复用而非重跑，因此不声称新的原生 AFTER
+测量或广泛兼容性。
