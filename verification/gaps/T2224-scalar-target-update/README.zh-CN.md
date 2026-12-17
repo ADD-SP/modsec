@@ -2,21 +2,25 @@
 
 ## 公开反例与重构
 
-引用来源为 PR #938 讨论项 **#7797428614**，已完整读取至 `next_offset: null`。该项报告 v3.0.17 在端点 `9a624f131735533602e60ee528c828c48e6fbc0a` 接受 `scalar-update-unsupported.conf`，Rust 则拒绝作用于标量 TX 目标的 ByMsg 更新。公开信息还披露了 `TX.fruit=Quince`、ByMsg、命名 `ARGS_GET:addon` 标签及成功的 scalar multiMatch 规则。公开正文没有原配置或完整输入；原始夹具不可用，`rules.conf`/`cases.tsv` 是明确重构，不声称复原不可见的原始内容。未使用私有 artifact 或仓库 checkout 恢复原夹具。
+来源为 PR #938 完整讨论项 #7797428614，已读取至 `next_offset: null`。报告称 v3.0.17 在 `9a624f131735533602e60ee528c828c48e6fbc0a` 接受 `scalar-update-unsupported.conf`，Rust 则拒绝命中标量 TX 的 ByMsg 更新。评论还披露 `TX.fruit=Quince`、ByMsg、命名 `ARGS_GET:addon` 及成功的 scalar multiMatch 规则，但没有原始配置或完整输入；原夹具不可用。本目录文件明确按公开标签重构，不声称与未公开源码一致；没有用私有 artifact 或仓库 checkout 恢复原始文件。
 
-该公开基线报告 native 加载接受、Rust 加载拒绝；提及七笔 native 事务但没有逐条输出。Designer 针对另一组公开标签重构，在任务基线 `42f2c8a8056f3a69dced3375b68fd8c13b395bfe` 与 v3.0.17 独立测量（source-only 证据见下）：native 接受 13/13 配置，Rust 接受 6/13，48 笔共同执行的消息投影一致。此为 Designer 证据，并非独立审查；输入是 `designer-e77/` 中列出的物理文件，与本目录更新后的共享文件不同。
+公开基线报告 native 加载接受、Rust 加载拒绝；提到七笔 native 事务但未逐条展示。Designer 在任务基线 `42f2c8a8056f3a69dced3375b68fd8c13b395bfe` 上另测了公开标签重构，source/raw 证据保存在 `designer-e77/`，artifact `b287726d-39ef-4fea-b51e-e937ca0dc581`（SHA256 `e19a886e6bf92bd955d06aa6262380f012f6046db9acb8e16c6b131d572e49c4`）。这是参与设计者证据，不是独立审查。
 
-## 实现边界与明确排除
+## 支持边界与已测排除
 
-普通标量 `TX:name` 规则的 ByMsg 更新可追加正向字面命名 `ARGS`、`ARGS_GET`、`ARGS_POST`。原 TX 仍为候选；新增值使用现有内建 String 操作符/转换独立求值。覆盖 original-only、added-only、both、neither、多物理命中、标签缺失/变化、元数据及有序 logdata。既有 request-variable 更新、ById/ByTag 参数行为和 argument-original 行为仍由共享测试二进制覆盖。
+普通标量 `TX:name` 规则可用 ByMsg 追加正向字面命名 `ARGS`、`ARGS_GET`、`ARGS_POST`。原始标量仍为候选；新增目标使用既有内建 String 操作符/转换独立求值。测试覆盖 original-only、added-only、both、neither、多命中、标签缺失/变化、元数据、计数控制和 TX/logdata 回读。既有 request-variable 更新、ById/ByTag 参数行为和 argument-original 行为仍由共享测试覆盖。
 
-已测量但**排除** `multiMatch`：Designer 的 `ee77aeabe07b6b1c9d720db7f6c83c806e323f0f` 证据显示 native 在 both 时按原目标后新增目标输出 2 条消息，多命中时输出 3 条；Rust 两种情形均仅输出新增目标的 1 条消息。完整证据及范围限制见 `designer-e77/REPORT-AFTER.md`、`raw-native/`、`raw-after/`，artifact `b287726d-39ef-4fea-b51e-e937ca0dc581`，SHA-256 `e19a886e6bf92bd955d06aa6262380f012f6046db9acb8e16c6b131d572e49c4`。当前编译器明确拒绝 scalar-TX 更新的 multiMatch，不再接受错误的消息数。Native 接受该变体仍是已知加载差异，不声称兼容。
+已测但排除 `multiMatch`。Designer 在较早准确 AFTER `ee77aeabe07b6b1c9d720db7f6c83c806e323f0f` 观察到 native 按原目标后新增目标输出消息（both 为 2 条，多命中为 3 条），Rust 仅输出一条新增目标消息。完整原始证据见 `designer-e77/REPORT-AFTER.md` 与 `designer-e77/raw-*`。当前 Rust 加载器对 scalar-TX 更新的 multiMatch 明确返回 `Unsupported`；native 接受该形式仍是加载差异，不声称兼容。Header、整集合/计数新增目标、排除、模式、非 String 操作符、取反条件也明确报错，不静默忽略。
 
-Scalar TX 更新同样明确不支持 header、作为新增目标的整集合/计数、排除项、模式选择器、非 String 操作符和取反条件，均返回结构化 `Unsupported`。不静默丢弃语法。计数规则仅作为无关控制。
+## 检查点 5c 的准确配对重构
 
-## 共享输入与命令
+Designer 报告 `designer-paired-5c361c2/REPORT.md`（artifact `ad4a19e0-497c-4d82-a3e4-a81d711ce069`，SHA256 `6a04587b04c65775d06952c8e2bf096e70f23e70970593c9605804526f27970b`）在 BEFORE `42f2c8a8056f3a69dced3375b68fd8c13b395bfe` 与 AFTER `5c361c2e76ebc9dcb44ab5af063b9a175c7b71b6` 使用相同无空格标签物理夹具。Native v3.0.17 接受两组规则；BEFORE Rust 两组均拒绝；AFTER Rust 接受普通规则并明确拒绝 multiMatch。普通用例中 7 项有 6 项投影一致。`both` 两端均发出一条消息，但 logdata 不同：native `ARGS_GET:added=pear|TX:fruit=pear`，Rust `ARGS_GET:added=pear|ARGS_GET:added=pear`。raw 与规范化记录保存在 `designer-paired-5c361c2/`；这是宿主可见差异。
 
-`rules.conf` + `cases.tsv` 及 `multimatch.conf` + `multimatch-cases.tsv` 是两端公共客户端读取的物理文件；原始观察须保留端点和文件校验值。使用公开披露的无空格标签 `quince-ledger`、`orchard-target`、`orchard-v1`、revision `7`。Rust 客户端记录加载结果和有序消息；C++ 源码使用本机安装的未修改 v3.0.17 公共 API。
+我已修复该路径：保留匹配的原标量作为复数元数据，同时将 added 候选作为 singular `MATCHED_VAR`。`scalar_tx_added_candidate_metadata_round_trips_in_ordered_messages` 断言 native 实测有序 logdata 字节。当前共享夹具另加 TX 回读规则 31990，此规则是在 5c 配对测量之后加入，因此尚不声称 native TX 回读结果。修复检查点须重新精确配对测量。
+
+## 夹具与复现
+
+`rules.conf`/`cases.tsv` 和 `multimatch.conf`/`multimatch-cases.tsv` 为共享物理文件。普通夹具包括 `quince-ledger`、`orchard-target`、`orchard-v1`、revision 7、计数控制和 TX 元数据回读。Rust 源客户端输出有序消息；C++ 源使用安装的未修改 v3.0.17 公共 API。
 
 ```sh
 cargo run --locked -p modsec --example scalar_target_measure -- verification/gaps/T2224-scalar-target-update
@@ -26,18 +30,12 @@ g++ -std=c++17 verification/gaps/T2224-scalar-target-update/native_measure.cpp \
 /tmp/t2224-native verification/gaps/T2224-scalar-target-update
 ```
 
-`versions.txt` 记录 Rust/Cargo、pkg-config v3.0.17、C++ 编译器和官方源码压缩包校验和。`rust-after-5c361c2.txt` 是检查点 `5c361c2e76ebc9dcb44ab5af063b9a175c7b71b6` 的 Rust-only 原始输出。此前因标签含空格而 native 拒绝的尝试不作配对结论；Designer 对当前物理文件在基线及此检查点的配对请求已发出，尚不声称完成。
+`rust-after-8378c884.txt` 为复数元数据修复前检查点 `8378c884edd28e71f58bdd5e943d46a8fd430757` 的 Rust 原始输出，不是 native 差异结果。`versions.txt` 记录 Rust/Cargo、pkg-config v3.0.17、C++ 编译器及官方源码压缩包校验和；不含环境转储或凭据。
 
-## 检查点 `5c361c2e76ebc9dcb44ab5af063b9a175c7b71b6` 的 Rust 结果
+## §6.4 影响
 
-`rules.conf` 加载成功；`original-only`、`added-only`、`both`、`multiple-added`、`absent-added` 各产生一条消息（31982），`neither` 无消息。Added-only/both 的 logdata 为 `ARGS_GET:added=pear|ARGS_GET:added=pear`；original-only/无新增目标为 `TX:fruit=pear|TX:fruit=pear`。Tag/version/revision 为 `orchard-target`/`orchard-v1`/`7`。两个新增参数的 `count-control` 仅产生无关规则 31989，数据为 `ARGS_GET:added=2`；标量更新规则未命中。`multimatch.conf` 明确返回 `Unsupported`，错误为 `multiMatch with scalar TX target updates is unsupported`；不声称该规则集有 Rust 事务结果。完整字节向量输出见 `rust-after-5c361c2.txt`。
-
-这些有限的无害夹具不证明通用操作符一致性、链、模式、排除、计数选择器、header/response 目标、安全行为或普遍兼容。
-
-## §6.4 影响清单
-
-生产改动：`compile.rs` 为 `RuleCondition::TxValue` 记录受支持的新增目标；`evaluate.rs` 解析命名 ARGS 候选并使用既有 String 操作符/转换；`lib.rs` 保存更新列表。间接运行时调用为安全函数 `RequestVariables::try_resolve` 的 ARGS 路径。此受限 String/ARGS 路径未新增、修改或触达项目自有 unsafe 函数/块/impl、C ABI 或 native 对象。Detector FFI 和生产 libmodsecurity 不属于范围。依赖与 Cargo.lock 无变化。
+生产改动位于 `compile.rs`（为 `RuleCondition::TxValue` 保存受支持新增项）、`evaluate.rs`（解析命名 ARGS 并区分原始/新增匹配上下文）及 `lib.rs`（保存新增目标）。新路径调用安全 Rust `RequestVariables::try_resolve`；目标更新复数元数据直接使用原标量上下文或 added 回退，不进入 collection-index FFI。未新增/修改项目自有 unsafe 函数/块/impl、C ABI、native 对象、依赖或 lockfile。既有无关 collection-index/detector FFI 不会由此受限 String/ARGS 路径触达。生产代码未链接 libmodsecurity。
 
 ## 检查
 
-在准确检查点 `5c361c2e76ebc9dcb44ab5af063b9a175c7b71b6`：定向 `target_update` 44 项、`multi_match` 15 项、`modsec --lib` 281 项通过；带 `RUSTFLAGS='-D warnings'` 的锁定 workspace 构建、`cargo test --workspace --locked`、全目标 Clippy `-D warnings` 和 nightly workspace fmt 均通过。Native 客户端源代码已针对 pkg-config v3.0.17 编译；当前物理夹具的 native 配对结果待补充。
+在 `8378c884edd28e71f58bdd5e943d46a8fd430757`（复数修正前）：target_update 45、multi_match 15、modsec lib 281 及 workspace tests 通过；全目标 Clippy `RUSTFLAGS='-D warnings'` 和 nightly fmt 通过。带 `-D warnings` 的锁定 workspace build 在 `5c361c2e76ebc9dcb44ab5af063b9a175c7b71b6` 通过，8378 时生产 Rust 源未变。复数修正之后，聚焦回归和 `target_update` 45 项本地通过；须在新检查点重跑 workspace build/tests、Clippy/fmt 和 exact-head native 配对。

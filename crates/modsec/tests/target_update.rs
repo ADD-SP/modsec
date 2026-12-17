@@ -268,7 +268,7 @@ fn scalar_tx_added_candidate_metadata_round_trips_in_ordered_messages() {
             "../../../verification/gaps/T2224-scalar-target-update/rules.conf"
         ))
         .unwrap();
-    let mut transaction = rules.transaction(Request::with_uri(b"GET", b"/?seed=plum&added=pear"));
+    let mut transaction = rules.transaction(Request::with_uri(b"GET", b"/?seed=pear&added=pear"));
     transaction.process_request_headers().unwrap();
     let messages = transaction.messages();
     assert_eq!(messages.len(), 2);
@@ -277,6 +277,11 @@ fn scalar_tx_added_candidate_metadata_round_trips_in_ordered_messages() {
     assert_eq!(messages[0].tags, vec!["orchard-target"]);
     assert_eq!(messages[0].version.as_deref(), Some("orchard-v1"));
     assert_eq!(messages[0].revision.as_deref(), Some("7"));
+    assert_eq!(
+        transaction.message_logdata_bytes(0),
+        Some(b"ARGS_GET:added=pear|TX:fruit=pear".as_slice()),
+        "plural metadata must preserve both ordered original and added candidates"
+    );
     assert_eq!(messages[1].rule_id, 31990);
     assert_eq!(
         transaction.message_logdata_bytes(1),

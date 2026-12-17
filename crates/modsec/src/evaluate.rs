@@ -1458,6 +1458,8 @@ pub(super) fn request_headers(
                         }
                         crate::state::TxValue::Missing => Vec::new(),
                     };
+                    let original_candidate_count = candidate_values.len();
+                    has_target_updates = !updated_targets.is_empty();
                     for selector in updated_targets {
                         if let Some(values) =
                             crate::RequestVariables::try_resolve(request, selector.as_bytes())
@@ -1497,7 +1499,9 @@ pub(super) fn request_headers(
                         // independent subjects; transformations never mutate either.
                         let mut successful_context = None;
                         let mut matched = false;
-                        for (value, target_name) in &candidate_values {
+                        for (candidate_index, (value, target_name)) in
+                            candidate_values.iter().enumerate()
+                        {
                             let rounds = if multi_match {
                                 crate::transformations::prepared_transformation_rounds_with_map(
                                     value,
@@ -1517,6 +1521,7 @@ pub(super) fn request_headers(
                                     .into_owned(),
                                 ]
                             };
+                            let mut candidate_context = None;
                             for candidate in &rounds {
                                 let subject = candidate.as_slice();
                                 let current = match operator {
@@ -1585,8 +1590,18 @@ pub(super) fn request_headers(
                                 };
                                 if current {
                                     matched = true;
-                                    successful_context =
+                                    candidate_context =
                                         Some((subject.to_vec(), target_name.clone()));
+                                }
+                            }
+                            if let Some(context) = candidate_context {
+                                successful_context = Some(context.clone());
+                                if has_target_updates {
+                                    if candidate_index < original_candidate_count {
+                                        original_target_contexts.push(context);
+                                    } else {
+                                        updated_target_context = Some(context);
+                                    }
                                 }
                             }
                         }
@@ -2573,13 +2588,22 @@ pub(super) fn request_headers(
             // MATCHED_VARS is the collection projection, not the singular
             // candidate that satisfied the rule. A successful appended
             // selector must not replace retained metadata from original targets.
-            let plural_projection = if has_target_updates {
-                plural_metadata_match(&original_target_contexts)
-                    .or_else(|| plural_metadata_match(matched_values))
-                    .or_else(|| updated_target_context.clone())
-            } else {
-                plural_metadata_match(matched_values)
-            };
+            let plural_projection =
+                if has_target_updates && matches!(rule.condition, RuleCondition::TxValue { .. }) {
+                    // The original TX target is scalar, so its retained plural
+                    // metadata is that exact one context; additions supply fallback
+                    // metadata only when the original scalar did not match.
+                    original_target_contexts
+                        .first()
+                        .cloned()
+                        .or_else(|| updated_target_context.clone())
+                } else if has_target_updates {
+                    plural_metadata_match(&original_target_contexts)
+                        .or_else(|| plural_metadata_match(matched_values))
+                        .or_else(|| updated_target_context.clone())
+                } else {
+                    plural_metadata_match(matched_values)
+                };
             state.set_plural_matched(plural_projection.clone());
             if let Some(severity) = &rule.default_severity {
                 state.update_highest_severity(severity);

@@ -1,0 +1,22 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running `target/debug/examples/scalar_target_measure verification/gaps/T2224-scalar-target-update`
+LOAD	rules.conf	accepted
+CASE	original-only	URI=/?seed=pear	headers=Continue	body=Continue	count=2
+MESSAGE	original-only	id=31982	msg=Some("quince-ledger")	data=Some([84, 88, 58, 102, 114, 117, 105, 116, 61, 112, 101, 97, 114, 124, 84, 88, 58, 102, 114, 117, 105, 116, 61, 112, 101, 97, 114])	tags=Some([[111, 114, 99, 104, 97, 114, 100, 45, 116, 97, 114, 103, 101, 116]])	ver=Some("orchard-v1")	rev=Some("7")
+MESSAGE	original-only	id=31990	msg=Some("tx-roundtrip")	data=Some([84, 88, 58, 102, 114, 117, 105, 116, 47, 112, 101, 97, 114])	tags=Some([])	ver=None	rev=None
+CASE	added-only	URI=/?seed=plum&added=pear	headers=Continue	body=Continue	count=2
+MESSAGE	added-only	id=31982	msg=Some("quince-ledger")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114, 124, 65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114])	tags=Some([[111, 114, 99, 104, 97, 114, 100, 45, 116, 97, 114, 103, 101, 116]])	ver=Some("orchard-v1")	rev=Some("7")
+MESSAGE	added-only	id=31990	msg=Some("tx-roundtrip")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 47, 112, 101, 97, 114])	tags=Some([])	ver=None	rev=None
+CASE	both	URI=/?seed=pear&added=pear	headers=Continue	body=Continue	count=2
+MESSAGE	both	id=31982	msg=Some("quince-ledger")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114, 124, 65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114])	tags=Some([[111, 114, 99, 104, 97, 114, 100, 45, 116, 97, 114, 103, 101, 116]])	ver=Some("orchard-v1")	rev=Some("7")
+MESSAGE	both	id=31990	msg=Some("tx-roundtrip")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 47, 112, 101, 97, 114])	tags=Some([])	ver=None	rev=None
+CASE	neither	URI=/?seed=plum&added=plum	headers=Continue	body=Continue	count=0
+CASE	multiple-added	URI=/?seed=plum&added=plum&added=pear&added=pear	headers=Continue	body=Continue	count=2
+MESSAGE	multiple-added	id=31982	msg=Some("quince-ledger")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114, 124, 65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114])	tags=Some([[111, 114, 99, 104, 97, 114, 100, 45, 116, 97, 114, 103, 101, 116]])	ver=Some("orchard-v1")	rev=Some("7")
+MESSAGE	multiple-added	id=31990	msg=Some("tx-roundtrip")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 47, 112, 101, 97, 114])	tags=Some([])	ver=None	rev=None
+CASE	absent-added	URI=/?seed=pear	headers=Continue	body=Continue	count=2
+MESSAGE	absent-added	id=31982	msg=Some("quince-ledger")	data=Some([84, 88, 58, 102, 114, 117, 105, 116, 61, 112, 101, 97, 114, 124, 84, 88, 58, 102, 114, 117, 105, 116, 61, 112, 101, 97, 114])	tags=Some([[111, 114, 99, 104, 97, 114, 100, 45, 116, 97, 114, 103, 101, 116]])	ver=Some("orchard-v1")	rev=Some("7")
+MESSAGE	absent-added	id=31990	msg=Some("tx-roundtrip")	data=Some([84, 88, 58, 102, 114, 117, 105, 116, 47, 112, 101, 97, 114])	tags=Some([])	ver=None	rev=None
+CASE	count-control	URI=/?seed=plum&added=plum&added=plum	headers=Continue	body=Continue	count=1
+MESSAGE	count-control	id=31989	msg=Some("count-control")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 50])	tags=Some([])	ver=None	rev=None
+LOAD	multimatch.conf	rejected	Unsupported	line 4: multiMatch with scalar TX target updates is unsupported
