@@ -10,3 +10,15 @@
 - 输入、命令和边界：归档 README 列出 `measure.rs`、精确 `.conf` 输入及源码哈希、Rust `cargo run --offline --locked --manifest-path .../Cargo.toml -- ...` 命令，以及原生 `g++ -std=c++17 -Wall -Wextra ... $(pkg-config --cflags --libs modsecurity)` 和 `./native-controls ...`；`main.stdout`、`branch.stdout`、`composition.locked.stdout` 保存原始结果。均为公开 API、本地 v3.0.17、无副作用标签和合成 GET；无 sink、网络或外部目标。历史/原生原始输出复用而未重跑。初次客户端修正与构建细节见归档 README。
 - #1170 索引 4，仅作文档补记：历史作者归档 `a3dd71e0-01bd-4a74-ac91-a4d7e7898bb3`（SHA-256 `f5ac5d0ed73a592d6c5ce95f51c7f25105e7ab0c094a4120ae8607fce5de26fb`）记载历史 `b89299c` 因非法动作列表拒绝；原生保留 ID 10007、msg 十六进制 `7072656669784745545c22737566666978`、空 data、无干预。后续归档 `82f0fcd0-0f9c-4aef-aab0-751bb2628d70`（SHA-256 `4c7d91adb575bd2b4bf7dfe59163943105e4e36870b56a247f383d78292fa74c`）验证实际 #1170 后端点 `89b658beabf699386e545f77e5a2d2a0231f82be` 接受，msg/data 相同且主机 200。原始文件 `index4-doc-before-historical.stdout`、`index4-doc-before-native.stdout`、`index4-doc-after.stdout`；本次未执行索引 4 规则。仅记录该端点已修复历史差异。
 - 局限/待办：证据仅覆盖上述两个原始用例、良性合成标签及明确版本。原生接受嵌套 `msg` 控制而 Rust 拒绝；这是明确的范围外语法差异，并非兼容的拒绝。良性不完整声明也有差异。不能据此宣称普遍引号兼容；保留残余供后续分类。
+
+## 当前头验证更新
+
+分支头 `33e76c76adf066a8a4209847a3bef5cc4f25b99b`（已发布 PR #1178）的公开 API 字节保留测量采用上述作者归档；本次文档更新未重新运行该测量。在此精确源码版本上新运行的本地检查：
+
+- `cargo test -p modsec --test message_logging quoted_logdata --locked`：3 项通过，190 项过滤。
+- `cargo test -p modsec --test phase1 --locked`：103 项通过，包含实际 §2.1 三事务生命周期回归。
+- `cargo build --workspace --locked`：通过。
+- `cargo clippy --workspace --locked -- -D warnings`：通过。
+- `cargo +nightly fmt --all -- --check`：通过。
+
+这些是作者自测，不是独立审查或差分验证。索引 1 的保留末字节丢失及范围外嵌套 `msg` 语法仍明确开放；上述检查不构成修复或兼容性声明。

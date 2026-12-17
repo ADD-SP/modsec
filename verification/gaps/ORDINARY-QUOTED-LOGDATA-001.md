@@ -10,3 +10,15 @@
 - Exact evidence setup and commands: archive README `e8b6c58c-1d32-4c83-972f-10d0e97dc812` documents `measure.rs`, exact `.conf` inputs and source hashes, Rust `cargo run --offline --locked --manifest-path .../Cargo.toml -- ...` commands, and native `g++ -std=c++17 -Wall -Wextra ... $(pkg-config --cflags --libs modsecurity)` then `./native-controls ...`; raw `main.stdout`, `branch.stdout`, `composition.locked.stdout` preserve observations. All cases use public APIs, local v3.0.17, inert labels and synthetic GET; no configured sink, networking or external target. Archived historical/native original outputs were reused, not rerun. Compilation/setup details and initial client correction are in archive README.
 - #1170 index 4 documentation-only update: historical author archive `a3dd71e0-01bd-4a74-ac91-a4d7e7898bb3` (SHA-256 `f5ac5d0ed73a592d6c5ce95f51c7f25105e7ab0c094a4120ae8607fce5de26fb`) records historical `b89299c` rejection as invalid action list and native retained ID 10007 / msg hex `7072656669784745545c22737566666978`, empty data, inactive intervention. After archive `82f0fcd0-0f9c-4aef-aab0-751bb2628d70` (SHA-256 `4c7d91adb575bd2b4bf7dfe59163943105e4e36870b56a247f383d78292fa74c`) verifies actual post-#1170 endpoint `89b658beabf699386e545f77e5a2d2a0231f82be` accepts with same message/data and host 200. Outputs `index4-doc-before-historical.stdout`, `index4-doc-before-native.stdout`, and `index4-doc-after.stdout`; no index-4 rule was executed here. This records the historical index-4 defect fixed at the stated endpoint only.
 - Limits/open: evidence is limited to the two supplied originals, benign synthetic fruit-label controls, and exact endpoints above. Native also accepted the nested `msg` control that Rust rejects; this is an explicit out-of-scope syntax residual, not native-compatible rejection. A benign incomplete declaration also differs. No general quoting equivalence is established; preserve these residuals for triage.
+
+## Current-head verification update
+
+At branch HEAD `33e76c76adf066a8a4209847a3bef5cc4f25b99b` (published PR #1178), the public-API retained-byte measurement is the author archive described above; it was not rerun during this documentation update. Fresh local checks on this exact source revision:
+
+- `cargo test -p modsec --test message_logging quoted_logdata --locked` — 3 passed, 190 filtered.
+- `cargo test -p modsec --test phase1 --locked` — 103 passed, including the actual §2.1 three-transaction lifecycle regression.
+- `cargo build --workspace --locked` — passed.
+- `cargo clippy --workspace --locked -- -D warnings` — passed.
+- `cargo +nightly fmt --all -- --check` — passed.
+
+These are author checks, not independent review or differential verification. The two open boundaries (index-1 retained final-byte loss and out-of-scope nested `msg` syntax) remain explicit; no fix or compatibility claim is inferred from these checks.
