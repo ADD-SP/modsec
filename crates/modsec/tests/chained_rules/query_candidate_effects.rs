@@ -254,12 +254,36 @@ fn negated_query_chain_applies_effects_per_effectively_matching_candidate() {
         SecRule REQUEST_METHOD \"@streq GET\" \"id:207912,phase:1,pass,log,msg:'witness',logdata:'hits=%{tx.hits};children=%{tx.children};labels=%{tx.labels}'\n";
     let rules = Engine.load(source).unwrap();
     for (uri, expected, root_count) in [
-        ("/fruit?fruit=skip&fruit=skip&gate=open", "hits=2;children=1;labels=seed-skip-skip", 1),
-        ("/fruit?fruit=kiwi&fruit=skip&gate=open", "hits=1;children=0;labels=seed-skip", 0),
-        ("/fruit?fruit=kiwi&fruit=kiwi&gate=open", "hits=0;children=0;labels=seed", 0),
-        ("/fruit?fruit=skip&fruit=kiwi&fruit=mango&gate=open", "hits=2;children=1;labels=seed-mango-skip", 1),
-        ("/fruit?fruit=mango&fruit=kiwi&fruit=skip&gate=open", "hits=2;children=1;labels=seed-skip-mango", 1),
-        ("/fruit?fruit=skip&fruit=skip&gate=closed", "hits=2;children=0;labels=seed-skip-skip", 0),
+        (
+            "/fruit?fruit=skip&fruit=skip&gate=open",
+            "hits=2;children=1;labels=seed-skip-skip",
+            1,
+        ),
+        (
+            "/fruit?fruit=kiwi&fruit=skip&gate=open",
+            "hits=1;children=0;labels=seed-skip",
+            0,
+        ),
+        (
+            "/fruit?fruit=kiwi&fruit=kiwi&gate=open",
+            "hits=0;children=0;labels=seed",
+            0,
+        ),
+        (
+            "/fruit?fruit=skip&fruit=kiwi&fruit=mango&gate=open",
+            "hits=2;children=1;labels=seed-mango-skip",
+            1,
+        ),
+        (
+            "/fruit?fruit=mango&fruit=kiwi&fruit=skip&gate=open",
+            "hits=2;children=1;labels=seed-skip-mango",
+            1,
+        ),
+        (
+            "/fruit?fruit=skip&fruit=skip&gate=closed",
+            "hits=2;children=0;labels=seed-skip-skip",
+            0,
+        ),
         ("/fruit", "hits=0;children=0;labels=seed", 0),
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
