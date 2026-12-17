@@ -296,9 +296,15 @@ fn negated_selected_and_literal_tx_metadata_controls_and_fresh_transactions() {
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), 2, "no-hit selector must not log");
         assert_eq!(tx.messages()[0].rule_id, 9274);
-        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("TX:fruit_apple|APPLE"));
+        assert_eq!(
+            tx.messages()[0].logdata.as_deref(),
+            Some("TX:fruit_apple|APPLE")
+        );
         assert_eq!(tx.messages()[1].rule_id, 9275);
-        assert_eq!(tx.messages()[1].logdata.as_deref(), Some("TX:fruit_apple|APPLE"));
+        assert_eq!(
+            tx.messages()[1].logdata.as_deref(),
+            Some("TX:fruit_apple|APPLE")
+        );
     }
 }
 
