@@ -1,0 +1,2 @@
+load|error
+diagnostic|Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 108. Expecting an action, got:  severity:BANANA"

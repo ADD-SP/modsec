@@ -1,0 +1,12 @@
+{
+  "inputs": 226,
+  "load_mismatches": [
+    "26_action.conf",
+    "26_rule.conf"
+  ],
+  "message_mismatches_with_absent_as_zero": [
+    "26_action.conf",
+    "26_rule.conf"
+  ],
+  "exact_message_mismatch_count": 56
+}
