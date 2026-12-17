@@ -60,6 +60,8 @@ fn process_line(line: &str) -> String {
             "removeComments" => Some(Transformation::RemoveComments),
             "removeCommentsChar" => Some(Transformation::RemoveCommentsChar),
             "base64DecodeExt" => Some(Transformation::Base64DecodeExt),
+            "base64Encode" => Some(Transformation::Base64Encode),
+            "hexDecode" => Some(Transformation::HexDecode),
             _ => None,
         };
         return match (transform, decode(fields[1])) {
@@ -883,6 +885,24 @@ mod tests {
     fn lowercase_returns_exact_output_bytes() {
         assert_eq!(process_line("transform-lowercase\t4142c3"), "6162c3");
         assert_eq!(process_line("transform-lowercase\t"), "");
+    }
+    #[test]
+    fn ordinary_text_encode_decode_known_answers() {
+        assert_eq!(
+            process_line("transform-base64Encode\t6170706c65"),
+            "595842776247553d"
+        );
+        assert_eq!(
+            process_line("transform-hexDecode\t36313730373036633635"),
+            "6170706c65"
+        );
+        assert_eq!(process_line("transform-base64Encode\t"), "");
+        assert_eq!(process_line("transform-hexDecode\t"), "");
+        assert_eq!(
+            process_line("transform-notARealTransform\t"),
+            "unsupported_transformation"
+        );
+        assert_eq!(process_line("transform-hexDecode\tzz"), "invalid_hex");
     }
     #[test]
     fn mismatch_is_an_observation() {

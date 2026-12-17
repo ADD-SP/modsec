@@ -244,3 +244,14 @@ verification-only KAT earns no suite or acceptance credit.
 # Fixed retained-fruit measured receipts
 
 The additive opt-in `--stage --retain-v1 --load-receipts-v1` accepts only the fixed retained-fruit `RULES` bytes and its two GET transactions (`/fruit`, `/vegetable`). At the actual `Engine.load` call it checks the supplied bytes against the embedded fixture bytes; it records success only after that call succeeds. Each transaction receipt uses the public observer transaction ID captured from that actual transaction and references the one successful load instance. The `RUST_RECEIPTS_V1` JSON line is emitted on stderr; stdout and the default stream/schema are unchanged. Its source identity names the fixed fixture and SHA-256 of those consumed bytes; it does not claim a runtime filesystem read or establish inventory/profile/startup provenance. This narrow local KAT is not suite credit.
+
+### Fixed textual transform actual-byte dispatch
+
+The `transform-<name><TAB><input-hex>` component adapter also dispatches the
+public Rust `base64Encode` and `hexDecode` transformations. It returns actual
+output bytes as lowercase hex; input framing errors and unsupported names stay
+distinct. The focused Rust KAT checks inert `apple` text in both directions,
+empty input/output, unsupported dispatch, and malformed hex. Run only this target:
+`cargo test --locked -p modsec-unit-replay --bin modsec-unit-replay`.
+This is a component known-answer test, not replay of the official inventory or
+an engine compatibility claim.
