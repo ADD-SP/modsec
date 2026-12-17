@@ -36,6 +36,13 @@ fn ordinary_levels_are_retained_without_a_destination() {
 
 #[test]
 fn fresh_loads_are_independent_and_errors_remain_errors() {
+    for (spelling, expected) in [("03", 3), ("12", 12)] {
+        let source = format!("SecDebugLogLevel {spelling}\n{RULE}");
+        let rules = Engine.load(&source).unwrap();
+        assert_eq!(rules.debug_log_level(), expected);
+        assert_eq!(rules.enrolled_rules().count(), 1);
+        assert!(rules.debug_log_path().is_none());
+    }
     assert_eq!(
         Engine.load("SecDebugLogLevel 9").unwrap().debug_log_level(),
         9
