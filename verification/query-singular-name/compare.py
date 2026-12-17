@@ -43,3 +43,6 @@ for (uri, native_lines), (rust_uri, rust_lines) in zip(pattern_native, pattern_r
 print("10 bare RX pairs: 14 repaired message records; 4 unchanged capture-field residuals in 2 transactions")
 print("12 string control pairs (bare/lowercase/literal): exact agreement")
 print("4 pattern controls: existing identity residual in 2 transactions retained, not fixed")
+assert records("order.native.out") == records("order.rust.out")
+assert len(records("order.native.out")) == 7
+print("7 retained order-regression pairs: exact agreement, including both single-key distinct-value orders")

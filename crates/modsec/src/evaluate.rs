@@ -2294,8 +2294,12 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
-                        let ordinary_keyed_query =
-                            same_keyed_query_contexts(&leaf_matched_contexts);
+                        // A concrete matched name is source identity, not proof
+                        // that the declared selector was keyed. Bare query hits
+                        // keep their existing occurrence order even for one key.
+                        let ordinary_keyed_query = !(selectors.len() == 1
+                            && selectors[0].eq_ignore_ascii_case("ARGS_GET"))
+                            && same_keyed_query_contexts(&leaf_matched_contexts);
                         let ordinary_name_pattern = matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
                         if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(

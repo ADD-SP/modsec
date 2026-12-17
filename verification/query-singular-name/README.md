@@ -33,3 +33,7 @@ cargo clippy --locked -p modsec --all-targets -- -D warnings
 ## Safety inventory
 
 No unsafe block, FFI, dependency or thread/lifetime contract changed directly. Changed observable label bytes can indirectly reach later operator operands through macros/TX. Driver was alerted for independent §6.4 assessment of existing safe wrappers `modsec::detector::{detect_sqli,detect_xss}` and extern declarations `modsec_detect_sqli`, `modsec_detect_xss`. Ordinary functional tests here do not substitute for Safety evidence or authorize detector execution.
+
+### Retained order regression and routing correction
+
+Exact-head job `job-0000000000004663` exposed a real intermediate regression: a qualified name was mistaken by `same_keyed_query_contexts` for evidence that the selector itself was keyed, reversing two distinct values under one bare key. The retained order test failed and was not weakened. The follow-up excludes a declared standalone bare ARGS_GET selector from that keyed-origin route; keyed selectors' replay logic remains unchanged. `order.conf`/`order.uris` reproduce the existing six corrected-label cases plus no-hit control. `order.native.out` and `order.rust.out` agree exactly for all seven; values/order and same-rule/subsequent logdata are all retained. This is additional paired evidence for correcting the former `direct key=value` expectations to `direct ARGS_GET:key=value`. Use the same client commands with `order.conf` and `order.uris`. Earlier successful checks remain attributable to their own revision; affected checks are rerun on the updated head.

@@ -19,3 +19,7 @@
 ## Safety 清单
 
 未直接修改 unsafe 块、FFI、依赖、线程或生命周期契约。但名称字节可经宏/TX 间接进入后续操作符参数。已通知 Driver 独立评估 §6.4 既有安全包装函数 `modsec::detector::{detect_sqli,detect_xss}` 及外部声明 `modsec_detect_sqli`、`modsec_detect_xss`。这里的普通功能测试不代替 Safety 证据，也不授权运行检测器。
+
+### 既有顺序回归与来源路由修正
+
+精确版本任务 `job-0000000000004663` 暴露了真实中间回归：`same_keyed_query_contexts` 将补全后的名称误认为选择器本身具名，导致裸集合单键下两个不同值的顺序反转。既有顺序测试失败，未削弱断言。后续修正排除“声明为独立裸 ARGS_GET”的具名来源路由，真正具名选择器的重放逻辑不变。`order.conf`/`order.uris` 复现既有六个更正名称的例子及一个无匹配控制；`order.native.out` 与 `order.rust.out` 七组完全一致，保留值、顺序及同规则/后续 logdata。这为将旧 `direct key=value` 预期更正为 `direct ARGS_GET:key=value` 提供了补充成对证据。复现时使用相同客户端命令，换成 `order.conf` 和 `order.uris`。早先成功检查仍归属各自版本；受影响检查在更新版本重跑。
