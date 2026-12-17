@@ -2,7 +2,7 @@
 
 对于单个普通、非链式 `ARGS_GET:<name>` 选择器，在启用 `capture` 且 TX 赋值依赖捕获值时，每个匹配的物理查询项现在会将自身捕获及对应输入传给即时赋值展开。每项赋值顺序采用实测 ModSecurity v3.0.17 顺序；同一项及前序项的写入对后续依赖赋值可见。该条件匹配在公开事务结果中仍只保留一条规则消息，最终捕获仍是操作符遍历中最后适用的捕获。
 
-永久回归位于 `t1205_keyed_args_get` 集成测试二进制的 `repeated_capture_effects` 子模块，覆盖 1/2/3 项、未匹配及重复值、交错查询键、下游 RHS 依赖、规则消息数量、最终捕获、新事务隔离以及仅执行一次的标签/自定义动作。既有 `multi_match`、标量及相邻选择器行为仍由各自测试覆盖。未命中时，尚未初始化的 TX 变量保持不存在。
+永久回归位于 `ordinary_macro_setvars` 集成测试二进制的 `t1205_keyed_args_get::repeated_capture_effects` 子模块，覆盖 1/2/3 项、未匹配及重复值、交错查询键、下游 RHS 依赖、规则消息数量、最终捕获、新事务隔离以及仅执行一次的标签/自定义动作。可用 `cargo test -p modsec --test ordinary_macro_setvars t1205_keyed_args_get::repeated_capture_effects::` 单独运行。既有 `multi_match`、标量及相邻选择器行为仍由各自测试覆盖。未命中时，尚未初始化的 TX 变量保持不存在。
 
 ## 兼容性证据与范围
 
