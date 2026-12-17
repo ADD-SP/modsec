@@ -129,11 +129,14 @@ peg::parser! {
             ("msg:" / "MSG:" / "Msg:" / "tag:" / "TAG:" / "Tag:")
             (!['#'] [_])*
         rule action_field() = quoted() / bare_metadata_action()
-        // Ordinary SecRule logdata may itself contain a double-quoted value
-        // inside the double-quoted action envelope. Keep this exception
-        // scoped to logdata; arbitrary nested quotes remain syntax errors.
+        // Single-quoted message metadata retains literal double quotes inside
+        // the outer action envelope. Other nested double quotes still require
+        // the existing logdata-specific form or escaping.
         rule action_payload_unit() =
-            (("logdata:" / "LOGDATA:" / "Logdata:")
+            (("logdata:" / "LOGDATA:" / "Logdata:"
+                / "msg:" / "MSG:" / "Msg:" / "tag:" / "TAG:" / "Tag:")
+                "'" (!"'" [_])* "'")
+            / (("logdata:" / "LOGDATA:" / "Logdata:")
                 "\"" (!"\"" "\\" [_] / !"\"" [_])* "\"")
             / (!"\"" "\\" [_] / !"\"" [_])
         rule rule_action_payload() = action_payload_unit()*
@@ -584,6 +587,21 @@ mod tests {
             parse(r#"SecRule REQUEST_METHOD "@streq GET" "id:8,phase:1,pass,msg:"fruit label"""#)
                 .is_err()
         );
+    }
+
+    #[test]
+    fn single_quoted_message_metadata_retains_nested_quotes_and_commas() {
+        for action in [
+            r#"msg:'quince "red, note"'"#,
+            r#"tag:'pear "red, stamp"'"#,
+            r#"logdata:'plum "red, crate"'"#,
+        ] {
+            let source =
+                format!("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:8,phase:1,pass,{action}\"");
+            let parsed = parse(&source).unwrap();
+            assert!(parsed.actions_closed);
+            assert_eq!(parsed.actions, format!("\"id:8,phase:1,pass,{action}\""));
+        }
     }
 
     #[test]

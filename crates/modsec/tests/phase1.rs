@@ -1,5 +1,30 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[test]
+fn section_2_1_get_post_get_ruleset_is_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap();
+
+    let mut first = rules.transaction(Request::with_uri(b"GET", b"/example"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+
+    let mut second = rules.transaction(Request::with_uri(b"POST", b"/example"));
+    assert_eq!(
+        second.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 1001,
+        }
+    );
+
+    let mut third = rules.transaction(Request::with_uri(b"GET", b"/example"));
+    assert_eq!(third.process_request_headers().unwrap(), Outcome::Continue);
+}
+
 #[path = "phase1/html_entity_tests.rs"]
 mod html_entity_tests;
 #[path = "collection_state/setrsc.rs"]

@@ -40,46 +40,65 @@ impl Error for IpMatchError {}
 impl IpMatch {
     /// Compile a comma-separated list of literal addresses/CIDRs.
     pub fn parse(list: &str) -> Result<Self, IpMatchError> {
+        let (matcher, result) = Self::initialize(list);
+        result.map(|()| matcher)
+    }
+
+    /// Initialize the real matcher while preserving initialization failure separately.
+    ///
+    /// This verification-only entry point models the upstream unit harness, which
+    /// evaluates even after failed initialization. Entries inserted before the first
+    /// error remain available. It does not admit an invalid production rule: use
+    /// [`Self::parse`] for compilation. No file or network input is read.
+    #[cfg(feature = "verification-components")]
+    pub fn initialize_component(list: &str) -> (Self, Result<(), IpMatchError>) {
+        Self::initialize(list)
+    }
+
+    fn initialize(list: &str) -> (Self, Result<(), IpMatchError>) {
         let mut networks = Vec::new();
-        // `std::getline` in v3.0.17 removes only LF; in particular, CR from
-        // CRLF input remains part of the token and is rejected by inet_pton.
-        for line in list.split_terminator('\n') {
-            let line = line.split('#').next().unwrap_or("");
-            // v3.0.17 uses `strtok_r` on commas: adjacent/leading/trailing
-            // delimiters are skipped, but tokens are passed verbatim onward.
-            for item in line.split(',').filter(|s| !s.is_empty()) {
-                let (addr, prefix) = match item.split_once('/') {
-                    Some((addr, prefix)) => {
-                        let address = IpAddr::from_str(addr)
-                            .map_err(|_| IpMatchError { entry: item.into() })?;
-                        let bits = match address {
-                            IpAddr::V4(_) => 32,
-                            IpAddr::V6(_) => 128,
-                        };
-                        let prefix = prefix
-                            .parse::<u8>()
-                            .ok()
-                            .filter(|p| *p <= bits)
-                            .ok_or_else(|| IpMatchError { entry: item.into() })?;
-                        (address, prefix)
-                    }
-                    None => {
-                        let address = IpAddr::from_str(item)
-                            .map_err(|_| IpMatchError { entry: item.into() })?;
-                        let bits = match address {
-                            IpAddr::V4(_) => 32,
-                            IpAddr::V6(_) => 128,
-                        };
-                        (address, bits)
-                    }
-                };
-                networks.push(IpNetwork {
-                    address: addr,
-                    prefix,
-                });
+        let result = (|| {
+            // `std::getline` in v3.0.17 removes only LF; in particular, CR from
+            // CRLF input remains part of the token and is rejected by inet_pton.
+            for line in list.split_terminator('\n') {
+                let line = line.split('#').next().unwrap_or("");
+                // v3.0.17 uses `strtok_r` on commas: adjacent/leading/trailing
+                // delimiters are skipped, but tokens are passed verbatim onward.
+                for item in line.split(',').filter(|s| !s.is_empty()) {
+                    let (addr, prefix) = match item.split_once('/') {
+                        Some((addr, prefix)) => {
+                            let address = IpAddr::from_str(addr)
+                                .map_err(|_| IpMatchError { entry: item.into() })?;
+                            let bits = match address {
+                                IpAddr::V4(_) => 32,
+                                IpAddr::V6(_) => 128,
+                            };
+                            let prefix = prefix
+                                .parse::<u8>()
+                                .ok()
+                                .filter(|p| *p <= bits)
+                                .ok_or_else(|| IpMatchError { entry: item.into() })?;
+                            (address, prefix)
+                        }
+                        None => {
+                            let address = IpAddr::from_str(item)
+                                .map_err(|_| IpMatchError { entry: item.into() })?;
+                            let bits = match address {
+                                IpAddr::V4(_) => 32,
+                                IpAddr::V6(_) => 128,
+                            };
+                            (address, bits)
+                        }
+                    };
+                    networks.push(IpNetwork {
+                        address: addr,
+                        prefix,
+                    });
+                }
             }
-        }
-        Ok(Self { networks })
+            Ok(())
+        })();
+        (Self { networks }, result)
     }
 
     /// Test a byte subject. Non-UTF-8 or malformed subjects never match.

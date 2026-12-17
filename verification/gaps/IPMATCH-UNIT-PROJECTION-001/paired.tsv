@@ -1,0 +1,8 @@
+id	expected-component	native-init	native-component	rust-init	rust-component	assertion
+original-16	0	0	0	0	0	pass
+documentation-invalid	0	0	0	0	0	pass
+documentation-match	1	1	1	1	1	pass
+documentation-outside	0	1	0	1	0	pass
+documentation-exact	1	1	1	1	1	pass
+documentation-empty	0	1	0	1	0	pass
+documentation-partial	1	0	1	0	1	pass

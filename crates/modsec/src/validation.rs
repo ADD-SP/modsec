@@ -48,7 +48,22 @@ impl ByteRange {
     /// Compile comma-separated byte values and inclusive ranges (for example
     /// `32,34,42-59,65-90`). Values follow decimal `stoi` prefix parsing.
     pub fn parse(parameter: &[u8]) -> Result<Self, ByteRangeError> {
-        let mut allowed = [0; 4];
+        let (range, initialized) = Self::compile_component(parameter);
+        initialized?;
+        Ok(range)
+    }
+
+    // The native component constructs a zeroed table, then initializes it in
+    // place. Retain both actual results internally: public rule admission must
+    // discard the component on error, while UNIT can observe initialization
+    // separately from evaluation. No verification code is used by production.
+    fn compile_component(parameter: &[u8]) -> (Self, Result<(), ByteRangeError>) {
+        let mut range = Self { allowed: [0; 4] };
+        let initialized = range.initialize(parameter);
+        (range, initialized)
+    }
+
+    fn initialize(&mut self, parameter: &[u8]) -> Result<(), ByteRangeError> {
         let mut offset = 0;
         for item in parameter.split(|b| *b == b',') {
             if item.is_empty() {
@@ -74,11 +89,11 @@ impl ByteRange {
                 });
             }
             for value in start..=end {
-                allowed[value as usize / 64] |= 1u64 << (value % 64);
+                self.allowed[value as usize / 64] |= 1u64 << (value % 64);
             }
             offset += item.len() + 1;
         }
-        Ok(Self { allowed })
+        Ok(())
     }
 
     /// Return true when any input byte falls outside the allowed set.
@@ -224,6 +239,64 @@ mod tests {
         assert!(ByteRange::parse(b"256tail").is_err());
         assert!(ByteRange::parse(&[b'9'; 128]).is_err());
     }
+    mod ordinary_unit_range_components {
+        use super::*;
+
+        #[test]
+        fn original_ordinals_one_through_three() {
+            // Exact source records are retained in the paired evidence. The
+            // original UNIT loader assigns YAJL_GET_STRING to std::string;
+            // therefore JSON U+0000 becomes empty before component evaluation.
+            // This is a verification-only input projection, not engine behavior.
+            for (ordinal, parameter, original_input, expected) in [
+                (1, b"".as_slice(), b"TestCase".as_slice(), true),
+                (2, b"xxx".as_slice(), b"TestCase".as_slice(), true),
+                (3, b"xxx".as_slice(), b"\0".as_slice(), false),
+            ] {
+                let input_end = original_input
+                    .iter()
+                    .position(|byte| *byte == 0)
+                    .unwrap_or(original_input.len());
+                let effective_input = &original_input[..input_end];
+                let (component, initialized) = ByteRange::compile_component(parameter);
+                let error = initialized.unwrap_err();
+                assert_eq!(error.offset, 0, "ordinal {ordinal}");
+                assert_eq!(
+                    error.kind,
+                    if ordinal == 1 {
+                        ByteRangeErrorKind::EmptyItem
+                    } else {
+                        ByteRangeErrorKind::InvalidInteger
+                    },
+                    "ordinal {ordinal}"
+                );
+                let actual = component.matches(effective_input);
+                assert_eq!(actual, expected, "ordinal {ordinal}");
+                // Component execution never changes public admission.
+                assert_eq!(ByteRange::parse(parameter).unwrap_err(), error);
+                println!(
+                    "ordinal={ordinal} init=false effective_len={} actual={} expected={} assertion={}",
+                    effective_input.len(),
+                    actual as u8,
+                    expected as u8,
+                    actual == expected
+                );
+            }
+        }
+
+        #[test]
+        fn ordinary_initialized_component_and_public_parser_share_evaluation() {
+            let (component, initialized) = ByteRange::compile_component(b"65-90");
+            assert_eq!(initialized, Ok(()));
+            let admitted = ByteRange::parse(b"65-90").unwrap();
+            assert_eq!(component, admitted);
+            for (text, expected) in [(b"ABC".as_slice(), false), (b"Hello", true), (b"", false)] {
+                assert_eq!(component.matches(text), expected);
+                assert_eq!(admitted.matches(text), expected);
+            }
+        }
+    }
+
     #[test]
     fn url_encoding_checks_empty_valid_and_malformed() {
         assert!(!invalid_url_encoding(b""));

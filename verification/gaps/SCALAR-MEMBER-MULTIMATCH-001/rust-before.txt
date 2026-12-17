@@ -1,0 +1,340 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 10.47s
+     Running tests/chained_rules.rs (target/debug/build/modsec/eb798566e77213df/out/chained_rules-eb798566e77213df)
+
+running 8 tests
+published
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+942301|parent|
+942302|count=1|
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+942301|parent|
+942302|count=1|
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+942301|parent|
+942302|count=1|
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+942301|parent|
+942302|count=1|
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+942302|count=|
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+942301|parent|
+942302|count=1|
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+942301|parent|
+942302|count=1|
+
+
+thread 'scalar_member_rounds::published_scalar_member_observation' (1302) panicked at crates/modsec/tests/chained_rules/scalar_member_rounds.rs:30:5:
+assertion `left == right` failed: published
+  left: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301|parent|\n942302|count=1|\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n942301|parent|\n942302|count=1|\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301|parent|\n942302|count=1|\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301|parent|\n942302|count=1|\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n942302|count=|\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301|parent|\n942302|count=1|\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301|parent|\n942302|count=1|\n"
+ right: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301||\n942301||\n942301|parent|\n942302|count=2|\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n942301||\n942301||\n942301|parent|\n942302|count=2|\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301||\n942301|parent|\n942302|count=1|\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301||\n942301|parent|\n942302|count=1|\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n942302|count=|\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301||\n942301||\n942301|parent|\n942302|count=2|\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n942301||\n942301||\n942301|parent|\n942302|count=2|\n"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test scalar_member_rounds::published_scalar_member_observation ... FAILED
+interior
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0
+952303|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1
+
+
+thread 'scalar_member_rounds::interior_scalar_member_rounds_before_open_or_closed_gate' (1301) panicked at crates/modsec/tests/chained_rules/scalar_member_rounds.rs:30:5:
+assertion `left == right` failed: interior
+  left: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0\n952303|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1\n"
+ right: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952302|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0\n952303|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1\n"
+test scalar_member_rounds::interior_scalar_member_rounds_before_open_or_closed_gate ... FAILED
+identity
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0
+952303|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1
+
+
+thread 'scalar_member_rounds::scalar_member_adjacent_identity_rounds_are_not_repeated' (1303) panicked at crates/modsec/tests/chained_rules/scalar_member_rounds.rs:30:5:
+assertion `left == right` failed: identity
+  left: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0\n952303|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=1\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=1\n"
+ right: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952302|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0\n952303|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1\n"
+test scalar_member_rounds::scalar_member_adjacent_identity_rounds_are_not_repeated ... FAILED
+return
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1
+952302|readback|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1
+952303|readback|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=1;path=//DAMSON?gate=closed;capture=DAMSON;child=0
+952303|readback|n=1;path=//DAMSON?gate=closed;capture=DAMSON;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=DAMSON;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=DAMSON;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=DAMSON;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=DAMSON;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=DAMSON;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=DAMSON;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1
+952302|readback|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1
+952303|readback|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=DAMSON;child=1
+952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=DAMSON;child=1
+952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=DAMSON;child=1
+
+
+thread 'scalar_member_rounds::scalar_member_rounds_return_to_prior_spelling' (1304) panicked at crates/modsec/tests/chained_rules/scalar_member_rounds.rs:30:5:
+assertion `left == right` failed: return
+  left: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1\n952302|readback|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1\n952303|readback|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=1;path=//DAMSON?gate=closed;capture=DAMSON;child=0\n952303|readback|n=1;path=//DAMSON?gate=closed;capture=DAMSON;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=DAMSON;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=DAMSON;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=DAMSON;child=1\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=DAMSON;child=1\n952302|readback|n=1;path=//damson?gate=open;capture=DAMSON;child=1\n952303|readback|n=1;path=//damson?gate=open;capture=DAMSON;child=1\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1\n952302|readback|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1\n952303|readback|n=1;path=//DAMSON?gate=open;capture=DAMSON;child=1\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=DAMSON;child=1\n952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=DAMSON;child=1\n952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=DAMSON;child=1\n"
+ right: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301||\n952301|parent|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952302|readback|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952303|readback|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301||\n952302|readback|n=3;path=//DAMSON?gate=closed//damson?gate=closed//DAMSON?GATE=CLOSED;capture=DAMSON;child=0\n952303|readback|n=3;path=//DAMSON?gate=closed//damson?gate=closed//DAMSON?GATE=CLOSED;capture=DAMSON;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952302|readback|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952303|readback|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952302|readback|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952303|readback|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301||\n952301|parent|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952302|readback|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952303|readback|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301||\n952301|parent|n=3;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952302|readback|n=3;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/DAMSON?GATE=OPEN;capture=DAMSON;child=1\n952303|readback|n=3;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/DAMSON?GATE=OPEN;capture=DAMSON;child=1\n"
+test scalar_member_rounds::scalar_member_rounds_return_to_prior_spelling ... FAILED
+string
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=;child=0
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=closed;capture=;child=0
+952302|readback|n=1;path=//damson?gate=closed;capture=;child=0
+952303|readback|n=1;path=//damson?gate=closed;capture=;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=;child=0
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=;child=0
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=;child=0
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=;child=0
+952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=;child=0
+952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=;child=0
+
+
+thread 'scalar_member_rounds::scalar_member_string_rounds_without_capture' (1305) panicked at crates/modsec/tests/chained_rules/scalar_member_rounds.rs:30:5:
+assertion `left == right` failed: string
+  left: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=;child=0\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=closed;capture=;child=0\n952302|readback|n=1;path=//damson?gate=closed;capture=;child=0\n952303|readback|n=1;path=//damson?gate=closed;capture=;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=;child=0\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=;child=0\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=;child=0\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=;child=0\n952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=;child=0\n952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=;child=0\n"
+ right: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=;child=0\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=closed;capture=;child=0\n952302|readback|n=1;path=//damson?gate=closed;capture=;child=0\n952303|readback|n=1;path=//damson?gate=closed;capture=;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=;child=0\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=;child=0\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=;child=0\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=;child=0\n952302|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=;child=0\n952303|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=;child=0\n"
+single
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=1;path=//damson?gate=closed;capture=damson;child=0
+952303|readback|n=1;path=//damson?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+
+test scalar_member_rounds::scalar_member_string_rounds_without_capture ... FAILED
+test scalar_member_rounds::scalar_member_without_multimatch_keeps_final_only ... ok
+terminal
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=0
+952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=0
+952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=0
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//DAMSON?gate=closed;capture=damson;child=0
+952302|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0
+952303|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=0
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=0
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=0
+952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=0
+952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=0
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=0
+952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=0
+952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=0
+
+
+thread 'scalar_member_rounds::terminal_scalar_member_rounds' (1307) panicked at crates/modsec/tests/chained_rules/scalar_member_rounds.rs:30:5:
+assertion `left == right` failed: terminal
+  left: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=0\n952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=0\n952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=0\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//DAMSON?gate=closed;capture=damson;child=0\n952302|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0\n952303|readback|n=1;path=//DAMSON?gate=closed;capture=damson;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=0\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=0\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//DAMSON?gate=open;capture=damson;child=0\n952302|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=0\n952303|readback|n=1;path=//DAMSON?gate=open;capture=damson;child=0\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=0\n952302|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=0\n952303|readback|n=1;path=//ORCHARD/damson?gate=open;capture=damson;child=0\n"
+ right: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0\n952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0\n952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0\n952302|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0\n952303|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=0\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301|parent|n=1;path=//damson?gate=open;capture=damson;child=0\n952302|readback|n=1;path=//damson?gate=open;capture=damson;child=0\n952303|readback|n=1;path=//damson?gate=open;capture=damson;child=0\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0\n952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0\n952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=0\n952302|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=0\n952303|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=0\n"
+test scalar_member_rounds::terminal_scalar_member_rounds ... FAILED
+two
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=2;path=//DAMSON?gate=closed//DAMSON?gate=closed;capture=damson;child=0
+952303|readback|n=2;path=//DAMSON?gate=closed//DAMSON?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=2;path=//ORCHARD/damson?gate=open//ORCHARD/damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//ORCHARD/damson?gate=open//ORCHARD/damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//ORCHARD/damson?gate=open//ORCHARD/damson?gate=open;capture=damson;child=1
+
+
+thread 'scalar_member_rounds::two_scalar_members_commit_only_their_own_rounds' (1308) panicked at crates/modsec/tests/chained_rules/scalar_member_rounds.rs:30:5:
+assertion `left == right` failed: two
+  left: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=2;path=//DAMSON?gate=closed//DAMSON?gate=closed;capture=damson;child=0\n952303|readback|n=2;path=//DAMSON?gate=closed//DAMSON?gate=closed;capture=damson;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//DAMSON?gate=open//DAMSON?gate=open;capture=damson;child=1\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301|parent|n=2;path=//ORCHARD/damson?gate=open//ORCHARD/damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//ORCHARD/damson?gate=open//ORCHARD/damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//ORCHARD/damson?gate=open//ORCHARD/damson?gate=open;capture=damson;child=1\n"
+ right: "/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301||\n952301||\n952301|parent|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n/DAMSON?gate=closed result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301||\n952301||\n952302|readback|n=4;path=//DAMSON?gate=closed//damson?gate=closed//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0\n952303|readback|n=4;path=//DAMSON?gate=closed//damson?gate=closed//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0\n/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n/Damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301|parent|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1\n/plum?gate=open result=1\nlater=1,1,1,1 intervention=0\n952302|readback|n=0;path=;capture=;child=0\n952303|readback|n=0;path=;capture=;child=0\n/DAMSON?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301||\n952301||\n952301|parent|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952302|readback|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n952303|readback|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1\n/ORCHARD/damson?gate=open result=1\nlater=1,1,1,1 intervention=0\n952301||\n952301||\n952301||\n952301||\n952301|parent|n=4;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1\n952302|readback|n=4;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1\n952303|readback|n=4;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1\n"
+test scalar_member_rounds::two_scalar_members_commit_only_their_own_rounds ... FAILED
+
+failures:
+
+failures:
+    scalar_member_rounds::interior_scalar_member_rounds_before_open_or_closed_gate
+    scalar_member_rounds::published_scalar_member_observation
+    scalar_member_rounds::scalar_member_adjacent_identity_rounds_are_not_repeated
+    scalar_member_rounds::scalar_member_rounds_return_to_prior_spelling
+    scalar_member_rounds::scalar_member_string_rounds_without_capture
+    scalar_member_rounds::terminal_scalar_member_rounds
+    scalar_member_rounds::two_scalar_members_commit_only_their_own_rounds
+
+test result: FAILED. 1 passed; 7 failed; 0 ignored; 0 measured; 83 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p modsec --test chained_rules`

@@ -1,0 +1,489 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.63s
+     Running tests/message_logging.rs (target/debug/build/modsec/4db08a0fe4960cdd/out/message_logging-4db08a0fe4960cdd)
+
+running 1 test
+header-matched_var-basic/0 TX name=MATCHED_VAR
+header-matched_var-basic/0 TX value=cedar
+header-matched_var-basic/0 TX tail=<absent>
+header-matched_var-basic/0 LOG 252611 MATCHED_VAR|cedar|
+header-matched_var-basic/0 LOG 252612 MATCHED_VAR|cedar|
+header-matched_var-basic/0 LOG 252615 MATCHED_VAR|cedar|
+header-matched_var-basic/1 TX name=<absent>
+header-matched_var-basic/1 TX value=<absent>
+header-matched_var-basic/1 TX tail=<absent>
+header-matched_var-basic/1 LOG 252611 ||
+header-matched_var-basic/1 LOG 252612 ||
+header-matched_var-basic/1 LOG 252615 ||
+header-matched_var-basic/2 TX name=<absent>
+header-matched_var-basic/2 TX value=<absent>
+header-matched_var-basic/2 TX tail=<absent>
+header-matched_var-basic/2 LOG 252611 ||
+header-matched_var-basic/2 LOG 252612 ||
+header-matched_var-basic/2 LOG 252615 ||
+header-matched_var-basic/3 TX name=<absent>
+header-matched_var-basic/3 TX value=<absent>
+header-matched_var-basic/3 TX tail=<absent>
+header-matched_var-basic/3 LOG 252611 ||
+header-matched_var-basic/3 LOG 252612 ||
+header-matched_var-basic/3 LOG 252615 ||
+header-matched_var-basic/4 TX name=MATCHED_VAR
+header-matched_var-basic/4 TX value=cedar
+header-matched_var-basic/4 TX tail=<absent>
+header-matched_var-basic/4 LOG 252611 MATCHED_VAR|cedar|
+header-matched_var-basic/4 LOG 252612 MATCHED_VAR|cedar|
+header-matched_var-basic/4 LOG 252615 MATCHED_VAR|cedar|
+header-matched_var-miss/0 TX name=<absent>
+header-matched_var-miss/0 TX value=<absent>
+header-matched_var-miss/0 TX tail=<absent>
+header-matched_var-miss/0 LOG 252611 ||
+header-matched_var-miss/0 LOG 252612 ||
+header-matched_var-miss/0 LOG 252615 ||
+header-matched_var-miss/1 TX name=<absent>
+header-matched_var-miss/1 TX value=<absent>
+header-matched_var-miss/1 TX tail=<absent>
+header-matched_var-miss/1 LOG 252611 ||
+header-matched_var-miss/1 LOG 252612 ||
+header-matched_var-miss/1 LOG 252615 ||
+header-matched_var-miss/2 TX name=<absent>
+header-matched_var-miss/2 TX value=<absent>
+header-matched_var-miss/2 TX tail=<absent>
+header-matched_var-miss/2 LOG 252611 ||
+header-matched_var-miss/2 LOG 252612 ||
+header-matched_var-miss/2 LOG 252615 ||
+header-matched_var-miss/3 TX name=<absent>
+header-matched_var-miss/3 TX value=<absent>
+header-matched_var-miss/3 TX tail=<absent>
+header-matched_var-miss/3 LOG 252611 ||
+header-matched_var-miss/3 LOG 252612 ||
+header-matched_var-miss/3 LOG 252615 ||
+header-matched_var-miss/4 TX name=<absent>
+header-matched_var-miss/4 TX value=<absent>
+header-matched_var-miss/4 TX tail=<absent>
+header-matched_var-miss/4 LOG 252611 ||
+header-matched_var-miss/4 LOG 252612 ||
+header-matched_var-miss/4 LOG 252615 ||
+header-matched_var-standalone/0 TX name=<absent>
+header-matched_var-standalone/0 TX value=<absent>
+header-matched_var-standalone/0 TX tail=<absent>
+header-matched_var-standalone/0 LOG 252611 ||
+header-matched_var-standalone/0 LOG 252612 ||
+header-matched_var-standalone/0 LOG 252615 ||
+header-matched_var-standalone/1 TX name=<absent>
+header-matched_var-standalone/1 TX value=<absent>
+header-matched_var-standalone/1 TX tail=<absent>
+header-matched_var-standalone/1 LOG 252611 ||
+header-matched_var-standalone/1 LOG 252612 ||
+header-matched_var-standalone/1 LOG 252615 ||
+header-matched_var-standalone/2 TX name=<absent>
+header-matched_var-standalone/2 TX value=<absent>
+header-matched_var-standalone/2 TX tail=<absent>
+header-matched_var-standalone/2 LOG 252611 ||
+header-matched_var-standalone/2 LOG 252612 ||
+header-matched_var-standalone/2 LOG 252615 ||
+header-matched_var-standalone/3 TX name=<absent>
+header-matched_var-standalone/3 TX value=<absent>
+header-matched_var-standalone/3 TX tail=<absent>
+header-matched_var-standalone/3 LOG 252611 ||
+header-matched_var-standalone/3 LOG 252612 ||
+header-matched_var-standalone/3 LOG 252615 ||
+header-matched_var-standalone/4 TX name=<absent>
+header-matched_var-standalone/4 TX value=<absent>
+header-matched_var-standalone/4 TX tail=<absent>
+header-matched_var-standalone/4 LOG 252611 ||
+header-matched_var-standalone/4 LOG 252612 ||
+header-matched_var-standalone/4 LOG 252615 ||
+header-matched_var-tail/0 TX name=MATCHED_VAR
+header-matched_var-tail/0 TX value=cedar
+header-matched_var-tail/0 TX tail=MATCHED_VAR_NAME
+header-matched_var-tail/0 LOG 252611 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+header-matched_var-tail/0 LOG 252612 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+header-matched_var-tail/0 LOG 252615 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+header-matched_var-tail/1 TX name=<absent>
+header-matched_var-tail/1 TX value=<absent>
+header-matched_var-tail/1 TX tail=<absent>
+header-matched_var-tail/1 LOG 252611 ||
+header-matched_var-tail/1 LOG 252612 ||
+header-matched_var-tail/1 LOG 252615 ||
+header-matched_var-tail/2 TX name=<absent>
+header-matched_var-tail/2 TX value=<absent>
+header-matched_var-tail/2 TX tail=<absent>
+header-matched_var-tail/2 LOG 252611 ||
+header-matched_var-tail/2 LOG 252612 ||
+header-matched_var-tail/2 LOG 252615 ||
+header-matched_var-tail/3 TX name=<absent>
+header-matched_var-tail/3 TX value=<absent>
+header-matched_var-tail/3 TX tail=<absent>
+header-matched_var-tail/3 LOG 252611 ||
+header-matched_var-tail/3 LOG 252612 ||
+header-matched_var-tail/3 LOG 252615 ||
+header-matched_var-tail/4 TX name=MATCHED_VAR
+header-matched_var-tail/4 TX value=cedar
+header-matched_var-tail/4 TX tail=MATCHED_VAR_NAME
+header-matched_var-tail/4 LOG 252611 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+header-matched_var-tail/4 LOG 252612 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+header-matched_var-tail/4 LOG 252615 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+header-matched_var_name-basic/0 TX name=MATCHED_VAR_NAME
+header-matched_var_name-basic/0 TX value=REQUEST_HEADERS:X-Garden
+header-matched_var_name-basic/0 TX tail=<absent>
+header-matched_var_name-basic/0 LOG 252611 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|
+header-matched_var_name-basic/0 LOG 252612 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|
+header-matched_var_name-basic/0 LOG 252615 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|
+header-matched_var_name-basic/1 TX name=<absent>
+header-matched_var_name-basic/1 TX value=<absent>
+header-matched_var_name-basic/1 TX tail=<absent>
+header-matched_var_name-basic/1 LOG 252611 ||
+header-matched_var_name-basic/1 LOG 252612 ||
+header-matched_var_name-basic/1 LOG 252615 ||
+header-matched_var_name-basic/2 TX name=<absent>
+header-matched_var_name-basic/2 TX value=<absent>
+header-matched_var_name-basic/2 TX tail=<absent>
+header-matched_var_name-basic/2 LOG 252611 ||
+header-matched_var_name-basic/2 LOG 252612 ||
+header-matched_var_name-basic/2 LOG 252615 ||
+header-matched_var_name-basic/3 TX name=<absent>
+header-matched_var_name-basic/3 TX value=<absent>
+header-matched_var_name-basic/3 TX tail=<absent>
+header-matched_var_name-basic/3 LOG 252611 ||
+header-matched_var_name-basic/3 LOG 252612 ||
+header-matched_var_name-basic/3 LOG 252615 ||
+header-matched_var_name-basic/4 TX name=MATCHED_VAR_NAME
+header-matched_var_name-basic/4 TX value=REQUEST_HEADERS:X-Garden
+header-matched_var_name-basic/4 TX tail=<absent>
+header-matched_var_name-basic/4 LOG 252611 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|
+header-matched_var_name-basic/4 LOG 252612 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|
+header-matched_var_name-basic/4 LOG 252615 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|
+header-matched_var_name-miss/0 TX name=<absent>
+header-matched_var_name-miss/0 TX value=<absent>
+header-matched_var_name-miss/0 TX tail=<absent>
+header-matched_var_name-miss/0 LOG 252611 ||
+header-matched_var_name-miss/0 LOG 252612 ||
+header-matched_var_name-miss/0 LOG 252615 ||
+header-matched_var_name-miss/1 TX name=<absent>
+header-matched_var_name-miss/1 TX value=<absent>
+header-matched_var_name-miss/1 TX tail=<absent>
+header-matched_var_name-miss/1 LOG 252611 ||
+header-matched_var_name-miss/1 LOG 252612 ||
+header-matched_var_name-miss/1 LOG 252615 ||
+header-matched_var_name-miss/2 TX name=<absent>
+header-matched_var_name-miss/2 TX value=<absent>
+header-matched_var_name-miss/2 TX tail=<absent>
+header-matched_var_name-miss/2 LOG 252611 ||
+header-matched_var_name-miss/2 LOG 252612 ||
+header-matched_var_name-miss/2 LOG 252615 ||
+header-matched_var_name-miss/3 TX name=<absent>
+header-matched_var_name-miss/3 TX value=<absent>
+header-matched_var_name-miss/3 TX tail=<absent>
+header-matched_var_name-miss/3 LOG 252611 ||
+header-matched_var_name-miss/3 LOG 252612 ||
+header-matched_var_name-miss/3 LOG 252615 ||
+header-matched_var_name-miss/4 TX name=<absent>
+header-matched_var_name-miss/4 TX value=<absent>
+header-matched_var_name-miss/4 TX tail=<absent>
+header-matched_var_name-miss/4 LOG 252611 ||
+header-matched_var_name-miss/4 LOG 252612 ||
+header-matched_var_name-miss/4 LOG 252615 ||
+header-matched_var_name-standalone/0 TX name=<absent>
+header-matched_var_name-standalone/0 TX value=<absent>
+header-matched_var_name-standalone/0 TX tail=<absent>
+header-matched_var_name-standalone/0 LOG 252611 ||
+header-matched_var_name-standalone/0 LOG 252612 ||
+header-matched_var_name-standalone/0 LOG 252615 ||
+header-matched_var_name-standalone/1 TX name=<absent>
+header-matched_var_name-standalone/1 TX value=<absent>
+header-matched_var_name-standalone/1 TX tail=<absent>
+header-matched_var_name-standalone/1 LOG 252611 ||
+header-matched_var_name-standalone/1 LOG 252612 ||
+header-matched_var_name-standalone/1 LOG 252615 ||
+header-matched_var_name-standalone/2 TX name=<absent>
+header-matched_var_name-standalone/2 TX value=<absent>
+header-matched_var_name-standalone/2 TX tail=<absent>
+header-matched_var_name-standalone/2 LOG 252611 ||
+header-matched_var_name-standalone/2 LOG 252612 ||
+header-matched_var_name-standalone/2 LOG 252615 ||
+header-matched_var_name-standalone/3 TX name=<absent>
+header-matched_var_name-standalone/3 TX value=<absent>
+header-matched_var_name-standalone/3 TX tail=<absent>
+header-matched_var_name-standalone/3 LOG 252611 ||
+header-matched_var_name-standalone/3 LOG 252612 ||
+header-matched_var_name-standalone/3 LOG 252615 ||
+header-matched_var_name-standalone/4 TX name=<absent>
+header-matched_var_name-standalone/4 TX value=<absent>
+header-matched_var_name-standalone/4 TX tail=<absent>
+header-matched_var_name-standalone/4 LOG 252611 ||
+header-matched_var_name-standalone/4 LOG 252612 ||
+header-matched_var_name-standalone/4 LOG 252615 ||
+header-matched_var_name-tail/0 TX name=MATCHED_VAR_NAME
+header-matched_var_name-tail/0 TX value=REQUEST_HEADERS:X-Garden
+header-matched_var_name-tail/0 TX tail=MATCHED_VAR_NAME
+header-matched_var_name-tail/0 LOG 252611 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|MATCHED_VAR_NAME
+header-matched_var_name-tail/0 LOG 252612 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|MATCHED_VAR_NAME
+header-matched_var_name-tail/0 LOG 252615 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|MATCHED_VAR_NAME
+header-matched_var_name-tail/1 TX name=<absent>
+header-matched_var_name-tail/1 TX value=<absent>
+header-matched_var_name-tail/1 TX tail=<absent>
+header-matched_var_name-tail/1 LOG 252611 ||
+header-matched_var_name-tail/1 LOG 252612 ||
+header-matched_var_name-tail/1 LOG 252615 ||
+header-matched_var_name-tail/2 TX name=<absent>
+header-matched_var_name-tail/2 TX value=<absent>
+header-matched_var_name-tail/2 TX tail=<absent>
+header-matched_var_name-tail/2 LOG 252611 ||
+header-matched_var_name-tail/2 LOG 252612 ||
+header-matched_var_name-tail/2 LOG 252615 ||
+header-matched_var_name-tail/3 TX name=<absent>
+header-matched_var_name-tail/3 TX value=<absent>
+header-matched_var_name-tail/3 TX tail=<absent>
+header-matched_var_name-tail/3 LOG 252611 ||
+header-matched_var_name-tail/3 LOG 252612 ||
+header-matched_var_name-tail/3 LOG 252615 ||
+header-matched_var_name-tail/4 TX name=MATCHED_VAR_NAME
+header-matched_var_name-tail/4 TX value=REQUEST_HEADERS:X-Garden
+header-matched_var_name-tail/4 TX tail=MATCHED_VAR_NAME
+header-matched_var_name-tail/4 LOG 252611 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|MATCHED_VAR_NAME
+header-matched_var_name-tail/4 LOG 252612 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|MATCHED_VAR_NAME
+header-matched_var_name-tail/4 LOG 252615 MATCHED_VAR_NAME|REQUEST_HEADERS:X-Garden|MATCHED_VAR_NAME
+query-matched_var-basic/0 TX name=MATCHED_VAR
+query-matched_var-basic/0 TX value=cedar
+query-matched_var-basic/0 TX tail=<absent>
+query-matched_var-basic/0 LOG 252611 MATCHED_VAR|cedar|
+query-matched_var-basic/0 LOG 252612 MATCHED_VAR|cedar|
+query-matched_var-basic/0 LOG 252615 MATCHED_VAR|cedar|
+query-matched_var-basic/1 TX name=<absent>
+query-matched_var-basic/1 TX value=<absent>
+query-matched_var-basic/1 TX tail=<absent>
+query-matched_var-basic/1 LOG 252611 ||
+query-matched_var-basic/1 LOG 252612 ||
+query-matched_var-basic/1 LOG 252615 ||
+query-matched_var-basic/2 TX name=<absent>
+query-matched_var-basic/2 TX value=<absent>
+query-matched_var-basic/2 TX tail=<absent>
+query-matched_var-basic/2 LOG 252611 ||
+query-matched_var-basic/2 LOG 252612 ||
+query-matched_var-basic/2 LOG 252615 ||
+query-matched_var-basic/3 TX name=<absent>
+query-matched_var-basic/3 TX value=<absent>
+query-matched_var-basic/3 TX tail=<absent>
+query-matched_var-basic/3 LOG 252611 ||
+query-matched_var-basic/3 LOG 252612 ||
+query-matched_var-basic/3 LOG 252615 ||
+query-matched_var-basic/4 TX name=MATCHED_VAR
+query-matched_var-basic/4 TX value=cedar
+query-matched_var-basic/4 TX tail=<absent>
+query-matched_var-basic/4 LOG 252611 MATCHED_VAR|cedar|
+query-matched_var-basic/4 LOG 252612 MATCHED_VAR|cedar|
+query-matched_var-basic/4 LOG 252615 MATCHED_VAR|cedar|
+query-matched_var-miss/0 TX name=<absent>
+query-matched_var-miss/0 TX value=<absent>
+query-matched_var-miss/0 TX tail=<absent>
+query-matched_var-miss/0 LOG 252611 ||
+query-matched_var-miss/0 LOG 252612 ||
+query-matched_var-miss/0 LOG 252615 ||
+query-matched_var-miss/1 TX name=<absent>
+query-matched_var-miss/1 TX value=<absent>
+query-matched_var-miss/1 TX tail=<absent>
+query-matched_var-miss/1 LOG 252611 ||
+query-matched_var-miss/1 LOG 252612 ||
+query-matched_var-miss/1 LOG 252615 ||
+query-matched_var-miss/2 TX name=<absent>
+query-matched_var-miss/2 TX value=<absent>
+query-matched_var-miss/2 TX tail=<absent>
+query-matched_var-miss/2 LOG 252611 ||
+query-matched_var-miss/2 LOG 252612 ||
+query-matched_var-miss/2 LOG 252615 ||
+query-matched_var-miss/3 TX name=<absent>
+query-matched_var-miss/3 TX value=<absent>
+query-matched_var-miss/3 TX tail=<absent>
+query-matched_var-miss/3 LOG 252611 ||
+query-matched_var-miss/3 LOG 252612 ||
+query-matched_var-miss/3 LOG 252615 ||
+query-matched_var-miss/4 TX name=<absent>
+query-matched_var-miss/4 TX value=<absent>
+query-matched_var-miss/4 TX tail=<absent>
+query-matched_var-miss/4 LOG 252611 ||
+query-matched_var-miss/4 LOG 252612 ||
+query-matched_var-miss/4 LOG 252615 ||
+query-matched_var-standalone/0 TX name=<absent>
+query-matched_var-standalone/0 TX value=<absent>
+query-matched_var-standalone/0 TX tail=<absent>
+query-matched_var-standalone/0 LOG 252611 ||
+query-matched_var-standalone/0 LOG 252612 ||
+query-matched_var-standalone/0 LOG 252615 ||
+query-matched_var-standalone/1 TX name=<absent>
+query-matched_var-standalone/1 TX value=<absent>
+query-matched_var-standalone/1 TX tail=<absent>
+query-matched_var-standalone/1 LOG 252611 ||
+query-matched_var-standalone/1 LOG 252612 ||
+query-matched_var-standalone/1 LOG 252615 ||
+query-matched_var-standalone/2 TX name=<absent>
+query-matched_var-standalone/2 TX value=<absent>
+query-matched_var-standalone/2 TX tail=<absent>
+query-matched_var-standalone/2 LOG 252611 ||
+query-matched_var-standalone/2 LOG 252612 ||
+query-matched_var-standalone/2 LOG 252615 ||
+query-matched_var-standalone/3 TX name=<absent>
+query-matched_var-standalone/3 TX value=<absent>
+query-matched_var-standalone/3 TX tail=<absent>
+query-matched_var-standalone/3 LOG 252611 ||
+query-matched_var-standalone/3 LOG 252612 ||
+query-matched_var-standalone/3 LOG 252615 ||
+query-matched_var-standalone/4 TX name=<absent>
+query-matched_var-standalone/4 TX value=<absent>
+query-matched_var-standalone/4 TX tail=<absent>
+query-matched_var-standalone/4 LOG 252611 ||
+query-matched_var-standalone/4 LOG 252612 ||
+query-matched_var-standalone/4 LOG 252615 ||
+query-matched_var-tail/0 TX name=MATCHED_VAR
+query-matched_var-tail/0 TX value=cedar
+query-matched_var-tail/0 TX tail=MATCHED_VAR_NAME
+query-matched_var-tail/0 LOG 252611 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+query-matched_var-tail/0 LOG 252612 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+query-matched_var-tail/0 LOG 252615 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+query-matched_var-tail/1 TX name=<absent>
+query-matched_var-tail/1 TX value=<absent>
+query-matched_var-tail/1 TX tail=<absent>
+query-matched_var-tail/1 LOG 252611 ||
+query-matched_var-tail/1 LOG 252612 ||
+query-matched_var-tail/1 LOG 252615 ||
+query-matched_var-tail/2 TX name=<absent>
+query-matched_var-tail/2 TX value=<absent>
+query-matched_var-tail/2 TX tail=<absent>
+query-matched_var-tail/2 LOG 252611 ||
+query-matched_var-tail/2 LOG 252612 ||
+query-matched_var-tail/2 LOG 252615 ||
+query-matched_var-tail/3 TX name=<absent>
+query-matched_var-tail/3 TX value=<absent>
+query-matched_var-tail/3 TX tail=<absent>
+query-matched_var-tail/3 LOG 252611 ||
+query-matched_var-tail/3 LOG 252612 ||
+query-matched_var-tail/3 LOG 252615 ||
+query-matched_var-tail/4 TX name=MATCHED_VAR
+query-matched_var-tail/4 TX value=cedar
+query-matched_var-tail/4 TX tail=MATCHED_VAR_NAME
+query-matched_var-tail/4 LOG 252611 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+query-matched_var-tail/4 LOG 252612 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+query-matched_var-tail/4 LOG 252615 MATCHED_VAR|cedar|MATCHED_VAR_NAME
+query-matched_var_name-basic/0 TX name=MATCHED_VAR_NAME
+query-matched_var_name-basic/0 TX value=ARGS_GET:marigold
+query-matched_var_name-basic/0 TX tail=<absent>
+query-matched_var_name-basic/0 LOG 252611 MATCHED_VAR_NAME|ARGS_GET:marigold|
+query-matched_var_name-basic/0 LOG 252612 MATCHED_VAR_NAME|ARGS_GET:marigold|
+query-matched_var_name-basic/0 LOG 252615 MATCHED_VAR_NAME|ARGS_GET:marigold|
+query-matched_var_name-basic/1 TX name=<absent>
+query-matched_var_name-basic/1 TX value=<absent>
+query-matched_var_name-basic/1 TX tail=<absent>
+query-matched_var_name-basic/1 LOG 252611 ||
+query-matched_var_name-basic/1 LOG 252612 ||
+query-matched_var_name-basic/1 LOG 252615 ||
+query-matched_var_name-basic/2 TX name=<absent>
+query-matched_var_name-basic/2 TX value=<absent>
+query-matched_var_name-basic/2 TX tail=<absent>
+query-matched_var_name-basic/2 LOG 252611 ||
+query-matched_var_name-basic/2 LOG 252612 ||
+query-matched_var_name-basic/2 LOG 252615 ||
+query-matched_var_name-basic/3 TX name=<absent>
+query-matched_var_name-basic/3 TX value=<absent>
+query-matched_var_name-basic/3 TX tail=<absent>
+query-matched_var_name-basic/3 LOG 252611 ||
+query-matched_var_name-basic/3 LOG 252612 ||
+query-matched_var_name-basic/3 LOG 252615 ||
+query-matched_var_name-basic/4 TX name=MATCHED_VAR_NAME
+query-matched_var_name-basic/4 TX value=ARGS_GET:marigold
+query-matched_var_name-basic/4 TX tail=<absent>
+query-matched_var_name-basic/4 LOG 252611 MATCHED_VAR_NAME|ARGS_GET:marigold|
+query-matched_var_name-basic/4 LOG 252612 MATCHED_VAR_NAME|ARGS_GET:marigold|
+query-matched_var_name-basic/4 LOG 252615 MATCHED_VAR_NAME|ARGS_GET:marigold|
+query-matched_var_name-miss/0 TX name=<absent>
+query-matched_var_name-miss/0 TX value=<absent>
+query-matched_var_name-miss/0 TX tail=<absent>
+query-matched_var_name-miss/0 LOG 252611 ||
+query-matched_var_name-miss/0 LOG 252612 ||
+query-matched_var_name-miss/0 LOG 252615 ||
+query-matched_var_name-miss/1 TX name=<absent>
+query-matched_var_name-miss/1 TX value=<absent>
+query-matched_var_name-miss/1 TX tail=<absent>
+query-matched_var_name-miss/1 LOG 252611 ||
+query-matched_var_name-miss/1 LOG 252612 ||
+query-matched_var_name-miss/1 LOG 252615 ||
+query-matched_var_name-miss/2 TX name=<absent>
+query-matched_var_name-miss/2 TX value=<absent>
+query-matched_var_name-miss/2 TX tail=<absent>
+query-matched_var_name-miss/2 LOG 252611 ||
+query-matched_var_name-miss/2 LOG 252612 ||
+query-matched_var_name-miss/2 LOG 252615 ||
+query-matched_var_name-miss/3 TX name=<absent>
+query-matched_var_name-miss/3 TX value=<absent>
+query-matched_var_name-miss/3 TX tail=<absent>
+query-matched_var_name-miss/3 LOG 252611 ||
+query-matched_var_name-miss/3 LOG 252612 ||
+query-matched_var_name-miss/3 LOG 252615 ||
+query-matched_var_name-miss/4 TX name=<absent>
+query-matched_var_name-miss/4 TX value=<absent>
+query-matched_var_name-miss/4 TX tail=<absent>
+query-matched_var_name-miss/4 LOG 252611 ||
+query-matched_var_name-miss/4 LOG 252612 ||
+query-matched_var_name-miss/4 LOG 252615 ||
+query-matched_var_name-standalone/0 TX name=<absent>
+query-matched_var_name-standalone/0 TX value=<absent>
+query-matched_var_name-standalone/0 TX tail=<absent>
+query-matched_var_name-standalone/0 LOG 252611 ||
+query-matched_var_name-standalone/0 LOG 252612 ||
+query-matched_var_name-standalone/0 LOG 252615 ||
+query-matched_var_name-standalone/1 TX name=<absent>
+query-matched_var_name-standalone/1 TX value=<absent>
+query-matched_var_name-standalone/1 TX tail=<absent>
+query-matched_var_name-standalone/1 LOG 252611 ||
+query-matched_var_name-standalone/1 LOG 252612 ||
+query-matched_var_name-standalone/1 LOG 252615 ||
+query-matched_var_name-standalone/2 TX name=<absent>
+query-matched_var_name-standalone/2 TX value=<absent>
+query-matched_var_name-standalone/2 TX tail=<absent>
+query-matched_var_name-standalone/2 LOG 252611 ||
+query-matched_var_name-standalone/2 LOG 252612 ||
+query-matched_var_name-standalone/2 LOG 252615 ||
+query-matched_var_name-standalone/3 TX name=<absent>
+query-matched_var_name-standalone/3 TX value=<absent>
+query-matched_var_name-standalone/3 TX tail=<absent>
+query-matched_var_name-standalone/3 LOG 252611 ||
+query-matched_var_name-standalone/3 LOG 252612 ||
+query-matched_var_name-standalone/3 LOG 252615 ||
+query-matched_var_name-standalone/4 TX name=<absent>
+query-matched_var_name-standalone/4 TX value=<absent>
+query-matched_var_name-standalone/4 TX tail=<absent>
+query-matched_var_name-standalone/4 LOG 252611 ||
+query-matched_var_name-standalone/4 LOG 252612 ||
+query-matched_var_name-standalone/4 LOG 252615 ||
+query-matched_var_name-tail/0 TX name=MATCHED_VAR_NAME
+query-matched_var_name-tail/0 TX value=ARGS_GET:marigold
+query-matched_var_name-tail/0 TX tail=MATCHED_VAR_NAME
+query-matched_var_name-tail/0 LOG 252611 MATCHED_VAR_NAME|ARGS_GET:marigold|MATCHED_VAR_NAME
+query-matched_var_name-tail/0 LOG 252612 MATCHED_VAR_NAME|ARGS_GET:marigold|MATCHED_VAR_NAME
+query-matched_var_name-tail/0 LOG 252615 MATCHED_VAR_NAME|ARGS_GET:marigold|MATCHED_VAR_NAME
+query-matched_var_name-tail/1 TX name=<absent>
+query-matched_var_name-tail/1 TX value=<absent>
+query-matched_var_name-tail/1 TX tail=<absent>
+query-matched_var_name-tail/1 LOG 252611 ||
+query-matched_var_name-tail/1 LOG 252612 ||
+query-matched_var_name-tail/1 LOG 252615 ||
+query-matched_var_name-tail/2 TX name=<absent>
+query-matched_var_name-tail/2 TX value=<absent>
+query-matched_var_name-tail/2 TX tail=<absent>
+query-matched_var_name-tail/2 LOG 252611 ||
+query-matched_var_name-tail/2 LOG 252612 ||
+query-matched_var_name-tail/2 LOG 252615 ||
+query-matched_var_name-tail/3 TX name=<absent>
+query-matched_var_name-tail/3 TX value=<absent>
+query-matched_var_name-tail/3 TX tail=<absent>
+query-matched_var_name-tail/3 LOG 252611 ||
+query-matched_var_name-tail/3 LOG 252612 ||
+query-matched_var_name-tail/3 LOG 252615 ||
+query-matched_var_name-tail/4 TX name=MATCHED_VAR_NAME
+query-matched_var_name-tail/4 TX value=ARGS_GET:marigold
+query-matched_var_name-tail/4 TX tail=MATCHED_VAR_NAME
+query-matched_var_name-tail/4 LOG 252611 MATCHED_VAR_NAME|ARGS_GET:marigold|MATCHED_VAR_NAME
+query-matched_var_name-tail/4 LOG 252612 MATCHED_VAR_NAME|ARGS_GET:marigold|MATCHED_VAR_NAME
+query-matched_var_name-tail/4 LOG 252615 MATCHED_VAR_NAME|ARGS_GET:marigold|MATCHED_VAR_NAME
+test singular_continuation_identity::singular_continuation_identity_survives_later_tx_and_logging ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 206 filtered out; finished in 0.02s
+

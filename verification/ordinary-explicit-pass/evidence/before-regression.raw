@@ -1,0 +1,24 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 3.60s
+     Running tests/message_logging.rs (target/debug/build/modsec/4db08a0fe4960cdd/out/message_logging-4db08a0fe4960cdd)
+
+running 1 test
+test ordinary_host_observation::explicit_post::single_explicit_post_message_distinguishes_delivery_from_legacy_retention ... FAILED
+
+failures:
+
+---- ordinary_host_observation::explicit_post::single_explicit_post_message_distinguishes_delivery_from_legacy_retention stdout ----
+
+thread 'ordinary_host_observation::explicit_post::single_explicit_post_message_distinguishes_delivery_from_legacy_retention' (1353) panicked at crates/modsec/tests/message_logging/ordinary_host_observation.rs:135:25:
+assertion `left == right` failed: 1 ,noauditlog POST 1
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ordinary_host_observation::explicit_post::single_explicit_post_message_distinguishes_delivery_from_legacy_retention
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 204 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test message_logging`

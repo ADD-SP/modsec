@@ -1,0 +1,28 @@
+{
+  "category": "semantic difference",
+  "discovered_sha": "f23f5629d24da2a282ec54f8665e2473288406a8",
+  "reproduced_baseline_sha": "f23f5629d24da2a282ec54f8665e2473288406a8",
+  "task": "T-2531",
+  "evidence": "../mixed-numeric-projection/REPORT.md; ../mixed-numeric-projection/evidence/",
+  "reproduce": "bash verification/mixed-numeric-projection/reproduce.sh /tmp/t2531; python3 verification/mixed-numeric-projection/summarize.py /tmp/t2531",
+  "independent_retest": "pending",
+  "id": "T2525-002",
+  "status": "fixed; independent verification pending",
+  "minimal": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq HEAD\" \"id:252101,phase:1,pass,accuracy:'7',maturity:3\"\n",
+  "expected": "Native accepts; HEAD logs accuracy 7 and maturity 3",
+  "actual": "Rust accepts; HEAD retains accuracy 7 and maturity 0",
+  "root_cause": "Compiler treated the first bare numeric field as a shared slot guarded by the other field, suppressing updates after quoted metadata. Both lowering paths now assign the first bare value to its own field; remaining bare entries remain consumed operand text.",
+  "cases": [
+    "072",
+    "073",
+    "074",
+    "087",
+    "088",
+    "089"
+  ],
+  "related": [
+    "T2525-001"
+  ],
+  "limits": "All six residual examples and ordinary both-order, same-field, signed/maximum, suffix, repeated transaction and retained-metadata controls repaired. SecAction source framing is separate T2531-001; independent integrated verification required before closure.",
+  "fix_commit": "2d749a37a"
+}

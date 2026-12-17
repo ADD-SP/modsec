@@ -10,6 +10,24 @@ mod target_exclusions;
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
 #[test]
+fn single_quoted_logdata_preserves_inner_double_quotes_through_readback() {
+    let engine = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:31940,phase:1,pass,log,msg:'fruit',logdata:'fruit \"label\"',setvar:TX.fruit=plum\"\n",
+            "SecRule TX:fruit \"@streq plum\" \"id:31941,phase:1,pass,log,msg:'readback',logdata:'%{TX.fruit}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:31942,phase:1,pass,log,msg:'comma',logdata:'fruit, \"label\"'\"\n",
+        ))
+        .expect("ordinary double quotes inside single-quoted logdata load");
+    let mut tx = engine.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(messages[0].logdata.as_deref(), Some("fruit \"label\""));
+    assert_eq!(messages[1].logdata.as_deref(), Some("plum"));
+    assert_eq!(messages[2].logdata.as_deref(), Some("fruit, \"label\""));
+}
+
+#[test]
 fn empty_single_quoted_bymsg_selector_is_accepted_without_matching_missing_message() {
     let engine = Engine
         .load(concat!(

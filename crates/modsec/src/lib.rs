@@ -998,7 +998,12 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// Observe delivery to the host-facing rule log channel. This is distinct
     /// from retaining a record in `Transaction::messages()` and from `on_message`:
     /// it is called for the measured effective non-disruptive logged matches that
-    /// deliver host warnings and have a retained record. A retained record alone does
+    /// deliver host warnings and have a retained record. For ordinary unchained
+    /// matches, a final ordered action disabling delivery also disables this callback,
+    /// without removing the legacy `messages()` record. Conversely, ordered
+    /// `nolog,auditlog` delivers an ordinary warning while leaving that legacy view
+    /// empty; the delivered record remains available through `retained_messages()`.
+    /// A retained record alone does
     /// not imply delivery: disruptive matches are reported by `on_message` (when
     /// retained) and the transaction outcome, not this warning channel. The delivery
     /// carries its retained occurrence and record. This is a structured delivery
@@ -1282,7 +1287,7 @@ mod native_log_field_tests {
 }
 
 /// A measured host-facing warning delivery for an effective non-disruptive rule
-/// `log` action. The current public mapping emits this event only when the callback
+/// ordered logging actions. The current public mapping emits this event only when the callback
 /// delivery has a corresponding retained message; a retained message alone does not
 /// imply delivery. Disruptive rule logging is represented by the transaction
 /// intervention rather than this warning callback. Fields are borrowed only during
@@ -1295,7 +1300,9 @@ pub struct LogDeliveryObservation<'a> {
     pub phase: u8,
     /// Matched rule identifier, when present.
     pub rule_id: RuleId,
-    /// Position in retained `messages()` for this delivery.
+    /// Position in the legacy `messages()` view when it contains this record.
+    /// For ordinary delivery restored by `auditlog` after `nolog`, which does not
+    /// populate that legacy view, the position is in `retained_messages()` instead.
     pub occurrence: usize,
     /// Effective outcome of this logged rule.
     pub decision: RuleMessageDecision,
@@ -4519,6 +4526,19 @@ impl Engine {
             // physical EOF. On the terminal apostrophe-free path, suffix log
             // actions and later defaults are operand text, not declarations.
             // Keep the existing quoted/nonterminal paths unchanged.
+            if let Some(start) = action_list::bare_numeric_operand(&actions) {
+                let offset = parsed.actions_span.start + 1 + start;
+                let suffix = logical
+                    .map_span(offset..offset, &source_map)
+                    .ok()
+                    .and_then(|range| source.get(range.start.byte..));
+                if suffix.is_some_and(action_list::numeric_apostrophe_boundary) {
+                    return Err(LoadError::new(
+                        line,
+                        "unexpected apostrophe after an unquoted numeric metadata operand",
+                    ));
+                }
+            }
             let numeric_tail = action_list::terminal_numeric_end(&actions).filter(|end| {
                 let offset = parsed.actions_span.start + 1 + end;
                 logical
@@ -5857,7 +5877,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Both native retained-message and callback channels use the ordered delivery
     /// gate. Audit relevance is a separate policy flag. This trial covers only
     /// ordinary unchained records, not disruptive or completed-chain messages.
-    /// Legacy [`Self::messages`] and observer delivery remain unchanged.
+    /// Legacy [`Self::messages`] remains a separate view. Its ordinary log-delivery
+    /// callback additionally honors the final ordered delivery gate.
     ///
     /// ```
     /// use modsec::{Engine, Request};

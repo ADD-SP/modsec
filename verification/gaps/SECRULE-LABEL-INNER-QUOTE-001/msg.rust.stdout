@@ -1,0 +1,6 @@
+load=accepted
+method=PATCH outcome=Continue messages=1
+id=826431 message=Some("lychee \"note\"") data=None severity=Numeric(0) accuracy=Some(0) maturity=Some(0)
+method=GET outcome=Continue messages=0
+method=PATCH outcome=Continue messages=1
+id=826431 message=Some("lychee \"note\"") data=None severity=Numeric(0) accuracy=Some(0) maturity=Some(0)
