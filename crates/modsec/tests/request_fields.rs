@@ -158,6 +158,17 @@ fn keyed_argument_name_targets_select_names_from_query_and_form() {
 }
 
 #[test]
+fn bare_query_and_form_name_targets_keep_field_identity() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET_NAMES \"@streq fruit\" \"id:209980,phase:1,pass,nolog,setvar:TX.get=%{MATCHED_VAR_NAME}\"\nSecRule TX:get \"@streq ARGS_GET_NAMES:fruit\" \"id:209981,phase:1,pass,nolog,setvar:TX.get_seen=yes\"\nSecRule ARGS_POST_NAMES \"@streq fruit\" \"id:209982,phase:2,pass,nolog,setvar:TX.post=%{MATCHED_VAR_NAME}\"\nSecRule TX:post \"@streq ARGS_POST_NAMES:fruit\" \"id:209983,phase:2,deny,status:403\"\n").unwrap();
+    let headers = [Header { name: b"Content-Type", value: b"application/x-www-form-urlencoded" }];
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/?fruit=pear")
+        .with_headers(&headers).with_request_body(b"fruit=apple"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.readback(b"TX:get").unwrap().unwrap()[0].bytes.as_ref(), b"ARGS_GET_NAMES:fruit");
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209983 });
+}
+
+#[test]
 fn keyed_argument_name_target_omission_and_invalid_selector_controls() {
     let rules = Engine
         .load("SecRuleEngine On\nSecRule ARGS_GET_NAMES:color \"@streq color\" \"id:209972,phase:1,deny,status:403\"\n")
