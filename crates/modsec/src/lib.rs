@@ -5220,6 +5220,30 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(Some(bytes))
     }
 
+    /// Serialize this transaction's selected ordinary Serial record and synchronously
+    /// offer it to the caller's sink. This method performs no filesystem or network
+    /// access. `None` means no eligible record (or no configured destination);
+    /// serialization failures are returned separately from sink failures. A failed
+    /// sink call may be retried by the host, but delivery is not deduplicated and a
+    /// retry can therefore produce duplicate records if the sink committed before
+    /// reporting failure.
+    pub fn deliver_audit_text<S: AuditSink>(
+        &self,
+        context: AuditTextContext<'_>,
+        sink: &mut S,
+    ) -> Result<Option<Result<(), S::Error>>, AuditTextError> {
+        let Some(destination) = self.ruleset.audit_destination.as_ref() else {
+            return Ok(None);
+        };
+        if destination.log_type != AuditLogType::Serial {
+            return Ok(None);
+        }
+        let Some(record) = self.serialize_audit_text(context)? else {
+            return Ok(None);
+        };
+        Ok(Some(sink.write_record(destination, &record)))
+    }
+
     /// Synchronously hand selected engine facts to a host sink. Returns `None`
     /// until logging finalized an eligible decision or when no destination is configured.
     /// The borrowed view is valid only during this call (and while this transaction
