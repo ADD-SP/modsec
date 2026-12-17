@@ -133,7 +133,8 @@ peg::parser! {
         // inside the double-quoted action envelope. Keep this exception
         // scoped to logdata; arbitrary nested quotes remain syntax errors.
         rule action_payload_unit() =
-            (("logdata:" / "LOGDATA:" / "Logdata:")
+            (("logdata:" / "LOGDATA:" / "Logdata:") "'" (!"'" [_])* "'")
+            / (("logdata:" / "LOGDATA:" / "Logdata:")
                 "\"" (!"\"" "\\" [_] / !"\"" [_])* "\"")
             / (!"\"" "\\" [_] / !"\"" [_])
         rule rule_action_payload() = action_payload_unit()*
