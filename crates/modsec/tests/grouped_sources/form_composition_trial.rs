@@ -3,18 +3,21 @@ use modsec::{Engine, Header, Outcome, Request};
 #[test]
 fn tx_empty_selection_and_present_empty_value_remain_distinct() {
     // Synthetic fruit-label rules only: no policy fixture or disruptive action.
-    for (operator, present_empty_matches) in [
-        ("!@rx .", true),
-        ("!@streq apple", true),
-        ("!@eq 7", true),
-        ("@rx ^$", true),
-        ("@streq apple", false),
+    for (operator, empty_value_matches, absent_matches) in [
+        ("!@rx .", true, false),
+        ("!@streq apple", true, false),
+        ("!@eq 7", true, true),
+        ("@rx ^$", true, false),
+        ("@streq apple", false, false),
     ] {
         let source = format!(
             "SecRuleEngine On\nSecRule TX:/^fruit_[0-9]+$/ \"{operator}\" \"id:98101,phase:1,pass,log,msg:'fruit-selected',setvar:TX.seen=+1\"\n"
         );
         let rules = Engine.load(&source).unwrap();
-        for (value, expected) in [(None, false), (Some(b"".as_slice()), present_empty_matches)] {
+        for (value, expected) in [
+            (None, absent_matches),
+            (Some(b"".as_slice()), empty_value_matches),
+        ] {
             let mut tx = rules.transaction(Request::new("GET"));
             tx.tx_set("unrelated", b"pear").unwrap();
             if let Some(value) = value {
