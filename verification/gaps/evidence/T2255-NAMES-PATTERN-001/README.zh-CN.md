@@ -9,7 +9,7 @@
 仅使用隔离的合成 GET 水果标签 pass/log 夹具；不调用干预接口，也不发起网络请求。
 精确观测、范围和局限见 `REPORT.md`；重复字面名称控制差异单独记录，不混入本修复。
 已请求设计者针对精确生产检查点
-`5b726774bc759fba91deac1a90fc9d2b30dd6df0` 执行 AFTER；本包不声称该测量已完成。
+参与设计者现已完成针对生产检查点 `ca2aadfda950608f7220fee9dd4c6fdcb2311811` 的 AFTER 对照，报告见 `PRODUCTION-AFTER-REPORT.md`，原始有序观测及规范化记录见 `after-production/`。该结果取代较早端点作为当前测量；早期端点仅作历史记录。范围限制和未解决控制项见报告。
 
 `paired-1ceccb28/` 保存设计者截至检查点
 `1ceccb28e0c262512c783621a3edf2a191a4add1` 的后续 Rust-only AFTER 证据：计数和后续

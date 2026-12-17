@@ -1,0 +1,14 @@
+AFTER ca2aadfda950608f7220fee9dd4c6fdcb2311811 12 Rust consumers; native original records reused explicitly; byte identity verified; historical inode continuity unavailable
+after-production paired tx 177 native count/hit assertions 354 known method/URI/final witnesses checked both; exact 150 count 177 limited 165
+{'case': 'public', 'transactions': 12, 'exact_ordered_stream_equal': 12, 'numeric_count_equal': 12, 'limited_projection_equal': 12}
+{'case': 'lower', 'transactions': 15, 'exact_ordered_stream_equal': 15, 'numeric_count_equal': 15, 'limited_projection_equal': 15}
+{'case': 'mixed', 'transactions': 15, 'exact_ordered_stream_equal': 15, 'numeric_count_equal': 15, 'limited_projection_equal': 15}
+{'case': 'reset-lower', 'transactions': 15, 'exact_ordered_stream_equal': 15, 'numeric_count_equal': 15, 'limited_projection_equal': 15}
+{'case': 'reset-mixed', 'transactions': 15, 'exact_ordered_stream_equal': 15, 'numeric_count_equal': 15, 'limited_projection_equal': 15}
+{'case': 'literal', 'transactions': 15, 'exact_ordered_stream_equal': 7, 'numeric_count_equal': 15, 'limited_projection_equal': 9}
+{'case': 'altered-lower', 'transactions': 15, 'exact_ordered_stream_equal': 15, 'numeric_count_equal': 15, 'limited_projection_equal': 15}
+{'case': 'altered-mixed', 'transactions': 15, 'exact_ordered_stream_equal': 15, 'numeric_count_equal': 15, 'limited_projection_equal': 15}
+{'case': 'altered-reset-lower', 'transactions': 15, 'exact_ordered_stream_equal': 15, 'numeric_count_equal': 15, 'limited_projection_equal': 15}
+{'case': 'altered-reset-mixed', 'transactions': 15, 'exact_ordered_stream_equal': 15, 'numeric_count_equal': 15, 'limited_projection_equal': 15}
+{'case': 'altered-literal', 'transactions': 15, 'exact_ordered_stream_equal': 7, 'numeric_count_equal': 15, 'limited_projection_equal': 9}
+{'case': 'values', 'transactions': 15, 'exact_ordered_stream_equal': 4, 'numeric_count_equal': 15, 'limited_projection_equal': 15}
