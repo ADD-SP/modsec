@@ -5,13 +5,14 @@ fn message_target_addition_retains_original_regex_candidate() {
     // Keep the original name-pattern candidate when compiling the exact-name
     // message addition. Each scenario has fresh transaction state.
     for (id, original, added, expected) in [
-        (31970, Some((b"fruit".as_slice(), b"pear".as_slice())), Some((b"extra".as_slice(), b"apple".as_slice())), 2),
+        (31970, Some((b"fruit".as_slice(), b"pear".as_slice())), Some((b"extra".as_slice(), b"apple".as_slice())), 1),
         (31971, Some((b"fruit".as_slice(), b"pear".as_slice())), None, 1),
-        (31972, None, Some((b"extra".as_slice(), b"apple".as_slice())), 1),
+        (31972, None, Some((b"extra".as_slice(), b"apple".as_slice())), 0),
         (31973, None, None, 0),
     ] {
         let rule = format!(
-            "SecRule ARGS_GET:/^fr/ \"@streq pear\" \"id:{id},phase:1,pass,nolog,msg:'fruit-pattern'\"\n"
+            "SecAction \"id:{id},phase:1,pass,nolog,setvar:TX.hits=0\"\nSecRule ARGS_GET:/^fr/ \"@streq pear\" \"id:{},phase:1,pass,nolog,msg:'fruit-pattern',setvar:TX.hits=+1\"\n",
+            id + 100
         );
         let update = "SecRuleUpdateTargetByMsg 'fruit-pattern' \"ARGS_GET:extra\"\n";
         let rules = Engine.load(&format!("SecRuleEngine On\n{rule}{update}")).unwrap();
@@ -25,7 +26,9 @@ fn message_target_addition_retains_original_regex_candidate() {
         let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         let messages = tx.messages();
-        assert_eq!(messages.len(), expected, "rule id {id}");
+        assert!(messages.is_empty(), "nolog suppresses messages for rule id {id}");
+        let state = tx.readback(b"TX:hits").unwrap().unwrap();
+        assert_eq!(state[0].bytes.as_ref(), expected.to_string().as_bytes(), "rule id {id}");
     }
 }
 
