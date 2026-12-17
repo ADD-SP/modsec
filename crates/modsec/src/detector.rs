@@ -4,6 +4,7 @@ use std::ffi::{c_char, c_int};
 
 const RESULT_FALSE: c_int = 0;
 const RESULT_TRUE: c_int = 1;
+// The ABI bridge maps native ERROR (-1) and any other unexpected value here.
 #[cfg(test)]
 const RESULT_ERROR: c_int = 2;
 
@@ -12,7 +13,15 @@ unsafe extern "C" {
     ///
     /// # Safety
     /// `input` must point to `input_len` readable bytes and `fingerprint` to
-    /// at least nine writable bytes. Neither pointer is retained.
+    /// at least nine writable bytes. The pinned public header documents
+    /// length-delimited input (which need not be NUL-terminated) and a
+    /// writable fingerprint of "8+ characters". The nine-byte allocation is
+    /// this wrapper's conservative storage choice, not a quoted upstream
+    /// exact-size requirement.
+    ///
+    /// The pinned simple entry point uses local SQLi state and returns no
+    /// handle. This supports call-duration borrowing, but the public header
+    /// does not explicitly promise pointer non-retention on every path.
     fn modsec_detect_sqli(
         input: *const c_char,
         input_len: usize,
@@ -22,10 +31,16 @@ unsafe extern "C" {
     /// Calls libinjection's length-delimited XSS detector.
     ///
     /// # Safety
-    /// `input` must point to `input_len` readable bytes. The pointer is not retained.
+    /// `input` must point to `input_len` readable bytes. The pinned public
+    /// header documents length-delimited, non-NUL-terminated input. Its simple
+    /// entry point builds local XSS state and returns no handle, supporting
+    /// call-duration borrowing; the public header does not explicitly promise
+    /// pointer non-retention on every path.
     fn modsec_detect_xss(input: *const c_char, input_len: usize) -> c_int;
 }
 
+/// Bridge values 0/1 are native FALSE/TRUE; all other values (including the
+/// bridge's encoding of native ERROR=-1) become a structured backend error.
 fn classify_result(result: c_int, operator: &'static str) -> Result<bool, crate::TransactionError> {
     match result {
         RESULT_FALSE => Ok(false),
@@ -41,9 +56,13 @@ pub(crate) fn detect_sqli(input: &[u8]) -> Result<bool, crate::TransactionError>
     let mut fingerprint = [0 as c_char; 9];
     // SAFETY: `bytes` is a live initialized slice of the exact advertised
     // length; for empty input it points at the initialized local `empty` byte.
-    // `fingerprint` is a live nine-byte writable array, as required by the
-    // upstream API. The call is synchronous and upstream does not retain either
-    // pointer. The backend has no shared mutable state in this call interface.
+    // `fingerprint` is a separate live nine-byte writable array. Pinned API
+    // source declares an eight-byte native fingerprint and copies its
+    // terminated C string to the caller buffer; nine bytes is conservative.
+    // The simple entry point owns local SQLi state and returns synchronously.
+    // These facts support call-duration pointer validity, but upstream does
+    // not explicitly guarantee non-retention on every path or document
+    // reentrancy/thread-safety. No such broader guarantee is asserted here.
     let result =
         unsafe { modsec_detect_sqli(bytes.as_ptr().cast(), input.len(), fingerprint.as_mut_ptr()) };
     classify_result(result, "@detectSQLi")
@@ -54,8 +73,11 @@ pub(crate) fn detect_xss(input: &[u8]) -> Result<bool, crate::TransactionError> 
     let empty = [0u8];
     let bytes = if input.is_empty() { &empty[..] } else { input };
     // SAFETY: `bytes` points to initialized readable storage for the advertised
-    // length (including a live byte for the zero-length case). The API is
-    // synchronous, length-delimited and does not retain the subject pointer.
+    // length (including a live byte for the zero-length case). The public API
+    // is length-delimited; the pinned simple entry point constructs local XSS
+    // state and returns synchronously. This supports call-duration borrowing,
+    // but the upstream header does not explicitly promise non-retention on
+    // every path or state a threading guarantee.
     let result = unsafe { modsec_detect_xss(bytes.as_ptr().cast(), input.len()) };
     classify_result(result, "@detectXSS")
 }
