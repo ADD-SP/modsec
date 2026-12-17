@@ -119,6 +119,10 @@ fn native_serial_emits_selected_request_and_response_bodies() {
         .serialize_audit_serial(serial_context())
         .unwrap()
         .unwrap();
+    assert_eq!(
+        record,
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n---fruitbnd---Z--\n\n"
+    );
     let c = b"---fruitbnd---C--\napple pear\n\n";
     let e = b"---fruitbnd---E--\nmango plum\n\n";
     assert!(record.windows(c.len()).any(|window| window == c));

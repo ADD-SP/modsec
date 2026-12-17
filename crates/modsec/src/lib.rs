@@ -5987,7 +5987,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         continue;
                     }
                     bytes.extend_from_slice(body);
-                    bytes.extend_from_slice(b"\n\n");
+                    bytes.push(b'\n');
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
@@ -6120,7 +6120,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .sections
             .iter()
             .any(|section| matches!(section.part, AuditLogPart::B | AuditLogPart::F));
-        bytes.extend_from_slice(if has_native_header_sections {
+        let has_nonempty_body_section = facts.sections.iter().any(|section| {
+            matches!(section.part, AuditLogPart::C | AuditLogPart::E)
+                && if section.part == AuditLogPart::C {
+                    section.request_body.is_some_and(|body| !body.is_empty())
+                } else {
+                    section.response_body.is_some_and(|body| !body.is_empty())
+                }
+        });
+        bytes.extend_from_slice(if has_native_header_sections || has_nonempty_body_section {
             b"\n"
         } else {
             b"\n\n"
@@ -6184,7 +6192,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         continue;
                     }
                     bytes.extend_from_slice(body);
-                    bytes.extend_from_slice(b"\n\n");
+                    bytes.push(b'\n');
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
