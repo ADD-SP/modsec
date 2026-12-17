@@ -1589,6 +1589,8 @@ enum RuleCondition {
     TxSelected {
         /// None selects the whole collection without invoking a key matcher.
         regex: Option<Result<regex::Regex, String>>,
+        /// Literal names removed before operator evaluation and action replay.
+        exclusions: Vec<String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,

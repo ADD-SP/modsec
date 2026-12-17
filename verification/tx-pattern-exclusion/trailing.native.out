@@ -1,0 +1,2 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-pattern-exclusion/trailing.conf bytes=73 load=-1 error="Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 22. syntax error, unexpected OPERATOR_RX "

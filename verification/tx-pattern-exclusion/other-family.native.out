@@ -1,0 +1,5 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-pattern-exclusion/other-family.conf bytes=88 load=1 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0

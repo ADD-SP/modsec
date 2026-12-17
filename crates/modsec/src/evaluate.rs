@@ -2321,6 +2321,7 @@ pub(super) fn request_headers(
                     }
                     RuleCondition::TxSelected {
                         regex,
+                        exclusions,
                         operator,
                         parameter,
                         negated,
@@ -2351,6 +2352,12 @@ pub(super) fn request_headers(
                         .map(|(name, value)| (name.to_owned(), value.to_vec()))
                         .collect();
                         for (name, value) in &candidates {
+                            if exclusions
+                                .iter()
+                                .any(|excluded| excluded.eq_ignore_ascii_case(name))
+                            {
+                                continue;
+                            }
                             let selected = match regex {
                                 None => true,
                                 Some(selector) => selector

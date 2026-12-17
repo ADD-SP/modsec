@@ -1,0 +1,2 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-pattern-exclusion/empty-member.conf bytes=77 load=-1 error="Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 61. Expecting an action, got:   \"@rx .\" \"id:315210,phase:1,pass,nolog\""
