@@ -1,0 +1,179 @@
+{
+  "records": {
+    "rust": 92,
+    "native": 92
+  },
+  "ordered_ids_equal": true,
+  "differences": [
+    {
+      "index": 32,
+      "rust": [
+        "equals-first-upper",
+        "p1",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:Kumquat=kumquat"
+      ],
+      "native": [
+        "equals-first-upper",
+        "p1",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:KUMQUAT=kumquat"
+      ]
+    },
+    {
+      "index": 37,
+      "rust": [
+        "equals-first-upper",
+        "p2",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:Kumquat=kumquat"
+      ],
+      "native": [
+        "equals-first-upper",
+        "p2",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:KUMQUAT=kumquat"
+      ]
+    },
+    {
+      "index": 42,
+      "rust": [
+        "equals-first-upper",
+        "p2",
+        "222020",
+        "fruit",
+        "ARGS_POST_NAMES:Sapote=sapote"
+      ],
+      "native": [
+        "equals-first-upper",
+        "p2",
+        "222020",
+        "fruit",
+        "ARGS_POST_NAMES:SAPOTE=sapote"
+      ]
+    },
+    {
+      "index": 46,
+      "rust": [
+        "equals-first-upper",
+        "final",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:Kumquat=kumquat"
+      ],
+      "native": [
+        "equals-first-upper",
+        "final",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:KUMQUAT=kumquat"
+      ]
+    },
+    {
+      "index": 51,
+      "rust": [
+        "equals-first-upper",
+        "final",
+        "222020",
+        "fruit",
+        "ARGS_POST_NAMES:Sapote=sapote"
+      ],
+      "native": [
+        "equals-first-upper",
+        "final",
+        "222020",
+        "fruit",
+        "ARGS_POST_NAMES:SAPOTE=sapote"
+      ]
+    },
+    {
+      "index": 59,
+      "rust": [
+        "equals-first-lower",
+        "p1",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:Kumquat=kumquat"
+      ],
+      "native": [
+        "equals-first-lower",
+        "p1",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:kumquat=kumquat"
+      ]
+    },
+    {
+      "index": 64,
+      "rust": [
+        "equals-first-lower",
+        "p2",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:Kumquat=kumquat"
+      ],
+      "native": [
+        "equals-first-lower",
+        "p2",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:kumquat=kumquat"
+      ]
+    },
+    {
+      "index": 69,
+      "rust": [
+        "equals-first-lower",
+        "p2",
+        "222020",
+        "fruit",
+        "ARGS_POST_NAMES:Sapote=sapote"
+      ],
+      "native": [
+        "equals-first-lower",
+        "p2",
+        "222020",
+        "fruit",
+        "ARGS_POST_NAMES:sapote=sapote"
+      ]
+    },
+    {
+      "index": 73,
+      "rust": [
+        "equals-first-lower",
+        "final",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:Kumquat=kumquat"
+      ],
+      "native": [
+        "equals-first-lower",
+        "final",
+        "222010",
+        "fruit",
+        "ARGS_GET_NAMES:kumquat=kumquat"
+      ]
+    },
+    {
+      "index": 78,
+      "rust": [
+        "equals-first-lower",
+        "final",
+        "222020",
+        "fruit",
+        "ARGS_POST_NAMES:Sapote=sapote"
+      ],
+      "native": [
+        "equals-first-lower",
+        "final",
+        "222020",
+        "fruit",
+        "ARGS_POST_NAMES:sapote=sapote"
+      ]
+    }
+  ]
+}

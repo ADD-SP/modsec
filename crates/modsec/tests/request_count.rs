@@ -1,5 +1,40 @@
 use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
+#[test]
+fn positive_argument_name_pattern_count_tracks_selected_members() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule &ARGS_GET:/^hamper_/ \"@eq 3\" \"id:220101,phase:1,pass,log,msg:'filtered-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.count=%{MATCHED_VAR}\"\n",
+        "SecRule TX:count \"@streq 3\" \"id:220102,phase:1,pass,log,msg:'count-readback'\"\n",
+        "SecRule &ARGS_GET:fruit \"@eq 1\" \"id:220103,phase:1,pass,log,msg:'literal-control'\"\n",
+        "SecRule &ARGS_GET \"@eq 4\" \"id:220104,phase:1,pass,log,msg:'whole-control'\"\n",
+    )).expect("count-pattern fixture loads");
+    let args = [
+        Argument {
+            name: b"hamper_apple",
+            value: b"pear",
+        },
+        Argument {
+            name: b"hamper_apple",
+            value: b"",
+        },
+        Argument {
+            name: b"hamper_plum",
+            value: b"apple",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+    assert_eq!(ids, [220101, 220102, 220103, 220104]);
+    let count = tx.messages().iter().find(|m| m.rule_id == 220101).unwrap();
+    assert_eq!(count.logdata.as_deref(), Some("3;ARGS_GET:regex(^hamper_)"));
+}
+
 const NAMED_EXCLUSION_RULES: &str =
     include_str!("../../../verification/gaps/evidence/T-1622-raw-count/rules.conf");
 const NAMED_EXCLUSION_REQUESTS: &str =

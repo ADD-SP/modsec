@@ -1,0 +1,68 @@
+mode	id	native_retained_and_callback_ids	rust_messages_ids	rust_audit_decision	native_emission
+RelevantOnly	apple	981001,981005,981005,981005	981001,981005,981005,981005	Some(true)	True
+RelevantOnly	pear		981011,981015,981015,981015	Some(false)	False
+RelevantOnly	plum	981021,981025,981025,981025		Some(false)	True
+RelevantOnly	peach			Some(false)	False
+RelevantOnly	mango	981041,981045,981045,981045	981041,981045,981045,981045	Some(true)	True
+RelevantOnly	guava			Some(false)	False
+RelevantOnly	miss			Some(false)	False
+RelevantOnly	put		984901	Some(false)	False
+RelevantOnly	fresh	981001,981005,981005,981005	981001,981005,981005,981005	Some(true)	True
+On	apple	981001,981005,981005,981005	981001,981005,981005,981005	Some(true)	True
+On	pear		981011,981015,981015,981015	Some(true)	True
+On	plum	981021,981025,981025,981025		Some(true)	True
+On	peach			Some(true)	True
+On	mango	981041,981045,981045,981045	981041,981045,981045,981045	Some(true)	True
+On	guava			Some(true)	True
+On	miss			Some(true)	True
+On	put		984901	Some(true)	True
+On	fresh	981001,981005,981005,981005	981001,981005,981005,981005	Some(true)	True
+Off	apple	981001,981005,981005,981005	981001,981005,981005,981005	Some(false)	False
+Off	pear		981011,981015,981015,981015	Some(false)	False
+Off	plum	981021,981025,981025,981025		Some(false)	False
+Off	peach			Some(false)	False
+Off	mango	981041,981045,981045,981045	981041,981045,981045,981045	Some(false)	False
+Off	guava			Some(false)	False
+Off	miss			Some(false)	False
+Off	put		984901	Some(false)	False
+Off	fresh	981001,981005,981005,981005	981001,981005,981005,981005	Some(false)	False
+original-pear	pear-f		96404,96404,96404	Some(false)	False
+Matrix-RelevantOnly	apple	981001,981005,981005,981005	981001,981005,981005,981005	Some(true)	True
+Matrix-RelevantOnly	pear		981011,981015,981015,981015	Some(false)	False
+Matrix-RelevantOnly	plum	981021,981025,981025,981025		Some(false)	True
+Matrix-RelevantOnly	peach			Some(false)	False
+Matrix-RelevantOnly	mango	981041,981045,981045,981045	981041,981045,981045,981045	Some(true)	True
+Matrix-RelevantOnly	guava			Some(false)	False
+Matrix-RelevantOnly	miss			Some(false)	False
+Matrix-RelevantOnly	put		984901	Some(false)	False
+Matrix-RelevantOnly	fresh	981001,981005,981005,981005	981001,981005,981005,981005	Some(true)	True
+Matrix-RelevantOnly	apricot	982001,982005,982005,982005	982001,982005,982005,982005	Some(true)	True
+Matrix-RelevantOnly	cherry	982011,982015,982015,982015	982011,982015,982015,982015	Some(false)	False
+Matrix-RelevantOnly	date			Some(false)	False
+Matrix-RelevantOnly	kiwi			Some(false)	False
+Matrix-On	apple	981001,981005,981005,981005	981001,981005,981005,981005	Some(true)	True
+Matrix-On	pear		981011,981015,981015,981015	Some(true)	True
+Matrix-On	plum	981021,981025,981025,981025		Some(true)	True
+Matrix-On	peach			Some(true)	True
+Matrix-On	mango	981041,981045,981045,981045	981041,981045,981045,981045	Some(true)	True
+Matrix-On	guava			Some(true)	True
+Matrix-On	miss			Some(true)	True
+Matrix-On	put		984901	Some(true)	True
+Matrix-On	fresh	981001,981005,981005,981005	981001,981005,981005,981005	Some(true)	True
+Matrix-On	apricot	982001,982005,982005,982005	982001,982005,982005,982005	Some(true)	True
+Matrix-On	cherry	982011,982015,982015,982015	982011,982015,982015,982015	Some(true)	True
+Matrix-On	date			Some(true)	True
+Matrix-On	kiwi			Some(true)	True
+Matrix-Off	apple	981001,981005,981005,981005	981001,981005,981005,981005	Some(false)	False
+Matrix-Off	pear		981011,981015,981015,981015	Some(false)	False
+Matrix-Off	plum	981021,981025,981025,981025		Some(false)	False
+Matrix-Off	peach			Some(false)	False
+Matrix-Off	mango	981041,981045,981045,981045	981041,981045,981045,981045	Some(false)	False
+Matrix-Off	guava			Some(false)	False
+Matrix-Off	miss			Some(false)	False
+Matrix-Off	put		984901	Some(false)	False
+Matrix-Off	fresh	981001,981005,981005,981005	981001,981005,981005,981005	Some(false)	False
+Matrix-Off	apricot	982001,982005,982005,982005	982001,982005,982005,982005	Some(false)	False
+Matrix-Off	cherry	982011,982015,982015,982015	982011,982015,982015,982015	Some(false)	False
+Matrix-Off	date			Some(false)	False
+Matrix-Off	kiwi			Some(false)	False

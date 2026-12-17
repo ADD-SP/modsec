@@ -1,0 +1,6 @@
+{
+  "ordered_message_snapshots": [],
+  "load_and_phase_results": [
+    "load=error LoadError { line: 3, message: \"empty setvar assignment value\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }"
+  ]
+}

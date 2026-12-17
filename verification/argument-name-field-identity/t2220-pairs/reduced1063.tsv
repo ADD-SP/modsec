@@ -1,0 +1,2 @@
+positive	POST	/grove?Kumquat=gold	Sapote=ripe
+negative	POST	/grove?Pear=Kumquat	Fig=Sapote

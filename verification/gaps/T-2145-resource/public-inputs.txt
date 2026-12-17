@@ -1,0 +1,10 @@
+POST /fruit/t2119 HTTP/1.1
+GET /fruit/t2119 HTTP/1.1
+PUT /fruit/t2119 HTTP/1.1
+GET /fruit/t2119 HTTP/1.1
+PATCH /fruit/t2119 HTTP/1.1
+GET /fruit/t2119 HTTP/1.1
+HEAD /fruit/t2119 HTTP/1.1
+GET /fruit/t2119 HTTP/1.1
+POST /fruit/t2119 HTTP/1.1
+GET /fruit/t2119 HTTP/1.1

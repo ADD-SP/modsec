@@ -1,0 +1,138 @@
+load=success
+tx=0 method=POST uri=/fruit/t2145 version=HTTP/1.1 connection=Ok(Continue)
+tx=0 phase=1 result=Ok(Continue)
+record tx=0 phase=1 id=954004 msg=write data=
+record tx=0 phase=1 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=0 phase=1 id=954006 msg=juice count1 data=
+record tx=0 phase=1 id=954008 msg=after-bind data=pulp=pear;juice=plum
+tx=0 phase=2 result=Ok(Continue)
+record tx=0 phase=2 id=954004 msg=write data=
+record tx=0 phase=2 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=0 phase=2 id=954006 msg=juice count1 data=
+record tx=0 phase=2 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=0 phase=2 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=0 phase=2 id=954011 msg=phase2-after data=juice=plum;peel=apple
+tx=0 phase=3 result=Ok(Continue)
+record tx=0 phase=3 id=954004 msg=write data=
+record tx=0 phase=3 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=0 phase=3 id=954006 msg=juice count1 data=
+record tx=0 phase=3 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=0 phase=3 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=0 phase=3 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=0 phase=3 id=954012 msg=phase3 data=pulp=pear;juice=plum
+tx=0 phase=4 result=Ok(Continue)
+record tx=0 phase=4 id=954004 msg=write data=
+record tx=0 phase=4 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=0 phase=4 id=954006 msg=juice count1 data=
+record tx=0 phase=4 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=0 phase=4 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=0 phase=4 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=0 phase=4 id=954012 msg=phase3 data=pulp=pear;juice=plum
+tx=0 phase=5 result=Ok(Continue)
+record tx=0 phase=5 id=954004 msg=write data=
+record tx=0 phase=5 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=0 phase=5 id=954006 msg=juice count1 data=
+record tx=0 phase=5 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=0 phase=5 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=0 phase=5 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=0 phase=5 id=954012 msg=phase3 data=pulp=pear;juice=plum
+record tx=0 phase=5 id=954013 msg=phase5 data=pulp=pear;juice=plum
+tx=1 method=GET uri=/fruit/t2145 version=HTTP/1.1 connection=Ok(Continue)
+tx=1 phase=1 result=Ok(Continue)
+record tx=1 phase=1 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=1 phase=1 id=954006 msg=juice count1 data=
+record tx=1 phase=1 id=954008 msg=after-bind data=pulp=pear;juice=plum
+tx=1 phase=2 result=Ok(Continue)
+record tx=1 phase=2 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=1 phase=2 id=954006 msg=juice count1 data=
+record tx=1 phase=2 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=1 phase=2 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=1 phase=2 id=954011 msg=phase2-after data=juice=plum;peel=apple
+tx=1 phase=3 result=Ok(Continue)
+record tx=1 phase=3 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=1 phase=3 id=954006 msg=juice count1 data=
+record tx=1 phase=3 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=1 phase=3 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=1 phase=3 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=1 phase=3 id=954012 msg=phase3 data=pulp=pear;juice=plum
+tx=1 phase=4 result=Ok(Continue)
+record tx=1 phase=4 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=1 phase=4 id=954006 msg=juice count1 data=
+record tx=1 phase=4 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=1 phase=4 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=1 phase=4 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=1 phase=4 id=954012 msg=phase3 data=pulp=pear;juice=plum
+tx=1 phase=5 result=Ok(Continue)
+record tx=1 phase=5 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=1 phase=5 id=954006 msg=juice count1 data=
+record tx=1 phase=5 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=1 phase=5 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=1 phase=5 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=1 phase=5 id=954012 msg=phase3 data=pulp=pear;juice=plum
+record tx=1 phase=5 id=954013 msg=phase5 data=pulp=pear;juice=plum
+tx=2 method=PUT uri=/fruit/t2145 version=HTTP/1.1 connection=Ok(Continue)
+tx=2 phase=1 result=Ok(Continue)
+record tx=2 phase=1 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=2 phase=1 id=954006 msg=juice count1 data=
+record tx=2 phase=1 id=954008 msg=after-bind data=pulp=pear;juice=plum
+tx=2 phase=2 result=Ok(Continue)
+record tx=2 phase=2 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=2 phase=2 id=954006 msg=juice count1 data=
+record tx=2 phase=2 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=2 phase=2 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=2 phase=2 id=954011 msg=phase2-after data=juice=plum;peel=apple
+tx=2 phase=3 result=Ok(Continue)
+record tx=2 phase=3 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=2 phase=3 id=954006 msg=juice count1 data=
+record tx=2 phase=3 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=2 phase=3 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=2 phase=3 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=2 phase=3 id=954012 msg=phase3 data=pulp=pear;juice=plum
+tx=2 phase=4 result=Ok(Continue)
+record tx=2 phase=4 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=2 phase=4 id=954006 msg=juice count1 data=
+record tx=2 phase=4 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=2 phase=4 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=2 phase=4 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=2 phase=4 id=954012 msg=phase3 data=pulp=pear;juice=plum
+tx=2 phase=5 result=Ok(Continue)
+record tx=2 phase=5 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=2 phase=5 id=954006 msg=juice count1 data=
+record tx=2 phase=5 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=2 phase=5 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=2 phase=5 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=2 phase=5 id=954012 msg=phase3 data=pulp=pear;juice=plum
+record tx=2 phase=5 id=954013 msg=phase5 data=pulp=pear;juice=plum
+tx=3 method=GET uri=/fruit/t2145 version=HTTP/1.1 connection=Ok(Continue)
+tx=3 phase=1 result=Ok(Continue)
+record tx=3 phase=1 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=3 phase=1 id=954006 msg=juice count1 data=
+record tx=3 phase=1 id=954008 msg=after-bind data=pulp=pear;juice=plum
+tx=3 phase=2 result=Ok(Continue)
+record tx=3 phase=2 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=3 phase=2 id=954006 msg=juice count1 data=
+record tx=3 phase=2 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=3 phase=2 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=3 phase=2 id=954011 msg=phase2-after data=juice=plum;peel=apple
+tx=3 phase=3 result=Ok(Continue)
+record tx=3 phase=3 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=3 phase=3 id=954006 msg=juice count1 data=
+record tx=3 phase=3 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=3 phase=3 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=3 phase=3 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=3 phase=3 id=954012 msg=phase3 data=pulp=pear;juice=plum
+tx=3 phase=4 result=Ok(Continue)
+record tx=3 phase=4 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=3 phase=4 id=954006 msg=juice count1 data=
+record tx=3 phase=4 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=3 phase=4 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=3 phase=4 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=3 phase=4 id=954012 msg=phase3 data=pulp=pear;juice=plum
+tx=3 phase=5 result=Ok(Continue)
+record tx=3 phase=5 id=954005 msg=before-bind data=pulp=pear;juice=plum
+record tx=3 phase=5 id=954006 msg=juice count1 data=
+record tx=3 phase=5 id=954008 msg=after-bind data=pulp=pear;juice=plum
+record tx=3 phase=5 id=954009 msg=phase2-before data=pulp=pear;juice=plum
+record tx=3 phase=5 id=954011 msg=phase2-after data=juice=plum;peel=apple
+record tx=3 phase=5 id=954012 msg=phase3 data=pulp=pear;juice=plum
+record tx=3 phase=5 id=954013 msg=phase5 data=pulp=pear;juice=plum

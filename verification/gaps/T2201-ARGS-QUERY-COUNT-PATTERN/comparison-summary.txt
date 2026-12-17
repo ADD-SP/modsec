@@ -1,0 +1,37 @@
+[
+  {
+    "fixture": "count",
+    "native_before_after_equal": true,
+    "after_ordered_semantic_stream_equal": true,
+    "after_count_values_only_equal": null,
+    "after_same_physical_inputs": true
+  },
+  {
+    "fixture": "pattern",
+    "native_before_after_equal": true,
+    "after_ordered_semantic_stream_equal": false,
+    "after_count_values_only_equal": true,
+    "after_same_physical_inputs": true
+  },
+  {
+    "fixture": "literal",
+    "native_before_after_equal": true,
+    "after_ordered_semantic_stream_equal": true,
+    "after_count_values_only_equal": null,
+    "after_same_physical_inputs": true
+  },
+  {
+    "fixture": "whole",
+    "native_before_after_equal": true,
+    "after_ordered_semantic_stream_equal": true,
+    "after_count_values_only_equal": null,
+    "after_same_physical_inputs": true
+  },
+  {
+    "fixture": "renamed",
+    "native_before_after_equal": true,
+    "after_ordered_semantic_stream_equal": false,
+    "after_count_values_only_equal": true,
+    "after_same_physical_inputs": true
+  }
+]

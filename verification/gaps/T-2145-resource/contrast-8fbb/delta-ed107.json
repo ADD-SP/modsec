@@ -1,0 +1,14 @@
+{
+  "rust_raw_changed_since_502cb": [
+    "late-empty",
+    "late-literal",
+    "late-tx",
+    "seeded-colon",
+    "seeded-dot",
+    "switch",
+    "unbound-colon",
+    "unbound-dot",
+    "unbound-literal",
+    "unbound-tx"
+  ]
+}

@@ -1,0 +1,48 @@
+   Compiling modsec v0.1.0 (/tmp/tag-design/src/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 2.15s
+     Running tests/memory_include.rs (target/debug/build/modsec/9f7e6ed966af8de3/out/memory_include-9f7e6ed966af8de3)
+
+running 9 tests
+test explicit_memory_root_reports_missing_child_and_child_parse_error ... ok
+test explicit_memory_root_expands_child_without_materializing_root ... ok
+test memory_and_file_roots_compile_same_nested_lf_and_crlf_inputs ... ok
+test include_diagnostic_prototype::direct_nested_and_memory_retain_innermost_physical_declaration ... ok
+test multiple_roots_expand_in_order_with_independent_bases_and_origins ... ok
+test memory_root_receipt_captures_actual_ordered_reads_only_when_requested ... ok
+test receipt_and_ordinary_loaders_preserve_nested_physical_failure_origin ... ok
+test shared_native_physical_fixtures_match_order_and_caller_selected_location ... ok
+test terminal_tag_physical_suffix::include_preserves_internal_crlf_and_native_parent_ending ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rule_origin.rs (target/debug/build/modsec/53ac5752f0cee7be/out/rule_origin-53ac5752f0cee7be)
+
+running 25 tests
+test closed_tag_cr::cr_boundary_does_not_recover_open_tag_or_swallow_a_malformed_next_rule ... ok
+test enrolled_declarations_join_duplicate_actions_to_their_own_origins ... ok
+test enrolled_declarations_keep_duplicate_rules_and_chain_starters_positional ... ok
+test execution_occurrence::retained_origins_follow_executed_groups_not_ids_or_labels ... ok
+test file_rule_origins_follow_typed_ids_and_include_locations ... ok
+test inspects_finalized_static_labels_without_runtime_expansion ... ok
+test late_phase_defaults_match_retained_records_across_phases_and_transactions ... ok
+test readback_keeps_explicit_and_late_phase_default_metadata_distinct ... ok
+test terminal_tag_suffix_cases::declarations_after_open_tag_reject_but_closed_and_padding_controls_survive ... ok
+test terminal_tag_suffix_cases::final_word_suffix_retains_file_receipt_origin_and_phase_metadata ... ok
+test terminal_tag_suffix_cases::open_tag_text_and_comment_suffixes_preserve_literal_metadata_and_order ... ok
+test terminal_tag_text_matrix::after_quote_padding_is_preserved_only_for_terminal_tag_recovery ... ok
+test terminal_tag_text_matrix::designer_measured_53_synthetic_configurations_load_from_fresh_source ... ok
+test terminal_tag_text_matrix::earlier_complete_tag_prefixes_remain_ordered_before_terminal_literal ... ok
+test terminal_tag_text_matrix::exact_public_original_and_physical_line_endings ... ok
+test closed_tag_cr::closed_cr_keeps_next_rule_bytes_order_and_physical_origin_in_both_loads ... ok
+test terminal_tag_text_matrix::preserves_closed_duplicate_tag_order_and_rejects_nearby_errors ... ok
+test terminal_tag_text_matrix::public_after_quote_tab_reproductions_retain_ordered_labels ... ok
+test terminal_tag_text_matrix::terminal_tag_preserves_internal_ascii_spaces_and_quote_across_endings ... ok
+test terminal_tag_text_matrix::terminal_tag_punctuation_follows_literal_and_separator_boundaries ... ok
+test terminal_tag_text_matrix::nested_file_endings_keep_containing_text_order ... ok
+test terminal_tag_text_matrix::terminal_tag_retains_horizontal_tabs_as_label_bytes ... ok
+test terminal_tag_text_matrix::unrelated_prior_sibling_does_not_enter_terminal_tag ... ok
+test terminal_unclosed_tag_is_retained_only_at_physical_rule_end ... ok
+test terminal_tag_text_matrix::terminal_tag_retains_bare_cr_and_extra_physical_blank_endings ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+

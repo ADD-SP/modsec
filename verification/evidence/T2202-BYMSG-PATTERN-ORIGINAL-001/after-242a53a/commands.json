@@ -1,0 +1,182 @@
+[
+  {
+    "argv": [
+      "/tmp/t2202-delivery/native",
+      "/tmp/t2202-delivery/fixtures/altered_addition.conf",
+      "/tmp/t2202-delivery/fixtures/altered.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "native",
+    "fixture": "altered_addition.conf"
+  },
+  {
+    "argv": [
+      "cargo",
+      "run",
+      "--quiet",
+      "--locked",
+      "-p",
+      "modsec",
+      "--example",
+      "t2202_pair",
+      "--",
+      "/tmp/t2202-delivery/fixtures/altered_addition.conf",
+      "/tmp/t2202-delivery/fixtures/altered.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "rust",
+    "fixture": "altered_addition.conf"
+  },
+  {
+    "argv": [
+      "/tmp/t2202-delivery/native",
+      "/tmp/t2202-delivery/fixtures/altered_literaladdition.conf",
+      "/tmp/t2202-delivery/fixtures/altered.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "native",
+    "fixture": "altered_literaladdition.conf"
+  },
+  {
+    "argv": [
+      "cargo",
+      "run",
+      "--quiet",
+      "--locked",
+      "-p",
+      "modsec",
+      "--example",
+      "t2202_pair",
+      "--",
+      "/tmp/t2202-delivery/fixtures/altered_literaladdition.conf",
+      "/tmp/t2202-delivery/fixtures/altered.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "rust",
+    "fixture": "altered_literaladdition.conf"
+  },
+  {
+    "argv": [
+      "/tmp/t2202-delivery/native",
+      "/tmp/t2202-delivery/fixtures/altered_noaddition.conf",
+      "/tmp/t2202-delivery/fixtures/altered.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "native",
+    "fixture": "altered_noaddition.conf"
+  },
+  {
+    "argv": [
+      "cargo",
+      "run",
+      "--quiet",
+      "--locked",
+      "-p",
+      "modsec",
+      "--example",
+      "t2202_pair",
+      "--",
+      "/tmp/t2202-delivery/fixtures/altered_noaddition.conf",
+      "/tmp/t2202-delivery/fixtures/altered.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "rust",
+    "fixture": "altered_noaddition.conf"
+  },
+  {
+    "argv": [
+      "/tmp/t2202-delivery/native",
+      "/tmp/t2202-delivery/fixtures/target_addition.conf",
+      "/tmp/t2202-delivery/fixtures/target.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "native",
+    "fixture": "target_addition.conf"
+  },
+  {
+    "argv": [
+      "cargo",
+      "run",
+      "--quiet",
+      "--locked",
+      "-p",
+      "modsec",
+      "--example",
+      "t2202_pair",
+      "--",
+      "/tmp/t2202-delivery/fixtures/target_addition.conf",
+      "/tmp/t2202-delivery/fixtures/target.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "rust",
+    "fixture": "target_addition.conf"
+  },
+  {
+    "argv": [
+      "/tmp/t2202-delivery/native",
+      "/tmp/t2202-delivery/fixtures/target_literaladdition.conf",
+      "/tmp/t2202-delivery/fixtures/target.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "native",
+    "fixture": "target_literaladdition.conf"
+  },
+  {
+    "argv": [
+      "cargo",
+      "run",
+      "--quiet",
+      "--locked",
+      "-p",
+      "modsec",
+      "--example",
+      "t2202_pair",
+      "--",
+      "/tmp/t2202-delivery/fixtures/target_literaladdition.conf",
+      "/tmp/t2202-delivery/fixtures/target.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "rust",
+    "fixture": "target_literaladdition.conf"
+  },
+  {
+    "argv": [
+      "/tmp/t2202-delivery/native",
+      "/tmp/t2202-delivery/fixtures/target_noaddition.conf",
+      "/tmp/t2202-delivery/fixtures/target.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "native",
+    "fixture": "target_noaddition.conf"
+  },
+  {
+    "argv": [
+      "cargo",
+      "run",
+      "--quiet",
+      "--locked",
+      "-p",
+      "modsec",
+      "--example",
+      "t2202_pair",
+      "--",
+      "/tmp/t2202-delivery/fixtures/target_noaddition.conf",
+      "/tmp/t2202-delivery/fixtures/target.tsv"
+    ],
+    "cwd": "/tmp/t2202-integrated",
+    "exit": 0,
+    "engine": "rust",
+    "fixture": "target_noaddition.conf"
+  }
+]

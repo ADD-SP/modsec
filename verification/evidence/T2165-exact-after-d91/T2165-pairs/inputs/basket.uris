@@ -1,0 +1,16 @@
+/crate?basket=Lychee&basket=Papaya
+/crate?different=Papaya
+/crate?basket=Lychee
+/crate?basket=Papaya
+/crate?basket=Papaya&basket=Lychee
+/crate?basket=Lychee&basket=Papaya&basket=Lychee
+/crate?basket=Papaya&basket=Papaya
+/crate?basket=Plum&basket=Papaya&basket=Lychee
+/crate?basket=Lychee&basket=Plum&basket=Papaya
+/crate?basket=Lychee&other=Pear&basket=Papaya
+/crate?basket=Plum
+/crate?basket=
+/crate?basket=Lychee&basket=Lychee&basket=Lychee
+/crate?basket=Papaya&basket=Lychee&basket=Papaya
+/crate?basket=Papaya&basket=Plum
+/crate?different=Papaya

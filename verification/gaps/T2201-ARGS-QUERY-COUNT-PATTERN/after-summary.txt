@@ -1,0 +1,5 @@
+count 7 7 True
+pattern 26 26 False
+literal 26 26 True
+whole 26 26 True
+renamed 26 26 False

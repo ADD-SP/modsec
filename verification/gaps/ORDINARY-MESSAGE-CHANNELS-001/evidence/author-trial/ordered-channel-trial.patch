@@ -1,0 +1,402 @@
+--- a/crates/modsec/src/lib.rs
++++ b/crates/modsec/src/lib.rs
+@@ -1417,6 +1417,7 @@
+     transformations: Vec<crate::transformations::PreparedTransformation>,
+     multi_match: bool,
+     log: bool,
++    delivery_log: bool,
+     message: Option<String>,
+     /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
+     action_update_message: Option<String>,
+@@ -4630,15 +4631,17 @@
+     pub audit_logging: Option<bool>,
+ }
+ 
+-/// Channel flags and rule-level audit policy associated with a retained message.
+-/// This does not predict native save-message ordering or emitted bytes.
++/// Measured ordinary host-channel delivery and rule audit relevance.
++/// This projection does not render log bytes or implement a host callback sink.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ pub struct RuleMessageVisibility {
+-    /// The rule's ordinary server-log channel is enabled (`log`, not `nolog`).
++    /// The ordered ordinary save gate is enabled (also true for `nolog,auditlog`).
+     pub server_log: bool,
+     /// Whether the rule's audit annotation allows audit logging. This is not
+     /// a promise about retention in native save-message ordering.
+     pub audit_logging_enabled: bool,
++    /// Actual ordinary message retention, independent of the audit policy annotation.
++    pub audit_retained: bool,
+ }
+ 
+ /// Effective action attribution for a retained rule message.
+@@ -5112,36 +5115,45 @@
+         &self.messages
+     }
+ 
+-    /// Return the typed server-log and audit-annotation view for each retained
+-    /// message, in exactly the same order as [`Self::messages`]. This is a
+-    /// host-semantics projection only; the engine does not emit log bytes.
+-    /// `messages()` remains the broader server-message inspection API. Records
+-    /// suppressed by `nolog` are not in that collection.
++    /// Return ordinary records saved for the native-compatible host channels.
++    /// Both native retained-message and callback channels use the ordered delivery
++    /// gate. Audit relevance is a separate policy flag. This trial covers only
++    /// ordinary unchained records, not disruptive or completed-chain messages.
++    /// Legacy [`Self::messages`] and observer delivery remain unchanged.
+     ///
+     /// ```
+     /// use modsec::{Engine, Request};
+     /// let rules = Engine.load(concat!(
+     ///     "SecRuleEngine On\n",
+-    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:991653,phase:1,pass,log,noauditlog,msg:'apple'\"\n",
++    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:991653,phase:1,pass,nolog,auditlog,msg:'apple'\"\n",
+     /// )).unwrap();
+     /// let mut tx = rules.transaction(Request::new("GET"));
+     /// tx.process_request_headers().unwrap();
++    /// assert!(tx.messages().is_empty());
+     /// let (_, channels) = tx.message_visibility().next().unwrap();
+-    /// assert!(channels.server_log);
+-    /// assert!(!channels.audit_logging_enabled);
++    /// assert!(channels.server_log && channels.audit_retained);
++    /// assert!(channels.audit_logging_enabled);
+     /// ```
+     pub fn message_visibility(
+         &self,
+     ) -> impl Iterator<Item = (&RuleMessage, RuleMessageVisibility)> {
+-        self.messages.iter().map(|message| {
++        self.state.ordinary_retained.iter().map(|message| {
+             (
+                 message,
+                 RuleMessageVisibility {
+                     server_log: true,
+                     audit_logging_enabled: message.audit_logging != Some(false),
++                    audit_retained: true,
+                 },
+             )
+         })
++    }
++
++    /// Ordered ordinary records saved for the native-compatible host channels.
++    /// Unlike `messages()`, these include audit-only records and exclude records
++    /// whose final ordered delivery action disables saving.
++    pub fn retained_messages(&self) -> &[RuleMessage] {
++        &self.state.ordinary_retained
+     }
+ 
+     /// Return original expanded bytes for a retained ordinary logdata value.
+@@ -5268,9 +5280,9 @@
+                     response_status: (part == AuditLogPart::F)
+                         .then(|| self.response_status())
+                         .flatten(),
+-                    messages: (part == AuditLogPart::H).then_some(self.messages()),
++                    messages: (part == AuditLogPart::H).then_some(self.retained_messages()),
+                     message_logdata_bytes: (part == AuditLogPart::H)
+-                        .then_some(self.message_logdata_bytes.as_slice()),
++                        .then_some(self.state.ordinary_logdata.as_slice()),
+                     producer_components: (part == AuditLogPart::H)
+                         .then_some(self.ruleset.component_signatures.as_slice()),
+                 })
+@@ -7185,10 +7197,7 @@
+                 // response status is selected or it has a rule message not
+                 // suppressed by `noauditlog`. This is independent of a
+                 // message's `audit_logging` policy annotation.
+-                let rule_event = self
+-                    .messages
+-                    .iter()
+-                    .any(|message| message.audit_logging != Some(false));
++                let rule_event = self.state.ordinary_relevant;
+                 if rule_event {
+                     true
+                 } else if let Some(status) = self.request.response_status() {
+--- a/crates/modsec/src/compile.rs
++++ b/crates/modsec/src/compile.rs
+@@ -710,6 +710,7 @@
+                     transformations: Vec::new(),
+                     multi_match: false,
+                     log: false,
++                    delivery_log: false,
+                     message: None,
+                     action_update_message: None,
+                     logdata: None,
+@@ -1168,6 +1169,7 @@
+                 let mut phase = None;
+                 let (mut log, mut message, mut logdata) = (true, None, None);
+                 let mut explicit_log = false;
++                let mut delivery_log_override = None;
+                 // Keep the explicitly requested audit policy as message
+                 // metadata; audit actions also change message retention below.
+                 let mut audit_logging = None;
+@@ -1220,18 +1222,21 @@
+                             return Err(LoadError::new(line, "log takes no argument"));
+                         }
+                         log = true;
++                        delivery_log_override = Some(true);
+                         explicit_log = true;
+                     } else if action.eq_ignore_ascii_case("nolog") {
+                         if raw_argument.is_some() {
+                             return Err(LoadError::new(line, "nolog takes no argument"));
+                         }
+                         log = false;
++                        delivery_log_override = Some(false);
+                         explicit_log = true;
+                     } else if action == "auditlog" {
+                         if entry.argument.is_some() {
+                             return Err(LoadError::new(line, "auditlog takes no argument"));
+                         }
+                         log = true;
++                        delivery_log_override = Some(true);
+                         explicit_log = true;
+                         audit_logging = Some(true);
+                     } else if action == "noauditlog" {
+@@ -1239,6 +1244,7 @@
+                             return Err(LoadError::new(line, "noauditlog takes no argument"));
+                         }
+                         log = false;
++                        delivery_log_override = Some(false);
+                         explicit_log = true;
+                         audit_logging = Some(false);
+                     } else if action.eq_ignore_ascii_case("msg") {
+@@ -1584,6 +1590,7 @@
+                     transformations: Vec::new(),
+                     multi_match: false,
+                     log,
++                    delivery_log: delivery_log_override.unwrap_or(log),
+                     message,
+                     action_update_message: None,
+                     logdata,
+@@ -1984,6 +1991,7 @@
+                 let mut redirect_path: Option<String> = None;
+                 let (mut log, mut message, mut logdata) = (true, None, None);
+                 let mut explicit_log = false;
++                let mut delivery_log_override = None;
+                 let mut chain = false;
+                 let mut audit_logging = None;
+                 let (mut tags, mut version, mut revision, mut severity) =
+@@ -2084,22 +2092,26 @@
+                             return Err(LoadError::new(line, "log takes no argument"));
+                         }
+                         log = true;
++                        delivery_log_override = Some(true);
+                         explicit_log = true;
+                     } else if action.eq_ignore_ascii_case("nolog") {
+                         if raw_value.is_some() {
+                             return Err(LoadError::new(line, "nolog takes no argument"));
+                         }
+                         log = false;
++                        delivery_log_override = Some(false);
+                         explicit_log = true;
+                     } else if action == "auditlog" {
+                         if raw_value.is_some() {
+                             return Err(LoadError::new(line, "auditlog takes no argument"));
+                         }
++                        delivery_log_override = Some(true);
+                         audit_logging = Some(true);
+                     } else if action == "noauditlog" {
+                         if raw_value.is_some() {
+                             return Err(LoadError::new(line, "noauditlog takes no argument"));
+                         }
++                        delivery_log_override = Some(false);
+                         audit_logging = Some(false);
+                     } else if action.eq_ignore_ascii_case("msg") {
+                         if value == Some("") {
+@@ -3107,6 +3119,8 @@
+                     phase,
+                     transformations,
+                     multi_match,
++                    delivery_log: delivery_log_override
++                        .unwrap_or_else(|| effective_log_default.map_or(log, |d| d.0.log)),
+                     log: if explicit_log {
+                         log
+                     } else if audit_logging.is_some() {
+@@ -3163,6 +3177,7 @@
+                 .and_then(Option::as_ref)
+         {
+             rules[index].log = default.log;
++            rules[index].delivery_log = default.log;
+         }
+     }
+     let mut transforms_by_id = std::collections::HashMap::new();
+@@ -3190,6 +3205,7 @@
+                 && let Some(log) = log
+             {
+                 rule.log = log;
++                rule.delivery_log = log;
+             }
+             if let Some(severity) = severity.as_ref() {
+                 rule.severity_updates.push(severity.clone());
+@@ -3278,6 +3294,7 @@
+                 {
+                     starter.chain = false;
+                     starter.log = false;
++                    starter.delivery_log = false;
+                     starter.message = None;
+                     starter.logdata = None;
+                     grouped.push((starter, starter_line));
+--- a/crates/modsec/src/evaluate.rs
++++ b/crates/modsec/src/evaluate.rs
+@@ -2518,7 +2518,8 @@
+             }
+             // A runtime message update supplies SecAction's otherwise absent
+             // message metadata, just as it does for an ordinary rule.
+-            let mut message_record = if rule.log
++            let mut message_record = if (rule.log
++                || (rule.delivery_log && !rule.chain && !rule.continuation_member))
+                 && (rule.message.is_some()
+                     || rule.action_update_message.is_some()
+                     || !matches!(rule.condition, RuleCondition::Always))
+@@ -3883,6 +3884,14 @@
+                     1
+                 };
+                 for _ in 0..repeat_count {
++                    if rule.delivery_log && !rule.chain && !rule.continuation_member {
++                        state.ordinary_relevant |= message.audit_logging != Some(false);
++                        state.ordinary_retained.push(message.clone());
++                        state.ordinary_logdata.push(retained_logdata_bytes.clone());
++                    }
++                    if !rule.log {
++                        continue;
++                    }
+                     message_match_reasons.push(
+                         method_streq_reason(rule, request.method())
+                             .or_else(|| header_streq_reason(rule, matched_values)),
+@@ -4206,6 +4215,7 @@
+                 transformations: vec![],
+                 multi_match: false,
+                 log: true,
++                delivery_log: true,
+                 message: None,
+                 action_update_message: None,
+                 logdata: None,
+@@ -4245,6 +4255,7 @@
+                 transformations: vec![],
+                 multi_match: false,
+                 log: true,
++                delivery_log: true,
+                 message: None,
+                 action_update_message: None,
+                 logdata: None,
+@@ -4284,6 +4295,7 @@
+                 transformations: vec![],
+                 multi_match: false,
+                 log: true,
++                delivery_log: true,
+                 message: None,
+                 action_update_message: None,
+                 logdata: None,
+@@ -4457,6 +4469,7 @@
+             transformations: vec![],
+             multi_match: false,
+             log: true,
++            delivery_log: true,
+             message: None,
+             action_update_message: None,
+             logdata: None,
+--- a/crates/modsec/src/state.rs
++++ b/crates/modsec/src/state.rs
+@@ -17,6 +17,9 @@
+ /// never share storage with another transaction. Names remain ASCII identifiers.
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub struct TransactionState {
++    pub(crate) ordinary_retained: Vec<crate::RuleMessage>,
++    pub(crate) ordinary_relevant: bool,
++    pub(crate) ordinary_logdata: Vec<Option<Vec<u8>>>,
+     values: BTreeMap<String, Vec<u8>>,
+     matched_value: Option<Vec<u8>>,
+     matched_name: Option<Vec<u8>>,
+@@ -34,6 +37,9 @@
+ impl Default for TransactionState {
+     fn default() -> Self {
+         Self {
++            ordinary_retained: Vec::new(),
++            ordinary_relevant: false,
++            ordinary_logdata: Vec::new(),
+             values: BTreeMap::new(),
+             matched_value: None,
+             matched_name: None,
+--- a/crates/modsec/tests/repeated_logging.rs
++++ b/crates/modsec/tests/repeated_logging.rs
+@@ -60,11 +60,11 @@
+         .unwrap();
+     let mut tx = rules.transaction(Request::new("GET"));
+     tx.process_request_headers().unwrap();
+-    let (message, visibility) = tx.message_visibility().next().unwrap();
+-    assert_eq!(message.rule_id, 991652);
+-    assert!(visibility.server_log);
+-    assert!(!visibility.audit_logging_enabled);
+-    assert_eq!(tx.messages().len(), 1);
++    assert_eq!(tx.messages()[0].rule_id, 991652);
++    assert_eq!(tx.messages()[0].audit_logging, Some(false));
++    assert_eq!(tx.messages().len(), 1);
++    assert!(tx.retained_messages().is_empty());
++    assert_eq!(tx.message_visibility().count(), 0);
+ }
+ 
+ #[test]
+@@ -139,3 +139,67 @@
+     assert_eq!(tx.messages().len(), 2);
+     assert_eq!(tx.audit_decision(), Some(true));
+ }
++
++mod ordered_channel_trial {
++    use modsec::{AuditLogPart, Engine, Outcome, Request};
++
++    #[test]
++    fn ordinary_delivery_is_ordered_and_legacy_messages_are_preserved() {
++        for (actions, legacy, retained, relevant) in [
++            ("log,auditlog", true, true, true),
++            ("log,noauditlog", true, false, false),
++            ("nolog,auditlog", false, true, true),
++            ("nolog,noauditlog", false, false, false),
++            ("auditlog,log", true, true, true),
++            ("noauditlog,log", true, true, false),
++            ("auditlog,nolog", false, false, false),
++            ("noauditlog,nolog", false, false, false),
++        ] {
++            let text = format!(
++                "SecRuleEngine On\nSecAuditEngine RelevantOnly\nSecAuditLogParts HZ\nSecRule REQUEST_METHOD \"@streq GET\" \"id:951701,phase:1,pass,{actions},msg:'fruit lime',setvar:TX.first=+1\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:951705,phase:5,pass,{actions},msg:'fruit lime',setvar:TX.last=+1\"\n"
++            );
++            let rules = Engine.load(&text).unwrap();
++            let mut tx = rules.transaction(Request::new("GET"));
++            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
++            assert_eq!(tx.messages().len(), usize::from(legacy), "{actions}");
++            assert_eq!(
++                tx.retained_messages().len(),
++                usize::from(retained),
++                "{actions}"
++            );
++            for call in 1..=3 {
++                if call == 1 {
++                    tx.process_logging().unwrap();
++                } else {
++                    tx.re_evaluate_logging().unwrap();
++                }
++                assert_eq!(
++                    tx.messages().len(),
++                    (1 + call) * usize::from(legacy),
++                    "{actions}"
++                );
++                assert_eq!(
++                    tx.retained_messages().len(),
++                    (1 + call) * usize::from(retained),
++                    "{actions}"
++                );
++                assert_eq!(tx.audit_decision(), Some(relevant), "{actions}");
++                assert_eq!(
++                    tx.tx_get("last").unwrap(),
++                    Some(call.to_string().as_bytes())
++                );
++                if relevant {
++                    let record = tx.finalized_audit_record().unwrap();
++                    let section = record
++                        .sections
++                        .iter()
++                        .find(|s| s.part == AuditLogPart::H)
++                        .unwrap();
++                    assert_eq!(section.messages.unwrap(), tx.retained_messages());
++                }
++            }
++            let fresh = rules.transaction(Request::new("GET"));
++            assert!(fresh.retained_messages().is_empty());
++        }
++    }
++}

@@ -1,6 +1,167 @@
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
 #[test]
+fn message_target_addition_retains_original_regex_candidate() {
+    // Keep the original name-pattern candidate when compiling the exact-name
+    // message addition. Each scenario has fresh transaction state.
+    for (id, original, added, expected) in [
+        (
+            31970,
+            Some((b"fruit".as_slice(), b"pear".as_slice())),
+            Some((b"extra".as_slice(), b"pear".as_slice())),
+            2,
+        ),
+        (
+            31971,
+            Some((b"fruit".as_slice(), b"pear".as_slice())),
+            None,
+            1,
+        ),
+        (
+            31972,
+            None,
+            Some((b"extra".as_slice(), b"pear".as_slice())),
+            1,
+        ),
+        (31973, None, None, 0),
+    ] {
+        let rule = format!(
+            "SecAction \"id:{id},phase:1,pass,nolog,setvar:TX.hits=0\"\nSecRule ARGS_GET:/^fr/ \"@streq pear\" \"id:{},phase:1,pass,nolog,msg:'fruit-pattern',setvar:TX.hits=+1\"\n",
+            id + 100
+        );
+        let update = "SecRuleUpdateTargetByMsg 'fruit-pattern' \"ARGS_GET:extra\"\n";
+        let rules = Engine
+            .load(&format!("SecRuleEngine On\n{rule}{update}"))
+            .unwrap();
+        let mut args = Vec::new();
+        if let Some((name, value)) = original {
+            args.push(Argument { name, value });
+        }
+        if let Some((name, value)) = added {
+            args.push(Argument { name, value });
+        }
+        let mut tx =
+            rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages = tx.messages();
+        assert!(
+            messages.is_empty(),
+            "nolog suppresses messages for rule id {id}"
+        );
+        let state = tx.readback(b"TX:hits").unwrap().unwrap();
+        assert_eq!(
+            state[0].bytes.as_ref(),
+            expected.to_string().as_bytes(),
+            "rule id {id}"
+        );
+    }
+}
+
+#[test]
+fn message_target_pattern_addition_preserves_metadata_order_and_later_tx_effects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:31980,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty\"\n",
+            "SecRule ARGS_GET:/^fruit_/ \"@streq PEAR\" \"id:31981,phase:1,pass,log,msg:'fruit-label',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.saved_name=%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:saved \"@rx .+\" \"id:31982,phase:2,pass,log,msg:'later-witness',logdata:'%{TX.hits}|%{TX.saved}|%{TX.saved_name}'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:extra\"\n",
+        ))
+        .unwrap();
+
+    // The regex-selector name reported for an original-only candidate is a
+    // separately tracked metadata residual (T2202-BYMSG-PATTERN-METADATA-001).
+    for (uri, expected_hits, expected_name) in [
+        (
+            b"/orchard?fruit_7=PEAR".as_slice(),
+            b"1".as_slice(),
+            Some(b"ARGS_GET:/^fruit_/".as_slice()),
+        ),
+        (
+            b"/orchard?extra=PEAR".as_slice(),
+            b"1".as_slice(),
+            Some(b"ARGS_GET:extra".as_slice()),
+        ),
+        (
+            b"/orchard?fruit_7=PEAR&extra=PEAR".as_slice(),
+            b"2".as_slice(),
+            Some(b"ARGS_GET:extra".as_slice()),
+        ),
+        (
+            b"/orchard?fruit_7=FIG&extra=FIG".as_slice(),
+            b"0".as_slice(),
+            None,
+        ),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let header_messages = tx.messages();
+        assert_eq!(header_messages.len(), usize::from(expected_name.is_some()));
+        if let Some(expected_name) = expected_name {
+            assert_eq!(header_messages[0].rule_id, 31981);
+            assert_eq!(header_messages[0].message.as_deref(), Some("fruit-label"));
+            assert_eq!(
+                tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+                b"PEAR"
+            );
+            assert_eq!(
+                tx.readback(b"TX:saved_name").unwrap().unwrap()[0]
+                    .bytes
+                    .as_ref(),
+                expected_name
+            );
+        }
+
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let all_messages = tx.messages();
+        if let Some(expected_name) = expected_name {
+            assert_eq!(all_messages.len(), 2);
+            assert_eq!(all_messages[1].rule_id, 31982);
+            assert_eq!(all_messages[1].message.as_deref(), Some("later-witness"));
+            assert_eq!(
+                all_messages[1].logdata.as_deref(),
+                Some(
+                    format!(
+                        "{}|PEAR|{}",
+                        std::str::from_utf8(expected_hits).unwrap(),
+                        std::str::from_utf8(expected_name).unwrap()
+                    )
+                    .as_str()
+                )
+            );
+        } else {
+            assert_eq!(all_messages.len(), 1);
+            assert_eq!(all_messages[0].rule_id, 31982);
+            assert_eq!(all_messages[0].logdata.as_deref(), Some("0|empty|"));
+        }
+    }
+}
+
+#[test]
+fn message_pattern_addition_coexists_with_id_target_update() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:/^fruit_/ \"@streq PEAR\" \"id:31983,phase:1,pass,log,msg:'fruit-label',setvar:TX.hits=+1\"\n",
+            "SecRuleUpdateTargetById 31983 \"ARGS_GET:by_id\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:by_msg\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?fruit_7=PEAR&by_id=PEAR&by_msg=PEAR",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 31983);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-label"));
+    assert_eq!(
+        tx.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(),
+        b"3"
+    );
+}
+
+#[test]
 fn response_header_count_alias_is_not_a_rule_target_or_update_target() {
     assert!(Engine
         .load("SecRuleEngine On\nSecRule RESPONSE_HEADERS_COUNT \"@eq 0\" \"id:31990,phase:3,pass\"\n")
@@ -358,6 +519,14 @@ fn message_named_args_target_retains_added_candidate_metadata() {
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), 1, "{update}");
+        // Target-update provenance and the independent retained-message channel
+        // must both observe the same evaluated candidate metadata.
+        assert_eq!(tx.retained_messages().len(), 1, "{update}");
+        assert_eq!(
+            tx.retained_messages()[0].logdata.as_deref(),
+            Some("ARGS:added=apple"),
+            "{update}"
+        );
         assert_eq!(
             tx.message_contexts()[0].origin.as_ref().unwrap().line,
             2,

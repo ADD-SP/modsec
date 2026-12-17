@@ -1,0 +1,44 @@
+{
+  "original1061.before": {
+    "cumulative_records": 10,
+    "native_records": 10,
+    "ordered_ids_equal": true,
+    "cumulative_differences": 0,
+    "final_differences": 0
+  },
+  "original1061.after": {
+    "cumulative_records": 10,
+    "native_records": 10,
+    "ordered_ids_equal": true,
+    "cumulative_differences": 0,
+    "final_differences": 0
+  },
+  "reduced1063.before": {
+    "cumulative_records": 10,
+    "native_records": 10,
+    "ordered_ids_equal": true,
+    "cumulative_differences": 10,
+    "final_differences": 4
+  },
+  "reduced1063.after": {
+    "cumulative_records": 10,
+    "native_records": 10,
+    "ordered_ids_equal": true,
+    "cumulative_differences": 0,
+    "final_differences": 0
+  },
+  "matrix.before": {
+    "cumulative_records": 155,
+    "native_records": 155,
+    "ordered_ids_equal": true,
+    "cumulative_differences": 63,
+    "final_differences": 30
+  },
+  "matrix.after": {
+    "cumulative_records": 155,
+    "native_records": 155,
+    "ordered_ids_equal": true,
+    "cumulative_differences": 34,
+    "final_differences": 16
+  }
+}

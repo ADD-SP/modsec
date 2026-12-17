@@ -1,0 +1,1860 @@
+{
+  "original1061.before": {
+    "rust_records": 10,
+    "native_records": 10,
+    "ordered_ids_equal": true,
+    "differences": []
+  },
+  "original1061.after": {
+    "rust_records": 10,
+    "native_records": 10,
+    "ordered_ids_equal": true,
+    "differences": []
+  },
+  "reduced1063.before": {
+    "rust_records": 10,
+    "native_records": 10,
+    "ordered_ids_equal": true,
+    "differences": [
+      {
+        "index": 0,
+        "rust": [
+          "positive",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "positive",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 1,
+        "rust": [
+          "positive",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 2,
+        "rust": [
+          "positive",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "positive",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 3,
+        "rust": [
+          "positive",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 4,
+        "rust": [
+          "positive",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "positive",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ]
+      },
+      {
+        "index": 5,
+        "rust": [
+          "positive",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "positive",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      },
+      {
+        "index": 6,
+        "rust": [
+          "positive",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 7,
+        "rust": [
+          "positive",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 8,
+        "rust": [
+          "positive",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ]
+      },
+      {
+        "index": 9,
+        "rust": [
+          "positive",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      }
+    ]
+  },
+  "reduced1063.after": {
+    "rust_records": 10,
+    "native_records": 10,
+    "ordered_ids_equal": true,
+    "differences": []
+  },
+  "matrix.before": {
+    "rust_records": 155,
+    "native_records": 155,
+    "ordered_ids_equal": true,
+    "differences": [
+      {
+        "index": 0,
+        "rust": [
+          "positive",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "positive",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 1,
+        "rust": [
+          "positive",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 5,
+        "rust": [
+          "positive",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "positive",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 6,
+        "rust": [
+          "positive",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 10,
+        "rust": [
+          "positive",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "positive",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ]
+      },
+      {
+        "index": 11,
+        "rust": [
+          "positive",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "positive",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      },
+      {
+        "index": 14,
+        "rust": [
+          "positive",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 15,
+        "rust": [
+          "positive",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 19,
+        "rust": [
+          "positive",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ]
+      },
+      {
+        "index": 20,
+        "rust": [
+          "positive",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      },
+      {
+        "index": 23,
+        "rust": [
+          "positive",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 24,
+        "rust": [
+          "positive",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "positive",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      },
+      {
+        "index": 32,
+        "rust": [
+          "equals-first-upper",
+          "p1",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p1",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 37,
+        "rust": [
+          "equals-first-upper",
+          "p2",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p2",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 42,
+        "rust": [
+          "equals-first-upper",
+          "p2",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p2",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ]
+      },
+      {
+        "index": 46,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 51,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ]
+      },
+      {
+        "index": 57,
+        "rust": [
+          "equals-first-lower",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 58,
+        "rust": [
+          "equals-first-lower",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ]
+      },
+      {
+        "index": 59,
+        "rust": [
+          "equals-first-lower",
+          "p1",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p1",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 62,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 63,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ]
+      },
+      {
+        "index": 64,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 67,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ]
+      },
+      {
+        "index": 68,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:SAPOTE"
+        ]
+      },
+      {
+        "index": 69,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ]
+      },
+      {
+        "index": 71,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 72,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ]
+      },
+      {
+        "index": 73,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 76,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ]
+      },
+      {
+        "index": 77,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:SAPOTE"
+        ]
+      },
+      {
+        "index": 78,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ]
+      },
+      {
+        "index": 80,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ]
+      },
+      {
+        "index": 81,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:SAPOTE"
+        ]
+      },
+      {
+        "index": 87,
+        "rust": [
+          "empty-values",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "empty-values",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 88,
+        "rust": [
+          "empty-values",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "empty-values",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 92,
+        "rust": [
+          "empty-values",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "empty-values",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 93,
+        "rust": [
+          "empty-values",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "empty-values",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 97,
+        "rust": [
+          "empty-values",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "empty-values",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ]
+      },
+      {
+        "index": 98,
+        "rust": [
+          "empty-values",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "empty-values",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      },
+      {
+        "index": 101,
+        "rust": [
+          "empty-values",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "empty-values",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 102,
+        "rust": [
+          "empty-values",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "empty-values",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 106,
+        "rust": [
+          "empty-values",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "empty-values",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ]
+      },
+      {
+        "index": 107,
+        "rust": [
+          "empty-values",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "empty-values",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      },
+      {
+        "index": 110,
+        "rust": [
+          "empty-values",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "empty-values",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 111,
+        "rust": [
+          "empty-values",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "empty-values",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      },
+      {
+        "index": 117,
+        "rust": [
+          "altered",
+          "p1",
+          "222012",
+          "fruit",
+          "ARGS_GET_NAMES:mango=mango"
+        ],
+        "native": [
+          "altered",
+          "p1",
+          "222012",
+          "fruit",
+          "ARGS_GET_NAMES:Mango=mango"
+        ]
+      },
+      {
+        "index": 119,
+        "rust": [
+          "altered",
+          "p2",
+          "222012",
+          "fruit",
+          "ARGS_GET_NAMES:mango=mango"
+        ],
+        "native": [
+          "altered",
+          "p2",
+          "222012",
+          "fruit",
+          "ARGS_GET_NAMES:Mango=mango"
+        ]
+      },
+      {
+        "index": 121,
+        "rust": [
+          "altered",
+          "p2",
+          "222022",
+          "fruit",
+          "ARGS_POST_NAMES:mango=mango"
+        ],
+        "native": [
+          "altered",
+          "p2",
+          "222022",
+          "fruit",
+          "ARGS_POST_NAMES:Mango=mango"
+        ]
+      },
+      {
+        "index": 122,
+        "rust": [
+          "altered",
+          "final",
+          "222012",
+          "fruit",
+          "ARGS_GET_NAMES:mango=mango"
+        ],
+        "native": [
+          "altered",
+          "final",
+          "222012",
+          "fruit",
+          "ARGS_GET_NAMES:Mango=mango"
+        ]
+      },
+      {
+        "index": 124,
+        "rust": [
+          "altered",
+          "final",
+          "222022",
+          "fruit",
+          "ARGS_POST_NAMES:mango=mango"
+        ],
+        "native": [
+          "altered",
+          "final",
+          "222022",
+          "fruit",
+          "ARGS_POST_NAMES:Mango=mango"
+        ]
+      },
+      {
+        "index": 125,
+        "rust": [
+          "positive-again",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "positive-again",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 126,
+        "rust": [
+          "positive-again",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive-again",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 131,
+        "rust": [
+          "positive-again",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "positive-again",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 132,
+        "rust": [
+          "positive-again",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive-again",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 137,
+        "rust": [
+          "positive-again",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "positive-again",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ]
+      },
+      {
+        "index": 138,
+        "rust": [
+          "positive-again",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "positive-again",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      },
+      {
+        "index": 141,
+        "rust": [
+          "positive-again",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "positive-again",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 142,
+        "rust": [
+          "positive-again",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive-again",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 147,
+        "rust": [
+          "positive-again",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "positive-again",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ]
+      },
+      {
+        "index": 148,
+        "rust": [
+          "positive-again",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "positive-again",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      },
+      {
+        "index": 151,
+        "rust": [
+          "positive-again",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "positive-again",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:Kumquat"
+        ]
+      },
+      {
+        "index": 152,
+        "rust": [
+          "positive-again",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "positive-again",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:Sapote"
+        ]
+      }
+    ]
+  },
+  "matrix.after": {
+    "rust_records": 155,
+    "native_records": 155,
+    "ordered_ids_equal": true,
+    "differences": [
+      {
+        "index": 30,
+        "rust": [
+          "equals-first-upper",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 31,
+        "rust": [
+          "equals-first-upper",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ]
+      },
+      {
+        "index": 32,
+        "rust": [
+          "equals-first-upper",
+          "p1",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p1",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 35,
+        "rust": [
+          "equals-first-upper",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 36,
+        "rust": [
+          "equals-first-upper",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ]
+      },
+      {
+        "index": 37,
+        "rust": [
+          "equals-first-upper",
+          "p2",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p2",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 40,
+        "rust": [
+          "equals-first-upper",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ]
+      },
+      {
+        "index": 41,
+        "rust": [
+          "equals-first-upper",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:SAPOTE"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ]
+      },
+      {
+        "index": 42,
+        "rust": [
+          "equals-first-upper",
+          "p2",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ],
+        "native": [
+          "equals-first-upper",
+          "p2",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ]
+      },
+      {
+        "index": 44,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 45,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ]
+      },
+      {
+        "index": 46,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 49,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ]
+      },
+      {
+        "index": 50,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:SAPOTE"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ]
+      },
+      {
+        "index": 51,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ]
+      },
+      {
+        "index": 53,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ]
+      },
+      {
+        "index": 54,
+        "rust": [
+          "equals-first-upper",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:SAPOTE"
+        ],
+        "native": [
+          "equals-first-upper",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ]
+      },
+      {
+        "index": 57,
+        "rust": [
+          "equals-first-lower",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p1",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 58,
+        "rust": [
+          "equals-first-lower",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p1",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ]
+      },
+      {
+        "index": 59,
+        "rust": [
+          "equals-first-lower",
+          "p1",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p1",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 62,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 63,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ]
+      },
+      {
+        "index": 64,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 67,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ]
+      },
+      {
+        "index": 68,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:SAPOTE"
+        ]
+      },
+      {
+        "index": 69,
+        "rust": [
+          "equals-first-lower",
+          "p2",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "p2",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ]
+      },
+      {
+        "index": 71,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "221610",
+          "fruit",
+          "ARGS_GET_NAMES:KUMQUAT=kumquat"
+        ]
+      },
+      {
+        "index": 72,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "221611",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ]
+      },
+      {
+        "index": 73,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:Kumquat=kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "222010",
+          "fruit",
+          "ARGS_GET_NAMES:kumquat=kumquat"
+        ]
+      },
+      {
+        "index": 76,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "221620",
+          "fruit",
+          "ARGS_POST_NAMES:SAPOTE=sapote"
+        ]
+      },
+      {
+        "index": 77,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "221621",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:SAPOTE"
+        ]
+      },
+      {
+        "index": 78,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:Sapote=sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "222020",
+          "fruit",
+          "ARGS_POST_NAMES:sapote=sapote"
+        ]
+      },
+      {
+        "index": 80,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:kumquat"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "222030",
+          "fruit",
+          "TX:qn=ARGS_GET_NAMES:KUMQUAT"
+        ]
+      },
+      {
+        "index": 81,
+        "rust": [
+          "equals-first-lower",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:sapote"
+        ],
+        "native": [
+          "equals-first-lower",
+          "final",
+          "222031",
+          "fruit",
+          "TX:fn=ARGS_POST_NAMES:SAPOTE"
+        ]
+      }
+    ]
+  }
+}

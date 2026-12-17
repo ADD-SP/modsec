@@ -1,0 +1,13 @@
+repeated
+distinct
+missing
+single
+empty-pair
+unrelated
+mixed
+renamed-repeated
+renamed-distinct
+renamed-single
+url-key-preparation
+repeat-final
+no-query
