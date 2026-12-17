@@ -26,3 +26,27 @@ fn unrelated_nested_message_quote_remains_rejected() {
     );
     assert!(Engine.load(source).is_err());
 }
+
+#[test]
+fn supplied_original_quoted_logdata_records_load_and_match_locally() {
+    let originals = [
+        concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule REQUEST_METHOD "@unconditionalMatch" "phase:1,id:10004,log,pass,msg:'test',logdata:"\"Method\" : \"%{REQUEST_METHOD}\", \"Protocol\" : \"%{REQUEST_PROTOCOL}\"""#,
+            "\n",
+        ),
+        concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule REQUEST_METHOD "@unconditionalMatch" "phase:1,id:10006,log,pass,logdata:"value=%{REQUEST_METHOD}\\\"end""#,
+            "\n",
+        ),
+    ];
+    for (source, id) in originals.into_iter().zip([10004, 10006]) {
+        let rules = Engine
+            .load(source)
+            .expect("supplied ordinary label record loads");
+        let mut tx = rules.transaction(Request::new("GET").with_protocol(b"HTTP/1.1"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(tx.messages().iter().any(|message| message.rule_id == id));
+    }
+}
