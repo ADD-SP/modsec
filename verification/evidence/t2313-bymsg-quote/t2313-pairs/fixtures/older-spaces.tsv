@@ -1,0 +1,5 @@
+added-hit	/orchard?twig=plum&basket=apricot
+added-miss	/orchard?twig=plum&basket=guava
+original-hit	/orchard?twig=apricot
+both-hit	/orchard?twig=apricot&basket=apricot
+fresh-miss	/orchard?basket=guava

@@ -1,0 +1,3 @@
+PR1091 comment7802410229 full body SHA256 8ee7b8f8fbaedaacdd6b7e77096228fd52d61d0e374b0cd68d8b7b1712f40b00
+Exact line: SECRULEUPDATETARGETBYMSG 'LoQuAt' 'ARGS_GET:crate'
+The public comment specifies this directive, not full historical fixture bytes. Surrounding rules below are explicit reconstruction; no historical fixture byte identity asserted.
