@@ -1,0 +1,545 @@
+{
+  "public-exact": {
+    "native_messages": 13,
+    "rust_messages": 13,
+    "different_transactions": 2,
+    "differences": [
+      {
+        "transaction": 5,
+        "native": [
+          [
+            "MSG",
+            "public-exact",
+            "5",
+            "937406",
+            "damson",
+            "RESOURCE:citrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "public-exact",
+            "5",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "public-exact",
+            "5",
+            "937405",
+            "medlar",
+            "RESOURCE:citrusCrate::::rind|medlar"
+          ],
+          [
+            "MSG",
+            "public-exact",
+            "5",
+            "937407",
+            "field",
+            "medlar|medlar"
+          ]
+        ]
+      },
+      {
+        "transaction": 6,
+        "native": [
+          [
+            "MSG",
+            "public-exact",
+            "6",
+            "937406",
+            "damson",
+            "RESOURCE:citrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "public-exact",
+            "6",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "public-exact",
+            "6",
+            "937405",
+            "medlar",
+            "RESOURCE:citrusCrate::::rind|medlar"
+          ],
+          [
+            "MSG",
+            "public-exact",
+            "6",
+            "937407",
+            "field",
+            "medlar|medlar"
+          ]
+        ]
+      }
+    ]
+  },
+  "public-unrelated": {
+    "native_messages": 13,
+    "rust_messages": 13,
+    "different_transactions": 0,
+    "differences": []
+  },
+  "reversed": {
+    "native_messages": 13,
+    "rust_messages": 13,
+    "different_transactions": 2,
+    "differences": [
+      {
+        "transaction": 5,
+        "native": [
+          [
+            "MSG",
+            "reversed",
+            "5",
+            "937406",
+            "damson",
+            "RESOURCE:CitrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "reversed",
+            "5",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "reversed",
+            "5",
+            "937405",
+            "medlar",
+            "RESOURCE:CitrusCrate::::rind|medlar"
+          ],
+          [
+            "MSG",
+            "reversed",
+            "5",
+            "937407",
+            "field",
+            "medlar|medlar"
+          ]
+        ]
+      },
+      {
+        "transaction": 6,
+        "native": [
+          [
+            "MSG",
+            "reversed",
+            "6",
+            "937406",
+            "damson",
+            "RESOURCE:CitrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "reversed",
+            "6",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "reversed",
+            "6",
+            "937405",
+            "medlar",
+            "RESOURCE:CitrusCrate::::rind|medlar"
+          ],
+          [
+            "MSG",
+            "reversed",
+            "6",
+            "937407",
+            "field",
+            "medlar|medlar"
+          ]
+        ]
+      }
+    ]
+  },
+  "altered": {
+    "native_messages": 13,
+    "rust_messages": 13,
+    "different_transactions": 2,
+    "differences": [
+      {
+        "transaction": 5,
+        "native": [
+          [
+            "MSG",
+            "altered",
+            "5",
+            "937406",
+            "feijoa",
+            "RESOURCE:pomeloBin::::kernel|feijoa"
+          ],
+          [
+            "MSG",
+            "altered",
+            "5",
+            "937407",
+            "field",
+            "feijoa|feijoa"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "altered",
+            "5",
+            "937405",
+            "salak",
+            "RESOURCE:pomeloBin::::kernel|salak"
+          ],
+          [
+            "MSG",
+            "altered",
+            "5",
+            "937407",
+            "field",
+            "salak|salak"
+          ]
+        ]
+      },
+      {
+        "transaction": 6,
+        "native": [
+          [
+            "MSG",
+            "altered",
+            "6",
+            "937406",
+            "feijoa",
+            "RESOURCE:pomeloBin::::kernel|feijoa"
+          ],
+          [
+            "MSG",
+            "altered",
+            "6",
+            "937407",
+            "field",
+            "feijoa|feijoa"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "altered",
+            "6",
+            "937405",
+            "salak",
+            "RESOURCE:pomeloBin::::kernel|salak"
+          ],
+          [
+            "MSG",
+            "altered",
+            "6",
+            "937407",
+            "field",
+            "salak|salak"
+          ]
+        ]
+      }
+    ]
+  },
+  "retained": {
+    "native_messages": 26,
+    "rust_messages": 25,
+    "different_transactions": 2,
+    "differences": [
+      {
+        "transaction": 4,
+        "native": [
+          [
+            "MSG",
+            "retained",
+            "4",
+            "937406",
+            "damson",
+            "RESOURCE:CitrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "retained",
+            "4",
+            "937409",
+            "retained",
+            "RESOURCE:CitrusCrate::::kernel|salak"
+          ],
+          [
+            "MSG",
+            "retained",
+            "4",
+            "937412",
+            "uri",
+            "/orchard-box?RIND=stone&rind=peel"
+          ],
+          [
+            "MSG",
+            "retained",
+            "4",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "retained",
+            "4",
+            "937406",
+            "damson",
+            "RESOURCE:CitrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "retained",
+            "4",
+            "937412",
+            "uri",
+            "/orchard-box?RIND=stone&rind=peel"
+          ],
+          [
+            "MSG",
+            "retained",
+            "4",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ]
+      },
+      {
+        "transaction": 5,
+        "native": [
+          [
+            "MSG",
+            "retained",
+            "5",
+            "937406",
+            "damson",
+            "RESOURCE:citrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "retained",
+            "5",
+            "937409",
+            "retained",
+            "RESOURCE:citrusCrate::::kernel|salak"
+          ],
+          [
+            "MSG",
+            "retained",
+            "5",
+            "937412",
+            "uri",
+            "/orchard-box?rind=stone"
+          ],
+          [
+            "MSG",
+            "retained",
+            "5",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "retained",
+            "5",
+            "937405",
+            "medlar",
+            "RESOURCE:citrusCrate::::rind|medlar"
+          ],
+          [
+            "MSG",
+            "retained",
+            "5",
+            "937409",
+            "retained",
+            "RESOURCE:citrusCrate::::kernel|salak"
+          ],
+          [
+            "MSG",
+            "retained",
+            "5",
+            "937412",
+            "uri",
+            "/orchard-box?rind=stone"
+          ],
+          [
+            "MSG",
+            "retained",
+            "5",
+            "937407",
+            "field",
+            "medlar|medlar"
+          ]
+        ]
+      }
+    ]
+  },
+  "member-case": {
+    "native_messages": 26,
+    "rust_messages": 25,
+    "different_transactions": 2,
+    "differences": [
+      {
+        "transaction": 4,
+        "native": [
+          [
+            "MSG",
+            "member-case",
+            "4",
+            "937406",
+            "damson",
+            "RESOURCE:CitrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "4",
+            "937409",
+            "retained",
+            "RESOURCE:CitrusCrate::::kernel|salak"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "4",
+            "937412",
+            "uri",
+            "/orchard-box?RIND=stone&rind=peel"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "4",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "member-case",
+            "4",
+            "937406",
+            "damson",
+            "RESOURCE:CitrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "4",
+            "937412",
+            "uri",
+            "/orchard-box?RIND=stone&rind=peel"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "4",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ]
+      },
+      {
+        "transaction": 5,
+        "native": [
+          [
+            "MSG",
+            "member-case",
+            "5",
+            "937406",
+            "damson",
+            "RESOURCE:citrusCrate::::rind|damson"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "5",
+            "937409",
+            "retained",
+            "RESOURCE:citrusCrate::::kernel|salak"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "5",
+            "937412",
+            "uri",
+            "/orchard-box?rind=stone"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "5",
+            "937407",
+            "field",
+            "damson|damson"
+          ]
+        ],
+        "rust": [
+          [
+            "MSG",
+            "member-case",
+            "5",
+            "937405",
+            "medlar",
+            "RESOURCE:citrusCrate::::rind|medlar"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "5",
+            "937409",
+            "retained",
+            "RESOURCE:citrusCrate::::kernel|salak"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "5",
+            "937412",
+            "uri",
+            "/orchard-box?rind=stone"
+          ],
+          [
+            "MSG",
+            "member-case",
+            "5",
+            "937407",
+            "field",
+            "medlar|medlar"
+          ]
+        ]
+      }
+    ]
+  }
+}
