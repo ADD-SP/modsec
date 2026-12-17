@@ -177,6 +177,21 @@ class InventoryReportTests(unittest.TestCase):
         self.assertEqual(out["matches"][0]["native"][0]["http_assertion"]["actual"], 401)
         self.assertEqual(out["matches"][0]["rust"][0]["assertions"][0]["actual"], 402)
 
+    def test_strict_public_report_does_not_promote_legacy_rust_row(self):
+        """Strict opt-in refuses rows without the measured source occurrence."""
+        inventory, native, rust, declarations = self._bound_case()
+        inventory["files"][0]["tests"][0]["raw_case"] = {
+            "label": "apple", "expected": {"status": 403}}
+        legacy = report(inventory, native, rust, declarations)
+        strict = report(inventory, native, rust, declarations,
+                        strict_rust_source_binding=True)
+        self.assertEqual(legacy["paired_comparisons"][0]["disposition"], "compared")
+        row = strict["paired_comparisons"][0]
+        self.assertEqual(row["disposition"], "invalid_binding_or_evidence")
+        self.assertEqual(row["reason"], "rust_source_case_mismatch")
+        self.assertNotIn("actual_fields", row)
+        self.assertEqual(strict["declaration_summary"]["actual_comparison_count"], 0)
+
     def test_summary_keeps_native_and_rust_verdicts_separate_from_measured_stages(self):
         inv, native, rust, decl = self._bound_case(native_status=451, rust_status=453)
         native[0]["expected_assertions"] = {"status": {"expected": 452, "disposition": "mismatch"}}
