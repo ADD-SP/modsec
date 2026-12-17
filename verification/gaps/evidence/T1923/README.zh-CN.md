@@ -32,3 +32,9 @@ REPOSITORY=/workspace bash changed/reproduce.sh
 只测试本地普通合成 ASCII 水果标签及 pass/log；未覆盖原始完整私有夹具、phase 4/5、完整 audit sink、任意字节 msg/tag、并发、sanitizer/Miri、§6.4、官方/CRS 测试、随机对照、外部流量、插桩、干预或安全测试。原始 stderr 保留，但非确定性标识不参与消息/TX 字节比较。无依赖变更；不声称 advisories 清洁。阶段返回值不被当作干预结果。
 
 此 Rust 修复不改变 `unsafe`，但响应候选顺序仍与 `variables::collection_indices` / `modsec_header_indices` 路径有关。需要当前 head 的 §6.4 逐对象证据；旧 PR #923 报告不可代替。§5.1 要求的独立主线复验也仍待执行。
+
+## 后续主线集成（不是新的原生配对运行）
+
+作者将公共主线 `1e40bc75ac8961c8f5174e39a0794acd00ea228a` 集成于检查点 `bbf3932bcb2be50536c3be5f99ddd085e53764c2`，随后在 `8c5f32f0df6cdb4338ea4f895c8ccf098fa6937d` 检查点保存上下文顺序集成修正。该较新主线包含独立合入的 #1098 自有、已初始化类型化状态路由。功能保留该路由及资源/宏展开上下文；未增加 exception-as-`Result` 桥接，也未整体替换 evaluator。相对该主线父提交，功能生产文件为 `crates/modsec/src/evaluate.rs` 和 `crates/modsec/src/state.rs`；相关断言仍位于共享的 `early_response_headers` 测试目标。
+
+在检查点 `8c5f32f0df6cdb4338ea4f895c8ccf098fa6937d` 上，作者命令/结果：禁告警锁定依赖 `cargo test -p modsec --test early_response_headers` 通过 12/12；禁告警锁定依赖精确 `cargo test -p modsec --test phase1 three_independent_transactions -- --exact` 通过 1/1；禁告警锁定依赖 `cargo build -p modsec` 通过；禁告警库 Clippy 通过；`cargo +nightly fmt --all -- --check` 通过。该集成复验仅为 Rust 自测，不更新上述原生配对观察。重建夹具限制以及独立未解决的谓词/计数名结果保持不变。不声称已完成当前主线独立验证、当前 head §6.4 放行或合并决定。

@@ -16,3 +16,9 @@
 ## 文档快照时的历史 PR 状态
 
 在文档提交 `cdf4f63becb8ba3e608294e4194a94c1cc38a695` 时，PR #962 已发布至该精确 head。相对当时集成父提交 `8b9b4ec8f10e32ef3632894ed027073204df4603`，生产代码差异是 `crates/modsec/src/evaluate.rs` 中限定范围的 evaluator/logdata 选择改动；该分支也继承了 #1017 的类型化 CXX 桥接，并非原始 ABI 重写。计数观察未显示生产代码改动计数语义。增量审查 #6384905572 和 #6384899344 针对更早的已审查 head，不适用于该次仅文档更新。当时专门的当前 head §6.4 证据及其他适用门槛仍未完成。此带日期状态不代表之后的 PR head，也不是豁免或合并请求。
+
+## 当前集成检查点
+
+此 PR 已重置到公共主线 `1e40bc75ac8961c8f5174e39a0794acd00ea228a`；提交 `bbf3932bcb2be50536c3be5f99ddd085e53764c2` 记录主线合并，`8c5f32f0df6cdb4338ea4f895c8ccf098fa6937d` 记录限定范围的上下文顺序修正。集成主线已包含 #1098 的自有、已初始化类型化状态路由；本功能未将原生异常转换为 `Result`，也未替换主线 evaluator。相对该主线父提交，功能生产差异限于 `evaluate.rs` 和 `state.rs`；测试仍位于 `early_response_headers.rs`。独立的谓词/计数名观察仍未解决；不声称改动了计数。
+
+在 `8c5f32f0df6cdb4338ea4f895c8ccf098fa6937d` 上：禁告警的锁定依赖 `cargo test -p modsec --test early_response_headers` 通过 12/12；现有精确 `phase1::three_independent_transactions` 回归通过 1/1；禁告警锁定依赖 `cargo build -p modsec` 和库 Clippy 通过；nightly fmt 检查通过。这些是作者自测，不是独立主线复验或 §6.4 证据。响应顺序路径仍间接影响 `collection_indices`/`modsec_header_indices`；仍需针对当前 head 的专门 §6.4 证据。未声称可合并。
