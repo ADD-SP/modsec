@@ -1,0 +1,5 @@
+# Request phase call observations
+
+`Observer::on_request_phase_call` is an opt-in, synchronous Rust callback reporting the typed completion of each public request-header (phase 1) and request-body (phase 2) call. Each event includes the process-local transaction correlation ID, phase, per-phase invocation ordinal, and the same bounded `PhaseCallResult` classification used for later phase calls. Normal completion, no-match, idempotent repeats, and returned errors are reported. It does not alter evaluation or returned errors. Callbacks run after the existing phase observations; panic containment follows the observer contract. Observations do not contain borrowed request bytes. Transactions can continue to borrow request inputs as before. This host Rust API is not part of a native ABI.
+
+观察器的 `on_request_phase_call` 是可选的同步 Rust 回调，用于报告每次公开请求头阶段（阶段 1）和请求体阶段（阶段 2）调用的类型化完成结果。事件包含进程内事务关联 ID、阶段、该阶段的调用序号，以及与后续阶段相同的有限 `PhaseCallResult` 分类。正常完成、无匹配、幂等重复调用和返回错误都会报告。它不改变求值过程或返回错误。回调在现有阶段观察事件之后执行；panic 按观察器既有约定隔离。事件不包含借用的请求字节；事务仍可按原方式借用请求输入。此宿主 Rust API 不属于原生 ABI。

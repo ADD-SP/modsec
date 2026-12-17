@@ -792,6 +792,24 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
     fn on_phase_call(&self, _event: PhaseCallObservation) {}
+    /// Observe each public request-header phase invocation and its typed result.
+    /// Synchronous and opt-in; errors are classified without changing the return value.
+    ///
+    /// ```
+    /// use modsec::{Engine, Observer, Request, RequestPhaseCallObservation};
+    /// #[derive(Debug)] struct Calls;
+    /// impl Observer for Calls {
+    ///     fn on_phase(&self, _: modsec::PhaseEvent) {}
+    ///     fn on_request_phase_call(&self, event: RequestPhaseCallObservation) {
+    ///         assert_eq!(event.phase, 1);
+    ///         assert_eq!(event.invocation, 1);
+    ///     }
+    /// }
+    /// let rules = Engine.load("")?.with_phase_observer(Calls);
+    /// rules.transaction(Request::new("GET")).process_request_headers()?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn on_request_phase_call(&self, _event: RequestPhaseCallObservation) {}
     /// Observe a successfully committed host response attachment or status update.
     /// Events contain only presence, byte length, and status facts, never payload bytes.
     /// The callback runs synchronously after transaction readback reflects the change;
@@ -980,6 +998,19 @@ pub struct PhaseCallObservation {
     /// Invocation ordinal for calls to this phase in this transaction, starting at one.
     pub invocation: u64,
     /// Typed return classification (never includes error text or input bytes).
+    pub result: PhaseCallResult,
+}
+
+/// Typed summary of one public request-header phase invocation (phases 1 and 2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RequestPhaseCallObservation {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Request phase (1 for headers, 2 for body).
+    pub phase: u8,
+    /// Invocation ordinal for this phase in this transaction, starting at one.
+    pub invocation: u64,
+    /// Typed result classification.
     pub result: PhaseCallResult,
 }
 
@@ -2238,6 +2269,8 @@ impl RuleSet {
             request_body_decision: None,
             response_headers_processed: false,
             response_headers_call_count: 0,
+            request_headers_call_count: 0,
+            request_body_call_count: 0,
             response_body_processed: false,
             response_body_call_count: 0,
             response_body_phase_entered: false,
@@ -4950,6 +4983,8 @@ pub struct Transaction<'s, 'r> {
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_headers_call_count: u64,
+    request_headers_call_count: u64,
+    request_body_call_count: u64,
     response_body_processed: bool,
     response_body_call_count: u64,
     response_body_phase_entered: bool,
@@ -7139,6 +7174,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// [`TransactionError::State`] (`PreviousExecutionFailed`) and observes an
     /// error completion; neither path republishes rule-level observations.
     pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
+        self.request_headers_call_count = self.request_headers_call_count.saturating_add(1);
+        let invocation = self.request_headers_call_count;
+        let result = self.process_request_headers_inner();
+        self.observe_request_phase_call(1, invocation, &result);
+        result
+    }
+
+    fn process_request_headers_inner(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase(PhaseBoundary::Started, None);
         self.write_debug_event("phase_started:1")?;
         if self.processing_failed {
@@ -7375,13 +7418,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
-        self.observe_phase_number(2, PhaseBoundary::Started, None);
+        self.request_body_call_count = self.request_body_call_count.saturating_add(1);
+        let invocation = self.request_body_call_count;
         let result = self.process_request_body_inner();
-        self.observe_result(2, &result);
+        self.observe_request_phase_call(2, invocation, &result);
         result
     }
 
     fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase_number(2, PhaseBoundary::Started, None);
+        let result = self.process_request_body_evaluate();
+        self.observe_result(2, &result);
+        result
+    }
+
+    fn process_request_body_evaluate(&mut self) -> Result<Outcome, TransactionError> {
         let decision = self
             .ruleset
             .request_body_policy
@@ -8034,6 +8085,59 @@ impl<'s, 'r> Transaction<'s, 'r> {
             result: classification,
         };
         let _ = catch_unwind(AssertUnwindSafe(|| observer.on_phase_call(event)));
+    }
+
+    fn observe_request_phase_call(
+        &self,
+        phase: u8,
+        invocation: u64,
+        result: &Result<Outcome, TransactionError>,
+    ) {
+        let Some(observer) = &self.ruleset.phase_observer else {
+            return;
+        };
+        let classification = match result {
+            Ok(Outcome::Continue) => PhaseCallResult::Continue,
+            Ok(Outcome::Deny { .. }) => PhaseCallResult::Deny,
+            Ok(Outcome::Redirect { .. }) => PhaseCallResult::Redirect,
+            Ok(Outcome::RequestBodyRejected { .. }) => PhaseCallResult::RequestBodyRejected,
+            Ok(Outcome::ResponseBodyRejected { .. }) => PhaseCallResult::ResponseBodyRejected,
+            Err(error) => PhaseCallResult::Error(match error {
+                TransactionError::RequestBodyUnavailable(_) => {
+                    PhaseCallFailure::RequestBodyUnavailable
+                }
+                TransactionError::RequestBodyBuffer(_)
+                | TransactionError::RequestBodyProcessing(_) => {
+                    PhaseCallFailure::RequestBodyProcessing
+                }
+                TransactionError::State(_) => PhaseCallFailure::State,
+                TransactionError::Regex(_) => PhaseCallFailure::Regex,
+                TransactionError::InvalidTxSelector(_) => PhaseCallFailure::InvalidTxSelector,
+                TransactionError::InvalidAuditRelevantStatus(_) => {
+                    PhaseCallFailure::InvalidAuditRelevantStatus
+                }
+                TransactionError::Operator(_) => PhaseCallFailure::Operator,
+                TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
+                TransactionError::TransformationFailure(_) => {
+                    PhaseCallFailure::TransformationFailure
+                }
+                TransactionError::Variable(_) => PhaseCallFailure::Variable,
+                TransactionError::Action(_) => PhaseCallFailure::Action,
+                TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
+                TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
+                TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
+            }),
+        };
+        let event = RequestPhaseCallObservation {
+            transaction_id: self.observer_transaction_id,
+            phase,
+            invocation,
+            result: classification,
+        };
+        let _ = catch_unwind(AssertUnwindSafe(|| observer.on_request_phase_call(event)));
     }
 
     fn process_logging_inner(&mut self) -> Result<Outcome, TransactionError> {
