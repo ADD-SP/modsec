@@ -525,6 +525,7 @@ pub(super) fn request_headers(
                 RuleCondition::RequestVariables {
                     selectors,
                     updated_target_indices,
+                    msg_physical_identity_indices,
                     custom_variables,
                     custom_exclusions,
                     compiled_targets,
@@ -1319,6 +1320,9 @@ pub(super) fn request_headers(
                                             if selector.split_once(':').is_some_and(
                                                 |(family, _)| {
                                                     family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                                        || (family.eq_ignore_ascii_case("ARGS_GET")
+                                                            && msg_physical_identity_indices
+                                                                .contains(&selector_index))
                                                         || family.eq_ignore_ascii_case(
                                                             "RESPONSE_HEADERS",
                                                         )

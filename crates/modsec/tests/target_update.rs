@@ -267,6 +267,78 @@ fn message_target_update_normalizes_added_argument_identity_like_native() {
 }
 
 #[test]
+fn message_target_update_uses_physical_query_name_for_match_identity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateTargetByMsg 'orchard label' ARGS_GET:crate\n",
+            "SecRule ARGS_GET:twig \"@streq apricot\" \"id:31985,phase:1,pass,log,msg:'orchard label',setvar:TX.name=%{MATCHED_VAR_NAME},logdata:'%{MATCHED_VAR_NAME}'\"\n",
+            "SecRule TX:name \"@streq ARGS_GET:CRATE\" \"id:31986,phase:1,pass,log,msg:'physical uppercase name'\"\n",
+        ))
+        .expect("ordinary named ByMsg target loads");
+
+    // Exact public counterexample: GET /orchard?CRATE=apricot. Keep the
+    // original twig target as a simultaneous hit to exercise both sources.
+    let mut upper = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?twig=apricot&CRATE=apricot",
+    ));
+    assert_eq!(upper.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        upper.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:CRATE")
+    );
+    assert_eq!(
+        upper.readback(b"TX:name").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_GET:CRATE"
+    );
+    assert_eq!(
+        upper
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31985, 31986]
+    );
+
+    let mut lower = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?twig=apricot&crate=apricot",
+    ));
+    assert_eq!(lower.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        lower.readback(b"TX:name").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_GET:crate"
+    );
+    assert_eq!(
+        lower
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31985]
+    );
+
+    let mut miss = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?twig=apricot&CRATE=guava",
+    ));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        miss.messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31985],
+        "fresh transaction only matches its original target"
+    );
+}
+
+#[test]
 fn message_pattern_addition_coexists_with_id_target_update() {
     let rules = Engine
         .load(concat!(
