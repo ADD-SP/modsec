@@ -16,3 +16,10 @@ unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 allow-git = []
+
+# Required runtime dependency of exact cxx 1.0.195. See admission report and
+# retained upstream foldhash LICENSE. No broad Zlib allowlist expansion.
+[[licenses.exceptions]]
+name = "foldhash"
+version = "=0.2.0"
+allow = ["Zlib"]
