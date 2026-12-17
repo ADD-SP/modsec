@@ -2978,8 +2978,7 @@ pub(super) fn request_headers(
                                 continue;
                             };
                             crate::collections::ResourceCollection::from_store(collections.clone())
-                                .bind(key)
-                                .map_err(|_| StateError::InvalidCollectionKey)?
+                                .bind_rule_key(key)
                                 .unset(&name.to_ascii_lowercase())
                                 .map_err(StateError::from)?;
                             continue;

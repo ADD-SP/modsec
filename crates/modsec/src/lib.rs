@@ -7626,6 +7626,36 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn resource_empty_rule_key_can_be_cleared_across_transactions() {
+        let rules = Engine.load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900101,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Bucket},pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:900102,phase:1,setvar:RESOURCE.label=plum,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:900103,phase:1,setvar:!RESOURCE.label,pass,nolog\"\n",
+            "SecRule RESOURCE:label \"@streq plum\" \"id:900104,phase:1,pass,log,msg:'stale label'\"\n",
+        )).unwrap();
+
+        for method in ["POST", "DELETE"] {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
+            assert_eq!(tx.resource_collection_key(), Some(""));
+        }
+
+        let mut reader = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            reader.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert!(!reader
+            .messages()
+            .iter()
+            .any(|message| message.rule_id.to_string() == "900104"));
+    }
+
+    #[test]
     fn matched_rule_initcol_precedes_setvar_and_following_ip_reader() {
         let rules = Engine.load(r#"SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:900030,phase:1,initcol:ip=192.0.2.30,setvar:IP.count=1,pass,nolog"
