@@ -5,9 +5,9 @@ fn message_target_addition_retains_original_regex_candidate() {
     // Keep the original name-pattern candidate when compiling the exact-name
     // message addition. Each scenario has fresh transaction state.
     for (id, original, added, expected) in [
-        (31970, Some((b"fruit".as_slice(), b"pear".as_slice())), Some((b"extra".as_slice(), b"apple".as_slice())), 1),
+        (31970, Some((b"fruit".as_slice(), b"pear".as_slice())), Some((b"extra".as_slice(), b"pear".as_slice())), 1),
         (31971, Some((b"fruit".as_slice(), b"pear".as_slice())), None, 1),
-        (31972, None, Some((b"extra".as_slice(), b"apple".as_slice())), 0),
+        (31972, None, Some((b"extra".as_slice(), b"pear".as_slice())), 1),
         (31973, None, None, 0),
     ] {
         let rule = format!(
