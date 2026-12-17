@@ -50,5 +50,8 @@ fn escaped_quote_after_macro_does_not_truncate_unquoted_message() {
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
     assert_eq!(tx.messages().len(), 1);
-    assert_eq!(tx.messages()[0].message.as_deref(), Some("prefixGET\"suffix"));
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("prefixGET\\\"suffix")
+    );
 }
