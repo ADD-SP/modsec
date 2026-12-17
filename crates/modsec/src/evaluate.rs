@@ -777,10 +777,36 @@ pub(super) fn request_headers(
                                 // Plural values accumulate across successful links
                                 // in this chain; the singular target above continues
                                 // to use only its existing preceding-link context.
-                                let keyed_name = matched_plural.map(|(_, name)| name.as_bytes());
+                                let keyed_name = matched_plural
+                                    .map(|(_, name)| {
+                                        let selector = name.trim_matches(['\'', '"']);
+                                        if selector.len() >= 2
+                                            && selector.starts_with('/')
+                                            && selector.ends_with('/')
+                                        {
+                                            // ModSecurity's plural matched-variable name
+                                            // selectors use caseless regex matching by default;
+                                            // PCRE inline modifiers can still override this.
+                                            let pattern =
+                                                format!("(?i){}", &selector[1..selector.len() - 1]);
+                                            crate::regex::Regex::new(&pattern)
+                                                .map(|regex| (None, Some(regex)))
+                                        } else {
+                                            Ok((Some(selector.as_bytes()), None))
+                                        }
+                                    })
+                                    .transpose()
+                                    .map_err(TransactionError::Regex)?;
                                 for (value, name) in &matched_values {
-                                    if keyed_name.is_some_and(|key| !name.eq_ignore_ascii_case(key))
-                                    {
+                                    let name_selected = match keyed_name.as_ref() {
+                                        None => true,
+                                        Some((Some(key), _)) => name.eq_ignore_ascii_case(key),
+                                        Some((None, Some(regex))) => {
+                                            regex.is_match(name).map_err(TransactionError::Regex)?
+                                        }
+                                        Some((None, None)) => false,
+                                    };
+                                    if !name_selected {
                                         continue;
                                     }
                                     let candidate_source = if selector
@@ -3462,10 +3488,27 @@ pub(super) fn request_headers(
                 } else {
                     None
                 };
-                // Keep collection projection during action expansion for explicit
-                // unions; other selectors retain their existing replay-specific macro
-                // context (notably multi-match TX assignments).
-                if !has_explicit_target_union(rule) && !is_slash_query_name_selector(rule) {
+                // Keep the selected collection projection available while ordinary
+                // slash-selected request-header actions copy plural macros into TX.
+                // Other selector routes retain their existing replay-specific context.
+                let ordinary_header_projection = matches!(
+                    &rule.condition,
+                    RuleCondition::RequestVariables {
+                        selectors,
+                        negated: false,
+                        ..
+                    } if !rule.multi_match && selectors.len() == 1 && selectors.iter().any(|selector| {
+                        selector.split_once(':').is_some_and(|(family, key)| {
+                            (family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
+                                && key.starts_with('/') && key.ends_with('/')
+                        })
+                    })
+                );
+                if !has_explicit_target_union(rule)
+                    && !ordinary_header_projection
+                    && !is_slash_query_name_selector(rule)
+                {
                     state.set_plural_matched(None);
                 }
                 // Keep initcol deferred until the matched rule's action list finishes.

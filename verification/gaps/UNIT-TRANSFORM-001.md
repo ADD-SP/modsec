@@ -63,3 +63,63 @@ The 20 current differing byte comparisons are indexed below. For every indexed r
 | `transformations:transformations/urlDecode.json#5` |
 | `transformations:transformations/urlDecodeUni.json#6` |
 | `transformations:transformations/urlDecodeUni.json#8` |
+
+### T-2459: default scalar-byte conversion
+
+The original v3.0.17 records at zero-based ordinals 6 and 8 were read
+individually from `test/test-cases/secrules-language-tests/transformations/urlDecodeUni.json`
+in the local source archive (`/opt/modsecurity-v3.0.17.tar.gz`, SHA-256
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`). Their
+inputs and expectations remain unchanged. With the default mapping, native
+`src/actions/transformations/url_decode_uni.cc` converts a `%uHHHH` scalar to
+its low byte, with the special full-width ASCII adjustment for U+FF01–U+FF5E.
+The Rust implementation previously preserved most scalars above U+00FF as
+literal escape text and mapped only part of this range. Existing independent
+native observations for these unchanged official inputs are recorded in
+report #1340201 and Designer report 5847.
+
+Regression command: `cargo test -p modsec --lib transformations::tests::url_decode_uni_narrows_unicode_scalars_to_the_low_byte --locked`.
+This covers low-byte narrowing across U+1100/U+11FF and U+FF00/U+FF7F/U+FF80/
+U+FFFF, the full-width endpoints, plus signs, Latin-1 and malformed/incomplete
+escapes. Source-level native observation: v3.0.17 `url_decode_uni.cc`, lines
+67–90 (default `x2c` conversion and full-width adjustment). Scope is only the
+default scalar conversion; explicit per-ruleset Unicode maps and unrelated
+transformations are unchanged. Native runtime was not separately invoked for
+this task; this evidence uses the pinned unmodified source implementation.
+
+#### T-2459 selected-record runtime comparison (2026-12-17)
+
+Selected records are retained verbatim (JSON objects, unchanged `input` and
+`output`) in `UNIT-TRANSFORM-001/urlDecodeUni-selected-records.json`. The
+archive is `/opt/modsecurity-v3.0.17.tar.gz`, SHA-256
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; member
+`modsecurity-v3.0.17/test/test-cases/secrules-language-tests/transformations/urlDecodeUni.json`,
+member SHA-256 `677f81ecd7bc57a75367608eb4b91a391a3ff1c143a226bb780c0e3798ad7d88`.
+Only ordinals 6 and 8 were extracted. Both are benign Unicode scalar conversion
+sequences. Installed native runtime was `pkg-config --modversion modsecurity`
+= `3.0.17`, linked with `-lmodsecurity`; Rust was this workspace's `modsec`
+crate at the tested working revision.
+
+Reproduction: feed each retained `input` byte string to
+`modsecurity::actions::transformations::UrlDecodeUni::transform(value,
+nullptr)` in a small C++ caller linked against `-lmodsecurity`, and to
+`modsec::apply_transformations(input, &[Transformation::UrlDecodeUni])` in a
+Rust caller; hex-encode the returned bytes. For this run, inputs were extracted
+from the named member/ordinals with Python `tarfile`/`json`, native caller was
+compiled using `g++ -std=c++17 -I/opt/modsecurity-3.0.17/src ... -lmodsecurity`,
+and Rust caller was executed with `cargo run -p modsec --example
+_measure_urluni --locked` (temporary example read stdin and hex-encoded the
+public API result). The exact native output, Rust output, and fixture expected
+bytes matched byte-for-byte:
+
+| Ordinal | Input bytes | Expected/native/Rust bytes | Result |
+|---:|---:|---:|---|
+| 6 | 1537 | 257 | equal; expected SHA-256 `c927ef7fb9b31055e3ef2b50ebcb8015aaf52849fb3eb45652cd73559d412738` |
+| 8 | 780 | 130 | equal; expected SHA-256 `4a8399861e9b78c8eeb1fd5390b31c84ee5b74da1497876b591b6be74d48802e` |
+
+The retained full inputs and expectations allow independent reproduction. This
+focused evidence covers only default `urlDecodeUni` ordinary scalar conversion
+and these two source records; it does not cover explicit Unicode maps, other
+transformations, or full official test suites. Existing normal/boundary/error
+regressions remain in the crate tests. No unrelated transformation behavior is
+claimed.

@@ -16,6 +16,7 @@ impl Drop for RestoreCwd {
 
 #[test]
 fn cwd_phrase_file_takes_precedence_over_memory_source_origin() {
+    let _cwd_guard = super::cwd_lock();
     let nonce = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
