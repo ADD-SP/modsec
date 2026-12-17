@@ -173,25 +173,43 @@ fn unbound_or_malformed_resource_assignment_is_not_silenced() {
 
 #[test]
 fn resource_member_count_tracks_bound_member_presence_not_value_bytes() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecAction \"id:79401,phase:1,initcol:resource=fruit,pass,log\"\n",
-        "SecRule &RESOURCE:label \"@eq 1\" \"id:79402,phase:1,pass,log,msg:'present-empty'\"\n",
-        "SecAction \"id:79403,phase:1,setvar:resource.label=plum,pass,log\"\n",
-        "SecRule &RESOURCE:label \"@eq 1\" \"id:79404,phase:1,pass,log,msg:'overwritten'\"\n",
-        "SecRule &RESOURCE:missing \"@eq 0\" \"id:79407,phase:1,pass,log,msg:'missing'\"\n",
-        "SecRule &RESOURCE:label \"@eq 2\" \"id:79408,phase:1,pass,log,msg:'wrong-count'\"\n",
-    )).unwrap();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79401,phase:1,initcol:resource=fruit,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79402,phase:1,pass,log,msg:'present-empty'\"\n",
+            "SecAction \"id:79403,phase:1,setvar:resource.label=plum,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79404,phase:1,pass,log,msg:'overwritten'\"\n",
+            "SecRule &RESOURCE:missing \"@eq 0\" \"id:79407,phase:1,pass,log,msg:'missing'\"\n",
+            "SecRule &RESOURCE:label \"@eq 2\" \"id:79408,phase:1,pass,log,msg:'wrong-count'\"\n",
+        ))
+        .unwrap();
     let seed = rules.transaction(Request::new("GET"));
-    seed.bind_resource("fruit").unwrap().set("label", b"").unwrap();
+    seed.bind_resource("fruit")
+        .unwrap()
+        .set("label", b"")
+        .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    let ids = tx.messages().iter().map(|m| m.rule_id.to_string()).collect::<Vec<_>>();
+    let ids = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
     assert_eq!(ids, ["79402", "79404", "79407"]);
     // A fresh transaction not bound by initcol has no visible RESOURCE member.
-    let fresh_rules = Engine.load("SecRuleEngine On\nSecRule &RESOURCE:label \"@eq 0\" \"id:79409,phase:1,pass,log\"\n").unwrap();
+    let fresh_rules = Engine
+        .load("SecRuleEngine On\nSecRule &RESOURCE:label \"@eq 0\" \"id:79409,phase:1,pass,log\"\n")
+        .unwrap();
     let mut fresh = fresh_rules.transaction(Request::new("GET"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(fresh.messages().iter().map(|m| m.rule_id.to_string()).collect::<Vec<_>>(), ["79409"]);
+    assert_eq!(
+        fresh
+            .messages()
+            .iter()
+            .map(|m| m.rule_id.to_string())
+            .collect::<Vec<_>>(),
+        ["79409"]
+    );
     drop(fresh_rules);
 }

@@ -1612,11 +1612,13 @@ pub(super) fn request_headers(
                         // presence, not the number or length of its value bytes.
                         let member = &selector[9..];
                         if member.is_empty()
-                            || !member.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            || !member
+                                .bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || b == b'_')
                         {
-                            return Err(TransactionError::InvalidTxSelector(
-                                format!("invalid RESOURCE selector: {selector}"),
-                            ));
+                            return Err(TransactionError::InvalidTxSelector(format!(
+                                "invalid RESOURCE selector: {selector}"
+                            )));
                         }
                         match resource_collection_key.as_deref() {
                             Some(key) => usize::from(
