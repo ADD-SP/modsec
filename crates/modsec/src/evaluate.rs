@@ -947,7 +947,21 @@ pub(super) fn request_headers(
                                 && selectors.iter().any(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                             && (!*negated || matches!(operator, MethodOperator::String(_))))
                     );
-                ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
+                // Bare query traversal already groups physical occurrences by
+                // source name. Keep each successful regex snapshot paired with
+                // that occurrence, both for TX RHS replay and the final capture.
+                // This does not change keyed/pattern selection or match labels.
+                let ordinary_bare_query_capture = phase == 1
+                    && !is_chain
+                    && !multi_match
+                    && member_capture
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, operator: MethodOperator::Regex { negated: false, .. }, negated: false, updated_target_indices, .. }
+                        if selectors.len() == 1
+                            && selectors[0].eq_ignore_ascii_case("ARGS_GET")
+                            && updated_target_indices.is_empty());
+                ordinary_query_capture_replay |=
+                    (ordinary_query_effects || ordinary_bare_query_capture) && member_capture;
                 ordinary_mixed_effects |= ordinary_query_effects
                     && matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
@@ -1906,6 +1920,7 @@ pub(super) fn request_headers(
                                             if member_capture
                                                 && matched
                                                 && (ordinary_query_effects
+                                                    || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
                                                     || chain_member
                                                     || captures.is_none()
@@ -4264,8 +4279,8 @@ pub(super) fn request_headers(
                     captures = round_captures.clone();
                     capture_subject = round_subject.clone();
                 }
-                // Ordinary replay finishes at the first operator-traversal candidate.
-                // Retain that capture even when no TX assignment needs replay.
+                // Retain the final replay-order capture even when no TX assignment
+                // needs replay. Keyed and bare selectors keep their own order.
                 if ordinary_query_capture_replay
                     && let Some((final_captures, final_subject)) = query_round_captures.last()
                 {
