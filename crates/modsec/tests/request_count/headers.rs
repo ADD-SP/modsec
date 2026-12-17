@@ -8,12 +8,11 @@ const RULES: &str = concat!(
     "SecRule &REQUEST_HEADERS_NAMES:x-fruit-pomelo \"@ge 0\" \"id:882004,phase:1,pass,log,msg:'keyed-name-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}'\"\n",
 );
 
-fn run(fields: &[(&[u8], &[u8])]) -> Vec<(u64, String)> {
+fn run(rules: &modsec::RuleSet, fields: &[(&[u8], &[u8])]) -> Vec<(u64, String)> {
     let headers: Vec<_> = fields
         .iter()
         .map(|(name, value)| Header { name, value })
         .collect();
-    let rules = Engine.load(RULES).unwrap();
     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
     tx.process_request_headers().unwrap();
     tx.messages()
@@ -65,8 +64,9 @@ fn ordinary_request_header_pattern_counts_physical_occurrences_and_metadata() {
         ("absent", &[], 0),
         ("fresh", &[(b"X-Fruit-Other", b"YUZU")], 0),
     ];
+    let rules = Engine.load(RULES).unwrap();
     for (label, headers, expected) in cases {
-        let observed = run(headers);
+        let observed = run(&rules, headers);
         assert_eq!(
             observed.iter().map(|x| x.0).collect::<Vec<_>>(),
             [882001, 882002, 882003, 882004],
