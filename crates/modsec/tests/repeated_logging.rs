@@ -1,4 +1,4 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Outcome, Request, TransactionError};
 
 const RULES: &str = concat!(
     "SecRuleEngine On\n",
@@ -45,4 +45,39 @@ fn repeated_finalization_preserves_rule_miss() {
     assert!(tx.messages().is_empty());
     assert_eq!(tx.tx_get("counter").unwrap(), None);
     println!("tx3 call2=Continue messages=0 counter=None");
+    assert_eq!(tx.re_evaluate_logging().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.tx_get("counter").unwrap(), None);
+}
+
+#[test]
+fn explicit_logging_re_evaluation_replays_phase_rules_without_reopening_finalization() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAuditEngine Off\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:991652,phase:5,pass,log,msg:'fruit plum',setvar:TX.counter=+1\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.re_evaluate_logging(),
+        Err(TransactionError::State(_))
+    ));
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.tx_get("counter").unwrap(), Some(&b"1"[..]));
+    assert!(tx.finalized_audit_record().is_none());
+
+    assert_eq!(tx.re_evaluate_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[0].rule_id, 991652);
+    assert_eq!(tx.messages()[1].rule_id, 991652);
+    assert_eq!(tx.tx_get("counter").unwrap(), Some(&b"2"[..]));
+    assert!(tx.finalized_audit_record().is_none());
+
+    // Readback does not itself execute another phase or change accumulated state.
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.tx_get("counter").unwrap(), Some(&b"2"[..]));
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.tx_get("counter").unwrap(), Some(&b"2"[..]));
 }
