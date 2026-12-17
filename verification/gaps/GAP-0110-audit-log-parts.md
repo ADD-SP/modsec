@@ -64,3 +64,8 @@ non-ASCII bytes, other processors, or sink behavior; seven adjacent native
 controls were selected for further checks but do not yet have retained paired
 results here. Gap remains partially open pending independently reproducible
 source/artifact retention and broader scoped observations.
+
+
+#### T-2425 bounded AFTER comparison
+
+The participating Designer compared the unchanged 22-case public synthetic fruit-label corpus at Rust checkpoint `d6c995643e5bfe2a19f0e2c464614fd71bc57ae7`, against the preserved native receipts (no native rerun). Twenty of 22 complete records matched; the two remaining differences were CR and CRLF in ordinary E text: Rust preserved CR bytes literally while native rendered them as printable `\x0d`. LF-only, internal/terminal LF, blank/space, processed-prefix cases and the original AEZ/AZFECB cases matched. All 22 messages matched; the expected-all-22 validator correctly reported failure because two body records differed. Thirteen preexisting controls remained equal. This is bounded evidence, not general arbitrary-byte serialization parity. The serializer now renders CR as `\x0d` as well as LF as `\x0a`, only for selected nonempty E payload bytes; request C and headers remain unchanged. Regression coverage in the existing `audit_harness` target asserts CR, LF, and CRLF rendering. A new AFTER comparison for this follow-up revision remains required; see the recorded Rust test and comparison evidence in PR discussion when available.

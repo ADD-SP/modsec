@@ -6216,10 +6216,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                     if section.part == AuditLogPart::E {
                         for &byte in body {
-                            if byte == b'\n' {
-                                bytes.extend_from_slice(b"\\x0a");
-                            } else {
-                                bytes.push(byte);
+                            match byte {
+                                b'\n' => bytes.extend_from_slice(b"\\x0a"),
+                                b'\r' => bytes.extend_from_slice(b"\\x0d"),
+                                _ => bytes.push(byte),
                             }
                         }
                     } else {

@@ -22,8 +22,8 @@ fields, B selection, or the full Serial API.
 
 # Native Serial ordinary response line rendering
 
-In the opt-in `serialize_audit_serial` path, an LF byte in a nonempty selected
-ordinary response body (E) is rendered as printable `\\x0a`; request body C
+In the opt-in `serialize_audit_serial` path, LF and CR bytes in a nonempty selected
+ordinary response body (E) are rendered as printable `\\x0a` and `\\x0d`; request body C
 remains byte-for-byte. This is a narrowly observed line-ending behavior, not a
 general binary-body escaping guarantee. The API remains in-memory and does not
 alter host body facts or sink behavior.

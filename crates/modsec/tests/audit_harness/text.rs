@@ -161,15 +161,15 @@ fn native_serial_escapes_lf_only_in_selected_response_body_text() {
             .with_unique_id(b"fruit-id"),
     );
     tx.process_request_headers().unwrap();
-    tx.attach_response_body(b"guava\nquince").unwrap();
+    tx.attach_response_body(b"guava\r\nquince\rplum").unwrap();
     tx.process_logging().unwrap();
     let record = tx
         .serialize_audit_serial(serial_context())
         .unwrap()
         .unwrap();
 
-    assert!(record.windows(15).any(|part| part == b"guava\\x0aquince"));
-    assert!(!record.windows(12).any(|part| part == b"guava\nquince"));
+    assert!(record.windows(27).any(|part| part == b"guava\\x0d\\x0aquince\\x0dplum"));
+    assert!(!record.windows(17).any(|part| part == b"guava\r\nquince\rplum"));
 }
 
 #[test]
