@@ -21,7 +21,8 @@ CASES = (("lowercase", b"ApPlE", b"apple"), ("none", b"PeAr", b"PeAr"),
          ("trimLeft", b" pear", b"pear"),
          ("trimRight", b"pear ", b"pear"),
          ("trimLeft", b"", b""), ("trimRight", b"", b""),
-         ("trimLeft", b"pear", b"pear"), ("trimRight", b"pear", b"pear"))
+         ("trimLeft", b"pear", b"pear"), ("trimRight", b"pear", b"pear"),
+         ("lowercase", b"ApPlE", b"apple"))
 
 
 def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
