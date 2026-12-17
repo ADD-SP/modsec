@@ -1,0 +1,10 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 4.71s
+     Running unittests src/lib.rs (target/debug/build/modsec/d31cac8bfbc75d89/out/modsec-d31cac8bfbc75d89)
+
+running 2 tests
+test action_list::terminal_numeric_tests::terminal_numeric_path_retains_prefix_but_not_suffix_entries ... ok
+test action_list::terminal_numeric_tests::quoted_and_apostrophe_boundaries_do_not_take_terminal_path ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 298 filtered out; finished in 0.00s
+

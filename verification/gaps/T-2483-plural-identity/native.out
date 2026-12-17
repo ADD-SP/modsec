@@ -1,0 +1,509 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `persimmon' against variable `MATCHED_VARS:REQUEST_HEADERS:X-Fruit' (Value: `persimmon' ) [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111437.589029"] [ref "v93,9v41,9v103,9v103,9"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111437.589029"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS:REQUEST_HEADERS:X-Fruit
+TX value=persimmon
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111437.589029"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111463.762767"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111463.762767"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111442.512507"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111442.512507"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `persimmon' against variable `MATCHED_VARS:REQUEST_HEADERS:X-Fruit' (Value: `persimmon' ) [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111467.354175"] [ref "v93,9v41,9v103,9v103,9"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111467.354175"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS:REQUEST_HEADERS:X-Fruit
+TX value=persimmon
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111467.354175"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/header-matched_vars-miss.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111439.240562"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111439.240562"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111417.577081"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111417.577081"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111496.114411"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111496.114411"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111476.985748"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111476.985748"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `persimmon' against variable `MATCHED_VARS:REQUEST_HEADERS:X-Fruit' (Value: `persimmon' ) [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975311143.839195"] [ref "v93,9v41,9v103,9v103,9"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975311143.839195"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS:REQUEST_HEADERS:X-Fruit
+TX value=persimmon
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975311143.839195"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111499.269320"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111499.269320"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111461.288781"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111461.288781"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `persimmon' against variable `MATCHED_VARS:REQUEST_HEADERS:X-Fruit' (Value: `persimmon' ) [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111429.138476"] [ref "v93,9v41,9v103,9v103,9"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111429.138476"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS:REQUEST_HEADERS:X-Fruit
+TX value=persimmon
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111429.138476"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `REQUEST_HEADERS:X-Fruit' against variable `MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit' (Value: `REQUEST_HEADERS:X-Fruit' ) [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111481.822355"] [ref "v93,9v41,9v103,23v103,23"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111481.822355"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit
+TX value=REQUEST_HEADERS:X-Fruit
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111481.822355"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111486.316700"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111486.316700"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111422.505703"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111422.505703"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `REQUEST_HEADERS:X-Fruit' against variable `MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit' (Value: `REQUEST_HEADERS:X-Fruit' ) [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111442.342301"] [ref "v93,9v41,9v103,23v103,23"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111442.342301"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit
+TX value=REQUEST_HEADERS:X-Fruit
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111442.342301"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/header-matched_vars_names-miss.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111498.482476"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111498.482476"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111415.878075"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111415.878075"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111484.549287"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111484.549287"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111432.943891"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111432.943891"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `REQUEST_HEADERS:X-Fruit' against variable `MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit' (Value: `REQUEST_HEADERS:X-Fruit' ) [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111496.334215"] [ref "v93,9v41,9v103,23v103,23"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111496.334215"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit
+TX value=REQUEST_HEADERS:X-Fruit
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111496.334215"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111479.500423"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111479.500423"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111449.844271"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111449.844271"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `REQUEST_HEADERS:X-Fruit' against variable `MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit' (Value: `REQUEST_HEADERS:X-Fruit' ) [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111444.200152"] [ref "v93,9v41,9v103,23v103,23"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111444.200152"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit
+TX value=REQUEST_HEADERS:X-Fruit
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/header-matched_vars_names-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111444.200152"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `pear' against variable `MATCHED_VARS:ARGS_GET:quince' (Value: `pear' ) [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.178763"] [ref "v18,4v103,4"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS:ARGS_GET:quince|pear|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.178763"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS:ARGS_GET:quince
+TX value=pear
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS:ARGS_GET:quince|pear|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.178763"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111491.424245"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111491.424245"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111418.901443"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111418.901443"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `pear' against variable `MATCHED_VARS:ARGS_GET:quince' (Value: `pear' ) [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111446.210276"] [ref "v18,4v103,4"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS:ARGS_GET:quince|pear|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111446.210276"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS:ARGS_GET:quince
+TX value=pear
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS:ARGS_GET:quince|pear|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111446.210276"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/query-matched_vars-miss.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111468.112890"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111468.112890"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111481.978016"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111481.978016"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111448.710405"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111448.710405"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111428.061807"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111428.061807"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `pear' against variable `MATCHED_VARS:ARGS_GET:quince' (Value: `pear' ) [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975311146.678804"] [ref "v18,4v103,4"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS:ARGS_GET:quince|pear|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975311146.678804"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS:ARGS_GET:quince
+TX value=pear
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS:ARGS_GET:quince|pear|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975311146.678804"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111433.551503"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111433.551503"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111470.587953"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111470.587953"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `pear' against variable `MATCHED_VARS:ARGS_GET:quince' (Value: `pear' ) [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.940692"] [ref "v18,4v103,4"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS:ARGS_GET:quince|pear|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.940692"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS:ARGS_GET:quince
+TX value=pear
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS:ARGS_GET:quince|pear|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.940692"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ARGS_GET:quince' against variable `MATCHED_VARS_NAMES:ARGS_GET:quince' (Value: `ARGS_GET:quince' ) [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.560990"] [ref "v18,4v103,15"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.560990"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS_NAMES:ARGS_GET:quince
+TX value=ARGS_GET:quince
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.560990"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.442789"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111412.442789"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111483.713814"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111483.713814"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ARGS_GET:quince' against variable `MATCHED_VARS_NAMES:ARGS_GET:quince' (Value: `ARGS_GET:quince' ) [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111498.576666"] [ref "v18,4v103,15"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111498.576666"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS_NAMES:ARGS_GET:quince
+TX value=ARGS_GET:quince
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-key.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111498.576666"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/query-matched_vars_names-miss.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111430.654478"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111430.654478"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111491.434080"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111491.434080"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111432.857653"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111432.857653"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-miss.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111464.303317"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-miss.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111464.303317"] [ref ""]
+1
+INTERVENTION 0
+CONFIG verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf LOAD 4
+TRANSACTION 0
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ARGS_GET:quince' against variable `MATCHED_VARS_NAMES:ARGS_GET:quince' (Value: `ARGS_GET:quince' ) [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111487.564447"] [ref "v18,4v103,15"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111487.564447"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS_NAMES:ARGS_GET:quince
+TX value=ARGS_GET:quince
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111487.564447"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 1
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111444.309447"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111444.309447"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 2
+PHASE1 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111485.070092"] [ref ""]
+1
+TX picked=<absent>
+TX name=<absent>
+TX value=<absent>
+TX tail=<absent>
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "|||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111485.070092"] [ref ""]
+1
+INTERVENTION 0
+TRANSACTION 3
+PHASE1 LOG ModSecurity: Warning. Matched "Operator `StrEq' with parameter `ARGS_GET:quince' against variable `MATCHED_VARS_NAMES:ARGS_GET:quince' (Value: `ARGS_GET:quince' ) [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "3"] [id "248301"] [rev ""] [msg "selected-fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111431.995210"] [ref "v18,4v103,15"]
+LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "6"] [id "248303"] [rev ""] [msg "later-fruit"] [data "mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111431.995210"] [ref ""]
+1
+TX picked=mango
+TX name=MATCHED_VARS_NAMES:ARGS_GET:quince
+TX value=ARGS_GET:quince
+TX tail=guava
+PHASE5 LOG ModSecurity: Warning.  [file "verification/gaps/T-2483-plural-identity/query-matched_vars_names-regex.conf"] [line "7"] [id "248305"] [rev ""] [msg "logging-fruit"] [data "mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753111431.995210"] [ref ""]
+1
+INTERVENTION 0

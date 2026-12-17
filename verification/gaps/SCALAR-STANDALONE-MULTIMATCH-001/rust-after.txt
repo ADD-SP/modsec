@@ -1,0 +1,15 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 4.51s
+     Running tests/chained_rules.rs (target/debug/build/modsec/eb798566e77213df/out/chained_rules-eb798566e77213df)
+
+running 1 test
+/orchard?fruit=PAPAYA: ["solo=PAPAYA", "solo=papaya", "count=2;capture=papaya"]
+/orchard?fruit=papaya: ["solo=papaya", "count=1;capture=papaya"]
+/ORCHARD?fruit=Papaya: ["solo=papaya", "count=1;capture=papaya"]
+/orchard?fruit=PEAR: ["count=;capture="]
+/orchard: ["count=;capture="]
+/orchard?fruit=PAPAYA: ["solo=PAPAYA", "solo=papaya", "count=2;capture=papaya"]
+test standalone_uri_rounds::published_standalone_uri_capture_rounds ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 73 filtered out; finished in 0.00s
+

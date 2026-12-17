@@ -1,0 +1,23 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 2.10s
+     Running tests/message_logging.rs (target/debug/build/modsec/4db08a0fe4960cdd/out/message_logging-4db08a0fe4960cdd)
+
+running 1 test
+header-matched_vars-key/0 TX picked=mango
+header-matched_vars-key/0 TX name=REQUEST_HEADERS:X-Fruit
+
+thread 'plural_selector_identity::plural_selector_identity_survives_later_tx_and_logging_readback' (1829) panicked at crates/modsec/tests/message_logging/plural_selector_identity.rs:149:17:
+assertion `left == right` failed: header-matched_vars-key/0/name
+  left: Some([82, 69, 81, 85, 69, 83, 84, 95, 72, 69, 65, 68, 69, 82, 83, 58, 88, 45, 70, 114, 117, 105, 116])
+ right: Some([77, 65, 84, 67, 72, 69, 68, 95, 86, 65, 82, 83, 58, 82, 69, 81, 85, 69, 83, 84, 95, 72, 69, 65, 68, 69, 82, 83, 58, 88, 45, 70, 114, 117, 105, 116])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test plural_selector_identity::plural_selector_identity_survives_later_tx_and_logging_readback ... FAILED
+
+failures:
+
+failures:
+    plural_selector_identity::plural_selector_identity_survives_later_tx_and_logging_readback
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 191 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p modsec --test message_logging`

@@ -603,6 +603,16 @@ pub(super) fn request_headers(
                 if !matches!(operator, MethodOperator::Regex { negated: true, .. })
                     && selectors.len() == 1
                     && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
+        // A standalone positive scalar URI rule commits each changed successful
+        // transformation round, including its own capture and retained record.
+        // Do not extend this scheduling boundary to interior chain members.
+        let standalone_uri_rounds = !is_chain
+            && rule.multi_match
+            && matches!(&rule.condition,
+                RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                if !matches!(operator, MethodOperator::Regex { negated: true, .. })
+                    && selectors.len() == 1
+                    && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
         let member_count = conditions(&rule.condition).count();
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
@@ -945,9 +955,21 @@ pub(super) fn request_headers(
                                 };
                                     any |= crate::operators::negate(matched, *negated);
                                     if matched {
-                                        matched_context = Some((candidate.to_vec(), name.clone()));
+                                        // The selector addresses an entry in the plural
+                                        // collection. Its key remains the original name
+                                        // for selection, but the matched identity includes
+                                        // this collection's family for later macro readback.
+                                        let family = matched_plural.map_or_else(
+                                            || selector.as_str(),
+                                            |(family, _)| family,
+                                        );
+                                        let context_name =
+                                            [family.to_ascii_uppercase().as_bytes(), b":", name]
+                                                .concat();
+                                        matched_context =
+                                            Some((candidate.to_vec(), context_name.clone()));
                                         leaf_matched_contexts
-                                            .push((candidate.to_vec(), name.clone()));
+                                            .push((candidate.to_vec(), context_name));
                                     }
                                 }
                                 continue;
@@ -1588,6 +1610,7 @@ pub(super) fn request_headers(
                                                 && (ordinary_query_effects
                                                     || chain_member
                                                     || captures.is_none()
+                                                    || standalone_uri_rounds
                                                     || (multi_match
                                                         && selectors.iter().all(|selector| {
                                                             selector.eq_ignore_ascii_case("REQUEST_METHOD")
@@ -1930,8 +1953,8 @@ pub(super) fn request_headers(
                                                 ));
                                             }
                                             let retain_round = !multi_match
-                                                || !(early_uri_rounds
-                                                    && member_position == 0
+                                                || !(((early_uri_rounds && member_position == 0)
+                                                    || standalone_uri_rounds)
                                                     && selector
                                                         .eq_ignore_ascii_case("REQUEST_URI"))
                                                     && !selector.eq_ignore_ascii_case("ARGS_GET")
@@ -2368,9 +2391,19 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
+                        // Whole-TX collection selection uses its per-candidate
+                        // aggregate. Pattern-selected string and regex negation also
+                        // needs an actual selected operand: an empty selection is not
+                        // a successful negative predicate. Preserve the established
+                        // empty-selection handling for other operators.
                         let yes = if regex.is_none() {
                             matched
-                        } else if *negated && matches!(operator, MethodOperator::String(_)) {
+                        } else if *negated
+                            && matches!(
+                                operator,
+                                MethodOperator::String(_) | MethodOperator::Regex { .. }
+                            )
+                        {
                             // Pattern-selected TX conditions apply negation to each
                             // selected candidate before aggregating their truth: any
                             // available candidate may satisfy the negated predicate.
@@ -2388,7 +2421,10 @@ pub(super) fn request_headers(
                         if regex.is_some()
                             && *negated
                             && yes
-                            && matches!(operator, MethodOperator::String(_))
+                            && matches!(
+                                operator,
+                                MethodOperator::String(_) | MethodOperator::Regex { .. }
+                            )
                         {
                             // Actions and macro expansion consume the candidates
                             // satisfying the negated predicate, not candidates that
@@ -3393,7 +3429,8 @@ pub(super) fn request_headers(
                         })
                 })));
             let execute_count_rounds = (execute_count_rounds
-                || (early_uri_rounds && starter_commit.is_some()))
+                || (early_uri_rounds && starter_commit.is_some())
+                || standalone_uri_rounds)
                 && !is_chain;
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
@@ -3687,6 +3724,7 @@ pub(super) fn request_headers(
                 // can expand a TX macro.
                 if execute_count_rounds
                     && (early_uri_rounds && starter_commit.is_some()
+                        || standalone_uri_rounds
                         || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
                         if selectors.iter().all(|selector| {
                             selector.eq_ignore_ascii_case("REQUEST_METHOD")
