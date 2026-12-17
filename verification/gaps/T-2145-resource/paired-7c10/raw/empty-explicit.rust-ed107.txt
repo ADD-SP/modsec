@@ -1,0 +1,1 @@
+load=error LoadError { line: 3, message: "initcol RESOURCE key must be a nonempty literal", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

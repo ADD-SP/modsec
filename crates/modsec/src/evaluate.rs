@@ -1794,15 +1794,13 @@ pub(super) fn request_headers(
                                 "invalid RESOURCE selector: {selector}"
                             )));
                         }
-                        match resource_collection_key.as_deref() {
-                            Some(key) => usize::from(
-                                resources
-                                    .get_resource(key, member)
-                                    .map_err(StateError::from)?
-                                    .is_some(),
-                            ),
-                            None => 0,
+                        let present = match resource_collection_key.as_deref() {
+                            Some(key) => resources.get_resource(key, member),
+                            None => collections.get_unbound_resource(member),
                         }
+                        .map_err(StateError::from)?
+                        .is_some();
+                        usize::from(present)
                     } else if selector
                         .get(..6)
                         .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
@@ -3118,17 +3116,6 @@ pub(super) fn request_headers(
                                 )
                                 .into());
                             }
-                            // The initcol binding is committed after its action list.
-                            // An assignment in that same list is a native-compatible no-op;
-                            // an actually unbound assignment remains an error.
-                            if resource_collection_key.is_none() && pending_resource_key.is_some() {
-                                continue;
-                            }
-                            let key = resource_collection_key.as_deref().ok_or_else(|| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
                             let value = match state.expand_logdata_for_rule(
                                 operand,
                                 matched
@@ -3153,17 +3140,28 @@ pub(super) fn request_headers(
                                 Err(StateError::MissingVariable(_)) => Vec::new(),
                                 Err(error) => return Err(error.into()),
                             };
-                            let binding = resources.bind_rule_key(key);
                             let relative =
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
-                            if relative {
-                                binding
-                                    .add_numeric_operand(&name.to_ascii_lowercase(), &value)
-                                    .map_err(StateError::from)?;
+                            let member = name.to_ascii_lowercase();
+                            if let Some(key) = resource_collection_key.as_deref() {
+                                let binding = resources.bind_rule_key(key);
+                                if relative {
+                                    binding
+                                        .add_numeric_operand(&member, &value)
+                                        .map_err(StateError::from)?;
+                                } else {
+                                    binding.set(member, value).map_err(StateError::from)?;
+                                }
                             } else {
-                                binding
-                                    .set(name.to_ascii_lowercase(), value)
-                                    .map_err(StateError::from)?;
+                                if relative {
+                                    collections
+                                        .add_unbound_resource_numeric(&member, &value)
+                                        .map_err(StateError::from)?;
+                                } else {
+                                    collections
+                                        .set_unbound_resource(&member, value)
+                                        .map_err(StateError::from)?;
+                                }
                             }
                             continue;
                         }

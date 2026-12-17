@@ -8285,7 +8285,11 @@ mod persistent_collection_integration_tests {
 
         let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:900091,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
         let mut unbound = invalid.transaction(Request::new("GET"));
-        assert!(unbound.process_request_headers().is_err());
+        assert_eq!(
+            unbound.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(unbound.resource_collection_key(), None);
     }
 
     #[test]

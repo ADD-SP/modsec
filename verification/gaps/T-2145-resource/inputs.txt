@@ -1,0 +1,4 @@
+POST /fruit/t2145 HTTP/1.1
+GET /fruit/t2145 HTTP/1.1
+PUT /fruit/t2145 HTTP/1.1
+GET /fruit/t2145 HTTP/1.1
