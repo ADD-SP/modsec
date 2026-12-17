@@ -5853,9 +5853,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
-    /// This bounded increment supports selected A/Z framing plus measured B/F
-    /// request/response start lines and ordinary ordered headers. Other parts
-    /// remain explicit errors.
+    /// This bounded increment supports selected A/Z framing, B/F headers, and
+    /// C/E host-attached body bytes. Other selected parts remain explicit errors.
     /// Invoke after logging finalization. It deliberately does not claim
     /// the complete v3 serial A-section metadata layout. Context identifiers
     /// and boundary are limited to 128 ASCII graphic bytes each, bounding
@@ -5864,7 +5863,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        self.serialize_audit_text_with_native_f_protocol(context, false)
+        self.serialize_audit_text_with_native_f_protocol(context, false, false)
     }
 
     /// Serialize the same bounded in-memory record while matching Native v3's
@@ -5876,13 +5875,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        self.serialize_audit_text_with_native_f_protocol(context, true)
+        self.serialize_audit_text_with_native_f_protocol(context, true, false)
     }
 
     fn serialize_audit_text_with_native_f_protocol(
         &self,
         context: AuditTextContext<'_>,
         native_f_protocol: bool,
+        body_parts: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
         // This initial serializer contract excludes transactions for which the
         // request-header phase already requested host intervention. Audit
@@ -5913,7 +5913,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             !matches!(
                 p,
                 AuditLogPart::A | AuditLogPart::B | AuditLogPart::F | AuditLogPart::Z
-            )
+            ) && !(body_parts && matches!(p, AuditLogPart::C | AuditLogPart::E))
         }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
@@ -5975,6 +5975,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         bytes.push(b'\n');
                     }
                     bytes.push(b'\n');
+                }
+                AuditLogPart::C | AuditLogPart::E => {
+                    let body = if section.part == AuditLogPart::C {
+                        section.request_body
+                    } else {
+                        section.response_body
+                    };
+                    let Some(body) = body else { continue };
+                    if body.is_empty() {
+                        continue;
+                    }
+                    bytes.extend_from_slice(body);
+                    bytes.extend_from_slice(b"\n\n");
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
@@ -6053,11 +6066,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let identity = std::str::from_utf8(identity).map_err(|_| AuditTextError::InvalidContext)?;
         let iso_timestamp =
             audit_timestamp_to_iso(context.timestamp).ok_or(AuditTextError::InvalidContext)?;
-        let base = self.serialize_audit_text(AuditTextContext {
-            transaction_id: identity,
-            boundary: context.boundary,
-            timestamp: &iso_timestamp,
-        })?;
+        let base = self.serialize_audit_text_with_native_f_protocol(
+            AuditTextContext {
+                transaction_id: identity,
+                boundary: context.boundary,
+                timestamp: &iso_timestamp,
+            },
+            false,
+            true,
+        )?;
         let Some(_validated_legacy_projection) = base else {
             return Ok(None);
         };
@@ -6137,6 +6154,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         bytes.extend_from_slice(header.value);
                         bytes.push(b'\n');
                     }
+                }
+                AuditLogPart::C | AuditLogPart::E => {
+                    bytes.extend_from_slice(b"---");
+                    bytes.extend_from_slice(context.boundary.as_bytes());
+                    bytes.extend_from_slice(b"---");
+                    bytes.push(if section.part == AuditLogPart::C {
+                        b'C'
+                    } else {
+                        b'E'
+                    });
+                    bytes.extend_from_slice(b"--\n");
+                    let body = if section.part == AuditLogPart::C {
+                        section.request_body
+                    } else {
+                        section.response_body
+                    };
+                    let Some(body) = body else { continue };
+                    if body.is_empty() {
+                        continue;
+                    }
+                    bytes.extend_from_slice(body);
+                    bytes.extend_from_slice(b"\n\n");
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
