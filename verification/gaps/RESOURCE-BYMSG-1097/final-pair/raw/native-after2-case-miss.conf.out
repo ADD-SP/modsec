@@ -1,0 +1,30 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	accepted
+PHASE	original-only	1,1,1,1
+MSG	original-only	93104	1	fruit-label	REQUEST_HEADERS:X-Fruit|pear
+MSG	original-only	93105	1	later-fruit	1|REQUEST_HEADERS:X-Fruit|pear
+MSG	original-only	93106	1	method-post	
+MSG	original-only	93107	1	uri-orchard	
+PHASE	addition-only	1,1,1,1
+MSG	addition-only	93105	1	later-fruit	0|none|none
+MSG	addition-only	93107	1	uri-orchard	
+PHASE	both	1,1,1,1
+MSG	both	93104	1	fruit-label	REQUEST_HEADERS:X-Fruit|pear
+MSG	both	93105	1	later-fruit	1|REQUEST_HEADERS:X-Fruit|pear
+MSG	both	93107	1	uri-orchard	
+PHASE	neither	1,1,1,1
+MSG	neither	93105	1	later-fruit	0|none|none
+MSG	neither	93107	1	uri-orchard	
+PHASE	missing-member	1,1,1,1
+MSG	missing-member	93105	1	later-fruit	0|none|none
+MSG	missing-member	93107	1	uri-orchard	
+PHASE	unbound-write	1,1,1,1
+MSG	unbound-write	93105	1	later-fruit	0|none|none
+MSG	unbound-write	93106	1	method-post	
+MSG	unbound-write	93107	1	uri-orchard	
+PHASE	unbound-read	1,1,1,1
+MSG	unbound-read	93105	1	later-fruit	0|none|none
+MSG	unbound-read	93107	1	uri-orchard	
+PHASE	selected-read	1,1,1,1
+MSG	selected-read	93105	1	later-fruit	0|none|none
+MSG	selected-read	93107	1	uri-orchard	

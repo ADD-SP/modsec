@@ -1,0 +1,16 @@
+#[path = "collection_state/dynamic_initcol.rs"]
+mod dynamic_initcol;
+#[path = "collection_state/global_regressions.rs"]
+mod global_regressions;
+#[path = "collection_state/ip_member_logdata.rs"]
+mod ip_member_logdata;
+#[path = "collection_state/resource_binding_action.rs"]
+mod resource_binding_action;
+#[path = "collection_state/resource_selector.rs"]
+mod resource_selector;
+#[path = "collection_state/resource_transaction_binding.rs"]
+mod resource_transaction_binding;
+#[path = "collection_state/setrsc.rs"]
+mod setrsc;
+#[path = "collection_state/web_app_id.rs"]
+mod web_app_id;

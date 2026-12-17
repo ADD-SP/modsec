@@ -1,0 +1,8 @@
+fixtures/altered-label.conf: OK
+fixtures/bare.conf: OK
+fixtures/base.conf: OK
+fixtures/case-miss.conf: OK
+fixtures/inputs.tsv: OK
+fixtures/missing-label.conf: OK
+fixtures/phase2.conf: OK
+fixtures/quoted.conf: OK

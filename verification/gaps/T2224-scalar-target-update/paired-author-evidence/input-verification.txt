@@ -1,0 +1,1 @@
+minimal.conf verified public fenced bytes sha256=dbd53e62e4bcaa7233bb9b87cdc433f28e5a3deae7783a32ffad31b9e9ab1177

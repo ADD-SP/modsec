@@ -914,11 +914,9 @@ pub(crate) fn collection_indices(names: &[&[u8]]) -> Option<Vec<usize>> {
         bytes.extend_from_slice(name);
         offsets.push(bytes.len());
     }
-    let indices = crate::header_bridge::ffi::header_indices(&bytes, &offsets).ok()?;
-    indices
-        .iter()
-        .all(|index| *index < names.len())
-        .then_some(indices)
+    let initialized_indices = vec![0; names.len()];
+    let result = crate::header_bridge::ffi::header_indices(&bytes, &offsets, initialized_indices);
+    crate::header_bridge::decode_order(result, names.len())
 }
 
 fn header_indices(headers: &[Header<'_>]) -> Option<Vec<usize>> {

@@ -1,0 +1,8 @@
+fixtures/altered-label.conf 128:6029531 892
+fixtures/bare.conf 128:6029342 890
+fixtures/base.conf 128:6029340 837
+fixtures/case-miss.conf 128:6029343 892
+fixtures/inputs.tsv 128:6029346 267
+fixtures/missing-label.conf 128:6029344 895
+fixtures/phase2.conf 128:6029345 892
+fixtures/quoted.conf 128:6029341 892

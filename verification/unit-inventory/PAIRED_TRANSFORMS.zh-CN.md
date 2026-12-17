@@ -10,6 +10,14 @@
 本身错误亦然。Rust 传输失败保留 stdout/stderr 的 base64，并记为不可用而非
 断言失败。
 
+对于序号 0、1 和 13 的固定普通用例，测试还会完全省略来源中的 `output`
+成员（而不是提供 `""`）。两个已编译客户端仍分别实测得到 `apple`、`PeAr`、
+`apple`；配对字节相等为真，但 native 期望状态为 `missing`，Rust 为
+`not_asserted`。因此缺少预期不等于实测空输出，预期断言与实际结果之间的比较
+保持独立。复现命令：`python3 -m unittest -v
+verification.unit-inventory.test_paired_transforms.PairedTransformTests.test_missing_expectation_still_measures_lowercase_identity_and_mixed_case`。
+范围仅限这些静态合成输入及本地客户端。
+
 从仓库根目录仅运行此专用合成测试：
 
 ```sh
