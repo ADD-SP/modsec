@@ -1,7 +1,7 @@
 # STATIC-ID-LIST-001 — ordinary static decimal identifier list
 
 - Category: missing grammar capability / load acceptance.
-- Status: independently confirmed at integrated revision (ASCII-space scope);
+- Status: closed at independently confirmed integrated revision (ASCII-space scope);
   adjacent horizontal tabs tracked separately in STATIC-ID-TAB-001.
 - Discovery: public PR #1229 comment 7820980792, observed integrated revision
   `edc150fff08b023144f65b0ad53e58c794a5eb8b`.
@@ -51,3 +51,14 @@ represented as author evidence. Raw archived material is not imported here.
 Status: independently confirmed for that bounded integrated ASCII-space scope;
 remaining adjacent horizontal-tab difference is separately registered as
 STATIC-ID-TAB-001. Broader grammar parity is not claimed.
+
+## Public-evidence disposition (T-2582, 2026-12-17)
+
+**Closed only for the recorded finite scope.** Fix [#1237](https://github.com/ADD-SP/modsec/pull/1237) is merged at PR head `1775de785bf159bf25dbc83e06eb39ef065d9cac`.
+Independent integrated [receipt 7821584965](https://github.com/ADD-SP/modsec/pull/1237#issuecomment-7821584965) measures main `c36e0e3a7d6680c9916d214c05e79e151212fe69`, not this documentation revision or a historical PR-head rerun.
+
+The original ASCII-space pair and single/separate controls agree. Of 22 directed inputs, 20 agree (19 accepted, 57 paired transactions, one rejected word); two adjacent tab inputs differ. This closes only the recorded ASCII-space capability. The tab finding is preserved in STATIC-ID-TAB-001, not counted as an ASCII-space regression or silently included among passes.
+
+Permanent grouped regression `message_logging::static_id_list` and its assertions are documented in the original tracked record and public PR. Independent [review 6400378024](https://github.com/ADD-SP/modsec/pull/1237#pullrequestreview-6400378024) records regression assessment/checks; it is distinct from the integrated comparison. Original inputs, reductions, both observations, commands, versions and limits stay in their existing tracked locations above. The public integrated receipt indexes its immutable raw-output/source evidence; T-2582 did not open those artifacts or execute clients/tests. No evidence is relabeled as a new measurement.
+
+Earlier pending-status statements describe author-time history and are superseded only by this scoped disposition. Excluded families and broader compatibility remain unverified, not passed or closed by implication. See the bilingual [layered compatibility note](../../docs/ordinary-delivery-compatibility.md) for cross-record scope and evidence IDs.

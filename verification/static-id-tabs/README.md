@@ -73,3 +73,11 @@ resource/trait invariants and concurrent runtime paths are unchanged. No FFI,
 unsafe or dependency change; no Safety verification substitution is claimed.
 Only acceptance, header continuation and ordered message ID/text delivery and
 retention are compared; not full logs, response phases or broad grammar parity.
+
+## Later scoped evidence (2026-12-17)
+
+The pending/excluded statements above describe this increment's historical evidence,
+not the latest disposition of every related scope. See the [layered compatibility
+note](../../docs/ordinary-delivery-compatibility.md) for later fixed-main independent receipts,
+permanent-regression links, narrowly closed records and still-open limits.
+This does not expand the original measurement or claim general compatibility.

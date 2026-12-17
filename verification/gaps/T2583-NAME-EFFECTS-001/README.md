@@ -84,3 +84,13 @@ candidate retains the previously measured singular capture. All three grouped
 tests now pass (original reduction, 54 ordinary and 54 capture configurations,
 216 matrix transactions total). Existing GET/literal/bare capture-RHS controls
 are included. No header implementation or capture-source construction changed.
+
+## Main composition
+
+PR #1243 imports main 909f30d3b541e0ade1c6ac41c38f527e7cbb3146, retaining
+both header and argument-name scheduler gates and paired capture snapshots.
+The exact #1239 repeated-form regression is now enabled with unchanged
+assertions. Previous dd1edb779 results remain limited to that head. New named
+composition, neighboring ordinary controls, affected name-pattern tests and
+§2.1 checks are recorded separately on the published integrated head.
+Independent current-head review and §6.4 evidence remain required.

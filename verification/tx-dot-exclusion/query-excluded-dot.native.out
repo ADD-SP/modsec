@@ -1,0 +1,19 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-dot-exclusion/query-excluded-dot.conf bytes=639 load=4 error=""
+callback id=315302 message="TX:Melon|papaya" data="TX:Melon|papaya"
+callback id=315303 message="later" data=">[TX:Melon|papaya]"
+callback id=315304 message="consumer" data="papaya"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=315302 message="TX:Melon|papaya" data="TX:Melon|papaya"
+id=315303 message="later" data=">[TX:Melon|papaya]"
+id=315304 message="consumer" data="papaya"
+callback id=315303 message="later" data=""
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=315303 message="later" data=""
+callback id=315302 message="TX:Melon|papaya" data="TX:Melon|papaya"
+callback id=315303 message="later" data=">[TX:Melon|papaya]"
+callback id=315304 message="consumer" data="papaya"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=315302 message="TX:Melon|papaya" data="TX:Melon|papaya"
+id=315303 message="later" data=">[TX:Melon|papaya]"
+id=315304 message="consumer" data="papaya"

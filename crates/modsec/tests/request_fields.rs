@@ -4435,3 +4435,6 @@ mod bare_name_integration;
 
 #[path = "request_fields/header_garden.rs"]
 mod header_garden;
+
+#[path = "request_fields/header_capture_replay.rs"]
+mod header_capture_replay;

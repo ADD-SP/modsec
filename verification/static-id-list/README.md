@@ -82,3 +82,11 @@ is changed. The reference C++ client is verification-only and uses the
 unmodified installed public API. This is not a safety proof or broad syntax
 compatibility claim. Author comparisons do not replace independent review or
 integrated verification. Gap `STATIC-ID-LIST-001` remains open pending those.
+
+## Later scoped evidence (2026-12-17)
+
+The pending/excluded statements above describe this increment's historical evidence,
+not the latest disposition of every related scope. See the [layered compatibility
+note](../../docs/ordinary-delivery-compatibility.md) for later fixed-main independent receipts,
+permanent-regression links, narrowly closed records and still-open limits.
+This does not expand the original measurement or claim general compatibility.
