@@ -1,0 +1,36 @@
+transaction tx=1 method=GET
+debug tx=1 level=4 phase_started:1
+debug tx=1 level=9 rule_skipped:phase:1:rule:255401:reason:SecRuleRemoveByTag
+debug tx=1 level=4 rule_evaluated:phase:1:rule:255402:matched:true
+log tx=1 phase=1 rule=255402 msg=Some("fern")
+debug tx=1 level=9 rule_skipped:phase:1:rule:255403:reason:SecRuleRemoveByTag
+debug tx=1 level=4 message_retained:phase:1:rule:255402:occurrence:0
+debug tx=1 level=4 phase_finished:1
+result=Continue
+debug tx=1 level=4 phase_started:2
+debug tx=1 level=5 Audit log engine was not set.
+later_results=Continue,Continue,Continue,Continue
+retained rule=255402 msg=Some("fern")
+transaction tx=2 method=POST
+debug tx=2 level=4 phase_started:1
+debug tx=2 level=9 rule_skipped:phase:1:rule:255401:reason:SecRuleRemoveByTag
+debug tx=2 level=4 rule_evaluated:phase:1:rule:255402:matched:false
+debug tx=2 level=9 rule_skipped:phase:1:rule:255403:reason:SecRuleRemoveByTag
+debug tx=2 level=4 phase_finished:1
+result=Continue
+debug tx=2 level=4 phase_started:2
+debug tx=2 level=5 Audit log engine was not set.
+later_results=Continue,Continue,Continue,Continue
+transaction tx=3 method=GET
+debug tx=3 level=4 phase_started:1
+debug tx=3 level=9 rule_skipped:phase:1:rule:255401:reason:SecRuleRemoveByTag
+debug tx=3 level=4 rule_evaluated:phase:1:rule:255402:matched:true
+log tx=3 phase=1 rule=255402 msg=Some("fern")
+debug tx=3 level=9 rule_skipped:phase:1:rule:255403:reason:SecRuleRemoveByTag
+debug tx=3 level=4 message_retained:phase:1:rule:255402:occurrence:0
+debug tx=3 level=4 phase_finished:1
+result=Continue
+debug tx=3 level=4 phase_started:2
+debug tx=3 level=5 Audit log engine was not set.
+later_results=Continue,Continue,Continue,Continue
+retained rule=255402 msg=Some("fern")

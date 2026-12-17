@@ -1,0 +1,243 @@
+running 5 tests
+test terminal_query_rounds::changed_terminal_rounds ... transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+delivery|255620|continued|
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+
+
+thread 'terminal_query_rounds::changed_terminal_rounds' (2056) panicked at crates/modsec/tests/chained_rules/terminal_query_rounds.rs:59:1:
+assertion `left == right` failed
+  left: "transaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=azalea&bed=Moss\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=Fern&bed=Moss\ndelivery|255620|continued|\nphases|1|1|1|1|1|0\nretained|255620|continued|\ntransaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610|azalea|1\nretained|255620|continued|1\n"
+ right: "transaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610||\ndelivery|255610||\ndelivery|255610|azalea|2\ndelivery|255620|continued|2\nphases|1|1|1|1|1|0\nretained|255610||\nretained|255610||\nretained|255610|azalea|2\nretained|255620|continued|2\ntransaction|/garden?bloom=azalea&bed=Moss\ndelivery|255610||\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610||\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=Fern&bed=Moss\ndelivery|255620|continued|\nphases|1|1|1|1|1|0\nretained|255620|continued|\ntransaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610||\ndelivery|255610||\ndelivery|255610|azalea|2\ndelivery|255620|continued|2\nphases|1|1|1|1|1|0\nretained|255610||\nretained|255610||\nretained|255610|azalea|2\nretained|255620|continued|2\n"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test terminal_query_rounds::identity_terminal_round ... transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+delivery|255620|continued|
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+
+
+thread 'terminal_query_rounds::identity_terminal_round' (2057) panicked at crates/modsec/tests/chained_rules/terminal_query_rounds.rs:60:1:
+assertion `left == right` failed
+  left: "transaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=azalea&bed=Moss\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=Fern&bed=Moss\ndelivery|255620|continued|\nphases|1|1|1|1|1|0\nretained|255620|continued|\ntransaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610|azalea|1\nretained|255620|continued|1\n"
+ right: "transaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610||\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610||\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=azalea&bed=Moss\ndelivery|255610||\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610||\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=Fern&bed=Moss\ndelivery|255620|continued|\nphases|1|1|1|1|1|0\nretained|255620|continued|\ntransaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610||\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610||\nretained|255610|azalea|1\nretained|255620|continued|1\n"
+FAILED
+test terminal_query_rounds::interior_rounds_preserved ... transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610||
+delivery|255610||
+delivery|255610|azalea|2
+delivery|255620|continued|2
+phases|1|1|1|1|1|0
+retained|255610||
+retained|255610||
+retained|255610|azalea|2
+retained|255620|continued|2
+transaction|/garden?bloom=azalea&bed=Moss
+delivery|255610||
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610||
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+delivery|255620|continued|
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610||
+delivery|255610||
+delivery|255610|azalea|2
+delivery|255620|continued|2
+phases|1|1|1|1|1|0
+retained|255610||
+retained|255610||
+retained|255610|azalea|2
+retained|255620|continued|2
+
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610||
+retained|255610||
+retained|255610|azalea|2
+retained|255620|continued|2
+transaction|/garden?bloom=azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610||
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610||
+retained|255610||
+retained|255610|azalea|2
+retained|255620|continued|2
+
+ok
+test terminal_query_rounds::no_transform_terminal_round ... transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+delivery|255620|continued|
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+
+
+thread 'terminal_query_rounds::no_transform_terminal_round' (2059) panicked at crates/modsec/tests/chained_rules/terminal_query_rounds.rs:61:1:
+assertion `left == right` failed
+  left: "transaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=azalea&bed=Moss\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=Fern&bed=Moss\ndelivery|255620|continued|\nphases|1|1|1|1|1|0\nretained|255620|continued|\ntransaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610|azalea|1\nretained|255620|continued|1\n"
+ right: "transaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610||\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610||\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=azalea&bed=Moss\ndelivery|255610||\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610||\nretained|255610|azalea|1\nretained|255620|continued|1\ntransaction|/garden?bloom=Fern&bed=Moss\ndelivery|255620|continued|\nphases|1|1|1|1|1|0\nretained|255620|continued|\ntransaction|/garden?bloom=Azalea&bed=Moss\ndelivery|255610||\ndelivery|255610|azalea|1\ndelivery|255620|continued|1\nphases|1|1|1|1|1|0\nretained|255610||\nretained|255610|azalea|1\nretained|255620|continued|1\n"
+FAILED
+test terminal_query_rounds::without_multimatch_control ... transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+delivery|255620|continued|
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+delivery|255610|azalea|1
+delivery|255620|continued|1
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+transaction|/garden?bloom=Fern&bed=Moss
+phases|1|1|1|1|1|0
+retained|255620|continued|
+transaction|/garden?bloom=Azalea&bed=Moss
+phases|1|1|1|1|1|0
+retained|255610|azalea|1
+retained|255620|continued|1
+
+ok
+
+failures:
+
+failures:
+    terminal_query_rounds::changed_terminal_rounds
+    terminal_query_rounds::identity_terminal_round
+    terminal_query_rounds::no_transform_terminal_round
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p modsec --test chained_rules`
