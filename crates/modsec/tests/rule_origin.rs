@@ -350,12 +350,7 @@ mod terminal_tag_text_matrix {
             &["cedar:row".into(), "cedar,grove:row\"".into()],
         );
 
-        for tail in [
-            "cedar%grove",
-            "cedar\\\\grove",
-            "cedar'grove",
-            "cedar\tgrove",
-        ] {
+        for tail in ["cedar%grove", "cedar\\\\grove", "cedar'grove"] {
             let source = format!(
                 "SecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:97637,phase:1,pass,log,tag:'{tail}\""
             );
@@ -364,6 +359,30 @@ mod terminal_tag_text_matrix {
                 modsec::LoadErrorKind::Syntax
             );
         }
+    }
+
+    #[test]
+    fn terminal_tag_retains_horizontal_tabs_as_label_bytes() {
+        for (id, label) in [
+            (97638, "olive\tbranch"),
+            (97639, "willow\t"),
+            (97640, "maple  \t  grove"),
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\
+ \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'{label}\""
+            );
+            assert_rule(&source, id, &[format!("{label}\"")]);
+        }
+
+        // Earlier completed tags and duplicates retain their position and bytes.
+        let source = "SecRule REQUEST_METHOD \\
+ \"@streq PATCH\" \"id:97642,phase:1,pass,log,tag:'pear',tag:'pear',tag:'birch\t\"";
+        assert_rule(
+            &source,
+            97642,
+            &["pear".into(), "pear".into(), "birch\t\"".into()],
+        );
     }
 
     #[test]
