@@ -1937,7 +1937,9 @@ pub(super) fn compile(
                                         ))
                                         .is_ok()
                                     } else {
-                                        selector.starts_with('/')
+                                        // Opening and closing delimiters must be distinct.
+                                        selector.len() >= 2
+                                        && selector.starts_with('/')
                                         && selector.ends_with('/')
                                         // Native compound syntax does not own interior pipes.
                                         && (targets.len() == 1 || !selector.contains('|'))

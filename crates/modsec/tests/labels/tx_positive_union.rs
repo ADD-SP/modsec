@@ -99,3 +99,12 @@ fn ordinary_positive_union_order_effects_and_readback() {
         }
     }
 }
+
+#[test]
+fn lone_slash_selector_preserves_single_target_rejection() {
+    assert!(
+        Engine
+            .load("SecRule TX:/ \"@streq pear\" \"id:248020,phase:1,pass\"\n")
+            .is_err()
+    );
+}
