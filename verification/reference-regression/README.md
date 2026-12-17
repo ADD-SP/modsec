@@ -480,6 +480,13 @@ establishes identity linkage only: it does not prove dispatch, execution, or
 attestation. Existing producer provenance, source digest, runtime and scope
 checks remain mandatory before a paired comparison. KATs use synthetic fruit
 labels only; no producer or engine is run.
+Nested JSON objects and arrays are retained as distinct immutable typed
+snapshots (including insertion/order, empty containers, repeated records, and
+distinct scalar kinds); unsupported non-JSON Python values are rejected rather
+than stringified or silently coerced. This fixes a lossy internal representation
+at the admission boundary; it changes neither declaration counts nor assertion
+policy and invalidates no prior producer measurements. Permanent synthetic KATs
+exercise mutation-after-admission and typed readback.
 
 Supplied Rust stage projections preserve explicitly measured `outcome`,
 `host_effect`, `message_count`, ordinary message text, `logdata`, and ordered

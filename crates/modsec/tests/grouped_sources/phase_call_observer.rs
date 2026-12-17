@@ -1,6 +1,126 @@
 use modsec::{Engine, Header, Observer, PhaseCall, PhaseCallObservation, PhaseCallResult, Request};
 use std::sync::{Arc, Mutex};
 
+#[derive(Debug, Default, Clone)]
+struct RequestCalls(Arc<Mutex<Vec<modsec::RequestPhaseCallObservation>>>);
+impl Observer for RequestCalls {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_request_phase_call(&self, event: modsec::RequestPhaseCallObservation) {
+        self.0.lock().unwrap().push(event);
+    }
+}
+
+#[test]
+fn request_phase_calls_report_each_invocation_and_preserve_error_classification() {
+    let seen = RequestCalls::default();
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,deny,status:403\"\n").unwrap().with_phase_observer(seen.clone());
+    let mut denied = rules.transaction(Request::new("POST"));
+    assert!(matches!(
+        denied.process_request_headers().unwrap(),
+        modsec::Outcome::Deny { status: 403, .. }
+    ));
+    assert_eq!(
+        denied.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        fresh.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let events = seen.0.lock().unwrap();
+    assert_eq!(events.len(), 3);
+    assert_eq!(
+        (events[0].phase, events[0].invocation, events[0].result),
+        (1, 1, PhaseCallResult::Deny)
+    );
+    assert_eq!(
+        (events[1].phase, events[1].invocation, events[1].result),
+        (1, 2, PhaseCallResult::Continue)
+    );
+    assert_ne!(events[0].transaction_id, events[2].transaction_id);
+}
+
+#[test]
+fn request_phase_call_reports_typed_errors_without_replacing_them() {
+    let seen = RequestCalls::default();
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:992,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n")
+        .unwrap()
+        .with_phase_observer(seen.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+    assert_eq!(
+        seen.0.lock().unwrap()[0].result,
+        PhaseCallResult::Error(modsec::PhaseCallFailure::State)
+    );
+}
+
+#[test]
+fn request_body_calls_report_completion_and_no_match_for_borrowed_bytes() {
+    let seen = RequestCalls::default();
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_BODY \"@streq apple\" \"id:993,phase:2,pass,log,msg:'apple'\"\n")
+        .unwrap()
+        .with_phase_observer(seen.clone());
+    let fruit = b"apple";
+    let mut matching = rules.transaction(Request::new("POST").with_request_body(fruit));
+    assert_eq!(
+        matching.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        matching.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(matching.messages().len(), 1);
+    let mut fresh = rules.transaction(Request::new("POST").with_request_body(b"pear"));
+    assert_eq!(
+        fresh.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let events = seen.0.lock().unwrap();
+    assert_eq!(events.len(), 3);
+    assert_eq!(
+        events
+            .iter()
+            .map(|e| (e.phase, e.invocation, e.result))
+            .collect::<Vec<_>>(),
+        [
+            (2, 1, PhaseCallResult::Continue),
+            (2, 2, PhaseCallResult::Continue),
+            (2, 1, PhaseCallResult::Continue),
+        ]
+    );
+    assert_ne!(events[0].transaction_id, events[2].transaction_id);
+}
+
+#[test]
+fn request_body_provider_error_is_visible_and_typed_to_observer() {
+    let mut config = modsec::EngineConfig::new();
+    config
+        .variables_mut()
+        .register("fruit", BrokenFruit)
+        .unwrap();
+    let seen = RequestCalls::default();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq apple\" \"id:994,phase:2,pass\"\n",
+            &config,
+        )
+        .unwrap()
+        .with_phase_observer(seen.clone());
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"apple"));
+    assert!(matches!(
+        tx.process_request_body(),
+        Err(modsec::TransactionError::Variable(_))
+    ));
+    assert_eq!(
+        seen.0.lock().unwrap()[0].result,
+        PhaseCallResult::Error(modsec::PhaseCallFailure::Variable)
+    );
+}
+
 #[derive(Debug)]
 struct ProviderFailure;
 impl std::fmt::Display for ProviderFailure {

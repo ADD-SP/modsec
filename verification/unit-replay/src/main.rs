@@ -60,6 +60,8 @@ fn process_line(line: &str) -> String {
             "removeComments" => Some(Transformation::RemoveComments),
             "removeCommentsChar" => Some(Transformation::RemoveCommentsChar),
             "base64DecodeExt" => Some(Transformation::Base64DecodeExt),
+            "base64Encode" => Some(Transformation::Base64Encode),
+            "hexDecode" => Some(Transformation::HexDecode),
             _ => None,
         };
         return match (transform, decode(fields[1])) {
@@ -104,6 +106,14 @@ fn process_line(line: &str) -> String {
                     .map_err(|_| "invalid_regex_parameter")?
                     .is_match(&input)
                     .map_err(|_| "regex_match_error")?
+            }
+            "rxGlobal" => {
+                let pattern = std::str::from_utf8(&param).map_err(|_| "invalid_regex_parameter")?;
+                !Regex::new(pattern)
+                    .map_err(|_| "invalid_regex_parameter")?
+                    .captures_iter(&input)
+                    .map_err(|_| "regex_match_error")?
+                    .is_empty()
             }
             "unconditionalMatch" => true,
             "ipMatch" => {
@@ -885,6 +895,24 @@ mod tests {
         assert_eq!(process_line("transform-lowercase\t"), "");
     }
     #[test]
+    fn ordinary_text_encode_decode_known_answers() {
+        assert_eq!(
+            process_line("transform-base64Encode\t6170706c65"),
+            "595842776247553d"
+        );
+        assert_eq!(
+            process_line("transform-hexDecode\t36313730373036633635"),
+            "6170706c65"
+        );
+        assert_eq!(process_line("transform-base64Encode\t"), "");
+        assert_eq!(process_line("transform-hexDecode\t"), "");
+        assert_eq!(
+            process_line("transform-notARealTransform\t"),
+            "unsupported_transformation"
+        );
+        assert_eq!(process_line("transform-hexDecode\tzz"), "invalid_hex");
+    }
+    #[test]
     fn mismatch_is_an_observation() {
         assert_eq!(process_line("beginsWith\t474554\t504f5354"), "observed\t0");
     }
@@ -898,6 +926,19 @@ mod tests {
         assert_eq!(process_line("pm\t62616e616e61\t6170706c65"), "observed\t0");
         assert_eq!(process_line("rx\t6170706c65\t6170706c65"), "observed\t1");
         assert_eq!(process_line("rx\t62616e616e61\t6170706c65"), "observed\t0");
+        assert_eq!(
+            process_line("rxGlobal\t6170706c65206170706c65\t6170706c65"),
+            "observed\t1"
+        );
+        assert_eq!(
+            process_line("rxGlobal\t62616e616e61\t6170706c65"),
+            "observed\t0"
+        );
+        assert_eq!(process_line("rxGlobal\t\t"), "observed\t1");
+        assert_eq!(
+            process_line("rxGlobal\t6170706c65\t5b"),
+            "invalid_regex_parameter"
+        );
         assert_eq!(process_line("unconditionalMatch\t00\t"), "observed\t1");
         assert_eq!(process_line("pmFromFile\t00\t"), "not_supported_operator");
         assert_eq!(process_line("validateUrlEncoding\t2547\t"), "observed\t1");

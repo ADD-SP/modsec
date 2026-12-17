@@ -792,6 +792,24 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
     fn on_phase_call(&self, _event: PhaseCallObservation) {}
+    /// Observe each public request-header phase invocation and its typed result.
+    /// Synchronous and opt-in; errors are classified without changing the return value.
+    ///
+    /// ```
+    /// use modsec::{Engine, Observer, Request, RequestPhaseCallObservation};
+    /// #[derive(Debug)] struct Calls;
+    /// impl Observer for Calls {
+    ///     fn on_phase(&self, _: modsec::PhaseEvent) {}
+    ///     fn on_request_phase_call(&self, event: RequestPhaseCallObservation) {
+    ///         assert_eq!(event.phase, 1);
+    ///         assert_eq!(event.invocation, 1);
+    ///     }
+    /// }
+    /// let rules = Engine.load("")?.with_phase_observer(Calls);
+    /// rules.transaction(Request::new("GET")).process_request_headers()?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn on_request_phase_call(&self, _event: RequestPhaseCallObservation) {}
     /// Observe a successfully committed host response attachment or status update.
     /// Events contain only presence, byte length, and status facts, never payload bytes.
     /// The callback runs synchronously after transaction readback reflects the change;
@@ -980,6 +998,19 @@ pub struct PhaseCallObservation {
     /// Invocation ordinal for calls to this phase in this transaction, starting at one.
     pub invocation: u64,
     /// Typed return classification (never includes error text or input bytes).
+    pub result: PhaseCallResult,
+}
+
+/// Typed summary of one public request-header phase invocation (phases 1 and 2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RequestPhaseCallObservation {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Request phase (1 for headers, 2 for body).
+    pub phase: u8,
+    /// Invocation ordinal for this phase in this transaction, starting at one.
+    pub invocation: u64,
+    /// Typed result classification.
     pub result: PhaseCallResult,
 }
 
@@ -1241,10 +1272,10 @@ pub enum AuditLogType {
 }
 
 /// Audit record representation selected by `SecAuditLogFormat`.
-/// Only Native is currently implemented; other recognized formats fail loading.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditLogFormat {
     Native,
+    Json,
 }
 
 /// Immutable configured audit destination metadata. Paths are never opened by the engine.
@@ -1707,7 +1738,7 @@ pub struct AuditSerialContext<'a> {
     pub time_provenance: AuditTimeProvenance,
 }
 
-/// Failure to serialize the intentionally narrow A/Z-only audit format.
+/// Failure to serialize a deliberately bounded in-memory audit format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditTextError {
     InvalidContext,
@@ -1715,6 +1746,7 @@ pub enum AuditTextError {
     IncompleteConnectionFacts,
     MissingTransactionIdentity,
     MissingSectionFacts(AuditLogPart),
+    UnsupportedFormatSelection(AuditLogFormat),
 }
 impl fmt::Display for AuditTextError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -2238,6 +2270,8 @@ impl RuleSet {
             request_body_decision: None,
             response_headers_processed: false,
             response_headers_call_count: 0,
+            request_headers_call_count: 0,
+            request_body_call_count: 0,
             response_body_processed: false,
             response_body_call_count: 0,
             response_body_phase_entered: false,
@@ -3816,10 +3850,11 @@ impl Engine {
                     name if name.eq_ignore_ascii_case("SecAuditLogFormat") => {
                         match directive.body.trim().to_ascii_lowercase().as_str() {
                             "native" => audit_log_format = AuditLogFormat::Native,
-                            "json" | "http" | "xml" => {
+                            "json" => audit_log_format = AuditLogFormat::Json,
+                            "http" | "xml" => {
                                 return Err(LoadError::unsupported(
                                     line,
-                                    "SecAuditLogFormat is recognized but only Native serialization is supported",
+                                    "SecAuditLogFormat HTTP/XML serialization is not supported",
                                 ));
                             }
                             _ => {
@@ -4950,6 +4985,8 @@ pub struct Transaction<'s, 'r> {
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_headers_call_count: u64,
+    request_headers_call_count: u64,
+    request_body_call_count: u64,
     response_body_processed: bool,
     response_body_call_count: u64,
     response_body_phase_entered: bool,
@@ -5807,6 +5844,145 @@ impl<'s, 'r> Transaction<'s, 'r> {
             response_headers_processed: self.response_headers_processed,
             logging_processed: self.logging_processed,
         })
+    }
+
+    /// Serialize a finalized ordinary transaction as a compact native-shaped JSON object in memory.
+    /// This explicitly bounded API currently supports only selected A and Z parts;
+    /// any additional selected part returns `UnsupportedSection`. No destination
+    /// is opened and no sink is called. `transaction_id` supplies `unique_id`,
+    /// `boundary` supplies deployment `server_id`, and `timestamp` supplies
+    /// `time_stamp`; mandatory request/response and connection facts come from
+    /// this transaction. JSON strings use standard escaping.
+    ///
+    /// ```
+    /// use modsec::{AuditTextContext, Engine, Header, Request};
+    /// let rules = Engine.load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AZ\n")?;
+    /// let headers = [Header { name: b"Host", value: b"basket.invalid" }];
+    /// let request = Request::with_uri(b"GET", b"/fruit").with_headers(&headers)
+    ///     .with_protocol(b"HTTP/1.1").with_response_status(200)
+    ///     .with_remote_addr(b"192.0.2.1")
+    ///     .with_remote_port(b"1234").with_server_addr(b"192.0.2.2")
+    ///     .with_server_port(b"80");
+    /// let mut tx = rules.transaction(request);
+    /// tx.process_request_headers()?;
+    /// tx.process_logging()?;
+    /// let json = tx.serialize_audit_json(AuditTextContext {
+    ///     transaction_id: "fruit-1", boundary: "unused", timestamp: "20261217-120000",
+    /// })?.unwrap();
+    /// assert!(json.starts_with(b"{\"transaction\":{\"client_ip\":\"192.0.2.1\""));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn serialize_audit_json(
+        &self,
+        context: AuditTextContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        if self.ruleset.audit_log_format != AuditLogFormat::Json {
+            return Err(AuditTextError::UnsupportedFormatSelection(
+                self.ruleset.audit_log_format,
+            ));
+        }
+        if self.request_headers_intervened
+            || self.processing_failed
+            || self.finalized_audit_record().is_none()
+        {
+            return Ok(None);
+        }
+        let Some(facts) = self.finalized_audit_record() else {
+            return Ok(None);
+        };
+        if let Some(part) = facts
+            .sections
+            .iter()
+            .map(|s| s.part)
+            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
+        {
+            return Err(AuditTextError::UnsupportedSection(part));
+        }
+        let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
+            self.remote_addr(),
+            self.remote_port(),
+            self.server_addr(),
+            self.server_port(),
+        ) else {
+            return Err(AuditTextError::IncompleteConnectionFacts);
+        };
+        let (Some(protocol), Some(hostname), Some(status)) =
+            (self.protocol(), self.server_name(), self.response_status())
+        else {
+            return Err(AuditTextError::MissingSectionFacts(AuditLogPart::A));
+        };
+        let method = self.method();
+        let uri = self.request_uri();
+        if context.transaction_id.is_empty()
+            || context.timestamp.is_empty()
+            || [remote_addr, remote_port, server_addr, server_port]
+                .iter()
+                .any(|v| std::str::from_utf8(v).is_err())
+        {
+            return Err(AuditTextError::InvalidContext);
+        }
+        fn quoted(out: &mut String, value: &str) {
+            out.push('"');
+            for c in value.chars() {
+                match c {
+                    '"' => out.push_str("\\\""),
+                    '\\' => out.push_str("\\\\"),
+                    '\n' => out.push_str("\\n"),
+                    '\r' => out.push_str("\\r"),
+                    '\t' => out.push_str("\\t"),
+                    c if c.is_control() => {
+                        use std::fmt::Write;
+                        let _ = write!(out, "\\u{:04x}", c as u32);
+                    }
+                    c => out.push(c),
+                }
+            }
+            out.push('"');
+        }
+        let values = [
+            std::str::from_utf8(remote_addr).map_err(|_| AuditTextError::InvalidContext)?,
+            std::str::from_utf8(remote_port).map_err(|_| AuditTextError::InvalidContext)?,
+            std::str::from_utf8(server_addr).map_err(|_| AuditTextError::InvalidContext)?,
+            std::str::from_utf8(server_port).map_err(|_| AuditTextError::InvalidContext)?,
+        ];
+        if context.boundary.is_empty()
+            || context.transaction_id.is_empty()
+            || context.timestamp.is_empty()
+        {
+            return Err(AuditTextError::InvalidContext);
+        }
+        let client_port = values[1]
+            .parse::<u16>()
+            .map_err(|_| AuditTextError::InvalidContext)?;
+        let host_port = values[3]
+            .parse::<u16>()
+            .map_err(|_| AuditTextError::InvalidContext)?;
+        let method = std::str::from_utf8(method).map_err(|_| AuditTextError::InvalidContext)?;
+        let uri = std::str::from_utf8(uri).map_err(|_| AuditTextError::InvalidContext)?;
+        let protocol = std::str::from_utf8(protocol).map_err(|_| AuditTextError::InvalidContext)?;
+        let hostname = std::str::from_utf8(hostname).map_err(|_| AuditTextError::InvalidContext)?;
+        let mut out = String::from("{\"transaction\":{\"client_ip\":");
+        quoted(&mut out, values[0]);
+        out.push_str(",\"time_stamp\":");
+        quoted(&mut out, context.timestamp);
+        out.push_str(",\"server_id\":");
+        quoted(&mut out, context.boundary);
+        out.push_str(&format!(",\"client_port\":{client_port},\"host_ip\":"));
+        quoted(&mut out, values[2]);
+        out.push_str(&format!(",\"host_port\":{host_port},\"unique_id\":"));
+        quoted(&mut out, context.transaction_id);
+        out.push_str(",\"is_interrupted\":false,\"request\":{\"method\":");
+        quoted(&mut out, method);
+        out.push_str(",\"http_version\":");
+        quoted(&mut out, protocol);
+        out.push_str(",\"hostname\":");
+        quoted(&mut out, hostname);
+        out.push_str(",\"uri\":");
+        quoted(&mut out, uri);
+        out.push_str("},\"response\":{\"http_code\":");
+        out.push_str(&status.to_string());
+        out.push_str("}}}\n");
+        Ok(Some(out.into_bytes()))
     }
 
     /// Return finalized per-occurrence message evidence without extending
@@ -7139,6 +7315,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// [`TransactionError::State`] (`PreviousExecutionFailed`) and observes an
     /// error completion; neither path republishes rule-level observations.
     pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
+        self.request_headers_call_count = self.request_headers_call_count.saturating_add(1);
+        let invocation = self.request_headers_call_count;
+        let result = self.process_request_headers_inner();
+        self.observe_request_phase_call(1, invocation, &result);
+        result
+    }
+
+    fn process_request_headers_inner(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase(PhaseBoundary::Started, None);
         self.write_debug_event("phase_started:1")?;
         if self.processing_failed {
@@ -7375,13 +7559,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
-        self.observe_phase_number(2, PhaseBoundary::Started, None);
+        self.request_body_call_count = self.request_body_call_count.saturating_add(1);
+        let invocation = self.request_body_call_count;
         let result = self.process_request_body_inner();
-        self.observe_result(2, &result);
+        self.observe_request_phase_call(2, invocation, &result);
         result
     }
 
     fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase_number(2, PhaseBoundary::Started, None);
+        let result = self.process_request_body_evaluate();
+        self.observe_result(2, &result);
+        result
+    }
+
+    fn process_request_body_evaluate(&mut self) -> Result<Outcome, TransactionError> {
         let decision = self
             .ruleset
             .request_body_policy
@@ -8034,6 +8226,59 @@ impl<'s, 'r> Transaction<'s, 'r> {
             result: classification,
         };
         let _ = catch_unwind(AssertUnwindSafe(|| observer.on_phase_call(event)));
+    }
+
+    fn observe_request_phase_call(
+        &self,
+        phase: u8,
+        invocation: u64,
+        result: &Result<Outcome, TransactionError>,
+    ) {
+        let Some(observer) = &self.ruleset.phase_observer else {
+            return;
+        };
+        let classification = match result {
+            Ok(Outcome::Continue) => PhaseCallResult::Continue,
+            Ok(Outcome::Deny { .. }) => PhaseCallResult::Deny,
+            Ok(Outcome::Redirect { .. }) => PhaseCallResult::Redirect,
+            Ok(Outcome::RequestBodyRejected { .. }) => PhaseCallResult::RequestBodyRejected,
+            Ok(Outcome::ResponseBodyRejected { .. }) => PhaseCallResult::ResponseBodyRejected,
+            Err(error) => PhaseCallResult::Error(match error {
+                TransactionError::RequestBodyUnavailable(_) => {
+                    PhaseCallFailure::RequestBodyUnavailable
+                }
+                TransactionError::RequestBodyBuffer(_)
+                | TransactionError::RequestBodyProcessing(_) => {
+                    PhaseCallFailure::RequestBodyProcessing
+                }
+                TransactionError::State(_) => PhaseCallFailure::State,
+                TransactionError::Regex(_) => PhaseCallFailure::Regex,
+                TransactionError::InvalidTxSelector(_) => PhaseCallFailure::InvalidTxSelector,
+                TransactionError::InvalidAuditRelevantStatus(_) => {
+                    PhaseCallFailure::InvalidAuditRelevantStatus
+                }
+                TransactionError::Operator(_) => PhaseCallFailure::Operator,
+                TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
+                TransactionError::TransformationFailure(_) => {
+                    PhaseCallFailure::TransformationFailure
+                }
+                TransactionError::Variable(_) => PhaseCallFailure::Variable,
+                TransactionError::Action(_) => PhaseCallFailure::Action,
+                TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
+                TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
+                TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
+            }),
+        };
+        let event = RequestPhaseCallObservation {
+            transaction_id: self.observer_transaction_id,
+            phase,
+            invocation,
+            result: classification,
+        };
+        let _ = catch_unwind(AssertUnwindSafe(|| observer.on_request_phase_call(event)));
     }
 
     fn process_logging_inner(&mut self) -> Result<Outcome, TransactionError> {
