@@ -1,0 +1,5 @@
+a79595e349e447f078f820b13e3695d7bb63ba2546a9a0be96fa95aa40e9b73c  crates/modsec/src/lib.rs
+1bc212ac5f9df02a0735c35d1390284255d437072a4b7078ffd4dd44fd7551da  crates/modsec/src/compile.rs
+9e62db8f8e34d9215b2ba1ecd596aab0006a44c952b834eb2829332b93668a0f  crates/modsec/src/evaluate.rs
+88e1199af332278bf92f502198e474a222b7e6f8c01303c98fbb25443d089b26  crates/modsec/src/state.rs
+afced046e72caa8c3ddb81bd2133664628f2609cbea01a2441beeb01b6b9ae0d  crates/modsec/tests/repeated_logging.rs

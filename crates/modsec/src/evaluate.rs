@@ -1305,6 +1305,19 @@ pub(super) fn request_headers(
                                             name.extend_from_slice(candidate);
                                             name
                                         }
+                                        _ if !selector.contains(':')
+                                            && (selector
+                                                .eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                                || selector
+                                                    .eq_ignore_ascii_case("ARGS_POST_NAMES")) =>
+                                        {
+                                            // The value is the argument name, but its identity
+                                            // is the source family plus the original field key.
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(candidate);
+                                            name
+                                        }
                                         Some(key)
                                             if !selector.contains(':')
                                                 && selector.eq_ignore_ascii_case("ARGS") =>
@@ -2561,7 +2574,8 @@ pub(super) fn request_headers(
             }
             // A runtime message update supplies SecAction's otherwise absent
             // message metadata, just as it does for an ordinary rule.
-            let mut message_record = if rule.log
+            let mut message_record = if (rule.log
+                || (rule.delivery_log && !rule.chain && !rule.continuation_member))
                 && (rule.message.is_some()
                     || rule.action_update_message.is_some()
                     || !matches!(rule.condition, RuleCondition::Always))
@@ -3064,8 +3078,7 @@ pub(super) fn request_headers(
                                 continue;
                             };
                             resources
-                                .bind(key)
-                                .map_err(|_| StateError::InvalidCollectionKey)?
+                                .bind_rule_key(key)
                                 .unset(&name.to_ascii_lowercase())
                                 .map_err(StateError::from)?;
                             continue;
@@ -3140,11 +3153,7 @@ pub(super) fn request_headers(
                                 Err(StateError::MissingVariable(_)) => Vec::new(),
                                 Err(error) => return Err(error.into()),
                             };
-                            let binding = resources.bind(key).map_err(|_| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
+                            let binding = resources.bind_rule_key(key);
                             let relative =
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
                             if relative {
@@ -3574,8 +3583,7 @@ pub(super) fn request_headers(
                             } else {
                                 let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
                                 resources
-                                    .bind(key)
-                                    .map_err(|_| invalid())?
+                                    .bind_rule_key(key)
                                     .set_rule_expiry_after(&member, now, ttl)
                                     .map_err(StateError::from)?;
                             }
@@ -3616,6 +3624,19 @@ pub(super) fn request_headers(
                             String::from_utf8(expanded)
                                 .map_err(|_| StateError::InvalidCollectionKey)?,
                         );
+                    }
+                    RuleAction::SetResourceKey { key } => {
+                        let expanded = state.expand_resource_key(
+                            key,
+                            Some(request.method()),
+                            Some(request),
+                        )?;
+                        let key = String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?;
+                        if key.is_empty() {
+                            return Err(StateError::InvalidCollectionKey.into());
+                        }
+                        pending_resource_key = Some(key);
                     }
                     RuleAction::Deny { status } => {
                         if *mode == RuleEngineMode::On {
@@ -3923,6 +3944,14 @@ pub(super) fn request_headers(
                     1
                 };
                 for _ in 0..repeat_count {
+                    if rule.delivery_log && !rule.chain && !rule.continuation_member {
+                        state.ordinary_relevant |= message.audit_logging != Some(false);
+                        state.ordinary_retained.push(message.clone());
+                        state.ordinary_logdata.push(retained_logdata_bytes.clone());
+                    }
+                    if !rule.log {
+                        continue;
+                    }
                     message_match_reasons.push(
                         method_streq_reason(rule, request.method())
                             .or_else(|| header_streq_reason(rule, matched_values)),
@@ -4247,6 +4276,7 @@ mod tests {
                 transformations: vec![],
                 multi_match: false,
                 log: true,
+                delivery_log: true,
                 message: None,
                 action_update_message: None,
                 logdata: None,
@@ -4287,6 +4317,7 @@ mod tests {
                 transformations: vec![],
                 multi_match: false,
                 log: true,
+                delivery_log: true,
                 message: None,
                 action_update_message: None,
                 logdata: None,
@@ -4327,6 +4358,7 @@ mod tests {
                 transformations: vec![],
                 multi_match: false,
                 log: true,
+                delivery_log: true,
                 message: None,
                 action_update_message: None,
                 logdata: None,
@@ -4504,6 +4536,7 @@ mod tests {
             transformations: vec![],
             multi_match: false,
             log: true,
+            delivery_log: true,
             message: None,
             action_update_message: None,
             logdata: None,

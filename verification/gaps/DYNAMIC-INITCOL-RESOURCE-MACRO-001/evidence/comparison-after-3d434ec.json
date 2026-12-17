@@ -1,0 +1,330 @@
+{
+  "author_evidence_not_independent": true,
+  "source_after": "3d434ec847279de4b55205e4bd2ea56f0266dffb",
+  "summary": [
+    {
+      "case": "bare",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 8,
+      "phase_success_pairs": 11
+    },
+    {
+      "case": "prefix",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 12,
+      "phase_success_pairs": 12
+    },
+    {
+      "case": "mixed",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 12,
+      "phase_success_pairs": 12
+    },
+    {
+      "case": "literal",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 12,
+      "phase_success_pairs": 12
+    },
+    {
+      "case": "tx",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 12,
+      "phase_success_pairs": 12
+    }
+  ],
+  "native_before_after_equal": true,
+  "before_known_answer_assertions": "passed",
+  "after_compatibility_assertion": "FAILED",
+  "differences": [
+    {
+      "case": "bare",
+      "transaction": "empty-write",
+      "ordered_messages_equal": false,
+      "native": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "rust": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidSetVar(\"setvar:resource.label=plum\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"\")"
+      }
+    },
+    {
+      "case": "bare",
+      "transaction": "absent-read",
+      "ordered_messages_equal": false,
+      "native": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": []
+      },
+      "rust": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"\")"
+      }
+    },
+    {
+      "case": "bare",
+      "transaction": "empty-read",
+      "ordered_messages_equal": false,
+      "native": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "rust": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"\")"
+      }
+    },
+    {
+      "case": "bare",
+      "transaction": "empty-last",
+      "ordered_messages_equal": false,
+      "native": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "rust": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"\")"
+      }
+    }
+  ],
+  "compatibility_projection": "ordered rule ID/message/logdata plus success class of connection/header/body returns; Rust-only key and native URI/header returns non-comparable",
+  "same_physical_inputs_for_consumers": true,
+  "cross_turn_physical_inode_continuity": false,
+  "cross_turn_input_bytes_verified": true
+}

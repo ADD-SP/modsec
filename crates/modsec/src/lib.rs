@@ -1361,6 +1361,10 @@ enum RuleAction {
     InitResource {
         key: Vec<u8>,
     },
+    /// Bind RESOURCE to the key selected by the ordinary `setrsc` action.
+    SetResourceKey {
+        key: Vec<u8>,
+    },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
         key: Vec<u8>,
@@ -1419,6 +1423,7 @@ struct Rule {
     transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
     log: bool,
+    delivery_log: bool,
     message: Option<String>,
     /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
     action_update_message: Option<String>,
@@ -5008,6 +5013,19 @@ pub struct RuleMessage {
     pub audit_logging: Option<bool>,
 }
 
+/// Measured ordinary host-channel delivery and rule audit relevance.
+/// This projection does not render log bytes or implement a host callback sink.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleMessageVisibility {
+    /// The ordered ordinary save gate is enabled (also true for `nolog,auditlog`).
+    pub server_log: bool,
+    /// Whether the rule's audit annotation allows audit logging. This is not
+    /// a promise about retention in native save-message ordering.
+    pub audit_logging_enabled: bool,
+    /// Actual ordinary message retention, independent of the audit policy annotation.
+    pub audit_retained: bool,
+}
+
 /// Effective action attribution for a retained rule message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RuleMessageDecision {
@@ -5483,6 +5501,47 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self.messages
     }
 
+    /// Return ordinary records saved for the native-compatible host channels.
+    /// Both native retained-message and callback channels use the ordered delivery
+    /// gate. Audit relevance is a separate policy flag. This trial covers only
+    /// ordinary unchained records, not disruptive or completed-chain messages.
+    /// Legacy [`Self::messages`] and observer delivery remain unchanged.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\n",
+    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:991653,phase:1,pass,nolog,auditlog,msg:'apple'\"\n",
+    /// )).unwrap();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers().unwrap();
+    /// assert!(tx.messages().is_empty());
+    /// let (_, channels) = tx.message_visibility().next().unwrap();
+    /// assert!(channels.server_log && channels.audit_retained);
+    /// assert!(channels.audit_logging_enabled);
+    /// ```
+    pub fn message_visibility(
+        &self,
+    ) -> impl Iterator<Item = (&RuleMessage, RuleMessageVisibility)> {
+        self.state.ordinary_retained.iter().map(|message| {
+            (
+                message,
+                RuleMessageVisibility {
+                    server_log: true,
+                    audit_logging_enabled: message.audit_logging != Some(false),
+                    audit_retained: true,
+                },
+            )
+        })
+    }
+
+    /// Ordered ordinary records saved for the native-compatible host channels.
+    /// Unlike `messages()`, these include audit-only records and exclude records
+    /// whose final ordered delivery action disables saving.
+    pub fn retained_messages(&self) -> &[RuleMessage] {
+        &self.state.ordinary_retained
+    }
+
     /// Return original expanded bytes for a retained ordinary logdata value.
     /// Supports retained logdata from ordinary rules in any phase. Returns `None`
     /// for an invalid index, absent logdata, or unsupported message path.
@@ -5607,9 +5666,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     response_status: (part == AuditLogPart::F)
                         .then(|| self.response_status())
                         .flatten(),
-                    messages: (part == AuditLogPart::H).then_some(self.messages()),
+                    messages: (part == AuditLogPart::H).then_some(self.retained_messages()),
                     message_logdata_bytes: (part == AuditLogPart::H)
-                        .then_some(self.message_logdata_bytes.as_slice()),
+                        .then_some(self.state.ordinary_logdata.as_slice()),
                     producer_components: (part == AuditLogPart::H)
                         .then_some(self.ruleset.component_signatures.as_slice()),
                 })
@@ -7741,10 +7800,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 // response status is selected or it has a rule message not
                 // suppressed by `noauditlog`. This is independent of a
                 // message's `audit_logging` policy annotation.
-                let rule_event = self
-                    .messages
-                    .iter()
-                    .any(|message| message.audit_logging != Some(false));
+                let rule_event = self.state.ordinary_relevant;
                 if rule_event {
                     true
                 } else if let Some(status) = self.request.response_status() {
@@ -8224,6 +8280,116 @@ mod persistent_collection_integration_tests {
         let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:900091,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
         let mut unbound = invalid.transaction(Request::new("GET"));
         assert!(unbound.process_request_headers().is_err());
+    }
+
+    #[test]
+    fn resource_initcol_projects_keyed_request_header_macro() {
+        let rules = Engine.load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900095,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Bucket},pass,nolog\"\n",
+            "SecAction \"id:900096,phase:1,setvar:RESOURCE.label=pear,pass,nolog\"\n",
+        )).unwrap();
+        let repeated = [
+            Header {
+                name: b"X-Bucket",
+                value: b"fruit-a",
+            },
+            Header {
+                name: b"X-Bucket",
+                value: b"fruit-b",
+            },
+        ];
+        let mut first = rules.transaction(Request::new("GET").with_headers(&repeated));
+        first.process_request_headers().unwrap();
+        assert_eq!(first.resource_collection_key(), Some("fruit-b"));
+        let mut second = rules.transaction(Request::new("GET").with_headers(&repeated));
+        second.process_request_headers().unwrap();
+        assert_eq!(
+            second
+                .bind_resource("fruit-b")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            Some(b"pear".to_vec())
+        );
+        assert_eq!(
+            second
+                .bind_resource("fruit-a")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            None
+        );
+
+        // Empty expansions are valid rule-selected RESOURCE keys. The public
+        // host bind API remains strict about empty literal keys.
+        for headers in [
+            &[][..],
+            &[Header {
+                name: b"X-Bucket",
+                value: b"",
+            }][..],
+        ] {
+            let mut tx = rules.transaction(Request::new("GET").with_headers(headers));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
+            assert_eq!(tx.resource_collection_key(), Some(""));
+        }
+        let mut later_absent = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            later_absent.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(later_absent.resource_collection_key(), Some(""));
+
+        for reference in ["request_headers:x-bucket", "REQUEST_HEADERS.X-Bucket"] {
+            let variant = Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecAction \"id:900097,phase:1,initcol:resource=%{{{reference}}},pass,nolog\"\n"
+                ))
+                .unwrap();
+            let mixed_name = [Header {
+                name: b"x-bucket",
+                value: b"fruit-variant",
+            }];
+            let mut tx = variant.transaction(Request::new("GET").with_headers(&mixed_name));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.resource_collection_key(), Some("fruit-variant"));
+        }
+    }
+
+    #[test]
+    fn resource_empty_rule_key_can_be_cleared_across_transactions() {
+        let rules = Engine.load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900101,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Bucket},pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:900102,phase:1,setvar:RESOURCE.label=plum,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:900103,phase:1,setvar:!RESOURCE.label,pass,nolog\"\n",
+            "SecRule RESOURCE:label \"@streq plum\" \"id:900104,phase:1,pass,log,msg:'stale label'\"\n",
+        )).unwrap();
+
+        for method in ["POST", "DELETE"] {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
+            assert_eq!(tx.resource_collection_key(), Some(""));
+        }
+
+        let mut reader = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            reader.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert!(
+            !reader
+                .messages()
+                .iter()
+                .any(|message| message.rule_id.to_string() == "900104")
+        );
     }
 
     #[test]

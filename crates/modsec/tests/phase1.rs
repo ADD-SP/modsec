@@ -1,5 +1,8 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[path = "setrsc.rs"]
+mod setrsc_tests;
+
 #[test]
 fn explicit_late_request_header_reentry_reuses_transaction_state() {
     let rules = Engine.load(concat!(

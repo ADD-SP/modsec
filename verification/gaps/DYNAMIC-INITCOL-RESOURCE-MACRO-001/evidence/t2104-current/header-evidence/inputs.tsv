@@ -1,0 +1,12 @@
+quince-write	POST	X-Bucket=quince
+fig-read	GET	X-Bucket=fig
+quince-read	GET	X-Bucket=quince
+empty-write	POST	X-Bucket=
+absent-read	GET	-
+empty-read	GET	X-Bucket=
+repeat-qf	GET	X-Bucket=quince|X-Bucket=fig
+repeat-fq	GET	X-Bucket=fig|X-Bucket=quince
+mixed-qf	GET	x-bucket=quince|X-BUCKET=fig
+mixed-fq	GET	X-BUCKET=fig|x-bucket=quince
+empty-first	GET	X-Bucket=|X-Bucket=fig
+empty-last	GET	X-Bucket=fig|X-Bucket=

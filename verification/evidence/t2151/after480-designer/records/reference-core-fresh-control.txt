@@ -1,0 +1,12 @@
+LOAD ACCEPT
+TX 0 GET /apple URI 1 HEADERS 1
+MSG before-write-fruit DATA 
+MSG after-write-fruit DATA 
+TX 1 POST /pear URI 1 HEADERS 1
+MSG post-bind DATA 
+MSG before-write-fruit DATA 
+MSG post-write DATA 
+MSG after-write-fruit DATA pear
+TX 2 GET /apple URI 1 HEADERS 1
+MSG before-write-fruit DATA 
+MSG after-write-fruit DATA 

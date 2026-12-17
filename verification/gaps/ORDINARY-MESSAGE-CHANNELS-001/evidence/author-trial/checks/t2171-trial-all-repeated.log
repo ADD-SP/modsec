@@ -1,0 +1,14 @@
+   Compiling modsec v0.1.0 (/tmp/t2171-trial/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 3.03s
+     Running tests/repeated_logging.rs (/workspace/target/debug/build/modsec/3159297acc68176e/out/repeated_logging-3159297acc68176e)
+
+running 6 tests
+test explicit_logging_re_evaluation_replays_phase_rules_without_reopening_finalization ... ok
+test finalized_logging_is_once_only_and_fresh_transactions_are_independent ... ok
+test repeated_finalization_preserves_rule_miss ... ok
+test repeated_logging_refreshes_relevant_only_audit_selection_on_late_match ... ok
+test retained_message_exposes_independent_server_and_audit_policy ... ok
+test ordered_channel_trial::ordinary_delivery_is_ordered_and_legacy_messages_are_preserved ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

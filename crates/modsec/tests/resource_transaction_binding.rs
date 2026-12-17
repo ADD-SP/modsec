@@ -168,6 +168,45 @@ SecRule RESOURCE:copy "@streq apple" "id:81803,phase:1,pass,log,msg:'copied'"
     }
 
     #[test]
+    fn shared_handle_persists_empty_dynamic_header_resource_key_across_transactions() {
+        let host = ResourceCollection::new();
+        let writer = Engine
+            .load(
+                r#"SecRuleEngine On
+SecAction "id:81921,phase:1,pass,nolog,initcol:resource=%{REQUEST_HEADERS:X-Bucket}"
+SecAction "id:81922,phase:1,pass,nolog,setvar:RESOURCE.label=plum"
+"#,
+            )
+            .unwrap()
+            .with_resource_state(&host);
+        let mut first = writer.transaction(Request::new("GET"));
+        assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(first.messages().len(), 0);
+        // The rule engine may select the empty expansion; the host literal API stays strict.
+        assert_eq!(host.bind("").unwrap_err(), ResourceBindingError::EmptyKey);
+
+        let reader = Engine
+            .load(
+                r#"SecRuleEngine On
+SecAction "id:81923,phase:1,pass,nolog,initcol:resource=%{REQUEST_HEADERS:X-Bucket}"
+SecRule RESOURCE:label "@streq plum" "id:81924,phase:1,pass,log,msg:'empty-key label read'"
+"#,
+            )
+            .unwrap()
+            .with_resource_state(&host.clone());
+        let mut second = reader.transaction(Request::new("GET"));
+        assert_eq!(second.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            second
+                .messages()
+                .iter()
+                .map(|message| message.rule_id.to_string())
+                .collect::<Vec<_>>(),
+            ["81924"]
+        );
+    }
+
+    #[test]
     fn selecting_a_handle_preserves_existing_snapshot_and_legacy_namespace_separation() {
         let original = Engine.load("SecRuleEngine On\n").unwrap();
         let existing = original.transaction(Request::new("GET"));

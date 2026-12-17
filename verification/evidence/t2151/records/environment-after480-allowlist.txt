@@ -1,0 +1,5 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+3.0.17
+-I/usr/local/include -lmodsecurity 
+480ae27f10b80366090fa0a1bf419d3a8d0347b0
