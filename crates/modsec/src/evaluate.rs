@@ -3943,8 +3943,7 @@ pub(super) fn request_headers(
                                                                 && matches!(rule.condition, RuleCondition::RequestVariables { negated: false, .. })
                                                                 && key.len() >= 2
                                                                 && key.starts_with('/')
-                                                                && key.ends_with('/')
-                                                                && !selector.eq_ignore_ascii_case("REQUEST_HEADERS"))
+                                                                && key.ends_with('/'))
                                                     })
                                                 })
                                         );
