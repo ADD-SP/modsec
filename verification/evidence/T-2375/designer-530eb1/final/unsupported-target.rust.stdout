@@ -1,0 +1,2 @@
+LOAD	rejected
+ERROR	RuleAt { path: "/tmp/t2375-pairs/fixtures/unsupported-target.conf", source: LoadError { line: 7, message: "only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }	/tmp/t2375-pairs/fixtures/unsupported-target.conf: line 7: only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg
