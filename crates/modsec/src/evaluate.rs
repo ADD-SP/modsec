@@ -1470,7 +1470,7 @@ pub(super) fn request_headers(
                     let mut matched = false;
                     let mut has_candidate = false;
                     let mut has_nonmatching_candidate = false;
-                    let mut first_nonmatching_candidate = None;
+                    let mut nonmatching_candidates = Vec::new();
                     let mut last_nonmatching_candidate = None;
                     // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
                     let candidates: Vec<_> = state
@@ -1522,16 +1522,13 @@ pub(super) fn request_headers(
                                 tx_regex_matches
                                     .push((subject.to_vec(), format!("TX:{name}").into_bytes()));
                             } else {
-                                if first_nonmatching_candidate.is_none() {
-                                    first_nonmatching_candidate =
-                                        Some((subject.to_vec(), format!("TX:{name}").into_bytes()));
-                                }
+                                let context = (subject.to_vec(), format!("TX:{name}").into_bytes());
+                                nonmatching_candidates.push(context.clone());
                                 // A successful negated selector still has a concrete
                                 // selected variable to report. Preserve the last
                                 // candidate in iteration order, matching the selected
                                 // collection evaluator's final-candidate context.
-                                last_nonmatching_candidate =
-                                    Some((subject.to_vec(), format!("TX:{name}").into_bytes()));
+                                last_nonmatching_candidate = Some(context);
                             }
                         }
                     }
@@ -1550,14 +1547,16 @@ pub(super) fn request_headers(
                     } else {
                         crate::operators::negate(matched, *negated)
                     };
+                    if *negated && yes && matches!(operator, MethodOperator::String(_)) {
+                        // Actions and macro expansion consume the candidates
+                        // satisfying the negated predicate, not candidates that
+                        // satisfied its underlying positive operator.
+                        tx_regex_matches = nonmatching_candidates;
+                    }
                     (
                         yes,
                         if *negated && yes && has_nonmatching_candidate {
-                            if matched {
-                                first_nonmatching_candidate
-                            } else {
-                                last_nonmatching_candidate
-                            }
+                            last_nonmatching_candidate
                         } else {
                             tx_regex_matches.first().cloned()
                         },

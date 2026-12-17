@@ -330,6 +330,40 @@ fn negated_pattern_selected_string_predicate_is_evaluated_per_candidate() {
 }
 
 #[test]
+fn mixed_negated_selection_uses_last_qualifying_candidate_for_messages_and_actions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9283,phase:1,pass,nolog,setvar:TX.label_a=UGLI,setvar:TX.label_m=CITRON,setvar:TX.label_z=TANGELO\"\n",
+            "SecRule TX:/^label_/ \"!@streq CITRON\" \"id:9284,phase:1,pass,log,msg:'static',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.n=%{MATCHED_VAR_NAME},setvar:TX.v=%{MATCHED_VAR}\"\n",
+            "SecRule TX:/^label_/ \"!@streq %{REQUEST_METHOD}\" \"id:9285,phase:1,pass,log,msg:'dynamic',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.n=%{MATCHED_VAR_NAME},setvar:TX.v=%{MATCHED_VAR}\"\n",
+            "SecRule TX:n \"@streq TX:label_z\" \"id:9286,phase:1,pass,log,msg:'name witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:v \"@streq TANGELO\" \"id:9287,phase:1,pass,log,msg:'value witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"UGLI", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [9284, 9285, 9286, 9287]
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:label_z|TANGELO")
+    );
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("TX:label_z|TANGELO")
+    );
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("TX:n|TX:label_z"));
+    assert_eq!(tx.messages()[3].logdata.as_deref(), Some("TX:v|TANGELO"));
+}
+
+#[test]
 fn pattern_selected_empty_tx_member_is_distinct_from_absent_selector() {
     let empty = Engine
         .load("SecRuleEngine On\nSecRule TX:/^fruit_empty$/ \"@streq %{TX.not_present}\" \"id:9268,phase:1,deny,status:427\"\n")
