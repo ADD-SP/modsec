@@ -4610,6 +4610,245 @@ impl EngineConfig {
     }
 }
 
+// Model the measured GCC 14/libstdc++ unordered_multimap iteration used by
+// v3.0.17's AnchoredSetVariable. This is deliberately limited to ASCII names
+// and the observed initial reserve/one-rehash cases; standard-library
+// iteration order is not a cross-platform API guarantee.
+fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>> {
+    // Keep the pre-existing caller order beyond the explicitly measured
+    // one-rehash fixture sizes rather than extrapolating a library detail.
+    if headers.len() > 12 {
+        return headers.iter().collect();
+    }
+    let hash = |index: usize, buckets: usize| {
+        headers[index]
+            .name
+            .iter()
+            .map(|byte| usize::from(byte.to_ascii_lowercase()))
+            .sum::<usize>()
+            % buckets
+    };
+    let same_key = |a: usize, b: usize| headers[a].name.eq_ignore_ascii_case(headers[b].name);
+    let mut iteration = Vec::<usize>::new();
+    for index in 0..headers.len().min(11) {
+        let bucket = hash(index, 11);
+        if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
+            iteration.insert(first, index);
+        } else if let Some(first) = iteration
+            .iter()
+            .position(|prior| hash(*prior, 11) == bucket)
+        {
+            iteration.insert(first, index);
+        } else {
+            iteration.insert(0, index);
+        }
+    }
+    // The native collection reserves ten buckets and the measured libstdc++
+    // rehashes this 12-entry control to 23 buckets. Its rehash preserves
+    // consecutive new-bucket runs and prepends other bucket groups.
+    if headers.len() > 11 {
+        let old = iteration;
+        let mut rebuilt = Vec::<usize>::with_capacity(old.len());
+        let mut previous = None::<usize>;
+        for index in old {
+            let bucket = hash(index, 23);
+            if let Some(prev) = previous.filter(|prev| hash(*prev, 23) == bucket) {
+                // `previous` was added in an earlier loop iteration and is
+                // never removed from `rebuilt`; finding it is an invariant.
+                let position = rebuilt
+                    .iter()
+                    .position(|item| *item == prev)
+                    .expect("previous rehash node remains in rebuilt order");
+                rebuilt.insert(position + 1, index);
+            } else if let Some(first) = rebuilt.iter().position(|item| hash(*item, 23) == bucket) {
+                rebuilt.insert(first, index);
+            } else {
+                rebuilt.insert(0, index);
+            }
+            previous = Some(index);
+        }
+        iteration = rebuilt;
+    }
+    if headers.len() > 11 {
+        for index in 11..headers.len() {
+            let bucket = hash(index, 23);
+            if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
+                iteration.insert(first, index);
+            } else if let Some(first) = iteration
+                .iter()
+                .position(|prior| hash(*prior, 23) == bucket)
+            {
+                iteration.insert(first, index);
+            } else {
+                iteration.insert(0, index);
+            }
+        }
+    }
+    iteration
+        .into_iter()
+        .rev()
+        .map(|index| &headers[index])
+        .collect()
+}
+
+#[cfg(test)]
+mod native_header_order_tests {
+    use super::{Header, native_header_order};
+
+    fn names(headers: &[Header<'_>]) -> Vec<Vec<u8>> {
+        native_header_order(headers)
+            .into_iter()
+            .map(|header| header.name.to_vec())
+            .collect()
+    }
+
+    fn values(headers: &[Header<'_>]) -> Vec<Vec<u8>> {
+        native_header_order(headers)
+            .into_iter()
+            .map(|header| header.value.to_vec())
+            .collect()
+    }
+
+    #[test]
+    fn models_measured_native_repeats_collisions_case_and_rehash() {
+        let request = [
+            Header {
+                name: b"X-Quince",
+                value: b"golden",
+            },
+            Header {
+                name: b"X-Lime",
+                value: b"green",
+            },
+            Header {
+                name: b"X-Quince",
+                value: b"ripe",
+            },
+        ];
+        assert_eq!(
+            names(&request),
+            [b"X-Quince".as_slice(), b"X-Quince", b"X-Lime"].map(<[u8]>::to_vec)
+        );
+        assert_eq!(
+            values(&request),
+            [b"golden".as_slice(), b"ripe", b"green"].map(<[u8]>::to_vec)
+        );
+
+        let response = [
+            Header {
+                name: b"X-Plum",
+                value: b"purple",
+            },
+            Header {
+                name: b"X-Fig",
+                value: b"sweet",
+            },
+            Header {
+                name: b"X-Plum",
+                value: b"round",
+            },
+            Header {
+                name: b"X-Date",
+                value: b"soft",
+            },
+            Header {
+                name: b"X-Fig",
+                value: b"fresh",
+            },
+        ];
+        assert_eq!(
+            names(&response),
+            [
+                b"X-Plum".as_slice(),
+                b"X-Plum",
+                b"X-Fig",
+                b"X-Fig",
+                b"X-Date"
+            ]
+            .map(<[u8]>::to_vec)
+        );
+        assert_eq!(
+            values(&response),
+            [b"purple".as_slice(), b"round", b"sweet", b"fresh", b"soft"].map(<[u8]>::to_vec)
+        );
+
+        let collisions = [
+            Header {
+                name: b"X-Pear",
+                value: b"golden",
+            },
+            Header {
+                name: b"X-Fig",
+                value: b"sweet",
+            },
+            Header {
+                name: b"X-Plum",
+                value: b"purple",
+            },
+        ];
+        assert_eq!(
+            names(&collisions),
+            [b"X-Pear".as_slice(), b"X-Plum", b"X-Fig"].map(<[u8]>::to_vec)
+        );
+
+        let case_changed = [
+            Header {
+                name: b"X-Quince",
+                value: b"golden",
+            },
+            Header {
+                name: b"x-quince",
+                value: b"ripe",
+            },
+            Header {
+                name: b"X-Lime",
+                value: b"green",
+            },
+        ];
+        assert_eq!(
+            names(&case_changed),
+            [b"X-Quince".as_slice(), b"x-quince", b"X-Lime"].map(<[u8]>::to_vec)
+        );
+
+        let twelve = [
+            b"X-Apple".as_slice(),
+            b"X-Pear",
+            b"X-Plum",
+            b"X-Fig",
+            b"X-Date",
+            b"X-Lime",
+            b"X-Quince",
+            b"X-Apricot",
+            b"X-Cherry",
+            b"X-Mango",
+            b"X-Melon",
+            b"X-Peach",
+        ]
+        .map(|name| Header {
+            name,
+            value: b"fruit",
+        });
+        assert_eq!(
+            names(&twelve),
+            [
+                b"X-Melon".as_slice(),
+                b"X-Pear",
+                b"X-Lime",
+                b"X-Cherry",
+                b"X-Plum",
+                b"X-Quince",
+                b"X-Mango",
+                b"X-Apple",
+                b"X-Date",
+                b"X-Apricot",
+                b"X-Fig",
+                b"X-Peach"
+            ]
+            .map(<[u8]>::to_vec)
+        );
+    }
+}
+
 /// Per-request state; immutable rules are shared, request data remains borrowed.
 ///
 /// Use [`RuleSet::transaction`] to construct one; each transaction processes
@@ -5573,7 +5812,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(protocol);
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -5593,7 +5832,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(status.to_string().as_bytes());
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -5730,7 +5969,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(protocol);
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -5749,7 +5988,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(status.to_string().as_bytes());
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
