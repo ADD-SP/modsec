@@ -16,7 +16,6 @@ mod scalar_inputs;
 #[path = "request_count/variables.rs"]
 mod variables;
 
-
 #[test]
 fn slash_query_plural_setvar_copies_keep_physical_match_context() {
     let rules = Engine.load(concat!(
@@ -29,29 +28,53 @@ fn slash_query_plural_setvar_copies_keep_physical_match_context() {
     let cases: [(&[Argument<'_>], &str, &str); 4] = [
         (
             &[
-                Argument { name: b"persimmon", value: b"APPLE" },
-                Argument { name: b"papaya", value: b"PEAR" },
-                Argument { name: b"persimmon", value: b"PLUM" },
+                Argument {
+                    name: b"persimmon",
+                    value: b"APPLE",
+                },
+                Argument {
+                    name: b"papaya",
+                    value: b"PEAR",
+                },
+                Argument {
+                    name: b"persimmon",
+                    value: b"PLUM",
+                },
             ],
             "papaya|persimmon|ARGS_GET_NAMES:persimmon",
             "papaya|persimmon|ARGS_GET_NAMES:persimmon",
         ),
         (
             &[
-                Argument { name: b"papaya", value: b"PLUM" },
-                Argument { name: b"persimmon", value: b"PEAR" },
-                Argument { name: b"papaya", value: b"APPLE" },
+                Argument {
+                    name: b"papaya",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"persimmon",
+                    value: b"PEAR",
+                },
+                Argument {
+                    name: b"papaya",
+                    value: b"APPLE",
+                },
             ],
             "persimmon|papaya|ARGS_GET_NAMES:papaya",
             "persimmon|papaya|ARGS_GET_NAMES:papaya",
         ),
         (
-            &[Argument { name: b"persimmon", value: b"APPLE" }],
+            &[Argument {
+                name: b"persimmon",
+                value: b"APPLE",
+            }],
             "persimmon|persimmon|ARGS_GET_NAMES:persimmon",
             "persimmon|persimmon|ARGS_GET_NAMES:persimmon",
         ),
         (
-            &[Argument { name: b"basket", value: b"PEAR" }],
+            &[Argument {
+                name: b"basket",
+                value: b"PEAR",
+            }],
             "||",
             "||",
         ),
@@ -64,18 +87,34 @@ fn slash_query_plural_setvar_copies_keep_physical_match_context() {
             assert_eq!(first.len(), 1);
             assert_eq!(first[0].logdata.as_deref(), Some("||"));
             tx.process_request_body().expect("body process");
-            assert_eq!(tx.messages().last().and_then(|message| message.logdata.as_deref()), Some("||"));
+            assert_eq!(
+                tx.messages()
+                    .last()
+                    .and_then(|message| message.logdata.as_deref()),
+                Some("||")
+            );
             continue;
         }
-        assert_eq!(first[0].logdata.as_deref(), Some(match args.len() {
-            3 => if args[0].name == b"persimmon" { "papaya|ARGS_GET_NAMES:papaya|persimmon|ARGS_GET_NAMES:persimmon" } else { "persimmon|ARGS_GET_NAMES:persimmon|papaya|ARGS_GET_NAMES:papaya" },
-            _ => "persimmon|ARGS_GET_NAMES:persimmon|persimmon|ARGS_GET_NAMES:persimmon",
-        }));
+        assert_eq!(
+            first[0].logdata.as_deref(),
+            Some(match args.len() {
+                3 =>
+                    if args[0].name == b"persimmon" {
+                        "papaya|ARGS_GET_NAMES:papaya|persimmon|ARGS_GET_NAMES:persimmon"
+                    } else {
+                        "persimmon|ARGS_GET_NAMES:persimmon|papaya|ARGS_GET_NAMES:papaya"
+                    },
+                _ => "persimmon|ARGS_GET_NAMES:persimmon|persimmon|ARGS_GET_NAMES:persimmon",
+            })
+        );
         assert_eq!(first[1].logdata.as_deref(), Some(immediate));
         tx.process_request_body().expect("body process");
         let all = tx.messages();
         assert_eq!(all[1].logdata.as_deref(), Some(immediate));
-        assert_eq!(all.last().and_then(|message| message.logdata.as_deref()), Some(later));
+        assert_eq!(
+            all.last().and_then(|message| message.logdata.as_deref()),
+            Some(later)
+        );
     }
 }
 

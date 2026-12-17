@@ -330,10 +330,12 @@ fn slash_query_name_plural_metadata_match(
         .iter()
         .filter_map(|argument| {
             matched_values.iter().find(|(_, name)| {
-                name.iter().position(|byte| *byte == b':').is_some_and(|separator| {
-                    name[..separator].eq_ignore_ascii_case(b"ARGS_GET_NAMES")
-                        && name[separator + 1..].eq_ignore_ascii_case(argument.name)
-                })
+                name.iter()
+                    .position(|byte| *byte == b':')
+                    .is_some_and(|separator| {
+                        name[..separator].eq_ignore_ascii_case(b"ARGS_GET_NAMES")
+                            && name[separator + 1..].eq_ignore_ascii_case(argument.name)
+                    })
             })
         })
         .next()
@@ -344,13 +346,13 @@ fn is_slash_query_name_selector(rule: &Rule) -> bool {
     !rule.chain
         && !rule.multi_match
         && matches!(&rule.condition,
-            RuleCondition::RequestVariables { selectors, .. }
-                if selectors.len() == 1
-                    && selectors[0].split_once(':').is_some_and(|(family, key)| {
-                        family.eq_ignore_ascii_case("ARGS_GET_NAMES")
-                            && key.starts_with('/')
-                            && key.ends_with('/')
-                    }))
+        RuleCondition::RequestVariables { selectors, .. }
+            if selectors.len() == 1
+                && selectors[0].split_once(':').is_some_and(|(family, key)| {
+                    family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                        && key.starts_with('/')
+                        && key.ends_with('/')
+                }))
 }
 
 fn response_header_pattern_selector(rule: &Rule) -> bool {
