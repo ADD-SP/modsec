@@ -1,0 +1,32 @@
+LOAD accepted bytes=686
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 208811, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 208811 method-control 
+RAW 0 headers RuleMessage { rule_id: 208812, message: Some("dynamic"), logdata: Some("TX:orchard_20|LYCHEE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 208812 dynamic TX:orchard_20|LYCHEE
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 208813, message: Some("name-witness"), logdata: Some("TX:n|TX:orchard_20"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 208813 name-witness TX:n|TX:orchard_20
+RAW 0 body RuleMessage { rule_id: 208814, message: Some("value-witness"), logdata: Some("TX:v|LYCHEE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 208814 value-witness TX:v|LYCHEE
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 208812, message: Some("dynamic"), logdata: Some("TX:orchard_20|LYCHEE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 208812 dynamic TX:orchard_20|LYCHEE
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 208813, message: Some("name-witness"), logdata: Some("TX:n|TX:orchard_20"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 208813 name-witness TX:n|TX:orchard_20
+RAW 1 body RuleMessage { rule_id: 208814, message: Some("value-witness"), logdata: Some("TX:v|LYCHEE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 208814 value-witness TX:v|LYCHEE
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 208811, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 208811 method-control 
+RAW 2 headers RuleMessage { rule_id: 208812, message: Some("dynamic"), logdata: Some("TX:orchard_20|LYCHEE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 208812 dynamic TX:orchard_20|LYCHEE
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 208813, message: Some("name-witness"), logdata: Some("TX:n|TX:orchard_20"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 208813 name-witness TX:n|TX:orchard_20
+RAW 2 body RuleMessage { rule_id: 208814, message: Some("value-witness"), logdata: Some("TX:v|LYCHEE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 208814 value-witness TX:v|LYCHEE

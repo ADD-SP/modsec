@@ -1,0 +1,28 @@
+LOAD accepted bytes=571
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 208801, message: Some("seed"), logdata: Some("APRICOT|APRICOT"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 208801 seed APRICOT|APRICOT
+RAW 0 headers RuleMessage { rule_id: 208802, message: Some("selected"), logdata: Some("GUAVA|GUAVA"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 208802 selected GUAVA|GUAVA
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 208803, message: Some("guava-witness"), logdata: Some("TX:1|GUAVA"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 208803 guava-witness TX:1|GUAVA
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 208801, message: Some("seed"), logdata: Some("GUAVA|GUAVA"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 208801 seed GUAVA|GUAVA
+RAW 1 headers RuleMessage { rule_id: 208802, message: Some("selected"), logdata: Some("GUAVA|GUAVA"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 208802 selected GUAVA|GUAVA
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 208803, message: Some("guava-witness"), logdata: Some("TX:1|GUAVA"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 208803 guava-witness TX:1|GUAVA
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 208801, message: Some("seed"), logdata: Some("APRICOT|APRICOT"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 208801 seed APRICOT|APRICOT
+RAW 2 headers RuleMessage { rule_id: 208802, message: Some("selected"), logdata: Some("GUAVA|GUAVA"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 208802 selected GUAVA|GUAVA
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 208803, message: Some("guava-witness"), logdata: Some("TX:1|GUAVA"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 208803 guava-witness TX:1|GUAVA

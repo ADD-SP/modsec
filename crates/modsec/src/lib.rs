@@ -4021,7 +4021,8 @@ impl Engine {
             // This preserves provenance and cannot consume another declaration.
             let terminal_suffix = |document: &str, end: usize| -> Option<String> {
                 let suffix = document.get(end..)?;
-                matches!(suffix, "" | "\n" | "\r\n").then(|| suffix.to_owned())
+                matches!(suffix, "" | "\r" | "\n" | "\r\n" | "\n\n" | "\r\n\r\n")
+                    .then(|| suffix.to_owned())
             };
             let physical_ending = if let Some(origins) = origins {
                 let terminal_line = source_map
@@ -5388,21 +5389,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(AuditTextError::IncompleteConnectionFacts);
         };
         let mut bytes = Vec::new();
-        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
-        bytes.extend_from_slice(b"--A--\n");
+        bytes.extend_from_slice(b"---A--\n[");
         bytes.extend_from_slice(context.timestamp.as_bytes());
         bytes.push(b' ');
         bytes.extend_from_slice(suffix.as_bytes());
-        bytes.push(b' ');
+        bytes.extend_from_slice(b"] ");
         bytes.extend_from_slice(identity.as_bytes());
         for field in [remote_addr, remote_port, server_addr, server_port] {
             bytes.push(b' ');
             bytes.extend_from_slice(field);
         }
-        bytes.extend_from_slice(b"\n\n--");
+        bytes.extend_from_slice(b"\n\n---");
         bytes.extend_from_slice(context.boundary.as_bytes());
-        bytes.extend_from_slice(b"--Z--\n\n");
+        bytes.extend_from_slice(b"---Z--\n\n");
         Ok(Some(bytes))
     }
 

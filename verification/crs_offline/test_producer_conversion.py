@@ -3,7 +3,7 @@ import unittest
 import json
 
 from paired_report import paired_report
-from producer_conversion import bind_load_observations, bind_rust_receipt_bundle, convert_native, convert_native_retained_fixture, convert_rust, discover_source
+from producer_conversion import bind_load_observations, bind_rust_receipt_bundle, bind_measured_rust_receipts, convert_native, convert_native_retained_fixture, convert_rust, discover_source
 from test_paired_report import inventory
 
 
@@ -66,6 +66,80 @@ def native_current(ids):
 
 
 class ProducerConversionTests(unittest.TestCase):
+    def test_measured_receipts_require_observed_ids_and_exact_load_bytes(self):
+        transcript = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\t1\t2f\n"
+            "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n")
+        rows = convert_rust(transcript, SOURCE)
+        bundle = {"format": "modsec-rust-load-receipts-v1", "source_identity": SOURCE.copy(),
+            "load_inputs": [{"ordinal": 0, "input_hex": "6162"}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "load"}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "1"}]}
+        self.assertEqual(bind_measured_rust_receipts(rows, bundle, b"ab")[0]["rust_receipt"]["association"], "measured-observer-and-load-bytes")
+        with self.assertRaisesRegex(ValueError, "load bytes"):
+            bind_measured_rust_receipts(rows, bundle, b"ac")
+        altered = {**bundle, "transactions": [{**bundle["transactions"][0], "transaction_id": "other"}]}
+        with self.assertRaisesRegex(ValueError, "observed stage"):
+            bind_measured_rust_receipts(rows, altered, b"ab")
+        with self.assertRaisesRegex(ValueError, "observed stage"):
+            bind_measured_rust_receipts(convert_rust(rust([[41]]), SOURCE), bundle, b"ab")
+
+    def test_measured_receipt_binding_controls_swaps_duplicates_and_empty_bytes(self):
+        transcript = ("MODE\tretained-v1\nLOAD\tok\t1\n"
+            "TX\t0\trust.observer_transaction_id\t1\t2f\n"
+            "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n"
+            "TX\t1\trust.observer_transaction_id\t2\t2f\n"
+            "STAGE\t1\tHEADERS\tContinue\t\nSTAGE\t1\tLOGGING\tContinue\taudit=false\t\n")
+        rows = convert_rust(transcript, SOURCE)
+        base = {"format": "modsec-rust-load-receipts-v1", "source_identity": SOURCE.copy(),
+            "load_inputs": [{"ordinal": 0, "input_hex": ""}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "load"}],
+            "transactions": [{"stage_ordinal": i, "load_instance_id": "load", "transaction_id": str(i + 1)} for i in range(2)]}
+        bound = bind_measured_rust_receipts(rows, base, b"")
+        self.assertEqual(len(bound), 2)
+        for changed in ([{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "2"},
+                         {"stage_ordinal": 1, "load_instance_id": "load", "transaction_id": "1"}],
+                        [{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "1"},
+                         {"stage_ordinal": 1, "load_instance_id": "load", "transaction_id": "1"}]):
+            with self.assertRaisesRegex(ValueError, "observed stage"):
+                bind_measured_rust_receipts(rows, {**base, "transactions": changed}, b"")
+        with self.assertRaisesRegex(ValueError, "load bytes"):
+            bind_measured_rust_receipts(rows, base, b"x")
+        with self.assertRaisesRegex(ValueError, "load bytes"):
+            bind_measured_rust_receipts(rows, {**base, "load_inputs": [{"ordinal": 0, "input_hex": "00"}]}, b"")
+        self.assertEqual(bound[0]["rust_receipt"]["load_input_hex"], "")
+        duplicate_observations = [dict(row, producer_transaction_id="1") for row in rows]
+        duplicate_receipts = {**base, "transactions": [
+            {"stage_ordinal": i, "load_instance_id": "load", "transaction_id": "1"}
+            for i in range(2)]}
+        with self.assertRaisesRegex(ValueError, "observed stage"):
+            bind_measured_rust_receipts(duplicate_observations, duplicate_receipts, b"")
+        self.assertNotIn("rust_receipt", bind_rust_receipt_bundle(convert_rust(rust([[41]]), SOURCE), {
+            **base, "transactions": [{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "1"}]}))
+
+    def test_measured_receipt_positive_and_negative_downstream_report_kat(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = "a" * 64
+        ident = inv["files"][0]["tests"][0]["identity"]
+        ident["sha256"] = "a" * 64
+        for stage in inv["files"][0]["tests"][0]["stages"]:
+            stage["identity"]["sha256"] = "a" * 64
+        transcript = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\t1\t2f\n"
+            "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n")
+        rows = convert_rust(transcript, ident)
+        bundle = {"format": "modsec-rust-load-receipts-v1", "source_identity": ident.copy(),
+            "load_inputs": [{"ordinal": 0, "input_hex": "6162"}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "load"}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "1"}]}
+        measured = bind_measured_rust_receipts(rows, bundle, b"ab")
+        report = paired_report(inv, [], measured)
+        rust = report["rows"][0]["rust"][0]
+        self.assertEqual(rust["raw"]["rust_receipt"]["association"], "measured-observer-and-load-bytes")
+        self.assertIsNone(rust["actual_ordered_ids"])
+        swapped = {**bundle, "transactions": [{**bundle["transactions"][0], "transaction_id": "2"}]}
+        with self.assertRaisesRegex(ValueError, "observed stage"):
+            bad = bind_measured_rust_receipts(rows, swapped, b"ab")
+            paired_report(inv, [], bad)
+
     def test_supplied_versioned_rust_receipts_bind_exact_load_and_transactions(self):
         rows = convert_rust(rust([[41], []]), SOURCE)
         bundle = {"format": "modsec-rust-load-receipts-v1",

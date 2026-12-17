@@ -1,0 +1,12 @@
+OBS 0 headers 208801 seed APRICOT|APRICOT
+OBS 0 headers 208802 selected GUAVA|GUAVA
+OBS 0 body 208808 repeated-capture LYCHEE|LYCHEE
+OBS 0 body 208809 repeated-assignment LYCHEE
+OBS 1 headers 208801 seed GUAVA|GUAVA
+OBS 1 headers 208802 selected GUAVA|GUAVA
+OBS 1 body 208808 repeated-capture LYCHEE|LYCHEE
+OBS 1 body 208809 repeated-assignment LYCHEE
+OBS 2 headers 208801 seed APRICOT|APRICOT
+OBS 2 headers 208802 selected GUAVA|GUAVA
+OBS 2 body 208808 repeated-capture LYCHEE|LYCHEE
+OBS 2 body 208809 repeated-assignment LYCHEE

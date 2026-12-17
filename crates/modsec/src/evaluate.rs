@@ -427,8 +427,9 @@ pub(super) fn request_headers(
                 && chain_member
                 && !multi_match
                 && matches!(condition,
-                    RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                    RuleCondition::RequestVariables { selectors, operator, negated, .. }
                     if selectors.len() == 1
+                        && (!*negated || matches!(operator, MethodOperator::String(_)))
                         && !matches!(operator, MethodOperator::Regex { negated: true, .. })
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
@@ -1508,6 +1509,7 @@ pub(super) fn request_headers(
                             let transformed =
                                 apply_rule_transformations(value, transformations, unicode_map)?;
                             let subject = transformed.as_ref();
+                            let mut regex_captures = None;
                             let current = match operator {
                                 MethodOperator::Custom(op) => op
                                     .evaluate(subject, &rhs)
@@ -1529,7 +1531,25 @@ pub(super) fn request_headers(
                                     crate::detector::detect_sqli(subject)?
                                 }
                                 MethodOperator::DetectXss => crate::detector::detect_xss(subject)?,
-                                MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                MethodOperator::Regex {
+                                    regex,
+                                    negated: false,
+                                    ..
+                                } => {
+                                    regex_captures = match_regex_operand(
+                                        operator,
+                                        regex,
+                                        parameter.as_bytes(),
+                                        &rhs,
+                                        subject,
+                                    )?;
+                                    regex_captures.is_some()
+                                }
+                                MethodOperator::Regex {
+                                    regex,
+                                    negated: true,
+                                    ..
+                                } => match_regex_operand(
                                     operator,
                                     regex,
                                     parameter.as_bytes(),
@@ -1538,6 +1558,14 @@ pub(super) fn request_headers(
                                 )?
                                 .is_some(),
                             };
+                            if member_capture
+                                && current
+                                && regex_captures.is_some()
+                                && (chain_member || captures.is_none())
+                            {
+                                captures = regex_captures;
+                                capture_subject = Some(subject.to_vec());
+                            }
                             matched |= current;
                             has_nonmatching_candidate |= !current;
                             if current {
@@ -2943,22 +2971,40 @@ pub(super) fn request_headers(
                                     String::from_utf8_lossy(expression).into_owned(),
                                 )
                             })?;
-                            let value = state.expand_bytes_with_context(
+                            let value = match state.expand_bytes_with_context(
                                 operand,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
-                            )?;
-                            crate::collections::ResourceCollection::from_store(collections.clone())
-                                .bind(key)
-                                .map_err(|_| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?
-                                .set(name.to_ascii_lowercase(), value)
-                                .map_err(StateError::from)?;
+                            ) {
+                                Ok(value) => value,
+                                // ModSecurity expands an absent TX macro to empty text in an
+                                // ordinary RESOURCE setvar operand. Keep missing-variable
+                                // failures for conditions and all other variable accesses.
+                                Err(StateError::MissingVariable(_)) => Vec::new(),
+                                Err(error) => return Err(error.into()),
+                            };
+                            let binding = crate::collections::ResourceCollection::from_store(
+                                collections.clone(),
+                            )
+                            .bind(key)
+                            .map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            let relative =
+                                operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
+                            if relative {
+                                binding
+                                    .add_numeric_operand(&name.to_ascii_lowercase(), &value)
+                                    .map_err(StateError::from)?;
+                            } else {
+                                binding
+                                    .set(name.to_ascii_lowercase(), value)
+                                    .map_err(StateError::from)?;
+                            }
                             continue;
                         }
                         if !tx_regex_matches.is_empty() {
