@@ -1,0 +1,8 @@
+original-only	POST	pear	fig	quince-basket
+addition-only	GET	fig	pear	pear-basket
+both	GET	pear	pear	plum-basket
+neither	GET	fig	fig	fig-basket
+missing-member	GET	-	-	medlar-basket
+unbound-write	POST	fig	pear	-
+unbound-read	GET	-	-	-
+selected-read	GET	-	-	pear-basket

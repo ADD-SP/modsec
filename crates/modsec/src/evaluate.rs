@@ -325,14 +325,30 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
             return false;
         };
         matched_name.split_once(':').is_some_and(|(family, key)| {
-            (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
+            (((family.eq_ignore_ascii_case("ARGS_GET")
+                || family.eq_ignore_ascii_case("ARGS_POST"))
                 && !key.is_empty()
                 && !key.starts_with('/')
-                && !key.ends_with('/')
+                && !key.ends_with('/'))
+                || (family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                    && key.starts_with('/')
+                    && key.ends_with('/')))
                 && contexts
                     .iter()
                     .all(|(_, name)| name.eq_ignore_ascii_case(matched_name.as_bytes()))
         })
+    })
+}
+
+fn ordinary_query_effect_selector(selector: &str) -> bool {
+    selector.split_once(':').is_some_and(|(family, key)| {
+        ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
+            && !key.is_empty()
+            && !key.starts_with('/')
+            && !key.ends_with('/'))
+            || (family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                && key.starts_with('/')
+                && key.ends_with('/'))
     })
 }
 
@@ -497,9 +513,7 @@ pub(super) fn request_headers(
                 && matches!(condition,
                     RuleCondition::RequestVariables { selectors, operator, negated, .. }
                     if (selectors.len() == 1
-                        && selectors.iter().all(|selector| selector.split_once(':')
-                            .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
-                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                        && selectors.iter().all(|selector| ordinary_query_effect_selector(selector))
                         || (selectors.len() == 2
                             && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
                             && selectors.iter().any(|selector| selector.split_once(':')
@@ -525,6 +539,7 @@ pub(super) fn request_headers(
                 RuleCondition::RequestVariables {
                     selectors,
                     updated_target_indices,
+                    msg_physical_identity_indices,
                     custom_variables,
                     custom_exclusions,
                     compiled_targets,
@@ -1007,6 +1022,43 @@ pub(super) fn request_headers(
                                     .collect()
                             })
                         } else if selector
+                            .get(..9)
+                            .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:"))
+                        {
+                            let member = &selector[9..];
+                            if member.is_empty()
+                                || !member
+                                    .bytes()
+                                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                            {
+                                return Err(TransactionError::InvalidTxSelector(format!(
+                                    "invalid RESOURCE selector: {selector}"
+                                )));
+                            }
+                            let value = match resource_collection_key.as_deref() {
+                                Some("") => resources
+                                    .get_resource("", member)
+                                    .map_err(StateError::from)?
+                                    .or(collections
+                                        .get_unbound_resource(member)
+                                        .map_err(StateError::from)?),
+                                Some(key) => resources
+                                    .get_resource(key, member)
+                                    .map_err(StateError::from)?,
+                                None => collections
+                                    .get_unbound_resource(member)
+                                    .map_err(StateError::from)?,
+                            };
+                            Some(
+                                value
+                                    .into_iter()
+                                    .map(|bytes| crate::variables::Value {
+                                        key: Some(selector.as_bytes()),
+                                        bytes: std::borrow::Cow::Owned(bytes),
+                                    })
+                                    .collect(),
+                            )
+                        } else if selector
                             .split(':')
                             .next()
                             .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
@@ -1113,6 +1165,21 @@ pub(super) fn request_headers(
                                 })
                                 .transpose()?
                                 .map(|value| vec![value])
+                        } else if selector.split_once(':').is_some_and(|(family, name)| {
+                            family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                && name.starts_with('/')
+                                && name.ends_with('/')
+                        }) {
+                            selected.as_ref().map(|items| {
+                                items
+                                    .iter()
+                                    .filter(|item| item.position == selector_index)
+                                    .map(|item| crate::variables::Value {
+                                        key: Some(item.name),
+                                        bytes: std::borrow::Cow::Borrowed(item.value),
+                                    })
+                                    .collect()
+                            })
                         } else {
                             crate::RequestVariables::resolve_with_web_app_id(
                                 request,
@@ -1283,6 +1350,18 @@ pub(super) fn request_headers(
                                     // field name from the real request candidate; other
                                     // built-in families retain their existing projection.
                                     let matched_name = match value.key {
+                                        Some(_)
+                                            if selector.get(..9).is_some_and(|family| {
+                                                family.eq_ignore_ascii_case("RESOURCE:")
+                                            }) =>
+                                        {
+                                            format!(
+                                                "RESOURCE:{}::::{}",
+                                                resource_collection_key.as_deref().unwrap_or(""),
+                                                &selector[9..]
+                                            )
+                                            .into_bytes()
+                                        }
                                         Some(key) if custom_resolved.is_some() => {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
@@ -1319,9 +1398,14 @@ pub(super) fn request_headers(
                                             if selector.split_once(':').is_some_and(
                                                 |(family, _)| {
                                                     family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                                        || (family.eq_ignore_ascii_case("ARGS_GET")
+                                                            && msg_physical_identity_indices
+                                                                .contains(&selector_index))
                                                         || family.eq_ignore_ascii_case(
                                                             "RESPONSE_HEADERS",
                                                         )
+                                                        || family
+                                                            .eq_ignore_ascii_case("ARGS_GET_NAMES")
                                                         || family.eq_ignore_ascii_case(
                                                             "REQUEST_HEADERS_NAMES",
                                                         )
@@ -1448,6 +1532,13 @@ pub(super) fn request_headers(
                                                 && keyed_request_context_selector
                                                     .is_none_or(|prior| selector_index > prior))
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
+                                            || selector.split_once(':').is_some_and(
+                                                |(family, key)| {
+                                                    family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                                        && key.starts_with('/')
+                                                        && key.ends_with('/')
+                                                },
+                                            )
                                             || (selector.eq_ignore_ascii_case("ARGS_NAMES")
                                                 && !chain_member)
                                             || (bare_argument_name_collection && !chain_member)
@@ -1540,7 +1631,10 @@ pub(super) fn request_headers(
                             .filter_map(|(index, (_, name))| {
                                 name.split(|byte| *byte == b':')
                                     .next()
-                                    .is_some_and(|family| family.eq_ignore_ascii_case(b"ARGS_GET"))
+                                    .is_some_and(|family| {
+                                        family.eq_ignore_ascii_case(b"ARGS_GET")
+                                            || family.eq_ignore_ascii_case(b"ARGS_GET_NAMES")
+                                    })
                                     .then_some(index)
                             })
                             .collect::<Vec<_>>();
@@ -1719,11 +1813,17 @@ pub(super) fn request_headers(
                                 successful_context = Some(context.clone());
                                 if has_target_updates {
                                     if candidate_index < original_candidate_count {
-                                        original_target_contexts.push(context);
+                                        original_target_contexts.push(context.clone());
                                     } else {
-                                        updated_target_context = Some(context);
+                                        updated_target_context = Some(context.clone());
                                     }
                                 }
+                                // Scalar TX rules with named target additions still
+                                // run ordinary TX setvar effects once per successful
+                                // target candidate. Keep each context for the action
+                                // scheduler while retaining `successful_context` as
+                                // the singular match projection.
+                                leaf_matched_contexts.push(context);
                             }
                         }
                         let yes = if matches!(operator, MethodOperator::Regex { .. }) {
@@ -1992,7 +2092,8 @@ pub(super) fn request_headers(
                         )
                     } else if selector.split_once(':').is_some_and(|(family, name)| {
                         (family.eq_ignore_ascii_case("ARGS_GET")
-                            || family.eq_ignore_ascii_case("ARGS_POST"))
+                            || family.eq_ignore_ascii_case("ARGS_POST")
+                            || family.eq_ignore_ascii_case("ARGS_GET_NAMES"))
                             && name.starts_with('/')
                             && name.ends_with('/')
                     }) {
@@ -2106,6 +2207,11 @@ pub(super) fn request_headers(
                     let mut matched = false;
                     for transformed in &rounds {
                         let current = match operator {
+                            MethodOperator::Custom(operator) => {
+                                operator.try_evaluate(transformed, &rhs).map_err(
+                                    crate::extension::OperatorFailure::into_transaction_error,
+                                )?
+                            }
                             MethodOperator::UnconditionalMatch => true,
                             MethodOperator::Numeric(operator) => {
                                 operator.evaluate(transformed, &rhs)
@@ -2141,7 +2247,8 @@ pub(super) fn request_headers(
                         .split_once(':')
                         .and_then(|(family, name)| {
                             ((family.eq_ignore_ascii_case("ARGS_GET")
-                                || family.eq_ignore_ascii_case("ARGS_POST"))
+                                || family.eq_ignore_ascii_case("ARGS_POST")
+                                || family.eq_ignore_ascii_case("ARGS_GET_NAMES"))
                                 && name.starts_with('/')
                                 && name.ends_with('/'))
                             .then(|| {
@@ -2528,7 +2635,8 @@ pub(super) fn request_headers(
                         RuleCondition::RequestVariables { selectors, .. }
                             if selectors.iter().all(|selector| {
                                 ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
-                                    selector.eq_ignore_ascii_case(family)
+                                    (selector.eq_ignore_ascii_case(family)
+                                        && *family != "ARGS_GET_NAMES")
                                         || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                             prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
                                                 && prefix.get(family.len()) == Some(&b':')
@@ -3072,16 +3180,22 @@ pub(super) fn request_headers(
             let replay_query = !is_chain
                 && matched_values.len() > 1
                 && (replay_count
+                    || (has_target_updates
+                        && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
+                            if selectors.iter().any(|selector| selector
+                                .get(..9)
+                                .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:")))))
                     || ordinary_post_capture_replay
                     || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. } if selectors.iter().any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS")))
                     || matches!(rule.condition,
                         RuleCondition::RequestVariables { ref selectors, .. }
                             if selectors.iter().all(|selector| {
-                                (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET"][..] } else { &["ARGS_GET"][..] }).iter().any(|family| {
+                                (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET", "ARGS_GET_NAMES"][..] } else { &["ARGS_GET", "ARGS_GET_NAMES"][..] }).iter().any(|family| {
                                     selector.eq_ignore_ascii_case(family)
                                         || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                             prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
                                                 && prefix.get(family.len()) == Some(&b':')
+                                                && (*family != "ARGS_GET_NAMES" || ordinary_query_effect_selector(selector))
                                         })
                                 })
                             })
@@ -3094,7 +3208,10 @@ pub(super) fn request_headers(
                                     && selectors.iter().any(|selector| selector.split_once(':')
                                         .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
                                             && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
-                        )));
+                        ))
+                    || (!rule.multi_match
+                        && matches!(&rule.condition, RuleCondition::TxValue { updated_targets, .. }
+                            if !updated_targets.is_empty())));
             let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
             let mut schedule = Vec::new();
             let mut action_index = 0;
@@ -4617,6 +4734,7 @@ mod tests {
                     custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
+                    msg_physical_identity_indices: Vec::new(),
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "PUT".into(),
@@ -4658,6 +4776,7 @@ mod tests {
                     custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
+                    msg_physical_identity_indices: Vec::new(),
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
@@ -4699,6 +4818,7 @@ mod tests {
                     custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
+                    msg_physical_identity_indices: Vec::new(),
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
@@ -4877,6 +4997,7 @@ mod tests {
                 custom_exclusions: vec![Vec::new()],
                 selectors: vec!["REQUEST_METHOD".into()],
                 updated_target_indices: Vec::new(),
+                msg_physical_identity_indices: Vec::new(),
                 compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                 parameter: "POST".into(),

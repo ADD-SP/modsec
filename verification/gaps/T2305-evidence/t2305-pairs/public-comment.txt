@@ -1,0 +1,95 @@
+# T-2297 independent integrated ByMsg comparison
+
+## Endpoint and provenance
+This is independent FAST §5.1 conformance evidence, not acceptance or a review/merge decision. Actual primary /workspace, executing scratch, and detached reproduction worktree each printed git HEAD 34482c9ce239322e5d5be15df22922aa3a923cb2. The primary remained clean. The merged #1091 PR head was separately verified by read_pr as e37559c9ef9f3a67a151cbf2a2e1dd36c78d251f, task T-2259. These are not interchangeable endpoints. Main contains #1093 terminal-CR parser and #1097 RESOURCE changes.
+
+I located target_update::message_target_update_accepts_ascii_case_keyword_and_bare_named_target and message_target_update_normalizes_added_argument_identity_like_native, and the checked-in verification/bare-id-target/native.cpp. I then wrote and compiled both new consumers rather than importing a generic client or running an archived executable. Inputs/IDs/labels of the new probes differ from author tests. The narrow PR fork-to-head compile.rs/statement.rs diff is retained; fork d51f6b1e69ef31fa880991cc476f0ba2b0d32a51 came from get_task, not read_pr.base.
+
+Public origin is #1078 comment 7800172837, prior comparison endpoint 0ae7ec1ad6fd6aff7562a0c217ba2e10e0f8afd9. That old executable was NOT rerun here and its counts are not reused. Both exact public residual directive lines and a six-transaction reconstruction of the publicly described /grove sequence were rerun now:
+- SecRuleUpdateTargetByMsg KiWi ARGS_GET:basket
+- secruleupdatetargetbymsg KiWi "ARGS_GET:basket"
+The complete conf files are the checked-in public reconstruction (public-exact-plain/lower), read unchanged by both clients. The historical complete private fixture was not supplied by the public comment; byte identity is asserted for the public directive lines and explicitly specified added/miss/both/reversed URIs, not unspecified historical surrounding bytes or unspecified full original/fresh queries. Public origin text is separately retained as artifact cdbecc94-40c6-487e-9baf-5a76a1170e77.
+
+## Conditions and observations
+Each configuration is ONE physical fixture file. Both consumers read that exact path; reproduction records fixture/input hashes, device/inode and size. Both use fresh engine/ruleset per configuration and eight ordered fresh transactions sharing that ruleset (three for projection/case-reduction; six for public reductions). No external traffic. GET HTTP/1.1, Host localhost, empty request/response bodies, response200 HTTP/1.1 Content-Type text/plain, loopback endpoints127.0.0.1:12000 ->127.0.0.1:8080; phases connection, request headers/body, response headers/body, logging. Native URI call is processURI(uri,"GET","1.1"); observed 86200 method-control validates argument order. Rust Request construction and native preparation calls map the same host inputs to the corresponding ordered phase calls; Rust attaches borrowed response data at construction, native response header preparation is immediately before phase3.
+
+Native public m_rulesMessages via installed rule_message.h and Rust messages() supply actual ordered IDs, message, logdata and tags at EACH phase. TX hits/last/trace and RESOURCE are observed through later public rule messages, not inferred from private storage. Message/data/tag fields are losslessly hex-encoded in raw TSV to retain newlines/CR, then decoded in normalized.json; IDs, multiplicity and order are preserved. API-specific returns remain raw: native phase1–5 returns were1, Rust Ok(Continue), not interchangeable intervention/HTTP status values. No intervention API, instrumentation, policies, credentials or security/adversarial scenarios were used. Response200 is a supplied input, not a measured intervention outcome.
+
+27 configurations: native24 accepted, Rust25 accepted. Two both-rejected missing/extra-operand controls and one native-rejected/Rust-accepted single-quoted-target control. In24 commonly accepted configurations,890 paired ordered phase snapshots:700 equal,190 different in the recorded semantic fields. These are not890 independent configurations or random cases. Assertions.log records161 independent expected-value/reproduction assertions, including explicit assertions that known discrepancies occur; those assertions are NOT compatibility passes.
+
+## Syntax admission: scoped repair confirmed
+The two #1078 public residuals now BOTH load and execute the added target:60/60 paired phase snapshots agree (2 configurations x6 transactions x5 phases), including actual82400–82406 IDs and expanded TX witness data. This is new execution, not quotation of previous results.
+
+New positive:
+  SecRuleUpdateTargetByMsg LoQuAt args_get:CRATE
+  SecRule ARGS_GET:twig "@streq apricot" "...msg:'LoQuAt'..."
+  GET /orchard?twig=plum&crate=apricot
+BOTH phase1 IDs86200,86201,86202; updated rule and later witness data:
+  1|ARGS_GET:crate|/ARGS_GET:crate
+New negative /orchard?twig=plum&crate=guava: BOTH only86200 at every phase. Fresh miss after positives likewise has no TX leakage. Mixed-case keyword+quoted target, lowercase keyword+quoted target, all-uppercase keyword+bare target, quoted message/target and single-quoted message+bare target all load. Lowercase message selector loquat does not select LoQuAt. Missing/extra operands are both rejected.
+
+Known remaining syntax difference independently confirmed:
+  SECRULEUPDATETARGETBYMSG 'LoQuAt' 'ARGS_GET:crate'
+Native rejects at the single-quoted target ("Expecting a variable"); Rust accepts and executes. No native transaction observation is claimed for this rejected load.
+
+## Target identity: new case-sensitive observation, with later-action effect
+Do NOT generalize the author's lowercase-input spelling result to all actual member spellings. case-reduction.conf is a minimal reproduction:
+  SecRuleUpdateTargetByMsg LoQuAt ARGS_GET:crate
+  SecRule ARGS_GET:twig "@streq apricot" "id:86230,phase:1,pass,log,msg:'LoQuAt',setvar:TX.name=%{MATCHED_VAR_NAME},logdata:'%{MATCHED_VAR_NAME}'"
+  SecRule TX:name "@streq ARGS_GET:CRATE" "id:86231,phase:1,pass,log,msg:'uppercase-member'"
+GET /orchard?CRATE=apricot:
+- native logs86230 with ARGS_GET:CRATE, then86231;
+- Rust logs86230 with ARGS_GET:crate, NO86231.
+GET /orchard?crate=apricot: both log86230 with ARGS_GET:crate and not86231.
+Both accept the same configuration. Thus the mismatch changes a later rule's match, not merely presentation. The large new configs repeat this distinction using TX.last and TX.trace at phases1–5. It also appears with lowercase directive/quoted target: admission and target identity are separate.
+
+Actionable finding T2297-IDENTITY: ByMsg canonicalization does not establish native-equivalent MATCHED_VAR_NAME for uppercase actual request keys. The PR comment claiming a universally lowercase selector is too broad. Native here retains actual member case; a general fix must preserve this observed identity while maintaining the already-working lowercase controls. This report does not assert when the discrepancy was introduced, because earlier product endpoints were not executed.
+
+## Observable composition: scalar vs duplicate collection context
+With ordinary ARGS_GET originals, BOTH preserve ordered actions:
+- twig+crate both apricot: count2 trace /ARGS_GET:twig/ARGS_GET:crate; reversing query order leaves this order.
+- duplicate crate arguments: count2, two crate entries.
+- original target list twig|crate plus appended crate: count3 when both fields match; two crate arguments produce count4.
+These agree apart from the separately identified uppercase-member identity mismatch.
+
+T2297-SCALAR: same unquoted append onto TX:base behaves differently. scalar-hit-later.conf first initializes TX.base=apricot, then updates the TX:base rule with args_get:CRATE. On /orchard?twig=plum&crate=apricot:
+- native updated86201 and later86202 data: 2|ARGS_GET:crate|/TX:base/ARGS_GET:crate; later count-equals2 rule86220 MATCHES;
+- Rust data: 1|ARGS_GET:crate|/ARGS_GET:crate;86220 absent.
+When the added field misses, both retain the scalar original (count1,/TX:base). A quoted append control repeats the original-loss mismatch; this is not solely new bare-token admission.
+When TX.base=plum (nonmatch) and crate=apricot occurs twice, native count2/two crate actions, Rust count1/one crate action; count-equals2 rule86220 again discriminates. By contrast the ARGS_GET-original configurations above retain both duplicate actions. Do not infer action multiplicity from the one retained86201 message.
+
+## Retained plural metadata is distinct from actions
+projection.conf uses original twig=apricot&twig=quince and added crate=apricot, with @rx ^(apricot|quince)$:
+BOTH updated-rule data:
+  3|ARGS_GET:crate|/ARGS_GET:twig/ARGS_GET:twig/ARGS_GET:crate|ARGS_GET:twig|quince
+Last/scalar identity is added crate; retained MATCHED_VARS_NAMES/MATCHED_VARS projection is original twig/quince. On later TX:hits witness those plural fields are TX:hits/3. This is measured observable projection and action order, not an assertion of identical internal evaluator traversal.
+
+## ByTag and integrated neighbors
+The scoped fork-to-PR diff does not change ByTag; runtime non-change must not be confused with native equivalence. With new synthetic tag orchard:
+- ByTag "args_get:CRATE", lowercase actual crate: native ARGS_GET:crate, Rust args_get:CRATE in TX trace/last and later witness.
+- ByTag "ARGS_GET:CRATE": native ARGS_GET:crate, Rust ARGS_GET:CRATE.
+- ByTag "ARGS_GET:crate": lowercase actual crate agrees; uppercase actual CRATE retains the identity mismatch.
+These are remaining ByTag discrepancies, not claimed regressions caused by #1091.
+
+#1093 interaction: terminal-cr.conf appends a terminal tag with physical newline and embedded CR. BOTH retain tag bytes hex6d616e646172696e220a63756d0d717561740a (mandarin", LF, cum, CR, quat, LF) on rule86212 at every snapshot; surrounding ByMsg updated effects persist. The only snapshot differences there are the separately isolated uppercase-member spelling. This does not cover Include parsing, all terminal suffix forms or internal lexer states.
+
+#1097 interaction: initcol:resource=%{TX.absent} selects the empty resource scope before the update; matched update writes RESOURCE.fruit=apricot, later phase2 rule86211 logs apricot. Next miss transaction still logs86211/apricot on BOTH, showing shared state carried through the same transaction order while TX remains fresh. Again uppercase-member identity is a separate difference. No broad persistence/backend/concurrency conclusion.
+
+## Build, checks, reproduction
+- Native fresh source build: g++ -std=c++17 native.cpp $(pkg-config --cflags --libs modsecurity); succeeded. Installed runtime whoAmI ModSecurity v3.0.17 (Linux), pkg-config3.0.17 /usr/local include/library. Library SHA256 and partial source-config optional-feature inventory retained. Installed reference library reused, not independently rebuilt or byte-certified against release source.
+- Rust temporary example source build/run: cargo run --locked -p modsec --example t2297_pair -- SHARED_CONF INPUTS; succeeded, normal online-capable locked Cargo (not offline resolution). No dependency/product edits.
+- Independent targeted check at exact main: cargo test --locked -p modsec --test target_update;51 passed, intended ByMsg regressions ran. Separate test-target_update.log retained.
+- Clippy, formatting, workspace/official suites, coverage, Miri and random acceptance NOT run/claimed. Section2.1's intervention example was not executed as a paired fixture; this assignment is restricted to ordinary pass/log consumers.
+- Whole source-only reproduction actually executed in a second detached worktree at the same exact main: reproduce.sh /tmp/t2297-clean /tmp/t2297/recheck; exit0. Both clients rebuilt from source, all27 shared configurations reread, all54 final stdout files byte-identical to first completed run. Nothing archived executable was run. One initial fixture-preparation delimiter error was fixed before the complete paired run; the source-only final recipe does not regenerate fixtures or depend on that preparation helper.
+- rustc1.100.1/cargo1.100.1, g++14.2.0. AppendixA native tar SHA256 matches f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50.
+- To reproduce after extraction: bash reproduce.sh /path/to/checkout-at-exact-main /tmp/new-results. It asserts actual git HEAD and compiles new native/Rust clients. Initial raw+normalized observations and independent assertions are retained; python3 analyze.py; python3 assertions.py checks the archived initial/recheck records.
+
+Limitations: no live inputs, real rules/policy corpora, arbitrary target families, chains, captures, interventions, audit/error-log sink conformance, nonempty bodies, Include variants, concurrency, expiry timing or alternate collection backends. Only recorded message fields are compared; no unobserved API/status is called a pass. Findings are reproducible integrated-main differences, not final acceptance, broad compatibility, private internal discrepancies or proof of security properties. No engine changes were made. Gap updates/regressions for T2297-IDENTITY/T2297-SCALAR require follow-up engineering; existing single-quote/ByTag boundaries remain open.
+
+## Durable evidence receipts
+Authoritative source-only archive: **56de64ca-69a6-493c-b7f6-ede2930f85cc**, SHA256 **3ed40cfa411ec191e38dcd36c89051a83b5ca91177ecf56393a3a976c79d1ac9** (157467 bytes). Contains BOTH final executable source files, all27 shared configurations and shared case files, raw initial+fresh-worktree outcomes, normalized observations, assertions, build/test/version logs, scoped diff, public provenance verification, hashes and clean reproduction commands. No compiled executable is archived.
+
+Standalone final Rust source: **3fb781bf-634c-43af-b21f-fcefbd72e847**; native C++ source: **db8fe5d7-ea51-4a39-ad93-9406f0baa1ce**. Final English report: **01c752fa-97ed-489f-ace6-eddc5f935d0b**. These are sandbox artifact receipts, not claims of externally hosted download URLs. Findings are public here; the source-only evidence remains durably available to the operator/Driver.
+
+
+<!-- kon-swarm:72621dd26dc0e5e102fcdf45a8bca6c5b576001f67248b685496b5b22bce65b1 -->

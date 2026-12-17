@@ -4,7 +4,7 @@ Rust 扩展 API 通过 `EngineConfig` 配置，采用同步调用。已注册的
 
 注册变量插值取决于具体消费者；不得推断所有宏、规则及链式位置均支持。现有原生宏、针对目标的注册变量消费及 `MATCHED_VAR` 保持原有解析行为。请通过现有变量注册表注册名称；不要将此能力当作引擎事务状态的替代品。
 
-完整的本地示例和回归测试见 `examples/registered_variable_logdata.rs` 与 `tests/registered_variable_logdata.rs`。不提供对应的原生扩展 API。
+完整的本地示例和回归测试见 `examples/registered_variable_logdata.rs` 与 `tests/grouped_sources/registered_variable_logdata.rs`。不提供对应的原生扩展 API。
 
 ### 普通消息中的已注册标量（有限增量）
 
@@ -14,9 +14,9 @@ Rust 扩展 API 通过 `EngineConfig` 配置，采用同步调用。已注册的
 
 普通非链规则或 `SecAction` 可将注册值用作静态目标 TX 赋值的完整右侧，例如 `setvar:tx.fruit=%{FRUIT}`。静态带键选择器 `%{FRUIT:pear}` 或 `%{FRUIT.pear}` 按键（ASCII 大小写不敏感）选择；无匹配成员会成为空字节。裸选择器接受零个值（空字节）或恰好一个无键值。多个值、裸标量返回带键值或多个键匹配会产生类型化事务错误；此类错误不会部分覆盖目标。Provider 故障仍作为错误返回。请求/上下文感知的借用 provider 在赋值点同步解析，因此可读取同一事务中较早写入的扩展上下文。赋入字节成为普通 TX 状态，后续规则或宿主 API 可读取。
 
-不支持前缀/算术插值、目标宏，也不支持链规则中的注册变量赋值（加载时拒绝）。这是 Rust provider 语义，不表示原生扩展兼容。测试位于 `tests/registered_variable_logdata.rs`，执行 `cargo test --locked -p modsec --test registered_variable_logdata`。
+不支持前缀/算术插值、目标宏，也不支持链规则中的注册变量赋值（加载时拒绝）。这是 Rust provider 语义，不表示原生扩展兼容。测试位于 `tests/grouped_sources/registered_variable_logdata.rs`，执行 `cargo test --locked -p modsec --test extension_regressions registered_variable_logdata::`。
 
-合并后的公开消费者回归二进制为 `cargo test --locked -p modsec --test custom_extensions`；`combined::` 与 `transformations::` 模块仍支持单项测试过滤。
+扩展与类型化失败回归共享 `cargo test --locked -p modsec --test extension_regressions`；`custom_extensions::`、`fallible_variable::`、`file_loader_configured_registration::`、`name_resolution::`、`registered_variable_logdata::` 与 `typed_failures::` 模块仍支持单项测试过滤。例如：`cargo test --locked -p modsec --test extension_regressions registered_variable_logdata::`。
 
 ## 变量目标失败观察
 

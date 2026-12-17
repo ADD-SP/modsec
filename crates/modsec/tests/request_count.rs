@@ -1,5 +1,21 @@
 use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
+// Related argument projection, variable and count suites share this process.
+#[path = "request_count/arguments.rs"]
+mod arguments;
+#[path = "request_count/count_addition_prototype.rs"]
+mod count_addition_prototype;
+#[path = "request_count/host_selectors.rs"]
+mod host_selectors;
+#[path = "request_count/readback.rs"]
+mod readback;
+#[path = "request_count/request_variable_rules.rs"]
+mod request_variable_rules;
+#[path = "request_count/scalar_inputs.rs"]
+mod scalar_inputs;
+#[path = "request_count/variables.rs"]
+mod variables;
+
 #[test]
 fn positive_argument_name_pattern_count_tracks_selected_members() {
     let rules = Engine.load(concat!(
@@ -76,6 +92,54 @@ fn mixed_case_query_pattern_count_and_value_selection_preserve_source_names() {
         messages[1].logdata.as_deref(),
         Some("pear;ARGS_GET:/^crate_/")
     );
+}
+
+#[test]
+fn get_name_pattern_count_and_values_follow_original_name_candidates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS_GET_NAMES:/^hamper$/ \"@eq 2\" \"id:220121,phase:1,pass,log,msg:'name-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.count=%{MATCHED_VAR}\"\n",
+            "SecRule ARGS_GET_NAMES:/^hamper$/ \"@rx (?i)^hamper$\" \"id:220122,phase:1,pass,log,msg:'name-value',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.hits=+1,setvar:TX.name=%{MATCHED_VAR},setvar:TX.value=%{MATCHED_VAR}\"\n",
+            "SecRule TX:count \"@streq 2\" \"id:220123,phase:1,pass,log,msg:'later-count'\"\n",
+            "SecRule TX:name \"@streq hamper\" \"id:220124,phase:1,pass,log,msg:'later-name'\"\n",
+            "SecRule TX:hits \"@eq 2\" \"id:220126,phase:1,pass,log,msg:'later-effects',logdata:'%{TX.hits};%{TX.name};%{TX.value}'\"\n",
+            "SecRule &ARGS_GET_NAMES:/^(?-i)hamper$/ \"@eq 1\" \"id:220125,phase:1,pass,log,msg:'inline-reset'\"\n",
+        ))
+        .expect("ARGS_GET_NAMES pattern rules load");
+    let args = [
+        Argument {
+            name: b"HaMpEr",
+            value: b"pear",
+        },
+        Argument {
+            name: b"hamper",
+            value: b"plum",
+        },
+        Argument {
+            name: b"other",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [220121, 220122, 220123, 220124, 220126, 220125]
+    );
+    assert_eq!(
+        messages[0].logdata.as_deref(),
+        Some("2;ARGS_GET_NAMES:regex(^hamper$)")
+    );
+    assert_eq!(
+        messages[1].logdata.as_deref(),
+        Some("hamper;ARGS_GET_NAMES:hamper")
+    );
+    assert_eq!(messages[4].logdata.as_deref(), Some("2;hamper;hamper"));
 }
 
 const NAMED_EXCLUSION_RULES: &str =

@@ -1,0 +1,13 @@
+before paired tx 177 native count/hit assertions 354 known method/URI/final witnesses checked both; exact 18 count 93 limited 81
+{'case': 'public', 'transactions': 12, 'exact_ordered_stream_equal': 0, 'numeric_count_equal': 2, 'limited_projection_equal': 2}
+{'case': 'lower', 'transactions': 15, 'exact_ordered_stream_equal': 0, 'numeric_count_equal': 3, 'limited_projection_equal': 3}
+{'case': 'mixed', 'transactions': 15, 'exact_ordered_stream_equal': 0, 'numeric_count_equal': 3, 'limited_projection_equal': 3}
+{'case': 'reset-lower', 'transactions': 15, 'exact_ordered_stream_equal': 0, 'numeric_count_equal': 11, 'limited_projection_equal': 11}
+{'case': 'reset-mixed', 'transactions': 15, 'exact_ordered_stream_equal': 0, 'numeric_count_equal': 6, 'limited_projection_equal': 6}
+{'case': 'literal', 'transactions': 15, 'exact_ordered_stream_equal': 7, 'numeric_count_equal': 15, 'limited_projection_equal': 9}
+{'case': 'altered-lower', 'transactions': 15, 'exact_ordered_stream_equal': 0, 'numeric_count_equal': 3, 'limited_projection_equal': 3}
+{'case': 'altered-mixed', 'transactions': 15, 'exact_ordered_stream_equal': 0, 'numeric_count_equal': 3, 'limited_projection_equal': 3}
+{'case': 'altered-reset-lower', 'transactions': 15, 'exact_ordered_stream_equal': 0, 'numeric_count_equal': 11, 'limited_projection_equal': 11}
+{'case': 'altered-reset-mixed', 'transactions': 15, 'exact_ordered_stream_equal': 0, 'numeric_count_equal': 6, 'limited_projection_equal': 6}
+{'case': 'altered-literal', 'transactions': 15, 'exact_ordered_stream_equal': 7, 'numeric_count_equal': 15, 'limited_projection_equal': 9}
+{'case': 'values', 'transactions': 15, 'exact_ordered_stream_equal': 4, 'numeric_count_equal': 15, 'limited_projection_equal': 15}

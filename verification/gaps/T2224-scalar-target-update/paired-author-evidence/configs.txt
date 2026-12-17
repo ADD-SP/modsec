@@ -1,0 +1,7 @@
+minimal
+ordinary
+query
+form
+no-update
+changed
+absent-message

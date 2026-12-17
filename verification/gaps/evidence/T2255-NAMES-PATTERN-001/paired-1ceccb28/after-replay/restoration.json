@@ -1,0 +1,458 @@
+[
+  {
+    "case": "public",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/shared.conf",
+      "device": 66,
+      "inode": 4896036,
+      "bytes": 904,
+      "sha256": "099e2c341916ddfa10465c48cfcc1bd8bce3ba6cd8038fc0ea31a6ec06a6e1c5"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/shared.conf",
+      "device": 83,
+      "inode": 10355509,
+      "bytes": 904,
+      "sha256": "099e2c341916ddfa10465c48cfcc1bd8bce3ba6cd8038fc0ea31a6ec06a6e1c5"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "public",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/inputs.uris",
+      "device": 66,
+      "inode": 4896037,
+      "bytes": 333,
+      "sha256": "e23b9fee3453f61e0e3b13e832192ac5c18712fe6a8d58b4459c046085d3f1c8"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/inputs.uris",
+      "device": 83,
+      "inode": 10355512,
+      "bytes": 333,
+      "sha256": "e23b9fee3453f61e0e3b13e832192ac5c18712fe6a8d58b4459c046085d3f1c8"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "lower",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/lower.conf",
+      "device": 66,
+      "inode": 4849677,
+      "bytes": 904,
+      "sha256": "099e2c341916ddfa10465c48cfcc1bd8bce3ba6cd8038fc0ea31a6ec06a6e1c5"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/lower.conf",
+      "device": 83,
+      "inode": 10355585,
+      "bytes": 904,
+      "sha256": "099e2c341916ddfa10465c48cfcc1bd8bce3ba6cd8038fc0ea31a6ec06a6e1c5"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "lower",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 66,
+      "inode": 4849682,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 83,
+      "inode": 10355503,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "mixed",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/mixed.conf",
+      "device": 66,
+      "inode": 4849678,
+      "bytes": 904,
+      "sha256": "b3acea8ce0698d07bc0d2a6caa5a860d8c991290d3e17145b3a09d96884e857a"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/mixed.conf",
+      "device": 83,
+      "inode": 10355505,
+      "bytes": 904,
+      "sha256": "b3acea8ce0698d07bc0d2a6caa5a860d8c991290d3e17145b3a09d96884e857a"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "mixed",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 66,
+      "inode": 4849682,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 83,
+      "inode": 10355503,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "reset-lower",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/reset-lower.conf",
+      "device": 66,
+      "inode": 4849679,
+      "bytes": 919,
+      "sha256": "7b3b2dabc89cc09a6827c712428747e0396d60a00a394acec41e31e138bbe9c2"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/reset-lower.conf",
+      "device": 83,
+      "inode": 10355524,
+      "bytes": 919,
+      "sha256": "7b3b2dabc89cc09a6827c712428747e0396d60a00a394acec41e31e138bbe9c2"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "reset-lower",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 66,
+      "inode": 4849682,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 83,
+      "inode": 10355503,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "reset-mixed",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/reset-mixed.conf",
+      "device": 66,
+      "inode": 4849680,
+      "bytes": 919,
+      "sha256": "eff138fc5adde519ce24e7ae58c0044c6fdf32b6d54625e8322c73ca9cc04f8e"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/reset-mixed.conf",
+      "device": 83,
+      "inode": 10355501,
+      "bytes": 919,
+      "sha256": "eff138fc5adde519ce24e7ae58c0044c6fdf32b6d54625e8322c73ca9cc04f8e"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "reset-mixed",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 66,
+      "inode": 4849682,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 83,
+      "inode": 10355503,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "literal",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/literal.conf",
+      "device": 66,
+      "inode": 4849681,
+      "bytes": 892,
+      "sha256": "a14fd5a3413a2f69afecfcaccf5b77c3e84afd7cdf8424e3ce38acf48e1f4054"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/literal.conf",
+      "device": 83,
+      "inode": 10355507,
+      "bytes": 892,
+      "sha256": "a14fd5a3413a2f69afecfcaccf5b77c3e84afd7cdf8424e3ce38acf48e1f4054"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "literal",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 66,
+      "inode": 4849682,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 83,
+      "inode": 10355503,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-lower",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered-lower.conf",
+      "device": 66,
+      "inode": 4849683,
+      "bytes": 904,
+      "sha256": "27aa019910862f1f60377759461f8fa41293afaf06f2dcc56c764030535c5391"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered-lower.conf",
+      "device": 83,
+      "inode": 10355496,
+      "bytes": 904,
+      "sha256": "27aa019910862f1f60377759461f8fa41293afaf06f2dcc56c764030535c5391"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-lower",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 66,
+      "inode": 4849688,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 83,
+      "inode": 10355643,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-mixed",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered-mixed.conf",
+      "device": 66,
+      "inode": 4849684,
+      "bytes": 904,
+      "sha256": "05ec1c324d4a304325f79550fc6133cb76e62d4ac6c5c25604a7407f43a1bf4a"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered-mixed.conf",
+      "device": 83,
+      "inode": 10355486,
+      "bytes": 904,
+      "sha256": "05ec1c324d4a304325f79550fc6133cb76e62d4ac6c5c25604a7407f43a1bf4a"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-mixed",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 66,
+      "inode": 4849688,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 83,
+      "inode": 10355643,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-reset-lower",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered-reset-lower.conf",
+      "device": 66,
+      "inode": 4849685,
+      "bytes": 919,
+      "sha256": "7e383619275ed23f59953f81730902ddc5a9e90eabcb9575e8095f3acabb95fd"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered-reset-lower.conf",
+      "device": 83,
+      "inode": 10355516,
+      "bytes": 919,
+      "sha256": "7e383619275ed23f59953f81730902ddc5a9e90eabcb9575e8095f3acabb95fd"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-reset-lower",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 66,
+      "inode": 4849688,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 83,
+      "inode": 10355643,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-reset-mixed",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered-reset-mixed.conf",
+      "device": 66,
+      "inode": 4849686,
+      "bytes": 919,
+      "sha256": "b5cc1b4de44b30567238e6c02065e32713bb63744e9be134161f4005361a5586"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered-reset-mixed.conf",
+      "device": 83,
+      "inode": 10355523,
+      "bytes": 919,
+      "sha256": "b5cc1b4de44b30567238e6c02065e32713bb63744e9be134161f4005361a5586"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-reset-mixed",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 66,
+      "inode": 4849688,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 83,
+      "inode": 10355643,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-literal",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered-literal.conf",
+      "device": 66,
+      "inode": 4849687,
+      "bytes": 892,
+      "sha256": "11d7d05313f4483ee6de0086058e50f98dc8060ecc15a0f1964576eadb04e363"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered-literal.conf",
+      "device": 83,
+      "inode": 10355487,
+      "bytes": 892,
+      "sha256": "11d7d05313f4483ee6de0086058e50f98dc8060ecc15a0f1964576eadb04e363"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "altered-literal",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 66,
+      "inode": 4849688,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/altered.uris",
+      "device": 83,
+      "inode": 10355643,
+      "bytes": 432,
+      "sha256": "8fe24db7382d38c5f6aa75e47381d6fd4e2da8523258e5134d613158a6020599"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "values",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/values.conf",
+      "device": 66,
+      "inode": 4849689,
+      "bytes": 884,
+      "sha256": "435fb085cf35894eb5ddb36ec02cbcb50d39602d3b06ab8d46805dbdf0dbf53f"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/values.conf",
+      "device": 83,
+      "inode": 10355510,
+      "bytes": 884,
+      "sha256": "435fb085cf35894eb5ddb36ec02cbcb50d39602d3b06ab8d46805dbdf0dbf53f"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  },
+  {
+    "case": "values",
+    "before": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 66,
+      "inode": 4849682,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "restored": {
+      "path": "/tmp/t2268-pair/evidence/extended.uris",
+      "device": 83,
+      "inode": 10355503,
+      "bytes": 460,
+      "sha256": "ec22bfc971bf33b7c526045faf2340e643fccf5c49553974838c161c66df4447"
+    },
+    "byte_identity": true,
+    "historical_physical_continuity": "NOT AVAILABLE: turn workspace reset; archive restoration"
+  }
+]

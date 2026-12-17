@@ -1,0 +1,1772 @@
+[
+  {
+    "case": "public",
+    "tx": 0,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "public",
+    "tx": 1,
+    "uri": "/market?hamper=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "public",
+    "tx": 2,
+    "uri": "/market?HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "public",
+    "tx": 3,
+    "uri": "/market?HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "public",
+    "tx": 4,
+    "uri": "/market?other=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "public",
+    "tx": 5,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "public",
+    "tx": 6,
+    "uri": "/market?HaMpEr=PLUM&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "public",
+    "tx": 7,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "public",
+    "tx": 8,
+    "uri": "/market?hamper=APRICOT&HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "public",
+    "tx": 9,
+    "uri": "/market?HaMpEr=APRICOT&other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "public",
+    "tx": 10,
+    "uri": "/market?other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "public",
+    "tx": 11,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "lower",
+    "tx": 0,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "lower",
+    "tx": 1,
+    "uri": "/market?hamper=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "lower",
+    "tx": 2,
+    "uri": "/market?HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "lower",
+    "tx": 3,
+    "uri": "/market?HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "lower",
+    "tx": 4,
+    "uri": "/market?other=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "lower",
+    "tx": 5,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "lower",
+    "tx": 6,
+    "uri": "/market?HaMpEr=PLUM&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "lower",
+    "tx": 7,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "lower",
+    "tx": 8,
+    "uri": "/market?hamper=APRICOT&HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "lower",
+    "tx": 9,
+    "uri": "/market?HaMpEr=APRICOT&other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "lower",
+    "tx": 10,
+    "uri": "/market?other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "lower",
+    "tx": 11,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "lower",
+    "tx": 12,
+    "uri": "/market?HAMPER=PLUM&hamper=PEACH&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "lower",
+    "tx": 13,
+    "uri": "/market?HaMpEr=APRICOT&hamper=PLUM&HaMpEr=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "lower",
+    "tx": 14,
+    "uri": "/market?other=PLUM&other=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "mixed",
+    "tx": 0,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "mixed",
+    "tx": 1,
+    "uri": "/market?hamper=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "mixed",
+    "tx": 2,
+    "uri": "/market?HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "mixed",
+    "tx": 3,
+    "uri": "/market?HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "mixed",
+    "tx": 4,
+    "uri": "/market?other=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "mixed",
+    "tx": 5,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "mixed",
+    "tx": 6,
+    "uri": "/market?HaMpEr=PLUM&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "mixed",
+    "tx": 7,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "mixed",
+    "tx": 8,
+    "uri": "/market?hamper=APRICOT&HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "mixed",
+    "tx": 9,
+    "uri": "/market?HaMpEr=APRICOT&other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "mixed",
+    "tx": 10,
+    "uri": "/market?other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "mixed",
+    "tx": 11,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "mixed",
+    "tx": 12,
+    "uri": "/market?HAMPER=PLUM&hamper=PEACH&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "mixed",
+    "tx": 13,
+    "uri": "/market?HaMpEr=APRICOT&hamper=PLUM&HaMpEr=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "mixed",
+    "tx": 14,
+    "uri": "/market?other=PLUM&other=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 0,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 1,
+    "uri": "/market?hamper=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 2,
+    "uri": "/market?HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 3,
+    "uri": "/market?HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 4,
+    "uri": "/market?other=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 5,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 6,
+    "uri": "/market?HaMpEr=PLUM&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 7,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 8,
+    "uri": "/market?hamper=APRICOT&HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 9,
+    "uri": "/market?HaMpEr=APRICOT&other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 10,
+    "uri": "/market?other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 11,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 12,
+    "uri": "/market?HAMPER=PLUM&hamper=PEACH&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 13,
+    "uri": "/market?HaMpEr=APRICOT&hamper=PLUM&HaMpEr=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-lower",
+    "tx": 14,
+    "uri": "/market?other=PLUM&other=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 0,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 1,
+    "uri": "/market?hamper=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 2,
+    "uri": "/market?HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 3,
+    "uri": "/market?HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 4,
+    "uri": "/market?other=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 5,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 6,
+    "uri": "/market?HaMpEr=PLUM&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 7,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 8,
+    "uri": "/market?hamper=APRICOT&HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 9,
+    "uri": "/market?HaMpEr=APRICOT&other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 10,
+    "uri": "/market?other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 11,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 12,
+    "uri": "/market?HAMPER=PLUM&hamper=PEACH&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 13,
+    "uri": "/market?HaMpEr=APRICOT&hamper=PLUM&HaMpEr=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "reset-mixed",
+    "tx": 14,
+    "uri": "/market?other=PLUM&other=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "literal",
+    "tx": 0,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "literal",
+    "tx": 1,
+    "uri": "/market?hamper=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "literal",
+    "tx": 2,
+    "uri": "/market?HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "literal",
+    "tx": 3,
+    "uri": "/market?HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "literal",
+    "tx": 4,
+    "uri": "/market?other=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "literal",
+    "tx": 5,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "literal",
+    "tx": 6,
+    "uri": "/market?HaMpEr=PLUM&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "literal",
+    "tx": 7,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "literal",
+    "tx": 8,
+    "uri": "/market?hamper=APRICOT&HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "literal",
+    "tx": 9,
+    "uri": "/market?HaMpEr=APRICOT&other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "literal",
+    "tx": 10,
+    "uri": "/market?other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "literal",
+    "tx": 11,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "literal",
+    "tx": 12,
+    "uri": "/market?HAMPER=PLUM&hamper=PEACH&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "literal",
+    "tx": 13,
+    "uri": "/market?HaMpEr=APRICOT&hamper=PLUM&HaMpEr=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "literal",
+    "tx": 14,
+    "uri": "/market?other=PLUM&other=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-lower",
+    "tx": 0,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-lower",
+    "tx": 1,
+    "uri": "/market?basket=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-lower",
+    "tx": 2,
+    "uri": "/market?BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-lower",
+    "tx": 3,
+    "uri": "/market?BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-lower",
+    "tx": 4,
+    "uri": "/market?other=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-lower",
+    "tx": 5,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-lower",
+    "tx": 6,
+    "uri": "/market?BaSkEt=PEAR&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-lower",
+    "tx": 7,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-lower",
+    "tx": 8,
+    "uri": "/market?basket=MANGO&BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-lower",
+    "tx": 9,
+    "uri": "/market?BaSkEt=MANGO&other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-lower",
+    "tx": 10,
+    "uri": "/market?other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-lower",
+    "tx": 11,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-lower",
+    "tx": 12,
+    "uri": "/market?BASKET=PEAR&basket=MELON&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-lower",
+    "tx": 13,
+    "uri": "/market?BaSkEt=MANGO&basket=PEAR&BaSkEt=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-lower",
+    "tx": 14,
+    "uri": "/market?other=PEAR&other=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 0,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 1,
+    "uri": "/market?basket=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 2,
+    "uri": "/market?BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 3,
+    "uri": "/market?BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 4,
+    "uri": "/market?other=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 5,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 6,
+    "uri": "/market?BaSkEt=PEAR&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 7,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 8,
+    "uri": "/market?basket=MANGO&BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 9,
+    "uri": "/market?BaSkEt=MANGO&other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 10,
+    "uri": "/market?other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 11,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 12,
+    "uri": "/market?BASKET=PEAR&basket=MELON&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 13,
+    "uri": "/market?BaSkEt=MANGO&basket=PEAR&BaSkEt=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-mixed",
+    "tx": 14,
+    "uri": "/market?other=PEAR&other=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 0,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 1,
+    "uri": "/market?basket=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 2,
+    "uri": "/market?BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 3,
+    "uri": "/market?BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 4,
+    "uri": "/market?other=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 5,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 6,
+    "uri": "/market?BaSkEt=PEAR&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 7,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 8,
+    "uri": "/market?basket=MANGO&BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 9,
+    "uri": "/market?BaSkEt=MANGO&other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 10,
+    "uri": "/market?other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 11,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 12,
+    "uri": "/market?BASKET=PEAR&basket=MELON&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 13,
+    "uri": "/market?BaSkEt=MANGO&basket=PEAR&BaSkEt=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-lower",
+    "tx": 14,
+    "uri": "/market?other=PEAR&other=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 0,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 1,
+    "uri": "/market?basket=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 2,
+    "uri": "/market?BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 3,
+    "uri": "/market?BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 4,
+    "uri": "/market?other=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 5,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 6,
+    "uri": "/market?BaSkEt=PEAR&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 7,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 8,
+    "uri": "/market?basket=MANGO&BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 9,
+    "uri": "/market?BaSkEt=MANGO&other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 10,
+    "uri": "/market?other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 11,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 12,
+    "uri": "/market?BASKET=PEAR&basket=MELON&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 13,
+    "uri": "/market?BaSkEt=MANGO&basket=PEAR&BaSkEt=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-reset-mixed",
+    "tx": 14,
+    "uri": "/market?other=PEAR&other=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-literal",
+    "tx": 0,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-literal",
+    "tx": 1,
+    "uri": "/market?basket=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-literal",
+    "tx": 2,
+    "uri": "/market?BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-literal",
+    "tx": 3,
+    "uri": "/market?BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-literal",
+    "tx": 4,
+    "uri": "/market?other=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-literal",
+    "tx": 5,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-literal",
+    "tx": 6,
+    "uri": "/market?BaSkEt=PEAR&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-literal",
+    "tx": 7,
+    "uri": "/market?BaSkEt=MANGO&BaSkEt=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-literal",
+    "tx": 8,
+    "uri": "/market?basket=MANGO&BASKET=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-literal",
+    "tx": 9,
+    "uri": "/market?BaSkEt=MANGO&other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-literal",
+    "tx": 10,
+    "uri": "/market?other=PEAR",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-literal",
+    "tx": 11,
+    "uri": "/market?BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "altered-literal",
+    "tx": 12,
+    "uri": "/market?BASKET=PEAR&basket=MELON&BaSkEt=MANGO",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-literal",
+    "tx": 13,
+    "uri": "/market?BaSkEt=MANGO&basket=PEAR&BaSkEt=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": false
+  },
+  {
+    "case": "altered-literal",
+    "tx": 14,
+    "uri": "/market?other=PEAR&other=MELON",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 0,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 1,
+    "uri": "/market?hamper=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 2,
+    "uri": "/market?HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 3,
+    "uri": "/market?HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 4,
+    "uri": "/market?other=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 5,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 6,
+    "uri": "/market?HaMpEr=PLUM&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 7,
+    "uri": "/market?HaMpEr=APRICOT&HaMpEr=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 8,
+    "uri": "/market?hamper=APRICOT&HAMPER=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 9,
+    "uri": "/market?HaMpEr=APRICOT&other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 10,
+    "uri": "/market?other=PLUM",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 11,
+    "uri": "/market?HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 12,
+    "uri": "/market?HAMPER=PLUM&hamper=PEACH&HaMpEr=APRICOT",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 13,
+    "uri": "/market?HaMpEr=APRICOT&hamper=PLUM&HaMpEr=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": false,
+    "count_equal": true,
+    "limited_projection_equal": true
+  },
+  {
+    "case": "values",
+    "tx": 14,
+    "uri": "/market?other=PLUM&other=PEACH",
+    "native_count_assertion": true,
+    "native_hits_assertion": true,
+    "full_equal": true,
+    "count_equal": true,
+    "limited_projection_equal": true
+  }
+]

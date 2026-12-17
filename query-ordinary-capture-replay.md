@@ -2,7 +2,7 @@
 
 For one ordinary, non-chain `ARGS_GET:<name>` selector with `capture` and capture-dependent `TX` assignments, matching physical query occurrences now carry their own capture subject into immediate assignment expansion. The per-candidate assignment order is the measured ModSecurity v3.0.17 order; dependent assignments see earlier writes from that occurrence and previous occurrences. The public transaction still retains one rule message for this one condition match, and the final capture remains the last applicable operator-traversal capture.
 
-The permanent `t1205_keyed_args_get` integration binary's `repeated_capture_effects` module covers 1/2/3 occurrences, unmatched and duplicate values, interleaved query keys, downstream RHS dependencies, rule-message multiplicity, final capture, fresh transactions, and one-shot labels/custom actions. Existing `multi_match`, scalar and neighboring selector behavior remain separately covered. A miss leaves an uninitialized TX variable absent.
+The permanent `ordinary_macro_setvars` integration binary's `t1205_keyed_args_get::repeated_capture_effects` module covers 1/2/3 occurrences, unmatched and duplicate values, interleaved query keys, downstream RHS dependencies, rule-message multiplicity, final capture, fresh transactions, and one-shot labels/custom actions. Run it individually with `cargo test -p modsec --test ordinary_macro_setvars t1205_keyed_args_get::repeated_capture_effects::`. Existing `multi_match`, scalar and neighboring selector behavior remain separately covered. A miss leaves an uninitialized TX variable absent.
 
 ## Compatibility evidence and limits
 
