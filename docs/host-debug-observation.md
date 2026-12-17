@@ -62,3 +62,20 @@ retained messages or the server-log callback as substitutes for this stream.
 
 Evidence, source references, raw native output, commands, and the remaining
 scope are in [HOST-DEBUG-OBSERVATION-001](../verification/gaps/HOST-DEBUG-OBSERVATION-001.md).
+
+## Ordinary configured inapplicability
+
+`DebugObservationLevel::RuleProcessing` includes Audit and adds level-9
+`rule_skipped:phase:<phase>:rule:<id>:reason:<directive>` records for ordinary
+single pass rules excluded by `SecRuleRemoveById`, `SecRuleRemoveByTag`, or
+`SecRuleRemoveByMsg`. Records preserve rule order around the actual completed
+`rule_evaluated` results, with the same transaction token. They are not matches,
+log-delivery callbacks or retained messages. Neither request bytes nor label
+values are rendered. Existing file levels and rule eligibility are unchanged.
+
+This is a bounded diagnostic projection, not all native level-9 diagnostics.
+Chains, multi-match, control/custom-action rules and connection-phase rules
+remain omitted. Native repeated-evaluation and cross-channel callback/debug
+ordering are not promised. Configured exclusions combined with runtime
+skip/marker controls are outside this measured scope. Paired garden-only raw
+outputs, commands and limits are in `verification/ordinary-rule-processing/`.

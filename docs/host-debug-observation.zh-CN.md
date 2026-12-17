@@ -53,3 +53,17 @@ observed.transaction(Request::new(&method)).process_request_headers()?;
 
 证据、源码位置、原生原始输出、命令与剩余范围见
 [HOST-DEBUG-OBSERVATION-001](../verification/gaps/HOST-DEBUG-OBSERVATION-001.md)。
+
+## 普通配置不适用原因
+
+`DebugObservationLevel::RuleProcessing` 包含 Audit，并新增级别 9 的
+`rule_skipped:phase:<phase>:rule:<id>:reason:<directive>` 记录，用于被
+`SecRuleRemoveById`、`SecRuleRemoveByTag` 或 `SecRuleRemoveByMsg`
+排除的普通单条 pass 规则。记录与实际完成的 `rule_evaluated` 结果保持规则顺序，
+使用相同事务标识。这些记录不表示匹配，也不是日志投递回调或保留消息；不输出
+请求字节或标签值。现有文件日志级别和规则适用性保持不变。
+
+这是有界诊断投影，不覆盖原生级别 9 的全部诊断。链、多次匹配、控制/自定义动作
+规则及连接阶段规则仍不包含在内。不承诺原生重复求值或跨通道回调/调试顺序。
+配置排除与运行时 skip/marker 控制的组合不属于此次实测范围。仅使用合成园艺标签
+的配对原始输出、命令与限制见 `verification/ordinary-rule-processing/`。
