@@ -1546,6 +1546,20 @@ fn modsec_build_is_a_case_insensitive_read_only_scalar() {
         ),
         Outcome::Continue
     );
+    assert_eq!(
+        run(
+            r#"SecRule &MODSEC_BUILD "@eq 1" "id:241304,phase:1,pass""#,
+            Request::new("GET")
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        run(
+            r#"SecRule MODSEC_BUILD "@streq 030017100" "id:241305,phase:1,pass,t:trim,t:lowercase""#,
+            Request::new("GET")
+        ),
+        Outcome::Continue
+    );
     let err = Engine
         .load("SecRule MODSEC_BUILD_COUNT \"@eq 1\" \"id:241302,phase:1,pass\"\n")
         .unwrap_err();
