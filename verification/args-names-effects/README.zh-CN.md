@@ -2,11 +2,13 @@
 
 本证据仅涵盖普通、非链式、非 `multiMatch` 的 `ARGS_NAMES`、`ARGS_GET_NAMES` 和 `ARGS_POST_NAMES` 选择器。不涵盖斜杠选择器、模式、规则链、`multiMatch`、审计记录或 ModSecurity 总体兼容性。
 
-源码 BEFORE 包及公开夹具保存在 `evidence/before/`；其中包含公开评论全文。源码归档 SHA-256 为 `e07e333ef1b2c23635b8aecd596f0d6272bfb539ae6d10a94630b7c601776c9c`。较早的参与设计者 AFTER 包仍保存在 `evidence/after-bare/`。精确生产检查点 `2b0db2f72f6ae9bd78116786933b6357b31c79bf` 已与实际任务 fork BEFORE `34482c9ce239322e5d5be15df22922aa3a923cb2` 配对；源码归档位于 `evidence/after-final/`，文件 `designer-after-final.tar.gz` 的 SHA-256 为 `388ace567a99c8e2e55b95eec2664753b4a3db0997bc2adde94574b0a9550cd9`。归档包含完整原始有序输出、规范化观测、共享夹具/输入、命令、允许记录的版本、端点来源及断言。之后 PR 检查点 `f41c0ea8` 和 `91411d4a` 只更改测试/文档/格式；生产代码与配对的 `2b0db2f` 相同。这些是作者及参与设计者的测量，不是独立审查。
+## 证据索引与端点状态
+
+**当前/最新配对 AFTER 证据为 AFTER5**，不是历史 `REPORT.md` 叙述或更早的 `after*.assertions.txt`。参与设计者 agent-5430 测量精确生产检查点 `2b0db2f72f6ae9bd78116786933b6357b31c79bf`；该提交是本 PR head 的祖先，且 `crates/modsec/src/engine/evaluate.rs` 字节相同。它与实际任务 fork BEFORE `34482c9ce239322e5d5be15df22922aa3a923cb2` 配对。先阅读 `evidence/after-final/AFTER5-REPORT.md`。AFTER5 原始文件名为 `*.native-after5.raw`、`*.rust-after5.raw`；规范化记录为 `*.after5.normalized.json`；七个夹具比较为 `after5.comparison.json`；显式断言为 `after5.assertions.txt`；命令/输出、版本及输入哈希记录分别为 `after5-build-run.log`、`after5-versions.txt`、`after5.inputs-*.sha256`。这些独立文件构成本检出中的源码证据包；此处不存在 `designer-after-final.tar.gz`，不声称有该归档或其摘要。BEFORE 源码包与公开夹具位于 `evidence/before/`，完整公开评论在 `public-comment.md`，源码归档 SHA-256 为 `e07e333ef1b2c23635b8aecd596f0d6272bfb539ae6d10a94630b7c601776c9c`。较早的 `after-bare` 和 AFTER1–AFTER4 文件仅作为历史端点保留。参与设计者证据是作者侧测量，不是独立验证。
 
 公开的精确 `duplicate.conf` 已在 `crates/modsec/tests/request_fields.rs` 中设永久回归：五个成功匹配的查询/表单物理候选会产生五次增量，可由阶段 3 规则 229102 观察；阶段 2 仍仅保留一条消息 229101，内容为 `ARGS_NAMES:PeAcH=peach`。新鲜的仅值负例保留零计数且无消息。根因为通用动作调度器原先未将这些普通名称集合纳入现有候选重放谓词。修复按成功候选调度普通 TX setvar，同时保持规则消息只记录一次。
 
-字面选择器夹具由另一项永久回归单独覆盖。测试断言原始物理拼写 `ARGS_NAMES:PEACH`、精确首条消息/日志数据、两次 TX 效果及查询顺序下的阶段 3 规则 229111，而非选择器文字本身。同一测试反转两个查询项，并断言精确的 `ARGS_NAMES:Peach` TX 身份及阶段 3 见证规则 229113；还包含一个无 TX 写入且无消息的新鲜负例。`2b0db2f` 的配对 BEFORE/AFTER 证据验证了字面精确/反向顺序、单条保留消息、后续 TX 观测及全部七个限定夹具（每端 650 条有序规范化阶段/最终记录；阶段快照并非唯一事件）；完整既有断言通过。原始 native stdout 与 BEFORE 字节一致，Rust stdout 与 AFTER4 一致。证据来自参与设计者，而非独立审查者。结论仅适用于这些有限合成用例，不作总体兼容性声明。
+字面选择器夹具由另一项永久回归单独覆盖。测试断言原始物理拼写 `ARGS_NAMES:PEACH`、精确首条消息/日志数据、两次 TX 效果及查询顺序下的阶段 3 规则 229111，而非选择器文字本身。同一测试反转两个查询项，并断言精确的 `ARGS_NAMES:Peach` TX 身份及阶段 3 见证规则 229113；还包含一个无 TX 写入且无消息的新鲜负例。最新 AFTER5 的 `2b0db2f` 配对 BEFORE/AFTER 证据验证了字面精确/反向顺序、单条保留消息、后续 TX 观测及全部七个限定夹具（每端 650 条有序规范化阶段/最终记录；阶段快照并非唯一事件）；完整既有断言通过。AFTER5 中，原始 native stdout 与 BEFORE 字节一致，Rust stdout 与 AFTER4 一致。证据来自参与设计者，而非独立审查者。结论仅适用于这些有限合成用例，不作总体兼容性声明。
 
 验证：`cargo test --workspace --locked` 在 `841dfa4f4fc3eca98c52da7961f63ed327d7e573` 通过；同一生产内容的 `cargo clippy --workspace --all-targets --locked -- -D warnings` 通过。`cargo +nightly fmt --all -- --check` 首次发现新增代码格式问题，修复后在 `5839b160899a7c29a755c6217c89c54faef9054e` 通过。`request_fields` 二进制在该 SHA 下 100 项测试全部通过。工作区测试包含既有 §2.1 phase1 测试；可直接运行 `cargo test -p modsec --test phase1 --locked`。
 
