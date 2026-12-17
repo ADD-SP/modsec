@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "unit-replay"))
 from test_native_transform_kat import runner
-from replay_transformations import replay_entry, run_adapter
+from replay_transformations import replay_bound_entry, run_adapter
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = (("lowercase", b"ApPlE", b"apple"), ("none", b"PeAr", b"PeAr"),
@@ -52,16 +52,12 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
         native_rows = runner.replay_cases([("synthetic-fruit", native_cases, "transformations",
                                             digest, list(range(len(native_cases))), source_bytes)], native_invoke)
         for i, ((name, value, _), wanted) in enumerate(zip(CASES, expected)):
-            base = {"source": "synthetic-fruit", "source_path": source_path,
-                    "ordinal": i, "case": {"type": "tfn", "name": name, "input": value.decode("ascii"),
-                                             "output": wanted.decode("ascii")}}
-            # Replay uses a detached immutable snapshot as its source path.
-            # This prevents a filesystem mutation from changing the Rust
-            # producer's digest after native measurement.
-            snapshot_fixture = Path(tmp) / f"rust-source-{i}.input"
-            snapshot_fixture.write_bytes(source_bytes)
-            base["source_path"] = snapshot_fixture.relative_to(ROOT).as_posix()
-            rust = replay_entry(base, rust_invoke)
+            declared_case = {"type": "tfn", "name": name, "input": value.decode("ascii"),
+                             "output": wanted.decode("ascii")}
+            # Bind the actual Rust producer observation to these exact trusted
+            # in-memory source bytes and occurrence before invoking it.
+            rust = replay_bound_entry(source_bytes, "synthetic-fruit", i,
+                                      declared_case, rust_invoke)
             native = native_rows[i] if i < len(native_rows) else {}
             # Neither producer may borrow another case's output or survive a
             # changed source. Ordinal and producer-specific input are checked.

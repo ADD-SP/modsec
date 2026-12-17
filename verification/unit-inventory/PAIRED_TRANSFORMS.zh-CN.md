@@ -36,3 +36,7 @@ source、ordinal 与 case 身份。adapter 是内存中的 lowercase feeder，�
 # 来源出现位置绑定
 
 `replay_bound_entry(source_bytes, source_identity, ordinal, declared_case, feeder)` 在调用现有重放路径前，按精确的从零开始位置检查所提供 JSON 字节，并使用保留 JSON 类型的结构相等比较。重复的相同用例仍是不同位置。这仅建立调用方关联；字节和身份由调用方提供，并非真实性认证。旧 `replay_entry` 和仅摘要行为仍可用，但本身不会把声明用例绑定到序号。
+
+## Rust 生产器的来源绑定集成（T-2081）
+
+合成配对路径现在将手工构造的内存 JSON 字节及其精确位置，通过 `replay_bound_entry` 绑定后再调用现有 Rust 单元回放适配器。因此报告使用 Rust 生产器在绑定位置产生的字节观测，而非内存转换模拟或脱离来源的文件快照。这仅证明调用方提供数据的位置关联，不认证来源真实性，也不证明与原生/ModSecurity 完全兼容。现有固定水果输入和适配器限制仍然适用；不支持或不可用的观测不会被提升为通过。
