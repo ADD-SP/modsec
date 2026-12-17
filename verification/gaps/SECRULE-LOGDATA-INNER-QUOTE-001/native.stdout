@@ -1,0 +1,8 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/gaps/SECRULE-LOGDATA-INNER-QUOTE-001/input.conf bytes=335 load=3 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=31940 message="fruit" data="fruit \"label\""
+id=31941 message="readback" data="plum"
+id=31942 message="comma" data="fruit, \"label\""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
