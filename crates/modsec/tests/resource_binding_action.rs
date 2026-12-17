@@ -92,6 +92,23 @@ fn retained_logdata_expands_bound_resource_members_and_missing_controls() {
 }
 
 #[test]
+fn retained_logdata_expands_qualified_resource_dot_alias_only() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:78111,phase:1,pass,log,initcol:resource=fruit\"\n",
+        "SecAction \"id:78112,phase:1,pass,log,setvar:resource.label=plum\"\n",
+        "SecAction \"id:78113,phase:1,pass,log,msg:'readback',logdata:'label=%{RESOURCE.label};colon=%{RESOURCE:label};absent=%{RESOURCE.missing}'\"\n",
+        "SecRule RESOURCE:label \"@streq plum\" \"id:78114,phase:1,pass,log,msg:'later readback'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    let retained = messages.iter().find(|m| m.rule_id.to_string() == "78113").unwrap();
+    assert_eq!(retained.logdata.as_deref(), Some("label=plum;colon=plum;absent="));
+    assert!(messages.iter().any(|m| m.rule_id.to_string() == "78114"));
+}
+
+#[test]
 fn retained_logdata_reads_committed_resource_and_preserves_absent_or_changed_values() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
