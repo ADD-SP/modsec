@@ -143,6 +143,48 @@ fn ordinary_request_header_name_patterns_retain_associated_values_and_effects() 
 }
 
 #[test]
+fn ordinary_request_header_names_pattern_replays_effects_in_header_order() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:63820,phase:1,pass,nolog,setvar:TX.trace=seed\"\n",
+            "SecRule REQUEST_HEADERS_NAMES:/^X-((Salak))$/ \"@rx ^x-salak$\" \"id:63821,phase:1,t:lowercase,pass,log,msg:'names',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME}:%{MATCHED_VAR}\"\n",
+            "SecAction \"id:63822,phase:1,pass,log,msg:'names-effects',logdata:'%{TX.trace}'\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Salak",
+            value: b"Salak",
+        },
+        Header {
+            name: b"X-Sapote",
+            value: b"Sapote",
+        },
+        Header {
+            name: b"x-salak",
+            value: b"Feijoa",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let selected: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter(|message| message.rule_id == 63821)
+        .collect();
+    assert_eq!(selected.len(), 1);
+    assert_eq!(tx.messages().last().unwrap().rule_id, 63822);
+    assert_eq!(
+        tx.message_logdata_bytes(tx.messages().len() - 1),
+        Some(
+            b"seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak"
+                .as_slice()
+        )
+    );
+}
+
+#[test]
 fn response_header_name_selector_runs_in_phase_three_and_is_transaction_local() {
     let rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_HEADERS_NAMES:X-Fruit \"@streq X-Fruit\" \"id:63806,phase:3,deny,status:453\"\n").unwrap();
     let hit_headers = [Header {
