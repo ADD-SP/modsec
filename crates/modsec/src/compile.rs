@@ -2669,6 +2669,7 @@ pub(super) fn compile(
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
                     RuleCondition::TxValue {
                         name: name.to_owned(),
+                        updated_targets: Vec::new(),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -3483,6 +3484,12 @@ pub(super) fn compile(
             if rule.message.as_deref() != Some(message.as_str()) {
                 continue;
             }
+            if matches!(rule.condition, RuleCondition::TxValue { .. }) && rule.multi_match {
+                return Err(LoadError::unsupported(
+                    line,
+                    "multiMatch with scalar TX target updates is unsupported",
+                ));
+            }
             match &mut rule.condition {
                 RuleCondition::RequestVariables {
                     selectors,
@@ -3498,6 +3505,42 @@ pub(super) fn compile(
                     }
                     updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
+                }
+                RuleCondition::TxValue {
+                    updated_targets,
+                    operator,
+                    negated,
+                    ..
+                } => {
+                    if parsed.len() != 1
+                        || parsed[0].excluded
+                        || parsed[0].selector.is_none()
+                        || parsed[0].selector.is_some_and(|selector| {
+                            selector.starts_with('/') && selector.ends_with('/')
+                        })
+                        || !matches!(
+                            parsed[0].variable.to_ascii_uppercase().as_str(),
+                            "ARGS" | "ARGS_GET" | "ARGS_POST"
+                        )
+                    {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "scalar TX message updates support one positive named argument selector",
+                        ));
+                    }
+                    if *negated || matches!(operator, MethodOperator::Regex { negated: true, .. }) {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "negated scalar TX target updates are unsupported",
+                        ));
+                    }
+                    if !matches!(operator, MethodOperator::String(_)) {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "scalar TX message target updates currently support string operators only",
+                        ));
+                    }
+                    updated_targets.push(addition.clone());
                 }
                 _ => {
                     return Err(LoadError::unsupported(

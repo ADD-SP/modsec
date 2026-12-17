@@ -1,0 +1,4 @@
+scalar-multimatch	/?seed=QuInCe&added=plum
+added-multimatch	/?seed=pear&added=QuInCe
+both-multimatch	/?seed=QuInCe&added=QuInCe
+neither-multimatch	/?seed=plum&added=plum

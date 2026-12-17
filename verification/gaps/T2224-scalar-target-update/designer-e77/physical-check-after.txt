@@ -1,0 +1,13 @@
+/tmp/t2224pairs/fixtures/args-id.conf: OK
+/tmp/t2224pairs/fixtures/args-msg.conf: OK
+/tmp/t2224pairs/fixtures/args-tag.conf: OK
+/tmp/t2224pairs/fixtures/scalar-absent-label.conf: OK
+/tmp/t2224pairs/fixtures/scalar-allargs-msg.conf: OK
+/tmp/t2224pairs/fixtures/scalar-changed-label.conf: OK
+/tmp/t2224pairs/fixtures/scalar-count-msg.conf: OK
+/tmp/t2224pairs/fixtures/scalar-dot-msg.conf: OK
+/tmp/t2224pairs/fixtures/scalar-id.conf: OK
+/tmp/t2224pairs/fixtures/scalar-msg-multimatch.conf: OK
+/tmp/t2224pairs/fixtures/scalar-msg.conf: OK
+/tmp/t2224pairs/fixtures/scalar-no-update.conf: OK
+/tmp/t2224pairs/fixtures/scalar-tag.conf: OK

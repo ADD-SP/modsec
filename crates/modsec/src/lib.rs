@@ -1327,6 +1327,8 @@ enum RuleCondition {
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
         name: String,
+        /// Positive named argument selectors appended by SecRuleUpdateTargetByMsg.
+        updated_targets: Vec<String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,

@@ -1,0 +1,9 @@
+error[E0463]: can't find crate for `modsec`
+ --> /tmp/t2224-5c361-paired/clients/scalar_target_measure.rs:1:5
+  |
+1 | use modsec::{Engine, Request};
+  |     ^^^^^^ can't find crate
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0463`.
