@@ -1,0 +1,20 @@
+## Reproducer detail for supplemental observation (existing runs; no rerun)
+
+Fixture rules (loaded unchanged by both engines):
+```apache
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:249611,phase:1,pass,nolog,setvar:TX.plum=guava,setvar:TX.mango=kiwi"
+SecRule TX "@rx ^(guava|kiwi)$" "id:249612,phase:1,pass,log,msg:'fresh fruit pair',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.echo=%{MATCHED_VAR}"
+SecRule TX:echo "@streq kiwi" "id:249613,phase:1,pass,log,msg:'fresh echo',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+```
+
+Reproduction procedure and input sequence:
+1. Rust: in a temporary Cargo consumer with exact path dependency `modsec={path="/workspace/crates/modsec"}`, load the above text using `Engine::load`. The existing consumer was run with `cargo generate-lockfile --offline --manifest-path /tmp/t2501-cargo/Cargo.toml`, then `CARGO_TARGET_DIR=/workspace/target cargo run --locked --offline --manifest-path /tmp/t2501-cargo/Cargo.toml`. For each input below, create a fresh transaction with `transaction(Request::with_uri(...))`, call `process_request_headers()`, then inspect public `messages()`; do not reuse the transaction.
+2. Native: use the existing unmodified Appendix A harness, compile with `g++ -std=c++17 verification/whole-tx-logdata/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t2501-native`, load identical text as `/tmp/t2501-extra.conf`, and run `/tmp/t2501-native text /tmp/t2501-extra.conf`. The harness constructs a fresh `Transaction(&engine, &rules, nullptr)` for each method, calls `processURI("/fruit", method, "HTTP/1.1")`, then `processRequestHeaders()` and reads its rule messages.
+3. In order, run the three independent requests `(method="POST", uri="/fruit")`, `("GET","/fruit")`, `("POST","/fruit")`; no request body or headers are added. Record phase/intervention and each message's rule ID, message, and logdata.
+
+Observed results already recorded: Rust: each POST emitted only rule 249612, message `fresh fruit pair`, data `TX:plum|guava`; GET emitted no messages. Native v3.0.17: each POST emitted rules 249612 and 249613 with `TX:mango|kiwi` and `TX:echo|kiwi`; GET emitted no messages. Rust phases were Continue and no intervention; native also reported no intervention. This is a distinct ordinary benign discrepancy in retained logdata and subsequent TX:echo readback/message. It is cumulative at integrated SHA `366a511c5df12be54ee81fcb3d5a482d6bc8ca6e`, with #1193/#1199 integrated; it does not attribute cause to any individual PR.
+
+Evidence artifacts: primary detailed record `c5d99fe1-84b4-417e-9b9b-b35cde2a58e6`; original native-run record `3f41fdd5-69eb-4e99-b5dc-ad4fc9043301`. Native run was not repeated for this public reproduction detail.
+
+<!-- kon-swarm:8093a134ac2d1239665cb0f638166d87dbaa7b5e0164f86638590e77e71069be -->
