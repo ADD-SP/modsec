@@ -1,0 +1,87 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.70s
+     Running tests/chained_rules.rs (target/debug/build/modsec/eb798566e77213df/out/chained_rules-eb798566e77213df)
+
+running 79 tests
+test borrowed_non_static_request_and_chain_observer_are_sendable_in_scoped_thread ... ok
+test actionless_final_continuation_terminates_explicit_chain ... ok
+test chain_continuation_cannot_cross_a_directive ... ok
+test chain_dynamic_metadata::completed_chain_retains_dynamic_child_metadata_on_starter_identity ... ok
+test chain_dynamic_metadata::default_tag_occurrences_follow_each_member_for_three_link_chain ... ok
+test chain_dynamic_metadata::inherited_default_tags_are_retained_once_per_successful_chain_member ... ok
+test chain_dynamic_metadata::inherited_tag_order_is_independent_of_default_declaration_placement ... ok
+test chain_dynamic_metadata::standalone_and_no_default_tag_controls_are_unchanged ... ok
+test chain_observer_reports_only_performed_writes_and_preserves_member_context ... ok
+test chain_message_uses_effective_literal_metadata_without_changing_starter_identity ... ok
+test chained_member_capture_is_owned_by_the_matching_member ... ok
+test completed_chain_before_action_and_later_rule_keeps_ordered_effects ... ok
+test chain_write_observation_is_ordered_opt_in_and_transaction_local ... ok
+test default_action_between_chain_members_preserves_chain ... ok
+test disruptive_actions_on_chain_children_are_rejected ... ok
+test each_chain_member_uses_its_own_transformation_policy ... ok
+test grouped_conditions_capture_only_on_complete_match ... ok
+test interrupted_or_unterminated_chains_are_rejected ... ok
+test later_matching_chain_member_replaces_prior_member_capture ... ok
+test multi_match::method_return::scalar_method_returning_to_prior_value_emits_new_round ... ok
+test measured_default_action_boundary_fixtures_preserve_chain_members ... ok
+test multi_match::mixed_query_method_multi_match_replays_successful_rounds ... ok
+test multi_match::multi_match_exposes_successive_transforms_once_to_later_rules ... ok
+test multi_match::multi_match_still_rejects_ip_conditions ... ok
+test multi_match::named_argument_count_multi_match_checks_original_and_ordered_intermediate_rounds ... ok
+test multi_match::named_argument_count_multi_match_retains_original_and_checks_repeated_rounds_once ... ok
+test multi_match::mixed_query_replay_composes_with_early_chain_and_whole_rule_rounds ... ok
+test multi_match::named_query_multi_match_orders_physical_occurrences_before_transform_rounds ... ok
+test multi_match::named_query_pattern_selection_combines_with_multi_match_effects ... ok
+test multi_match::ordinary_mixed_query_method_reversed_order_and_misses_are_isolated ... ok
+test multi_match::ordinary_mixed_query_method_without_capture_keeps_single_retained_message ... ok
+test multi_match::ordinary_mixed_multiple_query_selectors_follow_each_selector_order ... ok
+test multi_match::ordinary_mixed_query_retained_match_fix_preserves_capture_value ... ok
+test multi_match::ordinary_named_query_and_method_replay_successes_in_selector_order ... ok
+test multi_match::ordinary_mixed_query_retained_metadata_uses_last_success_not_capture_context ... ok
+test multi_match::ordinary_post_and_method_replay_effects_in_phase_two ... ok
+test multi_match::ordinary_query_method_replay_coexists_with_slash_query_name_selector ... ok
+test multi_match::ordinary_query_method_replay_coexists_with_get_name_patterns ... ok
+test multi_match::ordinary_query_method_replay_preserves_chain_starter_effects ... ok
+test multi_match::ordinary_query_success_rounds_replay_capture_actions_and_retained_records ... ok
+test multi_match::ordinary_query_multi_match_preserves_success_multiplicity_and_controls ... ok
+test multi_match::public_1090_multiple_selector_examples::exact_public_post_multiple_occurrence_effects_and_later_readback ... ok
+test multi_match::public_1090_multiple_selector_examples::exact_public_get_missing_and_present_third_key ... ok
+test multi_match::rules_without_multi_match_keep_final_transform_only_semantics ... ok
+test multi_match::repeated_and_identity_rounds_run_actions_only_once_and_none_resets ... ok
+test multi_match::scalar_method_identity_multi_match_does_not_duplicate_success_effects ... ok
+test multi_match::scalar_method_multi_match_replays_distinct_successful_transformations ... ok
+test multi_match::scalar_tx_multi_match_checks_each_round_without_mutating_value ... ok
+test multi_match_method_return::scalar_method_returning_to_prior_value_emits_new_round ... ok
+test observer_keeps_documented_non_chain_assignment_scope ... ok
+test multiple_chain_members_keep_starter_identity_and_ordered_actions ... ok
+test omitted_action_terminal_chain_link_rejects_a_later_rule_but_empty_list_does_not ... ok
+test omitted_action_boundary_distinguishes_a_blank_line_from_comment_or_eof ... ok
+test ordinary_open_chain_before_sec_action_is_independent_and_suppressed ... ok
+test opt_in_observes_successful_chain_writes_before_later_miss_only ... ok
+test ordinary_tx_delete_runs_on_matching_chain_member_even_if_chain_later_misses ... ok
+test pending_chain_crosses_actions_and_attaches_later_idless_child ... ok
+test query_candidate_effects::interior_query_chain_multi_match_remains_an_open_native_difference ... ignored, Open gap: interior query-member multiMatch propagation is measured to differ from native v3.0.17; retained as a regression witness, not a claimed pass.
+test pending_chain_does_not_cross_component_signature ... ok
+test query_candidate_effects::negated_query_chain_applies_effects_per_effectively_matching_candidate ... ok
+test query_candidate_effects::ordinary_query_chain_rejects_invalid_rule_source ... ok
+test query_candidate_effects::positive_pattern_selected_query_chain_updates_later_tx_state ... ok
+test query_candidate_effects::query_chain_starter_commits_each_success_before_late_gate ... ok
+test replay_design_trial::equal_pear_order_and_fresh_transactions ... ok
+test replay_design_trial::mixed_actions_execute_once_around_adjacent_runs ... ok
+test replay_design_trial::ordinary_named_query_replays_capture_dependent_assignments_per_occurrence ... ok
+test query_candidate_effects::ordinary_query_chain_candidate_effects ... ok
+test replay_design_trial::query_chain_and_single_assignment_are_unchanged ... ok
+test reported_x_fruit_omitted_continuation_and_controls ... ok
+test seeded_child_value_controls_chain_continuation ... ok
+test starter_disruption_and_metadata_are_conditional_on_complete_chain ... ok
+test starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss ... ok
+test target_update_between_chain_members_does_not_break_chain ... ok
+test starter_setvar_runs_before_child_and_terminal_setvar_runs_after_full_match ... ok
+test terminal_actions_run_only_when_all_chain_members_match ... ok
+test terminal_chain_actions_keep_ordered_setvar_and_skip_behavior ... ok
+test tx_chain_child_assignment_is_visible_after_a_later_link_misses ... ok
+test tx_chain_operand::tx_chain_operand_context_does_not_leak_to_later_independent_rule_or_transaction ... ok
+test tx_chain_operand::tx_chain_string_operand_uses_latest_transformed_match_context ... ok
+
+test result: ok. 78 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s
+

@@ -1,0 +1,5 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+cargo 1.102.0-nightly (7eba9fe95 2026-12-11)
+Linux 2779f53c8699 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+cat: .cargo/config.toml: No such file or directory

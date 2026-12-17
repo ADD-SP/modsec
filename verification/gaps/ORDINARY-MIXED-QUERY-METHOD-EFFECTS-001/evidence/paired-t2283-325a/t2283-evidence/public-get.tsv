@@ -1,0 +1,3 @@
+Guava	/orchard?basket=Lychee	seed=Stone
+Guava	/orchard?basket=Lychee&extra=Guava	seed=Stone
+GET	/orchard?basket=Stone	seed=Stone

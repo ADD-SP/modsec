@@ -131,3 +131,87 @@ fn query_provenance_boundaries_and_parser_failure() {
     assert!(tx.messages().is_empty());
     assert_eq!(tx.message_match_reason(0), None);
 }
+
+#[test]
+fn substring_origin_delivery_composes_with_mixed_query_method_effects() {
+    // The singleton origin path and mixed selector replay are distinct gates,
+    // but share request candidates, retained metadata, TX and host delivery.
+    let trace = Trace::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:fruit \"@contains pear\" \"id:228311,phase:1,pass,log,t:none,msg:origin\"\n",
+        "SecRule ARGS_GET:fruit|REQUEST_METHOD|ARGS_GET:extra|ARGS_GET:missing \"@rx ^(pear|ripepearpear|plum)$\" \"id:228312,phase:1,pass,log,capture,t:none,msg:mixed,logdata:'n=%{TX.n};path=%{TX.path};name=%{MATCHED_VAR_NAME};cap=%{TX.1}',setvar:TX.n=+1,setvar:'TX.path=%{TX.path}/%{TX.1}'\"\n",
+        "SecAction \"id:228313,phase:2,pass,log,msg:later,logdata:'n=%{TX.n};path=%{TX.path};cap=%{TX.1}'\"\n",
+    )).unwrap().with_phase_observer(trace.clone());
+    for (uri, reference, count, path, capture, name) in [
+        (
+            "/basket?fruit=ripepearpear&fruit=plum&extra=plum",
+            Some("o4,4v19,12"),
+            "4",
+            "/plum/ripepearpear/pear/plum",
+            "plum",
+            "ARGS_GET:extra",
+        ),
+        (
+            "/basket?fruit=plum&fruit=ripepearpear",
+            Some("o4,4v30,12"),
+            "3",
+            "/ripepearpear/plum/pear",
+            "pear",
+            "REQUEST_METHOD",
+        ),
+        (
+            "/basket?fruit=&extra=Stone",
+            None,
+            "1",
+            "/pear",
+            "pear",
+            "REQUEST_METHOD",
+        ),
+    ] {
+        trace.0.lock().unwrap().clear();
+        let mut tx = rules.transaction(Request::with_uri(b"pear", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let origin_count = usize::from(reference.is_some());
+        assert_eq!(tx.messages().len(), origin_count + 1);
+        if let Some(reference) = reference {
+            let Some(MatchReason::ArgumentSubstring(facts)) = tx.message_match_reason(0) else {
+                panic!("missing singleton origin");
+            };
+            assert_eq!(facts.reference(), reference);
+            assert_eq!(facts.subject, b"ripepearpear");
+            assert_eq!(facts.matched_name, b"ARGS_GET:fruit");
+        }
+        assert_eq!(tx.message_match_reason(origin_count), None);
+        let mixed = &tx.messages()[origin_count];
+        assert_eq!(mixed.rule_id, 228312);
+        assert_eq!(
+            mixed.logdata.as_deref(),
+            Some(format!("n={count};path={path};name={name};cap={capture}").as_str())
+        );
+        assert_eq!(tx.tx_get("TX.n").unwrap(), Some(count.as_bytes()));
+        assert_eq!(tx.tx_get("TX.path").unwrap(), Some(path.as_bytes()));
+        assert_eq!(tx.tx_get("TX.1").unwrap(), Some(capture.as_bytes()));
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().last().unwrap().logdata.as_deref(),
+            Some(format!("n={count};path={path};cap={capture}").as_str())
+        );
+        assert_eq!(tx.message_match_reason(origin_count + 1), None);
+        let deliveries = trace.0.lock().unwrap();
+        assert_eq!(deliveries.len(), origin_count + 2);
+        for (occurrence, (transaction, observed_occurrence, reason)) in
+            deliveries.iter().enumerate()
+        {
+            assert_eq!(
+                *transaction,
+                tx.message_contexts()[occurrence].transaction_id
+            );
+            assert_eq!(*observed_occurrence, occurrence);
+            assert_eq!(
+                reason.as_deref(),
+                if occurrence == 0 { reference } else { None }
+            );
+        }
+    }
+}

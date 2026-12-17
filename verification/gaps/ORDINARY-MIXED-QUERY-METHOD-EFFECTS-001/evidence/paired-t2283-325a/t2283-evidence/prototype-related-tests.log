@@ -1,0 +1,99 @@
+   Compiling modsec v0.1.0 (/tmp/t2283-prototype/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.94s
+     Running tests/arguments.rs (/tmp/t2283-after-src/target/debug/build/modsec/9cb421415871344f/out/arguments-9cb421415871344f)
+
+running 39 tests
+test args_names_text_macro::empty_form_body_does_not_create_names ... ok
+test args_names_json_probe::json_argument_name_selector_and_prefix_observation ... ok
+test args_names_text_macro::retained_macro_tracks_first_name_for_empty_ordered_and_duplicate_queries ... ok
+test args_names_text_macro::retained_macro_with_form_names_and_query_precedence ... ok
+test json_argument_limit::json_count_caps_combined_arguments_and_preserves_processor_error ... ok
+test json_argument_limit::json_no_files_cap_sets_body_error_without_failing_the_processor ... ok
+test json_argument_limit::non_json_body_processor_status_stays_empty ... ok
+test json_args_membership::explicit_json_arguments_are_combined_but_not_post_form_arguments ... ok
+test json_argument_limit::plain_unknown_format_status_is_zero_through_phase_three ... ok
+test json_argument_limit::processor_error_message_is_distinct_from_body_policy_diagnostic ... ok
+test json_argument_limit::retained_logdata_expands_request_processor_state_and_preserves_unset ... ok
+test json_argument_limit::original_t1318_common_fixture_loads_without_running_phases ... ok
+test keyword_case::lowercase_controls_have_the_same_retained_effect ... ok
+test keyword_case::mixed_case_identifier_and_phase_are_recognized_without_rewriting_payloads ... ok
+test keyword_case::mixed_case_keywords_work_in_ordered_labeled_sources ... ok
+test keyword_case::unknown_action_names_remain_rejected ... ok
+test keyword_case::mixed_case_keywords_work_through_file_loader ... ok
+test method_units::composed_default_does_not_change_rules_before_its_declaration ... ok
+test method_units::composed_default_message_origins_follow_each_source_unit_not_synthetic_order ... ok
+test method_units::composed_defaults_apply_hex_encode_in_unit_order_and_keep_t_none_reset ... ok
+test method_units::composed_defaults_do_not_shift_rule_message_origin_lines ... ok
+test method_units::composed_phase_defaults_preserve_unit_transform_order_and_t_none ... ok
+test method_units::continuation_stops_at_each_unit_boundary_and_failed_candidate_is_atomic ... ok
+test method_units::composed_defaults_preserve_noncommuting_and_repeated_transform_order ... ok
+test method_units::duplicate_ids_across_units_are_rejected ... ok
+test method_units::escaped_quotes_cannot_confuse_split_chain_detection ... ok
+test method_units::empty_first_unit_and_second_unit_rule_origin_are_preserved ... ok
+test method_units::first_and_second_unit_rules_retain_source_order_and_origin ... ok
+test method_units::first_explicit_mode_controls_distinct_method_unit ... ok
+test method_units::literal_chain_in_message_is_not_chain_action ... ok
+test method_units::first_matching_unit_rule_wins_before_later_deny ... ok
+test method_units::one_phase_one_default_transforms_matching_methods_across_units ... ok
+test method_units::named_query_text_units_match_trimmed_lowercase_values_in_order ... ok
+test method_units::ordered_three_unit_sources_preserve_order_and_skip_nonmatching_middle ... ok
+test method_units::rejects_out_of_scope_directives_and_preserves_origin_diagnostic ... ok
+test method_units::ordinary_sources_still_reject_duplicate_defaults_and_composed_units_are_reusable ... ok
+test method_units::repeated_unit_names_do_not_hide_duplicate_id_diagnostic ... ok
+test method_units::unsupported_or_duplicate_candidate_defaults_keep_source_typed_diagnostics ... ok
+test method_units::reordering_and_repeated_labels_keep_input_order ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/chained_rules.rs (/tmp/t2283-after-src/target/debug/build/modsec/4ef693b345987670/out/chained_rules-4ef693b345987670)
+
+running 37 tests
+test actionless_final_continuation_terminates_explicit_chain ... ok
+test borrowed_non_static_request_and_chain_observer_are_sendable_in_scoped_thread ... ok
+test chain_continuation_cannot_cross_a_directive ... ok
+test chain_observer_reports_only_performed_writes_and_preserves_member_context ... ok
+test chain_message_uses_effective_literal_metadata_without_changing_starter_identity ... ok
+test chained_member_capture_is_owned_by_the_matching_member ... ok
+test chain_write_observation_is_ordered_opt_in_and_transaction_local ... ok
+test completed_chain_before_action_and_later_rule_keeps_ordered_effects ... ok
+test default_action_between_chain_members_preserves_chain ... ok
+test disruptive_actions_on_chain_children_are_rejected ... ok
+test each_chain_member_uses_its_own_transformation_policy ... ok
+test grouped_conditions_capture_only_on_complete_match ... ok
+test interrupted_or_unterminated_chains_are_rejected ... ok
+test later_matching_chain_member_replaces_prior_member_capture ... ok
+test measured_default_action_boundary_fixtures_preserve_chain_members ... ok
+test multiple_chain_members_keep_starter_identity_and_ordered_actions ... ok
+test observer_keeps_documented_non_chain_assignment_scope ... ok
+test omitted_action_terminal_chain_link_rejects_a_later_rule_but_empty_list_does_not ... ok
+test omitted_action_boundary_distinguishes_a_blank_line_from_comment_or_eof ... ok
+test opt_in_observes_successful_chain_writes_before_later_miss_only ... ok
+test ordinary_open_chain_before_sec_action_is_independent_and_suppressed ... ok
+test ordinary_tx_delete_runs_on_matching_chain_member_even_if_chain_later_misses ... ok
+test pending_chain_crosses_actions_and_attaches_later_idless_child ... ok
+test pending_chain_does_not_cross_component_signature ... ok
+test query_candidate_effects::negated_query_chain_applies_effects_per_effectively_matching_candidate ... ok
+test query_candidate_effects::ordinary_query_chain_rejects_invalid_rule_source ... ok
+test query_candidate_effects::positive_pattern_selected_query_chain_updates_later_tx_state ... ok
+test reported_x_fruit_omitted_continuation_and_controls ... ok
+test seeded_child_value_controls_chain_continuation ... ok
+test starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss ... ok
+test starter_disruption_and_metadata_are_conditional_on_complete_chain ... ok
+test starter_setvar_runs_before_child_and_terminal_setvar_runs_after_full_match ... ok
+test target_update_between_chain_members_does_not_break_chain ... ok
+test terminal_actions_run_only_when_all_chain_members_match ... ok
+test terminal_chain_actions_keep_ordered_setvar_and_skip_behavior ... ok
+test tx_chain_child_assignment_is_visible_after_a_later_link_misses ... ok
+test query_candidate_effects::ordinary_query_chain_candidate_effects ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/standalone_argument_candidate_setvar.rs (/tmp/t2283-after-src/target/debug/build/modsec/768a4c75a4a7b95a/out/standalone_argument_candidate_setvar-768a4c75a4a7b95a)
+
+running 3 tests
+test adjacent_query_tx_assignments_run_candidate_major_in_source_order ... ok
+test bare_query_evaluation_groups_repeated_keys_and_retains_final_metadata ... ok
+test standalone_query_candidate_effects_preserve_multiplicity_and_transaction_isolation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

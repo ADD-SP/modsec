@@ -33,3 +33,13 @@
 - Status: author-fixed, OPEN pending independent current-head/integrated checks.
   Agent-5897 requested to enable the original ignored regression after integration.
   No broad capture, mixed selector, chain or multiMatch closure claimed.
+
+## #1096 integrated regression activation
+
+- Main 690175e649c6e29bf286462353db68391682f857 actually includes #1236.
+- The original grouped entry point above is active (no ignore) and passed its
+  targeted locked run after integration. Original input and Basket assertion
+  remain; additional header metadata/count and later-phase assertions pass.
+- Historical open/ignored statements above describe their recorded endpoints.
+  Current status remains author-fixed/open pending independent integrated checks;
+  this activation is not independent closure evidence.

@@ -732,6 +732,7 @@ pub(super) fn request_headers(
         let mut query_round_captures = Vec::new();
         let mut ordinary_query_capture_replay = false;
         let mut ordinary_post_capture_replay = false;
+        let mut ordinary_mixed_effects = false;
         let early_query_rounds = is_chain
             && matches!(conditions(&rule.condition).next(),
                 Some((RuleCondition::RequestVariables { selectors, operator, negated: false, .. }, _, Some(true), Some(_)))
@@ -862,17 +863,25 @@ pub(super) fn request_headers(
                         RuleCondition::RequestVariables { selectors, operator, negated, .. }
                         if (selectors.len() == 1
                             && selectors.iter().all(|selector| {
-                                ordinary_query_effect_selector( selector)
-                                    || selector.eq_ignore_ascii_case("ARGS_NAMES") || selector.eq_ignore_ascii_case("ARGS_GET_NAMES")|| selector.eq_ignore_ascii_case("ARGS_POST_NAMES" )
+                                ordinary_query_effect_selector(selector)
+                                    || selector.eq_ignore_ascii_case("ARGS_NAMES")
+                                    || selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    || selector.eq_ignore_ascii_case("ARGS_POST_NAMES")
                             })
-                            || (selectors.len() == 2
+                            || (selectors.len() >= 2
                                 && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                                && selectors.iter().any(|selector| selector.split_once(':')
-                                    .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
-                                        && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))))
+                                && selectors.iter().filter(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                                    .all(|selector| selector.split_once(':')
+                                        .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
+                                            && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                                && selectors.iter().any(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                             && (!*negated || matches!(operator, MethodOperator::String(_))))
                     );
                 ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
+                ordinary_mixed_effects |= ordinary_query_effects
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                            if selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD")));
                 ordinary_post_capture_replay |= ordinary_query_effects
                     && member_capture
                     && matches!(condition,
@@ -2223,31 +2232,40 @@ pub(super) fn request_headers(
                             leaf_query_captures.reverse();
                         } else if ordinary_query_effects
                             && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
-                            if selectors.len() == 2
-                                && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD")))
+                                if selectors.len() >= 2
+                                    && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                         {
                             // Mixed selector effects retain selector declaration
                             // order, while each keyed query selector contributes
                             // its native reverse traversal order. Keep captures
                             // paired with the same physical query occurrence.
-                            let query_indices = leaf_matched_contexts
-                                .iter()
-                                .enumerate()
-                                .filter_map(|(index, (_, name))| {
-                                    name.split(|byte| *byte == b':')
-                                        .next()
-                                        .is_some_and(|family| {
+                            let mut reversed_names = Vec::<Vec<u8>>::new();
+                            for (_, name) in leaf_matched_contexts.clone() {
+                                if reversed_names.contains(&name)
+                                    || !name.split(|byte| *byte == b':').next().is_some_and(
+                                        |family| {
                                             family.eq_ignore_ascii_case(b"ARGS_GET")
+                                                || family.eq_ignore_ascii_case(b"ARGS_POST")
                                                 || family.eq_ignore_ascii_case(b"ARGS_GET_NAMES")
-                                        })
-                                        .then_some(index)
-                                })
-                                .collect::<Vec<_>>();
-                            for pair in 0..query_indices.len() / 2 {
-                                let left = query_indices[pair];
-                                let right = query_indices[query_indices.len() - 1 - pair];
-                                leaf_matched_contexts.swap(left, right);
-                                leaf_query_captures.swap(left, right);
+                                        },
+                                    )
+                                {
+                                    continue;
+                                }
+                                reversed_names.push(name.clone());
+                                let query_indices = leaf_matched_contexts
+                                    .iter()
+                                    .enumerate()
+                                    .filter_map(|(index, (_, candidate_name))| {
+                                        (candidate_name == &name).then_some(index)
+                                    })
+                                    .collect::<Vec<_>>();
+                                for pair in 0..query_indices.len() / 2 {
+                                    let left = query_indices[pair];
+                                    let right = query_indices[query_indices.len() - 1 - pair];
+                                    leaf_matched_contexts.swap(left, right);
+                                    leaf_query_captures.swap(left, right);
+                                }
                             }
                         }
                         let yes = if matches!(operator, MethodOperator::Phrase(_)) {
@@ -3768,7 +3786,7 @@ pub(super) fn request_headers(
             // metadata reflects the final successful selector candidate in native
             // selector evaluation order. Keep this separate from the singular
             // condition context used by captures, state writes, and rule effects.
-            let retained_metadata_match = matches!(
+            let legacy_retained_metadata_match = matches!(
             &rule.condition,
             RuleCondition::RequestVariables { selectors, .. }
                 if !rule.multi_match
@@ -3816,7 +3834,7 @@ pub(super) fn request_headers(
             }
             _ => None,
         })
-        .flatten()
+.flatten()
         .or_else(|| {
             // Ordinary positive TX metadata is retained after the final
             // successful candidate; action replay still needs every candidate.
@@ -3826,6 +3844,11 @@ pub(super) fn request_headers(
             .then(|| tx_regex_matches.last().cloned())
             .flatten()
         });
+            let retained_metadata_match = if ordinary_mixed_effects {
+                matched_values.last().cloned()
+            } else {
+                legacy_retained_metadata_match
+            };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
                 let round_values;
@@ -4138,6 +4161,7 @@ pub(super) fn request_headers(
                             if selectors.iter().any(|selector| selector
                                 .get(..9)
                                 .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:")))))
+                        || ordinary_mixed_effects
                         || ordinary_post_capture_replay
                         || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. } if selectors.iter().any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS")))
                         || matches!(rule.condition,

@@ -1,0 +1,2 @@
+GET	/fruit?basket=Persimmon	seed=Stone
+POST	/fruit?basket=Stone	seed=Stone

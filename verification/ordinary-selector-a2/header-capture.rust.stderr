@@ -1,0 +1,12 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.92s
+     Running tests/chained_rules.rs (target/debug/build/modsec/2c546db61566a6d5/out/chained_rules-2c546db61566a6d5)
+
+thread 'multi_match::safe_collection_order_composes_with_mixed_replay_and_later_tx_reads' (2698) panicked at crates/modsec/tests/chained_rules/multi_match.rs:1162:9:
+assertion `left == right` failed: case 0
+  left: [(228301, "headers", "value=Basket;name=REQUEST_HEADERS_NAMES:Basket;capture=Orchard"), (228302, "mixed", "n=4;path=/Plum/Pear/Pear/Plum;name=ARGS_GET:extra;cap=Plum"), (228303, "whole", "value=/Plum/Pear/Pear/Plum;name=TX:path;n=4"), (228304, "form", "n=3;name=REQUEST_METHOD;cap=Pear"), (228305, "later", "headers=3;n=4;path=/Plum/Pear/Pear/Plum;form=3;cap=Pear")]
+ right: [(228301, "headers", "value=Basket;name=REQUEST_HEADERS_NAMES:Basket;capture=Basket"), (228302, "mixed", "n=4;path=/Plum/Pear/Pear/Plum;name=ARGS_GET:extra;cap=Plum"), (228303, "whole", "value=/Plum/Pear/Pear/Plum;name=TX:path;n=4"), (228304, "form", "n=3;name=REQUEST_METHOD;cap=Pear"), (228305, "later", "headers=3;n=4;path=/Plum/Pear/Pear/Plum;form=3;cap=Pear")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p modsec --test chained_rules`

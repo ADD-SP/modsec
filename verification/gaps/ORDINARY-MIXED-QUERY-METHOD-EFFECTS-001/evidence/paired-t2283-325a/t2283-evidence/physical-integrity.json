@@ -1,0 +1,8 @@
+{
+  "all_23_input_hashes_equal": true,
+  "input_count": 23,
+  "before_native_physical_identity": true,
+  "restored_after_native_physical_identity": true,
+  "job_after_vs_local_ordered_records_identical": true,
+  "cross_turn_inode_continuity": false
+}
