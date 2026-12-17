@@ -122,6 +122,21 @@ fn plural_header_match_metadata_survives_tx_assignment_for_later_rule() {
     );
     let nohit = run_trace(&rules, &[(b"X-Fruit-Other", b"X-Fruit-Kiwi")]);
     assert_eq!(nohit, [(894002, String::new())]);
+
+    let fresh = run_trace(&rules, &[(b"X-Fruit-Kiwi", b"APRICOT")]);
+    assert_eq!(
+        fresh,
+        [
+            (
+                894001,
+                "APRICOT|REQUEST_HEADERS:X-Fruit-Kiwi|APRICOT|REQUEST_HEADERS:X-Fruit-Kiwi".into()
+            ),
+            (
+                894002,
+                "APRICOT|REQUEST_HEADERS:X-Fruit-Kiwi|APRICOT|REQUEST_HEADERS:X-Fruit-Kiwi".into()
+            ),
+        ]
+    );
 }
 
 fn run_trace(rules: &modsec::RuleSet, fields: &[(&[u8], &[u8])]) -> Vec<(u64, String)> {
@@ -129,18 +144,39 @@ fn run_trace(rules: &modsec::RuleSet, fields: &[(&[u8], &[u8])]) -> Vec<(u64, St
         .iter()
         .map(|(name, value)| Header { name, value })
         .collect();
-    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
-    tx.process_request_headers().unwrap();
-    let mut messages = tx
-        .messages()
-        .iter()
-        .map(|m| (m.rule_id, m.logdata.clone().unwrap_or_default()))
-        .collect::<Vec<_>>();
-    tx.process_request_body().unwrap();
-    messages.extend(
-        tx.messages()[messages.len()..]
-            .iter()
-            .map(|m| (m.rule_id, m.logdata.clone().unwrap_or_default())),
-    );
+    let response = [Header {
+        name: b"X-Fruit-Reply",
+        value: b"nectarine",
+    }];
+    let request = Request::with_uri(b"GET", b"/fruit-conformance")
+        .with_protocol(b"HTTP/1.1")
+        .with_headers(&headers)
+        .with_request_body(b"")
+        .with_remote_addr(b"127.0.0.1")
+        .with_remote_port(b"1234")
+        .with_server_addr(b"127.0.0.1")
+        .with_server_port(b"80")
+        .with_response_status(200)
+        .with_response_protocol(b"HTTP/1.1")
+        .with_response_headers(&response)
+        .with_response_body(b"");
+    let mut tx = rules.transaction(request);
+    tx.process_connection().unwrap();
+    let mut messages = Vec::new();
+    macro_rules! process_phase {
+        ($phase:expr) => {{
+            $phase.unwrap();
+            messages.extend(
+                tx.messages()[messages.len()..]
+                    .iter()
+                    .map(|m| (m.rule_id, m.logdata.clone().unwrap_or_default())),
+            );
+        }};
+    }
+    process_phase!(tx.process_request_headers());
+    process_phase!(tx.process_request_body());
+    process_phase!(tx.process_response_headers());
+    process_phase!(tx.process_response_body());
+    process_phase!(tx.process_logging());
     messages
 }
