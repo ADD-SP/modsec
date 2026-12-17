@@ -97,12 +97,15 @@ fn audit_format_native_is_effective_and_other_values_do_not_degrade() {
         let result = Engine.load(&format!("SecAuditLogFormat {value}\n"));
         assert!(result.is_err(), "unexpected acceptance: {value:?}");
     }
-    for format in ["JSON", "json", "HTTP", "XML"] {
+    for format in ["HTTP", "XML"] {
         let error = Engine
             .load(&format!("SecAuditLogFormat {format}\n"))
             .unwrap_err();
         assert_eq!(error.kind(), modsec::LoadErrorKind::Unsupported);
     }
+    let json = Engine.load("SecAuditLogFormat jSoN\n").unwrap();
+    assert_eq!(json.audit_log_format(), AuditLogFormat::Json);
+    assert_eq!(json.audit_destination(), None);
     for config in [
         "SecAuditLogFormat Mystery\n",
         "SecAuditLogFormat Native extra\n",

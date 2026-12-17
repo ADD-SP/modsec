@@ -1,0 +1,9 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load AZ 0
+load ACEZ 0
+tx=apple connection=1 uri=1 p1=1 append_request=1 p2=1 p3=1 append_response=1 p4=1 p5=1
+tx=pear connection=1 uri=1 p1=1 append_request=1 p2=1 p3=1 append_response=1 p4=1 p5=1
+tx=plum connection=1 uri=1 p1=1 append_request=1 p2=1 p3=1 append_response=1 p4=1 p5=1
+tx=lime connection=1 uri=1 p1=1 p2=1 p3=1 p4=1 p5=1
+tx=mango connection=1 uri=1 p1=1 append_request=1 p2=1 p3=1 append_response=1 p4=1 p5=1
+tx=kiwi connection=1 uri=1 p1=1 append_request=1 p2=1 p3=1 append_response=1 p4=1 p5=1
