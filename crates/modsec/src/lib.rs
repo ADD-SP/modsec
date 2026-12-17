@@ -5487,13 +5487,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
             bytes.push(b' ');
             bytes.extend_from_slice(field);
         }
-        bytes.extend_from_slice(b"\n\n");
         // Preserve selected B/F ordering from the finalized view. The public
         // text serializer above validates that each section has the facts
         // required by its bounded implementation before we emit any bytes.
         let facts = self
             .finalized_audit_record()
             .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::A))?;
+        let has_native_header_sections = facts
+            .sections
+            .iter()
+            .any(|section| matches!(section.part, AuditLogPart::B | AuditLogPart::F));
+        bytes.extend_from_slice(if has_native_header_sections {
+            b"\n"
+        } else {
+            b"\n\n"
+        });
         for section in &facts.sections {
             let marker = match section.part {
                 AuditLogPart::B => b"B".as_slice(),
@@ -5550,6 +5558,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 _ => {}
             }
             bytes.extend_from_slice(b"\n");
+        }
+        if facts
+            .sections
+            .last()
+            .is_some_and(|section| section.part == AuditLogPart::B)
+        {
+            bytes.push(b'\n');
         }
         bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
