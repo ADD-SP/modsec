@@ -3,7 +3,7 @@ use modsec::{Engine, Request};
 #[test]
 fn public_minimal_and_native_ordered_fixture_are_admitted_and_execute() {
     let minimal = include_str!(
-        "../../../verification/gaps/T-1831-idless-evidence/configs/00-published-minimal.conf"
+        "../../../../verification/gaps/T-1831-idless-evidence/configs/00-published-minimal.conf"
     );
     let rules = Engine
         .load(minimal)
@@ -16,7 +16,7 @@ fn public_minimal_and_native_ordered_fixture_are_admitted_and_execute() {
     );
 
     let source = include_str!(
-        "../../../verification/gaps/T-1831-idless-evidence/configs/10-new-log-p1.conf"
+        "../../../../verification/gaps/T-1831-idless-evidence/configs/10-new-log-p1.conf"
     );
     let rules = Engine
         .load(source)
