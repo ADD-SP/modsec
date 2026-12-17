@@ -115,8 +115,9 @@ fn replays_identical_native_pair_and_minimum_configurations() {
 fn replays_original_global_trigger_on_identical_native_configuration() {
     use modsec::collections::GlobalCollection;
 
-    let source =
-        include_str!("../../../../../verification/gaps/T1603-setvar-literal/global-action-pair.conf");
+    let source = include_str!(
+        "../../../../../verification/gaps/T1603-setvar-literal/global-action-pair.conf"
+    );
     let global_state = GlobalCollection::new();
     let rules = Engine
         .load(source)
