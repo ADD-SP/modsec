@@ -95,3 +95,29 @@ explicit; it does not claim general compatibility. Build and comparator exits
 are separately recorded; no product tests, Clippy or formatting are claimed by
 this evidence rerun. This current-head report supersedes neither the historical
 BEFORE evidence nor its measured regression; both remain preserved.
+
+## Empty-key clear interaction (public report #7795102242)
+
+The independent combination trial found a distinct failure at published head
+`9830a4007c859edbdbbc566675d508d08604147f`: `setvar:!RESOURCE.label` on an
+empty rule-selected key errored, although assignment, arithmetic and nonempty
+clear controls worked. Participating designer BEFORE evidence is preserved
+uncompressed under `evidence/clear-empty-key-before/`; `REPORT.md` gives exact
+source-built v3.0.17/Rust commands, fixture construction, ordered counts and
+limits. Both consumers used the same five physical configurations and inputs.
+Bare/mixed dynamic clear failed in Rust while native cleared and later reported
+the member absent; prefix/literal/TX and named pear controls matched their
+measured behavior. This is distinct from unbound RESOURCE assignment, which is
+out of scope.
+
+The fix uses `ResourceCollection::bind_rule_key` for the rule-only clear path;
+the public host bind API remains strict. Permanent regression
+`resource_empty_rule_key_can_be_cleared_across_transactions` is in the shared
+`persistent_collection_integration_tests` module. At checkpoint
+`bb93cd01d9596675a1622a947f1cffac68c2848f`, the focused test, the complete
+`modsec` lib tests (280), and `resource_binding_action` (22) passed. Locked
+`-D warnings` package build and package all-target Clippy passed; nightly fmt
+initially found only formatting in this test, which was fixed and the check
+rerun. Matched native AFTER evidence for the clear-specific interaction is
+requested and pending; no parity claim for that interaction is made yet. No
+unsafe/FFI or §6.4 objects are affected.

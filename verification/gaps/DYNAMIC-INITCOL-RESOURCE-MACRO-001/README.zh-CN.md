@@ -46,3 +46,22 @@ native 原始 stderr 保留合成随机事务 ID；不声称错误日志文字�
 不是独立验证；投影和局限明确，不宣称一般兼容。构建和比较退出状态分别记录；本次实测
 未运行或宣称产品测试、Clippy 或格式检查。当前版本报告不替代历史 BEFORE 证据，原始
 差异记录继续保留。
+
+## 空键清除交互（公开报告 #7795102242）
+
+独立组合测试在已发布版本 `9830a4007c859edbdbbc566675d508d08604147f`
+发现独立失败：对规则选定的空键执行 `setvar:!RESOURCE.label` 会报错，尽管赋值、
+算术及非空键清除控制正常。参与设计者 BEFORE 证据以未压缩文件保存在
+`evidence/clear-empty-key-before/`；`REPORT.md` 记录源码构建的 v3.0.17/Rust
+命令、夹具构造、有序结果及局限。两端使用相同的五份物理配置和输入。bare/mixed
+动态清除在 Rust 失败，而 native 清除成功且后续观察为成员不存在；prefix/literal/TX
+及命名 pear 控制符合其实测行为。这与未绑定 RESOURCE 赋值问题不同，后者不在范围内。
+
+修复在规则专用清除路径使用 `ResourceCollection::bind_rule_key`，公开宿主绑定 API
+仍严格校验。永久回归 `resource_empty_rule_key_can_be_cleared_across_transactions`
+位于共享 `persistent_collection_integration_tests` 模块。在检查点
+`bb93cd01d9596675a1622a947f1cffac68c2848f`，定向测试、完整 `modsec` lib 测试（280）
+和 `resource_binding_action`（22）均通过。锁定依赖下包构建 `-D warnings` 与全部目标
+Clippy 通过；nightly fmt 首次只报告该测试排版，修复后复查通过。已请求针对清除交互的
+native AFTER 配对证据，目前等待中；尚不声称该交互的行为一致。未影响 unsafe/FFI 或
+§6.4 对象。
