@@ -2445,19 +2445,27 @@ fn secaction_audit_argument_is_a_load_error() {
 
 #[test]
 fn accuracy_maturity_accept_numeric_prefixes_via_public_loader_and_projection() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
+    // Preserve both numeric-prefix projection assertions in independent
+    // documents. The released scanner consumes a following apostrophe-free
+    // rule as part of the first bare numeric operand (see the permanent
+    // terminal_numeric_metadata regression and retained native evidence).
+    let mut messages = Vec::new();
+    for rule in [
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:886,phase:1,pass,accuracy:12x,maturity:-7tail\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:887,phase:1,pass,accuracy:+9.ignored,maturity:0x\"\n",
-    )).unwrap();
-    let mut tx = rules.transaction(Request::new("POST"));
-    tx.process_request_headers().unwrap();
+    ] {
+        let rules = Engine.load(&format!("SecRuleEngine On\n{rule}")).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 1);
+        messages.push(tx.messages()[0].clone());
+    }
     assert_eq!(
-        (tx.messages()[0].accuracy, tx.messages()[0].maturity),
+        (messages[0].accuracy, messages[0].maturity),
         (Some(12), Some(0))
     );
     assert_eq!(
-        (tx.messages()[1].accuracy, tx.messages()[1].maturity),
+        (messages[1].accuracy, messages[1].maturity),
         (Some(9), Some(0))
     );
 }
