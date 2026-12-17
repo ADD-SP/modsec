@@ -1217,6 +1217,51 @@ pub(super) fn request_headers(
                             )
                         };
                         if let Some(mut values) = candidate_values {
+                            if selector.split_once(':').is_some_and(|(family, key)| {
+                                family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    && key.starts_with('/')
+                                    && key.ends_with('/')
+                            }) {
+                                let raw_names = request
+                                    .query_arguments()
+                                    .unwrap_or(&[])
+                                    .iter()
+                                    .map(|argument| argument.name)
+                                    .collect::<Vec<_>>();
+                                if let Some(order) =
+                                    crate::variables::collection_indices(&raw_names)
+                                {
+                                    let candidate_count = values.len();
+                                    let mut by_name: Vec<(
+                                        Vec<u8>,
+                                        Vec<crate::variables::Value<'_>>,
+                                    )> = Vec::new();
+                                    for value in values.drain(..) {
+                                        let name = value.bytes.as_ref().to_vec();
+                                        if let Some((_, entries)) =
+                                            by_name.iter_mut().find(|(key, _)| *key == name)
+                                        {
+                                            entries.push(value);
+                                        } else {
+                                            by_name.push((name, vec![value]));
+                                        }
+                                    }
+                                    let mut ordered = Vec::with_capacity(candidate_count);
+                                    for index in order {
+                                        if let Some(name) = raw_names.get(index)
+                                            && let Some((_, entries)) = by_name
+                                                .iter_mut()
+                                                .find(|(key, _)| key.as_slice() == *name)
+                                            && !entries.is_empty()
+                                        {
+                                            ordered.push(entries.remove(0));
+                                        }
+                                    }
+                                    if ordered.len() == candidate_count {
+                                        values = ordered;
+                                    }
+                                }
+                            }
                             if selectors
                                 .iter()
                                 .any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS"))
@@ -1648,7 +1693,16 @@ pub(super) fn request_headers(
                         original_target_contexts.reverse();
                     }
                     let ordinary_keyed_query = same_keyed_query_contexts(&leaf_matched_contexts);
-                    if ordinary_keyed_query && !chain_member && !multi_match {
+                    let ordinary_name_pattern = matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(
+                            |(family, key)| family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                && key.starts_with('/') && key.ends_with('/')));
+                    if ordinary_keyed_query
+                        && !chain_member
+                        && !multi_match
+                        && !ordinary_name_pattern
+                    {
                         leaf_matched_contexts.reverse();
                         leaf_query_captures.reverse();
                     } else if ordinary_query_effects
@@ -1691,6 +1745,9 @@ pub(super) fn request_headers(
                     } else {
                         any
                     };
+                    if ordinary_name_pattern && !chain_member && !multi_match {
+                        query_effects.reverse();
+                    }
                     (yes, if yes { matched_context } else { None })
                 }
                 RuleCondition::TxValue {

@@ -1,0 +1,14 @@
+/orchard?MeLoN=GUAVA
+/orchard?melon=GUAVA
+/orchard?MELON=GUAVA
+/orchard?mango=GUAVA
+/orchard?basket=GUAVA
+/orchard?MeLoN=PLUM
+/orchard?MeLoN=GUAVA&MeLoN=PLUM
+/orchard?melon=GUAVA&MANGO=PLUM
+/orchard?MANGO=PLUM&melon=GUAVA
+/orchard?MeLoN=GUAVA&melon=PLUM&MELON=PEACH
+/orchard?melon=GUAVA&mango=PLUM&melon=PEACH
+/orchard?basket=PLUM&basket=GUAVA
+/orchard?MeLoN=GUAVA&basket=PLUM
+/orchard?MeLoN=GUAVA

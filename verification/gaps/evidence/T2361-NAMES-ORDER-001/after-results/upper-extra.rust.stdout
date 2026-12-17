@@ -1,0 +1,121 @@
+LOAD accepted bytes=876
+INPUT 0 GET /orchard?mango=PLUM&melon=GUAVA&mango=PEACH
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 236100, message: Some("method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	236100	method	
+RAW 0 headers RuleMessage { rule_id: 236101, message: Some("uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	236101	uri	
+RAW 0 headers RuleMessage { rule_id: 236103, message: Some("count"), logdata: Some("3|ARGS_GET_NAMES:regex(^M)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	236103	count	3|ARGS_GET_NAMES:regex(^M)
+RAW 0 headers RuleMessage { rule_id: 236105, message: Some("fruit"), logdata: Some("melon|ARGS_GET_NAMES:melon"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	236105	fruit	melon|ARGS_GET_NAMES:melon
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 236106, message: Some("later"), logdata: Some("3|3|mango|ARGS_GET_NAMES:mango"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	body	236106	later	3|3|mango|ARGS_GET_NAMES:mango
+INPUT 1 GET /orchard?melon=PEACH&mango=GUAVA&melon=PLUM
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 236100, message: Some("method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	236100	method	
+RAW 1 headers RuleMessage { rule_id: 236101, message: Some("uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	236101	uri	
+RAW 1 headers RuleMessage { rule_id: 236103, message: Some("count"), logdata: Some("3|ARGS_GET_NAMES:regex(^M)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	236103	count	3|ARGS_GET_NAMES:regex(^M)
+RAW 1 headers RuleMessage { rule_id: 236105, message: Some("fruit"), logdata: Some("mango|ARGS_GET_NAMES:mango"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	236105	fruit	mango|ARGS_GET_NAMES:mango
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 236106, message: Some("later"), logdata: Some("3|3|melon|ARGS_GET_NAMES:melon"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	body	236106	later	3|3|melon|ARGS_GET_NAMES:melon
+INPUT 2 GET /orchard?mulberry=GUAVA&mandarin=PLUM&mulberry=PEACH
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 236100, message: Some("method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	236100	method	
+RAW 2 headers RuleMessage { rule_id: 236101, message: Some("uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	236101	uri	
+RAW 2 headers RuleMessage { rule_id: 236103, message: Some("count"), logdata: Some("3|ARGS_GET_NAMES:regex(^M)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	236103	count	3|ARGS_GET_NAMES:regex(^M)
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 236106, message: Some("later"), logdata: Some("3|0|empty|empty"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	body	236106	later	3|0|empty|empty
+INPUT 3 GET /orchard?mandarin=PLUM&mulberry=GUAVA&mandarin=PEACH
+RETURN 3 connection Continue
+RETURN 3 headers Continue
+RAW 3 headers RuleMessage { rule_id: 236100, message: Some("method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	236100	method	
+RAW 3 headers RuleMessage { rule_id: 236101, message: Some("uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	236101	uri	
+RAW 3 headers RuleMessage { rule_id: 236103, message: Some("count"), logdata: Some("3|ARGS_GET_NAMES:regex(^M)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	236103	count	3|ARGS_GET_NAMES:regex(^M)
+RETURN 3 body Continue
+RAW 3 body RuleMessage { rule_id: 236106, message: Some("later"), logdata: Some("3|0|empty|empty"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	body	236106	later	3|0|empty|empty
+INPUT 4 GET /orchard?melon=GUAVA&melon=PLUM&melon=PEACH
+RETURN 4 connection Continue
+RETURN 4 headers Continue
+RAW 4 headers RuleMessage { rule_id: 236100, message: Some("method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	236100	method	
+RAW 4 headers RuleMessage { rule_id: 236101, message: Some("uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	236101	uri	
+RAW 4 headers RuleMessage { rule_id: 236103, message: Some("count"), logdata: Some("3|ARGS_GET_NAMES:regex(^M)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	236103	count	3|ARGS_GET_NAMES:regex(^M)
+RAW 4 headers RuleMessage { rule_id: 236105, message: Some("fruit"), logdata: Some("melon|ARGS_GET_NAMES:melon"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	236105	fruit	melon|ARGS_GET_NAMES:melon
+RETURN 4 body Continue
+RAW 4 body RuleMessage { rule_id: 236106, message: Some("later"), logdata: Some("3|3|melon|ARGS_GET_NAMES:melon"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	body	236106	later	3|3|melon|ARGS_GET_NAMES:melon
+INPUT 5 GET /orchard?MeLoN=GUAVA&melon=PLUM&MeLoN=PEACH
+RETURN 5 connection Continue
+RETURN 5 headers Continue
+RAW 5 headers RuleMessage { rule_id: 236100, message: Some("method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	236100	method	
+RAW 5 headers RuleMessage { rule_id: 236101, message: Some("uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	236101	uri	
+RAW 5 headers RuleMessage { rule_id: 236103, message: Some("count"), logdata: Some("3|ARGS_GET_NAMES:regex(^M)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	236103	count	3|ARGS_GET_NAMES:regex(^M)
+RAW 5 headers RuleMessage { rule_id: 236105, message: Some("fruit"), logdata: Some("MeLoN|ARGS_GET_NAMES:MeLoN"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	236105	fruit	MeLoN|ARGS_GET_NAMES:MeLoN
+RETURN 5 body Continue
+RAW 5 body RuleMessage { rule_id: 236106, message: Some("later"), logdata: Some("3|3|MeLoN|ARGS_GET_NAMES:MeLoN"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	body	236106	later	3|3|MeLoN|ARGS_GET_NAMES:MeLoN
+INPUT 6 GET /orchard?basket=GUAVA
+RETURN 6 connection Continue
+RETURN 6 headers Continue
+RAW 6 headers RuleMessage { rule_id: 236100, message: Some("method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	236100	method	
+RAW 6 headers RuleMessage { rule_id: 236101, message: Some("uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	236101	uri	
+RAW 6 headers RuleMessage { rule_id: 236103, message: Some("count"), logdata: Some("0|ARGS_GET_NAMES:regex(^M)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	236103	count	0|ARGS_GET_NAMES:regex(^M)
+RETURN 6 body Continue
+RAW 6 body RuleMessage { rule_id: 236106, message: Some("later"), logdata: Some("0|0|empty|empty"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	body	236106	later	0|0|empty|empty
+INPUT 7 GET /orchard?melon=GUAVA&mango=PLUM&melon=PEACH
+RETURN 7 connection Continue
+RETURN 7 headers Continue
+RAW 7 headers RuleMessage { rule_id: 236100, message: Some("method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	236100	method	
+RAW 7 headers RuleMessage { rule_id: 236101, message: Some("uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	236101	uri	
+RAW 7 headers RuleMessage { rule_id: 236103, message: Some("count"), logdata: Some("3|ARGS_GET_NAMES:regex(^M)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	236103	count	3|ARGS_GET_NAMES:regex(^M)
+RAW 7 headers RuleMessage { rule_id: 236105, message: Some("fruit"), logdata: Some("mango|ARGS_GET_NAMES:mango"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	236105	fruit	mango|ARGS_GET_NAMES:mango
+RETURN 7 body Continue
+RAW 7 body RuleMessage { rule_id: 236106, message: Some("later"), logdata: Some("3|3|melon|ARGS_GET_NAMES:melon"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	body	236106	later	3|3|melon|ARGS_GET_NAMES:melon
+INPUT 8 GET /orchard?MeLoN=GUAVA
+RETURN 8 connection Continue
+RETURN 8 headers Continue
+RAW 8 headers RuleMessage { rule_id: 236100, message: Some("method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	236100	method	
+RAW 8 headers RuleMessage { rule_id: 236101, message: Some("uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	236101	uri	
+RAW 8 headers RuleMessage { rule_id: 236103, message: Some("count"), logdata: Some("1|ARGS_GET_NAMES:regex(^M)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	236103	count	1|ARGS_GET_NAMES:regex(^M)
+RAW 8 headers RuleMessage { rule_id: 236105, message: Some("fruit"), logdata: Some("MeLoN|ARGS_GET_NAMES:MeLoN"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	236105	fruit	MeLoN|ARGS_GET_NAMES:MeLoN
+RETURN 8 body Continue
+RAW 8 body RuleMessage { rule_id: 236106, message: Some("later"), logdata: Some("1|1|MeLoN|ARGS_GET_NAMES:MeLoN"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	body	236106	later	1|1|MeLoN|ARGS_GET_NAMES:MeLoN
