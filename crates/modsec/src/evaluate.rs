@@ -1692,6 +1692,8 @@ pub(super) fn request_headers(
                         {
                             matched_context = Some(retained[index].clone());
                             let selected_name = &retained[index].1;
+                            leaf_matched_contexts
+                                .sort_by_key(|(_, name)| name.eq_ignore_ascii_case(selected_name));
                             query_effects.sort_by_key(|(_, name, _, _)| {
                                 !name.eq_ignore_ascii_case(selected_name)
                             });
