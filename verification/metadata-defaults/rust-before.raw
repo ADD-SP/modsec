@@ -1,0 +1,68 @@
+actions=id:248701 explicit-default=false
+load=rejected line 3: rule requires phase:1 and pass or deny
+actions=id:248701 explicit-default=true
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' explicit-default=false
+load=rejected line 3: rule requires phase:1 and pass or deny
+actions=id:248701,msg:'apple' explicit-default=true
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' explicit-default=false
+load=rejected line 3: rule requires phase:1 and pass or deny
+actions=id:248701,tag:'pear' explicit-default=true
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' explicit-default=false
+load=rejected line 3: rule requires phase:1 and pass or deny
+actions=id:248701,rev:'plum' explicit-default=true
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE explicit-default=false
+load=rejected line 3: rule requires phase:1 and pass or deny
+actions=id:248701,severity:NOTICE explicit-default=true
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' explicit-default=false
+load=rejected line 3: rule requires phase:1 and pass or deny
+actions=id:248701,ver:'mango' explicit-default=true
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' explicit-default=false
+load=rejected line 3: rule requires phase:1 and pass or deny
+actions=id:248701,logdata:'peach' explicit-default=true
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 explicit-default=false
+load=rejected line 3: rule requires phase:1 and pass or deny
+actions=id:248701,maturity:1,accuracy:2 explicit-default=true
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,fruit:apple explicit-default=false
+load=rejected line 3: unsupported action `fruit`
+actions=id:248701,fruit:apple explicit-default=true
+load=rejected line 4: unsupported action `fruit`
+actions=msg:'apple' explicit-default=false
+load=rejected line 3: missing id
+actions=msg:'apple' explicit-default=true
+load=rejected line 4: missing id
+actions=id:0,msg:'apple' explicit-default=false
+load=rejected line 3: rule requires phase:1 and pass or deny
+actions=id:0,msg:'apple' explicit-default=true
+load=rejected line 4: id must be nonzero

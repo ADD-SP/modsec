@@ -12,7 +12,7 @@
   "after": "Minimal first rule loads. Full record still rejects line 3: unsupported variable (whole TX collection)",
   "root_cause": "Admission guard did not count explicit transformations as executable rule work; t:none intentionally leaves no compiled transformation",
   "fix_commit": "35edd5acd79b9e51ffdb0e0553ad7c517436b43a",
-  "related_remaining": ["T2474-002", "metadata-only implicit rules without defaults retain their pre-existing explicit error"],
+  "related_remaining": ["T2474-002", "T2487-001: metadata-only admission follow-up; independent integrated verification pending"],
   "evidence": "../ordinary-directive/",
   "regression": "default_action_groups::implicit_transform_action",
   "independent_retest": "pending; do not close"

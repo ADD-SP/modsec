@@ -23,6 +23,7 @@ pub struct TransactionState {
     pub(crate) ordinary_relevant: bool,
     pub(crate) ordinary_logdata: Vec<Option<Vec<u8>>>,
     values: BTreeMap<String, Vec<u8>>,
+    whole_tx_names: Vec<String>,
     matched_value: Option<Vec<u8>>,
     matched_name: Option<Vec<u8>>,
     // Rule-local collection projection used by MATCHED_VARS(_NAMES).
@@ -43,6 +44,7 @@ impl Default for TransactionState {
             ordinary_relevant: false,
             ordinary_logdata: Vec::new(),
             values: BTreeMap::new(),
+            whole_tx_names: Vec::new(),
             matched_value: None,
             matched_name: None,
             plural_matched: None,
@@ -331,14 +333,14 @@ impl TransactionState {
     /// Assign a value to a TX variable.
     pub fn set(&mut self, name: &str, value: impl Into<String>) -> Result<(), StateError> {
         let key = normalize_name(name)?;
-        self.values.insert(key, value.into().into_bytes());
+        self.store_value(key, value.into().into_bytes());
         Ok(())
     }
 
     /// Assign arbitrary bytes to a TX variable without UTF-8 conversion.
     pub fn set_bytes(&mut self, name: &str, value: impl Into<Vec<u8>>) -> Result<(), StateError> {
         let key = normalize_name(name)?;
-        self.values.insert(key, value.into());
+        self.store_value(key, value.into());
         Ok(())
     }
 
@@ -352,8 +354,37 @@ impl TransactionState {
             return Ok(());
         }
         let key = normalize_assignment_name(name, true)?;
-        self.values.insert(key, value);
+        self.store_value(key, value);
         Ok(())
+    }
+
+    fn store_value(&mut self, key: String, value: Vec<u8>) {
+        if !self.values.contains_key(&key) {
+            let bucket = |name: &str| name.bytes().map(usize::from).sum::<usize>() % 1031;
+            let position = self
+                .whole_tx_names
+                .iter()
+                .rposition(|name| bucket(name) == bucket(&key))
+                .map_or(self.whole_tx_names.len(), |position| position + 1);
+            self.whole_tx_names.insert(position, key.clone());
+        }
+        self.values.insert(key, value);
+    }
+
+    // v3.0.17 TX reserves 1000 entries (1031 buckets in the reference
+    // libstdc++). resolveMultiMatches reverses unordered-map iteration.
+    // Distinct bucket groups therefore retain creation order; colliding names
+    // stay together. Updates do not move names. This is not lexical sorting.
+    // Rehash beyond the initial capacity is outside the measured scope.
+    pub(crate) fn whole_tx_entries(&self) -> Vec<(&str, &[u8])> {
+        self.whole_tx_names
+            .iter()
+            .filter_map(|name| {
+                self.values
+                    .get(name)
+                    .map(|value| (name.as_str(), value.as_slice()))
+            })
+            .collect()
     }
 
     /// Read arbitrary bytes by case-insensitive name, borrowing stored memory.
@@ -371,6 +402,7 @@ impl TransactionState {
     /// Remove a TX variable, returning its former value if present.
     pub fn remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, StateError> {
         let key = normalize_name(name)?;
+        self.whole_tx_names.retain(|name| name != &key);
         Ok(self.values.remove(&key))
     }
 
@@ -1625,6 +1657,7 @@ impl TransactionState {
             let name =
                 std::str::from_utf8(name).map_err(|_| StateError::InvalidName(display_action()))?;
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            self.whole_tx_names.retain(|name| name != &key);
             self.values.remove(&key);
             return Ok(());
         }
@@ -1633,7 +1666,7 @@ impl TransactionState {
             let name = std::str::from_utf8(expression)
                 .map_err(|_| StateError::InvalidName(display_action()))?;
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
-            self.values.insert(key, b"1".to_vec());
+            self.store_value(key, b"1".to_vec());
             return Ok(());
         };
         let raw_name = &expression[..separator];
@@ -1724,11 +1757,11 @@ impl TransactionState {
                 current.checked_sub(amount)
             }
             .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
-            self.values.insert(key, value.to_string().into_bytes());
+            self.store_value(key, value.to_string().into_bytes());
             Ok(())
         } else {
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
-            self.values.insert(key, expanded);
+            self.store_value(key, expanded);
             Ok(())
         }
     }
