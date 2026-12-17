@@ -1,0 +1,33 @@
+transaction=0 stages=continue
+trace=[pear][peach][plum]
+names=ARGS_POST:prune
+copy=[pear][peach][plum]
+1=plum
+message=295521|plum|
+message=295522|trail|[pear][peach][plum]
+transaction=1 stages=continue
+trace=[peach]
+names=ARGS_POST:plum
+copy=[peach]
+1=peach
+message=295521|plum|
+message=295522|trail|[peach]
+transaction=2 stages=continue
+trace=[pear][peach][plum]
+names=ARGS_POST:prune
+copy=[pear][peach][plum]
+1=plum
+message=295521|plum|
+message=295522|trail|[pear][peach][plum]
+transaction=3 stages=continue
+trace=[plum]
+names=ARGS_POST:prune
+copy=[plum]
+1=plum
+message=295521|plum|
+message=295522|trail|[plum]
+transaction=4 stages=continue
+trace=<absent>
+names=<absent>
+copy=<absent>
+1=<absent>

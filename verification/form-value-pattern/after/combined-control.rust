@@ -1,0 +1,31 @@
+transaction=0 stages=continue
+trace=[peach:295521:0038:6][pear:295521:0038:6]
+names=ARGS_POST:plum
+copy=<absent>
+1=pear
+message=295521|plum|
+message=295522|trail|[peach:295521:0038:6][pear:295521:0038:6]
+transaction=1 stages=continue
+trace=[peach:295521:0038:6]
+names=ARGS_POST:plum
+copy=<absent>
+1=peach
+message=295521|plum|
+message=295522|trail|[peach:295521:0038:6]
+transaction=2 stages=continue
+trace=[peach:295521:0038:6][pear:295521:0038:6]
+names=ARGS_POST:plum
+copy=<absent>
+1=pear
+message=295521|plum|
+message=295522|trail|[peach:295521:0038:6][pear:295521:0038:6]
+transaction=3 stages=continue
+trace=<absent>
+names=<absent>
+copy=<absent>
+1=<absent>
+transaction=4 stages=continue
+trace=<absent>
+names=<absent>
+copy=<absent>
+1=<absent>
