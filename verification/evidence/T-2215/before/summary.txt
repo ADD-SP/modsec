@@ -1,0 +1,13 @@
+literal-control MATCH {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 6, 'reader': 6, 'fresh': 6}
+public-reconstructed-msg DIFFER {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 2, 'reader': 2, 'fresh': 2}
+public-reconstructed-logdata MATCH {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 6, 'reader': 6, 'fresh': 6}
+altered-member DIFFER {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 2, 'reader': 2, 'fresh': 2}
+bound-absent DIFFER {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 2, 'reader': 2, 'fresh': 2}
+bound-empty DIFFER {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 2, 'reader': 2, 'fresh': 2}
+wrong-key DIFFER {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 1, 'reader': 1, 'fresh': 1}
+empty-rule-key DIFFER {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 2, 'reader': 2, 'fresh': 2}
+unbound-read DIFFER {'writer': 5, 'reader': 5, 'fresh': 5} {'writer': 1, 'reader': 1, 'fresh': 1}
+same-rule-write DIFFER {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 1, 'reader': 1, 'fresh': 1}
+empty-operator-boundary DIFFER {'writer': 7, 'reader': 7, 'fresh': 7} {'writer': 2, 'reader': 2, 'fresh': 2}
+empty-rule-key-setrsc-boundary DIFFER {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 1, 'reader': 1, 'fresh': 1}
+adapter sanity assertions PASS; equality count 2 / 12
