@@ -4255,10 +4255,31 @@ impl Engine {
             // This preserves provenance and cannot consume another declaration.
             let terminal_suffix = |document: &str, end: usize| -> Option<String> {
                 let suffix = document.get(end..)?;
-                suffix
-                    .bytes()
-                    .all(|byte| matches!(byte, b'\r' | b'\n'))
-                    .then(|| suffix.to_owned())
+                let bytes = suffix.as_bytes();
+                let mut offset = 0;
+                while matches!(bytes.get(offset), Some(b'\r' | b'\n')) {
+                    offset += 1;
+                }
+                let words_start = offset;
+                while bytes.get(offset).is_some_and(u8::is_ascii_alphanumeric) {
+                    offset += 1;
+                }
+                if offset > words_start {
+                    while matches!(bytes.get(offset), Some(b' ' | b'\t')) {
+                        offset += 1;
+                    }
+                    while bytes.get(offset).is_some_and(u8::is_ascii_alphanumeric) {
+                        offset += 1;
+                    }
+                    while matches!(bytes.get(offset), Some(b'\r' | b'\n')) {
+                        offset += 1;
+                    }
+                } else {
+                    while matches!(bytes.get(offset), Some(b'\r' | b'\n')) {
+                        offset += 1;
+                    }
+                }
+                (offset == bytes.len()).then(|| suffix.to_owned())
             };
             let physical_ending = if let Some(origins) = origins {
                 let terminal_line = source_map

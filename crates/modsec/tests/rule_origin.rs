@@ -994,6 +994,58 @@ mod following_cr_word {
     }
 
     #[test]
+    fn ordinary_multiword_literal_suffix_is_inert_and_retains_bytes() {
+        use modsec::ConfigSource;
+        let dir = std::env::temp_dir().join(format!(
+            "following-label-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        for separator in ["\n", "\r\n"] {
+            for ending in ["", separator] {
+                let content = format!(
+                    "SecRuleEngine On{separator}SecRule REQUEST_METHOD \"@streq PATCH\" \"id:926410,phase:1,pass,log,msg:'pear'\"{separator}SecRule REQUEST_URI \"@streq /guava\" \"id:926411,phase:1,pass,log,msg:'lychee',tag:'apricot\"{separator}SecFruit blueberry{ending}"
+                );
+                let child = dir.join("fruit.conf");
+                fs::write(&child, content.as_bytes()).unwrap();
+                let root = dir.join("root.conf");
+                fs::write(&root, "Include fruit.conf\n").unwrap();
+                let prefix = "# mango\n";
+                let ordered = [ConfigSource::new("prefix.conf", prefix), ConfigSource::new(&child, &content)];
+                let text = Engine.load(&content).unwrap();
+                let file = Engine.load_file(&child).unwrap();
+                let included = Engine.load_file(&root).unwrap();
+                let layered = Engine.load_sources(&ordered).unwrap();
+                let expected = format!("apricot\"{separator}SecFruit blueberry{ending}");
+                for rules in [&text, &file, &included, &layered] {
+                    assert!(matches!(rules.rule_label(926411), RuleLabelLookup::Rule(label)
+                        if label.tags == [expected.as_str()] && label.message == Some("lychee")));
+                    for (method, uri, ids) in [
+                        ("PATCH", "/guava", vec![926410, 926411]),
+                        ("GET", "/guava", vec![926411]),
+                        ("PATCH", "/melon", vec![926410]),
+                        ("GET", "/melon", vec![]),
+                    ] {
+                        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+                        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                        assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), ids);
+                        if let Some(message) = tx.messages().iter().find(|m| m.rule_id == 926411) {
+                            assert_eq!(message.tags, [expected.as_str()]);
+                            assert_eq!(message.message.as_deref(), Some("lychee"));
+                        }
+                    }
+                }
+                let bad = format!("{content}{separator}SecRule REQUEST_METHOD");
+                let err = Engine.load(&bad).unwrap_err();
+                assert_eq!(err.kind(), LoadErrorKind::Syntax);
+                assert_eq!(err.diagnostic_range().unwrap().start.line, 4);
+            }
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn adjacent_closed_rules_and_invalid_following_records_keep_boundaries() {
         for separator in ["\n", "\r\n"] {
             let first =
@@ -1009,7 +1061,7 @@ mod following_cr_word {
                 [926402, 926403]
             );
             assert_eq!(rules.rule_origin(926403).unwrap().line(), 2);
-            for tail in [second, "SecRule REQUEST_METHOD", "SecFruit kiwi"] {
+            for tail in [second, "SecRule REQUEST_METHOD"] {
                 let source =
                     format!("{first}\"{separator}clem\rentine{separator}{tail}{separator}");
                 let error = Engine.load(&source).unwrap_err();
