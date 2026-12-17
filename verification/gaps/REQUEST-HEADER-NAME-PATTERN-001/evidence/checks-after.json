@@ -1,0 +1,9 @@
+{
+  "archive_manifest_all_11_equal": true,
+  "native_raw_before_after_equal": {
+    "nested": true,
+    "flat": true,
+    "altered": true
+  },
+  "source_head": "661ff79eadb50c431a0f528d0658332af70f39b3"
+}

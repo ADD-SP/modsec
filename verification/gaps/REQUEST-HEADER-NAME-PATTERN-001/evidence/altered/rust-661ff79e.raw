@@ -1,0 +1,134 @@
+LOAD accepted
+CASE positive
+PHASE connection Continue
+PHASE 1 Continue
+MSG 780001 method-control | /fruit-conformance|GET
+MSG 780201 select-1-0 | REQUEST_HEADERS:X-Rambutan=rambutan
+MSG 780240 effects-1-0 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Rambutan:rambutan
+MSG 780203 select-1-1 | REQUEST_HEADERS_NAMES:X-Rambutan=x-rambutan
+MSG 780242 effects-1-1 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Rambutan:x-rambutan
+MSG 780205 select-1-2 | REQUEST_HEADERS:X-Durian=durian
+MSG 780244 effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian
+MSG 780207 select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian
+MSG 780246 effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian
+MSG 780209 select-1-4 | REQUEST_HEADERS:X-Durian=durian
+MSG 780248 effects-1-4 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian
+MSG 780252 effects-1-6 | seed
+READ trace seed
+CASE reverse
+PHASE connection Continue
+PHASE 1 Continue
+MSG 780001 method-control | /fruit-conformance|GET
+MSG 780201 select-1-0 | REQUEST_HEADERS:X-Rambutan=rambutan
+MSG 780240 effects-1-0 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Rambutan:rambutan
+MSG 780203 select-1-1 | REQUEST_HEADERS_NAMES:X-Rambutan=x-rambutan
+MSG 780242 effects-1-1 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Rambutan:x-rambutan
+MSG 780205 select-1-2 | REQUEST_HEADERS:X-Durian=durian
+MSG 780244 effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian
+MSG 780207 select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian
+MSG 780246 effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian
+MSG 780209 select-1-4 | REQUEST_HEADERS:X-Durian=durian
+MSG 780248 effects-1-4 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian
+MSG 780252 effects-1-6 | seed
+READ trace seed
+CASE negative
+PHASE connection Continue
+PHASE 1 Continue
+MSG 780001 method-control | /fruit-conformance|GET
+MSG 780240 effects-1-0 | seed
+MSG 780203 select-1-1 | REQUEST_HEADERS_NAMES:X-Rambutan=x-rambutan
+MSG 780242 effects-1-1 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Rambutan:x-rambutan
+MSG 780244 effects-1-2 | seed
+MSG 780207 select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian
+MSG 780246 effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian
+MSG 780248 effects-1-4 | seed
+MSG 780252 effects-1-6 | seed
+READ trace seed
+CASE absent
+PHASE connection Continue
+PHASE 1 Continue
+MSG 780001 method-control | /fruit-conformance|GET
+MSG 780240 effects-1-0 | seed
+MSG 780242 effects-1-1 | seed
+MSG 780244 effects-1-2 | seed
+MSG 780246 effects-1-3 | seed
+MSG 780248 effects-1-4 | seed
+MSG 780252 effects-1-6 | seed
+READ trace seed
+CASE fresh
+PHASE connection Continue
+PHASE 1 Continue
+MSG 780001 method-control | /fruit-conformance|GET
+MSG 780201 select-1-0 | REQUEST_HEADERS:X-Rambutan=pear
+MSG 780240 effects-1-0 | seed/REQUEST_HEADERS:X-Rambutan:pear
+MSG 780203 select-1-1 | REQUEST_HEADERS_NAMES:X-Rambutan=x-rambutan
+MSG 780242 effects-1-1 | seed/REQUEST_HEADERS_NAMES:X-Rambutan:x-rambutan
+MSG 780244 effects-1-2 | seed
+MSG 780246 effects-1-3 | seed
+MSG 780248 effects-1-4 | seed
+MSG 780252 effects-1-6 | seed
+READ trace seed
+CASE asymmetric
+PHASE connection Continue
+PHASE 1 Continue
+MSG 780001 method-control | /fruit-conformance|GET
+MSG 780201 select-1-0 | REQUEST_HEADERS:X-Rambutan=rambutan
+MSG 780240 effects-1-0 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Rambutan:rambutan
+MSG 780203 select-1-1 | REQUEST_HEADERS_NAMES:X-Rambutan=x-rambutan
+MSG 780242 effects-1-1 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Rambutan:x-rambutan
+MSG 780205 select-1-2 | REQUEST_HEADERS:X-Durian=durian
+MSG 780244 effects-1-2 | seed/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian
+MSG 780207 select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian
+MSG 780246 effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian
+MSG 780209 select-1-4 | REQUEST_HEADERS:X-Durian=durian
+MSG 780248 effects-1-4 | seed/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian
+MSG 780252 effects-1-6 | seed
+READ trace seed
+CASE asymmetric-reverse
+PHASE connection Continue
+PHASE 1 Continue
+MSG 780001 method-control | /fruit-conformance|GET
+MSG 780201 select-1-0 | REQUEST_HEADERS:X-Rambutan=rambutan
+MSG 780240 effects-1-0 | seed/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Rambutan:rambutan
+MSG 780203 select-1-1 | REQUEST_HEADERS_NAMES:X-Rambutan=x-rambutan
+MSG 780242 effects-1-1 | seed/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Rambutan:x-rambutan
+MSG 780205 select-1-2 | REQUEST_HEADERS:x-durian=pear
+MSG 780244 effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear
+MSG 780207 select-1-3 | REQUEST_HEADERS_NAMES:x-durian=x-durian
+MSG 780246 effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian
+MSG 780209 select-1-4 | REQUEST_HEADERS:x-durian=pear
+MSG 780248 effects-1-4 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear
+MSG 780252 effects-1-6 | seed
+READ trace seed
+CASE samecase
+PHASE connection Continue
+PHASE 1 Continue
+MSG 780001 method-control | /fruit-conformance|GET
+MSG 780201 select-1-0 | REQUEST_HEADERS:X-Rambutan=rambutan
+MSG 780240 effects-1-0 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Durian:pear/REQUEST_HEADERS:X-Rambutan:rambutan
+MSG 780203 select-1-1 | REQUEST_HEADERS_NAMES:X-Rambutan=x-rambutan
+MSG 780242 effects-1-1 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Rambutan:x-rambutan
+MSG 780205 select-1-2 | REQUEST_HEADERS:X-Durian=durian
+MSG 780244 effects-1-2 | seed/REQUEST_HEADERS:X-Durian:pear/REQUEST_HEADERS:X-Durian:durian
+MSG 780207 select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian
+MSG 780246 effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian
+MSG 780209 select-1-4 | REQUEST_HEADERS:X-Durian=durian
+MSG 780248 effects-1-4 | seed/REQUEST_HEADERS:X-Durian:pear/REQUEST_HEADERS:X-Durian:durian
+MSG 780252 effects-1-6 | seed
+READ trace seed
+CASE samecase-reverse
+PHASE connection Continue
+PHASE 1 Continue
+MSG 780001 method-control | /fruit-conformance|GET
+MSG 780201 select-1-0 | REQUEST_HEADERS:X-Rambutan=rambutan
+MSG 780240 effects-1-0 | seed/REQUEST_HEADERS:X-Durian:pear/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Rambutan:rambutan
+MSG 780203 select-1-1 | REQUEST_HEADERS_NAMES:X-Rambutan=x-rambutan
+MSG 780242 effects-1-1 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Rambutan:x-rambutan
+MSG 780205 select-1-2 | REQUEST_HEADERS:X-Durian=pear
+MSG 780244 effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Durian:pear
+MSG 780207 select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian
+MSG 780246 effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian
+MSG 780209 select-1-4 | REQUEST_HEADERS:X-Durian=pear
+MSG 780248 effects-1-4 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Durian:pear
+MSG 780252 effects-1-6 | seed
+READ trace seed

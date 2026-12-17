@@ -1,0 +1,2090 @@
+[
+  {
+    "variant": "nested",
+    "engine": "rust-before",
+    "case": "positive",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-before",
+    "case": "reverse",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-before",
+    "case": "negative",
+    "native_count": 9,
+    "rust_count": 8,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-before",
+    "case": "absent",
+    "native_count": 7,
+    "rust_count": 7,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-before",
+    "case": "fresh",
+    "native_count": 9,
+    "rust_count": 9,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-before",
+    "case": "asymmetric",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:x-salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:x-salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-before",
+    "case": "asymmetric-reverse",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-before",
+    "case": "samecase",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:X-Salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-before",
+    "case": "samecase-reverse",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-after",
+    "case": "positive",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-after",
+    "case": "reverse",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-after",
+    "case": "negative",
+    "native_count": 9,
+    "rust_count": 9,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-after",
+    "case": "absent",
+    "native_count": 7,
+    "rust_count": 7,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-after",
+    "case": "fresh",
+    "native_count": 9,
+    "rust_count": 9,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-after",
+    "case": "asymmetric",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:x-salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:x-salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-after",
+    "case": "asymmetric-reverse",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:x-salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:x-salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-after",
+    "case": "samecase",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:X-Salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "nested",
+    "engine": "rust-after",
+    "case": "samecase-reverse",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:X-Salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-before",
+    "case": "positive",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-before",
+    "case": "reverse",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-before",
+    "case": "negative",
+    "native_count": 9,
+    "rust_count": 8,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-before",
+    "case": "absent",
+    "native_count": 7,
+    "rust_count": 7,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-before",
+    "case": "fresh",
+    "native_count": 9,
+    "rust_count": 9,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-before",
+    "case": "asymmetric",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:x-salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:x-salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-before",
+    "case": "asymmetric-reverse",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-before",
+    "case": "samecase",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:X-Salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-before",
+    "case": "samecase-reverse",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-after",
+    "case": "positive",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-after",
+    "case": "reverse",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-after",
+    "case": "negative",
+    "native_count": 9,
+    "rust_count": 9,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-after",
+    "case": "absent",
+    "native_count": 7,
+    "rust_count": 7,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-after",
+    "case": "fresh",
+    "native_count": 9,
+    "rust_count": 9,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-after",
+    "case": "asymmetric",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:x-salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:x-salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:x-salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-after",
+    "case": "asymmetric-reverse",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:x-salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:x-salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:x-salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:x-salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-after",
+    "case": "samecase",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:X-Salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "flat",
+    "engine": "rust-after",
+    "case": "samecase-reverse",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=salak"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:feijoa/REQUEST_HEADERS:X-Salak:salak"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Salak=feijoa"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:X-Salak:feijoa"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Salak=x-salak"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Salak:x-salak/REQUEST_HEADERS_NAMES:X-Salak:x-salak"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-before",
+    "case": "positive",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-before",
+    "case": "reverse",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-before",
+    "case": "negative",
+    "native_count": 9,
+    "rust_count": 8,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-before",
+    "case": "absent",
+    "native_count": 7,
+    "rust_count": 7,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-before",
+    "case": "fresh",
+    "native_count": 9,
+    "rust_count": 9,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-before",
+    "case": "asymmetric",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:x-durian=pear"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:x-durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-before",
+    "case": "asymmetric-reverse",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-before",
+    "case": "samecase",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=pear"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Durian:pear"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-before",
+    "case": "samecase-reverse",
+    "native_count": 12,
+    "rust_count": 10,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-after",
+    "case": "positive",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-after",
+    "case": "reverse",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-after",
+    "case": "negative",
+    "native_count": 9,
+    "rust_count": 9,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-after",
+    "case": "absent",
+    "native_count": 7,
+    "rust_count": 7,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-after",
+    "case": "fresh",
+    "native_count": 9,
+    "rust_count": 9,
+    "all_messages_equal": true,
+    "controls_equal": true,
+    "selection_equal": true,
+    "native_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-after",
+    "case": "asymmetric",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:x-durian=pear"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:x-durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:x-durian:x-durian"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-after",
+    "case": "asymmetric-reverse",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:x-durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:x-durian=pear"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:x-durian:pear"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:x-durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:x-durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-after",
+    "case": "samecase",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=pear"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Durian:pear"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ]
+  },
+  {
+    "variant": "altered",
+    "engine": "rust-after",
+    "case": "samecase-reverse",
+    "native_count": 12,
+    "rust_count": 12,
+    "all_messages_equal": false,
+    "controls_equal": true,
+    "selection_equal": false,
+    "native_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=durian"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:pear/REQUEST_HEADERS:X-Durian:durian"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ],
+    "rust_selection": [
+      {
+        "id": 780205,
+        "text": "select-1-2 | REQUEST_HEADERS:X-Durian=pear"
+      },
+      {
+        "id": 780244,
+        "text": "effects-1-2 | seed/REQUEST_HEADERS:X-Durian:durian/REQUEST_HEADERS:X-Durian:pear"
+      },
+      {
+        "id": 780207,
+        "text": "select-1-3 | REQUEST_HEADERS_NAMES:X-Durian=x-durian"
+      },
+      {
+        "id": 780246,
+        "text": "effects-1-3 | seed/REQUEST_HEADERS_NAMES:X-Durian:x-durian/REQUEST_HEADERS_NAMES:X-Durian:x-durian"
+      }
+    ]
+  }
+]
