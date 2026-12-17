@@ -1037,17 +1037,29 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if input.is_empty() {
         return value;
     }
-    // Match ordinary line-folded values while keeping spaces and tabs in
-    // non-terminal positions as syntax errors. The original input remains the
-    // fallback for every rejected form.
+    // The released decoder permits spaces at the end of a line or buffer,
+    // but not between digits on the same line. Keep the original input as
+    // the fallback for rejected layouts.
     let mut compact = Vec::with_capacity(input.len());
     let mut index = 0;
     while index < input.len() {
         match input[index] {
             b'\r' if input.get(index + 1) == Some(&b'\n') => index += 2,
             b'\n' => index += 1,
-            b' ' if input[index..].iter().all(|byte| *byte == b' ') => break,
-            b' ' | b'\r' | b'\t' | 0x0b | 0x0c => return value,
+            b' ' => {
+                while input.get(index) == Some(&b' ') {
+                    index += 1;
+                }
+                if index == input.len() {
+                    break;
+                }
+                if input[index] != b'\n'
+                    && !(input[index] == b'\r' && input.get(index + 1) == Some(&b'\n'))
+                {
+                    return value;
+                }
+            }
+            b'\r' | b'\t' | 0x0b | 0x0c => return value,
             byte => {
                 compact.push(byte);
                 index += 1;
@@ -1055,7 +1067,7 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         }
     }
     let encoded = compact.as_slice();
-    if encoded.is_empty() || (!encoded.contains(&b'=') && !encoded.len().is_multiple_of(4)) {
+    if !encoded.contains(&b'=') && !encoded.len().is_multiple_of(4) {
         return value;
     }
     let mut output = Vec::with_capacity(encoded.len() * 3 / 4);
@@ -1767,6 +1779,9 @@ mod tests {
             b"YXBw\nbGU=",
             b"YXBw\r\nbGU=",
             b"YXBwbGU=  ",
+            b"YXBwbGU= \n",
+            b"YXBw  \nbGU=",
+            b"YXBw  \r\nbGU=",
         ] {
             assert_eq!(
                 apply_transformations(input, &[Transformation::Base64Decode]).as_ref(),
@@ -1776,7 +1791,6 @@ mod tests {
         for invalid in [
             b" YXBwbGU=".as_slice(),
             b"YXBw bGU=",
-            b"YXBwbGU= \n",
             b"YXBw\tbGU=",
             b"YXBwbGU=Z",
             b"YXBwbG!=",
@@ -1795,6 +1809,64 @@ mod tests {
             apply_transformations(b"YXBw\nbGU=", &[Transformation::Base64DecodeExt]).as_ref(),
             b"apple"
         );
+    }
+
+    #[test]
+    fn base64_decode_ordinary_fruit_layout_boundaries() {
+        for (encoded, fruit) in [
+            ("Zmln", "fig"),
+            ("cGVhcg==", "pear"),
+            ("YXBwbGU=", "apple"),
+            ("YmFuYW5h", "banana"),
+            ("YXByaWNvdA==", "apricot"),
+            ("bXVsYmVycnk=", "mulberry"),
+        ] {
+            for separator in ["\n", "\r\n", "  \n", "  \r\n"] {
+                let folded = format!("{}{separator}{}", &encoded[..4], &encoded[4..]);
+                assert_eq!(
+                    apply_transformations(folded.as_bytes(), &[Transformation::Base64Decode])
+                        .as_ref(),
+                    fruit.as_bytes()
+                );
+            }
+            for suffix in [" \n", "  ", " \r\n"] {
+                let input = format!("{encoded}{suffix}");
+                assert_eq!(
+                    apply_transformations(input.as_bytes(), &[Transformation::Base64Decode])
+                        .as_ref(),
+                    fruit.as_bytes()
+                );
+            }
+            for input in [
+                format!(" {encoded}"),
+                format!("{} {}", &encoded[..2], &encoded[2..]),
+                format!("{encoded}\t"),
+                format!("{encoded}\r"),
+            ] {
+                assert_eq!(
+                    apply_transformations(input.as_bytes(), &[Transformation::Base64Decode])
+                        .as_ref(),
+                    input.as_bytes()
+                );
+            }
+            let unpadded = encoded.trim_end_matches('=');
+            let expected = if unpadded.len() == encoded.len() {
+                fruit
+            } else {
+                unpadded
+            };
+            assert_eq!(
+                apply_transformations(unpadded.as_bytes(), &[Transformation::Base64Decode])
+                    .as_ref(),
+                expected.as_bytes()
+            );
+        }
+        for input in [b"".as_slice(), b"   ", b" \n", b"  \r\n "] {
+            assert_eq!(
+                apply_transformations(input, &[Transformation::Base64Decode]).as_ref(),
+                b""
+            );
+        }
     }
 
     #[test]
