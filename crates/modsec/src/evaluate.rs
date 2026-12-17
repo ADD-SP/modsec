@@ -463,19 +463,25 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
-            // Ordinary keyed query rules execute capture-dependent TX writes
-            // once per successful physical argument, in native candidate order.
-            // Keep this narrowly scoped: chains and multiMatch have independent
-            // semantics and are deliberately excluded.
+            // Ordinary keyed query rules, optionally unioned with the scalar
+            // request method, execute TX writes once per successful candidate
+            // in native candidate order. Chains and multiMatch have separate
+            // success-round semantics and are deliberately excluded.
             let ordinary_query_effects = !is_chain
                 && !multi_match
                 && matches!(condition,
                     RuleCondition::RequestVariables { selectors, operator, negated, .. }
-                    if selectors.len() == 1
-                        && (!*negated || matches!(operator, MethodOperator::String(_)))
+                    if (selectors.len() == 1
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
-                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
+                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                        || (selectors.len() == 2
+                            && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                            && selectors.iter().any(|selector| selector.split_once(':')
+                                .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                    && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))))
+                        && (!*negated || matches!(operator, MethodOperator::String(_))))
+                );
             ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
             let query_candidate_effects = query_chain_effects || ordinary_query_effects;
             let mut query_effects = Vec::new();
@@ -2840,7 +2846,15 @@ pub(super) fn request_headers(
                                         })
                                 })
                             })
-                    ));
+                    )
+                    || (!rule.multi_match && matches!(rule.condition,
+                        RuleCondition::RequestVariables { ref selectors, .. }
+                            if selectors.len() == 2
+                                && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                                && selectors.iter().any(|selector| selector.split_once(':')
+                                    .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                        && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                    )));
             let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
             let mut schedule = Vec::new();
             let mut action_index = 0;
