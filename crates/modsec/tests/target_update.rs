@@ -455,16 +455,25 @@ fn scalar_tx_message_addition_replays_ordinary_tx_effects_per_match() {
             "../../../verification/gaps/T2224-scalar-target-update/minimal.conf"
         ))
         .expect("scalar TX rule accepts a named form target update");
-    let query = [Argument { name: b"vine", value: b"guava" }];
-    let form = [Argument { name: b"crate", value: b"lychee" }];
+    let query = [Argument {
+        name: b"vine",
+        value: b"guava",
+    }];
+    let form = [Argument {
+        name: b"crate",
+        value: b"lychee",
+    }];
     let mut tx = rules.transaction(
         Request::with_uri(b"POST", b"/basket?vine=guava")
-            .with_argument_sources(Some(&query), Some(&form))
+            .with_argument_sources(Some(&query), Some(&form)),
     );
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("hits").unwrap(), Some(b"2".as_slice()));
-    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [426611, 426612]);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [426611, 426612]
+    );
     assert_eq!(tx.messages()[1].logdata.as_deref(), Some("2"));
     let mut fresh = rules.transaction(Request::with_uri(b"POST", b"/basket?vine=plum"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
@@ -489,7 +498,10 @@ fn scalar_tx_message_addition_replays_ordinary_tx_effects_per_match() {
     response_tx.process_request_headers().unwrap();
     response_tx.process_response_headers().unwrap();
     response_tx.process_response_body().unwrap();
-    assert_eq!(response_tx.tx_get("readback").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(
+        response_tx.tx_get("readback").unwrap(),
+        Some(b"2".as_slice())
+    );
 }
 
 #[test]

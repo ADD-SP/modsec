@@ -50,4 +50,8 @@ g++ -std=c++17 verification/gaps/T2224-scalar-target-update/native_measure.cpp \
 
 永久回归 `scalar_tx_message_addition_replays_ordinary_tx_effects_per_match` 位于共享 `target_update` 测试二进制，直接加载上述物理规则文件，并通过 Rust 公开 API 提交相同 URI/query 和表单字段。测试断言有序的单条目标规则消息、后续 TX 读回、新事务隔离，以及独立良性响应体见证中的 phase 4 TX 读回。Phase 4 见证不是公开最小规则文件的一部分。实现不新增语法、不使用 `multiMatch`。原生 BEFORE/AFTER 配对测量由参与实现的 Designer `agent-5378` 执行；以其提供的精确检查点报告/观测为准，此处不声称独立证据。
 
+完整的仅源码 BEFORE/AFTER 配对材料保存在 `paired-author-evidence/`（Designer artifact `4b3a473c-8848-4ebe-8545-156101f84db0`，SHA-256 `5f342dd01c41789af5af43759c05b689304fdd437d2d79c920fb6081ee47b764`）。其中包括从源码编译的公开 API 客户端、双方共用的物理夹具/输入、原始有序输出、规范化投影、断言结果、命令、允许记录的版本和端点来源。精确任务分叉 `3d5f6235fc27a3581554381b17b7be4092e966eb` 的 112 项中 93 项一致、19 项不同；生产检查点 `e98d410e0a13078040bb23dd505b52bfee15a793` 的 112 项全部一致、0 项不同，观测断言 43/43 通过。这些是参与实现者测量，非独立验证。运行环境重启导致旧临时文件丢失；从精确归档字节恢复并核验哈希，最终两个客户端使用同一组恢复后的物理输入，重新编译原生程序的输出与此前原始输出逐字一致。不声称跨轮 inode 连续性。公开输入未指定的宿主细节及缺失的历史夹具字节，已在 `paired-author-evidence/README.md` 和 `AFTER.md` 说明。
+
+本次实现仅修改 `crates/modsec/src/evaluate.rs`：保留标量 TX 目标成功候选上下文，交由已有普通 TX 动作调度器按每个成功候选重放普通 TX setvar 动作段。候选上下文保留一条规则消息以及原有单复数投影。新增代码为安全 Rust，不直接调用项目自有 unsafe 或 FFI；路径使用既有安全请求参数解析器及事务状态。未发现此次修改的 unsafe 对象或依赖，也没有新增间接 unsafe 边界。本次不对仓库中无关 unsafe 代码作 §6.4 安全结论。
+
 范围仅限标量 TX 普通 String 匹配及成功的命名 ARGS 效果；不扩展到 regex/capture、multiMatch 或其他不支持形式。仅使用隔离的水果标签 pass/log 示例。
