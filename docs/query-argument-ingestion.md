@@ -13,3 +13,22 @@ This documents the focused query ingestion increment, not general ModSecurity co
 Focused native public-API comparison evidence in PR #162 used one benign `ARGS_GET:fruit` rule with literal match, percent-decoded match, absent query, and a nonmatching value. Rust Engine and unmodified local libmodsecurity v3.0.17 reported matching outcomes. Exact harness/API steps and output are in the PR discussion. Duplicates, empty components, and host overrides were not included in that oracle comparison; this is not broad compatibility proof.
 
 No body processor/access integration, size/count variables, numeric operators, new dependencies, unsafe code, or live network tests are part of this query feature.
+
+## Ordinary substring reason metadata
+
+For phase-1 positive literal `@contains` on unencoded origin-form query values,
+`Transaction::message_match_reason` and the host log observer expose authentic
+origins and first-substring spans for bare `ARGS` or one literal `ARGS:key` /
+`ARGS_GET:key`. One hit uses `MatchReason::ArgumentSubstring`; multiple physical
+hits use `ArgumentSubstringMultiple { candidates }` in native reference order.
+Equal adjacent values remain separate. Each candidate's `reference()` renders
+its operator span, original variable span, and transformation path. Currently
+only no transformation or one built-in `t:lowercase` is supported; the latter
+is recorded even if the bytes were already lowercase. Metadata does not reorder
+evaluation/actions or replace singular match selection.
+
+This is not full log-line compatibility. Chains, multiMatch, encoded origins,
+other transformations and host-supplied arguments remain outside this metadata
+slice. The focused evidence and the separately open bare multi-key singular
+selection difference are recorded in
+`verification/gaps/argument-substring-reference/multiple-lowercase/README.md`.

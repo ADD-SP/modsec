@@ -1,0 +1,21 @@
+accepted
+transaction POST
+callback 861402 "picked" "TX:Fern|lychee"
+callback 861403 "later" ">[TX:Melon|papaya]>[TX:Fern|lychee];lychee;papaya;lychee"
+callback 861404 "echo" "lychee"
+861402 "picked" "TX:Fern|lychee"
+861403 "later" ">[TX:Melon|papaya]>[TX:Fern|lychee];lychee;papaya;lychee"
+861404 "echo" "lychee"
+transaction GET
+callback 861403 "later" ";;;"
+861403 "later" ";;;"
+transaction POST
+callback 861402 "picked" "TX:Fern|lychee"
+callback 861403 "later" ">[TX:Melon|papaya]>[TX:Fern|lychee];lychee;papaya;lychee"
+callback 861404 "echo" "lychee"
+861402 "picked" "TX:Fern|lychee"
+861403 "later" ">[TX:Melon|papaya]>[TX:Fern|lychee];lychee;papaya;lychee"
+861404 "echo" "lychee"
+transaction GET
+callback 861403 "later" ";;;"
+861403 "later" ";;;"

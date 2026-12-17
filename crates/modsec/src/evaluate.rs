@@ -342,7 +342,12 @@ fn argument_substring_eligible(rule: &Rule, request: &crate::Request<'_>, phase:
         return false;
     };
     leaves.next().is_none()
-        && transformations.unwrap_or(&rule.transformations).is_empty()
+        && matches!(
+            transformations.unwrap_or(&rule.transformations),
+            [] | [crate::transformations::PreparedTransformation::BuiltIn(
+                crate::transformations::Transformation::Lowercase
+            )]
+        )
         && !parameter.is_empty()
         && !parameter.contains("%{")
         && selectors.len() == 1
@@ -353,6 +358,24 @@ fn argument_substring_eligible(rule: &Rule, request: &crate::Request<'_>, phase:
                     && !key.starts_with('/')
                     && !key.ends_with('/')
             }))
+}
+
+/// Project authentic hit snapshots into reference order without touching evaluation.
+fn argument_substring_reason(
+    hits: &[(usize, crate::ArgumentSubstringMatch)],
+    match_count: usize,
+) -> Option<crate::MatchReason> {
+    if hits.is_empty() || hits.len() != match_count {
+        return None;
+    }
+    if hits.len() == 1 {
+        return Some(crate::MatchReason::ArgumentSubstring(hits[0].1.clone()));
+    }
+    let mut ordered = hits.to_vec();
+    ordered.sort_by_key(|(rank, _)| *rank);
+    Some(crate::MatchReason::ArgumentSubstringMultiple {
+        candidates: ordered.into_iter().map(|(_, facts)| facts).collect(),
+    })
 }
 
 /// Diagnostic-only metadata; removed rules never enter the executable ruleset.
@@ -486,6 +509,44 @@ fn native_order_indices(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
         .unwrap_or_else(|| (0..matched_values.len()).collect())
 }
 
+// Pattern selection iterates the complete header dictionary before filtering.
+// Rebuilding that dictionary from successful, family-prefixed matches changes
+// bucket placement when an unselected header is present. Project full physical
+// names first, then retain successful occurrences with their capture snapshots.
+fn request_header_name_pattern_indices(
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+    request: &Request<'_>,
+) -> Vec<usize> {
+    let headers = request.headers();
+    let names = headers.iter().map(|header| header.name).collect::<Vec<_>>();
+    let Some(order) = crate::variables::collection_indices(&names) else {
+        return native_order_indices(matched_values);
+    };
+    let mut used = vec![false; matched_values.len()];
+    let mut selected = Vec::with_capacity(matched_values.len());
+    for physical in order {
+        if let Some(index) = matched_values
+            .iter()
+            .enumerate()
+            .position(|(index, (_, name))| {
+                !used[index]
+                    && name
+                        .iter()
+                        .position(|byte| *byte == b':')
+                        .is_some_and(|at| &name[at + 1..] == headers[physical].name)
+            })
+        {
+            used[index] = true;
+            selected.push(index);
+        }
+    }
+    if selected.len() == matched_values.len() {
+        selected
+    } else {
+        native_order_indices(matched_values)
+    }
+}
+
 fn slash_query_name_plural_metadata_match(
     matched_values: &[(Vec<u8>, Vec<u8>)],
     request: &Request<'_>,
@@ -526,6 +587,7 @@ struct OrdinaryHeader {
     names: bool,
     pattern: bool,
     keyed: bool,
+    request_names: bool,
 }
 
 fn ordinary_header(rule: &Rule) -> Option<OrdinaryHeader> {
@@ -564,6 +626,7 @@ fn ordinary_header(rule: &Rule) -> Option<OrdinaryHeader> {
     }
     Some(OrdinaryHeader {
         names,
+        request_names: family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"),
         keyed: key.is_some(),
         pattern: key.is_some_and(|key| key.starts_with('/') && key.ends_with('/')),
     })
@@ -721,6 +784,13 @@ pub(super) fn request_headers(
         let is_chain = matches!(rule.condition, RuleCondition::All(_));
         let mut capture_subject: Option<Vec<u8>> = None;
         let mut tx_regex_matches = Vec::new();
+        // Only ordinary same-family positive unions opt into capture publication.
+        // Keep chain, multiMatch, mixed-query and negated replay contracts intact.
+        let tx_union_capture_replay = !is_chain
+            && !rule.multi_match
+            && matches!(&rule.condition, RuleCondition::TxSelected { targets, negated: false, .. }
+                if targets.len() > 1 && targets.iter().all(|target| !matches!(target, crate::TxProjection::Query(_))));
+        let mut tx_union_captures = Vec::new();
         let mut rule_matches = true;
         let mut matched: Option<(Vec<u8>, Vec<u8>)> = None;
         // Unlike MATCHED_VAR, MATCHED_VARS observes one match from each
@@ -1727,7 +1797,32 @@ pub(super) fn request_headers(
                                 } else {
                                     values
                                 };
-                                for value in values {
+                                // Reference order is independent of evaluation and action
+                                // order. Compute ranks from *all* physical candidates before
+                                // filtering, so nonmatching neighbors still affect collection
+                                // layout. Never recover origins by value equality.
+                                let reference_order = if argument_substring_eligible {
+                                    if selector.eq_ignore_ascii_case("ARGS") {
+                                        crate::variables::collection_indices(
+                                            &values
+                                                .iter()
+                                                .map(|value| value.key.unwrap_or(&[]))
+                                                .collect::<Vec<_>>(),
+                                        )
+                                    } else {
+                                        Some((0..values.len()).rev().collect())
+                                    }
+                                } else {
+                                    None
+                                };
+                                let reference_ranks = reference_order.map(|order| {
+                                    let mut ranks = vec![0; values.len()];
+                                    for (rank, index) in order.into_iter().enumerate() {
+                                        ranks[index] = rank;
+                                    }
+                                    ranks
+                                });
+                                for (value_index, value) in values.into_iter().enumerate() {
                                     has_candidate = true;
                                     let candidates: Vec<Vec<u8>> = if multi_match {
                                         crate::transformations::prepared_transformation_rounds_with_map(
@@ -2066,11 +2161,13 @@ pub(super) fn request_headers(
                                             matched_name = b"MODSEC_BUILD".to_vec();
                                         }
                                         if effective_match
+                                            && let Some(reference_ranks) = &reference_ranks
                                             && let Some(match_offset) = substring_offset
                                             && let Some(origin) =
                                                 request.query_value_origin(&value.bytes)
                                         {
-                                            argument_substring_matches.push(
+                                            argument_substring_matches.push((
+                                                reference_ranks[value_index],
                                                 crate::ArgumentSubstringMatch {
                                                     matched_name: matched_name.clone(),
                                                     subject: candidate.clone(),
@@ -2078,8 +2175,13 @@ pub(super) fn request_headers(
                                                     match_length: operator_parameter.len(),
                                                     variable_offset: origin.offset,
                                                     variable_length: origin.length,
+                                                    transformations: if transformations.is_empty() {
+                                                        Vec::new()
+                                                    } else {
+                                                        vec!["t:lowercase".to_owned()]
+                                                    },
                                                 },
-                                            );
+                                            ));
                                         }
                                         // For a bare header collection, the native
                                         // evaluator retains the final matching value
@@ -2236,8 +2338,13 @@ pub(super) fn request_headers(
                         {
                             // Candidate effects and the final capture follow the dictionary
                             // projection. Keep range/subject and physical name/value paired.
-                            if let Some(index) =
-                                native_order_indices(&leaf_matched_contexts).last().copied()
+                            if let Some(index) = (if header.request_names {
+                                request_header_name_pattern_indices(&leaf_matched_contexts, request)
+                            } else {
+                                native_order_indices(&leaf_matched_contexts)
+                            })
+                            .last()
+                            .copied()
                             {
                                 matched_context = leaf_matched_contexts.get(index).cloned();
                                 if let Some((ranges, subject)) = leaf_query_captures.get(index) {
@@ -2586,9 +2693,9 @@ pub(super) fn request_headers(
                         .map(|(name, value)| (name.as_bytes().to_vec(), value.to_vec(), true))
                         .collect();
                         let mut candidates = Vec::new();
-                        if targets.is_empty() {
-                            candidates = tx_candidates;
-                        } else {
+                        // Every positive projection is explicit, including whole TX.
+                        // An empty list after exclusions selects nothing, not all TX.
+                        {
                             for target in targets {
                                 if let crate::TxProjection::Query(selector) = target {
                                     if let Some(values) = crate::RequestVariables::try_resolve(
@@ -2611,6 +2718,13 @@ pub(super) fn request_headers(
                                 } else {
                                     for (name, value, is_tx) in &tx_candidates {
                                         match target {
+                                            crate::TxProjection::Whole => {
+                                                candidates.push((
+                                                    name.clone(),
+                                                    value.clone(),
+                                                    *is_tx,
+                                                ));
+                                            }
                                             crate::TxProjection::Pattern(pattern) => {
                                                 if pattern
                                                     .as_ref()
@@ -2727,6 +2841,24 @@ pub(super) fn request_headers(
                                     )?
                                     .is_some(),
                                 };
+                                if tx_union_capture_replay && member_capture && current {
+                                    // Store owned capture bytes beside each successful projection:
+                                    // later assignments can mutate TX, but not this candidate snapshot.
+                                    tx_union_captures.push(regex_captures.as_ref().map(|ranges| {
+                                        ranges
+                                            .iter()
+                                            .enumerate()
+                                            .filter_map(|(index, range)| {
+                                                range.as_ref().map(|range| {
+                                                    (
+                                                        index.to_string(),
+                                                        subject[range.clone()].to_vec(),
+                                                    )
+                                                })
+                                            })
+                                            .collect::<Vec<_>>()
+                                    }));
+                                }
                                 if member_capture
                                     && current
                                     && regex_captures.is_some()
@@ -4173,6 +4305,13 @@ pub(super) fn request_headers(
                         }
                     }
                 }
+                // A positive union's retained message uses its final successful
+                // capture, including when no setvar action needs replay.
+                if tx_union_capture_replay && let Some(Some(values)) = tx_union_captures.last() {
+                    for (name, value) in values {
+                        state.set_bytes(name, value.clone())?;
+                    }
+                }
                 // Native v3.0.17 applies each adjacent ordinary TX assignment for each
                 // successful candidate before proceeding to the next candidate.
                 // Header hits use the same bounded scheduling with their own projection.
@@ -4298,10 +4437,14 @@ pub(super) fn request_headers(
                             matched_values.iter().enumerate().collect();
                         if let Some(header) = header_projection {
                             if header.pattern {
-                                candidate_contexts = native_order_indices(matched_values)
-                                    .into_iter()
-                                    .map(|index| (index, &matched_values[index]))
-                                    .collect();
+                                candidate_contexts = (if header.request_names {
+                                    request_header_name_pattern_indices(matched_values, request)
+                                } else {
+                                    native_order_indices(matched_values)
+                                })
+                                .into_iter()
+                                .map(|index| (index, &matched_values[index]))
+                                .collect();
                             } else if header.keyed {
                                 candidate_contexts.reverse();
                             }
@@ -4738,7 +4881,17 @@ pub(super) fn request_headers(
                                 continue;
                             }
                             if !tx_regex_matches.is_empty() {
-                                for (matched_value, matched_name) in &tx_regex_matches {
+                                for (candidate_index, (matched_value, matched_name)) in
+                                    tx_regex_matches.iter().enumerate()
+                                {
+                                    if tx_union_capture_replay
+                                        && let Some(Some(values)) =
+                                            tx_union_captures.get(candidate_index)
+                                    {
+                                        for (name, value) in values {
+                                            state.set_bytes(name, value.clone())?;
+                                        }
+                                    }
                                     let key = ip_collection_key.as_deref().unwrap_or("");
                                     if let Some(rest) = expression
                                         .get(..7)
@@ -5669,16 +5822,12 @@ pub(super) fn request_headers(
                                     }),
                                     tags: retained_tags_bytes.as_deref(),
                                 };
-                                let reason = if argument_substring_matches.len() == 1
-                                    && matched_values.len() == 1
-                                {
-                                    Some(crate::MatchReason::ArgumentSubstring(
-                                        argument_substring_matches[0].clone(),
-                                    ))
-                                } else {
-                                    method_streq_reason(rule, request.method())
-                                        .or_else(|| header_streq_reason(rule, matched_values))
-                                };
+                                let reason = argument_substring_reason(
+                                    &argument_substring_matches,
+                                    matched_values.len(),
+                                )
+                                .or_else(|| method_streq_reason(rule, request.method()))
+                                .or_else(|| header_streq_reason(rule, matched_values));
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                         observer.on_log_delivery_with_match_reason(
@@ -5691,14 +5840,12 @@ pub(super) fn request_headers(
                             continue;
                         }
                         message_match_reasons.push(
-                            if argument_substring_matches.len() == 1 && matched_values.len() == 1 {
-                                Some(crate::MatchReason::ArgumentSubstring(
-                                    argument_substring_matches[0].clone(),
-                                ))
-                            } else {
-                                method_streq_reason(rule, request.method())
-                                    .or_else(|| header_streq_reason(rule, matched_values))
-                            },
+                            argument_substring_reason(
+                                &argument_substring_matches,
+                                matched_values.len(),
+                            )
+                            .or_else(|| method_streq_reason(rule, request.method()))
+                            .or_else(|| header_streq_reason(rule, matched_values)),
                         );
                         messages.push(message.clone());
                         message_logdata_bytes.push(retained_logdata_bytes.clone());

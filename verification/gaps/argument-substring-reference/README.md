@@ -86,3 +86,13 @@ The table is author self-comparison, not independent verification. Independent
 Reviewer/Merger records and final exact-head build/test/fmt/Clippy evidence are
 reported on the PR. No gap closure is claimed before independent review, and the
 omitted ranges remain missing even after this narrow slice is confirmed.
+
+## T-2604 follow-up: multiple hits and lowercase
+
+The earlier table and outputs above describe the original partial implementation.
+T-2604 extends its safe metadata propagation to multiple physical hits and one
+built-in lowercase transformation without changing evaluation or singular match
+selection. See [the follow-up record](multiple-lowercase/README.md) for fresh paired
+inputs, before/after observations, permanent tests, ordering rationale and limits.
+The earlier equal-pear unsupported assertion is now a positive permanent regression;
+all other earlier assertions remain. General omitted ranges remain open.

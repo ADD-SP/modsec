@@ -1,0 +1,29 @@
+accepted
+transaction POST
+861402 "picked" "TX:Melon|papaya"
+861403 "later" ">[TX:Melon|papaya];papaya;papaya;lychee"
+861404 "echo" "papaya"
+host melon Some("papaya")
+host fern Some("lychee")
+host trail Some(">[TX:Melon|papaya]")
+host echo Some("papaya")
+transaction GET
+861403 "later" ";;;"
+host melon None
+host fern None
+host trail None
+host echo None
+transaction POST
+861402 "picked" "TX:Melon|papaya"
+861403 "later" ">[TX:Melon|papaya];papaya;papaya;lychee"
+861404 "echo" "papaya"
+host melon Some("papaya")
+host fern Some("lychee")
+host trail Some(">[TX:Melon|papaya]")
+host echo Some("papaya")
+transaction GET
+861403 "later" ";;;"
+host melon None
+host fern None
+host trail None
+host echo None

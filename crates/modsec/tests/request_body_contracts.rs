@@ -29,3 +29,6 @@ mod multipart_file_metadata;
 
 #[path = "request_body_contracts/ordinary_text_projection.rs"]
 mod ordinary_text_projection;
+
+#[path = "request_body_contracts/full_request_order.rs"]
+mod full_request_order;
