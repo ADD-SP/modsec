@@ -128,3 +128,12 @@ operator `param`。原生 KAT 使用无害合成水果字符串证明：字面�
 # 固定 retained-fruit 实测收据
 
 新增显式模式 `--stage --retain-v1 --load-receipts-v1` 仅接受固定 retained-fruit 的 `RULES` 字节及其两个 GET 事务（`/fruit`、`/vegetable`）。在实际 `Engine.load` 调用处将输入字节与嵌入夹具逐字节核对；仅在该调用成功后记录加载成功。每个事务收据使用实际事务公开 observer ID，并关联同一成功加载实例。stderr 输出 `RUST_RECEIPTS_V1` JSON 行；stdout 及默认流/schema 不变。来源身份描述被消费的固定夹具字节及 SHA-256，不声称运行时文件读取，也不建立 inventory/profile/startup 来源证明。此窄范围本地 KAT 不构成套件成绩。
+
+### 固定文本转换的实际字节分派
+
+`transform-<name><TAB><input-hex>` 组件适配器现也分派 Rust 公共
+`base64Encode` 与 `hexDecode` 转换，并以小写十六进制返回实际输出字节；输入框架错误与
+不支持的名称仍分别报告。定向 Rust KAT 检查惰性 `apple` 文本的双向转换、空输入/输出、
+不支持的分派及格式错误的十六进制。仅运行目标：
+`cargo test --locked -p modsec-unit-replay --bin modsec-unit-replay`。
+这是组件已知答案测试，不是官方清单回放或引擎兼容性结论。

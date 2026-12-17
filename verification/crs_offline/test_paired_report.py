@@ -120,6 +120,77 @@ class PairedReportTests(unittest.TestCase):
                                  "load_evidence_unavailable")
                 self.assertIsNone(observed["actual_ordered_ids"])
 
+    def test_duplicate_inventory_declarations_are_ambiguous_not_extra_credit(self):
+        inv = inventory()
+        stage = inv["files"][0]["tests"][0]["stages"][0]
+        declaration = {"path": "fruit.yaml", "sha256": "source-digest",
+                       "ordinal": 0, "stage_ordinal": 0,
+                       "producers": {"native": {
+                           "load_instance": "native:fruit:load-0",
+                           "profile_identity": {"logical_profile": "fruit",
+                                                "sha256": "fruit-profile"}}}}
+        for duplicate in (dict(declaration), {**declaration, "producers": {
+                "native": {"load_instance": "native:other",
+                           "profile_identity": {"logical_profile": "other",
+                                                "sha256": "other"}}}}):
+            with self.subTest(conflicting=duplicate != declaration):
+                result = paired_report(inv, [observation("native", 0, [41])], [],
+                                       {"entries": [declaration, duplicate]})
+                row = result["rows"][0]
+                self.assertEqual(row["native"][0]["observation_status"],
+                                 "load_declaration_ambiguous")
+                self.assertEqual(row["native"][0]["assertions"], [])
+                self.assertEqual(row["native_vs_expected"], "unavailable")
+                self.assertEqual(result["run_status"], "incomplete")
+
+    def test_distinct_occurrence_declarations_join_in_order(self):
+        inv = inventory()
+        entry = {"path": "fruit.yaml", "sha256": "source-digest", "ordinal": 0,
+                 "stage_ordinal": 0, "producers": {
+                     producer: {"load_instance": f"{producer}:fruit:load-0",
+                                "profile_identity": {"logical_profile": "fruit",
+                                                     "sha256": "fruit-profile"}}
+                     for producer in ("native", "rust")}}
+        second = {**entry, "stage_ordinal": 1}
+        result = paired_report(inv,
+            [observation("native", 0, [41]), observation("native", 1, [42])],
+            [observation("rust", 0, [41]), observation("rust", 1, [42])],
+            {"entries": [second, entry]})
+        self.assertEqual([row["actual_ids_comparison"] for row in result["rows"]],
+                         ["equal", "equal"])
+        self.assertEqual(result["run_status"], "pass")
+
+    def test_boolean_stage_declaration_cannot_alias_numeric_identity(self):
+        inv = inventory()
+        entry = {"path": "fruit.yaml", "sha256": "source-digest",
+                 "ordinal": 0, "stage_ordinal": False, "producers": {
+                     "native": {"load_instance": "native:fruit:load-0",
+                                "profile_identity": {"logical_profile": "fruit",
+                                                     "sha256": "fruit-profile"}}}}
+        result = paired_report(inv, [observation("native", 0, [41])], [],
+                               {"entries": [entry]})
+        row = result["rows"][0]
+        self.assertEqual(row["native"][0]["load_binding_status"], "unavailable")
+        self.assertEqual(row["native"][0]["observation_status"],
+                         "load_evidence_unavailable")
+        self.assertEqual(row["native"][0]["assertions"], [])
+        self.assertEqual(row["native_vs_expected"], "unavailable")
+        self.assertEqual(result["run_status"], "incomplete")
+
+    def test_boolean_identity_ordinal_is_malformed_not_integer_zero(self):
+        inv = inventory()
+        inv["files"][0]["tests"][0]["identity"]["ordinal"] = False
+        entry = {"path": "fruit.yaml", "sha256": "source-digest",
+                 "ordinal": 0, "stage_ordinal": 0, "producers": {
+                     "native": {"load_instance": "native:fruit:load-0",
+                                "profile_identity": {"logical_profile": "fruit",
+                                                     "sha256": "fruit-profile"}}}}
+        result = paired_report(inv, [observation("native", 0, [41])], [],
+                               {"entries": [entry]})
+        self.assertEqual(result["rows"][0]["native"][0]["observation_status"],
+                         "load_declaration_malformed")
+        self.assertEqual(result["run_status"], "incomplete")
+
     def test_native_marker_integrity_and_process_logging_outcome_gate_assertions(self):
         # Producer-shaped records model mutations in the native runner stream;
         # adaptation must carry the exact outcome/status into the final pair.

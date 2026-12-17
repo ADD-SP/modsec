@@ -1,0 +1,10 @@
+{
+  "stage": "before",
+  "cases": 6,
+  "native_structural_assertions": "passed",
+  "native_server_id_distinct_count": 1,
+  "native_timestamp_distinct_count": 1,
+  "normalization": "Only server_id/time_stamp replaced by equality-preserving first-occurrence tokens; all transaction ids and all other parsed values retained.",
+  "rust": "JSON configuration rejected with typed Unsupported; no transaction or fabricated JSON executed",
+  "comparison": "native accepts and emits records; baseline Rust unavailable"
+}

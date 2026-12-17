@@ -1,0 +1,10 @@
+{
+  "stage": "after",
+  "sha": "10dce0ad7455d13a64d7257d7d9e52291377a302",
+  "fixture_cases": 2,
+  "native_records": 2,
+  "rust_records": 2,
+  "differences": [],
+  "compatible_after_normalization": true,
+  "normalization": "Native existing equality-preserving time_stamp/server_id tokens retained. Rust matching native keys only receive equality-preserving tokens. No field renames, scalar coercions, invented fields or dropped differences."
+}

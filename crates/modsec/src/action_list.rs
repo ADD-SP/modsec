@@ -41,7 +41,7 @@ peg::parser! {
         rule bare() = (!("," / "\"" / "'") [_])+
         // The native action scanner admits apostrophes in an unquoted msg
         // value (e.g. the suffix left by a comma-delimited setvar).
-        rule message_bare() = !"'" (!("," / "\"" / "'") [_])+ "'"?
+        rule message_bare() = !"'" ("\\" [_] / !("," / "\"" / "'") [_])+ "'"?
         rule value() = quoted() / bare()
         rule setvar_name() = ['s' | 'S'] ['e' | 'E'] ['t' | 'T'] ['v' | 'V'] ['a' | 'A'] ['r' | 'R']
         // Once setvar takes its unquoted path, apostrophes (including lone or

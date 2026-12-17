@@ -1,0 +1,11 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.49s
+error[E0463]: can't find crate for `modsec`
+ --> /tmp/t2406-json-fruit/rust-before.rs:1:5
+  |
+1 | use modsec::Engine;
+  |     ^^^^^^ can't find crate
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0463`.
