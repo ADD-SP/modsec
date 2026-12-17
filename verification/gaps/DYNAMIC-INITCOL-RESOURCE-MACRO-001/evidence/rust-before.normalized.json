@@ -1,0 +1,1441 @@
+{
+  "bare": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "prefix": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:X-Bucket\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "mixed": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidMacro(\"REQUEST_HEADERS:x-bUcKeT\")))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "None"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "literal": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "tx": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  }
+}

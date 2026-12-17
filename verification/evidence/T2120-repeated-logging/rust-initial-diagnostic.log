@@ -1,0 +1,30 @@
+   Compiling modsec v0.1.0 (/tmp/logging2120/before-src/crates/modsec)
+error[E0599]: no associated function or constant named `new` found for struct `Header<'a>` in the current scope
+  --> crates/modsec/examples/logging2120.rs:10:24
+   |
+10 |   let headers=[Header::new(b"Host",b"fruit.invalid"),Header::new(b"X-Fruit",fruit.as_bytes())];
+   |                        ^^^ associated function or constant not found in `Header<'_>`
+   |
+help: there is a method `ne` with a similar name, but with different arguments
+  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/cmp.rs:278:4
+
+error[E0599]: no associated function or constant named `new` found for struct `Header<'a>` in the current scope
+  --> crates/modsec/examples/logging2120.rs:10:62
+   |
+10 |   let headers=[Header::new(b"Host",b"fruit.invalid"),Header::new(b"X-Fruit",fruit.as_bytes())];
+   |                                                              ^^^ associated function or constant not found in `Header<'_>`
+   |
+help: there is a method `ne` with a similar name, but with different arguments
+  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/cmp.rs:278:4
+
+error[E0599]: no associated function or constant named `new` found for struct `Header<'a>` in the current scope
+  --> crates/modsec/examples/logging2120.rs:11:19
+   |
+11 |   let rh=[Header::new(b"Content-Type",b"text/plain")];
+   |                   ^^^ associated function or constant not found in `Header<'_>`
+   |
+help: there is a method `ne` with a similar name, but with different arguments
+  --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/cmp.rs:278:4
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `modsec` (example "logging2120") due to 3 previous errors

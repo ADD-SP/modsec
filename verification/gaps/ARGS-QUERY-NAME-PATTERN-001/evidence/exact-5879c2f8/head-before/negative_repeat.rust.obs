@@ -1,0 +1,9 @@
+OBS 0 headers 210201 negative-chain 
+OBS 0 headers 210202 negative-immediate hits=2;children=1
+OBS 0 body 210203 negative-later hits=2;children=1
+OBS 1 headers 210201 negative-chain 
+OBS 1 headers 210202 negative-immediate hits=2;children=1
+OBS 1 body 210203 negative-later hits=2;children=1
+OBS 2 headers 210201 negative-chain 
+OBS 2 headers 210202 negative-immediate hits=2;children=1
+OBS 2 body 210203 negative-later hits=2;children=1

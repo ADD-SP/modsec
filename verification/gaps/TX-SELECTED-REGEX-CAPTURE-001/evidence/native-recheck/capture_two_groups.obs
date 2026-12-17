@@ -1,0 +1,9 @@
+OBS 0 headers 208801 seed APRICOT|APRICOT
+OBS 0 headers 208802 selected GUAVA|GUA
+OBS 0 body 208805 final-captures GUAVA|GUA|VA
+OBS 1 headers 208801 seed GUAVA|GUAVA
+OBS 1 headers 208802 selected GUAVA|GUA
+OBS 1 body 208805 final-captures GUAVA|GUA|VA
+OBS 2 headers 208801 seed APRICOT|APRICOT
+OBS 2 headers 208802 selected GUAVA|GUA
+OBS 2 body 208805 final-captures GUAVA|GUA|VA

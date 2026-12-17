@@ -1,0 +1,14 @@
+absent-write	POST	-
+absent-read	GET	-
+absent-clear	DELETE	-
+absent-after-clear	GET	-
+empty-write	POST	X-Bucket=
+empty-clear	DELETE	X-Bucket=
+empty-after-clear	GET	X-Bucket=
+named-write	POST	X-Bucket=pear
+named-read	GET	X-Bucket=pear
+named-clear	DELETE	X-Bucket=pear
+named-after-clear	GET	X-Bucket=pear
+repeated-write	POST	X-Bucket=pear|x-bucket=
+repeated-clear	DELETE	X-Bucket=pear|x-bucket=
+repeated-after-clear	GET	X-Bucket=pear|x-bucket=

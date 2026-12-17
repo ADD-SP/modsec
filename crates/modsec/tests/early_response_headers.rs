@@ -473,3 +473,57 @@ fn response_header_regex_reads_across_attachment_phases_without_leaking() {
         b"pear"
     );
 }
+
+#[test]
+fn response_logdata_and_keyed_query_candidate_effects_coexist() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit \"@rx ^(pear|plum)$\" \"id:981390,phase:1,pass,log,msg:'query %{MATCHED_VAR}',setvar:TX.query=%{TX.query}|%{MATCHED_VAR}\"\n",
+            "SecRule RESPONSE_HEADERS:/^X-Basket$/ \"@rx .*\" \"id:981391,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Basket",
+            value: b"kumquat",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+        Header {
+            name: b"X-Basket",
+            value: b"nectarine",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=pear&fruit=plum").with_response_headers(&headers),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("query").unwrap(), Some(b"|plum|pear".as_slice()));
+    let query = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 981390)
+        .unwrap();
+    assert_eq!(query.message.as_deref(), Some("query pear"));
+    let basket = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 981391)
+        .unwrap();
+    assert_eq!(
+        basket.logdata.as_deref(),
+        Some("RESPONSE_HEADERS:X-Basket=nectarine")
+    );
+    assert_eq!(
+        tx.readback(b"RESPONSE_HEADERS:X-Basket")
+            .unwrap()
+            .unwrap()
+            .iter()
+            .map(|value| value.bytes.as_ref())
+            .collect::<Vec<_>>(),
+        [b"kumquat".as_slice(), b"nectarine"]
+    );
+}

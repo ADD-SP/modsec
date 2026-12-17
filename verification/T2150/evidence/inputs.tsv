@@ -1,0 +1,9 @@
+quince	/fruit
+plum	/fruit
+quince	/fruit
+Quince	/fruit
+lychee	/fruit
+Lychee	/fruit
+plum	/fruit?harvest=Quince
+quince	/fruit?harvest=plum
+plum	/fruit

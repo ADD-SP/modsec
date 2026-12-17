@@ -1,0 +1,15 @@
+Cloning into '/tmp/logging2120/before-src'...
+done.
+HEAD is now at 2fc5c691 Merge pull request #1032 from ADD-SP/kon-swarm/75036c3e782b4ba58cb1becd09261d21/T-2106
+native-Off 0
+before-Off-final 0
+before-Off-prefinal 0
+native-On 0
+before-On-final 0
+before-On-prefinal 0
+native-RelevantOnly 0
+before-RelevantOnly-final 0
+before-RelevantOnly-prefinal 0
+Off: native execution/counter/order/fresh-tx assertions PASS; before ordinary mismatch confirmed; existing prefinal semantic messages equal
+On: native execution/counter/order/fresh-tx assertions PASS; before ordinary mismatch confirmed; existing prefinal semantic messages equal
+RelevantOnly: native execution/counter/order/fresh-tx assertions PASS; before ordinary mismatch confirmed; existing prefinal semantic messages equal

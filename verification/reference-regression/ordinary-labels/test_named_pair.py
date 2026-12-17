@@ -193,6 +193,21 @@ class CoordinatorValidation(unittest.TestCase):
         def project(native=n, rust=r):
             return coordinator.project_pair(native, rust, coordinator.EXPECTED)["stages"]
 
+        # The selected observed ID, not the expected fixture ID, is bound to
+        # its labels. This legacy protocol does not emit complete records.
+        changed_id = coordinator.parse_client("rust", line.replace(b"id=6501", b"id=6509"),
+                                               b"", 0, coordinator.EXPECTED_SHA256, 286)
+        id_report = coordinator.project_pair(n, changed_id, coordinator.EXPECTED)
+        id_fields = {f["field"]: f for f in id_report["stages"][0]["report"]["actual_fields"]}
+        self.assertEqual(id_fields["rule_id"]["disposition"], "different")
+        self.assertEqual(id_fields["tags"]["disposition"], "equal")
+        self.assertEqual(id_fields["messages"]["availability"], "unavailable")
+        # GET's observed count must not be hard-coded to zero by the parser.
+        changed_get = coordinator.parse_client("rust", line.replace(b"messages=0", b"messages=1"),
+                                                b"", 0, coordinator.EXPECTED_SHA256, 286)
+        get_report = coordinator.project_pair(n, changed_get, coordinator.EXPECTED)
+        self.assertEqual(get_report["stages"][1]["report"]["actual_fields"][0]["disposition"], "different")
+
         # Declared source order must resolve the exact stage at that index on both sides.
         class Swapped:
             def stage_record(self, side, identity):
@@ -247,6 +262,124 @@ class CoordinatorValidation(unittest.TestCase):
         self.assertEqual(fields["logdata"]["rust"], "")
         self.assertEqual(fields["tags"]["rust"], ["fruit:synthetic", "fruit:synthetic"])
         self.assertEqual(fields["message"]["disposition"], "different")
+
+
+class CompleteOrdinaryReportKats(unittest.TestCase):
+    """Only explicitly supplied in-memory fruit records; no producer execution."""
+
+    def observations(self):
+        from dataclasses import replace
+        labels = [{"rule_id": 6501, "message": "fruit method", "logdata": "pear",
+                   "tags": ["fruit:apple", "fruit:apple", "fruit:pear"]},
+                  {"rule_id": 6502, "message": "fruit second", "logdata": "",
+                   "tags": []}]
+        kat = coordinator.KatObservation("POST", "Continue", None, 2, 6501,
+                    "fruit method", "pear", ("fruit:apple", "fruit:apple", "fruit:pear"),
+                    None, "Ok(Continue)", "continue", retained_messages=labels)
+        get = coordinator.NonmatchObservation("GET", "Continue", None, 0,
+                    None, "Ok(Continue)", "continue", retained_messages=[])
+        binding = coordinator.Binding("synthetic fruit", 286, coordinator.EXPECTED_SHA256)
+        return tuple(coordinator.ClientObservation(side, 0, b"synthetic fruit", b"", binding,
+                     replace(kat), replace(get)) for side in ("native", "rust"))
+
+    def full_report(self, n, r):
+        from inventory_report import assemble_summary
+        out = coordinator.project_pair(n, r, coordinator.EXPECTED)
+        reports = [stage["report"] for stage in out["stages"]]
+        out["summary"] = assemble_summary({}, reports, {}, {}, [], [], [])
+        return out
+
+    def fields(self, out, stage=0):
+        return {f["field"]: f for f in out["stages"][stage]["report"]["actual_fields"]}
+
+    def test_complete_positive_and_changed_only_observed_rule_identity(self):
+        import copy
+        from dataclasses import replace
+        n, r = self.observations()
+        equal = self.full_report(n, r)
+        self.assertTrue(all(self.fields(equal)[k]["disposition"] == "equal"
+                            for k in ("rule_id", "message", "logdata", "tags", "messages")))
+        self.assertEqual(self.fields(equal, 1)["messages"]["native"], [])
+        self.assertEqual(self.fields(equal, 1)["messages"]["disposition"], "equal")
+        self.assertEqual(self.fields(equal, 1)["tags"]["disposition"], "invalid_or_missing")
+        changed = copy.deepcopy(r.kat.retained_messages)
+        changed[0]["rule_id"] = 6509
+        r = replace(r, kat=replace(r.kat, rule_id=6509, retained_messages=changed))
+        different = self.full_report(n, r)
+        self.assertEqual(self.fields(different)["messages"]["disposition"], "different")
+        self.assertEqual(self.fields(different)["rule_id"]["disposition"], "different")
+        self.assertEqual(self.fields(different)["tags"]["disposition"], "equal")
+        self.assertEqual(self.fields(equal, 1), self.fields(different, 1))
+        self.assertEqual(equal["summary"]["measured_actual_field_count"],
+                         different["summary"]["measured_actual_field_count"])
+        self.assertEqual(different["summary"]["actual_comparison_count"], 2)
+
+    def test_missing_null_malformed_and_empty_are_not_interchangeable(self):
+        from dataclasses import replace
+        n, r = self.observations()
+        baseline = self.full_report(n, r)
+        for invalid in (None, [None], [{"rule_id": True}], [{"tags": None}], "fruit"):
+            with self.subTest(invalid=invalid):
+                out = self.full_report(n, replace(r, kat=replace(r.kat, retained_messages=invalid)))
+                row = self.fields(out)["messages"]
+                self.assertEqual((row["disposition"], row["availability"]),
+                                 ("invalid_or_missing", "unavailable"))
+                self.assertEqual(out["summary"]["measured_actual_field_count"],
+                                 baseline["summary"]["measured_actual_field_count"] - 1)
+                self.assertEqual(self.fields(out, 1)["messages"]["disposition"], "equal")
+        # Full ordered records are distinct from selected label channels.
+        empty = self.full_report(n, replace(r, kat=replace(r.kat, messages=0, rule_id=0, retained_messages=[])))
+        self.assertEqual(self.fields(empty)["messages"]["disposition"], "different")
+        self.assertEqual(self.fields(empty)["message_count"]["disposition"], "different")
+        both_empty = self.full_report(
+            replace(n, kat=replace(n.kat, messages=0, rule_id=0, retained_messages=[])),
+            replace(r, kat=replace(r.kat, messages=0, rule_id=0, retained_messages=[])))
+        self.assertEqual(self.fields(both_empty)["messages"]["disposition"], "equal")
+
+    def test_order_repetition_and_get_unavailability_are_local(self):
+        import copy
+        from dataclasses import replace
+        n, r = self.observations()
+        for change in ("message_order", "tag_order", "tag_repeat", "null_tags", "empty_tags", "missing_rule_id"):
+            labels = copy.deepcopy(r.kat.retained_messages)
+            if change == "message_order":
+                labels.reverse()
+            elif change == "tag_order":
+                labels[0]["tags"].reverse()
+            elif change == "tag_repeat":
+                labels[0]["tags"].pop(0)
+            elif change == "missing_rule_id":
+                labels[0].pop("rule_id")
+            else:
+                labels[0]["tags"] = None if change == "null_tags" else []
+            out = self.full_report(n, replace(r, kat=replace(r.kat, retained_messages=labels)))
+            self.assertEqual(self.fields(out)["messages"]["disposition"],
+                             "invalid_or_missing" if change in ("null_tags", "missing_rule_id") else "different")
+            self.assertEqual(self.fields(out, 1)["messages"]["disposition"], "equal")
+        before = self.full_report(n, r)
+        missing_get = self.full_report(n, replace(r, nonmatch=replace(r.nonmatch, retained_messages=None)))
+        self.assertEqual(self.fields(missing_get, 1)["message_count"]["disposition"], "equal")
+        self.assertEqual(self.fields(missing_get, 1)["messages"]["disposition"], "invalid_or_missing")
+        self.assertEqual(missing_get["summary"]["measured_actual_field_count"],
+                         before["summary"]["measured_actual_field_count"] - 1)
+        self.assertEqual(self.fields(missing_get)["messages"]["disposition"], "equal")
+
+    def test_legacy_protocol_cannot_attest_complete_messages(self):
+        from dataclasses import replace
+        n, r = self.observations()
+        n = replace(n, kat=replace(n.kat, retained_messages=None),
+                    nonmatch=replace(n.nonmatch, retained_messages=None))
+        r = replace(r, kat=replace(r.kat, retained_messages=None),
+                    nonmatch=replace(r.nonmatch, retained_messages=None))
+        out = self.full_report(n, r)
+        for i in (0, 1):
+            self.assertEqual(self.fields(out, i)["messages"]["availability"], "unavailable")
+            self.assertEqual(self.fields(out, i)["messages"]["disposition"], "invalid_or_missing")
+        self.assertEqual(self.fields(out)["rule_id"]["disposition"], "equal")
+        # Placeholder selected ID and labels are not genuine observations.
+        absent = self.full_report(n, replace(r, kat=replace(r.kat, messages=0, rule_id=0)))
+        for field in ("rule_id", "message", "logdata", "tags"):
+            self.assertEqual(self.fields(absent)[field]["disposition"], "invalid_or_missing")
 
 
 if __name__ == "__main__":

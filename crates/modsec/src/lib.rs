@@ -253,8 +253,8 @@ impl fmt::Display for TransactionReadError {
 }
 impl Error for TransactionReadError {}
 mod sources;
-pub use sources::SourceError;
 pub use sources::SourceRead;
+pub use sources::{IncludeSite, SourceError, SourceFailure};
 pub mod cookies;
 mod fields;
 mod multipart;
@@ -1190,10 +1190,18 @@ pub enum AuditLogType {
     Concurrent,
 }
 
+/// Audit record representation selected by `SecAuditLogFormat`.
+/// Only Native is currently implemented; other recognized formats fail loading.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditLogFormat {
+    Native,
+}
+
 /// Immutable configured audit destination metadata. Paths are never opened by the engine.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuditDestination {
     pub log_type: AuditLogType,
+    pub format: AuditLogFormat,
     pub path: String,
 }
 
@@ -1235,6 +1243,8 @@ enum RuleCondition {
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
+        /// Selector positions contributed by startup target-addition directives.
+        updated_target_indices: Vec<usize>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         custom_exclusions: Vec<Vec<Vec<u8>>>,
         compiled_targets: Option<target_list::Compiled>,
@@ -1349,6 +1359,10 @@ enum RuleAction {
     },
     /// Bind the transaction to an expanded RESOURCE key after a matching rule.
     InitResource {
+        key: Vec<u8>,
+    },
+    /// Bind RESOURCE to the key selected by the ordinary `setrsc` action.
+    SetResourceKey {
         key: Vec<u8>,
     },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
@@ -1626,6 +1640,7 @@ pub enum AuditTextError {
     UnsupportedSection(AuditLogPart),
     IncompleteConnectionFacts,
     MissingTransactionIdentity,
+    MissingSectionFacts(AuditLogPart),
 }
 impl fmt::Display for AuditTextError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -1724,6 +1739,7 @@ pub struct RuleSet {
     mode_was_configured: bool,
     audit_engine: AuditEngineMode,
     audit_log_parts: Vec<AuditLogPart>,
+    audit_log_format: AuditLogFormat,
     audit_destination: Option<AuditDestination>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
@@ -2018,6 +2034,28 @@ impl RuleSet {
         self
     }
 
+    /// Select explicit host-owned RESOURCE state for this immutable ruleset.
+    ///
+    /// Independent loads remain isolated unless given clones of the same handle.
+    /// Existing transactions retain their original ruleset and store selection.
+    /// Legacy collection access, IP and GLOBAL are not redirected.
+    ///
+    /// ```
+    /// use modsec::{collections::ResourceCollection, Engine, Request};
+    /// let state = ResourceCollection::new();
+    /// let first = Engine.load("SecRuleEngine On\n")?.with_resource_state(&state);
+    /// let second = Engine.load("SecRuleEngine On\n")?.with_resource_state(&state);
+    /// first.transaction(Request::new("GET")).bind_resource("fruit")?
+    ///     .set("label", b"apple".as_slice())?;
+    /// assert_eq!(second.transaction(Request::new("GET")).bind_resource("fruit")?
+    ///     .get("label")?.as_deref(), Some(b"apple".as_slice()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn with_resource_state(mut self, state: &collections::ResourceCollection) -> Self {
+        self.resource_collection = state.clone();
+        self
+    }
+
     /// Configuration provenance, distinct from effective DetectionOnly fallback.
     /// Omission reports `PropertyNotSet`; it does not change the effective fallback.
     pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
@@ -2052,6 +2090,11 @@ impl RuleSet {
     /// Selected audit destination; metadata only, never opened by the engine.
     pub fn audit_destination(&self) -> Option<&AuditDestination> {
         self.audit_destination.as_ref()
+    }
+
+    /// Effective audit serialization format, including when no destination is configured.
+    pub fn audit_log_format(&self) -> AuditLogFormat {
+        self.audit_log_format
     }
     /// Return the configured `SecWebAppId` label (empty when omitted).
     pub fn web_app_id(&self) -> &str {
@@ -2114,6 +2157,7 @@ impl RuleSet {
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             host_state_event_count: 0,
             processed: false,
+            replay_request_headers_after_logging: false,
             connection_processed: false,
             request_headers_intervened: false,
             body_processed: false,
@@ -2253,6 +2297,70 @@ pub struct RuleOrigin {
     path: std::path::PathBuf,
     line: usize,
 }
+
+// The native scanner's target-update transition consumes its line ending and
+// immediately adjacent empty physical lines without advancing its reported
+// location counter. Keep this accounting separate from RuleOrigin, which is
+// always physical provenance. `updates` and declaration lines use the
+// source-map's combined one-based line index; source identity is the backing
+// allocation, not a path (the same path may be loaded more than once).
+fn message_origin_line_loss(
+    declaration_line: usize,
+    updates: &[usize],
+    origins: &[sources::SourceLine],
+) -> usize {
+    let Some(declaration) = declaration_line.checked_sub(1).and_then(|i| origins.get(i)) else {
+        return 0;
+    };
+    updates
+        .iter()
+        .filter(|line| **line < declaration_line)
+        .map(|line| {
+            let Some(index) = line.checked_sub(1) else {
+                return 0;
+            };
+            let Some(update) = origins.get(index) else {
+                return 0;
+            };
+            if !std::sync::Arc::ptr_eq(&update.source, &declaration.source) {
+                return 0;
+            }
+            let source = update.source.as_bytes();
+            let mut loss = 0;
+            let end = update.bytes.end;
+            if source.get(end) == Some(&b'\n')
+                || (source.get(end) == Some(&b'\r') && source.get(end + 1) == Some(&b'\n'))
+            {
+                loss += 1;
+            } else {
+                return 0;
+            }
+            // Subsequent truly empty lines continue the scanner's whitespace
+            // transition. A spaces-only line terminates it before its LF.
+            let mut next = index + 1;
+            while let Some(blank) = origins.get(next) {
+                if !std::sync::Arc::ptr_eq(&blank.source, &update.source)
+                    || !blank.text.is_empty()
+                    || blank.line != update.line + (next - index)
+                {
+                    break;
+                }
+                let ending = blank.bytes.end;
+                if source.get(ending) == Some(&b'\n')
+                    || (source.get(ending) == Some(&b'\r')
+                        && source.get(ending + 1) == Some(&b'\n'))
+                {
+                    loss += 1;
+                } else {
+                    break;
+                }
+                next += 1;
+            }
+            loss
+        })
+        .sum()
+}
+
 impl RuleOrigin {
     /// Source file path (canonicalized by file loading).
     pub fn path(&self) -> &std::path::Path {
@@ -2876,20 +2984,7 @@ impl Engine {
             &config.transformations,
             receipts,
         )
-        .map_err(|source| {
-            // `load_impl` reports the combined-stream line. Resolve it through
-            // the same origin table supplied to the parser; the final unit is
-            // not necessarily where a semantic or syntax error originated.
-            let path = source
-                .line()
-                .checked_sub(1)
-                .and_then(|line| lines.get(line))
-                .map(|line| line.path.clone());
-            match path {
-                Some(path) => SourceError::RuleAt { path, source },
-                None => SourceError::Rule(source),
-            }
-        })
+        .map_err(|source| map_expanded_source_error(source, &lines))
     }
     /// Load supported directives; any unknown directive or option is an error.
     ///
@@ -2956,8 +3051,7 @@ impl Engine {
                 let text = physical
                     .strip_suffix('\n')
                     .unwrap_or(physical)
-                    .strip_suffix('\r')
-                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                    .trim_end_matches('\r');
                 let start = offset;
                 offset += physical.len();
                 sources::SourceLine {
@@ -3070,6 +3164,47 @@ impl Engine {
         config: &EngineConfig,
     ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
         let loaded = sources::load_memory_root_with_receipt(path.as_ref(), source, true)?;
+        let reads = loaded.reads;
+        let lines = loaded.lines;
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let rules = self
+            .load_impl(
+                &expanded,
+                Some(&lines),
+                &config.operators,
+                &config.variables,
+                &config.actions,
+                &config.transformations,
+                None,
+            )
+            .map_err(|error| map_expanded_source_error(error, &lines))?;
+        Ok((rules, reads))
+    }
+
+    /// Load a memory root with opt-in containing-Include diagnostics and optional receipts.
+    /// The source identity is metadata; it is not opened as a root file.
+    ///
+    /// ```
+    /// use modsec::{Engine, EngineConfig};
+    /// let (_, reads) = Engine.load_with_source_and_includes_with_diagnostics(
+    ///     "# apple\n", "apple.conf", &EngineConfig::default(), true,
+    /// )?;
+    /// assert!(reads.is_empty());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_source_and_includes_with_diagnostics(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+        capture: bool,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceFailure> {
+        let loaded =
+            sources::load_memory_root_with_receipt_diagnostic(path.as_ref(), source, capture)?;
         let reads = loaded.reads;
         let lines = loaded.lines;
         let expanded = lines
@@ -3235,6 +3370,7 @@ impl Engine {
         // same generated SecLang statement grammar, regardless of physical layout.
         let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
+        let mut message_origin_updates = Vec::new();
         let mut response_body_access = false;
         let mut response_body_limit = 524_288usize;
         let mut response_body_limit_action = request_body::BodyLimitAction::ProcessPartial;
@@ -3269,6 +3405,7 @@ impl Engine {
             AuditLogPart::Z,
         ];
         let mut audit_log_type = AuditLogType::Serial;
+        let mut audit_log_format = AuditLogFormat::Native;
         let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
@@ -3602,6 +3739,24 @@ impl Engine {
                         };
                         continue;
                     }
+                    name if name.eq_ignore_ascii_case("SecAuditLogFormat") => {
+                        match directive.body.trim().to_ascii_lowercase().as_str() {
+                            "native" => audit_log_format = AuditLogFormat::Native,
+                            "json" | "http" | "xml" => {
+                                return Err(LoadError::unsupported(
+                                    line,
+                                    "SecAuditLogFormat is recognized but only Native serialization is supported",
+                                ));
+                            }
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecAuditLogFormat value",
+                                ));
+                            }
+                        }
+                        continue;
+                    }
                     name if name.eq_ignore_ascii_case("SecAuditLog") => {
                         let operand = directive.body.trim();
                         let path = if operand.starts_with('"')
@@ -3827,6 +3982,7 @@ impl Engine {
                     targets: update.targets.trim_matches(['"', '\'']).to_owned(),
                     line,
                 });
+                message_origin_updates.push(line);
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateTargetByTag") {
@@ -3837,6 +3993,7 @@ impl Engine {
                     target: update.target.trim_matches(['"', '\'']).to_owned(),
                     line,
                 });
+                message_origin_updates.push(line);
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateTargetByMsg") {
@@ -3847,6 +4004,7 @@ impl Engine {
                     target: update.target.trim_matches(['"', '\'']).to_owned(),
                     line,
                 });
+                message_origin_updates.push(line);
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
@@ -4021,7 +4179,9 @@ impl Engine {
             // This preserves provenance and cannot consume another declaration.
             let terminal_suffix = |document: &str, end: usize| -> Option<String> {
                 let suffix = document.get(end..)?;
-                matches!(suffix, "" | "\r" | "\n" | "\r\n" | "\n\n" | "\r\n\r\n")
+                suffix
+                    .bytes()
+                    .all(|byte| matches!(byte, b'\r' | b'\n'))
                     .then(|| suffix.to_owned())
             };
             let physical_ending = if let Some(origins) = origins {
@@ -4122,11 +4282,11 @@ impl Engine {
         )?;
         let rule_origins = compiled
             .declaration_lines
-            .into_iter()
+            .iter()
             .filter_map(|(id, line)| {
                 let origin = origins?.get(line.checked_sub(1)?)?;
                 Some((
-                    id,
+                    *id,
                     RuleOrigin {
                         path: origin.path.clone(),
                         line: origin.line,
@@ -4146,13 +4306,16 @@ impl Engine {
                 })
             })
             .collect();
-        // Compiler rule_lines are aligned with retained executable groups, including
-        // chain collapse and removals. Attach once before any runtime filtering;
-        // the executing group then owns its origin even for anonymous/duplicate IDs.
-        for (rule, origin) in compiled.rules.iter_mut().zip(&enrolled_origins) {
-            rule.message_origin = origin.as_ref().map(|origin| RuleMessageOrigin {
-                path: origin.path().to_path_buf(),
-                line: origin.line(),
+        // Keep the physical enrollment provenance while matching the native
+        // scanner's line counter for message contexts, per retained rule group.
+        for (rule, line) in compiled.rules.iter_mut().zip(&compiled.rule_lines) {
+            rule.message_origin = line.and_then(|line| {
+                let origin = origins?.get(line.checked_sub(1)?)?;
+                let lost_lines = message_origin_line_loss(line, &message_origin_updates, origins?);
+                Some(RuleMessageOrigin {
+                    path: origin.path.clone(),
+                    line: origin.line.saturating_sub(lost_lines),
+                })
             });
         }
         let body_mode = match compiled.mode {
@@ -4162,6 +4325,7 @@ impl Engine {
         };
         let audit_destination = audit_log_path.map(|path| AuditDestination {
             log_type: audit_log_type,
+            format: audit_log_format,
             path,
         });
         let collections = collections::CollectionStore::default();
@@ -4201,6 +4365,7 @@ impl Engine {
             mode_was_configured: compiled.mode_was_configured,
             audit_engine,
             audit_log_parts,
+            audit_log_format,
             audit_destination,
             audit_relevant_status,
             rules: compiled.rules,
@@ -4287,7 +4452,19 @@ impl Engine {
         config: &EngineConfig,
         capture: bool,
     ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
-        let loaded = sources::load_with_receipt(path, capture)?;
+        self.load_file_with_diagnostics(path, config, capture)
+            .map_err(|failure| failure.error)
+    }
+
+    /// Load a file with opt-in containing-Include diagnostics.
+    /// `capture` selects receipts without returning partial results on failure.
+    pub fn load_file_with_diagnostics(
+        &self,
+        path: &std::path::Path,
+        config: &EngineConfig,
+        capture: bool,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceFailure> {
+        let loaded = sources::load_with_receipt_diagnostic(path, capture)?;
         let reads = loaded.reads;
         let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
@@ -4445,6 +4622,8 @@ pub struct Transaction<'s, 'r> {
     observer_transaction_id: u64,
     host_state_event_count: u64,
     processed: bool,
+    /// One-shot permission for an explicit host-triggered late phase-1 replay.
+    replay_request_headers_after_logging: bool,
     connection_processed: bool,
     request_headers_intervened: bool,
     body_processed: bool,
@@ -4601,7 +4780,11 @@ pub enum RuleMessageDecision {
     Deny,
 }
 
-/// Source location of the declaration associated with a rule message.
+/// Reported source location of the declaration associated with a rule message.
+///
+/// This follows v3.0.17's scanner line counter, which can differ from physical
+/// provenance after supported target-update declarations. [`RuleOrigin`] and
+/// load diagnostics continue to use physical source locations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessageOrigin {
     pub path: std::path::PathBuf,
@@ -5240,9 +5423,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
-    /// This first increment supports only selected A/Z framing and the caller's
-    /// timestamp/transaction association; any other selected part is an explicit
-    /// error. Invoke after logging finalization. It deliberately does not claim
+    /// This bounded increment supports selected A/Z framing plus measured B/F
+    /// request/response start lines and ordinary ordered headers. Other parts
+    /// remain explicit errors.
+    /// Invoke after logging finalization. It deliberately does not claim
     /// the complete v3 serial A-section metadata layout. Context identifiers
     /// and boundary are limited to 128 ASCII graphic bytes each, bounding
     /// context-derived output allocation (apart from engine facts).
@@ -5275,12 +5459,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             return Err(AuditTextError::InvalidContext);
         }
-        if let Some(part) = facts
-            .sections
-            .iter()
-            .map(|s| s.part)
-            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
-        {
+        if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
+            !matches!(
+                p,
+                AuditLogPart::A | AuditLogPart::B | AuditLogPart::F | AuditLogPart::Z
+            )
+        }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
         let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
@@ -5317,6 +5501,54 @@ impl<'s, 'r> Transaction<'s, 'r> {
             bytes.extend_from_slice(field);
         }
         bytes.push(b'\n');
+        for section in &facts.sections {
+            match section.part {
+                AuditLogPart::B => {
+                    let (Some(method), Some(uri), Some(protocol), Some(headers)) = (
+                        section.request_method,
+                        section.request_uri,
+                        section.request_protocol,
+                        section.request_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::B));
+                    };
+                    bytes.extend_from_slice(method);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(uri);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(header.value);
+                        bytes.push(b'\n');
+                    }
+                    bytes.push(b'\n');
+                }
+                AuditLogPart::F => {
+                    let (Some(protocol), Some(status), Some(headers)) = (
+                        section.response_protocol,
+                        section.response_status,
+                        section.response_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::F));
+                    };
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(status.to_string().as_bytes());
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(header.value);
+                        bytes.push(b'\n');
+                    }
+                    bytes.push(b'\n');
+                }
+                _ => {}
+            }
+        }
         bytes.extend_from_slice(b"--");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"-Z--\n");
@@ -5389,21 +5621,102 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(AuditTextError::IncompleteConnectionFacts);
         };
         let mut bytes = Vec::new();
-        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
-        bytes.extend_from_slice(b"--A--\n");
+        bytes.extend_from_slice(b"---A--\n[");
         bytes.extend_from_slice(context.timestamp.as_bytes());
         bytes.push(b' ');
         bytes.extend_from_slice(suffix.as_bytes());
-        bytes.push(b' ');
+        bytes.extend_from_slice(b"] ");
         bytes.extend_from_slice(identity.as_bytes());
         for field in [remote_addr, remote_port, server_addr, server_port] {
             bytes.push(b' ');
             bytes.extend_from_slice(field);
         }
-        bytes.extend_from_slice(b"\n\n--");
+        // Preserve selected B/F ordering from the finalized view. The public
+        // text serializer above validates that each section has the facts
+        // required by its bounded implementation before we emit any bytes.
+        let facts = self
+            .finalized_audit_record()
+            .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::A))?;
+        let has_native_header_sections = facts
+            .sections
+            .iter()
+            .any(|section| matches!(section.part, AuditLogPart::B | AuditLogPart::F));
+        bytes.extend_from_slice(if has_native_header_sections {
+            b"\n"
+        } else {
+            b"\n\n"
+        });
+        for section in &facts.sections {
+            let marker = match section.part {
+                AuditLogPart::B => b"B".as_slice(),
+                AuditLogPart::F => b"F".as_slice(),
+                _ => continue,
+            };
+            bytes.extend_from_slice(b"---");
+            bytes.extend_from_slice(context.boundary.as_bytes());
+            bytes.extend_from_slice(b"---");
+            bytes.extend_from_slice(marker);
+            bytes.extend_from_slice(b"--\n");
+            match section.part {
+                AuditLogPart::B => {
+                    let (Some(method), Some(uri), Some(protocol), Some(headers)) = (
+                        section.request_method,
+                        section.request_uri,
+                        section.request_protocol,
+                        section.request_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::B));
+                    };
+                    bytes.extend_from_slice(method);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(uri);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(header.value);
+                        bytes.push(b'\n');
+                    }
+                }
+                AuditLogPart::F => {
+                    let (Some(protocol), Some(status), Some(headers)) = (
+                        section.response_protocol,
+                        section.response_status,
+                        section.response_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::F));
+                    };
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(status.to_string().as_bytes());
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(header.value);
+                        bytes.push(b'\n');
+                    }
+                }
+                _ => {}
+            }
+            bytes.extend_from_slice(b"\n");
+        }
+        if facts
+            .sections
+            .iter()
+            .rev()
+            .find(|section| section.part != AuditLogPart::Z)
+            .is_some_and(|section| section.part == AuditLogPart::B)
+        {
+            bytes.push(b'\n');
+        }
+        bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
-        bytes.extend_from_slice(b"--Z--\n\n");
+        bytes.extend_from_slice(b"---Z--\n\n");
         Ok(Some(bytes))
     }
 
@@ -5747,7 +6060,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// executing a phase or changing transaction state. Collection values keep
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
-    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
+    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_LINE`,
+    /// `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_HEADERS[:name]`,
     /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
     /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
@@ -5771,14 +6085,29 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// equivalent Rust host API. `STATUS` and `STATUS_LINE` are not aliases.
     /// This readback does not run a
     /// phase. Header values and names retain caller-provided bytes and order.
+    /// `ARGS_NAMES`, `ARGS_GET_NAMES`, and `ARGS_POST_NAMES` project effective
+    /// argument keys as borrowed byte values; `:literal` filters by key. They
+    /// share the ordinary argument source's host precedence and phase
+    /// availability and do not imply native host-API parity. Missing or
+    /// unprepared sources return `None`; prepared empty sources return
+    /// `Some(vec![])`; present empty-name entries yield an empty byte value.
     ///
     /// ```
     /// use modsec::{Argument, Engine, Request};
     /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let path_tx = rules.transaction(
+    ///     Request::with_uri(b"GET", b"/fruit?x=1").with_protocol(b"1.1"),
+    /// );
+    /// assert_eq!(path_tx.readback(b"REQUEST_FILENAME")?.unwrap()[0].bytes.as_ref(), b"/fruit");
+    /// assert_eq!(path_tx.readback(b"REQUEST_BASENAME")?.unwrap()[0].bytes.as_ref(), b"fruit");
+    /// assert_eq!(path_tx.readback(b"REQUEST_LINE")?.unwrap()[0].bytes.as_ref(), b"GET /fruit?x=1 HTTP/1.1");
+    /// assert!(path_tx.readback(b"REQUEST_FILENAME:fruit").is_err());
     /// let args = [Argument { name: b"q", value: b"fruit" }];
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
     /// assert_eq!(values[0].bytes.as_ref(), b"fruit");
+    /// let named = tx.readback(b"ARGS_NAMES:q")?.unwrap();
+    /// assert_eq!(named[0].bytes.as_ref(), b"q");
     /// let mut tx = rules.transaction(Request::new("GET"));
     /// tx.tx_set("Fruit", b"apple")?;
     /// tx.tx_set("fruit", &[0xff, 0])?;
@@ -5809,6 +6138,37 @@ impl<'s, 'r> Transaction<'s, 'r> {
         selector: &[u8],
     ) -> Result<Option<Vec<VariableValue<'_>>>, TransactionReadError> {
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
+        // Project keys from the same effective ordinary argument source.
+        // This preserves host-source precedence, phase availability,
+        // duplicate order, and the existing literal keyed filter.
+        let name_source: Option<&[u8]> =
+            if upper == b"ARGS_NAMES" || upper.starts_with(b"ARGS_NAMES:") {
+                Some(b"ARGS")
+            } else if upper == b"ARGS_GET_NAMES" || upper.starts_with(b"ARGS_GET_NAMES:") {
+                Some(b"ARGS_GET")
+            } else if upper == b"ARGS_POST_NAMES" || upper.starts_with(b"ARGS_POST_NAMES:") {
+                Some(b"ARGS_POST")
+            } else {
+                None
+            };
+        if let Some(source) = name_source {
+            let mut value_selector = source.to_vec();
+            if let Some(colon) = selector.iter().position(|byte| *byte == b':') {
+                value_selector.push(b':');
+                value_selector.extend_from_slice(&selector[colon + 1..]);
+            }
+            return Ok(self.readback(&value_selector)?.map(|values| {
+                values
+                    .into_iter()
+                    .filter_map(|value| {
+                        value.key.map(|key| VariableValue {
+                            key: None,
+                            bytes: std::borrow::Cow::Borrowed(key),
+                        })
+                    })
+                    .collect()
+            }));
+        }
         // Scalar response metadata follows the same presence semantics as the
         // typed field accessors: None is unavailable, while an empty protocol
         // is a present value. Status is exposed as decimal ASCII for the
@@ -5864,6 +6224,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes: std::borrow::Cow::Borrowed(bytes),
                 }]
             }));
+        }
+        if [
+            b"REQUEST_LINE".as_slice(),
+            b"REQUEST_FILENAME",
+            b"REQUEST_BASENAME",
+        ]
+        .iter()
+        .any(|name| upper == *name)
+        {
+            return Ok(crate::RequestVariables::resolve(&self.request, selector));
         }
         if ![
             b"ARGS".as_slice(),
@@ -6169,6 +6539,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
+            &self.ruleset.resource_collection,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
@@ -6221,12 +6592,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
-        if self.processed {
+        if self.processed && !self.replay_request_headers_after_logging {
             // Header evaluation is idempotent. The established repeat-call API
             // result is Continue, even when the first invocation denied.
             self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
         }
+        self.replay_request_headers_after_logging = false;
         self.processed = true;
         if self.mode == RuleEngineMode::Off {
             self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
@@ -6318,6 +6690,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
+            &self.ruleset.resource_collection,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
@@ -6416,6 +6789,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
             }));
         }
+    }
+
+    /// Re-evaluate ordinary request-header rules after logging in this transaction.
+    ///
+    /// This is an explicit host opt-in for native-style late phase-1 re-entry.
+    /// The same request, TX state, collections, and retained records are reused;
+    /// rule actions therefore run again. The default `process_request_headers`
+    /// lifecycle remains idempotent. Call only after `process_logging`.
+    /// After a successful replay, RelevantOnly audit selection is refreshed
+    /// from all retained messages, just as it is after late phase-five replay.
+    pub fn re_evaluate_request_headers_after_logging(
+        &mut self,
+    ) -> Result<Outcome, TransactionError> {
+        if !self.processed || !self.logging_processed {
+            return Err(TransactionError::State(
+                state::StateError::ConnectionPhaseOutOfOrder,
+            ));
+        }
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
+        self.replay_request_headers_after_logging = true;
+        let outcome = self.process_request_headers()?;
+        self.refresh_audit_decision()?;
+        Ok(outcome)
     }
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
@@ -6982,6 +7382,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
         result
     }
 
+    /// Re-evaluate phase-five rules after logging has been finalized.
+    ///
+    /// Unlike [`process_logging`](Self::process_logging), which intentionally
+    /// finalizes a transaction only once, this explicit opt-in reruns the full
+    /// phase-five evaluator against the transaction's retained inputs and state.
+    /// Matching rules therefore append messages and apply their actions again
+    /// (including transaction-variable updates). The transaction remains
+    /// finalized afterward: this does not reopen request/response attachments.
+    /// Audit selection is refreshed after successful reevaluation, making late
+    /// relevance available through the existing host-facing audit view. Finalized audit inspection and serialization
+    /// are observational and do not themselves rerun rules.
+    ///
+    /// This preserves the legacy idempotent behavior of repeated
+    /// `process_logging` calls while making intentional repeated phase execution
+    /// available to ordinary hosts. Each invocation is reported to phase
+    /// observers as phase 5. Evaluator failures retain the usual failed-transaction
+    /// semantics. Calls before the first successful finalization return a typed
+    /// state error.
+    pub fn re_evaluate_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.logging_call_count = self.logging_call_count.saturating_add(1);
+        self.observe_phase_number(5, PhaseBoundary::Started, None);
+        let result = if !self.logging_processed {
+            Err(TransactionError::State(
+                state::StateError::ConnectionPhaseOutOfOrder,
+            ))
+        } else {
+            self.logging_processed = false;
+            let outcome = self.process_logging_evaluation();
+            self.logging_processed = true;
+            if outcome.is_ok() {
+                self.refresh_audit_decision()?;
+            }
+            outcome
+        };
+        self.observe_result(5, &result);
+        self.observe_phase_call(PhaseCall::Logging, self.logging_call_count, &result);
+        result
+    }
+
     fn process_logging_evaluation(&mut self) -> Result<Outcome, TransactionError> {
         let request = self
             .response_body_snapshot
@@ -7054,41 +7493,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.write_debug_event("Audit log engine was not set.")?;
             self.debug_audit_engine_notice_written = true;
         }
-        self.audit_decision = Some(
-            match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
-                AuditEngineMode::Off => false,
-                AuditEngineMode::On => true,
-                AuditEngineMode::RelevantOnly => {
-                    // v3.0.17 saves a RelevantOnly transaction when either its
-                    // response status is selected or it has a rule message not
-                    // suppressed by `noauditlog`. This is independent of a
-                    // message's `audit_logging` policy annotation.
-                    let rule_event = self
-                        .messages
-                        .iter()
-                        .any(|message| message.audit_logging != Some(false));
-                    if rule_event {
-                        true
-                    } else if let Some(status) = self.request.response_status() {
-                        let regex =
-                            self.ruleset
-                                .audit_relevant_status
-                                .as_ref()
-                                .map_err(|error| {
-                                    TransactionError::InvalidAuditRelevantStatus(error.clone())
-                                })?;
-                        regex
-                            .is_match(status.to_string().as_bytes())
-                            .map_err(|error| {
-                                TransactionError::InvalidAuditRelevantStatus(error.to_string())
-                            })?
-                    } else {
-                        false
-                    }
-                }
-            },
-        );
+        self.refresh_audit_decision()?;
         Ok(outcome)
+    }
+
+    fn refresh_audit_decision(&mut self) -> Result<(), TransactionError> {
+        let selected = match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
+            AuditEngineMode::Off => false,
+            AuditEngineMode::On => true,
+            AuditEngineMode::RelevantOnly => {
+                // v3.0.17 saves a RelevantOnly transaction when either its
+                // response status is selected or it has a rule message not
+                // suppressed by `noauditlog`. This is independent of a
+                // message's `audit_logging` policy annotation.
+                let rule_event = self
+                    .messages
+                    .iter()
+                    .any(|message| message.audit_logging != Some(false));
+                if rule_event {
+                    true
+                } else if let Some(status) = self.request.response_status() {
+                    let regex = self
+                        .ruleset
+                        .audit_relevant_status
+                        .as_ref()
+                        .map_err(|error| {
+                            TransactionError::InvalidAuditRelevantStatus(error.clone())
+                        })?;
+                    regex
+                        .is_match(status.to_string().as_bytes())
+                        .map_err(|error| {
+                            TransactionError::InvalidAuditRelevantStatus(error.to_string())
+                        })?
+                } else {
+                    false
+                }
+            }
+        };
+        self.audit_decision = Some(self.audit_decision.unwrap_or(false) || selected);
+        Ok(())
     }
 
     fn observe_result(&self, phase: u8, result: &Result<Outcome, TransactionError>) {
@@ -7324,6 +7767,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
+            &self.ruleset.resource_collection,
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
@@ -7545,6 +7989,116 @@ mod persistent_collection_integration_tests {
         let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:900091,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
         let mut unbound = invalid.transaction(Request::new("GET"));
         assert!(unbound.process_request_headers().is_err());
+    }
+
+    #[test]
+    fn resource_initcol_projects_keyed_request_header_macro() {
+        let rules = Engine.load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900095,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Bucket},pass,nolog\"\n",
+            "SecAction \"id:900096,phase:1,setvar:RESOURCE.label=pear,pass,nolog\"\n",
+        )).unwrap();
+        let repeated = [
+            Header {
+                name: b"X-Bucket",
+                value: b"fruit-a",
+            },
+            Header {
+                name: b"X-Bucket",
+                value: b"fruit-b",
+            },
+        ];
+        let mut first = rules.transaction(Request::new("GET").with_headers(&repeated));
+        first.process_request_headers().unwrap();
+        assert_eq!(first.resource_collection_key(), Some("fruit-b"));
+        let mut second = rules.transaction(Request::new("GET").with_headers(&repeated));
+        second.process_request_headers().unwrap();
+        assert_eq!(
+            second
+                .bind_resource("fruit-b")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            Some(b"pear".to_vec())
+        );
+        assert_eq!(
+            second
+                .bind_resource("fruit-a")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            None
+        );
+
+        // Empty expansions are valid rule-selected RESOURCE keys. The public
+        // host bind API remains strict about empty literal keys.
+        for headers in [
+            &[][..],
+            &[Header {
+                name: b"X-Bucket",
+                value: b"",
+            }][..],
+        ] {
+            let mut tx = rules.transaction(Request::new("GET").with_headers(headers));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
+            assert_eq!(tx.resource_collection_key(), Some(""));
+        }
+        let mut later_absent = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            later_absent.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(later_absent.resource_collection_key(), Some(""));
+
+        for reference in ["request_headers:x-bucket", "REQUEST_HEADERS.X-Bucket"] {
+            let variant = Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecAction \"id:900097,phase:1,initcol:resource=%{{{reference}}},pass,nolog\"\n"
+                ))
+                .unwrap();
+            let mixed_name = [Header {
+                name: b"x-bucket",
+                value: b"fruit-variant",
+            }];
+            let mut tx = variant.transaction(Request::new("GET").with_headers(&mixed_name));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.resource_collection_key(), Some("fruit-variant"));
+        }
+    }
+
+    #[test]
+    fn resource_empty_rule_key_can_be_cleared_across_transactions() {
+        let rules = Engine.load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900101,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Bucket},pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:900102,phase:1,setvar:RESOURCE.label=plum,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:900103,phase:1,setvar:!RESOURCE.label,pass,nolog\"\n",
+            "SecRule RESOURCE:label \"@streq plum\" \"id:900104,phase:1,pass,log,msg:'stale label'\"\n",
+        )).unwrap();
+
+        for method in ["POST", "DELETE"] {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
+            assert_eq!(tx.resource_collection_key(), Some(""));
+        }
+
+        let mut reader = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            reader.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert!(
+            !reader
+                .messages()
+                .iter()
+                .any(|message| message.rule_id.to_string() == "900104")
+        );
     }
 
     #[test]

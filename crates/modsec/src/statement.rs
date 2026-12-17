@@ -161,13 +161,18 @@ peg::parser! {
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / component_signature_keyword() /
-            "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" /
+            "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" / audit_log_format_keyword() /
             "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
             "SecPcreMatchLimit" / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
             "SecStatusEngine" / "SecWebAppId" / "SecUnicodeMapFile" / "SecAuditLog" /
             "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
+        rule audit_log_format_keyword() =
+            ("S" / "s") ("e" / "E") ("c" / "C")
+            ("A" / "a") ("u" / "U") ("d" / "D") ("i" / "I") ("t" / "T")
+            ("L" / "l") ("o" / "O") ("g" / "G") ("F" / "f") ("o" / "O")
+            ("r" / "R") ("m" / "M") ("a" / "A") ("t" / "T")
         pub rule declaration() -> (usize, usize, usize, usize) =
 
             s:position!() ws0() name:$recommended_directive()

@@ -1,0 +1,2 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=-1 error=Rules error. File: /tmp/t2125-evidence/fixtures/unclosed.conf. Line: 4. Column: 19. syntax error, unexpected QUOTATION_MARK, expecting JSON or NATIVE 

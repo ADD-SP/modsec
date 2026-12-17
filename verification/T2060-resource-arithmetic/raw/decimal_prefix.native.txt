@@ -1,0 +1,148 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=34
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `POST' ) [file "cases/decimal_prefix.conf"] [line "2"] [id "206001"] [rev ""] [msg "bind apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"] [ref "v0,4"] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "cases/decimal_prefix.conf"] [line "4"] [id "206020"] [rev ""] [msg "seed"] [data "assignment=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"] [ref "v0,4"] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=5pears;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `5pears' against variable `RESOURCE:apple::::fruit' (Value: `5pears' ) [file "cases/decimal_prefix.conf"] [line "20"] [id "206112"] [rev ""] [msg "string 5pears"] [data "value=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `5' against variable `RESOURCE:apple::::fruit' (Value: `5pears' ) [file "cases/decimal_prefix.conf"] [line "33"] [id "206206"] [rev ""] [msg "numeric 5"] [data "value=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17974706660.369724"]
+tx=0 method=POST uri=1 phase1=1
+record id=206001 msg=bind apple data=
+record id=206020 msg=seed data=assignment=5pears
+record id=206030 msg=later data=value=5pears;missing=
+record id=206112 msg=string 5pears data=value=5pears
+record id=206206 msg=numeric 5 data=value=5pears
+tx=0 phase2=1
+retained id=206001 msg=bind apple data=
+retained id=206020 msg=seed data=assignment=5pears
+retained id=206030 msg=later data=value=5pears;missing=
+retained id=206112 msg=string 5pears data=value=5pears
+retained id=206206 msg=numeric 5 data=value=5pears
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/decimal_prefix.conf"] [line "2"] [id "206001"] [rev ""] [msg "bind apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066698.659768"] [ref "v0,3"] [hostname ""] [uri "/fruit"] [unique_id "179747066698.659768"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=5pears;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066698.659768"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066698.659768"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `5pears' against variable `RESOURCE:apple::::fruit' (Value: `5pears' ) [file "cases/decimal_prefix.conf"] [line "20"] [id "206112"] [rev ""] [msg "string 5pears"] [data "value=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066698.659768"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066698.659768"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `5' against variable `RESOURCE:apple::::fruit' (Value: `5pears' ) [file "cases/decimal_prefix.conf"] [line "33"] [id "206206"] [rev ""] [msg "numeric 5"] [data "value=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066698.659768"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066698.659768"]
+tx=1 method=GET uri=1 phase1=1
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=5pears;missing=
+record id=206112 msg=string 5pears data=value=5pears
+record id=206206 msg=numeric 5 data=value=5pears
+tx=1 phase2=1
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=5pears;missing=
+retained id=206112 msg=string 5pears data=value=5pears
+retained id=206206 msg=numeric 5 data=value=5pears
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "cases/decimal_prefix.conf"] [line "2"] [id "206001"] [rev ""] [msg "bind apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"] [ref "v0,3"] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "cases/decimal_prefix.conf"] [line "5"] [id "206021"] [rev ""] [msg "plus"] [data "assignment=7"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"] [ref "v0,3"] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=7;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `7' against variable `RESOURCE:apple::::fruit' (Value: `7' ) [file "cases/decimal_prefix.conf"] [line "16"] [id "206108"] [rev ""] [msg "string 7"] [data "value=7"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `7' against variable `RESOURCE:apple::::fruit' (Value: `7' ) [file "cases/decimal_prefix.conf"] [line "35"] [id "206208"] [rev ""] [msg "numeric 7"] [data "value=7"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17974706663.404415"]
+tx=2 method=PUT uri=1 phase1=1
+record id=206001 msg=bind apple data=
+record id=206021 msg=plus data=assignment=7
+record id=206030 msg=later data=value=7;missing=
+record id=206108 msg=string 7 data=value=7
+record id=206208 msg=numeric 7 data=value=7
+tx=2 phase2=1
+retained id=206001 msg=bind apple data=
+retained id=206021 msg=plus data=assignment=7
+retained id=206030 msg=later data=value=7;missing=
+retained id=206108 msg=string 7 data=value=7
+retained id=206208 msg=numeric 7 data=value=7
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/decimal_prefix.conf"] [line "2"] [id "206001"] [rev ""] [msg "bind apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066634.766483"] [ref "v0,3"] [hostname ""] [uri "/fruit"] [unique_id "179747066634.766483"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=7;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066634.766483"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066634.766483"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `7' against variable `RESOURCE:apple::::fruit' (Value: `7' ) [file "cases/decimal_prefix.conf"] [line "16"] [id "206108"] [rev ""] [msg "string 7"] [data "value=7"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066634.766483"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066634.766483"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `7' against variable `RESOURCE:apple::::fruit' (Value: `7' ) [file "cases/decimal_prefix.conf"] [line "35"] [id "206208"] [rev ""] [msg "numeric 7"] [data "value=7"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066634.766483"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066634.766483"]
+tx=3 method=GET uri=1 phase1=1
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=7;missing=
+record id=206108 msg=string 7 data=value=7
+record id=206208 msg=numeric 7 data=value=7
+tx=3 phase2=1
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=7;missing=
+retained id=206108 msg=string 7 data=value=7
+retained id=206208 msg=numeric 7 data=value=7
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `PATCH' ) [file "cases/decimal_prefix.conf"] [line "2"] [id "206001"] [rev ""] [msg "bind apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"] [ref "v0,5"] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PATCH' against variable `REQUEST_METHOD' (Value: `PATCH' ) [file "cases/decimal_prefix.conf"] [line "6"] [id "206022"] [rev ""] [msg "minus"] [data "assignment=6"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"] [ref "v0,5"] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=6;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `6' against variable `RESOURCE:apple::::fruit' (Value: `6' ) [file "cases/decimal_prefix.conf"] [line "15"] [id "206107"] [rev ""] [msg "string 6"] [data "value=6"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `6' against variable `RESOURCE:apple::::fruit' (Value: `6' ) [file "cases/decimal_prefix.conf"] [line "34"] [id "206207"] [rev ""] [msg "numeric 6"] [data "value=6"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066686.221837"]
+tx=4 method=PATCH uri=1 phase1=1
+record id=206001 msg=bind apple data=
+record id=206022 msg=minus data=assignment=6
+record id=206030 msg=later data=value=6;missing=
+record id=206107 msg=string 6 data=value=6
+record id=206207 msg=numeric 6 data=value=6
+tx=4 phase2=1
+retained id=206001 msg=bind apple data=
+retained id=206022 msg=minus data=assignment=6
+retained id=206030 msg=later data=value=6;missing=
+retained id=206107 msg=string 6 data=value=6
+retained id=206207 msg=numeric 6 data=value=6
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/decimal_prefix.conf"] [line "2"] [id "206001"] [rev ""] [msg "bind apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066693.785636"] [ref "v0,3"] [hostname ""] [uri "/fruit"] [unique_id "179747066693.785636"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=6;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066693.785636"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066693.785636"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `6' against variable `RESOURCE:apple::::fruit' (Value: `6' ) [file "cases/decimal_prefix.conf"] [line "15"] [id "206107"] [rev ""] [msg "string 6"] [data "value=6"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066693.785636"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066693.785636"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `6' against variable `RESOURCE:apple::::fruit' (Value: `6' ) [file "cases/decimal_prefix.conf"] [line "34"] [id "206207"] [rev ""] [msg "numeric 6"] [data "value=6"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066693.785636"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066693.785636"]
+tx=5 method=GET uri=1 phase1=1
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=6;missing=
+record id=206107 msg=string 6 data=value=6
+record id=206207 msg=numeric 6 data=value=6
+tx=5 phase2=1
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=6;missing=
+retained id=206107 msg=string 6 data=value=6
+retained id=206207 msg=numeric 6 data=value=6
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `HEAD' ) [file "cases/decimal_prefix.conf"] [line "3"] [id "206002"] [rev ""] [msg "bind pear"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066664.232336"] [ref "v0,4"] [hostname ""] [uri "/fruit"] [unique_id "179747066664.232336"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066664.232336"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066664.232336"]
+tx=6 method=HEAD uri=1 phase1=1
+record id=206002 msg=bind pear data=
+record id=206030 msg=later data=value=;missing=
+tx=6 phase2=1
+retained id=206002 msg=bind pear data=
+retained id=206030 msg=later data=value=;missing=
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/decimal_prefix.conf"] [line "2"] [id "206001"] [rev ""] [msg "bind apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066650.350714"] [ref "v0,3"] [hostname ""] [uri "/fruit"] [unique_id "179747066650.350714"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=6;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066650.350714"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066650.350714"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `6' against variable `RESOURCE:apple::::fruit' (Value: `6' ) [file "cases/decimal_prefix.conf"] [line "15"] [id "206107"] [rev ""] [msg "string 6"] [data "value=6"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066650.350714"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066650.350714"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `6' against variable `RESOURCE:apple::::fruit' (Value: `6' ) [file "cases/decimal_prefix.conf"] [line "34"] [id "206207"] [rev ""] [msg "numeric 6"] [data "value=6"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066650.350714"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066650.350714"]
+tx=7 method=GET uri=1 phase1=1
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=6;missing=
+record id=206107 msg=string 6 data=value=6
+record id=206207 msg=numeric 6 data=value=6
+tx=7 phase2=1
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=6;missing=
+retained id=206107 msg=string 6 data=value=6
+retained id=206207 msg=numeric 6 data=value=6
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `POST' ) [file "cases/decimal_prefix.conf"] [line "2"] [id "206001"] [rev ""] [msg "bind apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"] [ref "v0,4"] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "cases/decimal_prefix.conf"] [line "4"] [id "206020"] [rev ""] [msg "seed"] [data "assignment=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"] [ref "v0,4"] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=5pears;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `5pears' against variable `RESOURCE:apple::::fruit' (Value: `5pears' ) [file "cases/decimal_prefix.conf"] [line "20"] [id "206112"] [rev ""] [msg "string 5pears"] [data "value=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `5' against variable `RESOURCE:apple::::fruit' (Value: `5pears' ) [file "cases/decimal_prefix.conf"] [line "33"] [id "206206"] [rev ""] [msg "numeric 5"] [data "value=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17974706669.237525"]
+tx=8 method=POST uri=1 phase1=1
+record id=206001 msg=bind apple data=
+record id=206020 msg=seed data=assignment=5pears
+record id=206030 msg=later data=value=5pears;missing=
+record id=206112 msg=string 5pears data=value=5pears
+record id=206206 msg=numeric 5 data=value=5pears
+tx=8 phase2=1
+retained id=206001 msg=bind apple data=
+retained id=206020 msg=seed data=assignment=5pears
+retained id=206030 msg=later data=value=5pears;missing=
+retained id=206112 msg=string 5pears data=value=5pears
+retained id=206206 msg=numeric 5 data=value=5pears
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/decimal_prefix.conf"] [line "2"] [id "206001"] [rev ""] [msg "bind apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066625.499010"] [ref "v0,3"] [hostname ""] [uri "/fruit"] [unique_id "179747066625.499010"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "cases/decimal_prefix.conf"] [line "7"] [id "206030"] [rev ""] [msg "later"] [data "value=5pears;missing="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066625.499010"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066625.499010"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `5pears' against variable `RESOURCE:apple::::fruit' (Value: `5pears' ) [file "cases/decimal_prefix.conf"] [line "20"] [id "206112"] [rev ""] [msg "string 5pears"] [data "value=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066625.499010"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066625.499010"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `5' against variable `RESOURCE:apple::::fruit' (Value: `5pears' ) [file "cases/decimal_prefix.conf"] [line "33"] [id "206206"] [rev ""] [msg "numeric 5"] [data "value=5pears"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179747066625.499010"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179747066625.499010"]
+tx=9 method=GET uri=1 phase1=1
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=5pears;missing=
+record id=206112 msg=string 5pears data=value=5pears
+record id=206206 msg=numeric 5 data=value=5pears
+tx=9 phase2=1
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=5pears;missing=
+retained id=206112 msg=string 5pears data=value=5pears
+retained id=206206 msg=numeric 5 data=value=5pears

@@ -46,6 +46,65 @@ impl Error for SourceError {
     }
 }
 
+/// The physical declaration requesting a failed Include read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IncludeSite {
+    /// Containing file's canonical path, or caller-provided memory label.
+    pub path: PathBuf,
+    /// One-based physical line number.
+    pub line: usize,
+}
+
+/// Opt-in loading failure retaining the unchanged legacy error.
+#[derive(Debug)]
+pub struct SourceFailure {
+    /// Original error, including its original OS error and failed path.
+    pub error: SourceError,
+    /// Innermost Include requesting a failed read; absent for root-open errors.
+    pub include: Option<Box<IncludeSite>>,
+}
+
+impl From<SourceError> for SourceFailure {
+    fn from(error: SourceError) -> Self {
+        Self {
+            error,
+            include: None,
+        }
+    }
+}
+
+impl fmt::Display for SourceFailure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if let Some(site) = &self.include {
+            write!(f, "{}:{}: Include: ", site.path.display(), site.line)?;
+        }
+        self.error.fmt(f)
+    }
+}
+
+impl Error for SourceFailure {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        Some(&self.error)
+    }
+}
+
+struct ExpansionContext {
+    capture: bool,
+    include: Option<Box<IncludeSite>>,
+}
+
+impl ExpansionContext {
+    fn containing(&mut self, error: SourceError, path: &Path, line: usize) -> SourceError {
+        if self.include.is_none() && matches!(error, SourceError::Io { .. }) {
+            self.include = Some(Box::new(IncludeSite {
+                path: path.to_owned(),
+                line,
+            }));
+        }
+        error
+    }
+}
+
 /// One expanded source line and the file/line it originated from.
 #[derive(Debug, Clone)]
 pub(super) struct SourceLine {
@@ -93,26 +152,44 @@ pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> {
     load_with_receipt(path, false)
 }
 
+#[cfg(test)]
 pub(super) fn load_with_receipt(path: &Path, capture: bool) -> Result<LoadedSources, SourceError> {
-    let mut stack = Vec::new();
-    let mut output = Vec::new();
-    let mut expanded = false;
-    let mut root_source = None;
-    let mut reads = Vec::new();
-    expand(
-        path,
-        &mut stack,
-        &mut output,
-        &mut expanded,
-        &mut root_source,
-        &mut reads,
+    load_with_receipt_diagnostic(path, capture).map_err(|failure| failure.error)
+}
+
+pub(super) fn load_with_receipt_diagnostic(
+    path: &Path,
+    capture: bool,
+) -> Result<LoadedSources, SourceFailure> {
+    let mut context = ExpansionContext {
         capture,
-    )?;
-    let direct_source = if expanded { None } else { root_source };
-    Ok(LoadedSources {
-        lines: output,
-        direct_source,
-        reads,
+        include: None,
+    };
+    let result = (|| -> Result<LoadedSources, SourceError> {
+        let mut stack = Vec::new();
+        let mut output = Vec::new();
+        let mut expanded = false;
+        let mut root_source = None;
+        let mut reads = Vec::new();
+        expand(
+            path,
+            &mut stack,
+            &mut output,
+            &mut expanded,
+            &mut root_source,
+            &mut reads,
+            &mut context,
+        )?;
+        let direct_source = if expanded { None } else { root_source };
+        Ok(LoadedSources {
+            lines: output,
+            direct_source,
+            reads,
+        })
+    })();
+    result.map_err(|error| SourceFailure {
+        error,
+        include: context.include,
     })
 }
 
@@ -128,88 +205,109 @@ pub(super) fn load_memory_root_with_receipt(
     text: &str,
     capture: bool,
 ) -> Result<LoadedSources, SourceError> {
-    let mut lines = Vec::new();
-    let mut reads = Vec::new();
-    let backing: std::sync::Arc<str> = std::sync::Arc::from(text);
-    let mut offset = 0;
-    let mut expanded = false;
-    for (index, physical) in text.split_inclusive('\n').enumerate() {
-        let line = physical
-            .strip_suffix('\n')
-            .unwrap_or(physical)
-            .strip_suffix('\r')
-            .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
-        let bytes = offset..offset + line.len();
-        offset += physical.len();
-        let trimmed = line.trim();
-        if trimmed
-            .get(..7)
-            .is_some_and(|head| head.eq_ignore_ascii_case("Include"))
-            && (trimmed.len() == 7
-                || trimmed
-                    .as_bytes()
-                    .get(7)
-                    .is_some_and(u8::is_ascii_whitespace))
-        {
-            expanded = true;
-            let tokens = super::lexer::lex(line).ok();
-            let include = tokens
-                .as_ref()
-                .and_then(|tokens| {
-                    let borrowed: Vec<_> = tokens.iter().collect();
-                    super::sec_lang::include_line(&borrowed).ok()
-                })
-                .map(|value| value.trim_matches('"'))
-                .ok_or_else(|| SourceError::RuleAt {
+    load_memory_root_with_receipt_diagnostic(path, text, capture).map_err(|failure| failure.error)
+}
+
+pub(super) fn load_memory_root_with_receipt_diagnostic(
+    path: &Path,
+    text: &str,
+    capture: bool,
+) -> Result<LoadedSources, SourceFailure> {
+    let mut context = ExpansionContext {
+        capture,
+        include: None,
+    };
+    let result = (|| -> Result<LoadedSources, SourceError> {
+        let mut lines = Vec::new();
+        let mut reads = Vec::new();
+        let backing: std::sync::Arc<str> = std::sync::Arc::from(text);
+        let mut offset = 0;
+        let mut expanded = false;
+        for (index, physical) in text.split_inclusive('\n').enumerate() {
+            let line = physical
+                .strip_suffix('\n')
+                .unwrap_or(physical)
+                .trim_end_matches('\r');
+            let bytes = offset..offset + line.len();
+            offset += physical.len();
+            let trimmed = line.trim();
+            if trimmed
+                .get(..7)
+                .is_some_and(|head| head.eq_ignore_ascii_case("Include"))
+                && (trimmed.len() == 7
+                    || trimmed
+                        .as_bytes()
+                        .get(7)
+                        .is_some_and(u8::is_ascii_whitespace))
+            {
+                expanded = true;
+                let tokens = super::lexer::lex(line).ok();
+                let include = tokens
+                    .as_ref()
+                    .and_then(|tokens| {
+                        let borrowed: Vec<_> = tokens.iter().collect();
+                        super::sec_lang::include_line(&borrowed).ok()
+                    })
+                    .map(|value| value.trim_matches('"'))
+                    .ok_or_else(|| SourceError::RuleAt {
+                        path: path.to_owned(),
+                        source: super::LoadError::new(
+                            index + 1,
+                            "invalid Include directive syntax",
+                        ),
+                    })?;
+                if include.is_empty() || include.contains(['[', ']', '{', '}']) {
+                    return Err(SourceError::RuleAt {
+                        path: path.to_owned(),
+                        source: super::LoadError::new(index + 1, "unsupported Include path"),
+                    });
+                }
+                lines.push(SourceLine {
+                    text: String::new(),
                     path: path.to_owned(),
-                    source: super::LoadError::new(index + 1, "invalid Include directive syntax"),
-                })?;
-            if include.is_empty() || include.contains(['[', ']', '{', '}']) {
-                return Err(SourceError::RuleAt {
+                    line: index + 1,
+                    bytes: bytes.clone(),
+                    source: backing.clone(),
+                    memory_reference: true,
+                });
+                let base = path.parent().unwrap_or_else(|| Path::new("."));
+                let child = Path::new(include);
+                let target = if child.is_absolute() {
+                    child.to_owned()
+                } else {
+                    base.join(child)
+                };
+                let mut stack = Vec::new();
+                expand(
+                    &target,
+                    &mut stack,
+                    &mut lines,
+                    &mut expanded,
+                    &mut None,
+                    &mut reads,
+                    &mut context,
+                )
+                .map_err(|error| context.containing(error, path, index + 1))?;
+            } else {
+                lines.push(SourceLine {
+                    text: line.to_owned(),
                     path: path.to_owned(),
-                    source: super::LoadError::new(index + 1, "unsupported Include path"),
+                    line: index + 1,
+                    bytes,
+                    source: backing.clone(),
+                    memory_reference: true,
                 });
             }
-            lines.push(SourceLine {
-                text: String::new(),
-                path: path.to_owned(),
-                line: index + 1,
-                bytes: bytes.clone(),
-                source: backing.clone(),
-                memory_reference: true,
-            });
-            let base = path.parent().unwrap_or_else(|| Path::new("."));
-            let child = Path::new(include);
-            let target = if child.is_absolute() {
-                child.to_owned()
-            } else {
-                base.join(child)
-            };
-            let mut stack = Vec::new();
-            expand(
-                &target,
-                &mut stack,
-                &mut lines,
-                &mut expanded,
-                &mut None,
-                &mut reads,
-                capture,
-            )?;
-        } else {
-            lines.push(SourceLine {
-                text: line.to_owned(),
-                path: path.to_owned(),
-                line: index + 1,
-                bytes,
-                source: backing.clone(),
-                memory_reference: true,
-            });
         }
-    }
-    Ok(LoadedSources {
-        lines,
-        direct_source: (!expanded).then(|| text.to_owned()),
-        reads,
+        Ok(LoadedSources {
+            lines,
+            direct_source: (!expanded).then(|| text.to_owned()),
+            reads,
+        })
+    })();
+    result.map_err(|error| SourceFailure {
+        error,
+        include: context.include,
     })
 }
 
@@ -220,7 +318,7 @@ fn expand(
     expanded: &mut bool,
     root_source: &mut Option<String>,
     reads: &mut Vec<SourceRead>,
-    capture: bool,
+    context: &mut ExpansionContext,
 ) -> Result<(), SourceError> {
     let canonical = fs::canonicalize(path).map_err(|source| SourceError::Io {
         path: path.to_owned(),
@@ -233,7 +331,7 @@ fn expand(
         path: canonical.clone(),
         source,
     })?;
-    if capture {
+    if context.capture {
         reads.push(SourceRead {
             requested_path: path.to_owned(),
             resolved_path: canonical.clone(),
@@ -251,8 +349,7 @@ fn expand(
         let line = physical
             .strip_suffix('\n')
             .unwrap_or(physical)
-            .strip_suffix('\r')
-            .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+            .trim_end_matches('\r');
         let start = byte_offset;
         let bytes = start..start + line.len();
         byte_offset += physical.len();
@@ -356,7 +453,7 @@ fn expand(
                         expanded,
                         root_source,
                         reads,
-                        capture,
+                        context,
                     )?;
                 }
             } else {
@@ -373,8 +470,9 @@ fn expand(
                     expanded,
                     root_source,
                     reads,
-                    capture,
-                )?;
+                    context,
+                )
+                .map_err(|error| context.containing(error, &canonical, index + 1))?;
             }
         } else {
             output.push(SourceLine {

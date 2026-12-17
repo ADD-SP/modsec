@@ -243,3 +243,149 @@ fn ordinary_query_chain_rejects_invalid_rule_source() {
         .expect_err("malformed regular expression must be rejected during load");
     assert!(!error.to_string().is_empty());
 }
+
+#[test]
+fn negated_query_chain_applies_effects_per_effectively_matching_candidate() {
+    let source = "SecRuleEngine On\n\
+        SecAction \"id:207910,phase:1,pass,nolog,setvar:tx.hits=0,setvar:tx.children=0,setvar:tx.labels=seed\"\n\
+        SecRule ARGS_GET:fruit \"!@streq kiwi\" \"id:207911,phase:1,pass,log,msg:'root',logdata:'hits=%{tx.hits};children=%{tx.children};labels=%{tx.labels}',setvar:tx.hits=+1,setvar:'tx.labels=%{tx.labels}-%{MATCHED_VAR}',chain\"\n\
+        SecRule TX:hits \"@eq 2\" \"chain\"\n\
+        SecRule ARGS_GET:gate \"@streq open\" \"setvar:tx.children=+1\"\n\
+        SecRule REQUEST_METHOD \"@streq GET\" \"id:207912,phase:1,pass,log,msg:'witness',logdata:'hits=%{tx.hits};children=%{tx.children};labels=%{tx.labels}'\n";
+    let middle_source = source
+        .replace(
+            "SecRule ARGS_GET:fruit",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:207913,phase:1,nolog,chain\"\n        SecRule ARGS_GET:fruit",
+        )
+        .replace("phase:1,pass,log,msg:", "phase:1,log,msg:");
+    for (variant, source) in [source, middle_source.as_str()].into_iter().enumerate() {
+        let rules = Engine.load(source).unwrap();
+        for (uri, expected, root_count) in [
+            (
+                "/fruit?fruit=skip&fruit=skip&gate=open",
+                "hits=2;children=1;labels=seed-skip-skip",
+                1,
+            ),
+            (
+                "/fruit?fruit=kiwi&fruit=skip&gate=open",
+                "hits=1;children=0;labels=seed-skip",
+                0,
+            ),
+            (
+                "/fruit?fruit=kiwi&fruit=kiwi&gate=open",
+                "hits=0;children=0;labels=seed",
+                0,
+            ),
+            (
+                "/fruit?fruit=skip&fruit=kiwi&fruit=mango&gate=open",
+                "hits=2;children=1;labels=seed-mango-skip",
+                1,
+            ),
+            (
+                "/fruit?fruit=mango&fruit=kiwi&fruit=skip&gate=open",
+                "hits=2;children=1;labels=seed-skip-mango",
+                1,
+            ),
+            (
+                "/fruit?fruit=skip&fruit=skip&gate=closed",
+                "hits=2;children=0;labels=seed-skip-skip",
+                0,
+            ),
+            ("/fruit", "hits=0;children=0;labels=seed", 0),
+            ("/fruit?fruit=", "hits=1;children=0;labels=seed-", 0),
+        ] {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            tx.process_request_headers().unwrap();
+            let root = tx
+                .messages()
+                .iter()
+                .find(|m| m.rule_id == 207911 || m.rule_id == 207913);
+            if variant == 0 {
+                assert_eq!(root.is_some(), root_count == 1, "{uri}");
+            }
+            let witness = tx.messages().iter().find(|m| m.rule_id == 207912).unwrap();
+            assert_eq!(witness.logdata.as_deref(), Some(expected), "{uri}");
+        }
+    }
+}
+
+#[test]
+fn positive_pattern_selected_query_chain_updates_later_tx_state() {
+    let source = r#"SecRuleEngine On
+SecAction "id:207920,phase:1,pass,nolog,setvar:TX.seen=seed"
+SecRule ARGS_GET:/^basket_/ "@streq MANGO" "id:207921,phase:1,pass,log,msg:'pattern-chain',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',chain"
+SecRule REQUEST_METHOD "@streq GET" "setvar:TX.seen=%{MATCHED_VAR}"
+SecRule TX:seen "@streq GET" "id:207922,phase:2,pass,log,msg:'later-tx',logdata:'%{TX.seen}'"
+SecRule ARGS_GET:/^fruit_/ "@streq PEAR" "id:207923,phase:1,pass,log,msg:'other-family',chain"
+SecRule REQUEST_METHOD "@streq GET" "setvar:TX.other=%{MATCHED_VAR}"
+SecRule ARGS_GET:/^basket_/ "@streq PLUM" "id:207924,phase:1,pass,nolog,setvar:TX.simple=%{MATCHED_VAR}"
+"#;
+    let rules = Engine.load(source).unwrap();
+    for (uri, chain, other) in [
+        ("/fruit?basket_02=MANGO&basket_11=PLUM", 1, 0),
+        ("/fruit?basket_02=LYCHEE&basket_11=PLUM", 0, 0),
+        ("/fruit?fruit_02=PEAR", 0, 1),
+        ("/fruit?crate=MANGO", 0, 0),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{uri}"
+        );
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 207921).count(),
+            chain,
+            "{uri}"
+        );
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 207923).count(),
+            other,
+            "{uri}"
+        );
+        let simple = if uri.contains("basket_11=PLUM") {
+            Some(b"PLUM".as_slice())
+        } else {
+            None
+        };
+        assert_eq!(tx.tx_get("simple").unwrap(), simple, "{uri}");
+        let expected = if chain == 1 {
+            Some(b"GET".as_slice())
+        } else {
+            Some(b"seed".as_slice())
+        };
+        assert_eq!(tx.tx_get("seen").unwrap(), expected, "{uri}");
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Continue,
+            "{uri}"
+        );
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 207922).count(),
+            chain,
+            "{uri}"
+        );
+        if chain == 1 {
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .find(|m| m.rule_id == 207921)
+                    .unwrap()
+                    .logdata
+                    .as_deref(),
+                Some("REQUEST_METHOD=GET"),
+                "{uri}"
+            );
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .find(|m| m.rule_id == 207922)
+                    .unwrap()
+                    .logdata
+                    .as_deref(),
+                Some("GET"),
+                "{uri}"
+            );
+        }
+    }
+}

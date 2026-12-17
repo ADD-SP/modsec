@@ -1,0 +1,12 @@
+OBS 0 headers 208801 seed APRICOT|APRICOT
+OBS 0 headers 208802 selected APRICOT|APRICOT
+OBS 0 body 208808 repeated-capture APRICOT|APRICOT
+OBS 0 body 208804 apricot-witness TX:1|APRICOT
+OBS 1 headers 208801 seed GUAVA|GUAVA
+OBS 1 headers 208802 selected GUAVA|GUAVA
+OBS 1 body 208808 repeated-capture GUAVA|GUAVA
+OBS 1 body 208803 guava-witness TX:1|GUAVA
+OBS 2 headers 208801 seed APRICOT|APRICOT
+OBS 2 headers 208802 selected APRICOT|APRICOT
+OBS 2 body 208808 repeated-capture APRICOT|APRICOT
+OBS 2 body 208804 apricot-witness TX:1|APRICOT

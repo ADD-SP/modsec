@@ -50,3 +50,48 @@ The native named-pair producer emits `CALL` records immediately after each lifec
 The Rust client now emits one `CALL` record immediately after each actual `process_request_headers()` invocation. Its `result` is the Rust `Result<Outcome, Error>` Debug value returned by that call (for example `Ok(Deny { status: 418, rule_id: 6502 })` or `Ok(Continue)`); it is not an invented native integer. `api_calls` is retained for both clients with original stdout positions, transaction and stage identity, result type, and explicit availability. The live named-pair invocation requires those actual call records; missing records or any malformed `CALL ` line make that run unavailable. Historical otherwise-well-formed records without call evidence remain parseable and explicitly report `api_calls_availability=unavailable` with an empty list; absence is never inferred from a scheduled stage. `source_index` is the original zero-based stdout line position, before protocol lines are filtered. The public-producer KAT projects the Rust call evidence, alongside native calls, while existing stage assertions remain separate. Rust errors are preserved as typed-result text when emitted; invocation-level errors still make the paired result unavailable rather than passing.
 
 Ordinary in-memory `ClientObservation.stage_record` also carries measured POST-stage `message`, `logdata`, and ordered `tags` from typed KAT observations into `actual.stages`. These come from observed KAT lines, not declarations or expected assertions. Empty strings and repeated tags are retained. The sibling GET stage has no such measurements, so no values are fabricated. The report projects these same fields. Engine phase and pairing identity are not reconstructed beyond explicit bindings.
+
+### Supplied-observation report design
+
+The named protocol emits a selected message ID and labels, not a complete ordered
+message ledger. `rule_id` now compares that observed selected identity (only with
+positive message count and nonzero ID; zero is also the producer's sentinel).
+No ID is copied from the fixture, expected outcome or another transaction.
+`retained_messages` defaults to unavailable on both typed transaction records.
+Only a caller that actually measured complete ordered records may supply this
+optional channel; synthetic KATs supply it explicitly, including a measured empty
+GET ledger. Count zero alone never manufactures a ledger or flat labels.
+
+The batch adapters likewise preserve optional supplied labels/records and their
+availability markers only when present; ordinary native output without them
+remains unavailable. Missing, null, malformed and explicitly unavailable channels
+are never measured equal. Legitimate empty arrays and strings remain values;
+ordered duplicates and observed rule IDs participate in comparison. Summary
+counts use only `equal`/`different`, independent of assertion verdicts or receipt
+admission. The synthetic stage reports do not claim full runtime admission,
+compatibility, suite coverage or engine/native execution.
+
+The ordinary typed-label report keeps the fresh GET's measured `messages=0`,
+outcome and host effect, while selected-message labels and ID are unavailable
+for that transaction. This is not an empty-message-ledger observation: the
+legacy client protocol supplies no complete ledger. A synthetic full-report
+KAT separately demonstrates that an explicitly measured `messages: []` is
+comparable, while missing, null, malformed, or marked-unavailable channels are
+not. Rule IDs in complete synthetic message records are compared as observed
+association data; expected IDs are never substituted. Ordered repeats remain
+significant. A complete message record without an observed `rule_id` has
+unavailable association and is not counted as equal even when its other labels
+match. Coverage counts only measured equal/different fields.
+
+### Rust client self-tests
+
+The permanent unit tests exercise the ordered GET/POST/GET/GET observations,
+byte-valued URI and repeated headers, malformed rules and unsupported options.
+They assert that load and file errors are errors, whereas a valid no-match is a
+successful `Continue` with no messages. Run the scoped checks from the workspace
+root with `cargo test --locked -p ordinary-labels-rust`,
+`cargo clippy --locked -p ordinary-labels-rust --all-targets -- -D warnings`,
+`cargo +nightly fmt --all -- --check`, and
+`cargo llvm-cov -p ordinary-labels-rust --locked --json`. Coverage is scoped to
+this package; no files are excluded. This is synthetic client self-test
+coverage, not suite coverage or an engine compatibility claim.

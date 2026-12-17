@@ -1,0 +1,32 @@
+before cases 53 native_accept 50 rust_accept 30 full_ordered_file_agreement 33
+{"revision": "before", "case": "fresh-no-outer", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "fresh-text", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "fresh-closed-cr-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "fresh-comment", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "fresh-min-comment", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-crcr-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-crcr-eof", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-mixed-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-mixed-eof", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-7cr-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-7cr-eof", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-space-cr-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-space-crcr-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-space-crcr-eof", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-tab-cr-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-tab-crcr-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-tab-crcr-eof", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-space-tab-cr-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-space-tab-crcr-next", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "before", "case": "closed-space-tab-crcr-eof", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+after cases 53 native_accept 50 rust_accept 46 full_ordered_file_agreement 49
+{"revision": "after", "case": "fresh-no-outer", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "after", "case": "fresh-text", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "after", "case": "fresh-comment", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+{"revision": "after", "case": "fresh-min-comment", "native_accept": true, "rust_file_accept": false, "rust_text_accept": false, "file_equal": false, "text_equal": false}
+ASSERTIONS PASS: retained declaration IDs/order, fresh transaction counts, KAT, both Rust load paths
+native.raw {'RETURN\t0\t1': 200, 'URI_RETURN\t1': 200, 'RETURN\t1\t1': 200, 'RETURN\t2\t1': 200, 'RETURN\t3\t1': 200, 'RETURN\t4\t1': 200, 'RETURN\t5\t1': 200}
+before-file.raw {'RETURN\t0\tOk(Continue)': 120, 'RETURN\t1\tOk(Continue)': 120, 'RETURN\t2\tOk(Continue)': 120, 'RETURN\t3\tOk(Continue)': 120, 'RETURN\t4\tOk(Continue)': 120, 'RETURN\t5\tOk(Continue)': 120}
+before-text.raw {'RETURN\t0\tOk(Continue)': 120, 'RETURN\t1\tOk(Continue)': 120, 'RETURN\t2\tOk(Continue)': 120, 'RETURN\t3\tOk(Continue)': 120, 'RETURN\t4\tOk(Continue)': 120, 'RETURN\t5\tOk(Continue)': 120}
+after-file.raw {'RETURN\t0\tOk(Continue)': 184, 'RETURN\t1\tOk(Continue)': 184, 'RETURN\t2\tOk(Continue)': 184, 'RETURN\t3\tOk(Continue)': 184, 'RETURN\t4\tOk(Continue)': 184, 'RETURN\t5\tOk(Continue)': 184}
+after-text.raw {'RETURN\t0\tOk(Continue)': 184, 'RETURN\t1\tOk(Continue)': 184, 'RETURN\t2\tOk(Continue)': 184, 'RETURN\t3\tOk(Continue)': 184, 'RETURN\t4\tOk(Continue)': 184, 'RETURN\t5\tOk(Continue)': 184}

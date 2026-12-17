@@ -34,6 +34,57 @@ impl fmt::Display for MapError {
 }
 impl Error for MapError {}
 
+// Syntax recognition stays with the existing generated PEG parsers. This
+// predicate does not compile actions or bypass later typed semantic errors.
+fn closed_tag_statement(source: &str) -> bool {
+    crate::statement::parse(source).is_ok_and(|parsed| {
+        parsed.actions_closed
+            && parsed
+                .actions
+                .strip_prefix('"')
+                .and_then(|actions| actions.strip_suffix('"'))
+                .and_then(|actions| crate::action_list::parse(actions).ok())
+                .is_some_and(|entries| {
+                    entries
+                        .last()
+                        .is_some_and(|entry| entry.name.eq_ignore_ascii_case("tag"))
+                })
+    })
+}
+
+// Split only a generated, complete closed-tag statement at a physical CR.
+// The original offsets are retained; CR does not increment native source lines.
+fn closed_tag_physical_parts(source: &str) -> Vec<(usize, &str)> {
+    let mut parts = Vec::new();
+    let mut offset = 0;
+    for line in source.split_inclusive('\n') {
+        let mut rest = line;
+        while let Some(cr) = rest.find('\r') {
+            let candidate = &rest[..cr];
+            let complete = closed_tag_statement(candidate);
+            if !complete {
+                break;
+            }
+            let mut end = cr;
+            while rest.as_bytes().get(end) == Some(&b'\r') {
+                end += 1;
+            }
+            // Include an adjacent LF in the physical ending, not as input text.
+            if rest.as_bytes().get(end) == Some(&b'\n') {
+                end += 1;
+            }
+            parts.push((offset, &rest[..end]));
+            offset += end;
+            rest = &rest[end..];
+        }
+        if !rest.is_empty() {
+            parts.push((offset, rest));
+            offset += rest.len();
+        }
+    }
+    parts
+}
+
 /// Physical source text and its line-start index.
 #[derive(Debug, Clone)]
 pub struct SourceMap<'a> {
@@ -99,13 +150,45 @@ impl<'a> SourceMap<'a> {
         let mut origins = Vec::new();
         let mut first = 0;
         let mut continuing = false;
-        for (n, part) in self.source.split_inclusive('\n').enumerate() {
-            let start = self.starts[n];
+        for (start, part) in closed_tag_physical_parts(self.source) {
             let physical = part
                 .strip_suffix('\n')
                 .unwrap_or(part)
                 .strip_suffix('\r')
                 .unwrap_or_else(|| part.strip_suffix('\n').unwrap_or(part));
+            // A terminal open tag can retain a finite run of physical CR/LF
+            // bytes. Ordinary line framing removes only one CR; additional CR
+            // bytes otherwise prevent the generated statement envelope parsing.
+            // Reframe only this existing recovery production, and only when
+            // every remaining physical byte is CR/LF. Complete closed-tag
+            // records can instead end at any eligible CR boundary above;
+            // unrelated directives retain their previous framing.
+            let candidate = physical.trim_end_matches('\r');
+            let closed_tag = candidate.len() < physical.len() && closed_tag_statement(candidate);
+            let physical = if closed_tag
+                || (candidate.len() < physical.len()
+                    && self.source[start + candidate.len()..]
+                        .bytes()
+                        .all(|byte| matches!(byte, b'\r' | b'\n'))
+                    && crate::statement::parse(candidate).is_ok_and(|parsed| {
+                        parsed.actions_closed
+                            && parsed
+                                .actions
+                                .strip_prefix('"')
+                                .and_then(|actions| actions.strip_suffix('"'))
+                                .is_some_and(|actions| {
+                                    crate::action_list::parse_terminal_tag(
+                                        actions,
+                                        &candidate[parsed.actions_padding],
+                                        "",
+                                    )
+                                    .is_ok_and(|recovered| recovered.is_some())
+                                })
+                    })) {
+                candidate
+            } else {
+                physical
+            };
             let left = if continuing {
                 physical.len() - physical.trim_start().len()
             } else {

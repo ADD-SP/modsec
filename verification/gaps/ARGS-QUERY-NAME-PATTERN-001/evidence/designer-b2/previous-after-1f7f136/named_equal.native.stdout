@@ -1,0 +1,32 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 bytes=663 error=
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2122-evidence/fixtures/named_equal.conf"] [line "3"] [id "211541"] [rev ""] [msg "named-chain"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179747635195.614924"] [ref "o0,5o0,5v35,5o0,5o0,5v23,5"]
+OBS 0 headers 211541 named-chain 
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-MANGO' ) [file "/tmp/t2122-evidence/fixtures/named_equal.conf"] [line "5"] [id "211542"] [rev ""] [msg "named-immediate"] [data "2|1|seed-MANGO-MANGO|MANGO|MANGO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179747635195.614924"] [ref "o0,16"]
+OBS 0 headers 211542 named-immediate 2|1|seed-MANGO-MANGO|MANGO|MANGO
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-MANGO' ) [file "/tmp/t2122-evidence/fixtures/named_equal.conf"] [line "6"] [id "211543"] [rev ""] [msg "named-later"] [data "2|1|seed-MANGO-MANGO|MANGO|MANGO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179747635195.614924"] [ref "o0,16"]
+OBS 0 body 211543 named-later 2|1|seed-MANGO-MANGO|MANGO|MANGO
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2122-evidence/fixtures/named_equal.conf"] [line "3"] [id "211541"] [rev ""] [msg "named-chain"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179747635110.619881"] [ref "o0,5o0,5v31,5o0,5o0,5v19,5"]
+OBS 1 headers 211541 named-chain 
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-MANGO' ) [file "/tmp/t2122-evidence/fixtures/named_equal.conf"] [line "5"] [id "211542"] [rev ""] [msg "named-immediate"] [data "2|1|seed-MANGO-MANGO|MANGO|MANGO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179747635110.619881"] [ref "o0,16"]
+OBS 1 headers 211542 named-immediate 2|1|seed-MANGO-MANGO|MANGO|MANGO
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-MANGO' ) [file "/tmp/t2122-evidence/fixtures/named_equal.conf"] [line "6"] [id "211543"] [rev ""] [msg "named-later"] [data "2|1|seed-MANGO-MANGO|MANGO|MANGO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179747635110.619881"] [ref "o0,16"]
+OBS 1 body 211543 named-later 2|1|seed-MANGO-MANGO|MANGO|MANGO
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2122-evidence/fixtures/named_equal.conf"] [line "3"] [id "211541"] [rev ""] [msg "named-chain"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179747635125.879706"] [ref "o0,5o0,5v35,5o0,5o0,5v23,5"]
+OBS 2 headers 211541 named-chain 
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-MANGO' ) [file "/tmp/t2122-evidence/fixtures/named_equal.conf"] [line "5"] [id "211542"] [rev ""] [msg "named-immediate"] [data "2|1|seed-MANGO-MANGO|MANGO|MANGO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179747635125.879706"] [ref "o0,16"]
+OBS 2 headers 211542 named-immediate 2|1|seed-MANGO-MANGO|MANGO|MANGO
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-MANGO' ) [file "/tmp/t2122-evidence/fixtures/named_equal.conf"] [line "6"] [id "211543"] [rev ""] [msg "named-later"] [data "2|1|seed-MANGO-MANGO|MANGO|MANGO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179747635125.879706"] [ref "o0,16"]
+OBS 2 body 211543 named-later 2|1|seed-MANGO-MANGO|MANGO|MANGO
