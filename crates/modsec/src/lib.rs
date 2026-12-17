@@ -2553,17 +2553,14 @@ impl Engine {
                         || !metadata.setvars.is_empty()
                         || metadata.severity.is_some()
                         || default.transformations.iter().any(|name| {
-                            !matches!(
-                                name.as_str(),
-                                "lowercase" | "uppercase" | "trim" | "hexEncode"
-                            )
+                            crate::transformations::prepare(name, &config.transformations).is_err()
                         })
                     {
                         return Err(SourceError::RuleAt {
                             path: unit.path.clone(),
                             source: LoadError::unsupported(
                                 index + 1,
-                                "composed defaults support only pass, log, and lowercase/uppercase/trim/hexEncode transformations",
+                                "composed defaults support pass/log and transformations registered with this loader",
                             ),
                         });
                     }
