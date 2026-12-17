@@ -562,23 +562,30 @@ reuse them, and the sidecar is neither authenticated nor proof of filesystem
 identity or engine compatibility.
 # Ordinary-request construction authority boundary
 
-For the supplied CRS v4.31 tree, the regression runner is **go-ftw 2.3.0**:
-`.github/workflows/test.yml` sets `GO_FTW_VERSION: '2.3.0'`, downloads the
-`coreruleset/go-ftw` release binary, and invokes `ftw check` and `ftw run`.
-That workflow runs the modsec2-apache, modsec3-nginx, and coraza-caddy jobs.
-The separate `quantitative.yaml` workflow pins go-ftw 2.5.0; it is not the
-regression runner. `tests/regression/requirements.txt` pins Python `ftw==1.3.0`
-and `CRS_Tests.py` imports it, but these are the legacy Python harness, not the
-CI regression consumer. Repository docs and schema describe inputs, not the
-runner's implementation semantics.
+## Ordinary-request construction authority boundary
 
-The pinned go-ftw 2.3.0 implementation is not available in this offline
-environment (no local binary or source). Consequently this adapter intentionally
-does not infer whether ordinary request construction adds headers, how it
-chooses `Content-Length`, or how method/body variants are serialized. The
-existing fixture parser preserves explicitly supplied values and distinguishes
-absent keys; this is not evidence of effective wire fields. Until trusted,
-version-matched go-ftw 2.3.0 source is supplied locally, these effective-field
-variants are unresolved and must not be materialized into engine requests as
-defaults. Python ftw 1.3.0 is not a substitute because it is not the pinned CI
-consumer. No request is dispatched or network activity performed here.
+Inspection of the mounted `/opt/owasp-crs-4.31.0` export found that its
+`.github/workflows/test.yml` declares `GO_FTW_VERSION: '2.3.0'`, downloads the
+`coreruleset/go-ftw` release asset, and invokes `ftw check` and `ftw run` for
+three regression targets. Its `quantitative.yaml` separately declares 2.5.0
+and invokes `ftw quantitative`. The export has no `.git` metadata, so these
+observations do **not** establish that it is commit
+`af4996c059bb1bdfc269f685b5c816d33027f242`; that commit's workflow contents
+remain unverified. In the same export, `tests/regression/requirements.txt`
+pins Python `ftw==1.3.0`, and `CRS_Tests.py` imports that package and uses its
+`TestRunner.run_stage`. This establishes a separate Python harness in the
+export, not which implementation constructs requests for CI's go-ftw run.
+Neither workflow nor these Python entry points establish effective request
+bytes.
+
+No local go-ftw 2.3.0 executable or version-matched implementation source is
+available. Therefore ordinary request completion remains unresolved: this
+adapter does not infer automatic headers, `Content-Length` behavior, or method
+and body serialization. It preserves explicitly supplied fixture values and
+absence separately, but does not treat either as effective wire fields. A
+bounded implementation of effective request semantics requires both (1) a
+locally verifiable CRS export at the pinned commit (or trusted pinned workflow
+source) and (2) the go-ftw 2.3.0 implementation source or binary accompanied by
+trusted provenance/version evidence. Python ftw 1.3.0 is not a substitute for
+that consumer. Until then no defaults are materialized; no request is
+dispatched and no network activity is performed.
