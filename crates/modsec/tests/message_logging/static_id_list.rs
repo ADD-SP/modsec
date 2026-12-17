@@ -110,9 +110,12 @@ fn invalid_list_members_keep_normal_line_diagnostics() {
             .load(&format!("SecRuleEngine On\nSecRuleRemoveById {operand}\n"))
             .unwrap_err();
         assert_eq!(error.line(), 2, "{operand:?}");
-        assert!(
-            error.to_string().contains("invalid SecRuleRemoveById"),
-            "{error}"
-        );
+        assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
+        let expected = if operand.is_empty() {
+            "invalid or unsupported directive syntax"
+        } else {
+            "invalid SecRuleRemoveById"
+        };
+        assert!(error.to_string().contains(expected), "{error}");
     }
 }

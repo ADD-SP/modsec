@@ -1,7 +1,7 @@
 # STATIC-ID-LIST-001 — ordinary static decimal identifier list
 
 - Category: missing grammar capability / load acceptance.
-- Status: reproduced; implementation and independent verification pending.
+- Status: implemented with permanent regressions; independent integrated verification pending.
 - Discovery: public PR #1229 comment 7820980792, observed integrated revision
   `edc150fff08b023144f65b0ad53e58c794a5eb8b`.
 - Reproduced engine: `cd9d479feb2ea2ac08109d537347b224831c03c9`.
@@ -30,3 +30,7 @@ space-separated body to one integer parser. The fix must retain generated
 parsing and existing comma/range behavior, without changing runtime controls,
 metadata selection or evaluation/delivery code. Closure requires independent
 integrated verification and permanent grouped regressions, not author checks.
+
+Author comparison: ten saved paired fixtures agree after the generated-grammar
+fix; five baseline list rejections remain preserved in raw evidence. Scope and
+commands: `verification/static-id-list/README.md` (Chinese companion included).
