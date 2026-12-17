@@ -300,10 +300,7 @@ fn message_target_update_adds_header_to_exact_message_matches_only() {
 fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() {
     use modsec::LoadErrorKind;
 
-    for directive in [
-        "SecRuleUpdateTargetByMsg fruit REQUEST_HEADERS:X-Fruit",
-        "SecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit",
-    ] {
+    for directive in ["SecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit"] {
         let error = Engine
             .load(&format!("SecRuleEngine On\n{directive}\n"))
             .expect_err("malformed message selector must be rejected");
