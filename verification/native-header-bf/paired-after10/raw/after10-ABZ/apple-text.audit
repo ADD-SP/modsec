@@ -1,0 +1,8 @@
+--fruitbnd-A--
+20261217-120000 apple apple 192.0.2.1 1234 192.0.2.2 80
+GET /fruit/apple?kind=pear HTTP/1.1
+X-Fruit: apple
+X-Fruit: pear
+X-Fruit-Order: plum
+
+--fruitbnd-Z--
