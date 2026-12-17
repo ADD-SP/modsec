@@ -68,9 +68,10 @@ fn custom_count_operator_preserves_typed_failure_source() {
     let modsec::TransactionError::OperatorFailure(err) = err else {
         panic!("typed operator error expected")
     };
-    assert!(err
-        .source()
-        .is_some_and(|source| source.downcast_ref::<Cause>().is_some()));
+    assert!(
+        err.source()
+            .is_some_and(|source| source.downcast_ref::<Cause>().is_some())
+    );
     assert_eq!(calls.lock().unwrap().len(), 1);
 }
 
@@ -174,8 +175,10 @@ fn count_transformation_order_and_failure_skip_operator() {
     let modsec::TransactionError::TransformationFailure(error) = error else {
         panic!("typed transformation error expected")
     };
-    assert!(std::error::Error::source(&error)
-        .is_some_and(|source| source.downcast_ref::<Cause>().is_some()));
+    assert!(
+        std::error::Error::source(&error)
+            .is_some_and(|source| source.downcast_ref::<Cause>().is_some())
+    );
     assert_eq!(calls.lock().unwrap().len(), before);
 }
 
