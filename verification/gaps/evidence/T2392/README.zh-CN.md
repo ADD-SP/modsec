@@ -33,7 +33,7 @@ SecRule RESPONSE_HEADERS:/^X-.*$/ "@rx .*" "id:894103,phase:1,pass,log,msg:'p1s3
 
 Designer 对 `[0,2,1]` 及 index-1 完整名称/值配对的有限源码解释见 [`MECHANISM.md`](MECHANISM.md)；它明确属于源码推导，不是跨平台 unordered-map 顺序保证，也不能替代实测对照。
 
-发布 head §6.4 可达对象清单（独立报告已覆盖）：`evaluate::native_ordered_matches` / `native_order_indices`（安全内部函数）→ `variables::collection_indices`（安全 wrapper）→ `header_bridge::ffi::header_indices`（`crates/modsec/src/header_bridge.rs` 的 typed generated CXX bridge declaration/adaptation）→ generated CXX glue 与现有 C++ helper。当前源码不是历史 `unsafe extern "C" modsec_header_indices` 声明；实际 typed contract 为 `header_indices(bytes: &[u8], offsets: &[usize], indices: Vec<usize>) -> HeaderOrder`。安全消费者 `variables::{header_indices,headers,header_names}` 也间接受影响。bridge 和 foreign contract 未变，但可达性受影响。没有新增 unsafe 代码或依赖。精确发布 head 的独立逐对象报告见讨论项 `7807849136`。
+§6.4 可达对象清单：`evaluate::native_ordered_matches` / `native_order_indices`（安全内部函数）→ `variables::collection_indices`（安全 wrapper）→ `header_bridge::ffi::header_indices`（`crates/modsec/src/header_bridge.rs` 的 typed generated CXX bridge declaration/adaptation）→ generated CXX glue 与现有 C++ helper。当前源码不是历史 `unsafe extern "C" modsec_header_indices` 声明；实际 typed contract 为 `header_indices(bytes: &[u8], offsets: &[usize], indices: Vec<usize>) -> HeaderOrder`。安全消费者 `variables::{header_indices,headers,header_names}` 也间接受影响。bridge 和 foreign contract 未变，但可达性受影响。没有新增 unsafe 代码或依赖。较早的逐对象独立报告（讨论项 `7807849136`）是历史报告，明确指向 `d0c10db33a5bec3968a76e94a72ff65ee57473c2`，不能单独作为后续文档 head 的证据。其替代报告（讨论项 `7808048388`）明确核验当时发布的精确 head `8669df97b8a84a7a29bbf6c13554735717dadcb7`，记录适用清单与局限。报告仅适用于其明确列出的端点，不作对未来 `HEAD` 的自指声明。
 
 作者当前记录的命令和结果（revision `032ce3ab83de69178ffec34584120fe6fccd62cb`、锁定依赖、继承 Cargo 设置）：
 
