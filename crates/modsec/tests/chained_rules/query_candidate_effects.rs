@@ -318,6 +318,7 @@ SecRule REQUEST_METHOD "@streq GET" "setvar:TX.seen=%{MATCHED_VAR}"
 SecRule TX:seen "@streq GET" "id:207922,phase:2,pass,log,msg:'later-tx',logdata:'%{TX.seen}'"
 SecRule ARGS_GET:/^fruit_/ "@streq PEAR" "id:207923,phase:1,pass,log,msg:'other-family',chain"
 SecRule REQUEST_METHOD "@streq GET" "setvar:TX.other=%{MATCHED_VAR}"
+SecRule ARGS_GET:/^basket_/ "@streq PLUM" "id:207924,phase:1,pass,nolog,setvar:TX.simple=%{MATCHED_VAR}"
 "#;
     let rules = Engine.load(source).unwrap();
     for (uri, chain, other) in [
@@ -330,11 +331,14 @@ SecRule REQUEST_METHOD "@streq GET" "setvar:TX.other=%{MATCHED_VAR}"
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue, "{uri}");
         assert_eq!(tx.messages().iter().filter(|m| m.rule_id == 207921).count(), chain, "{uri}");
         assert_eq!(tx.messages().iter().filter(|m| m.rule_id == 207923).count(), other, "{uri}");
+        let simple = if uri.contains("basket_11=PLUM") { Some(b"PLUM".as_slice()) } else { None };
+        assert_eq!(tx.tx_get("simple").unwrap().as_deref(), simple, "{uri}");
         let expected = if chain == 1 { Some(b"GET".as_slice()) } else { Some(b"seed".as_slice()) };
         assert_eq!(tx.tx_get("seen").unwrap().as_deref(), expected, "{uri}");
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue, "{uri}");
         assert_eq!(tx.messages().iter().filter(|m| m.rule_id == 207922).count(), chain, "{uri}");
         if chain == 1 {
+            assert_eq!(tx.messages().iter().find(|m| m.rule_id == 207921).unwrap().logdata.as_deref(), Some("REQUEST_METHOD=GET"), "{uri}");
             assert_eq!(tx.messages().iter().find(|m| m.rule_id == 207922).unwrap().logdata.as_deref(), Some("GET"), "{uri}");
         }
     }
