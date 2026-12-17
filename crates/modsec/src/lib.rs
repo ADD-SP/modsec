@@ -1361,6 +1361,10 @@ enum RuleAction {
     InitResource {
         key: Vec<u8>,
     },
+    /// Bind RESOURCE to the key selected by the ordinary `setrsc` action.
+    SetResourceKey {
+        key: Vec<u8>,
+    },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
         key: Vec<u8>,
@@ -6111,7 +6115,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// executing a phase or changing transaction state. Collection values keep
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
-    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
+    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_LINE`,
+    /// `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_HEADERS[:name]`,
     /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
     /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
@@ -6145,6 +6150,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// ```
     /// use modsec::{Argument, Engine, Request};
     /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let path_tx = rules.transaction(
+    ///     Request::with_uri(b"GET", b"/fruit?x=1").with_protocol(b"1.1"),
+    /// );
+    /// assert_eq!(path_tx.readback(b"REQUEST_FILENAME")?.unwrap()[0].bytes.as_ref(), b"/fruit");
+    /// assert_eq!(path_tx.readback(b"REQUEST_BASENAME")?.unwrap()[0].bytes.as_ref(), b"fruit");
+    /// assert_eq!(path_tx.readback(b"REQUEST_LINE")?.unwrap()[0].bytes.as_ref(), b"GET /fruit?x=1 HTTP/1.1");
+    /// assert!(path_tx.readback(b"REQUEST_FILENAME:fruit").is_err());
     /// let args = [Argument { name: b"q", value: b"fruit" }];
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
@@ -6267,6 +6279,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes: std::borrow::Cow::Borrowed(bytes),
                 }]
             }));
+        }
+        if [
+            b"REQUEST_LINE".as_slice(),
+            b"REQUEST_FILENAME",
+            b"REQUEST_BASENAME",
+        ]
+        .iter()
+        .any(|name| upper == *name)
+        {
+            return Ok(crate::RequestVariables::resolve(&self.request, selector));
         }
         if ![
             b"ARGS".as_slice(),
@@ -8019,6 +8041,116 @@ mod persistent_collection_integration_tests {
         let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:900091,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
         let mut unbound = invalid.transaction(Request::new("GET"));
         assert!(unbound.process_request_headers().is_err());
+    }
+
+    #[test]
+    fn resource_initcol_projects_keyed_request_header_macro() {
+        let rules = Engine.load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900095,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Bucket},pass,nolog\"\n",
+            "SecAction \"id:900096,phase:1,setvar:RESOURCE.label=pear,pass,nolog\"\n",
+        )).unwrap();
+        let repeated = [
+            Header {
+                name: b"X-Bucket",
+                value: b"fruit-a",
+            },
+            Header {
+                name: b"X-Bucket",
+                value: b"fruit-b",
+            },
+        ];
+        let mut first = rules.transaction(Request::new("GET").with_headers(&repeated));
+        first.process_request_headers().unwrap();
+        assert_eq!(first.resource_collection_key(), Some("fruit-b"));
+        let mut second = rules.transaction(Request::new("GET").with_headers(&repeated));
+        second.process_request_headers().unwrap();
+        assert_eq!(
+            second
+                .bind_resource("fruit-b")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            Some(b"pear".to_vec())
+        );
+        assert_eq!(
+            second
+                .bind_resource("fruit-a")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            None
+        );
+
+        // Empty expansions are valid rule-selected RESOURCE keys. The public
+        // host bind API remains strict about empty literal keys.
+        for headers in [
+            &[][..],
+            &[Header {
+                name: b"X-Bucket",
+                value: b"",
+            }][..],
+        ] {
+            let mut tx = rules.transaction(Request::new("GET").with_headers(headers));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
+            assert_eq!(tx.resource_collection_key(), Some(""));
+        }
+        let mut later_absent = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            later_absent.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(later_absent.resource_collection_key(), Some(""));
+
+        for reference in ["request_headers:x-bucket", "REQUEST_HEADERS.X-Bucket"] {
+            let variant = Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecAction \"id:900097,phase:1,initcol:resource=%{{{reference}}},pass,nolog\"\n"
+                ))
+                .unwrap();
+            let mixed_name = [Header {
+                name: b"x-bucket",
+                value: b"fruit-variant",
+            }];
+            let mut tx = variant.transaction(Request::new("GET").with_headers(&mixed_name));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.resource_collection_key(), Some("fruit-variant"));
+        }
+    }
+
+    #[test]
+    fn resource_empty_rule_key_can_be_cleared_across_transactions() {
+        let rules = Engine.load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900101,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Bucket},pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:900102,phase:1,setvar:RESOURCE.label=plum,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:900103,phase:1,setvar:!RESOURCE.label,pass,nolog\"\n",
+            "SecRule RESOURCE:label \"@streq plum\" \"id:900104,phase:1,pass,log,msg:'stale label'\"\n",
+        )).unwrap();
+
+        for method in ["POST", "DELETE"] {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
+            assert_eq!(tx.resource_collection_key(), Some(""));
+        }
+
+        let mut reader = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            reader.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert!(
+            !reader
+                .messages()
+                .iter()
+                .any(|message| message.rule_id.to_string() == "900104")
+        );
     }
 
     #[test]

@@ -1,0 +1,488 @@
+CASE	bare
+LOAD	OK
+TX	absent-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidCollectionKey))
+KEY	Some("")
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	absent-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidCollectionKey))
+KEY	Some("")
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	empty-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("pear")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("pear")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("pear")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("pear")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidCollectionKey))
+KEY	Some("")
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	repeated-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+CASE	prefix
+LOAD	OK
+TX	absent-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	absent-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-pear")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-pear")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-pear")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-pear")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+CASE	mixed
+LOAD	OK
+TX	absent-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidCollectionKey))
+KEY	Some("")
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	absent-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidCollectionKey))
+KEY	Some("")
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	empty-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("pear")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("pear")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("pear")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("pear")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidCollectionKey))
+KEY	Some("")
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	repeated-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+CASE	literal
+LOAD	OK
+TX	absent-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	absent-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+CASE	tx
+LOAD	OK
+TX	absent-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	absent-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-after-clear
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("apple")
+RETURN	body	Ok(Continue)
+MSG	88205	label-absent	
+MSG	88206	body-reached	

@@ -1,0 +1,3539 @@
+{
+  "bare": {
+    "transactions": {
+      "absent-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-clear": {
+        "messages": [],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidCollectionKey))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Err(State(InvalidCollectionKey))"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Err(State(PreviousExecutionFailed))"
+          ]
+        ]
+      },
+      "absent-after-clear": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-clear": {
+        "messages": [],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidCollectionKey))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Err(State(InvalidCollectionKey))"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Err(State(PreviousExecutionFailed))"
+          ]
+        ]
+      },
+      "empty-after-clear": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-clear": {
+        "messages": [],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidCollectionKey))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Err(State(InvalidCollectionKey))"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Err(State(PreviousExecutionFailed))"
+          ]
+        ]
+      },
+      "repeated-after-clear": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "prefix": {
+    "transactions": {
+      "absent-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"fruit-\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "mixed": {
+    "transactions": {
+      "absent-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-clear": {
+        "messages": [],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidCollectionKey))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Err(State(InvalidCollectionKey))"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Err(State(PreviousExecutionFailed))"
+          ]
+        ]
+      },
+      "absent-after-clear": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-clear": {
+        "messages": [],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidCollectionKey))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Err(State(InvalidCollectionKey))"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Err(State(PreviousExecutionFailed))"
+          ]
+        ]
+      },
+      "empty-after-clear": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"pear\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-clear": {
+        "messages": [],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Err(State(InvalidCollectionKey))",
+          "body": "Err(State(PreviousExecutionFailed))"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Err(State(InvalidCollectionKey))"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Err(State(PreviousExecutionFailed))"
+          ]
+        ]
+      },
+      "repeated-after-clear": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "literal": {
+    "transactions": {
+      "absent-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "tx": {
+    "transactions": {
+      "absent-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "absent-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "empty-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-read": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "named-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-write": {
+        "messages": [
+          [
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88204",
+            "plum-visible",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      },
+      "repeated-after-clear": {
+        "messages": [
+          [
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ],
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "raw": [
+          [
+            "RETURN",
+            "connection",
+            "Ok(Continue)"
+          ],
+          [
+            "RETURN",
+            "headers",
+            "Ok(Continue)"
+          ],
+          [
+            "KEY",
+            "Some(\"apple\")"
+          ],
+          [
+            "RETURN",
+            "body",
+            "Ok(Continue)"
+          ],
+          [
+            "MSG",
+            "88205",
+            "label-absent",
+            ""
+          ],
+          [
+            "MSG",
+            "88206",
+            "body-reached",
+            ""
+          ]
+        ]
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  }
+}

@@ -1,0 +1,688 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	bare
+LOAD	OK	6
+TX	quince-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	quince-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	repeat-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	mixed-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	empty-last
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	prefix
+LOAD	OK	6
+TX	quince-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	quince-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	repeat-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	mixed-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	empty-last
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	mixed
+LOAD	OK	6
+TX	quince-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	quince-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	repeat-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	mixed-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	empty-last
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	literal
+LOAD	OK	6
+TX	quince-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	quince-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-last
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	tx
+LOAD	OK	7
+TX	quince-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	quince-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-fq
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-last
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum

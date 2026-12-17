@@ -1,0 +1,2 @@
+   Compiling t2151-public-pair v0.0.0 (/tmp/t2151-pairs/client)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s

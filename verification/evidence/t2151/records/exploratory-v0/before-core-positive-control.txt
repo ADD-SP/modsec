@@ -1,0 +1,7 @@
+LOAD ACCEPT
+TX 0 GET /apple HEADERS Ok(Continue)
+MSG ordinary-pear DATA pear
+TX 1 POST /pear HEADERS Ok(Continue)
+MSG ordinary-pear DATA pear
+TX 2 GET /apple HEADERS Ok(Continue)
+MSG ordinary-pear DATA pear
