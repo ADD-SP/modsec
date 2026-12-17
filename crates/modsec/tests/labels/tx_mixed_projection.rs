@@ -18,6 +18,30 @@ fn mixed_projection_admission_order_and_downstream_echo() {
             "TX:guava|lychee",
         ),
         ("case", format!("{tx}{query}"), query, "ARGS_GET:pear|peach"),
+        (
+            "upper-pattern",
+            format!("{tx}{query}"),
+            query,
+            "ARGS_GET:pear|peach",
+        ),
+        (
+            "stored-spelling",
+            format!(">[TX:Melon|papaya]>[TX:GUAVA|lychee]{query}"),
+            query,
+            "ARGS_GET:pear|peach",
+        ),
+        (
+            "sensitive-miss",
+            query.to_owned(),
+            query,
+            "ARGS_GET:pear|peach",
+        ),
+        (
+            "sensitive-hit",
+            format!(">[TX:Melon|papaya]>[TX:GUAVA|lychee]{query}"),
+            query,
+            "ARGS_GET:pear|peach",
+        ),
         ("unrelated", tx.to_owned(), "", "TX:guava|lychee"),
         (
             "filtered",

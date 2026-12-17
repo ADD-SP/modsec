@@ -5,6 +5,10 @@ missing: admission agrees; ordered callback/retained message/data agree; 3 trans
 query-excluded: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
 query-first: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
 query-single: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+sensitive-hit: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+sensitive-miss: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+stored-spelling: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
 tx-first: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
 unrelated: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
-9 configurations / 27 transactions per implementation; no broad compatibility claim
+upper-pattern: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+13 configurations / 39 transactions per implementation; no broad compatibility claim

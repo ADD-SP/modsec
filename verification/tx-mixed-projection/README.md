@@ -18,8 +18,8 @@ query keys, multiple positive TX patterns, whole-TX unions, count targets and
 query name regexes are not established. No dependencies or public API changes.
 
 Admission, selected public context/order and downstream messages are separately
-checked. Native and Rust accept all nine fixtures. Each reuses the ruleset for
-POST/GET/POST, 27 transactions per implementation. Positive targets retain source
+checked. Native and Rust accept all thirteen fixtures. Each reuses the ruleset for
+POST/GET/POST, 39 transactions per implementation. Positive targets retain source
 order; duplicate literal query values replay in reverse input order. The TX
 pattern keeps #1213 order and #1221 literal filtering. Same-family exclusions
 apply irrespective of placement; unrelated REQUEST_METHOD excludes no TX values.
@@ -69,6 +69,15 @@ admitted values and ordinary downstream TX writes can reach the existing
 compiled consumer boundary. Indirect §6.4 inventory remains
 `modsec::detector::{detect_sqli,detect_xss,modsec_detect_sqli,modsec_detect_xss}`;
 Driver notified for independent assessment. No detector behavior is tested or
-claimed here; ordinary QA and review are not Safety evidence. No concrete
-mainline conflict identified. T2536-002 is implemented pending independent
+claimed here; ordinary QA and review are not Safety evidence. Mainline interaction #1235 was integrated from
+`c36e0e3a7d6680c9916d214c05e79e151212fe69`: its case-insensitive TX
+pattern matching and first-insertion display spelling are consumed by this
+mixed projection. The only textual conflict was adjacent test-module
+registration; both modules were retained. Four added ordinary fruit variants
+(`upper-pattern`, `stored-spelling`, `sensitive-miss`, `sensitive-hit`)
+separately retain admission, projected names/value/order and downstream echo
+assertions, including explicit case-sensitive groups. All thirteen native
+fixtures were freshly executed after integration, not inferred from old outputs.
+No production adjustment beyond importing main was needed for these variants.
+Independent combined-behavior reassessment is still required. T2536-002 is implemented pending independent
 integrated confirmation, not closed. Unrelated T2518-002 remains unchanged.
