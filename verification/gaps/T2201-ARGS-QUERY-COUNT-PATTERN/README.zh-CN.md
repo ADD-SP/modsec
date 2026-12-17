@@ -10,7 +10,7 @@
 
 原始公共计数规则为 `&ARGS_GET:/^hamper_ @eq 2`；精确规则和输入保存在 `fixtures/count.conf`、`fixtures/original.tsv`，公共正文保存在 `public-comment.md`。Designer 以源码构建的 BEFORE 测量中，原生端触发计数日志 219330，Rust 未触发；字面量对照两端均产生 219331。目录保留重复匹配键、不同匹配键、缺失/单值/空值、无关名称、字面量和整个集合对照、改名普通模式及预处理用例，以及原始有序观测。BEFORE 时 Rust 模式计数不匹配（例如重复键为 0，原生为 2），字面量与整个集合对照一致。具体范围、命令见 `REPORT.md`、`before/`、清单及构建和版本记录。
 
-参与实现的 Designer 报告 AFTER 提交 `07ae8c054718b0d07f0fbc627a0708c2c785f4d0`：原始公共计数变为原生与 Rust 一致，均有 7 条有序 OBS；字面量和整个集合对照一致；原模式与改名模式的数值计数及下游 TX 数值回读一致。但完整 OBS 仍不一致：原生 `MATCHED_VAR_NAME` 为 `ARGS_GET:regex(^hamper_)`，Rust 为 `ARGS_GET:/^hamper_/`，并传播至第二阶段 `TX.saved`。Designer 报告有序流一致为 3/5，而非 5/5。其 AFTER 包 `b4faee27-c761-4bda-8ce6-648c878a2a05` 在记录时作者无法访问（`stat_artifact` 返回不可用，工件列表仅有 BEFORE 包 `fc12a620-8ed7-4da9-ba65-24f21876eb43`）。故此处尚未提交 AFTER 原始文件、源码和精确可复现报告；消息摘要不能替代这些材料。不同轮次间不声称 inode 连续。
+参与实现的 Designer 报告 AFTER 提交 `07ae8c054718b0d07f0fbc627a0708c2c785f4d0`：原始公共计数变为原生与 Rust 一致，均有 7 条有序 OBS；字面量和整个集合对照一致；原模式与改名模式的数值计数及下游 TX 数值回读一致。但完整 OBS 仍不一致：原生 `MATCHED_VAR_NAME` 为 `ARGS_GET:regex(^hamper_)`，Rust 为 `ARGS_GET:/^hamper_/`，并传播至第二阶段 `TX.saved`；有序流仅 3/5 一致，而非 5/5。完整源码/原始数据包保存在本目录：artifact `c12fc692-9f22-4988-a31a-abe74311e55a`，SHA-256 `db477cf7e7cc96f3518b34654315ca8c46d606dff518c903434ef8978fa5f64a`；`AFTER-REPORT.md`、`after/` 与 `MANIFEST-combined.sha256` 保留报告、源码、输入和原始观测。数据包按字节恢复，不声称跨轮次 inode 连续。
 
 ## 证据与复现
 
