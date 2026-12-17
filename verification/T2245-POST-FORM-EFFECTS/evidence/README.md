@@ -54,6 +54,9 @@ Use absolute Rust executable path when invoking runner (actual commands.jsonl ha
 For an independent restore, use retained fixture bytes, not regenerated engine-specific rules.
 A different restore cannot claim original physical inode continuity; within-pair identity assertion still applies.
 
+## Exact production checkpoint AFTERff
+At `ffcc9f3b2ddd84c1b9ae3671e0ce60998495c7f3`, the participating Designer rebuilt both source clients and reran the same six fixtures, 66 fresh transactions per engine. All six complete ordered OBS streams compare equal (53/71/22/40/53/71 records); comparison assertions verify input hashes against BEFORE and native BEFORE/AFTER stability. The public capture transaction 0 and reversed-value transaction 1 agree, as do ordinary POST and GET controls, duplicate positives, empty/absent/miss and fresh transaction controls. See `AFTERff.md`, `comparisonff.json`, `afterff/`, `versionsff.txt` and `compare_ff.py`. This is author-team evidence, not independent review; it covers only these fixed inputs. Restored input files were physically shared by each pair and checked within-run; original cross-turn inode continuity is not claimed. Exact source-only archive SHA-256: `89ee89b062bf3691c3af2996f1f8a5e6e228eddb952c757a4efef0a1053c8b14`.
+
 ## Check ledger and limitation
 BEFORE Rust source build --locked: passed. Native source build: passed. Not -D warnings claim.
 No unit/integration tests, Clippy, formatting, workspace suite, Safety or dependency-admission audit run.
