@@ -88,32 +88,47 @@ fn ordinary_mixed_query_method_reversed_order_and_misses_are_isolated() {
 
 #[test]
 fn ordinary_mixed_query_retained_metadata_uses_last_success_not_capture_context() {
-    for (rule_id, selector, expected, expected_name) in [
+    for (rule_id, selector, method, uri, expected, expected_name, hits) in [
         (
             225301,
             "ARGS_GET:basket|REQUEST_METHOD",
             "Salak",
+            "/fruit?basket=Medlar",
+            "Salak",
             "REQUEST_METHOD",
+            "2",
         ),
         (
             225311,
             "REQUEST_METHOD|ARGS_GET:basket",
+            "Salak",
+            "/fruit?basket=Medlar",
             "Medlar",
             "ARGS_GET:basket",
+            "2",
+        ),
+        (
+            225312,
+            "REQUEST_METHOD|ARGS_GET:basket",
+            "Plum",
+            "/orchard?basket=Pear&basket=Plum",
+            "Pear",
+            "ARGS_GET:basket",
+            "3",
         ),
     ] {
         let rules = Engine
             .load(&format!(
-                "SecRuleEngine On\nSecAction \"id:225300,phase:1,pass,nolog,setvar:tx.n=0\"\nSecRule {selector} \"@rx ^(Medlar|Salak)$\" \"id:{rule_id},phase:1,pass,log,t:none,msg:fruit,logdata:'n=%{{tx.n}};mv=%{{MATCHED_VAR}};name=%{{MATCHED_VAR_NAME}}',setvar:tx.n=+1\"\nSecAction \"id:225302,phase:2,pass,log,msg:later,logdata:'n=%{{tx.n}}'\"\n"
+                "SecRuleEngine On\nSecAction \"id:225300,phase:1,pass,nolog,setvar:tx.n=0\"\nSecRule {selector} \"@rx ^(Medlar|Salak|Pear|Plum)$\" \"id:{rule_id},phase:1,pass,log,t:none,msg:fruit,logdata:'n=%{{tx.n}};mv=%{{MATCHED_VAR}};name=%{{MATCHED_VAR_NAME}}',setvar:tx.n=+1\"\nSecAction \"id:225302,phase:2,pass,log,msg:later,logdata:'n=%{{tx.n}}'\"\n"
             ))
             .unwrap();
-        let mut tx = rules.transaction(Request::with_uri(b"Salak", b"/fruit?basket=Medlar"));
+        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+        assert_eq!(tx.tx_get("TX.n").unwrap(), Some(hits.as_bytes()));
         let message = tx.messages().iter().find(|m| m.rule_id == rule_id).unwrap();
         assert_eq!(
             message.logdata.as_deref(),
-            Some(format!("n=2;mv={expected};name={expected_name}").as_str())
+            Some(format!("n={hits};mv={expected};name={expected_name}").as_str())
         );
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(
@@ -125,7 +140,7 @@ fn ordinary_mixed_query_retained_metadata_uses_last_success_not_capture_context(
         );
         assert_eq!(
             tx.messages().last().and_then(|m| m.logdata.as_deref()),
-            Some("n=2")
+            Some(format!("n={hits}").as_str())
         );
     }
 }

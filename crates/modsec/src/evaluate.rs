@@ -2706,6 +2706,7 @@ pub(super) fn request_headers(
                 query_selector.and_then(|(family, key)| {
                     matched_values
                         .iter()
+                        .rev()
                         .find(|(_, name)| {
                             name.iter().position(|byte| *byte == b':').is_some_and(|at| {
                                 let (candidate_family, remainder) = name.split_at(at);
