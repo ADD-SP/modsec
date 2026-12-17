@@ -1,0 +1,2970 @@
+[
+  {
+    "case": "directive-lower",
+    "native_accept": true,
+    "rust_accept": false,
+    "native_records": 2,
+    "native_format": "Native",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": []
+  },
+  {
+    "case": "duplicate-native",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 2,
+    "native_format": "Native",
+    "rust_records": 2,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "extra",
+    "native_accept": false,
+    "rust_accept": false,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [],
+    "rust_phases": []
+  },
+  {
+    "case": "json",
+    "native_accept": true,
+    "rust_accept": false,
+    "native_records": 2,
+    "native_format": "JSON",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": []
+  },
+  {
+    "case": "json-lower",
+    "native_accept": true,
+    "rust_accept": false,
+    "native_records": 2,
+    "native_format": "JSON",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": []
+  },
+  {
+    "case": "json-native",
+    "native_accept": true,
+    "rust_accept": false,
+    "native_records": 2,
+    "native_format": "Native",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": []
+  },
+  {
+    "case": "lower",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 2,
+    "native_format": "Native",
+    "rust_records": 2,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "missing",
+    "native_accept": false,
+    "rust_accept": false,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [],
+    "rust_phases": []
+  },
+  {
+    "case": "mixed",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 2,
+    "native_format": "Native",
+    "rust_records": 2,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "native",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 2,
+    "native_format": "Native",
+    "rust_records": 2,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "native-json",
+    "native_accept": true,
+    "rust_accept": false,
+    "native_records": 2,
+    "native_format": "JSON",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": []
+  },
+  {
+    "case": "native-unknown",
+    "native_accept": false,
+    "rust_accept": false,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [],
+    "rust_phases": []
+  },
+  {
+    "case": "off-native",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "off-omitted",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "omitted",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 2,
+    "native_format": "Native",
+    "rust_records": 2,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "quoted",
+    "native_accept": false,
+    "rust_accept": false,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [],
+    "rust_phases": []
+  },
+  {
+    "case": "relevant-native",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 1,
+    "native_format": "Native",
+    "rust_records": 1,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "relevant-omitted",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 1,
+    "native_format": "Native",
+    "rust_records": 1,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "ruleoff-native",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "ruleoff-omitted",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  },
+  {
+    "case": "unclosed",
+    "native_accept": false,
+    "rust_accept": false,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [],
+    "rust_phases": []
+  },
+  {
+    "case": "unknown",
+    "native_accept": false,
+    "rust_accept": false,
+    "native_records": 0,
+    "native_format": "none",
+    "rust_records": 0,
+    "normalized_physical_equal": null,
+    "message_id_order_equal": null,
+    "native_normalized": [],
+    "rust_normalized": [],
+    "native_phases": [],
+    "rust_phases": []
+  },
+  {
+    "case": "upper",
+    "native_accept": true,
+    "rust_accept": true,
+    "native_records": 2,
+    "native_format": "Native",
+    "rust_records": 2,
+    "normalized_physical_equal": true,
+    "message_id_order_equal": true,
+    "native_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "rust_normalized": [
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-E.42 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n",
+      "---BOUNDARY---A--\n[TIMESTAMP OFFSET] basket-F.73 198.51.100.41 7241 198.51.100.42 8087\n\n---BOUNDARY---Z--\n\n"
+    ],
+    "native_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "uri",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "1",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "1",
+        "rule_ids": []
+      }
+    ],
+    "rust_phases": [
+      {
+        "tx": "basket-E.42",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861"
+        ]
+      },
+      {
+        "tx": "basket-E.42",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": [
+          "95861",
+          "95862"
+        ]
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "connection",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p1",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p2",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p3",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p4",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      },
+      {
+        "tx": "basket-F.73",
+        "phase": "p5",
+        "result": "Ok(Continue)",
+        "rule_ids": []
+      }
+    ]
+  }
+]

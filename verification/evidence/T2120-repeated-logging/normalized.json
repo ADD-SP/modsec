@@ -1,0 +1,6080 @@
+{
+  "native-Off": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "before-Off-final": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "before-Off-prefinal": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "after-Off-reentry": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "after-Off-final": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "native-On": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "before-On-final": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "before-On-prefinal": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "after-On-reentry": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "after-On-final": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "native-RelevantOnly": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "before-RelevantOnly-final": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "before-RelevantOnly-prefinal": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "after-RelevantOnly-reentry": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 2",
+          "data": "fruit 2"
+        },
+        {
+          "rule": 87305,
+          "phase": 5,
+          "message": "second occurrence witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 3",
+          "data": "fruit 3"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  },
+  "after-RelevantOnly-final": {
+    "fruit-a:1": {
+      "id": "fruit-a",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:2": {
+      "id": "fruit-a",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-a:3": {
+      "id": "fruit-a",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-b:1": {
+      "id": "fruit-b",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:2": {
+      "id": "fruit-b",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-b:3": {
+      "id": "fruit-b",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-c:1": {
+      "id": "fruit-c",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:2": {
+      "id": "fruit-c",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-c:3": {
+      "id": "fruit-c",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87303,
+          "phase": 5,
+          "message": "plum occurrence",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 1",
+          "data": "fruit 1"
+        }
+      ]
+    },
+    "fruit-d:1": {
+      "id": "fruit-d",
+      "step": 1,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:2": {
+      "id": "fruit-d",
+      "step": 2,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    },
+    "fruit-d:3": {
+      "id": "fruit-d",
+      "step": 3,
+      "messages": [
+        {
+          "rule": 87301,
+          "phase": 1,
+          "message": "method witness",
+          "data": ""
+        },
+        {
+          "rule": 87302,
+          "phase": 1,
+          "message": "uri witness",
+          "data": ""
+        },
+        {
+          "rule": 87304,
+          "phase": 5,
+          "message": "counter 0",
+          "data": "fruit 0"
+        }
+      ]
+    }
+  }
+}

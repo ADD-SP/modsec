@@ -197,6 +197,54 @@ class PairedTransformTests(unittest.TestCase):
                 row["native"]["actual_hex"] == b"apple".hex() and
                 row["rust"]["actual_hex"] == b"apple".hex() for row in paired["rows"]))
 
+    def test_measured_fixed_fruit_rows_bind_source_occurrence_and_wire_output(self):
+        """Exercise the paired report's actual Rust producer trust boundary."""
+        report = paired_report()
+        selected = [row for row in report["rows"] if row["ordinal"] in (0, 1, 2, 13)]
+        self.assertEqual([row["ordinal"] for row in selected], [0, 1, 2, 13])
+        self.assertEqual([row["rust"]["actual_hex"] for row in selected],
+                         [b"apple".hex(), b"PeAr".hex(), "", b"apple".hex()])
+        self.assertTrue(selected[2]["producer_validity"]["rust"])  # measured empty, not missing
+        self.assertTrue(all(row["producer_validity"]["rust"] for row in selected))
+        self.assertTrue(all(row["actuals_equal"] is True for row in selected))
+
+        import paired_transforms
+        original_replay = paired_transforms.replay_bound_entry
+        def mutate_row(change):
+            def replay(*args, **kwargs):
+                row = original_replay(*args, **kwargs)
+                if row.get("ordinal") == 0:
+                    change(row)
+                return row
+            paired_transforms.replay_bound_entry = replay
+            try:
+                return paired_report()
+            finally:
+                paired_transforms.replay_bound_entry = original_replay
+
+        # A self-consistent expected assertion and projected output cannot
+        # override contradictory raw producer stdout.
+        detached = mutate_row(lambda row: row.update(
+            actual_output_hex=b"plum".hex(), actual_equals_expected=True, assertion="pass"))
+        self.assertIsNone(detached["rows"][0]["rust"]["actual_hex"])
+        self.assertIsNone(detached["rows"][0]["actuals_equal"])
+        self.assertEqual(detached["rows"][0]["availability"], "unavailable")
+
+        # The complete source occurrence is independently compared; changing
+        # source_case alone cannot transfer a valid wire result to another case.
+        wrong_case = mutate_row(lambda row: row.update(source_case={"type": "tfn", "name": "none",
+                                                "input": "ApPlE", "output": "apple"}))
+        self.assertIsNone(wrong_case["rows"][0]["rust"]["actual_hex"])
+        self.assertFalse(wrong_case["rows"][0]["producer_validity"]["rust"])
+
+        # Expected output remains an assertion only: a mismatch neither changes
+        # the measured bytes nor makes the measurement unavailable.
+        wrong_expected = [b"wrong", *[case[2] for case in CASES[1:]]]
+        mismatch = paired_report(expected=wrong_expected)["rows"][0]
+        self.assertTrue(mismatch["producer_validity"]["rust"])
+        self.assertEqual(mismatch["rust"]["actual_hex"], b"apple".hex())
+        self.assertFalse(mismatch["comparisons"]["rust_expectation"])
+
     def test_same_fixed_inputs_produce_measured_bytes_including_empty(self):
         report = paired_report()
         rows = report["rows"]
@@ -214,7 +262,7 @@ class PairedTransformTests(unittest.TestCase):
         self.assertEqual(directional[6]["native"]["actual_hex"], b"  pear".hex())
         self.assertNotEqual(directional[5]["native"]["actual_hex"], b"pear".hex())
         self.assertEqual([directional[i]["rust"]["actual_hex"] for i in range(5, 13)],
-                         [x[2].hex() for x in CASES[5:]])
+                         [x[2].hex() for x in CASES[5:13]])
 
     def test_equal_actuals_do_not_hide_mismatched_expectations(self):
         wrong = [b"pear", *[x[2] for x in CASES[1:]]]

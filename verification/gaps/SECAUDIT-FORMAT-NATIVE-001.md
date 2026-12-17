@@ -1,0 +1,11 @@
+# SECAUDIT-FORMAT-NATIVE-001: explicit Native audit format admission
+
+- **Category:** load acceptance / effective audit configuration.
+- **Status:** Implemented on this task branch; public paired BEFORE/AFTER measurement pending participating Designer.
+- **Found on:** T-2125 base `566fdab901746cb2ff8de91ad4d753f0191ac9a6`; public counterexample #1032 comment #7793323449.
+- **Scope:** The public paired report states both engines use the default format after omitting `SecAuditLogFormat`, while its initial identical configuration with explicit `SecAuditLogFormat Native` was accepted by installed unmodified v3.0.17 and rejected by Rust as unsupported syntax. It also describes only synthetic local A/Z cases; no general Native or sink parity claim follows.
+- **Implementation:** parse explicit Native case-insensitively; preserve it in compiled `RuleSet` and `AuditDestination`; leave the omitted default unchanged. No file opening or automatic sink was added. Other format values fail explicitly; unknown/malformed values remain load errors.
+- **Regression:** `audit_format_native_is_effective_and_other_values_do_not_degrade` in `crates/modsec/tests/audit_destination.rs`; public A/Z behavior remains covered in `audit_text.rs`.
+- **Evidence:** full public source observation #7793323449 and underlying cited public counterexample #7792546821; author's paired AFTER to be linked here after production checkpoint. Public reference setup in #7793323449 identifies installed `/usr/local` ModSecurity 3.0.17 and archive SHA `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; this provenance is reported there, not independently rebuilt here.
+- **Unverified controls:** installed-reference outcomes for alternate capitalization, JSON/XML/HTTPS, missing/malformed/unknown values, duplicate format directives, and disabled audit are not established by that comment. The Rust regression covers case variants, malformed/unknown values, supported-format non-degradation, duplicates, and disabled/default effective selection. Other formats remain unsupported; no support is inferred.
+- **Reproduction:** `cargo test --locked -p modsec --test audit_destination`; paired native comparison instructions and exact shared fruit fixtures are in public comment #7793323449. Do not execute archived tools; use source-built clients and identical physical rule files.

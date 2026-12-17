@@ -1,0 +1,8 @@
+/tmp/logging2120/native.cpp: In function ‘int main(int, char**)’:
+/tmp/logging2120/native.cpp:31:5: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   31 |     if(sep)std::cout<<',';sep=true;
+      |     ^~
+/tmp/logging2120/native.cpp:31:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   31 |     if(sep)std::cout<<',';sep=true;
+      |                           ^~~
+cc1plus: all warnings being treated as errors

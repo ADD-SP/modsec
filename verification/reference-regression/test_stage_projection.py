@@ -28,6 +28,41 @@ def records(a="apple", b="apple", assertions=("pass", "pass")):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_strict_rust_binding_checks_source_occurrence_and_raw_observation(self):
+        from stage_projection import adapt_rust_batch_strict, RUST_BATCH_SCHEMA
+        case = {"label": "pear", "rules": ["none"]}
+        manifest = {"producer_schema": RUST_BATCH_SCHEMA, "root": "/fruit",
+                    "relative_path": "fruit.json", "source_sha256": "a" * 64,
+                    "ordinal": 0, "stage_bindings": [{"source_index": 0,
+                    "source_stage": "request_headers", "stage": "headers", "transaction": "tx"}]}
+        row = {"root": "/fruit", "path": "fruit.json", "source_file_sha256": "a" * 64,
+               "ordinal": 0, "original_record": case,
+               "disposition": "all_phases_observed_incomplete",
+               "observation": "accepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue",
+               "stdout": "observed\taccepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue",
+               "actual": {"kind": "acceptance", "stages": [{"stage": s, "result": "continue"} for s in ("request_headers", "request_body", "response_headers", "response_body", "logging")]}}
+        good = adapt_rust_batch_strict(row, manifest, case)
+        self.assertEqual(good["reliability"], "reliable")
+        self.assertEqual(good["actual"]["stages"][0]["stage"], "headers")
+        with self.assertRaisesRegex(ValueError, "source_case_mismatch"):
+            adapt_rust_batch_strict(row, manifest, {**case, "label": "plum"})
+        detached = {**row, "original_record": {**case, "label": "plum"}}
+        with self.assertRaisesRegex(ValueError, "source_case_mismatch"):
+            adapt_rust_batch_strict(detached, manifest, case)
+        mismatch = {**row, "stdout": "observed\t"}
+        self.assertEqual(adapt_rust_batch_strict(mismatch, manifest, case)["raw_observation_state"], "malformed")
+        missing = {k: v for k, v in row.items() if k != "stdout"}
+        missing.pop("observation")
+        self.assertEqual(adapt_rust_batch_strict(missing, manifest, case)["raw_observation_state"], "missing")
+        empty = {**row, "observation": "", "stdout": "observed\t"}
+        self.assertEqual(adapt_rust_batch_strict(empty, manifest, case)["reliability"], "unreliable")
+        from run_rust_batch import parse_observation
+        synchronized_diagnostic = {**empty, "actual": parse_observation("")}
+        rejected = adapt_rust_batch_strict(synchronized_diagnostic, manifest, case)
+        self.assertEqual(rejected["raw_observation_state"], "malformed")
+        self.assertEqual(rejected["reliability"], "unreliable")
+        self.assertEqual(rejected["actual"], {"stages": []})
+
     def test_malformed_list_items_rejected_symmetrically(self):
         from stage_projection import project_pair
         from inventory_report import assemble_summary

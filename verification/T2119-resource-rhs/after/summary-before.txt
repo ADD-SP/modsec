@@ -1,0 +1,16 @@
+absent BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice= AFTER records_equal=not run
+arithmetic BEFORE records_equal=True native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=13;juice=11 AFTER records_equal=not run
+bytes BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed AFTER records_equal=not run
+case BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice=11 AFTER records_equal=not run
+changed BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=29;juice=29 AFTER records_equal=not run
+colon BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice=11 AFTER records_equal=not run
+computed_key BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice=11 AFTER records_equal=not run
+dot BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice=11 AFTER records_equal=not run
+key_case BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice=11 AFTER records_equal=not run
+literal BEFORE records_equal=True native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice=11 AFTER records_equal=not run
+missing_dot BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice= AFTER records_equal=not run
+mixed BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice=ripe-11-11-11-end AFTER records_equal=not run
+same_phase BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice=11 AFTER records_equal=not run
+tx BEFORE records_equal=True native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=11;juice=11 AFTER records_equal=not run
+unbound BEFORE records_equal=False native_first=record tx=0 phase=3 id=948012 msg=later data=pulp=;juice= AFTER records_equal=not run
+Known-answer assertions passed; equality booleans are observations, not assertions of universal compatibility.

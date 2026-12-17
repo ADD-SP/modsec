@@ -1,0 +1,15 @@
+   Compiling modsec v0.1.0 (/tmp/logging2120/after-src/crates/modsec)
+error[E0599]: no method named `re_evaluate_logging` found for struct `Transaction<'s, 'r>` in the current scope
+  --> crates/modsec/examples/logging2120.rs:17:48
+   |
+17 |    let result=if args[3]=="reentry" && n>1 {tx.re_evaluate_logging()}else{tx.process_logging()};
+   |                                                ^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `evaluate_logging` with a similar name
+   |
+17 -    let result=if args[3]=="reentry" && n>1 {tx.re_evaluate_logging()}else{tx.process_logging()};
+17 +    let result=if args[3]=="reentry" && n>1 {tx.evaluate_logging()}else{tx.process_logging()};
+   |
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `modsec` (example "logging2120") due to 1 previous error

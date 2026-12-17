@@ -106,6 +106,36 @@ impl<'a> SourceMap<'a> {
                 .unwrap_or(part)
                 .strip_suffix('\r')
                 .unwrap_or_else(|| part.strip_suffix('\n').unwrap_or(part));
+            // A terminal open tag can retain a finite run of physical CR/LF
+            // bytes. Ordinary line framing removes only one CR; additional CR
+            // bytes otherwise prevent the generated statement envelope parsing.
+            // Reframe only this existing recovery production, and only when
+            // every remaining physical byte is CR/LF. Other directives and
+            // closed tags retain their existing framing and rejection behavior.
+            let candidate = physical.trim_end_matches('\r');
+            let physical = if candidate.len() < physical.len()
+                && self.source[start + candidate.len()..]
+                    .bytes()
+                    .all(|byte| matches!(byte, b'\r' | b'\n'))
+                && crate::statement::parse(candidate).is_ok_and(|parsed| {
+                    parsed.actions_closed
+                        && parsed
+                            .actions
+                            .strip_prefix('"')
+                            .and_then(|actions| actions.strip_suffix('"'))
+                            .is_some_and(|actions| {
+                                crate::action_list::parse_terminal_tag(
+                                    actions,
+                                    &candidate[parsed.actions_padding],
+                                    "",
+                                )
+                                .is_ok_and(|recovered| recovered.is_some())
+                            })
+                }) {
+                candidate
+            } else {
+                physical
+            };
             let left = if continuing {
                 physical.len() - physical.trim_start().len()
             } else {
