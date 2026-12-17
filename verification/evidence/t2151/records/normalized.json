@@ -1488,6 +1488,1531 @@
       }
     ]
   },
+  "afteree-control-unbound": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      }
+    ]
+  },
+  "afteree-core-deferred-write": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "bind-apple",
+            "data": ""
+          },
+          {
+            "message": "write-pear",
+            "data": ""
+          },
+          {
+            "message": "switch-write",
+            "data": "plum"
+          },
+          {
+            "message": "quince-read",
+            "data": ""
+          },
+          {
+            "message": "return-apple",
+            "data": ""
+          },
+          {
+            "message": "apple-read",
+            "data": "plum"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "bind-apple",
+            "data": ""
+          },
+          {
+            "message": "write-pear",
+            "data": ""
+          },
+          {
+            "message": "switch-write",
+            "data": "plum"
+          },
+          {
+            "message": "quince-read",
+            "data": ""
+          },
+          {
+            "message": "return-apple",
+            "data": ""
+          },
+          {
+            "message": "apple-read",
+            "data": "plum"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "bind-apple",
+            "data": ""
+          },
+          {
+            "message": "write-pear",
+            "data": ""
+          },
+          {
+            "message": "switch-write",
+            "data": "plum"
+          },
+          {
+            "message": "quince-read",
+            "data": ""
+          },
+          {
+            "message": "return-apple",
+            "data": ""
+          },
+          {
+            "message": "apple-read",
+            "data": "plum"
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-core-fresh-control": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "before-write-fruit",
+            "data": ""
+          },
+          {
+            "message": "after-write-fruit",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "post-bind",
+            "data": ""
+          },
+          {
+            "message": "before-write-fruit",
+            "data": ""
+          },
+          {
+            "message": "post-write",
+            "data": ""
+          },
+          {
+            "message": "after-write-fruit",
+            "data": "pear"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "before-write-fruit",
+            "data": ""
+          },
+          {
+            "message": "after-write-fruit",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-core-positive-control": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "ordinary-pear",
+            "data": "pear"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "ordinary-pear",
+            "data": "pear"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "ordinary-pear",
+            "data": "pear"
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-core-separate-apple": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "earlier-fruit",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "bound-fruit",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "later-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "predicate-pear",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "earlier-fruit",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "bound-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "later-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "predicate-pear",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "earlier-fruit",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "bound-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "later-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "predicate-pear",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-core-separate-condition": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "predicate-pear",
+            "data": "pear"
+          },
+          {
+            "message": "after-condition-fruit",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "predicate-pear",
+            "data": "pear"
+          },
+          {
+            "message": "after-condition-fruit",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "predicate-pear",
+            "data": "pear"
+          },
+          {
+            "message": "after-condition-fruit",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-core-separate-quince": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "earlier-fruit",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "bound-fruit",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "later-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "predicate-pear",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "earlier-fruit",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "bound-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "later-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "predicate-pear",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "earlier-fruit",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "bound-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "later-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "predicate-pear",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-core-separate-rebind": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "apple-bind",
+            "data": ""
+          },
+          {
+            "message": "apple-write",
+            "data": ""
+          },
+          {
+            "message": "apple-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "quince-bind",
+            "data": ""
+          },
+          {
+            "message": "quince-fruit",
+            "data": ""
+          },
+          {
+            "message": "quince-write",
+            "data": ""
+          },
+          {
+            "message": "apple-return",
+            "data": ""
+          },
+          {
+            "message": "apple-return-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "quince-return",
+            "data": ""
+          },
+          {
+            "message": "quince-return-fruit",
+            "data": "plum"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "apple-bind",
+            "data": ""
+          },
+          {
+            "message": "apple-write",
+            "data": ""
+          },
+          {
+            "message": "apple-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "quince-bind",
+            "data": ""
+          },
+          {
+            "message": "quince-fruit",
+            "data": "plum"
+          },
+          {
+            "message": "quince-write",
+            "data": ""
+          },
+          {
+            "message": "apple-return",
+            "data": ""
+          },
+          {
+            "message": "apple-return-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "quince-return",
+            "data": ""
+          },
+          {
+            "message": "quince-return-fruit",
+            "data": "plum"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "apple-bind",
+            "data": ""
+          },
+          {
+            "message": "apple-write",
+            "data": ""
+          },
+          {
+            "message": "apple-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "quince-bind",
+            "data": ""
+          },
+          {
+            "message": "quince-fruit",
+            "data": "plum"
+          },
+          {
+            "message": "quince-write",
+            "data": ""
+          },
+          {
+            "message": "apple-return",
+            "data": ""
+          },
+          {
+            "message": "apple-return-fruit",
+            "data": "pear"
+          },
+          {
+            "message": "quince-return",
+            "data": ""
+          },
+          {
+            "message": "quince-return-fruit",
+            "data": "plum"
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-core-separate-tx": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "label-apple",
+            "data": ""
+          },
+          {
+            "message": "bind-apple",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "label-quince",
+            "data": ""
+          },
+          {
+            "message": "bind-quince",
+            "data": ""
+          },
+          {
+            "message": "quince-fruit",
+            "data": ""
+          },
+          {
+            "message": "return",
+            "data": ""
+          },
+          {
+            "message": "apple-return-fruit",
+            "data": "pear"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "label-apple",
+            "data": ""
+          },
+          {
+            "message": "bind-apple",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "label-quince",
+            "data": ""
+          },
+          {
+            "message": "bind-quince",
+            "data": ""
+          },
+          {
+            "message": "quince-fruit",
+            "data": ""
+          },
+          {
+            "message": "return",
+            "data": ""
+          },
+          {
+            "message": "apple-return-fruit",
+            "data": "pear"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "continue",
+        "messages": [
+          {
+            "message": "label-apple",
+            "data": ""
+          },
+          {
+            "message": "bind-apple",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "label-quince",
+            "data": ""
+          },
+          {
+            "message": "bind-quince",
+            "data": ""
+          },
+          {
+            "message": "quince-fruit",
+            "data": ""
+          },
+          {
+            "message": "return",
+            "data": ""
+          },
+          {
+            "message": "apple-return-fruit",
+            "data": "pear"
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-core-unbound": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidSetVar(\"setvar:RESOURCE.fruit=pear\")))",
+        "messages": [
+          {
+            "message": "earlier",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidSetVar(\"setvar:RESOURCE.fruit=pear\")))",
+        "messages": [
+          {
+            "message": "earlier",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidSetVar(\"setvar:RESOURCE.fruit=pear\")))",
+        "messages": [
+          {
+            "message": "earlier",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-deferred-condition": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "apple-write",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "apple-write",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "apple-write",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-fresh-control": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "before-write-fruit",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "post-bind",
+            "data": ""
+          },
+          {
+            "message": "before-write-fruit",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "before-write-fruit",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-grammar-colon": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-grammar-empty": {
+    "load": "REJECT",
+    "transactions": [],
+    "error": "LoadError { line: 3, message: \"setrsc requires a nonempty resource key\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }"
+  },
+  "afteree-grammar-equals": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-grammar-missing": {
+    "load": "REJECT",
+    "transactions": [],
+    "error": "LoadError { line: 3, message: \"setrsc requires a nonempty resource key\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }"
+  },
+  "afteree-grammar-quoted": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-literal-apple": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      }
+    ]
+  },
+  "afteree-literal-quince": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      }
+    ]
+  },
+  "afteree-method-control": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "post-bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": []
+      }
+    ]
+  },
+  "afteree-rebind": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "apple-write",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "apple-write",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "apple-write",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-separate-apple": {
+    "load": "REJECT",
+    "transactions": [],
+    "error": "LoadError { line: 15, message: \"unsupported variable\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }"
+  },
+  "afteree-separate-condition": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "predicate-pear",
+            "data": "pear"
+          },
+          {
+            "message": "after-condition-fruit",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "predicate-pear",
+            "data": "pear"
+          },
+          {
+            "message": "after-condition-fruit",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "bind",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "predicate-pear",
+            "data": "pear"
+          },
+          {
+            "message": "after-condition-fruit",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-separate-quince": {
+    "load": "REJECT",
+    "transactions": [],
+    "error": "LoadError { line: 15, message: \"unsupported variable\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }"
+  },
+  "afteree-separate-rebind": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "apple-bind",
+            "data": ""
+          },
+          {
+            "message": "apple-write",
+            "data": ""
+          },
+          {
+            "message": "apple-fruit",
+            "data": "pear"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "apple-bind",
+            "data": ""
+          },
+          {
+            "message": "apple-write",
+            "data": ""
+          },
+          {
+            "message": "apple-fruit",
+            "data": "pear"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "apple-bind",
+            "data": ""
+          },
+          {
+            "message": "apple-write",
+            "data": ""
+          },
+          {
+            "message": "apple-fruit",
+            "data": "pear"
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-separate-tx": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "label-apple",
+            "data": ""
+          },
+          {
+            "message": "bind-apple",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "label-quince",
+            "data": ""
+          },
+          {
+            "message": "bind-quince",
+            "data": ""
+          },
+          {
+            "message": "quince-fruit",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "label-apple",
+            "data": ""
+          },
+          {
+            "message": "bind-apple",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "label-quince",
+            "data": ""
+          },
+          {
+            "message": "bind-quince",
+            "data": ""
+          },
+          {
+            "message": "quince-fruit",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "label-apple",
+            "data": ""
+          },
+          {
+            "message": "bind-apple",
+            "data": ""
+          },
+          {
+            "message": "write",
+            "data": ""
+          },
+          {
+            "message": "label-quince",
+            "data": ""
+          },
+          {
+            "message": "bind-quince",
+            "data": ""
+          },
+          {
+            "message": "quince-fruit",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-tx-updated": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "label",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "label",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "label",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
+  "afteree-tx-value": {
+    "load": "ACCEPT",
+    "transactions": [
+      {
+        "index": 0,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "label",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "method": "POST",
+        "uri": "/pear",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "label",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "method": "GET",
+        "uri": "/apple",
+        "headers": "Err(State(InvalidMacro(\"RESOURCE\")))",
+        "messages": [
+          {
+            "message": "label",
+            "data": ""
+          },
+          {
+            "message": "bind",
+            "data": ""
+          }
+        ]
+      }
+    ]
+  },
   "afterf0-control-unbound": {
     "load": "ACCEPT",
     "transactions": [

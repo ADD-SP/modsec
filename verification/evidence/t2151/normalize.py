@@ -3,7 +3,7 @@ import pathlib,json,re
 r=pathlib.Path(__file__).resolve().parent
 records={}
 for f in sorted((r/'records').glob('*.txt')):
- if not re.match(r'(reference|before|after|afterf0)-',f.name):continue
+ if not re.match(r'(reference|before|after|afterf0|afteree)-',f.name):continue
  lines=f.read_text().splitlines()
  if not lines or not lines[0].startswith('LOAD '):continue
  result={'load':lines[0][5:],'transactions':[]}
