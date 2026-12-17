@@ -1703,8 +1703,13 @@ pub(super) fn request_headers(
                             )
                         })
                     {
-                        let mut groups: Vec<Vec<(Vec<u8>, Vec<u8>)>> = Vec::new();
-                        for context in leaf_matched_contexts.drain(..) {
+                        // Derive the native per-name order only for singular
+                        // match-context selection. Keep the physical
+                        // occurrence vector in traversal order: it is also
+                        // the provenance for MATCHED_VARS(_NAMES) and plural
+                        // metadata projection below.
+                        let mut groups: Vec<Vec<&(Vec<u8>, Vec<u8>)>> = Vec::new();
+                        for context in &leaf_matched_contexts {
                             let key = context
                                 .1
                                 .iter()
@@ -1724,8 +1729,11 @@ pub(super) fn request_headers(
                                 groups.push(vec![context]);
                             }
                         }
-                        leaf_matched_contexts = groups.into_iter().flatten().collect();
-                        matched_context = leaf_matched_contexts.last().cloned();
+                        matched_context = groups
+                            .into_iter()
+                            .flatten()
+                            .last()
+                            .map(|context| context.clone());
                     }
                     (yes, if yes { matched_context } else { None })
                 }
