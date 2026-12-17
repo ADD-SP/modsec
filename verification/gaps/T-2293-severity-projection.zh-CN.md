@@ -17,6 +17,6 @@ cargo test -p modsec --test compiled_metadata_native_fixtures
 
 ## 配对对照（作者证据，非独立）
 
-Agent-5424 报告称：两个公开接口客户端读取相同的 226 个物理夹具文件（逐文件 SHA-256 一致），对照未经修改、已安装/运行的 ModSecurity v3.0.17。任务 fork 为 `34482c9ce239322e5d5be15df22922aa3a923cb2`；BEFORE 使用该源码，AFTER 使用 `ff10853561a55c7d198bbbd4e310576c8c10c710`。源归档 SHA-256 为 `1629daa0314543d0d01be3c20623df0c230f50b15c28b3d2d30aedd48a99f609`，现已将其内容提交。226 个夹具的清单校验通过。`assert.py` 复现 BEFORE 450/452（两项失败均为显式 -1 的 Rust 加载），`assert-after.py` 复现 AFTER 452/452；`compare.py` 确认输入未变且只有两个 Rust 结果变化，修复后加载无差异。省略严重级别仍有 54 项实际消息表示不同；将 Rust `None` 映射为 native 0 是额外投影，不能称为精确相等。
+Agent-5424 报告称：两个公开接口客户端读取相同的 226 个物理夹具文件（逐文件 SHA-256 一致），对照未经修改、已安装/运行的 ModSecurity v3.0.17。任务 fork 为 `34482c9ce239322e5d5be15df22922aa3a923cb2`；BEFORE 使用该源码，AFTER 使用 `ff10853561a55c7d198bbbd4e310576c8c10c710`。源归档 SHA-256 为 `1629daa0314543d0d01be3c20623df0c230f50b15c28b3d2d30aedd48a99f609`，现已将其内容提交。226 个夹具的清单校验通过。对保存结果回放：`assert.py` 报告 BEFORE 450/452（两项失败均为显式 -1 的 Rust 加载），`assert-after.py` 报告 AFTER 452/452；`compare.py` 确认输入未变且只有两个 Rust 结果变化。这验证保存的输出与断言，并非重新运行两个客户端。修复后加载无差异。省略严重级别仍有 54 项实际消息表示不同；将 Rust `None` 映射为 native 0 是额外投影，不能称为精确相等。
 
 回放命令见 `verification/evidence/T-2293/README.md`；该目录包含纯源码客户端和脚本。native 客户端通过 pkg-config 链接本地未修改的 ModSecurity。记录的运行时/构建版本和原始公开输出均保留。断言分别检查有序消息、上下文、关联数据、阶段、严重级别、事务返回和 GET/POST/GET 隔离。native 返回值与 Rust `Continue` 分别观测；不声称宿主日志投递、审计序列化或内部顺序等价。该作者证据不替代独立审查。
