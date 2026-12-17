@@ -7804,7 +7804,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let mut rule_outcomes = (self.ruleset.debug_log.is_some()
             || (self.ruleset.phase_observer.is_some()
                 && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
-            .then(|| evaluate::RuleDebugTrace::new(&self.ruleset.debug_removed_rules));
+            .then(|| evaluate::RuleDebugTrace::new(self.ruleset, self.observer_transaction_id, 1));
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -7844,15 +7844,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
             rule_outcomes.as_mut(),
         );
-        let mut debug_write_error = None;
-        if let Some(outcomes) = rule_outcomes {
-            for event in outcomes.events {
-                if let Err(error) = self.write_rule_debug_event(1, event) {
-                    debug_write_error = Some(error);
-                    break;
-                }
-            }
-        }
+        let mut debug_write_error = rule_outcomes.and_then(|trace| trace.error);
         // Emit only records the evaluator actually retained. This gives the
         // diagnostic sink a stable association without inventing a match,
         // policy outcome, or rendering rule-controlled message text.
@@ -7891,55 +7883,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(outcome)
     }
 
-    fn write_rule_debug_event(
-        &self,
-        phase: u8,
-        event: evaluate::RuleDebugEvent,
-    ) -> Result<(), TransactionError> {
-        match event {
-            evaluate::RuleDebugEvent::Evaluated(id, matched) => self.write_debug_event(&format!(
-                "rule_evaluated:phase:{phase}:rule:{id}:matched:{matched}"
-            )),
-            evaluate::RuleDebugEvent::Skipped(id, reason) => self.write_debug_event_at(
-                9,
-                &format!("rule_skipped:phase:{phase}:rule:{id}:reason:{reason}"),
-            ),
-        }
-    }
-
     fn write_debug_event(&self, event: &str) -> Result<(), TransactionError> {
         self.write_debug_event_at(4, event)
     }
 
     fn write_debug_event_at(&self, level: u8, event: &str) -> Result<(), TransactionError> {
-        let threshold = match self.ruleset.debug_observation_level {
-            DebugObservationLevel::Off => 0,
-            DebugObservationLevel::Execution => 4,
-            DebugObservationLevel::Audit => 5,
-            DebugObservationLevel::RuleProcessing => 9,
-        };
-        if level <= threshold
-            && let Some(observer) = &self.ruleset.phase_observer
-        {
-            let _ = catch_unwind(AssertUnwindSafe(|| {
-                observer.on_debug(DebugObservation {
-                    transaction_id: self.observer_transaction_id,
-                    level,
-                    event,
-                })
-            }));
-        }
-        let Some(sink) = &self.ruleset.debug_log else {
-            return Ok(());
-        };
-        if level > self.ruleset.debug_log_level {
-            return Ok(());
-        }
-        let mut file = sink.lock().map_err(|_| {
-            TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
-        })?;
-        writeln!(file, "transaction:{} {event}", self.observer_transaction_id)
-            .map_err(TransactionError::DebugLog)
+        write_debug_event_at(self.ruleset, self.observer_transaction_id, level, event)
     }
 
     fn observe_phase(&self, boundary: PhaseBoundary, result: Option<PhaseResult>) {
@@ -9018,7 +8967,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let mut rule_outcomes = (self.ruleset.debug_log.is_some()
             || (self.ruleset.phase_observer.is_some()
                 && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
-            .then(|| evaluate::RuleDebugTrace::new(&self.ruleset.debug_removed_rules));
+            .then(|| {
+                evaluate::RuleDebugTrace::new(self.ruleset, self.observer_transaction_id, phase)
+            });
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -9058,15 +9009,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
             rule_outcomes.as_mut(),
         );
-        let mut debug_write_error = None;
-        if let Some(outcomes) = rule_outcomes {
-            for event in outcomes.events {
-                if let Err(error) = self.write_rule_debug_event(phase, event) {
-                    debug_write_error = Some(error);
-                    break;
-                }
-            }
-        }
+        let debug_write_error = rule_outcomes.and_then(|trace| trace.error);
         match evaluated {
             Ok(outcome) => {
                 if let Some(error) = debug_write_error {
@@ -11002,3 +10945,39 @@ mod empty_literal_message_tests {
     }
 }
 mod header_bridge;
+
+// Shared by phase boundaries and evaluator-owned live rule diagnostics.
+fn write_debug_event_at(
+    ruleset: &RuleSet,
+    transaction_id: u64,
+    level: u8,
+    event: &str,
+) -> Result<(), TransactionError> {
+    let threshold = match ruleset.debug_observation_level {
+        DebugObservationLevel::Off => 0,
+        DebugObservationLevel::Execution => 4,
+        DebugObservationLevel::Audit => 5,
+        DebugObservationLevel::RuleProcessing => 9,
+    };
+    if level <= threshold
+        && let Some(observer) = &ruleset.phase_observer
+    {
+        let _ = catch_unwind(AssertUnwindSafe(|| {
+            observer.on_debug(DebugObservation {
+                transaction_id,
+                level,
+                event,
+            })
+        }));
+    }
+    let Some(sink) = &ruleset.debug_log else {
+        return Ok(());
+    };
+    if level > ruleset.debug_log_level {
+        return Ok(());
+    }
+    let mut file = sink.lock().map_err(|_| {
+        TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
+    })?;
+    writeln!(file, "transaction:{} {event}", transaction_id).map_err(TransactionError::DebugLog)
+}

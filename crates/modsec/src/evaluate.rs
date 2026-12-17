@@ -338,41 +338,60 @@ pub(super) struct RemovedRuleDebug {
     pub reason: &'static str,
 }
 
-pub(super) enum RuleDebugEvent {
-    Evaluated(u64, bool),
-    Skipped(u64, &'static str),
-}
-
+/// Delivers diagnostics at the evaluation boundary, before a later log callback.
+/// Sink failures are retained for the phase caller without repeating evaluation.
 pub(super) struct RuleDebugTrace<'a> {
-    removed: &'a [RemovedRuleDebug],
+    ruleset: &'a crate::RuleSet,
+    transaction_id: u64,
+    phase: u8,
     next: usize,
-    pub events: Vec<RuleDebugEvent>,
+    pub error: Option<TransactionError>,
 }
 
 impl<'a> RuleDebugTrace<'a> {
-    pub fn new(removed: &'a [RemovedRuleDebug]) -> Self {
+    pub fn new(ruleset: &'a crate::RuleSet, transaction_id: u64, phase: u8) -> Self {
         Self {
-            removed,
+            ruleset,
+            transaction_id,
+            phase,
             next: 0,
-            events: Vec::new(),
+            error: None,
+        }
+    }
+
+    fn emit(&mut self, level: u8, event: &str) {
+        if self.error.is_none() {
+            self.error =
+                crate::write_debug_event_at(self.ruleset, self.transaction_id, level, event).err();
         }
     }
 
     fn before_rule(&mut self, index: usize, phase: u8) {
-        while let Some(rule) = self.removed.get(self.next) {
+        while let Some(rule) = self.ruleset.debug_removed_rules.get(self.next) {
             if rule.before_index > index {
                 break;
             }
             if rule.phase == phase {
-                self.events
-                    .push(RuleDebugEvent::Skipped(rule.rule_id, rule.reason));
+                self.emit(
+                    9,
+                    &format!(
+                        "rule_skipped:phase:{phase}:rule:{}:reason:{}",
+                        rule.rule_id, rule.reason
+                    ),
+                );
             }
             self.next += 1;
         }
     }
 
     fn push(&mut self, (id, matched): (u64, bool)) {
-        self.events.push(RuleDebugEvent::Evaluated(id, matched));
+        self.emit(
+            4,
+            &format!(
+                "rule_evaluated:phase:{}:rule:{id}:matched:{matched}",
+                self.phase
+            ),
+        );
     }
 }
 
