@@ -16,6 +16,21 @@ class PairedReportTests(unittest.TestCase):
             {"category": "transformations", "source": "transformations/fruit.json", "ordinal": 0,
              "sha256": "transform-hash", "case": {"name": "lowercase", "input": "APPLE", "output": "apple"}}]}
 
+    def test_report_retains_detached_source_expectations_and_occurrence_order(self):
+        native, rust = self.stream("native"), self.stream("rust")
+        native["rows"][1]["source_sha256"] = "transform-hash"
+        rust["rows"][1]["source_sha256"] = "transform-hash"
+        result = paired_report.report(self.discovery, native, rust)
+        expected = result["streams"]["native"]["rows"][1]["source"]["case"]["output"]
+        self.assertEqual(expected, "apple")
+        self.assertIsNone(result["streams"]["native"]["rows"][0]["source"]["case"].get("output"))
+        self.discovery["cases"][1]["case"]["output"] = "plum"
+        native["rows"][1]["expected_output_raw"] = "plum"
+        rust["rows"].reverse()
+        self.assertEqual(result["streams"]["native"]["rows"][1]["source"]["case"]["output"], "apple")
+        self.assertEqual(result["streams"]["native"]["rows"][1]["outcomes"][0]["expected_output_raw"], "apple")
+        self.assertEqual([row["identity"]["ordinal"] for row in result["streams"]["native"]["rows"]], [0, 0])
+
     def test_transform_expectation_denominator_is_source_bound_at_report_assembly(self):
         discovery = {"cases": [
             {"category": "transformations", "source": "transformations/fruit.json", "ordinal": 0,
