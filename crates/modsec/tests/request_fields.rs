@@ -3928,6 +3928,23 @@ fn request_line_and_path_readback_matches_rule_resolver_without_running_phase() 
         b"fruit"
     );
 
+    // Processed request state remains local to its transaction: a fresh
+    // transaction has neither the prior TX value nor the prior request path.
+    let fresh = rules.transaction(Request::with_uri(b"GET", b"/pear").with_protocol(b"1.0"));
+    assert!(fresh.readback(b"TX:seen").unwrap().is_none());
+    assert_eq!(
+        fresh.readback(b"REQUEST_LINE").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"GET /pear HTTP/1.0"
+    );
+    assert_eq!(
+        fresh.readback(b"REQUEST_FILENAME").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"/pear"
+    );
+
     let explicit = Request::with_uri(b"GET", b"/ignored").with_request_line(b"RAW supplied line");
     let tx = rules.transaction(explicit);
     assert_eq!(
@@ -3960,6 +3977,20 @@ fn request_line_and_path_readback_matches_rule_resolver_without_running_phase() 
         b"GET / HTTP/2"
     );
     assert_eq!(root.readback(b"REQUEST_BASENAME").unwrap(), None);
+    let protocol_less = rules.transaction(Request::with_uri(b"GET", b"/plum"));
+    assert_eq!(protocol_less.readback(b"REQUEST_LINE").unwrap(), None);
+    assert_eq!(
+        protocol_less.readback(b"REQUEST_FILENAME").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"/plum"
+    );
+    assert_eq!(
+        protocol_less.readback(b"REQUEST_BASENAME").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"plum"
+    );
     let trailing = rules.transaction(Request::with_uri(b"GET", b"/fruit/").with_protocol(b"2"));
     assert_eq!(trailing.readback(b"REQUEST_BASENAME").unwrap(), None);
     let encoded = rules.transaction(Request::with_uri(b"GET", b"/fr%75it?x=1"));
