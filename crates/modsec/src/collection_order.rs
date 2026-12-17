@@ -3,6 +3,15 @@
 //! This is an independently written Rust policy model; it is not a C++ ABI
 //! guarantee. The reference policy is GNU libstdc++ 14.2, 64-bit observations.
 //! Names are ASCII-folded and indexed without moving the caller's occurrences.
+//!
+//! Each physical occurrence owns exactly one link pair. `bucket_first` points
+//! at the first node in each contiguous bucket run; `equal_first` points at
+//! the newest node in each contiguous ASCII-equivalent run. Insertion and
+//! rehash preserve those runs, while the maps only locate insertion points and
+//! never determine output order. `walk` checks that the final chain is a
+//! complete, in-range traversal before it is reversed for the selected policy.
+//! With B total key bytes and n occurrences, key/map operations cost
+//! O((B + n) log(n + 1)) including key comparisons, and storage is O(B + n).
 use std::collections::BTreeMap;
 
 const BUCKETS: &[u64] = &[
@@ -76,7 +85,6 @@ pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
     let n = names.len();
     let mut links = vec![Link::default(); n];
     let mut hashes = Vec::with_capacity(n);
-    let mut keys = Vec::with_capacity(n);
     let mut bucket_first: BTreeMap<usize, usize> = BTreeMap::new();
     let mut equal_first: BTreeMap<Vec<u8>, usize> = BTreeMap::new();
     let (mut head, mut tail): (Option<usize>, Option<usize>) = (None, None);
@@ -85,14 +93,13 @@ pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
 
     for (i, name) in names.iter().enumerate() {
         let key = folded(name);
-        let hash = name.iter().fold(0usize, |sum, b| {
+        let hash = name.iter().fold(0u64, |sum, b| {
             sum.wrapping_add(if b.is_ascii_uppercase() {
-                (b + 32) as usize
+                u64::from(b + 32)
             } else {
-                *b as usize
+                u64::from(*b)
             })
         });
-        keys.push(key.clone());
         hashes.push(hash);
         if i >= bucket_count {
             growth += 1;
@@ -103,9 +110,9 @@ pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
             bucket_first.clear();
             let mut old_prev: Option<usize> = None;
             for &at in &old {
-                let b = hashes[at] % bucket_count;
+                let b = bucket(hashes[at], bucket_count)?;
                 links[at] = Link::default();
-                if let Some(prev) = old_prev.filter(|p| hashes[*p] % bucket_count == b) {
+                if let Some(prev) = old_prev.filter(|p| bucket(hashes[*p], bucket_count) == Some(b)) {
                     let next = links[prev].next;
                     links[at] = Link {
                         prev: Some(prev),
@@ -125,19 +132,27 @@ pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
                 old_prev = Some(at);
             }
         }
-        let b = hash % bucket_count;
+        let b = bucket(hash, bucket_count)?;
+        let old_bucket_first = bucket_first.get(&b).copied();
         let before = equal_first
             .get(&key)
             .copied()
-            .or_else(|| bucket_first.get(&b).copied())
+            .or(old_bucket_first)
             .or(head);
         insert_before(i, before, &mut head, &mut tail, &mut links);
+        if old_bucket_first.is_none() || before == old_bucket_first {
+            bucket_first.insert(b, i);
+        }
         equal_first.insert(key, i);
-        bucket_first.entry(b).or_insert(i);
     }
     let mut order = walk(head, &links, n)?;
     order.reverse();
     Some(order)
+}
+
+fn bucket(hash: u64, count: usize) -> Option<usize> {
+    let count = u64::try_from(count).ok()?;
+    usize::try_from(hash % count).ok()
 }
 
 fn insert_before(
@@ -221,5 +236,14 @@ mod tests {
         let mut sorted = result;
         sorted.sort_unstable();
         assert_eq!(sorted, (0..colliding.len()).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn insertion_before_bucket_head_updates_the_group_boundary() {
+        let interleaved = [b"a".as_slice(), b"l", b"w"];
+        assert_eq!(indices(&interleaved), Some(vec![0, 1, 2]));
+
+        let apple = [b"apple".as_slice(), b"paple", b"pleap"];
+        assert_eq!(indices(&apple), Some(vec![0, 1, 2]));
     }
 }

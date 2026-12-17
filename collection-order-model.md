@@ -11,7 +11,9 @@ and bounded comparison data are retained in design artifact
 `986dff46-a508-43ff-ac46-80f7e714af05`.
 
 Names are byte strings. Hashing sums ASCII-folded unsigned bytes with wrapping
-`usize` arithmetic; equality is bytewise ASCII-insensitive. Physical occurrences
+`u64` arithmetic, then reduces that fixed-width hash modulo the selected bucket
+count; equality is bytewise ASCII-insensitive. This avoids changing the selected
+policy with Rust target pointer width. Physical occurrences
 are never deduplicated or detached from their original spelling/value. A linked
 occurrence order is indexed by `BTreeMap` for equality keys and buckets, so
 colliding additive hashes do not cause linear bucket scans. Rehashing relinks
@@ -27,7 +29,9 @@ the Rust implementation uses checked conversion and reports unavailable rather
 than inventing an order if its policy cannot be represented. No target-specific
 Rust implementation has been measured against another GNU release.
 
-The previous CXX bridge has been removed. The affected native boundary objects
+The previous CXX bridge has been removed. Audit header serialization now uses
+the same `collection_order::indices` backend as rule-facing header projections;
+there is no longer a size-limited parallel ordering approximation. The affected native boundary objects
 were `header_bridge::ffi::header_indices`, generated CXX borrowed-slice/owned-
 vector conversion, its result decoder, and native `header_indices`. The common
 `collection_indices` backend is used by metadata projection, retained logdata,

@@ -8,7 +8,8 @@ artifact `a2b801c0-19ef-4829-a19e-e937706fdeb6` 和实验 artifact
 `986dff46-a508-43ff-ac46-80f7e714af05`。
 
 名称按字节串处理。哈希对 ASCII 折叠后的无符号字节求和，并以 wrapping
-`usize` 运算；相等比较逐字节 ASCII 不区分大小写。物理出现项不会去重，
+`u64` 运算，再按选定桶数取模；相等比较逐字节 ASCII 不区分大小写。此设计
+避免所选策略随 Rust 目标指针宽度变化。物理出现项不会去重，
 也不会与原始拼写和值分离。出现项链表由 `BTreeMap` 按相等键和桶索引，
 因此加法哈希碰撞不会导致桶内线性扫描。重哈希只重连已有索引，最后反向
 遍历输出投影。存储为 O(名称总字节数 + 出现项数)；每项地图操作需
@@ -20,7 +21,8 @@ O(log n) 次比较（另计字节比较成本），几何增长使重哈希遍�
 若策略值无法表示，Rust 实现通过 checked conversion 返回不可用，而非猜测
 顺序。尚未针对其他 GNU 版本进行测量。
 
-旧 CXX bridge 已移除。受影响的本地边界对象包括
+旧 CXX bridge 已移除。审计头序列化现在与规则侧头投影共用
+`collection_order::indices` 后端，不再保留按大小限制的并行顺序近似。受影响的本地边界对象包括
 `header_bridge::ffi::header_indices`、生成的 CXX 借用切片/所有权向量转换、
 结果解码器和 native `header_indices`。公共后端 `collection_indices` 被元数据
 投影、保留的 logdata、响应模式排序、斜杠候选排序、请求/头名称投影以及头
