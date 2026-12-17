@@ -3902,13 +3902,14 @@ impl Engine {
                 .actions
                 .strip_prefix('"')
                 .map(|s| {
-                    if parsed.actions_closed {
+                    let s = if parsed.actions_closed {
                         s.strip_suffix('"').unwrap_or(s)
                     } else {
                         s
-                    }
+                    };
+                    s.to_owned()
                 })
-                .unwrap_or("");
+                .unwrap_or_default();
             // A logical-line boundary is not necessarily the end of the
             // complete source document: it may be a physical newline, a
             // continuation, or an expanded Include boundary. Keep EOF
@@ -3989,6 +3990,12 @@ impl Engine {
             };
             let terminal_action_eof = parsed.actions_closed && physical_ending.is_some();
             let terminal_physical_ending = physical_ending.unwrap_or_default();
+            let terminal_action_padding =
+                if parsed.actions_padding.end > parsed.actions_padding.start {
+                    text[parsed.actions_padding.clone()].to_owned()
+                } else {
+                    String::new()
+                };
             let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
@@ -3997,6 +4004,7 @@ impl Engine {
                 actions_omitted,
                 terminal_action_eof,
                 terminal_physical_ending,
+                terminal_action_padding,
                 line,
                 source_path: rule_source_path,
             });

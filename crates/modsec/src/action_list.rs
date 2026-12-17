@@ -178,6 +178,7 @@ pub(crate) fn parse_terminal_message<'a>(
 /// Physical framing eligibility is enforced by the source/compiler caller.
 pub(crate) fn parse_terminal_tag<'a>(
     source: &'a str,
+    horizontal_padding: &str,
     physical_ending: &str,
 ) -> Result<Option<(Vec<Entry<'a>>, String)>, ParseError> {
     if (source.ends_with("\r\n") || source.ends_with('\n')) && physical_ending.is_empty() {
@@ -212,6 +213,7 @@ pub(crate) fn parse_terminal_tag<'a>(
                 if let Ok(actions) = parsed_prefix {
                     let mut tag = suffix[label_start..label_end].to_owned();
                     tag.push('"');
+                    tag.push_str(horizontal_padding);
                     tag.push_str(physical_ending);
                     return Ok(Some((actions, tag)));
                 }

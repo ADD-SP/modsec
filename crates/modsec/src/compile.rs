@@ -352,6 +352,7 @@ pub(super) enum Statement {
         actions_omitted: bool,
         terminal_action_eof: bool,
         terminal_physical_ending: String,
+        terminal_action_padding: String,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -1622,6 +1623,7 @@ pub(super) fn compile(
                 actions_omitted,
                 terminal_action_eof,
                 terminal_physical_ending,
+                terminal_action_padding,
                 line,
                 source_path,
             } => {
@@ -1659,6 +1661,7 @@ pub(super) fn compile(
                                 }
                                 None => match crate::action_list::parse_terminal_tag(
                                     &actions,
+                                    &terminal_action_padding,
                                     &terminal_physical_ending,
                                 )
                                 .map_err(|_| LoadError::new(line, "invalid action list"))?
