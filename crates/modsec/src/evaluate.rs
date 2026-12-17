@@ -499,7 +499,11 @@ pub(super) fn request_headers(
                     if (selectors.len() == 1
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
-                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))
+                        || selectors.len() == 1 && selectors.iter().any(|selector|
+                            selector.eq_ignore_ascii_case("ARGS_NAMES")
+                                || selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                || selector.eq_ignore_ascii_case("ARGS_POST_NAMES")))
                         || (selectors.len() == 2
                             && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
                             && selectors.iter().any(|selector| selector.split_once(':')
