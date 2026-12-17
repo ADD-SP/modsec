@@ -473,6 +473,26 @@ fn empty_pattern_selection_keeps_non_string_negation_semantics() {
 }
 
 #[test]
+fn negated_pattern_selected_tx_regex_matches_a_concrete_nonmatching_value() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9290,phase:1,pass,nolog,setvar:TX.fruit_apple=APPLE,setvar:TX.fruit_pear=PEAR\"\n",
+            "SecRule TX:/^fruit_/ \"!@rx ^APPLE$\" \"id:9291,phase:1,pass,log,msg:'selected',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 9291);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:fruit_pear|PEAR")
+    );
+}
+
+#[test]
 fn pattern_selected_tx_regex_without_capture_preserves_previous_capture() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
