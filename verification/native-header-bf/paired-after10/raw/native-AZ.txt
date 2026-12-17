@@ -1,0 +1,17 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2
+TX apple connection=1 uri=1 request=Server log callback is not set -- [client 192.0.2.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2157-paired/inputs/AZ.conf"] [line "7"] [id "731401"] [rev ""] [msg "X-Fruit apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "192.0.2.2"] [uri "/fruit/apple"] [unique_id "apple"] [ref "v0,3"] [hostname "192.0.2.2"] [uri "/fruit/apple"] [unique_id "apple"]
+1 response=1 logging=1
+MESSAGE X-Fruit apple
+TX pear connection=1 uri=1 request=Server log callback is not set -- [client 192.0.2.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2157-paired/inputs/AZ.conf"] [line "7"] [id "731401"] [rev ""] [msg "X-Fruit apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "192.0.2.2"] [uri "/fruit/apple"] [unique_id "pear"] [ref "v0,3"] [hostname "192.0.2.2"] [uri "/fruit/apple"] [unique_id "pear"]
+1 response=1 logging=1
+MESSAGE X-Fruit apple
+TX plum connection=1 uri=1 request=Server log callback is not set -- [client 192.0.2.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2157-paired/inputs/AZ.conf"] [line "7"] [id "731401"] [rev ""] [msg "X-Fruit apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "192.0.2.2"] [uri "/fruit/apple"] [unique_id "plum"] [ref "v0,3"] [hostname "192.0.2.2"] [uri "/fruit/apple"] [unique_id "plum"]
+1 response=1 logging=1
+MESSAGE X-Fruit apple
+TX peach connection=1 uri=1 request=Server log callback is not set -- [client 192.0.2.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "/tmp/t2157-paired/inputs/AZ.conf"] [line "8"] [id "731402"] [rev ""] [msg "X-Fruit peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "192.0.2.2"] [uri "/fruit/peach"] [unique_id "peach"] [ref "v0,4"] [hostname "192.0.2.2"] [uri "/fruit/peach"] [unique_id "peach"]
+1 response=1 logging=1
+MESSAGE X-Fruit peach
+TX apple-fresh connection=1 uri=1 request=Server log callback is not set -- [client 192.0.2.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2157-paired/inputs/AZ.conf"] [line "7"] [id "731401"] [rev ""] [msg "X-Fruit apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "192.0.2.2"] [uri "/fruit/apple"] [unique_id "apple-fresh"] [ref "v0,3"] [hostname "192.0.2.2"] [uri "/fruit/apple"] [unique_id "apple-fresh"]
+1 response=1 logging=1
+MESSAGE X-Fruit apple
