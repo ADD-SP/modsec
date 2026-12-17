@@ -1,9 +1,10 @@
+//! Offline synthetic request metadata client; pass an accompanying rule file.
 use modsec::{Engine, Header, Request};
 fn hex(b: &[u8]) -> String {
     b.iter().map(|b| format!("{b:02x}")).collect()
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let s = std::fs::read_to_string(std::env::args().nth(1).unwrap())?;
+    let s = std::fs::read_to_string(std::env::args().nth(1).ok_or("expected a rule-file path")?)?;
     let rules = Engine.load(&s)?;
     println!("load ok");
     for (n, method) in [b"GET".as_slice(), b"POST", b"GET"].into_iter().enumerate() {
