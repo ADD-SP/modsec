@@ -8,4 +8,4 @@
 
 原生证据：已安装的未修改 v3.0.17，21 个夹具 × 3 个新事务，全部接受。前后声明的规则均继承 apple；显式 pear 优先。没有匹配默认项时，缺省消息的 SecAction 不保留记录。证据制品 ffdee1dc-6916-44a2-a82c-c20b3afc006b，归档 SHA-256 677883aa4cff41adcfdc9180db06619ec01c20d1554802fece46f745dbd1fea1。
 
-回归：`cargo test -p modsec --test message_logging rule_messages::late_phase_default_message_projects_to_rules_and_secactions`。该新增测试尚未在原生实现运行，保留此局限。
+回归：`cargo test --locked -p modsec --test message_logging rule_messages::late_phase_default_message_projects_to_rules_and_secactions -- --exact`。该新增测试尚未在原生实现运行，保留此局限。
