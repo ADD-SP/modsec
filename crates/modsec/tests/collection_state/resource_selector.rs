@@ -117,3 +117,31 @@ SecRule TX:saved "@streq RESOURCE:pear::::seed" "id:51144,phase:1,pass,log,msg:'
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
     assert!(fresh.messages().is_empty());
 }
+
+#[test]
+fn direct_named_resource_identity_in_unbound_scope_has_empty_label() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:51149,phase:1,pass,nolog,setvar:RESOURCE.seed=fig"
+SecRule RESOURCE:seed "@streq fig" "id:51150,phase:1,pass,log,msg:'unbound',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+"#,
+        )
+        .unwrap();
+
+    let mut writer = rules.transaction(Request::new("POST"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(writer.messages().len(), 1);
+    assert_eq!(
+        writer.messages()[0].logdata.as_deref(),
+        Some("RESOURCE:::::seed|fig")
+    );
+
+    let mut reader = rules.transaction(Request::new("GET"));
+    assert_eq!(reader.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(reader.messages().len(), 1);
+    assert_eq!(
+        reader.messages()[0].logdata.as_deref(),
+        Some("RESOURCE:::::seed|fig")
+    );
+}
