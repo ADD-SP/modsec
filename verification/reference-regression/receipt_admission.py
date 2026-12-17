@@ -23,6 +23,8 @@ class FrozenArray:
 def _immutable(value: Any) -> Any:
     """Recursively snapshot JSON kinds without conflating containers or scalars."""
     if isinstance(value, dict):
+        if any(type(key) is not str for key in value):
+            raise TypeError("receipt metadata object keys must be strings")
         return FrozenObject(tuple((k, _immutable(v)) for k, v in value.items()))
     if isinstance(value, list):
         return FrozenArray(tuple(_immutable(v) for v in value))

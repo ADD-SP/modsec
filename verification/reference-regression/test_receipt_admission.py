@@ -105,6 +105,12 @@ class ReceiptAdmissionTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             admit(inv, native, rust, decl)
 
+    def test_non_string_object_keys_rejected_as_non_json(self):
+        inv, native, rust, decl = self.setup_case()
+        inv["files"][0]["tests"][0]["metadata"] = {"nested": {1: "apple"}}
+        with self.assertRaises(TypeError):
+            admit(inv, native, rust, decl)
+
     def test_duplicate_occurrence_missing_unknown_and_duplicate_rows_fail_closed(self):
         inv, native, rust, decl = self.setup_case()
         inv["files"][0]["tests"].append(copy.deepcopy(inv["files"][0]["tests"][0]))
