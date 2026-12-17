@@ -3100,3 +3100,6 @@ fn rule_id_width_boundaries_keep_full_identity_and_reject_overflow() {
             .is_err()
     );
 }
+
+#[path = "grouped_sources/form_composition_trial.rs"]
+mod form_composition_trial;
