@@ -436,6 +436,20 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
+            // Ordinary keyed query rules execute capture-dependent TX writes
+            // once per successful physical argument, in native candidate order.
+            // Keep this narrowly scoped: chains and multiMatch have independent
+            // semantics and are deliberately excluded.
+            let ordinary_query_effects = !is_chain
+                && !multi_match
+                && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, operator, negated, .. }
+                    if selectors.len() == 1
+                        && (!*negated || matches!(operator, MethodOperator::String(_)))
+                        && selectors.iter().all(|selector| selector.split_once(':')
+                            .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
+            let query_candidate_effects = query_chain_effects || ordinary_query_effects;
             let mut query_effects = Vec::new();
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
@@ -1163,7 +1177,8 @@ pub(super) fn request_headers(
                                             let matched = found.is_some();
                                             if member_capture
                                                 && matched
-                                                && (chain_member
+                                                && (ordinary_query_effects
+                                                    || chain_member
                                                     || captures.is_none()
                                                     || (multi_match
                                                         && selectors.iter().all(|selector| {
@@ -1325,7 +1340,7 @@ pub(super) fn request_headers(
                                         }
                                     }
                                     if effective_match {
-                                        if query_chain_effects {
+                                        if query_candidate_effects {
                                             query_effects.push((
                                                 candidate.to_vec(),
                                                 matched_name.clone(),
@@ -2079,7 +2094,7 @@ pub(super) fn request_headers(
                 if let Some((value, name)) = &leaf_matched {
                     state.set_matched(value.clone(), name.clone());
                 }
-                if query_chain_effects {
+                if query_candidate_effects {
                     // Execute each candidate's TX action list before visiting the child.
                     // Candidate-major order matters when later actions consume earlier TX writes.
                     for (value, name, candidate_captures, subject) in query_effects.iter().rev() {
@@ -2167,7 +2182,7 @@ pub(super) fn request_headers(
                     let crate::RuleAction::SetVar { expression } = action else {
                         continue;
                     };
-                    if query_chain_effects && is_ordinary_tx_setvar(expression) {
+                    if query_candidate_effects && is_ordinary_tx_setvar(expression) {
                         continue;
                     }
                     // Chain-member collection writes are observable before the
