@@ -1,0 +1,2 @@
+LOAD	rejected
+LoadError { line: 9, message: "only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

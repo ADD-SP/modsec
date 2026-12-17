@@ -1,0 +1,12 @@
+# T-2302 author-participating paired comparison
+
+Preserved physical root: `/tmp/t2302-pairs`. Source-only bundle; do not execute an archived binary.
+
+1. Check out source commit `3e04e6f60abf89b8cf7824055f16b93b424ac3d4` into a disposable checkout (this was `git clone --shared --no-checkout /workspace before; git -C before checkout --detach SHA`). Verify `git rev-parse HEAD` equals that SHA. Copy `client.rs` to `crates/modsec/examples/t2302_pairs.rs` in that disposable tree only.
+2. Build `cargo build -p modsec --example t2302_pairs --locked` there; build native `c++ -std=c++17 native.cpp $(pkg-config --cflags --libs modsecurity) -o native` in the fixture root. Native installed library is unmodified; no instrumented source.
+3. Do not regenerate or copy fixtures between engines. From fixture root: `sha256sum -c inputs.sha256`. For each `fixtures/*.conf`, execute `./native "$f" fixtures/inputs.tsv` and `before/target/debug/examples/t2302_pairs "$f" fixtures/inputs.tsv`; save respective stdout/stderr under raw names shown in bundle. Both processes open exactly the same paths, not equivalent copies. Each invocation owns a fresh engine/ruleset; eight ordered transactions reuse that ruleset.
+4. For AFTER, use a separate disposable checkout at the requested exact production SHA, same Rust client source, same unchanged fixture files, corresponding `rust-after-*.out` filenames. Preserve original BEFORE and native records. Run `python3 compare.py`; verify hashes again and compare inode records.
+
+`generate.py` records fixture construction for reproduction but is NOT run during paired AFTER; final fixture bytes are authoritative. '-' in TSV means absent header; columns are case, method, X-Fruit, X-Seed, X-Basket. Both use /orchard and HTTP/1.1. Rust has no separate connection setup call; native connection uses synthetic loopback metadata only. No network I/O is performed. No response or logging phases are called. Sources perform phase1 and phase2 only; phase column is observed `message_contexts` / native `getPhase`, not inferred. Rust load uses UTF-8 file contents; native loads the same contents via public RulesSet::load.
+
+AFTER measured endpoint: b2ea7d3dbde5ea082158e2f2ad1cdcb103b29375. Native rerun files use native-after-*.out, Rust rust-after-*.out. Run `python3 summarize_after.py` after compare.py for explicit AFTER failure records. See REPORT-COMBINED.md for cross-turn inode limitation and actual mismatches.

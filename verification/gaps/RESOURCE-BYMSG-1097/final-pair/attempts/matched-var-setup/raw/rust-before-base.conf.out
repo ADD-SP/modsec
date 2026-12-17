@@ -1,0 +1,14 @@
+LOAD	accepted
+PHASE	original-only	Err(State(InvalidMacro("MATCHED_VAR"))),Err(State(PreviousExecutionFailed))
+PHASE	addition-only	Err(State(InvalidMacro("MATCHED_VAR"))),Err(State(PreviousExecutionFailed))
+PHASE	both	Err(State(InvalidMacro("MATCHED_VAR"))),Err(State(PreviousExecutionFailed))
+PHASE	neither	Err(State(InvalidMacro("MATCHED_VAR"))),Err(State(PreviousExecutionFailed))
+PHASE	missing-member	Err(State(InvalidMacro("MATCHED_VAR"))),Err(State(PreviousExecutionFailed))
+PHASE	unbound-write	Ok(Continue),Ok(Continue)
+MSG	unbound-write	93105	1	later-fruit	0|none|none
+MSG	unbound-write	93106	1	method-post	
+MSG	unbound-write	93107	1	uri-orchard	
+PHASE	unbound-read	Ok(Continue),Ok(Continue)
+MSG	unbound-read	93105	1	later-fruit	0|none|none
+MSG	unbound-read	93107	1	uri-orchard	
+PHASE	selected-read	Err(State(InvalidMacro("MATCHED_VAR"))),Err(State(PreviousExecutionFailed))
