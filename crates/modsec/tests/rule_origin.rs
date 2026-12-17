@@ -103,11 +103,17 @@ fn enrolled_declarations_keep_duplicate_rules_and_chain_starters_positional() {
     assert_eq!(rows[0].enrollment.declared_id, Some(77011));
     assert_eq!(rows[0].enrollment.member_count, 2);
     assert_eq!(rows[0].label.message, Some("apple"));
-    assert_eq!(rows[0].origin.unwrap().path(), std::path::Path::new("fruit-rules-a.conf"));
+    assert_eq!(
+        rows[0].origin.unwrap().path(),
+        std::path::Path::new("fruit-rules-a.conf")
+    );
     assert_eq!(rows[0].origin.unwrap().line(), 1);
     assert_eq!(rows[1].enrollment.declared_id, Some(77011));
     assert_eq!(rows[1].label.message, Some("pear"));
-    assert_eq!(rows[1].origin.unwrap().path(), std::path::Path::new("fruit-rules-b.conf"));
+    assert_eq!(
+        rows[1].origin.unwrap().path(),
+        std::path::Path::new("fruit-rules-b.conf")
+    );
     assert_eq!(rows[1].origin.unwrap().line(), 1);
     assert!(matches!(rules.rule_label(77011), RuleLabelLookup::Rule(_)));
 }
