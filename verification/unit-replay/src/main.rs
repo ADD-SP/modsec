@@ -107,6 +107,14 @@ fn process_line(line: &str) -> String {
                     .is_match(&input)
                     .map_err(|_| "regex_match_error")?
             }
+            "rxGlobal" => {
+                let pattern = std::str::from_utf8(&param).map_err(|_| "invalid_regex_parameter")?;
+                !Regex::new(pattern)
+                    .map_err(|_| "invalid_regex_parameter")?
+                    .captures_iter(&input)
+                    .map_err(|_| "regex_match_error")?
+                    .is_empty()
+            }
             "unconditionalMatch" => true,
             "ipMatch" => {
                 let parameter =
@@ -918,6 +926,19 @@ mod tests {
         assert_eq!(process_line("pm\t62616e616e61\t6170706c65"), "observed\t0");
         assert_eq!(process_line("rx\t6170706c65\t6170706c65"), "observed\t1");
         assert_eq!(process_line("rx\t62616e616e61\t6170706c65"), "observed\t0");
+        assert_eq!(
+            process_line("rxGlobal\t6170706c65206170706c65\t6170706c65"),
+            "observed\t1"
+        );
+        assert_eq!(
+            process_line("rxGlobal\t62616e616e61\t6170706c65"),
+            "observed\t0"
+        );
+        assert_eq!(process_line("rxGlobal\t\t"), "observed\t1");
+        assert_eq!(
+            process_line("rxGlobal\t6170706c65\t5b"),
+            "invalid_regex_parameter"
+        );
         assert_eq!(process_line("unconditionalMatch\t00\t"), "observed\t1");
         assert_eq!(process_line("pmFromFile\t00\t"), "not_supported_operator");
         assert_eq!(process_line("validateUrlEncoding\t2547\t"), "observed\t1");

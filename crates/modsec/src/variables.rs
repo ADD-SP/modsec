@@ -86,6 +86,8 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
         "REQUEST_METHOD",
+        // v3.0.17 reports the release/build identifier as a scalar.
+        "MODSEC_BUILD",
         "REQUEST_PROTOCOL",
         "REQUEST_LINE",
         "RESPONSE_STATUS",
@@ -498,6 +500,8 @@ impl RequestVariables {
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
                 .unwrap_or(None),
+            // v3.0.17 public variable value (major/minor/patch/build).
+            b"MODSEC_BUILD" => one(b"030017100"),
             b"REQUEST_METHOD" => one(request.method()),
             // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
             // The host-facing protocol field is a version token, not that formatted value.

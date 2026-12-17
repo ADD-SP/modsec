@@ -1,0 +1,3197 @@
+[
+  {
+    "key": [
+      "public",
+      "mixed",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "mixed",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "mixed",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "mixed",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "mixed",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "mixed",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "mixed",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "mixed",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "mixed",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "reverse",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "reverse",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "reverse",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "reverse",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "reverse",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "reverse",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "reverse",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "reverse",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "reverse",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "alter-other",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Else=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Else",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "alter-other",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Else=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Else",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "alter-other",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Else=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Else",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "alter-other",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Else=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Else",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "alter-other",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Else=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Else",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "alter-other",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Else=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Else",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "alter-other",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Else=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Else",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "alter-other",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Else=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Else",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "alter-other",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Else=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Else",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "same-spelling",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "same-spelling",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "same-spelling",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "same-spelling",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "same-spelling",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "same-spelling",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "same-spelling",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "same-spelling",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "same-spelling",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "changed-last",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "changed-last",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "changed-last",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "changed-last",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "changed-last",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "changed-last",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "changed-last",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "changed-last",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "changed-last",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Other=guava tags=orchard,p1s3",
+      "p1s3:guava",
+      "p1s3n:RESPONSE_HEADERS:X-Other",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "empty",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "empty",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "empty",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "empty",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "empty",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "empty",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "empty",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "empty",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "public",
+      "empty",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "mixed",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "mixed",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "mixed",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "mixed",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "mixed",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "mixed",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "mixed",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "mixed",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "mixed",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "reverse",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "reverse",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "reverse",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "reverse",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "reverse",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "reverse",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "reverse",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "reverse",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "reverse",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "alter-other",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "alter-other",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "alter-other",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "alter-other",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "alter-other",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "alter-other",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "alter-other",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "alter-other",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "alter-other",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "same-spelling",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "same-spelling",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "same-spelling",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "same-spelling",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "same-spelling",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "same-spelling",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "same-spelling",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "same-spelling",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "same-spelling",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "changed-last",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=papaya tags=orchard,p1s3",
+      "p1s3:papaya",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "changed-last",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=papaya tags=orchard,p1s3",
+      "p1s3:papaya",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "changed-last",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=papaya tags=orchard,p1s3",
+      "p1s3:papaya",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "changed-last",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=papaya tags=orchard,p1s3",
+      "p1s3:papaya",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "changed-last",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=papaya tags=orchard,p1s3",
+      "p1s3:papaya",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "changed-last",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=papaya tags=orchard,p1s3",
+      "p1s3:papaya",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "changed-last",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=papaya tags=orchard,p1s3",
+      "p1s3:papaya",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "changed-last",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=papaya tags=orchard,p1s3",
+      "p1s3:papaya",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "changed-last",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=papaya tags=orchard,p1s3",
+      "p1s3:papaya",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "empty",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "empty",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "empty",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "empty",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "empty",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "empty",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "empty",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "empty",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "anchored",
+      "empty",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "mixed",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "mixed",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "mixed",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "mixed",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "mixed",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "mixed",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "mixed",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "mixed",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "mixed",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "reverse",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "reverse",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "reverse",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "reverse",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "reverse",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "reverse",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "reverse",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "reverse",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "reverse",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "alter-other",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "alter-other",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "alter-other",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "alter-other",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "alter-other",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "alter-other",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "alter-other",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "alter-other",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "alter-other",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "same-spelling",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "same-spelling",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "same-spelling",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "same-spelling",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "same-spelling",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "same-spelling",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "same-spelling",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "same-spelling",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "same-spelling",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "changed-last",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "changed-last",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "changed-last",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "changed-last",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "changed-last",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "changed-last",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "changed-last",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "changed-last",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "changed-last",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:x-crate=fig tags=orchard,p1s3",
+      "p1s3:fig",
+      "p1s3n:RESPONSE_HEADERS:x-crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "empty",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "empty",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "empty",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "empty",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "empty",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "empty",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "empty",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "empty",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "literal",
+      "empty",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "mixed",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "mixed",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "mixed",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "mixed",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "mixed",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "mixed",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "mixed",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "mixed",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "mixed",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "reverse",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "reverse",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "reverse",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "reverse",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "reverse",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "reverse",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "reverse",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "reverse",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "reverse",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "alter-other",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "alter-other",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "alter-other",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "alter-other",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "alter-other",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "alter-other",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "alter-other",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "alter-other",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "alter-other",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "same-spelling",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "same-spelling",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "same-spelling",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "same-spelling",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "same-spelling",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "same-spelling",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "same-spelling",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "same-spelling",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "same-spelling",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "message 894103 p1s3 RESPONSE_HEADERS:X-Crate=apricot tags=orchard,p1s3",
+      "p1s3:apricot",
+      "p1s3n:RESPONSE_HEADERS:X-Crate",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "changed-last",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "changed-last",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "changed-last",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "changed-last",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "changed-last",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "changed-last",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "changed-last",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "changed-last",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "changed-last",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "empty",
+      "0",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "empty",
+      "0",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "empty",
+      "0",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "empty",
+      "1",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "empty",
+      "1",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "empty",
+      "1",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "empty",
+      "2",
+      "1"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "empty",
+      "2",
+      "2"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  },
+  {
+    "key": [
+      "predicate",
+      "empty",
+      "2",
+      "3"
+    ],
+    "observations": [
+      "p1s3:<absent>",
+      "p1s3n:<absent>",
+      "p1s9:<absent>",
+      "p1s9n:<absent>"
+    ]
+  }
+]
