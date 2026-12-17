@@ -484,11 +484,7 @@ impl CollectionStore {
         });
         // Native ModSecurity treats an absent, empty, or nonnumeric current
         // member as zero for a relative update.
-        let current = entry
-            .value
-            .as_deref()
-            .and_then(decimal_prefix)
-            .unwrap_or(0);
+        let current = entry.value.as_deref().and_then(decimal_prefix).unwrap_or(0);
         let result = current
             .checked_add(delta)
             .ok_or(CollectionError::NumericOverflow)?;
