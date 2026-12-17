@@ -192,6 +192,57 @@ class InventoryReportTests(unittest.TestCase):
         self.assertNotIn("actual_fields", row)
         self.assertEqual(strict["declaration_summary"]["actual_comparison_count"], 0)
 
+    def test_strict_public_report_binds_exact_duplicate_occurrence_and_fails_closed(self):
+        """Caller controls: source occurrence, identity, digest and result are independent."""
+        inventory, native, rust, declarations = self._bound_case()
+        source = {"label": "apple", "expected": {"status": 403}}
+        test = inventory["files"][0]["tests"][0]
+        test["raw_case"] = source
+        row = rust[0]
+        row["original_record"] = copy.deepcopy(source)
+        # The actual producer's strict row shape is accepted when bound to the
+        # exact source occurrence, without upgrading assertions to observations.
+        good = report(inventory, native, rust, declarations,
+                      strict_rust_source_binding=True)
+        self.assertEqual(good["paired_comparisons"][0]["disposition"], "compared")
+        self.assertEqual(good["paired_comparisons"][0]["identity"],
+                         ("suite/a/case.json", "a" * 64, 0))
+
+        # Duplicate occurrence has a distinct ordinal and declaration key;
+        # the first producer row cannot be reused as evidence for it.
+        duplicate = copy.deepcopy(test)
+        duplicate["identity"]["ordinal"] = 1
+        inventory["files"][0]["tests"].append(duplicate)
+        rejected = report(inventory, native, rust, declarations,
+                          strict_rust_source_binding=True)
+        self.assertEqual(rejected["declaration_summary"]["actual_comparison_count"], 0)
+
+        for field, wrong in (("original_record", {"label": "pear"}),
+                             ("original_record", None)):
+            altered = copy.deepcopy(row)
+            altered[field] = wrong
+            result = report({"files": [{"tests": [test]}]}, native,
+                            [altered], declarations,
+                            strict_rust_source_binding=True)
+            self.assertEqual(result["paired_comparisons"][0]["disposition"],
+                             "invalid_binding_or_evidence")
+            self.assertEqual(result["declaration_summary"]["actual_comparison_count"], 0)
+
+        wrong_digest = copy.deepcopy(rust[0])
+        wrong_digest["source_file_sha256"] = "b" * 64
+        result = report({"files": [{"tests": [test]}]}, native,
+                        [wrong_digest], declarations,
+                        strict_rust_source_binding=True)
+        self.assertEqual(result["declaration_summary"]["actual_comparison_count"], 0)
+
+        # A contradictory observation/raw stream is not a valid measured result.
+        contradictory = copy.deepcopy(rust[0])
+        contradictory["observation"] = "observed\\t{}"
+        result = report({"files": [{"tests": [test]}]}, native,
+                        [contradictory], declarations,
+                        strict_rust_source_binding=True)
+        self.assertNotEqual(result["declaration_summary"]["actual_comparison_count"], 1)
+
     def test_summary_keeps_native_and_rust_verdicts_separate_from_measured_stages(self):
         inv, native, rust, decl = self._bound_case(native_status=451, rust_status=453)
         native[0]["expected_assertions"] = {"status": {"expected": 452, "disposition": "mismatch"}}
