@@ -228,6 +228,17 @@ fn ordinary_severity_labels_are_retained_and_projected_from_secaction_and_secrul
             assert_eq!(message.severity, Some(expected));
         }
     }
+    let mixed_case = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:184795,phase:1,pass,log,severity:wArNiNg\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:184794,phase:1,pass,log,severity:wArNiNg\"\n",
+        ))
+        .unwrap();
+    for id in [184795, 184794] {
+        assert_eq!(label(&mixed_case, id).severity, Some(&Severity::Warning));
+    }
+
     for bad in ["-1", "8.0", "fruit"] {
         let action = format!("SecAction \"id:184799,phase:1,pass,severity:{bad}\"\n");
         let rule = format!(
