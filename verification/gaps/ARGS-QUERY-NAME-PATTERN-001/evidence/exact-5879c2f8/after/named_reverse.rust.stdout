@@ -1,0 +1,28 @@
+LOAD accepted bytes=663
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 211541, message: Some("named-chain"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 211541 named-chain 
+RAW 0 headers RuleMessage { rule_id: 211542, message: Some("named-immediate"), logdata: Some("2|1|seed-MANGO-PLUM|PLUM|PLUM"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 211543, message: Some("named-later"), logdata: Some("2|1|seed-MANGO-PLUM|PLUM|PLUM"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 211541, message: Some("named-chain"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 211541 named-chain 
+RAW 1 headers RuleMessage { rule_id: 211542, message: Some("named-immediate"), logdata: Some("2|1|seed-MANGO-PLUM|PLUM|PLUM"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 211543, message: Some("named-later"), logdata: Some("2|1|seed-MANGO-PLUM|PLUM|PLUM"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 211541, message: Some("named-chain"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 211541 named-chain 
+RAW 2 headers RuleMessage { rule_id: 211542, message: Some("named-immediate"), logdata: Some("2|1|seed-MANGO-PLUM|PLUM|PLUM"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 211543, message: Some("named-later"), logdata: Some("2|1|seed-MANGO-PLUM|PLUM|PLUM"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM

@@ -12,8 +12,9 @@ fn serial_context() -> AuditSerialContext<'static> {
 #[test]
 fn native_shaped_serial_binds_effective_identity_and_reuses_it() {
     let rules = Engine
-        .load("SecAuditEngine On\nSecAuditLogParts AZ\n")
+        .load("SecAuditEngine On\nSecAuditLogParts AZ\nsecauditlogformat native\n")
         .unwrap();
+    assert_eq!(rules.audit_log_format(), modsec::AuditLogFormat::Native);
     let request = |id| {
         Request::with_uri(b"GET", b"/fruit")
             .with_remote_addr(b"192.0.2.1")

@@ -73,8 +73,11 @@ fn assert_phase(tx: &modsec::Transaction<'_, '_>, phase: u32, key: &str, post_ke
         assert_eq!(combined[0].key, Some(&b"host"[..]));
         assert_eq!(combined[1].key, Some(key.as_bytes()));
     }
-    // Host selector support must not silently grow as part of this repair.
-    assert!(tx.readback(b"ARGS_NAMES").is_err());
+    // Name selectors project the same combined readback source: explicit host
+    // form first, then the transaction-prepared XML argument when present.
+    let names = tx.readback(b"ARGS_NAMES").unwrap().unwrap();
+    assert_eq!(names.len(), if post_key == Some(b"host") { 2 } else { 1 });
+    assert_eq!(names.last().unwrap().bytes.as_ref(), key.as_bytes());
 }
 
 #[test]

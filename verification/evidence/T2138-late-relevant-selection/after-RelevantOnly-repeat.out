@@ -1,0 +1,176 @@
+LOAD	accepted
+EARLY	quince-a	true
+PHASE	quince-a	Ok(Continue)	Ok(Continue)	Ok(Continue)
+RESPONSE	quince-a	Ok(Continue)	Ok(Continue)
+CALL	quince-a	1	Ok(Continue)	0	false	Some(false)
+READ	quince-a	1	true	true	0
+TX	quince-a	1	count	Some("1")
+TX	quince-a	1	peach	None
+TX	quince-a	1	guava	None
+CALL	quince-a	2	Ok(Continue)	2	true	Some(true)
+MSG	quince-a	2	96304	fruit quince first	count=2
+MSG	quince-a	2	96305	fruit quince second	count=2
+READ	quince-a	2	true	true	2
+TX	quince-a	2	count	Some("2")
+TX	quince-a	2	peach	None
+TX	quince-a	2	guava	None
+CALL	quince-a	3	Ok(Continue)	4	true	Some(true)
+MSG	quince-a	3	96304	fruit quince first	count=2
+MSG	quince-a	3	96305	fruit quince second	count=2
+MSG	quince-a	3	96304	fruit quince first	count=3
+MSG	quince-a	3	96305	fruit quince second	count=3
+READ	quince-a	3	true	true	4
+TX	quince-a	3	count	Some("3")
+TX	quince-a	3	peach	None
+TX	quince-a	3	guava	None
+EARLY	miss-b	true
+PHASE	miss-b	Ok(Continue)	Ok(Continue)	Ok(Continue)
+RESPONSE	miss-b	Ok(Continue)	Ok(Continue)
+CALL	miss-b	1	Ok(Continue)	0	false	Some(false)
+READ	miss-b	1	true	true	0
+TX	miss-b	1	count	None
+TX	miss-b	1	peach	None
+TX	miss-b	1	guava	None
+CALL	miss-b	2	Ok(Continue)	0	false	Some(false)
+READ	miss-b	2	true	true	0
+TX	miss-b	2	count	None
+TX	miss-b	2	peach	None
+TX	miss-b	2	guava	None
+CALL	miss-b	3	Ok(Continue)	0	false	Some(false)
+READ	miss-b	3	true	true	0
+TX	miss-b	3	count	None
+TX	miss-b	3	peach	None
+TX	miss-b	3	guava	None
+EARLY	guava-c	true
+PHASE	guava-c	Ok(Continue)	Ok(Continue)	Ok(Continue)
+RESPONSE	guava-c	Ok(Continue)	Ok(Continue)
+CALL	guava-c	1	Ok(Continue)	1	true	Some(true)
+MSG	guava-c	1	96401	fruit guava	count=1
+READ	guava-c	1	true	true	1
+TX	guava-c	1	count	None
+TX	guava-c	1	peach	None
+TX	guava-c	1	guava	Some("1")
+CALL	guava-c	2	Ok(Continue)	2	true	Some(true)
+MSG	guava-c	2	96401	fruit guava	count=1
+MSG	guava-c	2	96401	fruit guava	count=2
+READ	guava-c	2	true	true	2
+TX	guava-c	2	count	None
+TX	guava-c	2	peach	None
+TX	guava-c	2	guava	Some("2")
+CALL	guava-c	3	Ok(Continue)	3	true	Some(true)
+MSG	guava-c	3	96401	fruit guava	count=1
+MSG	guava-c	3	96401	fruit guava	count=2
+MSG	guava-c	3	96401	fruit guava	count=3
+READ	guava-c	3	true	true	3
+TX	guava-c	3	count	None
+TX	guava-c	3	peach	None
+TX	guava-c	3	guava	Some("3")
+EARLY	quince-d	true
+PHASE	quince-d	Ok(Continue)	Ok(Continue)	Ok(Continue)
+RESPONSE	quince-d	Ok(Continue)	Ok(Continue)
+CALL	quince-d	1	Ok(Continue)	0	false	Some(false)
+READ	quince-d	1	true	true	0
+TX	quince-d	1	count	Some("1")
+TX	quince-d	1	peach	None
+TX	quince-d	1	guava	None
+CALL	quince-d	2	Ok(Continue)	2	true	Some(true)
+MSG	quince-d	2	96304	fruit quince first	count=2
+MSG	quince-d	2	96305	fruit quince second	count=2
+READ	quince-d	2	true	true	2
+TX	quince-d	2	count	Some("2")
+TX	quince-d	2	peach	None
+TX	quince-d	2	guava	None
+CALL	quince-d	3	Ok(Continue)	4	true	Some(true)
+MSG	quince-d	3	96304	fruit quince first	count=2
+MSG	quince-d	3	96305	fruit quince second	count=2
+MSG	quince-d	3	96304	fruit quince first	count=3
+MSG	quince-d	3	96305	fruit quince second	count=3
+READ	quince-d	3	true	true	4
+TX	quince-d	3	count	Some("3")
+TX	quince-d	3	peach	None
+TX	quince-d	3	guava	None
+EARLY	peach-e	true
+PHASE	peach-e	Ok(Continue)	Ok(Continue)	Ok(Continue)
+RESPONSE	peach-e	Ok(Continue)	Ok(Continue)
+CALL	peach-e	1	Ok(Continue)	0	false	Some(false)
+READ	peach-e	1	true	true	0
+TX	peach-e	1	count	None
+TX	peach-e	1	peach	Some("1")
+TX	peach-e	1	guava	None
+CALL	peach-e	2	Ok(Continue)	0	false	Some(false)
+READ	peach-e	2	true	true	0
+TX	peach-e	2	count	None
+TX	peach-e	2	peach	Some("2")
+TX	peach-e	2	guava	None
+CALL	peach-e	3	Ok(Continue)	1	true	Some(true)
+MSG	peach-e	3	96403	fruit peach	count=3
+READ	peach-e	3	true	true	1
+TX	peach-e	3	count	None
+TX	peach-e	3	peach	Some("3")
+TX	peach-e	3	guava	None
+EARLY	pear-f	true
+PHASE	pear-f	Ok(Continue)	Ok(Continue)	Ok(Continue)
+RESPONSE	pear-f	Ok(Continue)	Ok(Continue)
+CALL	pear-f	1	Ok(Continue)	1	false	Some(false)
+MSG	pear-f	1	96404	fruit pear	
+READ	pear-f	1	true	true	0
+TX	pear-f	1	count	None
+TX	pear-f	1	peach	None
+TX	pear-f	1	guava	None
+CALL	pear-f	2	Ok(Continue)	2	false	Some(false)
+MSG	pear-f	2	96404	fruit pear	
+MSG	pear-f	2	96404	fruit pear	
+READ	pear-f	2	true	true	0
+TX	pear-f	2	count	None
+TX	pear-f	2	peach	None
+TX	pear-f	2	guava	None
+CALL	pear-f	3	Ok(Continue)	3	false	Some(false)
+MSG	pear-f	3	96404	fruit pear	
+MSG	pear-f	3	96404	fruit pear	
+MSG	pear-f	3	96404	fruit pear	
+READ	pear-f	3	true	true	0
+TX	pear-f	3	count	None
+TX	pear-f	3	peach	None
+TX	pear-f	3	guava	None
+EARLY	mango-g	true
+PHASE	mango-g	Ok(Continue)	Ok(Continue)	Ok(Continue)
+RESPONSE	mango-g	Ok(Continue)	Ok(Continue)
+CALL	mango-g	1	Ok(Continue)	1	true	Some(true)
+MSG	mango-g	1	96405	fruit mango	
+READ	mango-g	1	true	true	1
+TX	mango-g	1	count	None
+TX	mango-g	1	peach	None
+TX	mango-g	1	guava	None
+CALL	mango-g	2	Ok(Continue)	2	true	Some(true)
+MSG	mango-g	2	96405	fruit mango	
+MSG	mango-g	2	96405	fruit mango	
+READ	mango-g	2	true	true	2
+TX	mango-g	2	count	None
+TX	mango-g	2	peach	None
+TX	mango-g	2	guava	None
+CALL	mango-g	3	Ok(Continue)	3	true	Some(true)
+MSG	mango-g	3	96405	fruit mango	
+MSG	mango-g	3	96405	fruit mango	
+MSG	mango-g	3	96405	fruit mango	
+READ	mango-g	3	true	true	3
+TX	mango-g	3	count	None
+TX	mango-g	3	peach	None
+TX	mango-g	3	guava	None
+EARLY	absent-h	true
+PHASE	absent-h	Ok(Continue)	Ok(Continue)	Ok(Continue)
+RESPONSE	absent-h	Ok(Continue)	Ok(Continue)
+CALL	absent-h	1	Ok(Continue)	0	false	Some(false)
+READ	absent-h	1	true	true	0
+TX	absent-h	1	count	None
+TX	absent-h	1	peach	None
+TX	absent-h	1	guava	None
+CALL	absent-h	2	Ok(Continue)	0	false	Some(false)
+READ	absent-h	2	true	true	0
+TX	absent-h	2	count	None
+TX	absent-h	2	peach	None
+TX	absent-h	2	guava	None
+CALL	absent-h	3	Ok(Continue)	0	false	Some(false)
+READ	absent-h	3	true	true	0
+TX	absent-h	3	count	None
+TX	absent-h	3	peach	None
+TX	absent-h	3	guava	None

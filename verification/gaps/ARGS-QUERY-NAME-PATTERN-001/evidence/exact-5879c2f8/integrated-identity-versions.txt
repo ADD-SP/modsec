@@ -1,0 +1,11 @@
+5879c2f8ca2e61809d302b0f17fd75a429235ee9
+?? crates/modsec/examples/t2122_pair.rs
+?? target/
+0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140  /tmp/t2122-integrated/Cargo.lock
+7054be8f9dac7688cab5776073db80ad6e30ef52dd9e42d827e094ee9258bbd3  /tmp/t2122-integrated/target/debug/examples/t2122_pair
+7e63a43af53c154cb3c54c25e54b184c52ce4332e0cc371e9676180d53a6c29c  /tmp/t2122-native-integrated
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz

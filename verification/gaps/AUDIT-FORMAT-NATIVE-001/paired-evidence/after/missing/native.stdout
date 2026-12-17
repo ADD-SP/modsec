@@ -1,0 +1,2 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=-1 error=Rules error. File: /tmp/t2125-evidence/fixtures/missing.conf. Line: 5. Column: 19. syntax error, unexpected CONFIG_DIR_AUDIT_LOG_P, expecting JSON or NATIVE 

@@ -1,0 +1,1 @@
+observational assertions PASS; these check measured scope, not universal compatibility

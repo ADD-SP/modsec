@@ -1,0 +1,28 @@
+LOAD accepted bytes=492
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 210201, message: Some("negative-chain"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 210201 negative-chain 
+RAW 0 headers RuleMessage { rule_id: 210202, message: Some("negative-immediate"), logdata: Some("hits=2;children=1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 210202 negative-immediate hits=2;children=1
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 210203, message: Some("negative-later"), logdata: Some("hits=2;children=1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 210203 negative-later hits=2;children=1
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 210201, message: Some("negative-chain"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 210201 negative-chain 
+RAW 1 headers RuleMessage { rule_id: 210202, message: Some("negative-immediate"), logdata: Some("hits=2;children=1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 210202 negative-immediate hits=2;children=1
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 210203, message: Some("negative-later"), logdata: Some("hits=2;children=1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 210203 negative-later hits=2;children=1
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 210201, message: Some("negative-chain"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 210201 negative-chain 
+RAW 2 headers RuleMessage { rule_id: 210202, message: Some("negative-immediate"), logdata: Some("hits=2;children=1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 210202 negative-immediate hits=2;children=1
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 210203, message: Some("negative-later"), logdata: Some("hits=2;children=1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 210203 negative-later hits=2;children=1

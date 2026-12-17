@@ -1,0 +1,29 @@
+[
+  {
+    "case": "directive-upper",
+    "engine": "native",
+    "command": [
+      "/tmp/t2125-evidence/build/native",
+      "/tmp/t2125-evidence/fixtures/directive-upper.conf",
+      "/tmp/t2125-evidence/inputs.tsv"
+    ],
+    "exit": 0,
+    "sink_exists": true,
+    "sink_bytes": 234,
+    "config_sha256": "f677fcac6bbe884fd6f6f79bd831039ed98349fd61268206d603443bc8ae3dc3"
+  },
+  {
+    "case": "directive-upper",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2125-after-ba41/target/debug/examples/format_probe",
+      "/tmp/t2125-evidence/fixtures/directive-upper.conf",
+      "/tmp/t2125-evidence/inputs.tsv",
+      "/tmp/t2125-evidence/after-ba41-uppercase/directive-upper"
+    ],
+    "exit": 0,
+    "sink_exists": false,
+    "sink_bytes": 0,
+    "config_sha256": "f677fcac6bbe884fd6f6f79bd831039ed98349fd61268206d603443bc8ae3dc3"
+  }
+]

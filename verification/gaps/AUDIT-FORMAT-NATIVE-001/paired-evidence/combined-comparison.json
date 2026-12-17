@@ -1,0 +1,209 @@
+[
+  {
+    "case": "directive-lower",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "duplicate-native",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "extra",
+    "before_native_accept": false,
+    "before_rust_accept": false,
+    "after_native_accept": false,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "json",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "json-lower",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "json-native",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "lower",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "missing",
+    "before_native_accept": false,
+    "before_rust_accept": false,
+    "after_native_accept": false,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "mixed",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "native",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "native-json",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "native-unknown",
+    "before_native_accept": false,
+    "before_rust_accept": false,
+    "after_native_accept": false,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "off-native",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "off-omitted",
+    "before_native_accept": true,
+    "before_rust_accept": true,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "omitted",
+    "before_native_accept": true,
+    "before_rust_accept": true,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "quoted",
+    "before_native_accept": false,
+    "before_rust_accept": false,
+    "after_native_accept": false,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "relevant-native",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "relevant-omitted",
+    "before_native_accept": true,
+    "before_rust_accept": true,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "ruleoff-native",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "ruleoff-omitted",
+    "before_native_accept": true,
+    "before_rust_accept": true,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  },
+  {
+    "case": "unclosed",
+    "before_native_accept": false,
+    "before_rust_accept": false,
+    "after_native_accept": false,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "unknown",
+    "before_native_accept": false,
+    "before_rust_accept": false,
+    "after_native_accept": false,
+    "after_rust_accept": false,
+    "after_normalized_equal": null,
+    "after_message_order_equal": null
+  },
+  {
+    "case": "upper",
+    "before_native_accept": true,
+    "before_rust_accept": false,
+    "after_native_accept": true,
+    "after_rust_accept": true,
+    "after_normalized_equal": true,
+    "after_message_order_equal": true
+  }
+]

@@ -1,0 +1,188 @@
+[
+  {
+    "path": "/tmp/t2122-evidence/client.rs",
+    "inode": 14292379,
+    "device": 177,
+    "sha256": "aa9298a64cb1abd7128ceea594125149989e47286eaed9e6ec6f49ccc7e2f45a"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/count_literal.conf",
+    "inode": 14291471,
+    "device": 177,
+    "sha256": "fa7a991995ebce8caddd03836f4c76fb702c0a17bb6cdf843aa5dad07b9d9b89"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/count_pattern.conf",
+    "inode": 14291477,
+    "device": 177,
+    "sha256": "85696f3a628d7fc804000cc9b1640f810d9663bd0fd4a618fa66d893aa2a63c0"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/count_pattern_missing.conf",
+    "inode": 14291457,
+    "device": 177,
+    "sha256": "85696f3a628d7fc804000cc9b1640f810d9663bd0fd4a618fa66d893aa2a63c0"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/literal_missing.conf",
+    "inode": 14291480,
+    "device": 177,
+    "sha256": "e11217a225ab68049dea7da6a6b2372dea34efe7ffb72a0403384dffc4e5e222"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/named_absent.conf",
+    "inode": 14291456,
+    "device": 177,
+    "sha256": "907deec74d0bd83c9367b6f262a07aaaa71e7e3497b363060278db9b69b459b3"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/named_equal.conf",
+    "inode": 14291475,
+    "device": 177,
+    "sha256": "907deec74d0bd83c9367b6f262a07aaaa71e7e3497b363060278db9b69b459b3"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/named_forward.conf",
+    "inode": 14291474,
+    "device": 177,
+    "sha256": "907deec74d0bd83c9367b6f262a07aaaa71e7e3497b363060278db9b69b459b3"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/named_one.conf",
+    "inode": 14291478,
+    "device": 177,
+    "sha256": "907deec74d0bd83c9367b6f262a07aaaa71e7e3497b363060278db9b69b459b3"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/named_reverse.conf",
+    "inode": 14291473,
+    "device": 177,
+    "sha256": "907deec74d0bd83c9367b6f262a07aaaa71e7e3497b363060278db9b69b459b3"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/negative_absent.conf",
+    "inode": 14291479,
+    "device": 177,
+    "sha256": "ec2d4bb5cbcf041fbf419876e7954738196edd26b2e09af23ead6fe8b9ae8376"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/negative_all_match.conf",
+    "inode": 14291458,
+    "device": 177,
+    "sha256": "ec2d4bb5cbcf041fbf419876e7954738196edd26b2e09af23ead6fe8b9ae8376"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/negative_mixed.conf",
+    "inode": 14291472,
+    "device": 177,
+    "sha256": "ec2d4bb5cbcf041fbf419876e7954738196edd26b2e09af23ead6fe8b9ae8376"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/negative_repeat.conf",
+    "inode": 14291468,
+    "device": 177,
+    "sha256": "ec2d4bb5cbcf041fbf419876e7954738196edd26b2e09af23ead6fe8b9ae8376"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/pattern_candidates.conf",
+    "inode": 14291476,
+    "device": 177,
+    "sha256": "41203598824281489c7d5433cbcb66e53b746c9f3b47ffa8b44c95188026d358"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/pattern_candidates_reverse.conf",
+    "inode": 14291467,
+    "device": 177,
+    "sha256": "41203598824281489c7d5433cbcb66e53b746c9f3b47ffa8b44c95188026d358"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/pattern_exact_regex.conf",
+    "inode": 14291482,
+    "device": 177,
+    "sha256": "dc7084321a1349da8e60a04c3fe5956b111364613e0e96394c199cf062854531"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/pattern_missing.conf",
+    "inode": 14291481,
+    "device": 177,
+    "sha256": "ece0222ccb3c9d17e929ffe3ab278e35e9205852df4f24af2186411a66b73f16"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/pattern_renamed.conf",
+    "inode": 14291470,
+    "device": 177,
+    "sha256": "03a68e6e3f733a88da5ee8552c1e0a62126853b34c5cead4326bb464a6b56cce"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/pattern_repeat_mixed.conf",
+    "inode": 14291461,
+    "device": 177,
+    "sha256": "41203598824281489c7d5433cbcb66e53b746c9f3b47ffa8b44c95188026d358"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/pattern_reverse.conf",
+    "inode": 14291459,
+    "device": 177,
+    "sha256": "ece0222ccb3c9d17e929ffe3ab278e35e9205852df4f24af2186411a66b73f16"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/pattern_same_name_repeated.conf",
+    "inode": 14291465,
+    "device": 177,
+    "sha256": "ece0222ccb3c9d17e929ffe3ab278e35e9205852df4f24af2186411a66b73f16"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/pattern_suffix.conf",
+    "inode": 14291463,
+    "device": 177,
+    "sha256": "4c35b43efe99c63183c4567f0debaac07ff2bbf9fc57b6db7397f746404d5753"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/public_literal.conf",
+    "inode": 14291462,
+    "device": 177,
+    "sha256": "e11217a225ab68049dea7da6a6b2372dea34efe7ffb72a0403384dffc4e5e222"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/public_literal_miss.conf",
+    "inode": 14291469,
+    "device": 177,
+    "sha256": "0315f5f42626a2f1af551e0946b607c8bc49d911887a5a9af88c1385916f148c"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/public_pattern.conf",
+    "inode": 14291455,
+    "device": 177,
+    "sha256": "ece0222ccb3c9d17e929ffe3ab278e35e9205852df4f24af2186411a66b73f16"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/public_pattern_miss.conf",
+    "inode": 14291464,
+    "device": 177,
+    "sha256": "b93c73a6aca91e0c5fc73226f325a9cc019b5bc336a194a37f0adb913e3d472c"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/simple_literal.conf",
+    "inode": 14291460,
+    "device": 177,
+    "sha256": "061a51962a5638fc0a5ee85bc73bc7f86f6f2117cb4d632fe32b7afcb9b4bf63"
+  },
+  {
+    "path": "/tmp/t2122-evidence/fixtures/simple_pattern.conf",
+    "inode": 14291466,
+    "device": 177,
+    "sha256": "b52c1603c490064c536f2082e662f213a12f321a0642e840ca0a037864c6db06"
+  },
+  {
+    "path": "/tmp/t2122-evidence/inputs.json",
+    "inode": 14291441,
+    "device": 177,
+    "sha256": "39f76857af013e27913de8f4a63d4b79042ea7d8822e1f7c154e95e61a2a3719"
+  },
+  {
+    "path": "/tmp/t2122-evidence/native.cpp",
+    "inode": 14292909,
+    "device": 177,
+    "sha256": "146c23a2d4403b704b210d321910ed4ea143de82e2cf211f23a5395f1183d8a7"
+  }
+]
