@@ -1,0 +1,29 @@
+LOAD ok bytes=1754
+PHASE 0 connection Continue
+PHASE 0 request_headers Continue
+RAW 0 [RuleMessage { rule_id: 204301, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204312, message: Some("selected-equal"), logdata: Some("TX:citrus_a|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204313, message: Some("selected-method"), logdata: Some("TX:citrus_z|YUZU"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204315, message: Some("literal-equal-negative"), logdata: Some("TX:citrus_a|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204316, message: Some("single-equal-negative"), logdata: Some("TX:citrus_a|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204319, message: Some("absent-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 0 204301 method-control 
+OBS 0 204312 selected-equal TX:citrus_a|CITRON
+OBS 0 204313 selected-method TX:citrus_z|YUZU
+OBS 0 204315 literal-equal-negative TX:citrus_a|CITRON
+OBS 0 204316 single-equal-negative TX:citrus_a|CITRON
+OBS 0 204319 absent-negative |
+PHASE 0 request_body Continue
+PHASE 1 connection Continue
+PHASE 1 request_headers Continue
+RAW 1 [RuleMessage { rule_id: 204312, message: Some("selected-equal"), logdata: Some("TX:citrus_a|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204315, message: Some("literal-equal-negative"), logdata: Some("TX:citrus_a|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204316, message: Some("single-equal-negative"), logdata: Some("TX:citrus_a|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204319, message: Some("absent-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 1 204312 selected-equal TX:citrus_a|CITRON
+OBS 1 204315 literal-equal-negative TX:citrus_a|CITRON
+OBS 1 204316 single-equal-negative TX:citrus_a|CITRON
+OBS 1 204319 absent-negative |
+PHASE 1 request_body Continue
+PHASE 2 connection Continue
+PHASE 2 request_headers Continue
+RAW 2 [RuleMessage { rule_id: 204301, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204312, message: Some("selected-equal"), logdata: Some("TX:citrus_a|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204313, message: Some("selected-method"), logdata: Some("TX:citrus_z|YUZU"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204315, message: Some("literal-equal-negative"), logdata: Some("TX:citrus_a|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204316, message: Some("single-equal-negative"), logdata: Some("TX:citrus_a|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204319, message: Some("absent-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 2 204301 method-control 
+OBS 2 204312 selected-equal TX:citrus_a|CITRON
+OBS 2 204313 selected-method TX:citrus_z|YUZU
+OBS 2 204315 literal-equal-negative TX:citrus_a|CITRON
+OBS 2 204316 single-equal-negative TX:citrus_a|CITRON
+OBS 2 204319 absent-negative |
+PHASE 2 request_body Continue

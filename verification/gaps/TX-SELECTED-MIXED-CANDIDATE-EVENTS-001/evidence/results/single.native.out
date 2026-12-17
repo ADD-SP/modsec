@@ -1,0 +1,44 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 13 bytes=1730 error=
+PHASE 0 connection=1 uri=1 request_headers=1
+RAW 0 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POMELO' against variable `REQUEST_METHOD' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "3"] [id "204301"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116097.233395"] [ref "v0,6"]
+OBS 0 204301 method-control 
+RAW 0 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "4"] [id "204310"] [rev ""] [msg "selected-wrong"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116097.233395"] [ref ""]
+OBS 0 204310 selected-wrong TX:citrus_a|POMELO
+RAW 0 ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:wrong' (Value: `TX:citrus_a' ) [file "/tmp/paired2057/single.conf"] [line "5"] [id "204311"] [rev ""] [msg "later-name-witness"] [data "TX:wrong|TX:citrus_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116097.233395"] [ref "o0,11"]
+OBS 0 204311 later-name-witness TX:wrong|TX:citrus_a
+RAW 0 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "8"] [id "204314"] [rev ""] [msg "literal-wrong"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116097.233395"] [ref ""]
+OBS 0 204314 literal-wrong TX:citrus_a|POMELO
+RAW 0 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POMELO' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "11"] [id "204317"] [rev ""] [msg "single-equal-positive"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116097.233395"] [ref ""]
+OBS 0 204317 single-equal-positive TX:citrus_a|POMELO
+RAW 0 ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:wrong' (Value: `TX:citrus_a' ) [file "/tmp/paired2057/single.conf"] [line "14"] [id "204320"] [rev ""] [msg "late-retained-name"] [data "TX:wrong|TX:citrus_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116097.233395"] [ref "o0,11"]
+OBS 0 204320 late-retained-name TX:wrong|TX:citrus_a
+PHASE 0 request_body=1
+PHASE 1 connection=1 uri=1 request_headers=1
+RAW 1 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "4"] [id "204310"] [rev ""] [msg "selected-wrong"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116036.222392"] [ref ""]
+OBS 1 204310 selected-wrong TX:citrus_a|POMELO
+RAW 1 ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:wrong' (Value: `TX:citrus_a' ) [file "/tmp/paired2057/single.conf"] [line "5"] [id "204311"] [rev ""] [msg "later-name-witness"] [data "TX:wrong|TX:citrus_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116036.222392"] [ref "o0,11"]
+OBS 1 204311 later-name-witness TX:wrong|TX:citrus_a
+RAW 1 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "7"] [id "204313"] [rev ""] [msg "selected-method"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116036.222392"] [ref ""]
+OBS 1 204313 selected-method TX:citrus_a|POMELO
+RAW 1 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "8"] [id "204314"] [rev ""] [msg "literal-wrong"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116036.222392"] [ref ""]
+OBS 1 204314 literal-wrong TX:citrus_a|POMELO
+RAW 1 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POMELO' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "11"] [id "204317"] [rev ""] [msg "single-equal-positive"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116036.222392"] [ref ""]
+OBS 1 204317 single-equal-positive TX:citrus_a|POMELO
+RAW 1 ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:wrong' (Value: `TX:citrus_a' ) [file "/tmp/paired2057/single.conf"] [line "14"] [id "204320"] [rev ""] [msg "late-retained-name"] [data "TX:wrong|TX:citrus_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116036.222392"] [ref "o0,11"]
+OBS 1 204320 late-retained-name TX:wrong|TX:citrus_a
+PHASE 1 request_body=1
+PHASE 2 connection=1 uri=1 request_headers=1
+RAW 2 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POMELO' against variable `REQUEST_METHOD' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "3"] [id "204301"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116020.207302"] [ref "v0,6"]
+OBS 2 204301 method-control 
+RAW 2 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "4"] [id "204310"] [rev ""] [msg "selected-wrong"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116020.207302"] [ref ""]
+OBS 2 204310 selected-wrong TX:citrus_a|POMELO
+RAW 2 ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:wrong' (Value: `TX:citrus_a' ) [file "/tmp/paired2057/single.conf"] [line "5"] [id "204311"] [rev ""] [msg "later-name-witness"] [data "TX:wrong|TX:citrus_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116020.207302"] [ref "o0,11"]
+OBS 2 204311 later-name-witness TX:wrong|TX:citrus_a
+RAW 2 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "8"] [id "204314"] [rev ""] [msg "literal-wrong"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116020.207302"] [ref ""]
+OBS 2 204314 literal-wrong TX:citrus_a|POMELO
+RAW 2 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POMELO' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/single.conf"] [line "11"] [id "204317"] [rev ""] [msg "single-equal-positive"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116020.207302"] [ref ""]
+OBS 2 204317 single-equal-positive TX:citrus_a|POMELO
+RAW 2 ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:wrong' (Value: `TX:citrus_a' ) [file "/tmp/paired2057/single.conf"] [line "14"] [id "204320"] [rev ""] [msg "late-retained-name"] [data "TX:wrong|TX:citrus_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116020.207302"] [ref "o0,11"]
+OBS 2 204320 late-retained-name TX:wrong|TX:citrus_a
+PHASE 2 request_body=1

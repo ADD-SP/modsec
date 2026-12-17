@@ -1,0 +1,2 @@
+normalized.json and fresh-run-normalized.json: byte-identical (cmp exit 0)
+sha256 5b7d7e79723d8e974d776a873278440486d76b6b50db34f31c626b7c5acd2512

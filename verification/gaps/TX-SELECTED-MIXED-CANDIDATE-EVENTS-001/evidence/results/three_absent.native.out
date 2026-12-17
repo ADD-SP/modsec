@@ -1,0 +1,12 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 14 bytes=1831 error=
+PHASE 0 connection=1 uri=1 request_headers=1
+RAW 0 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `REQUEST_METHOD' (Value: `CITRON' ) [file "/tmp/paired2057/three_absent.conf"] [line "3"] [id "205701"] [rev ""] [msg "method-control"] [data "REQUEST_METHOD|CITRON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116145.255796"] [ref "v0,6"]
+OBS 0 205701 method-control REQUEST_METHOD|CITRON
+PHASE 0 request_body=1
+PHASE 1 connection=1 uri=1 request_headers=1
+PHASE 1 request_body=1
+PHASE 2 connection=1 uri=1 request_headers=1
+RAW 2 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `REQUEST_METHOD' (Value: `CITRON' ) [file "/tmp/paired2057/three_absent.conf"] [line "3"] [id "205701"] [rev ""] [msg "method-control"] [data "REQUEST_METHOD|CITRON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747116176.132031"] [ref "v0,6"]
+OBS 2 205701 method-control REQUEST_METHOD|CITRON
+PHASE 2 request_body=1
