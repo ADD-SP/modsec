@@ -407,6 +407,10 @@ fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
         run(&[(b"X-Fruit", b"red"), (b"X-Fruit", b"blue")]),
         (vec![31021, 31022], Some(b"1".to_vec()))
     );
+    assert_eq!(
+        run(&[(b"X-Fruit", b"red"), (b"X-Fruit", b"red")]),
+        (vec![31021], Some(b"2".to_vec()))
+    );
 
     let original = Engine.load("SecRuleEngine On\nSecRule TX:fruit \"@streq red\" \"id:31023,phase:1,pass,log,msg:'other label'\"\nSecRuleUpdateTargetByMsg 'fruit label' REQUEST_HEADERS:X-Fruit\n").unwrap();
     let mut tx = original.transaction(Request::new("GET").with_headers(&[Header {
