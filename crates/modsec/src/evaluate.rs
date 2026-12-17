@@ -345,15 +345,15 @@ pub(super) fn request_headers(
         return Ok(Outcome::Continue);
     }
     let mut skip_remaining = state.skip_remaining();
-    let mut skip_to_marker: Option<&str> = None;
-    for rule in rules.iter().filter(|rule| {
+    let mut skip_to_marker: Option<String> = None;
+    'rules: for rule in rules.iter().filter(|rule| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
     }) {
         // Plural textual macro context is per top-level rule, unlike the
         // transaction's retained singular MATCHED_VAR state.
         state.set_plural_matched(None);
         if let RuleCondition::Marker { name } = &rule.condition {
-            if skip_to_marker == Some(name.as_str()) {
+            if skip_to_marker.as_deref() == Some(name.as_str()) {
                 skip_to_marker = None;
             }
             continue;
@@ -392,10 +392,21 @@ pub(super) fn request_headers(
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
         let mut query_round_captures = Vec::new();
+        let early_query_rounds = is_chain
+            && matches!(conditions(&rule.condition).next(),
+                Some((RuleCondition::RequestVariables { selectors, operator, negated: false, .. }, _, Some(true), Some(_)))
+                if !matches!(operator, MethodOperator::Regex { negated: true, .. })
+                    && selectors.len() == 1 && selectors[0].split_once(':').is_some_and(|(family, key)|
+                    family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                    && !key.starts_with('/') && !key.ends_with('/')));
+        let mut members = conditions(&rule.condition).enumerate();
+        let mut starter_committed = false;
+        loop {
+        let mut starter_commit = None;
         for (
             member_position,
             (condition, member_transformations, member_multi_match, member_actions),
-        ) in conditions(&rule.condition).enumerate()
+        ) in members.by_ref()
         {
             let chain_member = member_actions.is_some();
             let member_capture = member_actions.map_or_else(
@@ -2026,6 +2037,16 @@ pub(super) fn request_headers(
             if leaf_matched.is_some() {
                 matched = leaf_matched.clone();
             }
+            if early_query_rounds && member_position == 0 {
+                // Suspend only scheduling: resume the same predicate iterator after
+                // committing the already collected starter success contexts.
+                let mut starter = rule.clone();
+                starter.condition = condition.clone();
+                starter.actions = member_actions.map_or_else(Vec::new, |(actions, _)| actions.to_vec());
+                starter.chain = false;
+                starter_commit = Some(starter);
+                break;
+            }
             if let Some((actions, member_id)) = member_actions {
                 if actions
                     .iter()
@@ -2400,8 +2421,27 @@ pub(super) fn request_headers(
                     })
                 }));
             }
-            continue;
+            continue 'rules;
         }
+        let mut completion;
+        let rule = if let Some(starter) = starter_commit.as_ref() {
+            starter
+        } else if starter_committed {
+            // Starter actions and messages are already committed. Retain the
+            // existing deferred child-action dispatch on complete chain success.
+            completion = rule.clone();
+            completion.log = false;
+            completion.actions = conditions(&rule.condition).skip(1)
+                .filter_map(|(_, _, _, actions)| actions)
+                .flat_map(|(actions, _)| actions.iter())
+                .filter(|action| !matches!(action, RuleAction::SetVar { expression }
+                    if expression.get(..10).is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))))
+                .cloned().collect();
+            &completion
+        } else {
+            rule
+        };
+        let is_chain = is_chain && starter_commit.is_none();
         // Keyed RESPONSE_HEADERS unions retain the first successful candidate
         // from the final declared selector as the singular rule-event context.
         // TX replay below has its own measured candidate order and must not
@@ -2774,7 +2814,7 @@ pub(super) fn request_headers(
                         skip_remaining = *count;
                         state.set_skip_remaining(skip_remaining);
                     }
-                    RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
+                    RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker.clone()),
                     RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
                     RuleAction::RemoveTargetByTag { tag, target } => {
                         removed_targets_by_tag.push((tag.clone(), target.clone()))
@@ -3948,6 +3988,12 @@ pub(super) fn request_headers(
                     .map_err(|_| StateError::InvalidCollectionKey)?
                     .to_ascii_lowercase(),
             );
+        }
+        if starter_commit.is_some() {
+            starter_committed = true;
+            continue;
+        }
+        break;
         }
     }
     Ok(Outcome::Continue)
