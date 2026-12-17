@@ -51,6 +51,23 @@ fn repeated_finalization_preserves_rule_miss() {
 }
 
 #[test]
+fn retained_message_exposes_independent_server_and_audit_policy() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:991652,phase:1,pass,log,noauditlog,msg:'apple'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let (message, visibility) = tx.message_visibility().next().unwrap();
+    assert_eq!(message.rule_id, 991652);
+    assert_eq!(visibility.server_log, true);
+    assert_eq!(visibility.audit_retained, false);
+    assert_eq!(tx.messages().len(), 1);
+}
+
+#[test]
 fn explicit_logging_re_evaluation_replays_phase_rules_without_reopening_finalization() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

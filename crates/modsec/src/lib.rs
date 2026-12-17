@@ -4606,6 +4606,9 @@ pub struct ResponseBodySubmission {
 pub struct RuleMessage {
     /// Identifier of the rule that emitted this record.
     pub rule_id: RuleId,
+    /// Whether the ordinary server-log channel was enabled for this event.
+    /// Existing `messages()` records are retained only when this is true.
+    pub server_log: bool,
     /// Optional `msg` action argument.
     pub message: Option<String>,
     /// Optional `logdata` action argument.
@@ -4628,6 +4631,17 @@ pub struct RuleMessage {
     /// `noauditlog`, `None` when neither action was present). This is a
     /// decision only; this engine does not write an audit sink.
     pub audit_logging: Option<bool>,
+}
+
+/// Native-compatible destinations associated with an emitted rule message.
+/// This describes visibility policy, not bytes written to a host sink.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleMessageVisibility {
+    /// The rule's ordinary server-log channel is enabled (`log`, not `nolog`).
+    pub server_log: bool,
+    /// The rule is eligible for retention in the audit H section.
+    /// `noauditlog` suppresses retention independently of server logging.
+    pub audit_retained: bool,
 }
 
 /// Effective action attribution for a retained rule message.
@@ -5099,6 +5113,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
+    }
+
+    /// Return the typed native-compatible channel policy for each retained
+    /// message, in exactly the same order as [`Self::messages`]. This is a
+    /// host-semantics projection only; the engine does not emit log bytes.
+    /// `messages()` remains the broader server-message inspection API. Records
+    /// suppressed by `nolog` are not in that collection.
+    pub fn message_visibility(&self) -> impl Iterator<Item = (&RuleMessage, RuleMessageVisibility)> {
+        self.messages.iter().map(|message| {
+            (
+                message,
+                RuleMessageVisibility {
+                    server_log: message.server_log,
+                    audit_retained: message.audit_logging != Some(false),
+                },
+            )
+        })
     }
 
     /// Return original expanded bytes for a retained ordinary logdata value.

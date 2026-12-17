@@ -2560,6 +2560,7 @@ pub(super) fn request_headers(
                     };
                 Some(crate::RuleMessage {
                     rule_id: rule.inventory_declared_id.unwrap_or(0),
+                    server_log: rule.log,
                     message: expand_message(
                         &rule
                             .action_update_message
@@ -4553,6 +4554,7 @@ mod tests {
             vec![
                 crate::RuleMessage {
                     rule_id: 1,
+                    server_log: true,
                     message: None,
                     logdata: None,
                     tags: Vec::new(),
@@ -4565,6 +4567,7 @@ mod tests {
                 },
                 crate::RuleMessage {
                     rule_id: 2,
+                    server_log: true,
                     message: None,
                     logdata: None,
                     tags: Vec::new(),
