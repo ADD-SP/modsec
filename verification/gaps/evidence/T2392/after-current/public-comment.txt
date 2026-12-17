@@ -1,0 +1,51 @@
+## Independent integrated comparison: reduced discriminator fixed; a separate wildcard association still differs
+
+**Actually tested product checkout:** `cb0e348d8cd89a7eb1b8e73a1fb728aab62155e5`, verified by `git rev-parse HEAD` in primary and scratch. Attached to verified merged PR head `264881dc76a45acff4445884b1cd6e221067efff`; these are different identities. Prior public #923 comment #7779953515 tested `e505ad1c3466b3281ef2cad57bacf11507e62161`; I do not claim historical regression attribution.
+
+I inspected the integration test and checked-in native source, then compiled **new Rust/C++ clients from source**. Both read the **same physical configuration, TSV input and key files**. No product edits or archived executables.
+
+### Actual paired observations
+
+- Replayed the **exact published reduced rule893209** and ordered `X-Basket=kumquat, Content-Type=text/plain, X-Basket=nectarine`. Both retain `RESPONSE_HEADERS:X-Basket=nectarine`; actual TX.p1s9 is nectarine and TX.p1s9n is RESPONSE_HEADERS:X-Basket. Three repeated fresh positives plus three fresh controls: **18/18 cumulative snapshots agree** on compared messages/TX.
+- New, different inputs use **X-Crate, fig/apricot/guava/papaya**, including inserted duplicates, changed final value, mixed-case labels, nonmatching Y-Crate, and final fresh controls. Six selector/operator forms in phases1/2/3, before/after-phase1 attachment, three repeats: **129/144 cumulative snapshots agree**. Every narrow anchored, literal and name-selector observation agrees; all 15 differences are restricted to the broad slash-regex wildcard described below.
+- Discriminating inserted order `X-Crate=fig, X-Crate=guava, Content-Type=text/plain, X-Crate=apricot, X-Crate=papaya`: on **both**, singular `@streq apricot` logdata/TX select **apricot**, anchored `@rx .*` selects **papaya**, literal wildcard selects **fig**, and selective `@rx ^(fig|apricot)$` selects **apricot**. Thus the actual successful value is distinguished from wildcard/literal selection.
+- Changed final value papaya makes the apricot predicate nonmatch while selective fig/apricot still selects fig. Mixed `x-crate=apricot, Content-Type=text/plain, X-Crate=fig` preserves singular identity `RESPONSE_HEADERS:x-crate=apricot` on both. Negative/fresh controls have no fruit match/state; delayed attachment does not replay phase1. Ordered retained IDs/text/tags and actual TX value/name are compared, not just phase returns.
+
+### Remaining observable mismatch, separately reduced
+
+With ordered `x-crate=fig, X-Other=guava, X-Crate=apricot`, this isolated shared configuration reproduces it:
+
+```apache
+SecRuleEngine On
+SecRule RESPONSE_HEADERS:/^X-.*$/ "@rx .*" "id:894103,phase:1,pass,log,msg:'p1s3',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',tag:'orchard',tag:'p1s3',setvar:TX.p1s3=%{MATCHED_VAR},setvar:TX.p1s3n=%{MATCHED_VAR_NAME}"
+```
+
+| Public observation | Rust | Native v3.0.17 |
+|---|---|---|
+| retained ID | 894103 | 894103 |
+| retained logdata | RESPONSE_HEADERS:X-Crate=apricot | RESPONSE_HEADERS:X-Other=guava |
+| actual TX.p1s3 | apricot | guava |
+| actual TX.p1s3n | RESPONSE_HEADERS:X-Crate | RESPONSE_HEADERS:X-Other |
+
+Message text/tags agree. The isolated positive and negative control are deterministic across three fresh repetitions: **9 differing/9 equal cumulative snapshots**. This is both retained metadata and action replay, not unconnected internals. Please preserve this concrete counterexample for the Gap workflow; root cause and introduction are not established, and it is separate from the now-agreeing narrow predicate cases.
+
+### Reproduction and scope
+
+Both clients use PATCH /orchard/nectarine, protocol1.1, Host orchard.invalid, empty bodies, identical ordered response headers, response200/HTTP/1.1 and phases1/2/3. Native calls `processURI(URI, method, version)`; method/URI known-answer IDs894000/894001 are observed in **every** new-config snapshot. One ruleset/config/client is reused; transactions are fresh. Native logs come from installed `rule_message.h`/`m_rulesMessages`, TX from public `m_collections.m_tx_collection->resolveFirst`; Rust uses `tx.messages()`/`tx.tx_get()`.
+
+Executed on the exact product SHA, normal inherited Cargo settings, **not offline**:
+- C++17 compilation with pkg-config modsecurity: passed.
+- `cargo run --locked -p modsec --example probe962 -- <same physical files>`: passed for original/new/minimal.
+- `cargo test --locked -p modsec --test early_response_headers anchored_duplicate`: **2 passed**,86 filtered, intended names observed.
+- `cargo test --locked -p modsec --test early_response_headers`: **88 passed**,zero filtered, grouped lifecycle modules executed.
+- Comparator and explicit control/determinism assertions executed successfully.
+
+Native phase integers are all1; Rust outcomes Continue. **These are retained separately, not equated as status/intervention.** No intervention calls, disruptive rules, instrumentation, unsafe/FFI tests, security work or traffic. No separate build-only, Clippy, formatting, workspace, uncached build, §2.1 disruptive example, official/CRS/random or phases4/5 checks performed here.
+
+**Durable evidence:** artifact `0d6e6b89-b614-4a84-b7b3-04cf1e7208fa`, `T2386-962-final-paired-sources-shared-fixtures-report.tar.gz`,65131 bytes, SHA256 `dd962adb98cdf3913b1b67500e5601dba7e2295709bd82aa95185e19db7097a8`. Includes **both final sources**, all shared rules/inputs/keys, raw and normalized outputs/diffs, Cargo.lock, build/test logs, assertions, source/version/features and reproduction commands. Also copied locally to `/tmp/T2386-962-final-evidence.tar.gz`. Artifact is sandbox storage, not a public GitHub download.
+
+Normalization preserves transaction/repeat/phase, ordered message ID/text/logdata/tags and TX presence/bytes; hex is decoded, not discarded. Installed pkg-config/runtime v3.0.17 and Appendix A tarball checksum verified; Apache-2.0/source build configuration and public upstream advisory metadata retained (no advisory-clean/applicability claim). No dependencies changed.
+
+Limitations: exact published **reduced** discriminator rerun, not the unavailable full private35-rule fixture; no historical execution, count variants, complete audit/message-field equivalence, concurrency/safety verification or intervention/status observations. Finite Phase1 comparison, **not acceptance, general compatibility, safety clearance or full Gap closure**.
+
+<!-- kon-swarm:50a75ac901404873d6255f43fdc3aa773a87fbf327501d9139608621f5a4694d -->

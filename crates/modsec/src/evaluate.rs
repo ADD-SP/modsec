@@ -317,6 +317,41 @@ fn plural_metadata_match(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<(Vec<u
         .cloned()
 }
 
+/// Return the complete matched-context sequence in native collection order.
+/// Names and values are permuted together: this is important for collections
+/// whose case-insensitive multimap iteration differs from selector order.
+fn native_ordered_matches(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Vec<(Vec<u8>, Vec<u8>)> {
+    let names = matched_values
+        .iter()
+        .map(|(_, name)| name.as_slice())
+        .collect::<Vec<_>>();
+    let Some(order) = crate::variables::collection_indices(&names) else {
+        return matched_values.to_vec();
+    };
+    if order.len() != matched_values.len()
+        || order.iter().any(|index| *index >= matched_values.len())
+    {
+        return matched_values.to_vec();
+    }
+    order
+        .into_iter()
+        .map(|index| matched_values[index].clone())
+        .collect()
+}
+
+fn native_order_indices(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
+    let names = matched_values
+        .iter()
+        .map(|(_, name)| name.as_slice())
+        .collect::<Vec<_>>();
+    crate::variables::collection_indices(&names)
+        .filter(|order| {
+            order.len() == matched_values.len()
+                && order.iter().all(|index| *index < matched_values.len())
+        })
+        .unwrap_or_else(|| (0..matched_values.len()).collect())
+}
+
 fn slash_query_name_plural_metadata_match(
     matched_values: &[(Vec<u8>, Vec<u8>)],
     request: &Request<'_>,
@@ -2811,7 +2846,18 @@ pub(super) fn request_headers(
                         && !leaf_matched_contexts.is_empty()
                     {
                         {
-                            let mut contexts = leaf_matched_contexts.iter().collect::<Vec<_>>();
+                            let mut contexts = if !is_chain
+                                && !rule.chain
+                                && !rule.multi_match
+                                && response_header_pattern_selector(rule)
+                            {
+                                native_order_indices(&leaf_matched_contexts)
+                                    .into_iter()
+                                    .map(|index| &leaf_matched_contexts[index])
+                                    .collect()
+                            } else {
+                                leaf_matched_contexts.iter().collect::<Vec<_>>()
+                            };
                             // The keyed RESPONSE_HEADERS selector's candidate projection
                             // applies scalar TX effects in the order observed in v3.0.17.
                             // Keep truth and MATCHED_VAR on the ordinary forward result.
@@ -3979,9 +4025,16 @@ pub(super) fn request_headers(
                                         ))
                                 {
                                     {
-                                        let mut effects: Vec<_> = matched_values
+                                        let effect_order = if response_header_pattern_selector(rule)
+                                        {
+                                            native_order_indices(matched_values)
+                                        } else {
+                                            (0..matched_values.len()).collect()
+                                        };
+                                        let mut effects: Vec<_> = effect_order
                                             .iter()
-                                            .map(|(value, name)| {
+                                            .map(|index| {
+                                                let (value, name) = &matched_values[*index];
                                                 (value.as_slice(), name.as_slice())
                                             })
                                             .collect();
@@ -4505,15 +4558,15 @@ pub(super) fn request_headers(
                         request,
                         extension_context,
                         |chunk| {
+                            let native_ordered_values = native_ordered_matches(matched_values);
                             let logdata_match = if !rule.chain
                                 && matched_values.len() > 1
                                 && response_header_pattern_selector(rule)
                             {
-                                // Native retained logdata for an ordinary patterned
-                                // response-value selector follows the final successful
-                                // value context. The scalar match used for TX and the
-                                // plural metadata projection have separate ordering.
-                                matched_values.last().or(matched.as_ref())
+                                // Native retained logdata and TX replay both follow
+                                // the physical dictionary order, with each name kept
+                                // paired to its originating value.
+                                native_ordered_values.last().or(matched.as_ref())
                             } else {
                                 retained_metadata_match.as_ref().or(matched.as_ref())
                             };
