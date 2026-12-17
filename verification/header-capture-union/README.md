@@ -13,32 +13,40 @@ Six independent transactions reuse the ruleset: interleaved duplicates,
 reversal, each singleton, empty input and nonmatching labels. No chain,
 multiMatch, detector, policy, external traffic or security-behavior execution.
 
-## New finding and bounded repair
+## New finding, separate ownership and passing control
 
 On the integrated checkpoint, the first row of `first-inputs.tsv` yielded
 native form accumulation `>Clover>Dahlia`, Rust `>Dahlia`. Full first failure
 is immutable artifact 0a57a18c-6a90-4c73-821e-a35998ed977a, SHA-256
 38b13d5da97bbf8770b2dbb772c5a4f17442d41dd1a114a465604fe4ddfc75e3.
-The new gap is FORM-NAME-PATTERN-CAPTURE-REPLAY-001. This is distinct from
-the original header per-hit capture bug: form-name patterns had final context
-selection but lacked eligibility and dictionary-order scheduling for capture
-TX replay. Merely enabling eligibility still left duplicate names in physical
-rather than dictionary order, including an incorrect final retained capture.
-The fix projects paired context/capture indices for this positive ordinary
-single form-name capture case only. Physical plural metadata is preserved.
-Target updates, chains, multiMatch and noncapture behavior are not expanded.
+The new finding is tracked in FORM-NAME-PATTERN-CAPTURE-REPLAY-001 and
+assigned to T-2583 / agent-6155. This is distinct from the original header bug:
+form-name patterns have final context selection but lack eligibility and
+paired dictionary-order scheduling for repeated capture TX replay. A transient
+author implementation at 07ea022dfe02099205390a657461208de9f2123f demonstrated
+a bounded repair; it was removed immediately on receiving the separate-ownership
+instruction. No form production fix remains in #1239.
+
+The full repeated-form regression and all assertions remain present, explicitly
+ignored pending T-2583, and are NOT counted passing. To discriminate #1239's
+header change from that pre-existing discrepancy, a separate permanent control
+uses `single-form-inputs.tsv`: one form name hit alongside repeated/reversed
+query and header names and the same mixed selectors. It has independently
+measured native expectations in `single-form.native`. Original header tests
+and assertions are unchanged.
 
 ## Reproduction and observations
 
 `sh verification/header-capture-union/reproduce.sh /tmp/header-capture-union`
 builds the new native public-API client against unmodified installed 3.0.17,
 checks fresh ordered native output against `expected.native`, then runs only
-the new grouped Rust test. The test compares every retained message and
+the new single-form composition Rust test. The test compares every retained message and
 observer delivery and checks all thirteen final TX/readback fields. It prints
 raw retained Rust observations. `version.txt` is a fresh nonsecret allowlist;
 Cargo uses locked dependencies and inherited build flags. No instrumentation.
 
-The six transaction streams agree after the repair. This is participating-author
+The six single-form composition streams agree; the full repeated-form test
+remains a known failing pending regression, not an acceptance result. This is participating-author
 finite functional evidence, not independent verification, §6.4 evidence, or a
 general compatibility claim. Original header regressions and their earlier
 provenance remain unchanged. New exact-head build/regression/fmt/Clippy receipts

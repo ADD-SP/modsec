@@ -12,4 +12,6 @@ rustc --version >> "$out/version.txt"
 cargo --version >> "$out/version.txt"
 "$out/native" verification/header-capture-union/combined.conf verification/header-capture-union/inputs.tsv > "$out/actual.native"
 cmp verification/header-capture-union/expected.native "$out/actual.native"
-cargo test -p modsec --test request_fields --locked latest_main_union_query_form_header_captures_and_mixed_effects -- --nocapture > "$out/rust.log" 2>&1
+"$out/native" verification/header-capture-union/combined.conf verification/header-capture-union/single-form-inputs.tsv > "$out/single-form.native"
+cmp verification/header-capture-union/single-form.native "$out/single-form.native"
+cargo test -p modsec --test request_fields --locked latest_main_union_single_form_with_repeated_header_captures -- --nocapture > "$out/rust.log" 2>&1

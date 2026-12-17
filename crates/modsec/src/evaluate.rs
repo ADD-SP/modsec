@@ -606,21 +606,6 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
     })
 }
 
-// Only this ordinary positive form-name pattern joins capture-effect replay.
-// Keep physical contexts intact for plural metadata, and project pairs at replay.
-fn ordinary_form_name_capture(rule: &Rule) -> bool {
-    !rule.chain
-        && !rule.multi_match
-        && matches!(&rule.condition,
-        RuleCondition::RequestVariables { selectors, negated: false, operator, updated_target_indices, .. }
-        if selectors.len() == 1 && updated_target_indices.is_empty()
-            && rule.actions.iter().any(|action| matches!(action, RuleAction::Capture))
-            && !matches!(operator, MethodOperator::Regex { negated: true, .. })
-            && selectors[0].split_once(':').is_some_and(|(family, key)|
-                family.eq_ignore_ascii_case("ARGS_POST_NAMES")
-                    && key.starts_with('/') && key.ends_with('/')))
-}
-
 fn ordinary_query_effect_selector(selector: &str) -> bool {
     selector.split_once(':').is_some_and(|(family, key)| {
         ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
@@ -879,7 +864,6 @@ pub(super) fn request_headers(
                         if (selectors.len() == 1
                             && selectors.iter().all(|selector| {
                                 ordinary_query_effect_selector(selector)
-                                    || ordinary_form_name_capture(rule)
                                     || selector.eq_ignore_ascii_case("ARGS_NAMES")
                                     || selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                     || selector.eq_ignore_ascii_case("ARGS_POST_NAMES")
@@ -903,10 +887,7 @@ pub(super) fn request_headers(
                     && matches!(condition,
                     RuleCondition::RequestVariables { selectors, .. }
                     if selectors.iter().any(|selector| selector.split_once(':')
-                        .is_some_and(|(family, key)| !key.is_empty()
-                            && (family.eq_ignore_ascii_case("ARGS_POST")
-                                || (family.eq_ignore_ascii_case("ARGS_POST_NAMES")
-                                    && key.starts_with('/') && key.ends_with('/'))))));
+                        .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_POST") && !key.is_empty())));
                 let query_candidate_effects = query_chain_effects || ordinary_query_effects;
                 // Combined/form name patterns keep their capture paired with
                 // the same dictionary-group candidate as singular match context.
@@ -4121,14 +4102,7 @@ pub(super) fn request_headers(
                 // Ordinary replay finishes at the first operator-traversal candidate.
                 // Retain that capture even when no TX assignment needs replay.
                 if ordinary_query_capture_replay
-                    && let Some((final_captures, final_subject)) =
-                        if ordinary_form_name_capture(rule) {
-                            bare_name_context_indices(matched_values)
-                                .last()
-                                .and_then(|index| query_round_captures.get(*index))
-                        } else {
-                            query_round_captures.last()
-                        }
+                    && let Some((final_captures, final_subject)) = query_round_captures.last()
                 {
                     captures = final_captures.clone();
                     capture_subject = final_subject.clone();
@@ -4260,7 +4234,7 @@ pub(super) fn request_headers(
                             }
                         } else if reverse_named_argument_effects {
                             candidate_contexts.reverse();
-                        } else if bare_named_argument_effects || ordinary_form_name_capture(rule) {
+                        } else if bare_named_argument_effects {
                             candidate_contexts = bare_name_context_indices(matched_values)
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
