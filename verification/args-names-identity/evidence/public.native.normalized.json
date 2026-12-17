@@ -1,0 +1,46 @@
+{
+  "records": [
+    {
+      "tx": "public",
+      "snapshot": "p1",
+      "rule": 224700,
+      "message": "rambutan",
+      "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+    },
+    {
+      "tx": "public",
+      "snapshot": "p2",
+      "rule": 224700,
+      "message": "rambutan",
+      "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+    },
+    {
+      "tx": "public",
+      "snapshot": "final",
+      "rule": 224700,
+      "message": "rambutan",
+      "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+    },
+    {
+      "tx": "public",
+      "snapshot": "final",
+      "rule": 224701,
+      "message": "rambutan",
+      "logdata": "TX:saved=ARGS_NAMES:RamBuTan"
+    }
+  ],
+  "statuses": [
+    "STATUS public uri 1",
+    "STATUS public p1 1",
+    "STATUS public p2 1",
+    "STATUS public p3 1",
+    "STATUS public p4 1",
+    "STATUS public p5 1",
+    "STATUS negative uri 1",
+    "STATUS negative p1 1",
+    "STATUS negative p2 1",
+    "STATUS negative p3 1",
+    "STATUS negative p4 1",
+    "STATUS negative p5 1"
+  ]
+}

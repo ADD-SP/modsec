@@ -1,0 +1,2 @@
+public	POST	/orchard?RamBuTan=rose	Fig=amber
+negative	POST	/orchard?Fig=RamBuTan	Fig=amber

@@ -1363,7 +1363,16 @@ pub(super) fn request_headers(
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
-                                            name.extend_from_slice(candidate);
+                                            // The selected value carries the source field key.
+                                            // Do not rediscover identity by comparing its value:
+                                            // distinct fields can have equal names/values, and
+                                            // transformation rounds need not equal source bytes.
+                                            name.extend_from_slice(
+                                                value
+                                                    .key
+                                                    .as_ref()
+                                                    .map_or(value.bytes.as_ref(), |key| *key),
+                                            );
                                             name
                                         }
                                         _ if !selector.contains(':')
@@ -1424,6 +1433,8 @@ pub(super) fn request_headers(
                                                 && keyed_request_context_selector
                                                     .is_none_or(|prior| selector_index > prior))
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
+                                            || (selector.eq_ignore_ascii_case("ARGS_NAMES")
+                                                && !chain_member)
                                             || (bare_argument_name_collection && !chain_member)
                                             || (unkeyed_header_collection && !chain_member))
                                     {
