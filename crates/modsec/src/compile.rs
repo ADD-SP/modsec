@@ -3490,9 +3490,14 @@ pub(super) fn compile(
                     compiled_targets,
                     ..
                 } => {
+                    if let Some(compiled) = compiled_targets {
+                        let position = selectors.len();
+                        compiled
+                            .append_positioned(&addition, &[position])
+                            .map_err(|error| LoadError::new(line, error.to_string()))?;
+                    }
                     updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
-                    *compiled_targets = None;
                 }
                 _ => {
                     return Err(LoadError::unsupported(

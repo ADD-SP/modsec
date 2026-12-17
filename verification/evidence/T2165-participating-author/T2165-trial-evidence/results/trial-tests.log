@@ -1,0 +1,31 @@
+   Compiling modsec v0.1.0 (/tmp/T2165-trial/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 4.31s
+     Running tests/multi_match.rs (/workspace/target/debug/build/modsec/1aa58ced62ac862c/out/multi_match-1aa58ced62ac862c)
+
+running 13 tests
+test mixed_query_method_multi_match_replays_successful_rounds ... ok
+test multi_match_exposes_successive_transforms_once_to_later_rules ... ok
+test multi_match_still_rejects_ip_conditions ... ok
+test named_argument_count_multi_match_checks_original_and_ordered_intermediate_rounds ... ok
+test named_query_multi_match_orders_physical_occurrences_before_transform_rounds ... ok
+test named_argument_count_multi_match_retains_original_and_checks_repeated_rounds_once ... ok
+test ordinary_query_success_rounds_replay_capture_actions_and_retained_records ... ok
+test ordinary_query_multi_match_preserves_success_multiplicity_and_controls ... ok
+test repeated_and_identity_rounds_run_actions_only_once_and_none_resets ... ok
+test rules_without_multi_match_keep_final_transform_only_semantics ... ok
+test scalar_method_identity_multi_match_does_not_duplicate_success_effects ... ok
+test scalar_method_multi_match_replays_distinct_successful_transformations ... ok
+test scalar_tx_multi_match_checks_each_round_without_mutating_value ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/replay_design_trial.rs (/workspace/target/debug/build/modsec/54a9a12e6e2777f1/out/replay_design_trial-54a9a12e6e2777f1)
+
+running 4 tests
+test mixed_actions_execute_once_around_adjacent_runs ... ok
+test ordinary_named_query_replays_capture_dependent_assignments_per_occurrence ... ok
+test query_chain_and_single_assignment_are_unchanged ... ok
+test equal_pear_order_and_fresh_transactions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

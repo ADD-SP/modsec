@@ -1,0 +1,120 @@
+LOAD_OK
+TX 0
+URI_RETURN 1
+PHASE 1 1
+CALLBACK 223303 Peach true
+RETAIN 223303 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:06 +0000] 179749452654.498270  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/peach-rule-inherited-early-audit.conf"] [line "5"] [id "223303"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452654.498270"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+RETAIN 223303 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:06 +0000] 179749452654.498270  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/peach-rule-inherited-early-audit.conf"] [line "5"] [id "223303"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452654.498270"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223303 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:06 +0000] 179749452654.498270  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/peach-rule-inherited-early-audit.conf"] [line "5"] [id "223303"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452654.498270"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END
+TX 1
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:06 +0000] 179749452689.523277  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:06 +0000] 179749452689.523277  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:06 +0000] 179749452689.523277  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+TX 2
+URI_RETURN 1
+PHASE 1 1
+CALLBACK 223303 Peach true
+RETAIN 223303 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:06 +0000] 179749452690.918243  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/peach-rule-inherited-early-audit.conf"] [line "5"] [id "223303"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452690.918243"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+RETAIN 223303 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:06 +0000] 179749452690.918243  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/peach-rule-inherited-early-audit.conf"] [line "5"] [id "223303"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452690.918243"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223303 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:06 +0000] 179749452690.918243  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/peach-rule-inherited-early-audit.conf"] [line "5"] [id "223303"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452690.918243"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END

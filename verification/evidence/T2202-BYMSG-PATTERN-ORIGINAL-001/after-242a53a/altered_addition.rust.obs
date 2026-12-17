@@ -1,0 +1,13 @@
+OBS 0 body 220242 later-orchard 0|empty|none
+OBS 1 body 220242 later-orchard 0|empty|none
+OBS 2 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA
+OBS 2 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/
+OBS 3 headers 220241 orchard-label ARGS_GET:supplement|PAPAYA
+OBS 3 body 220242 later-orchard 1|PAPAYA|ARGS_GET:supplement
+OBS 4 headers 220241 orchard-label ARGS_GET:supplement|PAPAYA
+OBS 4 body 220242 later-orchard 2|PAPAYA|ARGS_GET:supplement
+OBS 5 headers 220241 orchard-label ARGS_GET:supplement|PAPAYA
+OBS 5 body 220242 later-orchard 2|PAPAYA|ARGS_GET:supplement
+OBS 6 body 220242 later-orchard 0|empty|none
+OBS 7 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA
+OBS 7 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/

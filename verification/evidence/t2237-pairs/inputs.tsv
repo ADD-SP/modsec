@@ -1,0 +1,8 @@
+added	GET	/orchard?added=PEAR
+original	GET	/orchard?original=PEAR
+both	GET	/orchard?original=PEAR&added=PEAR
+miss	GET	/orchard?added=PLUM
+empty	GET	/orchard
+altered_value	GET	/orchard?added=FIG
+wrong_method	POST	/other?added=PEAR
+fresh	GET	/orchard?added=PLUM

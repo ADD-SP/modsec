@@ -1,0 +1,6 @@
+[package]
+name = "audit-default-pairs"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+modsec = { path = "../baseline/crates/modsec" }

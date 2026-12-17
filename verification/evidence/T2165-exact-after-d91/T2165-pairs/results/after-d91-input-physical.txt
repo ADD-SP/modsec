@@ -1,0 +1,7 @@
+/tmp/T2165-pairs/inputs/altered.conf inode=1213110 bytes=1056
+/tmp/T2165-pairs/inputs/basket.uris inode=1213106 bytes=549
+/tmp/T2165-pairs/inputs/crate.uris inode=1213109 bytes=570
+/tmp/T2165-pairs/inputs/multimatch.conf inode=1213104 bytes=1070
+/tmp/T2165-pairs/inputs/nocapture.conf inode=1213107 bytes=1051
+/tmp/T2165-pairs/inputs/ordinary.conf inode=1213108 bytes=1059
+/tmp/T2165-pairs/inputs/public.conf inode=1213105 bytes=288

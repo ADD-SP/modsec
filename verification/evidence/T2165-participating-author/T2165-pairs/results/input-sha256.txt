@@ -1,0 +1,7 @@
+24a1a3fe0b5118dd524a600907716e181d5367cfe0b915c605c7bc1117995fae  /tmp/T2165-pairs/inputs/altered.conf
+f8071512decd909acb6b2bbfb3d5d2ffcc637e3c7739869f2b6a09c870fdd804  /tmp/T2165-pairs/inputs/basket.uris
+da0ba20d4644e31b7862c59b746e771fc4bac07fff305f218368cba0fdfe37c9  /tmp/T2165-pairs/inputs/crate.uris
+efca57d93f53cfc0b8d4b0efdd69b6c3a60aaef61aea932ae09bca13928a692d  /tmp/T2165-pairs/inputs/multimatch.conf
+a8ba75dba46f4a91c48ba53b28858485477923bff84f126c34782b201fa8239d  /tmp/T2165-pairs/inputs/nocapture.conf
+3f859eb730ad9996190c1fe05f8f5d3ee1d7c3d4aebff741864294dc0586e4b0  /tmp/T2165-pairs/inputs/ordinary.conf
+dab04a899c88fb26da6b202a5586fb63518ff4fc228b33c45f808535933e7935  /tmp/T2165-pairs/inputs/public.conf

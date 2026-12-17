@@ -1,0 +1,507 @@
+[
+  {
+    "fixture": "count",
+    "native_rows": 7,
+    "rust_rows": 7,
+    "equal": true,
+    "executions": [
+      {
+        "engine": "rust",
+        "argv": [
+          "cargo",
+          "run",
+          "--locked",
+          "--manifest-path",
+          "/tmp/t2201-after/Cargo.toml",
+          "-p",
+          "modsec",
+          "--example",
+          "t2201_pair",
+          "--",
+          "/tmp/t2201-pair/fixtures/count.conf",
+          "/tmp/t2201-pair/fixtures/original.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/count.conf",
+            "device": 74,
+            "inode": 530350,
+            "size": 238,
+            "sha256": "1aad2962c6e7b3118ac80f8fc61a18c56738fd5d9a011422eed85be543e5e3e3"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/original.tsv",
+            "device": 74,
+            "inode": 530353,
+            "size": 261,
+            "sha256": "fc40ebca34bb88e7b7d1f22783cb6a9b20b93ca8b1b9a66c317559431abeb7dc"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/count.conf",
+            "device": 74,
+            "inode": 530350,
+            "size": 238,
+            "sha256": "1aad2962c6e7b3118ac80f8fc61a18c56738fd5d9a011422eed85be543e5e3e3"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/original.tsv",
+            "device": 74,
+            "inode": 530353,
+            "size": 261,
+            "sha256": "fc40ebca34bb88e7b7d1f22783cb6a9b20b93ca8b1b9a66c317559431abeb7dc"
+          }
+        ]
+      },
+      {
+        "engine": "native",
+        "argv": [
+          "/tmp/t2201-pair/native",
+          "/tmp/t2201-pair/fixtures/count.conf",
+          "/tmp/t2201-pair/fixtures/original.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/count.conf",
+            "device": 74,
+            "inode": 530350,
+            "size": 238,
+            "sha256": "1aad2962c6e7b3118ac80f8fc61a18c56738fd5d9a011422eed85be543e5e3e3"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/original.tsv",
+            "device": 74,
+            "inode": 530353,
+            "size": 261,
+            "sha256": "fc40ebca34bb88e7b7d1f22783cb6a9b20b93ca8b1b9a66c317559431abeb7dc"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/count.conf",
+            "device": 74,
+            "inode": 530350,
+            "size": 238,
+            "sha256": "1aad2962c6e7b3118ac80f8fc61a18c56738fd5d9a011422eed85be543e5e3e3"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/original.tsv",
+            "device": 74,
+            "inode": 530353,
+            "size": 261,
+            "sha256": "fc40ebca34bb88e7b7d1f22783cb6a9b20b93ca8b1b9a66c317559431abeb7dc"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "pattern",
+    "native_rows": 26,
+    "rust_rows": 26,
+    "equal": false,
+    "executions": [
+      {
+        "engine": "rust",
+        "argv": [
+          "cargo",
+          "run",
+          "--locked",
+          "--manifest-path",
+          "/tmp/t2201-after/Cargo.toml",
+          "-p",
+          "modsec",
+          "--example",
+          "t2201_pair",
+          "--",
+          "/tmp/t2201-pair/fixtures/pattern.conf",
+          "/tmp/t2201-pair/fixtures/controls.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/pattern.conf",
+            "device": 74,
+            "inode": 530351,
+            "size": 349,
+            "sha256": "f57557d971f0dee9f1fb3b177fe7a8a118c642f1d38f4f2f1d537099536d9f11"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/pattern.conf",
+            "device": 74,
+            "inode": 530351,
+            "size": 349,
+            "sha256": "f57557d971f0dee9f1fb3b177fe7a8a118c642f1d38f4f2f1d537099536d9f11"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ]
+      },
+      {
+        "engine": "native",
+        "argv": [
+          "/tmp/t2201-pair/native",
+          "/tmp/t2201-pair/fixtures/pattern.conf",
+          "/tmp/t2201-pair/fixtures/controls.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/pattern.conf",
+            "device": 74,
+            "inode": 530351,
+            "size": 349,
+            "sha256": "f57557d971f0dee9f1fb3b177fe7a8a118c642f1d38f4f2f1d537099536d9f11"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/pattern.conf",
+            "device": 74,
+            "inode": 530351,
+            "size": 349,
+            "sha256": "f57557d971f0dee9f1fb3b177fe7a8a118c642f1d38f4f2f1d537099536d9f11"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "literal",
+    "native_rows": 26,
+    "rust_rows": 26,
+    "equal": true,
+    "executions": [
+      {
+        "engine": "rust",
+        "argv": [
+          "cargo",
+          "run",
+          "--locked",
+          "--manifest-path",
+          "/tmp/t2201-after/Cargo.toml",
+          "-p",
+          "modsec",
+          "--example",
+          "t2201_pair",
+          "--",
+          "/tmp/t2201-pair/fixtures/literal.conf",
+          "/tmp/t2201-pair/fixtures/controls.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/literal.conf",
+            "device": 74,
+            "inode": 530349,
+            "size": 348,
+            "sha256": "058a51a940102de550f9f35ee24e3c184e0a3291bc01577cb4007ce6e93a90b2"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/literal.conf",
+            "device": 74,
+            "inode": 530349,
+            "size": 348,
+            "sha256": "058a51a940102de550f9f35ee24e3c184e0a3291bc01577cb4007ce6e93a90b2"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ]
+      },
+      {
+        "engine": "native",
+        "argv": [
+          "/tmp/t2201-pair/native",
+          "/tmp/t2201-pair/fixtures/literal.conf",
+          "/tmp/t2201-pair/fixtures/controls.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/literal.conf",
+            "device": 74,
+            "inode": 530349,
+            "size": 348,
+            "sha256": "058a51a940102de550f9f35ee24e3c184e0a3291bc01577cb4007ce6e93a90b2"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/literal.conf",
+            "device": 74,
+            "inode": 530349,
+            "size": 348,
+            "sha256": "058a51a940102de550f9f35ee24e3c184e0a3291bc01577cb4007ce6e93a90b2"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "whole",
+    "native_rows": 26,
+    "rust_rows": 26,
+    "equal": true,
+    "executions": [
+      {
+        "engine": "rust",
+        "argv": [
+          "cargo",
+          "run",
+          "--locked",
+          "--manifest-path",
+          "/tmp/t2201-after/Cargo.toml",
+          "-p",
+          "modsec",
+          "--example",
+          "t2201_pair",
+          "--",
+          "/tmp/t2201-pair/fixtures/whole.conf",
+          "/tmp/t2201-pair/fixtures/controls.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/whole.conf",
+            "device": 74,
+            "inode": 530348,
+            "size": 338,
+            "sha256": "bd605ebb9a00a4d848ce77b71c501549a1688626605ad3b5e67059b6740f1b63"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/whole.conf",
+            "device": 74,
+            "inode": 530348,
+            "size": 338,
+            "sha256": "bd605ebb9a00a4d848ce77b71c501549a1688626605ad3b5e67059b6740f1b63"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ]
+      },
+      {
+        "engine": "native",
+        "argv": [
+          "/tmp/t2201-pair/native",
+          "/tmp/t2201-pair/fixtures/whole.conf",
+          "/tmp/t2201-pair/fixtures/controls.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/whole.conf",
+            "device": 74,
+            "inode": 530348,
+            "size": 338,
+            "sha256": "bd605ebb9a00a4d848ce77b71c501549a1688626605ad3b5e67059b6740f1b63"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/whole.conf",
+            "device": 74,
+            "inode": 530348,
+            "size": 338,
+            "sha256": "bd605ebb9a00a4d848ce77b71c501549a1688626605ad3b5e67059b6740f1b63"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "fixture": "renamed",
+    "native_rows": 26,
+    "rust_rows": 26,
+    "equal": false,
+    "executions": [
+      {
+        "engine": "rust",
+        "argv": [
+          "cargo",
+          "run",
+          "--locked",
+          "--manifest-path",
+          "/tmp/t2201-after/Cargo.toml",
+          "-p",
+          "modsec",
+          "--example",
+          "t2201_pair",
+          "--",
+          "/tmp/t2201-pair/fixtures/renamed.conf",
+          "/tmp/t2201-pair/fixtures/controls.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/renamed.conf",
+            "device": 74,
+            "inode": 530347,
+            "size": 348,
+            "sha256": "803bef04639a5934d1d4061b288e80bdc027fe2f7e7f4a5cc71d3bd425c35b24"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/renamed.conf",
+            "device": 74,
+            "inode": 530347,
+            "size": 348,
+            "sha256": "803bef04639a5934d1d4061b288e80bdc027fe2f7e7f4a5cc71d3bd425c35b24"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ]
+      },
+      {
+        "engine": "native",
+        "argv": [
+          "/tmp/t2201-pair/native",
+          "/tmp/t2201-pair/fixtures/renamed.conf",
+          "/tmp/t2201-pair/fixtures/controls.tsv"
+        ],
+        "cwd": "/tmp/t2201-after",
+        "exit": 0,
+        "filesBefore": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/renamed.conf",
+            "device": 74,
+            "inode": 530347,
+            "size": 348,
+            "sha256": "803bef04639a5934d1d4061b288e80bdc027fe2f7e7f4a5cc71d3bd425c35b24"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ],
+        "filesAfter": [
+          {
+            "path": "/tmp/t2201-pair/fixtures/renamed.conf",
+            "device": 74,
+            "inode": 530347,
+            "size": 348,
+            "sha256": "803bef04639a5934d1d4061b288e80bdc027fe2f7e7f4a5cc71d3bd425c35b24"
+          },
+          {
+            "path": "/tmp/t2201-pair/fixtures/controls.tsv",
+            "device": 74,
+            "inode": 530352,
+            "size": 480,
+            "sha256": "0f5178b60a01f8efc29420ba8ed9e980edd0fecbc57e4532ee253a76da9030d4"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,170 @@
+[
+  {
+    "endpoint": "native",
+    "fixture": "altered_digit",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "altered_digit",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "altered_dot",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "altered_dot",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "bare_target",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "case_key",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "case_key",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "double",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "double",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "exact_public",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "exact_public",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "id_control",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "id_control",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "lower_directive",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "no_update",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "no_update",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "quoted_space",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "quoted_space",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "single",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "single",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "tabs",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "tabs",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "tag_control",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "tag_quoted_control",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "tag_quoted_control",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "unmatched_key",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "after",
+    "fixture": "unmatched_key",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  },
+  {
+    "endpoint": "native",
+    "fixture": "upper_directive",
+    "asserted_snapshots": 16,
+    "outcome": "pass"
+  }
+]

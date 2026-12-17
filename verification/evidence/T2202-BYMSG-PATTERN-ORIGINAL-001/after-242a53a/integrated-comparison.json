@@ -1,0 +1,196 @@
+[
+  {
+    "fixture": "altered_addition",
+    "equal": false,
+    "differing_ordered_rows": [
+      {
+        "native": "OBS 2 headers 220241 orchard-label ARGS_GET:crate_37|PAPAYA",
+        "rust": "OBS 2 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA"
+      },
+      {
+        "native": "OBS 2 body 220242 later-orchard 1|PAPAYA|ARGS_GET:crate_37",
+        "rust": "OBS 2 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/"
+      },
+      {
+        "native": "OBS 7 headers 220241 orchard-label ARGS_GET:crate_37|PAPAYA",
+        "rust": "OBS 7 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA"
+      },
+      {
+        "native": "OBS 7 body 220242 later-orchard 1|PAPAYA|ARGS_GET:crate_37",
+        "rust": "OBS 7 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/"
+      }
+    ],
+    "native_stable_vs_ffab478": true,
+    "native_load": [
+      "LOAD 3 bytes=540 error="
+    ],
+    "native_return_values": [
+      "body 1",
+      "connection 1",
+      "headers 1",
+      "uri 1"
+    ],
+    "rust_stable_vs_ffab478": true,
+    "rust_load": [
+      "LOAD accepted bytes=540"
+    ],
+    "rust_return_values": [
+      "body Continue",
+      "connection Continue",
+      "headers Continue"
+    ]
+  },
+  {
+    "fixture": "altered_literaladdition",
+    "equal": true,
+    "differing_ordered_rows": [],
+    "native_stable_vs_ffab478": true,
+    "native_load": [
+      "LOAD 3 bytes=539 error="
+    ],
+    "native_return_values": [
+      "body 1",
+      "connection 1",
+      "headers 1",
+      "uri 1"
+    ],
+    "rust_stable_vs_ffab478": true,
+    "rust_load": [
+      "LOAD accepted bytes=539"
+    ],
+    "rust_return_values": [
+      "body Continue",
+      "connection Continue",
+      "headers Continue"
+    ]
+  },
+  {
+    "fixture": "altered_noaddition",
+    "equal": false,
+    "differing_ordered_rows": [
+      {
+        "native": "OBS 2 headers 220241 orchard-label ARGS_GET:crate_37|PAPAYA",
+        "rust": "OBS 2 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA"
+      },
+      {
+        "native": "OBS 2 body 220242 later-orchard 1|PAPAYA|ARGS_GET:crate_37",
+        "rust": "OBS 2 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/"
+      },
+      {
+        "native": "OBS 4 headers 220241 orchard-label ARGS_GET:crate_37|PAPAYA",
+        "rust": "OBS 4 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA"
+      },
+      {
+        "native": "OBS 4 body 220242 later-orchard 1|PAPAYA|ARGS_GET:crate_37",
+        "rust": "OBS 4 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/"
+      },
+      {
+        "native": "OBS 5 headers 220241 orchard-label ARGS_GET:crate_37|PAPAYA",
+        "rust": "OBS 5 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA"
+      },
+      {
+        "native": "OBS 5 body 220242 later-orchard 1|PAPAYA|ARGS_GET:crate_37",
+        "rust": "OBS 5 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/"
+      },
+      {
+        "native": "OBS 7 headers 220241 orchard-label ARGS_GET:crate_37|PAPAYA",
+        "rust": "OBS 7 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA"
+      },
+      {
+        "native": "OBS 7 body 220242 later-orchard 1|PAPAYA|ARGS_GET:crate_37",
+        "rust": "OBS 7 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/"
+      }
+    ],
+    "native_stable_vs_ffab478": true,
+    "native_load": [
+      "LOAD 3 bytes=477 error="
+    ],
+    "native_return_values": [
+      "body 1",
+      "connection 1",
+      "headers 1",
+      "uri 1"
+    ],
+    "rust_stable_vs_ffab478": true,
+    "rust_load": [
+      "LOAD accepted bytes=477"
+    ],
+    "rust_return_values": [
+      "body Continue",
+      "connection Continue",
+      "headers Continue"
+    ]
+  },
+  {
+    "fixture": "target_addition",
+    "equal": true,
+    "differing_ordered_rows": [],
+    "native_stable_vs_ffab478": true,
+    "native_load": [
+      "LOAD 3 bytes=402 error="
+    ],
+    "native_return_values": [
+      "body 1",
+      "connection 1",
+      "headers 1",
+      "uri 1"
+    ],
+    "rust_stable_vs_ffab478": true,
+    "rust_load": [
+      "LOAD accepted bytes=402"
+    ],
+    "rust_return_values": [
+      "body Continue",
+      "connection Continue",
+      "headers Continue"
+    ]
+  },
+  {
+    "fixture": "target_literaladdition",
+    "equal": true,
+    "differing_ordered_rows": [],
+    "native_stable_vs_ffab478": true,
+    "native_load": [
+      "LOAD 3 bytes=401 error="
+    ],
+    "native_return_values": [
+      "body 1",
+      "connection 1",
+      "headers 1",
+      "uri 1"
+    ],
+    "rust_stable_vs_ffab478": true,
+    "rust_load": [
+      "LOAD accepted bytes=401"
+    ],
+    "rust_return_values": [
+      "body Continue",
+      "connection Continue",
+      "headers Continue"
+    ]
+  },
+  {
+    "fixture": "target_noaddition",
+    "equal": true,
+    "differing_ordered_rows": [],
+    "native_stable_vs_ffab478": true,
+    "native_load": [
+      "LOAD 3 bytes=346 error="
+    ],
+    "native_return_values": [
+      "body 1",
+      "connection 1",
+      "headers 1",
+      "uri 1"
+    ],
+    "rust_stable_vs_ffab478": true,
+    "rust_load": [
+      "LOAD accepted bytes=346"
+    ],
+    "rust_return_values": [
+      "body Continue",
+      "connection Continue",
+      "headers Continue"
+    ]
+  }
+]

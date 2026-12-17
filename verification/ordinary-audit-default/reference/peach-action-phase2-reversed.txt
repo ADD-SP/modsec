@@ -1,0 +1,121 @@
+LOAD_OK
+TX 0
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452764.299414  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+CALLBACK 223334 Peach false
+RETAIN 223334 Peach true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452764.299414  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-phase2-reversed.conf"] [line "6"] [id "223334"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452764.299414"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223334 Peach true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452764.299414  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-phase2-reversed.conf"] [line "6"] [id "223334"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452764.299414"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+TX 1
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452737.641692  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+CALLBACK 223334 Peach false
+RETAIN 223334 Peach true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452737.641692  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-phase2-reversed.conf"] [line "6"] [id "223334"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/pear"] [unique_id "179749452737.641692"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223334 Peach true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452737.641692  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-phase2-reversed.conf"] [line "6"] [id "223334"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/pear"] [unique_id "179749452737.641692"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+TX 2
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452797.015498  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+CALLBACK 223334 Peach false
+RETAIN 223334 Peach true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452797.015498  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-phase2-reversed.conf"] [line "6"] [id "223334"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452797.015498"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223334 Peach true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452797.015498  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-phase2-reversed.conf"] [line "6"] [id "223334"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452797.015498"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END

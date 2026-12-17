@@ -1,0 +1,66 @@
+LOAD	OK
+NATIVE_COUNT	5
+SETUP	added	1	1
+RETURN	added	1	1
+MSG	added	1	0	223702	method-control	
+MSG	added	1	1	223703	uri-control	
+RETURN	added	2	1
+MSG	added	2	0	223702	method-control	
+MSG	added	2	1	223703	uri-control	
+MSG	added	2	2	223705	later	hits=0;saved=empty
+SETUP	original	1	1
+RETURN	original	1	1
+MSG	original	1	0	223702	method-control	
+MSG	original	1	1	223703	uri-control	
+MSG	original	1	2	223704	fruit-added	ARGS_GET:original=PEAR
+RETURN	original	2	1
+MSG	original	2	0	223702	method-control	
+MSG	original	2	1	223703	uri-control	
+MSG	original	2	2	223704	fruit-added	ARGS_GET:original=PEAR
+MSG	original	2	3	223705	later	hits=1;saved=ARGS_GET:original
+SETUP	both	1	1
+RETURN	both	1	1
+MSG	both	1	0	223702	method-control	
+MSG	both	1	1	223703	uri-control	
+MSG	both	1	2	223704	fruit-added	ARGS_GET:original=PEAR
+RETURN	both	2	1
+MSG	both	2	0	223702	method-control	
+MSG	both	2	1	223703	uri-control	
+MSG	both	2	2	223704	fruit-added	ARGS_GET:original=PEAR
+MSG	both	2	3	223705	later	hits=1;saved=ARGS_GET:original
+SETUP	miss	1	1
+RETURN	miss	1	1
+MSG	miss	1	0	223702	method-control	
+MSG	miss	1	1	223703	uri-control	
+RETURN	miss	2	1
+MSG	miss	2	0	223702	method-control	
+MSG	miss	2	1	223703	uri-control	
+MSG	miss	2	2	223705	later	hits=0;saved=empty
+SETUP	empty	1	1
+RETURN	empty	1	1
+MSG	empty	1	0	223702	method-control	
+MSG	empty	1	1	223703	uri-control	
+RETURN	empty	2	1
+MSG	empty	2	0	223702	method-control	
+MSG	empty	2	1	223703	uri-control	
+MSG	empty	2	2	223705	later	hits=0;saved=empty
+SETUP	altered_value	1	1
+RETURN	altered_value	1	1
+MSG	altered_value	1	0	223702	method-control	
+MSG	altered_value	1	1	223703	uri-control	
+RETURN	altered_value	2	1
+MSG	altered_value	2	0	223702	method-control	
+MSG	altered_value	2	1	223703	uri-control	
+MSG	altered_value	2	2	223705	later	hits=0;saved=empty
+SETUP	wrong_method	1	1
+RETURN	wrong_method	1	1
+RETURN	wrong_method	2	1
+MSG	wrong_method	2	0	223705	later	hits=0;saved=empty
+SETUP	fresh	1	1
+RETURN	fresh	1	1
+MSG	fresh	1	0	223702	method-control	
+MSG	fresh	1	1	223703	uri-control	
+RETURN	fresh	2	1
+MSG	fresh	2	0	223702	method-control	
+MSG	fresh	2	1	223703	uri-control	
+MSG	fresh	2	2	223705	later	hits=0;saved=empty

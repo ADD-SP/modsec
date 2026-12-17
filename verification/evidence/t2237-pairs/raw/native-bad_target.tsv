@@ -1,0 +1,1 @@
+LOAD	ERR	Rules error. File: /tmp/t2237-pairs/fixtures/bad_target.conf. Line: 8. Column: 59. Expecting a variable, got:  :  NO_SUCH_FRUIT:added"

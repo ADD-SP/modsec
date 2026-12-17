@@ -1,0 +1,5 @@
+Source exported cleanly using git archive b5fd7616dd459f812f452df8d2efb03c9b64df58 from /workspace into /tmp/t2220-after.
+Only client.rs added as examples/t2220pairs.rs; product untouched.
+Actual task workspace.base cd21cd512eeef727eb708a4be38dfc74f6d7387b verified get_task.
+Prior scratch directory was absent after workspace restart. Original archive 2370d625-f67c-49be-9e0d-c7ade57dad49 restored; archive SHA256 80150e24c883ce00aa77fa705d4d28b0105a8532db3954b7fbbf5bddd71de22c.
+All eight input/client SHA256 entries verified unchanged. Physical inode continuity across restart unavailable. Restored shared physical input files used, not setup.py/regenerated or similar inputs. Native and BEFORE measurements reused without rerun.

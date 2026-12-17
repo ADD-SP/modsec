@@ -1,0 +1,122 @@
+[
+  {
+    "fixture": "altered_addition.conf",
+    "identities": [
+      {
+        "path": "/tmp/t2202-delivery/fixtures/altered_addition.conf",
+        "dev": 104,
+        "ino": 6854943,
+        "sha256": "c9d64c119fcc4f3810b2be29161d31c7e7a043d89699a1497fa31f59b7312422"
+      },
+      {
+        "path": "/tmp/t2202-delivery/fixtures/altered.tsv",
+        "dev": 104,
+        "ino": 6854942,
+        "sha256": "d1d7cd1f7e3b8469ad6ff7a79182c8e3c613c9e8828a00c41d949d8ff78c8873"
+      }
+    ],
+    "native_rows": 13,
+    "rust_rows": 13,
+    "equal": false
+  },
+  {
+    "fixture": "altered_literaladdition.conf",
+    "identities": [
+      {
+        "path": "/tmp/t2202-delivery/fixtures/altered_literaladdition.conf",
+        "dev": 104,
+        "ino": 6854939,
+        "sha256": "5cf34e225ff4e1b4f60c451596ed354a5ecefdcd6fe07986c8b6600ee6cbf3b8"
+      },
+      {
+        "path": "/tmp/t2202-delivery/fixtures/altered.tsv",
+        "dev": 104,
+        "ino": 6854942,
+        "sha256": "d1d7cd1f7e3b8469ad6ff7a79182c8e3c613c9e8828a00c41d949d8ff78c8873"
+      }
+    ],
+    "native_rows": 13,
+    "rust_rows": 13,
+    "equal": true
+  },
+  {
+    "fixture": "altered_noaddition.conf",
+    "identities": [
+      {
+        "path": "/tmp/t2202-delivery/fixtures/altered_noaddition.conf",
+        "dev": 104,
+        "ino": 6854946,
+        "sha256": "197d80dc468a99a423a6c1a1ef44bbcc2ceb088cdea459f9b953d415127c2fa2"
+      },
+      {
+        "path": "/tmp/t2202-delivery/fixtures/altered.tsv",
+        "dev": 104,
+        "ino": 6854942,
+        "sha256": "d1d7cd1f7e3b8469ad6ff7a79182c8e3c613c9e8828a00c41d949d8ff78c8873"
+      }
+    ],
+    "native_rows": 12,
+    "rust_rows": 12,
+    "equal": false
+  },
+  {
+    "fixture": "target_addition.conf",
+    "identities": [
+      {
+        "path": "/tmp/t2202-delivery/fixtures/target_addition.conf",
+        "dev": 104,
+        "ino": 6854940,
+        "sha256": "8c710a412c6edcd306e8d7a5ae4a95c11c54f7acd7447f2be8d89ec38f5b29c2"
+      },
+      {
+        "path": "/tmp/t2202-delivery/fixtures/target.tsv",
+        "dev": 104,
+        "ino": 6854945,
+        "sha256": "0e01aecdfc05f1a528452fb2d6a36d430a8ee61f60ed2b60b729c97f478d5207"
+      }
+    ],
+    "native_rows": 10,
+    "rust_rows": 10,
+    "equal": true
+  },
+  {
+    "fixture": "target_literaladdition.conf",
+    "identities": [
+      {
+        "path": "/tmp/t2202-delivery/fixtures/target_literaladdition.conf",
+        "dev": 104,
+        "ino": 6854944,
+        "sha256": "1b5d7669c41c64f02a31fa4896fb1c1984b24f1d56e1453a1d57f8db043cf2a7"
+      },
+      {
+        "path": "/tmp/t2202-delivery/fixtures/target.tsv",
+        "dev": 104,
+        "ino": 6854945,
+        "sha256": "0e01aecdfc05f1a528452fb2d6a36d430a8ee61f60ed2b60b729c97f478d5207"
+      }
+    ],
+    "native_rows": 10,
+    "rust_rows": 10,
+    "equal": true
+  },
+  {
+    "fixture": "target_noaddition.conf",
+    "identities": [
+      {
+        "path": "/tmp/t2202-delivery/fixtures/target_noaddition.conf",
+        "dev": 104,
+        "ino": 6854941,
+        "sha256": "17faae7030e26c0dcafd64e329dd6cf43b1338acd11a753e31a5d6bac9c01280"
+      },
+      {
+        "path": "/tmp/t2202-delivery/fixtures/target.tsv",
+        "dev": 104,
+        "ino": 6854945,
+        "sha256": "0e01aecdfc05f1a528452fb2d6a36d430a8ee61f60ed2b60b729c97f478d5207"
+      }
+    ],
+    "native_rows": 8,
+    "rust_rows": 8,
+    "equal": true
+  }
+]

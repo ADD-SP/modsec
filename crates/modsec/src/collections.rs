@@ -22,6 +22,7 @@ pub(crate) enum StorageKey {
     Legacy(Collection, String),
     ScopedGlobal(String, String),
     ScopedResource(String, String),
+    UnboundResource(String),
 }
 type CollectionValues = HashMap<StorageKey, Entry>;
 
@@ -615,6 +616,47 @@ mod global_binding_tests {
 }
 
 impl CollectionStore {
+    pub(crate) fn set_unbound_resource(
+        &self,
+        member: &str,
+        value: Vec<u8>,
+    ) -> Result<(), CollectionError> {
+        self.store_or_update_global_key(StorageKey::UnboundResource(member.to_owned()), value)
+    }
+
+    pub(crate) fn add_unbound_resource_numeric(
+        &self,
+        member: &str,
+        operand: &[u8],
+    ) -> Result<(), CollectionError> {
+        let delta = decimal_prefix(operand).ok_or(CollectionError::InvalidNumericValue)?;
+        let storage_key = StorageKey::UnboundResource(member.to_owned());
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        let entry = values.entry(storage_key).or_insert(Entry {
+            value: None,
+            expires_at: None,
+        });
+        let current = entry.value.as_deref().and_then(decimal_prefix).unwrap_or(0);
+        entry.value = Some(
+            current
+                .checked_add(delta)
+                .ok_or(CollectionError::NumericOverflow)?
+                .to_string()
+                .into_bytes(),
+        );
+        Ok(())
+    }
+
+    pub(crate) fn get_unbound_resource(
+        &self,
+        member: &str,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.get_global_key(StorageKey::UnboundResource(member.to_owned()))
+    }
+
     fn add_resource_numeric(
         &self,
         key: &str,

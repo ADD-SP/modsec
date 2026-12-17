@@ -1,0 +1,10 @@
+positive	POST	/grove?Pear=amber&Kumquat=gold&Kumquat=sweet	Sapote=ripe&Fig=dry&Sapote=soft
+negative	POST	/grove?Pear=Kumquat&Fig=kumquat	Plum=Sapote&Melon=sapote
+equals-first-upper	POST	/grove?KUMQUAT=one&Kumquat=two&kumquat=three	SAPOTE=one&Sapote=two&sapote=three
+equals-first-lower	POST	/grove?kumquat=three&Kumquat=two&KUMQUAT=one	sapote=three&Sapote=two&SAPOTE=one
+empty-name	POST	/grove?=kumquat	 =sapote
+empty-values	POST	/grove?Kumquat=	Sapote=
+absent	GET	/grove	
+empty	POST	/grove?	
+altered	POST	/grove?Mango=one	Mango=two
+positive-again	POST	/grove?Kumquat=gold	Sapote=ripe

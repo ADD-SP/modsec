@@ -1,0 +1,39 @@
+LOAD accepted bytes=238
+INPUT 0 GET /orchard?hamper_37=QUINCE&hamper_82=DAMSON
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 219330, message: Some("count-two"), logdata: Some("2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 219330 count-two 2
+RETURN 0 body Continue
+INPUT 1 GET /orchard?hamper_37=FIG&hamper_82=DAMSON
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 219330, message: Some("count-two"), logdata: Some("2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 219330 count-two 2
+RETURN 1 body Continue
+INPUT 2 GET /orchard?other_37=QUINCE
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RETURN 2 body Continue
+INPUT 3 GET /orchard?hamper_37=QUINCE&hamper_37=DAMSON
+RETURN 3 connection Continue
+RETURN 3 headers Continue
+RAW 3 headers RuleMessage { rule_id: 219330, message: Some("count-two"), logdata: Some("2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 headers 219330 count-two 2
+RAW 3 headers RuleMessage { rule_id: 219331, message: Some("literal-count-two"), logdata: Some("2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 headers 219331 literal-count-two 2
+RETURN 3 body Continue
+INPUT 4 GET /orchard?hamper_37=DAMSON&hamper_37=QUINCE
+RETURN 4 connection Continue
+RETURN 4 headers Continue
+RAW 4 headers RuleMessage { rule_id: 219330, message: Some("count-two"), logdata: Some("2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 219330 count-two 2
+RAW 4 headers RuleMessage { rule_id: 219331, message: Some("literal-count-two"), logdata: Some("2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 219331 literal-count-two 2
+RETURN 4 body Continue
+INPUT 5 GET /orchard?hamper_37=QUINCE&hamper_82=DAMSON
+RETURN 5 connection Continue
+RETURN 5 headers Continue
+RAW 5 headers RuleMessage { rule_id: 219330, message: Some("count-two"), logdata: Some("2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 headers 219330 count-two 2
+RETURN 5 body Continue

@@ -1,0 +1,18 @@
+[
+  {
+    "case": "count-bound",
+    "both_load": true,
+    "both_complete": true,
+    "equal_ordered_messages": true,
+    "native_snapshots": 92,
+    "rust_snapshots": 92
+  },
+  {
+    "case": "count-default-selected",
+    "both_load": true,
+    "both_complete": true,
+    "equal_ordered_messages": true,
+    "native_snapshots": 92,
+    "rust_snapshots": 92
+  }
+]
