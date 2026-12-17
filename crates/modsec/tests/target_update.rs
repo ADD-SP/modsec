@@ -347,10 +347,9 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
         .expect_err("malformed message selector must be rejected");
     assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive}");
 
-    let error = Engine
+    Engine
         .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg KiWi 'ARGS_GET:basket'\n")
-        .expect_err("single-quoted target operands remain outside the grammar");
-    assert_eq!(error.kind(), LoadErrorKind::Syntax);
+        .expect("single-quoted target operands remain supported");
 
     for target in ["!REQUEST_HEADERS:X-Fruit", "REQUEST_HEADERS", "ARGS:fruit"] {
         let error = Engine

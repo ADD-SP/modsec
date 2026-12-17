@@ -3431,7 +3431,7 @@ pub(super) fn compile(
         }
         let addition = format!(
             "{}:{}",
-            parsed[0].variable,
+            parsed[0].variable.to_ascii_uppercase(),
             parsed[0].selector.map_or("", |selector| selector)
         );
         for rule in &mut grouped {
@@ -3477,7 +3477,7 @@ pub(super) fn compile(
         let addition = format!(
             "{}:{}",
             parsed[0].variable,
-            parsed[0].selector.unwrap_or("").to_ascii_lowercase()
+            parsed[0].selector.unwrap_or("")
         );
         for rule in &mut grouped {
             if rule.message.as_deref() != Some(message.as_str()) {
