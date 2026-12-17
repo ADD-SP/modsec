@@ -207,7 +207,8 @@ mod tests {
         let rules = Engine
             .load(concat!(
                 "SecRuleEngine On\n",
-                "SecRule REQUEST_METHOD \"@streq POST\" \"id:6510,phase:1,pass,log\"\n",
+                "SecRule REQUEST_URI \"@streq /fruit/item\" \"id:6510,phase:1,pass,log,msg:'uri-observed'\"\n",
+                "SecRule REQUEST_HEADERS:X-Fruit \"@streq apple\" \"id:6511,phase:1,pass,log,msg:'header-observed'\"\n",
             ))
             .unwrap();
         let headers = [
@@ -217,14 +218,45 @@ mod tests {
             },
             Header {
                 name: b"X-Fruit",
+                value: b"apple",
+            },
+        ];
+        let mut tx = rules
+            .transaction(Request::with_uri(b"POST", b"/fruit/item\xff").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages = tx.messages();
+        assert_eq!(messages.len(), 1, "only repeated-header value should match");
+        assert_eq!(messages[0].rule_id, 6511);
+        assert_eq!(messages[0].message.as_deref(), Some("header-observed"));
+
+        // Positive control: changing only the URI makes its exact-match record observable.
+        let mut uri_control =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit/item").with_headers(&headers));
+        assert_eq!(
+            uri_control.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(uri_control.messages().len(), 2);
+        assert_eq!(uri_control.messages()[0].rule_id, 6510);
+
+        // Altered repeated-header control: neither value is apple, so no header record.
+        let pears = [
+            Header {
+                name: b"X-Fruit",
+                value: b"pear",
+            },
+            Header {
+                name: b"X-Fruit",
                 value: b"pear",
             },
         ];
-        let mut tx =
-            rules.transaction(Request::with_uri(b"POST", b"/fruit/\xff").with_headers(&headers));
-        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert_eq!(tx.messages().len(), 1);
-        assert_eq!(tx.messages()[0].rule_id, 6510);
+        let mut header_control =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit/item\xff").with_headers(&pears));
+        assert_eq!(
+            header_control.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert!(header_control.messages().is_empty());
     }
 
     #[test]
