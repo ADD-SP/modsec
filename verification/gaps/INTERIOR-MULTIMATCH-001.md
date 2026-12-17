@@ -107,3 +107,7 @@ See [TERMINAL-QUERY-ROUNDS-2559](TERMINAL-QUERY-ROUNDS-2559.md) for the public
 both observations. This is associated with this member-round scheduling root
 cause rather than counted as a new unrelated gap. Interior regressions remain.
 Standalone message scheduling is separately assigned to T-2560.
+
+## Layered public follow-up (T-2582, 2026-12-17)
+
+Retain this broader record **open with limits**; the linked receipts do not enumerate independent confirmation of every earlier member/effect variant. Do not collapse its root-cause history into a blanket message-delivery closure. Public #1227 [7820582525](https://github.com/ADD-SP/modsec/pull/1227#issuecomment-7820582525) confirms the original corrected minimal interior stream at main `029c38c1a8ea14c5784d2d21f04437e06ff6f96d`, while discovering distinct terminal/ordered-delivery residuals. #1231 [7821046088](https://github.com/ADD-SP/modsec/pull/1231#issuecomment-7821046088) confirms the bounded terminal extension at `cd9d479feb2ea2ac08109d537347b224831c03c9`; #1232 [7821870830](https://github.com/ADD-SP/modsec/pull/1232#issuecomment-7821870830) adds finite standalone/composed controls at `5590e8479c82f6a1d4ad59ac2207a97659e7f812`. The narrower linked records now carry their own scoped closure decisions and permanent-regression citations. Earlier explicit-member-metadata and arbitrary non-TX limits remain; no tests/assertions changed. See [layered note](../../docs/ordinary-delivery-compatibility.md).

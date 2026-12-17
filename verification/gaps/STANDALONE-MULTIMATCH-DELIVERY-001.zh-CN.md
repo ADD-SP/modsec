@@ -1,6 +1,6 @@
 # STANDALONE-MULTIMATCH-DELIVERY-001
 
-- 类别：语义差异。状态：本地已修正，等待独立主线集成复验。
+- 类别：语义差异。状态：已关闭本记录的普通独立规则交付范围；独立集成确认见下文。
 - 任务：T-2560。独立发现来源：公开 #1227 评论 7820582525 的第 3 项，观测版本 `029c38c1a8ea14c5784d2d21f04437e06ff6f96d`。
 - 复现基线：`1aecb789e298e4276db34a365a5c678b9045542d`；证据/回归检查点：`fcca5e45792b8e15d98bdf404bc1b6c751216926`。
 - 范围：普通正向、独立、单选择器查询参数/方法/URI multiMatch 请求轮次的消息交付，不改变求值或轮次调度。
@@ -42,3 +42,21 @@
 本次协调未新增生产逻辑、依赖、轮次调度或 unsafe/FFI 修改；原有范围限制及
 尚待集成复验的状态不变。命令：
 `cargo test -p modsec --test message_logging --locked standalone_delivery_and_multipart_name_replay_remain_independent`。
+
+## 公开证据处置（T-2582，2026-12-17）
+
+只关闭记录的有限普通独立规则交付范围。修复 [#1232](https://github.com/ADD-SP/modsec/pull/1232)
+已合并，PR head 为 `ea59d158c21ff701d284095a5cbad35490f4ef36`。
+独立集成[记录 7821870830](https://github.com/ADD-SP/modsec/pull/1232#issuecomment-7821870830)
+实测主线 `5590e8479c82f6a1d4ad59ac2207a97659e7f812`，不是本次文档版本或历史 head 重跑。
+公开第 3 项的保留/交付 azalea 相同，Rust 旧 messages() 仍为空，非 multiMatch 对照为空。
+108 配对执行（54 输入、双模式、每次四事务、五阶段）还对照了普通文本表单名称组合，
+补足审查 6400523881 先前缺失的有限组合参考，不声称更广 multipart 兼容。
+永久共享模块 `message_logging::standalone_round_delivery` 与组合回归
+`standalone_delivery_and_multipart_name_replay_remain_independent` 见上文及公开 PR；
+独立[审查 6400523881](https://github.com/ADD-SP/modsec/pull/1232#pullrequestreview-6400523881)
+记录回归评估并撤回先前源码范围异议，历史未隐藏。
+原输入、缩减、双方观测、命令、版本与限制保留原位置；公开集成记录索引不可变源/原始输出证据。
+本次未打开制品或执行客户端/测试，不把旧证据标成新测量。先前待确认文字仅保留作者当时历史，
+由此有限处置取代；排除范围与更广兼容仍未验证，不算通过或隐含关闭。
+见[双语分层说明](../../docs/ordinary-delivery-compatibility.zh-CN.md)。
