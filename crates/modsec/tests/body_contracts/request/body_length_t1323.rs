@@ -1,6 +1,6 @@
 use modsec::{Engine, Header, Outcome, Request};
 
-const RULES: &str = include_str!("../../../verification/gaps/evidence/T1323/rules.conf");
+const RULES: &str = include_str!("../../../../../verification/gaps/evidence/T1323/rules.conf");
 
 #[test]
 fn phase_two_length_candidate_is_measured_after_body_processing() {
