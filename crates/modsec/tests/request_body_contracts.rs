@@ -26,3 +26,6 @@ mod xml_origin_trial;
 
 #[path = "request_body_contracts/multipart_file_metadata.rs"]
 mod multipart_file_metadata;
+
+#[path = "request_body_contracts/ordinary_text_projection.rs"]
+mod ordinary_text_projection;

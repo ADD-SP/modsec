@@ -1001,17 +1001,47 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            // In retained message text ModSecurity projects a collection macro
-            // as its first value (rather than the collection's numeric count).
-            // Resolve against the transaction's current request snapshot: query
-            // arguments are available in phase 1, while body arguments appear
-            // only after request-body processing.
-            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
+            // Ordinary argument collections project their first member when bare,
+            // and their last selected member when keyed. Resolve against the
+            // current phase snapshot so multipart and urlencoded fields share
+            // the same byte-preserving argument projection.
+            let separator = reference
+                .as_bytes()
+                .iter()
+                .position(|b| matches!(b, b':' | b'.'));
+            let family = separator.map_or(reference, |index| &reference[..index]);
+            if [
+                "ARGS",
+                "ARGS_GET",
+                "ARGS_POST",
+                "ARGS_NAMES",
+                "ARGS_GET_NAMES",
+                "ARGS_POST_NAMES",
+                "MULTIPART_NAME",
+            ]
+            .iter()
+            .any(|name| family.eq_ignore_ascii_case(name))
+            {
+                let mut selector = reference.as_bytes().to_vec();
+                if let Some(index) = separator {
+                    if index + 1 == selector.len() {
+                        return Err(StateError::InvalidMacro(reference.to_owned()));
+                    }
+                    selector[index] = b':';
+                }
                 if let Some(request) = request
-                    && let Some(value) = crate::RequestVariables::resolve(request, b"ARGS_NAMES")
-                        .and_then(|values| values.into_iter().next())
+                    && let Some(values) = crate::RequestVariables::try_resolve(request, &selector)
+                        .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
+                    && let Some(value) = if separator.is_some() {
+                        values.last()
+                    } else {
+                        values.first()
+                    }
                 {
-                    output.extend_from_slice(value.bytes.as_ref());
+                    output.extend_from_slice(&value.bytes);
                 }
                 remaining = &after[end + 1..];
                 continue;
@@ -1406,25 +1436,6 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            // ARGS_NAMES is a collection for rule target evaluation, but v3.0.17
-            // textual macro expansion projects its first available name (or
-            // empty text when the collection has no members).
-            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
-                if let Some(request) = request
-                    && let Some(values) =
-                        crate::RequestVariables::try_resolve(request, b"ARGS_NAMES").map_err(
-                            |source| StateError::VariableResolution {
-                                reference: reference.to_owned(),
-                                source: std::sync::Arc::new(source),
-                            },
-                        )?
-                    && let Some(value) = values.first()
-                {
-                    output.extend_from_slice(&value.bytes);
-                }
-                remaining = &after[end + 1..];
-                continue;
-            }
             // Scalar request variables (including aggregate argument sizes)
             // use the same resolver as ordinary rule targets. Preserve the
             // resolver's byte representation and surface resolver failures.
@@ -1463,57 +1474,6 @@ impl TransactionState {
                     }
                 } else {
                     output.extend_from_slice(&values[0].bytes);
-                }
-                remaining = &after[end + 1..];
-                continue;
-            }
-            let argument_source = if reference_bytes.get(..4).is_some_and(|prefix| {
-                prefix.eq_ignore_ascii_case(b"ARGS")
-                    && reference_bytes
-                        .get(4)
-                        .is_some_and(|separator| matches!(separator, b':' | b'.'))
-            }) {
-                Some((None, &reference_bytes[5..]))
-            } else if reference_bytes
-                .get(..9)
-                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET:"))
-                || reference_bytes
-                    .get(..9)
-                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET."))
-            {
-                Some((Some(true), &reference_bytes[9..]))
-            } else if reference_bytes
-                .get(..10)
-                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST:"))
-                || reference_bytes
-                    .get(..10)
-                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST."))
-            {
-                Some((Some(false), &reference_bytes[10..]))
-            } else {
-                None
-            };
-            if let Some((source, name)) = argument_source {
-                if name.is_empty() {
-                    return Err(StateError::InvalidMacro(reference.to_owned()));
-                }
-                let req =
-                    request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                let arguments: Vec<&crate::Argument<'_>> = match source {
-                    Some(true) => req.query_arguments().unwrap_or(&[]).iter().collect(),
-                    Some(false) => req.form_arguments().unwrap_or(&[]).iter().collect(),
-                    None => req
-                        .combined_argument_slices()
-                        .into_iter()
-                        .flat_map(|args| args.iter())
-                        .collect(),
-                };
-                if let Some(value) = arguments
-                    .into_iter()
-                    .rev()
-                    .find(|argument| argument.name.eq_ignore_ascii_case(name))
-                {
-                    output.extend_from_slice(value.value);
                 }
                 remaining = &after[end + 1..];
                 continue;
