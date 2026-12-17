@@ -5986,13 +5986,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|s| s.part == AuditLogPart::C)
                 .and_then(|s| s.request_body)
                 .unwrap_or_default();
+            let body = self
+                .request_body_decision
+                .filter(|decision| {
+                    decision.inspection_enabled()
+                        && decision.exceeds_limit()
+                        && self.ruleset.request_body_policy.action
+                            == request_body::BodyLimitAction::ProcessPartial
+                })
+                .map_or(body, |decision| decision.inspected_body());
             let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
             // Native JSON decodes request bodies as text and writes line breaks
             // using visible hexadecimal escapes, unlike response bodies.
             let body = body.replace("\r", "\\x0d").replace("\n", "\\x0a");
             out.push_str(",\"body\":");
             quoted(&mut out, &body);
-            out.push_str(&format!(",\"body_len\":{}", body.len()));
         }
         out.push_str("},\"response\":{\"http_code\":");
         out.push_str(&status.to_string());
@@ -6003,10 +6011,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|s| s.part == AuditLogPart::E)
                 .and_then(|s| s.response_body)
                 .unwrap_or_default();
+            let body = if self.ruleset.response_body_access
+                && self.ruleset.response_body_limit > 0
+                && body.len() > self.ruleset.response_body_limit
+                && self.ruleset.response_body_limit_action
+                    == request_body::BodyLimitAction::ProcessPartial
+            {
+                self.retained_response_body()
+                    .filter(|retained| retained.len() < body.len())
+                    .unwrap_or(body)
+            } else {
+                body
+            };
             let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
             out.push_str(",\"body\":");
             quoted(&mut out, body);
-            out.push_str(&format!(",\"body_len\":{}", body.len()));
         }
         out.push_str("}}}\n");
         Ok(Some(out.into_bytes()))
