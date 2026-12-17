@@ -196,7 +196,7 @@ fn composed_route_rejects_unsupported_default_and_keeps_origin() {
             "ok.conf",
             "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
         ),
-        ConfigSource::new("bad.conf", "SecDefaultAction \"phase:2,pass,log\"\n"),
+        ConfigSource::new("bad.conf", "SecDefaultAction \"phase:2,deny,log\"\n"),
     ];
     let error = Engine.load_sources_composed(&units).unwrap_err();
     assert!(
@@ -239,9 +239,42 @@ fn composed_default_continuation_does_not_cross_source_units_or_accept_unsupport
     assert!(Engine.load_sources_composed(&sources).is_err());
     let unsupported = [ConfigSource::new(
         "unsupported.conf",
-        "SecDefaultAction \"phase:2,pass,log,\\\n    t:lowercase\"\n",
+        "SecDefaultAction \"phase:2,deny,log,\\\n    t:lowercase\"\n",
     )];
     assert!(Engine.load_sources_composed(&unsupported).is_err());
+}
+
+#[test]
+fn later_phase_defaults_compose_by_phase_and_preserve_order_and_reset() {
+    let units = [
+        ConfigSource::new(
+            "p1.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new(
+            "p2a.conf",
+            "SecDefaultAction \"phase:2,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new(
+            "p2b.conf",
+            "SecDefaultAction \"phase:2,pass,log,t:uppercase\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            concat!(
+                "SecRule REQUEST_METHOD \"@streq pear\" \"id:995089,phase:1,msg:'phase one control'\"\n",
+                "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:995090,phase:2,msg:'phase two'\"\n",
+                "SecRule REQUEST_METHOD \"@streq PeAr\" \"id:995091,phase:2,msg:'reset',t:none\"\n",
+            ),
+        ),
+    ];
+    let rules = Engine.load_sources_composed(&units).unwrap();
+    let mut tx = rules.transaction(Request::new("PeAr"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().any(|m| m.rule_id == 995089));
+    tx.process_request_body().unwrap();
+    assert!(tx.messages().iter().any(|m| m.rule_id == 995090));
+    assert!(tx.messages().iter().any(|m| m.rule_id == 995091));
 }
 
 #[test]

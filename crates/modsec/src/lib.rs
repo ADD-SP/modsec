@@ -2474,11 +2474,11 @@ impl Engine {
     }
 
     /// Compile ordinary configuration source units in order, composing their
-    /// phase-one `SecDefaultAction` transformation lists. Each unit may contain
-    /// at most one default, restricted to `phase:1,pass,log` and `t:lowercase`,
+    /// phase-indexed `SecDefaultAction` transformation lists. Each unit may contain
+    /// at most one default, restricted to `phase:1..=5,pass,log` and `t:lowercase`,
     /// `t:uppercase`, `t:trim`, or `t:hexEncode`. The listed transformations
-    /// are concatenated in source-unit and declaration order and applied to
-    /// rules without explicit transformations. All other directives and rules
+    /// are concatenated in source-unit and declaration order within their phase
+    /// and applied to rules without explicit transformations. All other directives and rules
     /// are parsed and compiled normally; this is not a general emulation of
     /// repeated native ruleset loading. Includes are not expanded.
     ///
@@ -2499,7 +2499,10 @@ impl Engine {
         units: &[ConfigSource<'_>],
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
-        let mut transforms = Vec::new();
+        // Defaults are scoped by phase. Merge declarations from distinct
+        // physical units only within their own phase, preserving order.
+        let mut transforms: [Vec<String>; 6] = std::array::from_fn(|_| Vec::new());
+        let mut phases_seen = [false; 6];
         let mut rewritten = Vec::with_capacity(units.len());
         let mut origin = None;
         let mut origin_unit = None;
@@ -2540,8 +2543,7 @@ impl Engine {
                                 source: LoadError::new(index + 1, error.to_string()),
                             }
                         })?;
-                    if default.phase != crate::defaults::Phase::RequestHeaders
-                        || default.disruptive != crate::defaults::DisruptiveAction::Pass
+                    if default.disruptive != crate::defaults::DisruptiveAction::Pass
                         || !default.log
                         || default.audit_log
                         || default.status != 403
@@ -2561,7 +2563,7 @@ impl Engine {
                             path: unit.path.clone(),
                             source: LoadError::unsupported(
                                 index + 1,
-                                "composed defaults support only phase:1, pass, log, and lowercase/uppercase/trim/hexEncode transformations",
+                                "composed defaults support only pass, log, and lowercase/uppercase/trim/hexEncode transformations",
                             ),
                         });
                     }
@@ -2570,7 +2572,8 @@ impl Engine {
                         origin_unit = Some(rewritten.len());
                         origin_line = Some(index);
                     }
-                    transforms.extend(default.transformations);
+                    phases_seen[default.phase as usize] = true;
+                    transforms[default.phase as usize].extend(default.transformations);
                     let record_end = logical_lines
                         .get(logical_index + 1)
                         .map_or(unit.text.len(), |next| next.start_byte());
@@ -2585,19 +2588,27 @@ impl Engine {
             rewritten.push((unit.path.clone(), kept.join("\n")));
         }
         if let Some(path) = origin {
-            let mut default = String::from("SecDefaultAction \"phase:1,pass,log");
-            for transform in transforms {
-                default.push_str(",t:");
-                default.push_str(&transform);
-            }
-            default.push('\"');
+            let defaults: Vec<_> = transforms
+                .iter()
+                .enumerate()
+                .filter(|(phase, _)| phases_seen[*phase])
+                .map(|(phase, ts)| {
+                    let mut default = format!("SecDefaultAction \"phase:{phase},pass,log");
+                    for transform in ts {
+                        default.push_str(",t:");
+                        default.push_str(transform);
+                    }
+                    default.push('\"');
+                    default
+                })
+                .collect();
             if let (Some(unit), Some(line)) = (origin_unit, origin_line) {
                 let physical: Vec<_> = rewritten[unit].1.split('\n').map(str::to_owned).collect();
                 let mut physical = physical;
-                physical[line] = default;
+                physical.splice(line..=line, defaults);
                 rewritten[unit].1 = physical.join("\n");
             } else {
-                rewritten.push((path, default));
+                rewritten.push((path, defaults.join("\n")));
             }
         }
         let sources: Vec<_> = rewritten
