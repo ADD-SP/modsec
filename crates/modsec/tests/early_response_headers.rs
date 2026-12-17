@@ -224,7 +224,7 @@ fn wildcard_and_case_variant_controls_remain_separate_from_logdata() {
     ];
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule RESPONSE_HEADERS:/^X-.*$/ \"@rx .*\" \"id:981380,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        "SecRule RESPONSE_HEADERS:/^X-.*$/ \"@rx .*\" \"id:981380,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.wildcard_name=%{MATCHED_VAR_NAME},setvar:TX.wildcard_value=%{MATCHED_VAR}\"\n",
         "SecRule RESPONSE_HEADERS:/^X-Basket$/ \"@streq kumquat\" \"id:981381,phase:1,pass,setvar:TX.case=matched\"\n",
         "SecRule &RESPONSE_HEADERS_NAMES:/^X-Basket$/ \"@ge 0\" \"id:981382,phase:1,pass,setvar:TX.regex_count=%{MATCHED_VAR}\"\n",
         "SecRule &RESPONSE_HEADERS:X-Basket \"@ge 0\" \"id:981383,phase:1,pass,setvar:TX.literal_count=%{MATCHED_VAR}\"\n",
@@ -239,6 +239,16 @@ fn wildcard_and_case_variant_controls_remain_separate_from_logdata() {
         .collect();
     assert_eq!(logs.len(), 1);
     assert_eq!(logs[0], "RESPONSE_HEADERS:X-Basket=nectarine");
+    // Retained data and explicit captures both reflect the actual final
+    // successful wildcard candidate, not merely an emitted-message prefix.
+    assert_eq!(
+        tx.tx_get("wildcard_name").unwrap(),
+        Some(b"RESPONSE_HEADERS:X-Basket".as_slice())
+    );
+    assert_eq!(
+        tx.tx_get("wildcard_value").unwrap(),
+        Some(b"nectarine".as_slice())
+    );
     // Anchored selector value matching is independent of retained-logdata
     // selection and counts; preserve the native-positive case separately.
     assert_eq!(tx.tx_get("case").unwrap(), Some(b"matched".as_slice()));
