@@ -1,0 +1,155 @@
+---RsQwOuHF---A--
+[17/Dec/2026:03:55:19 +0000] quince-a 198.51.100.61 7257 198.51.100.62 8097
+---RsQwOuHF---B--
+PATCH /crate/quince?tray=4 HTTP/1.1
+Host: fruit.invalid
+X-Harvest: quince
+
+---RsQwOuHF---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---RsQwOuHF---H--
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `2' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "7"] [id "96304"] [rev ""] [msg "fruit quince first"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-a"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `2' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "8"] [id "96305"] [rev ""] [msg "fruit quince second"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-a"] [ref ""]
+
+---RsQwOuHF---Z--
+
+---JyX469DA---A--
+[17/Dec/2026:03:55:19 +0000] quince-a 198.51.100.61 7257 198.51.100.62 8097
+---JyX469DA---B--
+PATCH /crate/quince?tray=4 HTTP/1.1
+Host: fruit.invalid
+X-Harvest: quince
+
+---JyX469DA---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---JyX469DA---H--
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `2' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "7"] [id "96304"] [rev ""] [msg "fruit quince first"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-a"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `2' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "8"] [id "96305"] [rev ""] [msg "fruit quince second"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-a"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `3' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "7"] [id "96304"] [rev ""] [msg "fruit quince first"] [data "count=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-a"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `3' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "8"] [id "96305"] [rev ""] [msg "fruit quince second"] [data "count=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-a"] [ref ""]
+
+---JyX469DA---Z--
+
+---DJ3HoHnH---A--
+[17/Dec/2026:03:55:19 +0000] guava-c 198.51.100.61 7257 198.51.100.62 8097
+---DJ3HoHnH---B--
+OPTIONS /crate/fruit?tray=4 HTTP/1.1
+Host: fruit.invalid
+X-Harvest: guava
+
+---DJ3HoHnH---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---DJ3HoHnH---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `guava' against variable `REQUEST_HEADERS:X-Harvest' (Value: `guava' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "9"] [id "96401"] [rev ""] [msg "fruit guava"] [data "count=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/fruit"] [unique_id "guava-c"] [ref "v68,5"]
+
+---DJ3HoHnH---Z--
+
+---4Qn5xkSN---A--
+[17/Dec/2026:03:55:19 +0000] guava-c 198.51.100.61 7257 198.51.100.62 8097
+---4Qn5xkSN---B--
+OPTIONS /crate/fruit?tray=4 HTTP/1.1
+Host: fruit.invalid
+X-Harvest: guava
+
+---4Qn5xkSN---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---4Qn5xkSN---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `guava' against variable `REQUEST_HEADERS:X-Harvest' (Value: `guava' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "9"] [id "96401"] [rev ""] [msg "fruit guava"] [data "count=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/fruit"] [unique_id "guava-c"] [ref "v68,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `guava' against variable `REQUEST_HEADERS:X-Harvest' (Value: `guava' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "9"] [id "96401"] [rev ""] [msg "fruit guava"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/fruit"] [unique_id "guava-c"] [ref "v68,5"]
+
+---4Qn5xkSN---Z--
+
+---cqJ1jYG2---A--
+[17/Dec/2026:03:55:19 +0000] guava-c 198.51.100.61 7257 198.51.100.62 8097
+---cqJ1jYG2---B--
+OPTIONS /crate/fruit?tray=4 HTTP/1.1
+Host: fruit.invalid
+X-Harvest: guava
+
+---cqJ1jYG2---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---cqJ1jYG2---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `guava' against variable `REQUEST_HEADERS:X-Harvest' (Value: `guava' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "9"] [id "96401"] [rev ""] [msg "fruit guava"] [data "count=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/fruit"] [unique_id "guava-c"] [ref "v68,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `guava' against variable `REQUEST_HEADERS:X-Harvest' (Value: `guava' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "9"] [id "96401"] [rev ""] [msg "fruit guava"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/fruit"] [unique_id "guava-c"] [ref "v68,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `guava' against variable `REQUEST_HEADERS:X-Harvest' (Value: `guava' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "9"] [id "96401"] [rev ""] [msg "fruit guava"] [data "count=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/fruit"] [unique_id "guava-c"] [ref "v68,5"]
+
+---cqJ1jYG2---Z--
+
+---Xm6dtKm7---A--
+[17/Dec/2026:03:55:19 +0000] quince-d 198.51.100.61 7257 198.51.100.62 8097
+---Xm6dtKm7---B--
+PATCH /crate/quince?tray=4 HTTP/1.1
+Host: fruit.invalid
+X-Harvest: quince
+
+---Xm6dtKm7---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---Xm6dtKm7---H--
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `2' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "7"] [id "96304"] [rev ""] [msg "fruit quince first"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-d"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `2' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "8"] [id "96305"] [rev ""] [msg "fruit quince second"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-d"] [ref ""]
+
+---Xm6dtKm7---Z--
+
+---bnMQ59f9---A--
+[17/Dec/2026:03:55:19 +0000] quince-d 198.51.100.61 7257 198.51.100.62 8097
+---bnMQ59f9---B--
+PATCH /crate/quince?tray=4 HTTP/1.1
+Host: fruit.invalid
+X-Harvest: quince
+
+---bnMQ59f9---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---bnMQ59f9---H--
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `2' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "7"] [id "96304"] [rev ""] [msg "fruit quince first"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-d"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `2' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "8"] [id "96305"] [rev ""] [msg "fruit quince second"] [data "count=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-d"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `3' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "7"] [id "96304"] [rev ""] [msg "fruit quince first"] [data "count=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-d"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `2' against variable `TX:count' (Value: `3' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "8"] [id "96305"] [rev ""] [msg "fruit quince second"] [data "count=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/crate/quince"] [unique_id "quince-d"] [ref ""]
+
+---bnMQ59f9---Z--
+
+---ZQCVAcqn---A--
+[17/Dec/2026:03:55:19 +0000] peach-e 198.51.100.61 7257 198.51.100.62 8097
+---ZQCVAcqn---B--
+GET /basket/peach HTTP/1.1
+Host: fruit.invalid
+X-Harvest: peach
+
+---ZQCVAcqn---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---ZQCVAcqn---H--
+ModSecurity: Warning. Matched "Operator `Ge' with parameter `3' against variable `TX:peach' (Value: `3' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "11"] [id "96403"] [rev ""] [msg "fruit peach"] [data "count=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/peach"] [unique_id "peach-e"] [ref ""]
+
+---ZQCVAcqn---Z--
+
+---T7mCg0CB---A--
+[17/Dec/2026:03:55:19 +0000] mango-g 198.51.100.61 7257 198.51.100.62 8097
+---T7mCg0CB---B--
+GET /basket/mango HTTP/1.1
+Host: fruit.invalid
+X-Harvest: mango
+
+---T7mCg0CB---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---T7mCg0CB---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `mango' against variable `REQUEST_HEADERS:X-Harvest' (Value: `mango' ) [file "/tmp/late2138/evidence/RelevantOnly.conf"] [line "13"] [id "96405"] [rev ""] [msg "fruit mango"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/mango"] [unique_id "mango-g"] [ref "v58,5"]
+
+---T7mCg0CB---Z--
+

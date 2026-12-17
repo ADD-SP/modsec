@@ -7025,8 +7025,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// phase-five evaluator against the transaction's retained inputs and state.
     /// Matching rules therefore append messages and apply their actions again
     /// (including transaction-variable updates). The transaction remains
-    /// finalized afterward: this does not reopen request/response attachments or
-    /// recompute audit selection. Finalized audit inspection and serialization
+    /// finalized afterward: this does not reopen request/response attachments.
+    /// Audit selection is refreshed after successful reevaluation, making late
+    /// relevance available through the existing host-facing audit view. Finalized audit inspection and serialization
     /// are observational and do not themselves rerun rules.
     ///
     /// This preserves the legacy idempotent behavior of repeated
@@ -7046,6 +7047,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.logging_processed = false;
             let outcome = self.process_logging_evaluation();
             self.logging_processed = true;
+            if outcome.is_ok() {
+                self.refresh_audit_decision()?;
+            }
             outcome
         };
         self.observe_result(5, &result);
@@ -7125,41 +7129,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.write_debug_event("Audit log engine was not set.")?;
             self.debug_audit_engine_notice_written = true;
         }
-        self.audit_decision = Some(
-            match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
-                AuditEngineMode::Off => false,
-                AuditEngineMode::On => true,
-                AuditEngineMode::RelevantOnly => {
-                    // v3.0.17 saves a RelevantOnly transaction when either its
-                    // response status is selected or it has a rule message not
-                    // suppressed by `noauditlog`. This is independent of a
-                    // message's `audit_logging` policy annotation.
-                    let rule_event = self
-                        .messages
-                        .iter()
-                        .any(|message| message.audit_logging != Some(false));
-                    if rule_event {
-                        true
-                    } else if let Some(status) = self.request.response_status() {
-                        let regex =
-                            self.ruleset
-                                .audit_relevant_status
-                                .as_ref()
-                                .map_err(|error| {
-                                    TransactionError::InvalidAuditRelevantStatus(error.clone())
-                                })?;
-                        regex
-                            .is_match(status.to_string().as_bytes())
-                            .map_err(|error| {
-                                TransactionError::InvalidAuditRelevantStatus(error.to_string())
-                            })?
-                    } else {
-                        false
-                    }
-                }
-            },
-        );
+        self.refresh_audit_decision()?;
         Ok(outcome)
+    }
+
+    fn refresh_audit_decision(&mut self) -> Result<(), TransactionError> {
+        let selected = match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
+            AuditEngineMode::Off => false,
+            AuditEngineMode::On => true,
+            AuditEngineMode::RelevantOnly => {
+                // v3.0.17 saves a RelevantOnly transaction when either its
+                // response status is selected or it has a rule message not
+                // suppressed by `noauditlog`. This is independent of a
+                // message's `audit_logging` policy annotation.
+                let rule_event = self
+                    .messages
+                    .iter()
+                    .any(|message| message.audit_logging != Some(false));
+                if rule_event {
+                    true
+                } else if let Some(status) = self.request.response_status() {
+                    let regex = self
+                        .ruleset
+                        .audit_relevant_status
+                        .as_ref()
+                        .map_err(|error| {
+                            TransactionError::InvalidAuditRelevantStatus(error.clone())
+                        })?;
+                    regex
+                        .is_match(status.to_string().as_bytes())
+                        .map_err(|error| {
+                            TransactionError::InvalidAuditRelevantStatus(error.to_string())
+                        })?
+                } else {
+                    false
+                }
+            }
+        };
+        self.audit_decision = Some(self.audit_decision.unwrap_or(false) || selected);
+        Ok(())
     }
 
     fn observe_result(&self, phase: u8, result: &Result<Outcome, TransactionError>) {
