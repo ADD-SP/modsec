@@ -1,0 +1,2 @@
+4a32c9585dd28a070e83f795c91f63731fc9bff3
+["cargo", "build", "--offline", "--locked", "--manifest-path", "/tmp/t2151-pairs/build-after/Cargo.toml"]
