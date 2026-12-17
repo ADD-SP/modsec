@@ -79,7 +79,11 @@ peg::parser! {
             prefix:$((!("," ['t' | 'T'] ['a' | 'A'] ['g' | 'G'] ":") [_])*)
             "," ['t' | 'T'] ['a' | 'A'] ['g' | 'G'] ":" "'"
             label_start:position!()
-            label:$( (!['%' | '\'' | '\\' | '\r' | '\n' | '\x00'..='\x08' | '\x0a'..='\x1f' | '\x7f'] [_])+ )
+            // The observed native terminal tag-label scanner retains an
+            // embedded CR as ordinary label data. Keep all other control
+            // bytes excluded; physical line endings are stripped by the
+            // caller before this bounded terminal-suffix rule runs.
+            label:$( (!['%' | '\'' | '\\' | '\n' | '\x00'..='\x08' | '\x0a'..='\x1f' | '\x7f'] [_])+ )
             ![_]
             { (label_start, label_start + label.len(), prefix.len()) }
     }

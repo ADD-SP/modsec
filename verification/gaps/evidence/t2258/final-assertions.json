@@ -1,0 +1,278 @@
+[
+  {
+    "config": "public",
+    "side": "final",
+    "assertion": "positive-negative-positive message multiplicity, counter/later state",
+    "passed": true
+  },
+  {
+    "config": "public",
+    "side": "native",
+    "assertion": "positive-negative-positive message multiplicity, counter/later state",
+    "passed": true
+  },
+  {
+    "config": "public-capture",
+    "side": "final",
+    "assertion": "positive-negative-positive message multiplicity, counter/later state",
+    "passed": true
+  },
+  {
+    "config": "public-capture",
+    "side": "native",
+    "assertion": "positive-negative-positive message multiplicity, counter/later state",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p2",
+    "side": "final",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p2",
+    "side": "final",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p2",
+    "side": "final",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p2",
+    "side": "native",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p2",
+    "side": "native",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p2",
+    "side": "native",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p1",
+    "side": "final",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p1",
+    "side": "final",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p1",
+    "side": "final",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p1",
+    "side": "native",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p1",
+    "side": "native",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p1",
+    "side": "native",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p3",
+    "side": "final",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p3",
+    "side": "final",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p3",
+    "side": "final",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p3",
+    "side": "native",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p3",
+    "side": "native",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c0-p3",
+    "side": "native",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p3",
+    "side": "final",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p3",
+    "side": "final",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p3",
+    "side": "final",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p3",
+    "side": "native",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p3",
+    "side": "native",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p3",
+    "side": "native",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p2",
+    "side": "final",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p2",
+    "side": "final",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p2",
+    "side": "final",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p2",
+    "side": "native",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p2",
+    "side": "native",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p2",
+    "side": "native",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p1",
+    "side": "final",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p1",
+    "side": "final",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p1",
+    "side": "final",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p1",
+    "side": "native",
+    "tx": 0,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p1",
+    "side": "native",
+    "tx": 1,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  },
+  {
+    "config": "qm-c1-p1",
+    "side": "native",
+    "tx": 3,
+    "assertion": "method/URI/status known answers",
+    "passed": true
+  }
+]

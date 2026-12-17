@@ -1,0 +1,148 @@
+LOAD	OK
+NATIVE_COUNT	7
+SETUP	added	1	1
+RETURN	added	1	1
+MSG	added	1	0	82400	method-control	
+MSG	added	1	1	82401	KiWi	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	1	2	82402	witness-1	1|ARGS_GET:basket|/ARGS_GET:basket
+RETURN	added	2	1
+MSG	added	2	0	82400	method-control	
+MSG	added	2	1	82401	KiWi	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	2	2	82402	witness-1	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	2	3	82403	witness-2	1|ARGS_GET:basket|/ARGS_GET:basket
+RETURN	added	3	1
+MSG	added	3	0	82400	method-control	
+MSG	added	3	1	82401	KiWi	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	3	2	82402	witness-1	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	3	3	82403	witness-2	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	3	4	82404	witness-3	1|ARGS_GET:basket|/ARGS_GET:basket
+RETURN	added	4	1
+MSG	added	4	0	82400	method-control	
+MSG	added	4	1	82401	KiWi	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	4	2	82402	witness-1	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	4	3	82403	witness-2	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	4	4	82404	witness-3	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	4	5	82405	witness-4	1|ARGS_GET:basket|/ARGS_GET:basket
+RETURN	added	5	1
+MSG	added	5	0	82400	method-control	
+MSG	added	5	1	82401	KiWi	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	5	2	82402	witness-1	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	5	3	82403	witness-2	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	5	4	82404	witness-3	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	5	5	82405	witness-4	1|ARGS_GET:basket|/ARGS_GET:basket
+MSG	added	5	6	82406	witness-5	1|ARGS_GET:basket|/ARGS_GET:basket
+SETUP	miss	1	1
+RETURN	miss	1	1
+MSG	miss	1	0	82400	method-control	
+RETURN	miss	2	1
+MSG	miss	2	0	82400	method-control	
+RETURN	miss	3	1
+MSG	miss	3	0	82400	method-control	
+RETURN	miss	4	1
+MSG	miss	4	0	82400	method-control	
+RETURN	miss	5	1
+MSG	miss	5	0	82400	method-control	
+SETUP	both	1	1
+RETURN	both	1	1
+MSG	both	1	0	82400	method-control	
+MSG	both	1	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	1	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+RETURN	both	2	1
+MSG	both	2	0	82400	method-control	
+MSG	both	2	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	2	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	2	3	82403	witness-2	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+RETURN	both	3	1
+MSG	both	3	0	82400	method-control	
+MSG	both	3	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	3	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	3	3	82403	witness-2	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	3	4	82404	witness-3	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+RETURN	both	4	1
+MSG	both	4	0	82400	method-control	
+MSG	both	4	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	4	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	4	3	82403	witness-2	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	4	4	82404	witness-3	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	4	5	82405	witness-4	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+RETURN	both	5	1
+MSG	both	5	0	82400	method-control	
+MSG	both	5	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	5	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	5	3	82403	witness-2	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	5	4	82404	witness-3	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	5	5	82405	witness-4	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	both	5	6	82406	witness-5	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+SETUP	reverse	1	1
+RETURN	reverse	1	1
+MSG	reverse	1	0	82400	method-control	
+MSG	reverse	1	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	1	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+RETURN	reverse	2	1
+MSG	reverse	2	0	82400	method-control	
+MSG	reverse	2	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	2	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	2	3	82403	witness-2	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+RETURN	reverse	3	1
+MSG	reverse	3	0	82400	method-control	
+MSG	reverse	3	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	3	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	3	3	82403	witness-2	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	3	4	82404	witness-3	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+RETURN	reverse	4	1
+MSG	reverse	4	0	82400	method-control	
+MSG	reverse	4	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	4	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	4	3	82403	witness-2	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	4	4	82404	witness-3	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	4	5	82405	witness-4	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+RETURN	reverse	5	1
+MSG	reverse	5	0	82400	method-control	
+MSG	reverse	5	1	82401	KiWi	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	5	2	82402	witness-1	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	5	3	82403	witness-2	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	5	4	82404	witness-3	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	5	5	82405	witness-4	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+MSG	reverse	5	6	82406	witness-5	2|ARGS_GET:basket|/ARGS_GET:seed/ARGS_GET:basket
+SETUP	original	1	1
+RETURN	original	1	1
+MSG	original	1	0	82400	method-control	
+MSG	original	1	1	82401	KiWi	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	1	2	82402	witness-1	1|ARGS_GET:seed|/ARGS_GET:seed
+RETURN	original	2	1
+MSG	original	2	0	82400	method-control	
+MSG	original	2	1	82401	KiWi	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	2	2	82402	witness-1	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	2	3	82403	witness-2	1|ARGS_GET:seed|/ARGS_GET:seed
+RETURN	original	3	1
+MSG	original	3	0	82400	method-control	
+MSG	original	3	1	82401	KiWi	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	3	2	82402	witness-1	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	3	3	82403	witness-2	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	3	4	82404	witness-3	1|ARGS_GET:seed|/ARGS_GET:seed
+RETURN	original	4	1
+MSG	original	4	0	82400	method-control	
+MSG	original	4	1	82401	KiWi	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	4	2	82402	witness-1	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	4	3	82403	witness-2	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	4	4	82404	witness-3	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	4	5	82405	witness-4	1|ARGS_GET:seed|/ARGS_GET:seed
+RETURN	original	5	1
+MSG	original	5	0	82400	method-control	
+MSG	original	5	1	82401	KiWi	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	5	2	82402	witness-1	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	5	3	82403	witness-2	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	5	4	82404	witness-3	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	5	5	82405	witness-4	1|ARGS_GET:seed|/ARGS_GET:seed
+MSG	original	5	6	82406	witness-5	1|ARGS_GET:seed|/ARGS_GET:seed
+SETUP	fresh	1	1
+RETURN	fresh	1	1
+MSG	fresh	1	0	82400	method-control	
+RETURN	fresh	2	1
+MSG	fresh	2	0	82400	method-control	
+RETURN	fresh	3	1
+MSG	fresh	3	0	82400	method-control	
+RETURN	fresh	4	1
+MSG	fresh	4	0	82400	method-control	
+RETURN	fresh	5	1
+MSG	fresh	5	0	82400	method-control	

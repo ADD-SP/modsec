@@ -142,7 +142,7 @@ fn message_target_update_accepts_plain_message_operand_and_is_effective() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRuleUpdateTargetByMsg fruit-added \"ARGS_GET:added\"\n",
+            "SecRuleUpdateTargetByMsg fruit-added 'ARGS_GET:added'\n",
             "SecRule ARGS_GET:original \"@streq pear\" \"id:31990,phase:1,pass,log,msg:'fruit-added'\"\n",
             "SecRule ARGS_GET:added \"@streq pear\" \"id:31992,phase:1,pass,log,msg:'added-fruit',setvar:TX.observed=%{MATCHED_VAR}\"\n",
             "SecRule TX:observed \"@streq pear\" \"id:31991,phase:1,pass,log,msg:'later-fruit'\"\n",
@@ -171,6 +171,99 @@ fn message_target_update_accepts_plain_message_operand_and_is_effective() {
             .iter()
             .any(|message| message.message.as_deref() == Some("fruit-added"))
     );
+}
+
+#[test]
+fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "secruleupdatetargetbymsg KiWi args_get:BASKET\n",
+            "SecRule ARGS_GET:seed \"@streq pear\" \"id:31996,phase:1,pass,log,msg:'KiWi'\"\n",
+            "SecRule ARGS_GET:basket \"@streq pear\" \"id:31997,phase:1,pass,log,msg:'basket hit',setvar:TX.readback=%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:readback \"@streq ARGS_GET:basket\" \"id:31998,phase:1,pass,log,msg:'later readback',logdata:'%{TX.readback}'\"\n",
+        ))
+        .expect("ASCII-insensitive directive keyword and bare target load");
+    let args = [
+        Argument {
+            name: b"seed",
+            value: b"pear",
+        },
+        Argument {
+            name: b"basket",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert_eq!(ids, [31996, 31997, 31998]);
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("ARGS_GET:basket"));
+
+    // The directive keyword is ASCII-insensitive; its message selector is not.
+    let case_mismatch = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SeCrUlEuPdAtEtArGeTbYmSg kiwi \"ARGS_GET:basket\"\n",
+            "SecRule ARGS_GET:seed \"@streq pear\" \"id:31999,phase:1,pass,log,msg:'KiWi'\"\n",
+        ))
+        .expect("quoted target and mixed-case directive load");
+    let mismatch_args = [
+        Argument {
+            name: b"seed",
+            value: b"plum",
+        },
+        Argument {
+            name: b"basket",
+            value: b"pear",
+        },
+    ];
+    let mut tx = case_mismatch
+        .transaction(Request::new("GET").with_argument_sources(Some(&mismatch_args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [],
+        "lowercase message selector must not match KiWi"
+    );
+}
+
+#[test]
+fn message_target_update_normalizes_added_argument_identity_like_native() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:seed \"@streq pear\" \"id:31993,phase:1,pass,log,msg:'KiWi',setvar:TX.target=%{MATCHED_VAR_NAME}\"\n",
+            "SecRuleUpdateTargetByMsg KiWi args_get:TRAY\n",
+            "SecRule TX:target \"@streq ARGS_GET:tray\" \"id:31994,phase:1,pass,log,msg:'target readback',logdata:'%{TX.target}'\"\n",
+        ))
+        .expect("mixed-case family and selector on ByMsg target load");
+    let args = [
+        Argument {
+            name: b"seed",
+            value: b"plum",
+        },
+        Argument {
+            name: b"tray",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert_eq!(ids, [31993, 31994]);
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("ARGS_GET:tray"));
 }
 
 #[test]
@@ -279,15 +372,15 @@ fn message_target_update_adds_header_to_exact_message_matches_only() {
 fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() {
     use modsec::LoadErrorKind;
 
-    for directive in [
-        "SecRuleUpdateTargetByMsg fruit REQUEST_HEADERS:X-Fruit",
-        "SecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit",
-    ] {
-        let error = Engine
-            .load(&format!("SecRuleEngine On\n{directive}\n"))
-            .expect_err("malformed message selector must be rejected");
-        assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive}");
-    }
+    let directive = "SecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit";
+    let error = Engine
+        .load(&format!("SecRuleEngine On\n{directive}\n"))
+        .expect_err("malformed message selector must be rejected");
+    assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive}");
+
+    Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg KiWi 'ARGS_GET:basket'\n")
+        .expect("single-quoted target operands remain supported");
 
     for target in [
         "!REQUEST_HEADERS:X-Fruit",
@@ -445,6 +538,62 @@ fn message_update_on_scalar_tx_adds_named_arguments_without_replacing_original()
     assert!(
         changed_label.is_ok(),
         "an absent message label leaves the unrelated rule untouched"
+    );
+}
+
+#[test]
+fn scalar_tx_message_addition_replays_ordinary_tx_effects_per_match() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T2224-scalar-target-update/minimal.conf"
+        ))
+        .expect("scalar TX rule accepts a named form target update");
+    let query = [Argument {
+        name: b"vine",
+        value: b"guava",
+    }];
+    let form = [Argument {
+        name: b"crate",
+        value: b"lychee",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?vine=guava")
+            .with_argument_sources(Some(&query), Some(&form)),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("hits").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [426611, 426612]
+    );
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("2"));
+    let mut fresh = rules.transaction(Request::with_uri(b"POST", b"/basket?vine=plum"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("hits").unwrap(), Some(b"0".as_slice()));
+
+    let phase4 = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\n",
+            "SecAction \"id:426614,phase:1,pass,nolog,setvar:TX.hits=2\"\n",
+            "SecRule TX.hits \"@streq 2\" \"id:426615,phase:4,pass,log,msg:'fruit-phase-four',setvar:TX.readback=%{TX.hits}\"\n",
+        ))
+        .unwrap();
+    let response_headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut response_tx = phase4.transaction(
+        Request::new("GET")
+            .with_response_headers(&response_headers)
+            .with_response_body(b"ordinary fruit body"),
+    );
+    response_tx.process_request_headers().unwrap();
+    response_tx.process_response_headers().unwrap();
+    response_tx.process_response_body().unwrap();
+    assert_eq!(
+        response_tx.tx_get("readback").unwrap(),
+        Some(b"2".as_slice())
     );
 }
 

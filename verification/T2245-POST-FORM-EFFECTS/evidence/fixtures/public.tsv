@@ -1,0 +1,11 @@
+POST	/grove	crate_red=APRICOT&crate_red=&crate_red=GUAVA&other=PEACH
+POST	/grove	crate_red=GUAVA&crate_red=&crate_red=APRICOT&other=PEACH
+POST	/grove	crate_red=APRICOT&crate_red=&crate_red=APRICOT&other=PEACH
+POST	/grove	crate_red=APRICOT&crate_red=GUAVA&other=PEACH
+POST	/grove	crate_red=APRICOT
+POST	/grove	crate_red=GUAVA
+POST	/grove	crate_red=PEACH&crate_red=&other=GUAVA
+POST	/grove	crate_red=
+POST	/grove	other=APRICOT
+POST	/grove	
+POST	/grove	crate_red=APRICOT&crate_red=&crate_red=GUAVA&other=PEACH

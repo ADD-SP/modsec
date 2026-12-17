@@ -1,0 +1,2682 @@
+[
+  {
+    "config": "minimal",
+    "case": "public-minimal",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "both",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "original",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "query",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "form",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "neither",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "query-dupe",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "query-reverse",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "form-dupe",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "form-reverse",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "wrong-source",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "fresh-negative",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "changed-both",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "changed-query-dupe",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "changed-form-dupe",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "minimal",
+    "case": "changed-negative",
+    "messages": [
+      [
+        "426611",
+        "guava-minimal",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "426612",
+        "guava-total",
+        "1",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "public-minimal",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_GET:vine=guava|ARGS_GET:vine|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "both",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_POST:crate=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "original",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "TX:fruit=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "query",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_GET:vine=guava|ARGS_GET:vine|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "form",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_POST:crate=guava|ARGS_POST:crate|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "neither",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "query-dupe",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_GET:vine=guava|ARGS_GET:vine|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "query-reverse",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_GET:vine=guava|ARGS_GET:vine|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "form-dupe",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_POST:crate=guava|ARGS_POST:crate|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "form-reverse",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_POST:crate=guava|ARGS_POST:crate|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "wrong-source",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "fresh-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "changed-both",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "changed-query-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "changed-form-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "ordinary",
+    "case": "changed-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "public-minimal",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_GET:vine=guava|ARGS_GET:vine|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "both",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_GET:vine=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "original",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "TX:fruit=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "query",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_GET:vine=guava|ARGS_GET:vine|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "form",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "neither",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "query-dupe",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_GET:vine=guava|ARGS_GET:vine|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "query-reverse",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_GET:vine=guava|ARGS_GET:vine|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:vine/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "form-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "form-reverse",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "wrong-source",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "fresh-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "changed-both",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "changed-query-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "changed-form-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "query",
+    "case": "changed-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "public-minimal",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "both",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_POST:crate=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "original",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "TX:fruit=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "query",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "form",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_POST:crate=guava|ARGS_POST:crate|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "neither",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "query-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "query-reverse",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "form-dupe",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_POST:crate=guava|ARGS_POST:crate|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "form-reverse",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "ARGS_POST:crate=guava|ARGS_POST:crate|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:crate/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "wrong-source",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "fresh-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "changed-both",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "changed-query-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "changed-form-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "form",
+    "case": "changed-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "public-minimal",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "both",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "TX:fruit=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "original",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "TX:fruit=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "query",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "form",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "neither",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "query-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "query-reverse",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "form-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "form-reverse",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "wrong-source",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "fresh-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "changed-both",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "changed-query-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "changed-form-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "no-update",
+    "case": "changed-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "public-minimal",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "both",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "original",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "query",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "form",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "neither",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "query-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "query-reverse",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "form-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "form-reverse",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "wrong-source",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "fresh-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "changed-both",
+    "messages": [
+      [
+        "427611",
+        "mango-ledger",
+        "ARGS_POST:box=mango|TX:fruit|mango",
+        "fruit-v1",
+        "9",
+        "orchard-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:box/mango",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:box/mango",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "changed-query-dupe",
+    "messages": [
+      [
+        "427611",
+        "mango-ledger",
+        "ARGS_GET:branch=mango|ARGS_GET:branch|mango",
+        "fruit-v1",
+        "9",
+        "orchard-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_GET:branch/mango",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_GET:branch/mango",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "changed-form-dupe",
+    "messages": [
+      [
+        "427611",
+        "mango-ledger",
+        "ARGS_POST:box=mango|ARGS_POST:box|mango",
+        "fruit-v1",
+        "9",
+        "orchard-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|ARGS_POST:box/mango",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|ARGS_POST:box/mango",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "changed",
+    "case": "changed-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "public-minimal",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "both",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "TX:fruit=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "original",
+    "messages": [
+      [
+        "427611",
+        "guava-ledger",
+        "TX:fruit=guava|TX:fruit|guava",
+        "fruit-v1",
+        "9",
+        "fruit-tag"
+      ],
+      [
+        "427612",
+        "fruit-total-p2",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "1|TX:fruit/guava",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "query",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "form",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "neither",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "query-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "query-reverse",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "form-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "form-reverse",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "wrong-source",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "fresh-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "changed-both",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "changed-query-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "changed-form-dupe",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "config": "absent-message",
+    "case": "changed-negative",
+    "messages": [
+      [
+        "427612",
+        "fruit-total-p2",
+        "0|none",
+        "",
+        "",
+        ""
+      ],
+      [
+        "427614",
+        "fruit-total-p4",
+        "0|none",
+        "",
+        "",
+        ""
+      ]
+    ]
+  }
+]

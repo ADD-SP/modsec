@@ -1,0 +1,49 @@
+## Independent integrated-main comparison — concrete new results
+
+Verified merged PR head **3ecfe7fef7061d6ef940d676218f8a2dc5850a16**. Actual primary **and execution scratch** `git rev-parse HEAD`: **744339cd8fa68411fada54b3e7f713096baa0a3f** (includes #1059). This is new independent source-built execution, not reuse of the previous #1031/#1052 comparisons. I read superseding #7799084388 rather than relying on the obsolete no-op PR body. No product edits.
+
+Both newly authored Rust/C++ clients read each **same physical rule file and shared input file**; hashes unchanged before/after. Native installed pkg-config/runtime is unmodified **v3.0.17**, release archive checksum matches Appendix A. Identical explicit connection metadata, method/URI/HTTP version, Host/optional headers, empty bodies/response headers, response 200, and ordered connection/request/response/logging calls. Native `processURI(uri, method, "1.1")` is checked with actual method/URI witnesses **962001/962002**. Outcomes below are actual public `m_rulesMessages` / Rust `messages()`, not inferred from phase integers. No intervention calls, instrumentation or traffic.
+
+### Actionable mismatches
+
+**1. Unbound direct value predicates cannot observe a value that Rust macro readback and count already observe.**
+
+New reduction (shared `minimal-unbound.conf`):
+```apache
+SecRuleEngine On
+SecAction "id:963001,phase:1,pass,log,setvar:RESOURCE.seed=fig,msg:'write'"
+SecAction "id:963002,phase:1,pass,log,msg:'read',logdata:'%{RESOURCE:seed}'"
+SecRule &RESOURCE:seed "@eq 1" "id:963003,phase:1,pass,log,msg:'count-one'"
+SecRule RESOURCE:seed "@streq fig" "id:963004,phase:1,pass,log,msg:'predicate-fig'"
+SecRule RESOURCE:seed "@streq kiwi" "id:963005,phase:1,pass,log,msg:'negative-kiwi'"
+SecRule RESOURCE:seed "@streq fig" "id:963006,phase:2,pass,log,msg:'later-fig'"
+```
+On transaction0 GET `/orchard/fig?q=apricot&q=papaya`, both actually log **963002=fig**, **963003**; native additionally logs **963004** and later **963006**, Rust neither. Both complete every requested phase (native 1 / Rust Ok(Continue)); **963005 absent on both**. Repeated across fresh transactions. Adding only preceding `initcol:resource=fig-crate` makes the bound positive/negative control fully agree: **319 ordered snapshot rows/engine**, including positive 963004/963006. Thus this is observable rule behavior, not merely different internal representation or a generic client/predicate problem.
+
+**2. Computed-empty selection completes now, but value/count observations still differ.**
+
+Isolated three-transaction sequence: POST writes unbound `RESOURCE.seed=fig`; fresh GET with `X-Route: go` selects `initcol:resource=%{TX.bucket}` after setting `TX.bucket=%{TX.absent}`; final GET does not select. Both complete. On selected transaction1, native ID**964004** logs **fig**, count witness **964005 present**; Rust 964004 logs **empty**, witness **964006 absent**. Final unselected GET again reads fig on both. Independent present-empty header form `initcol:resource=%{REQUEST_HEADERS:X-Label}` reproduces this same difference. This newly measures the post-integration limitation in #7799084388; no native internal bucket identity is inferred.
+
+**3. Missing TX label remains a completion/error mismatch.**
+
+Same isolated sequence with `initcol:resource=%{TX.missing}`: native transaction1 phase1 returns **1** and logs **964004=fig**; Rust returns **State(MissingVariable("missing"))**, then **PreviousExecutionFailed** phases2–5. Missing and computed-empty therefore must not be combined into one alleged Rust failure mode: computed-empty now completes but reads differently.
+
+### Matching observations and retained scope
+
+- Ordinary unbound literal/RHS colon+dot macro readback, retained fresh-transaction values, and literal count witnesses agree in the no-selection matrix; its direct positive predicates do **not**. Not a full configuration pass.
+- Nonempty later-selected `lime-crate` hides unbound fig; PUT writes lemon there, selected GET reads lemon, unselected GET reads fig on both. Isolated nonempty control: **40 identical ordered rows/engine**. Dynamic present lime/fig labels and alternate-bucket controls also executed.
+- Direct-empty `initcol:resource=` and `setrsc:` both rejected at load on both. These are **not executed-phase passes**.
+- Separate coexisting #1059-style `ARGS_GET:q` capture/TX accumulation with `q=apricot&q=papaya` actually logs ID**962041** = **orchard/papaya/apricot** on both, every no-selection transaction.
+- Replayed byte-identical T2119 `after/cases/unbound.conf` with its ordered methods/URIs and identical Host header in both clients: **170 identical ordered rows/engine**, empty pulp/juice and successful phases; no original InvalidSetVar/PreviousExecutionFailed. This is the available checked-in **reconstruction** of #7794122010, **not** the unavailable original physical fixture.
+
+**15 configurations:** 13 accepted/executed pairs, 2 matching load rejections. Three executed pairs have complete ordered-message parity; ten are unequal with overlapping triggers above. Eight decisive fresh-process stdout repetitions were byte-identical. No blanket gap closure.
+
+### Evidence and checks
+
+Final **source-only** artifact **82deca9c-b087-4db3-9c89-844f6cb7b733**, SHA256 **75bba2567650054c5ebe07ead5493020ed578a6ce772f89cb4b25408793b6165**; local durable copy `/tmp/t2230-final.tar.gz`. Contains BOTH final executable sources, all shared physical fixtures/inputs, Cargo.lock, build/version/origin records, raw stdout/stderr, normalized observations/assertions, isolated reductions, reproduction commands and REPORT.md. No archived executable in final bundle. Run from exact product checkout: `bash /tmp/t2230/run.sh`, then `python3 /tmp/t2230/compare.py`. Source builds use normal locked Cargo, not offline resolution.
+
+Separate successful checks at actual integrated SHA: native C++17 source compilation; `RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example t2230`; targeted RESOURCE action **25**, repeated capture effects **2**, §2.1 three-independent-transactions **1**. Intended tests actually ran. Passing existing tests do not negate the new counterexamples. Default scratch cache reused; no uncached-clean-build claim. Clippy/formatting/workspace/official/CRS/random/coverage/Safety not run.
+
+**Conclusion:** original empty-RHS error reconstruction resolves and state/count effects are retained, but direct unbound predicate visibility, computed-empty selection readout, and missing-label error semantics remain actionable differences. Finite FAST integration evidence, **not final acceptance**. No deletion/expiry/restart, wider selector/arithmetic, full audit/error-log equivalence or intervention outcomes assessed; public rule messages and raw returns only. No claim that all three observations share a root cause.
+
+<!-- kon-swarm:405cbc9d8bd1fcb5ed7a445e7fc3a837ad44203444f042997948791ef72b9500 -->

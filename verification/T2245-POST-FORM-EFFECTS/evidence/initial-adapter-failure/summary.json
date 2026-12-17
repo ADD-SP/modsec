@@ -1,0 +1,158 @@
+[
+  {
+    "fixture": "form_capture.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/form_capture.conf",
+        "inode": 5243093,
+        "dev": 114,
+        "sha256": "dc66ddc2f820a363a99d72263906a957d5f0c449491c5784012b4766e69a4b1d"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/form.tsv",
+        "inode": 5243094,
+        "dev": 114,
+        "sha256": "3cd25a09aa0cfd632c4dba244c68ac76e3bd05a15a2a7bce9cd7de063be87e9d"
+      }
+    ],
+    "exit": {
+      "native": 4,
+      "rust": 1
+    },
+    "rows": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "fixture": "form_ordinary.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/form_ordinary.conf",
+        "inode": 5243092,
+        "dev": 114,
+        "sha256": "9ee83c1d0568cbd774ec986e2cd4f47e7fe460342b1d540db7bc0487d73d4857"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/form.tsv",
+        "inode": 5243094,
+        "dev": 114,
+        "sha256": "3cd25a09aa0cfd632c4dba244c68ac76e3bd05a15a2a7bce9cd7de063be87e9d"
+      }
+    ],
+    "exit": {
+      "native": 4,
+      "rust": 1
+    },
+    "rows": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "fixture": "public_capture_then_count.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf",
+        "inode": 5243090,
+        "dev": 114,
+        "sha256": "2a13aea73a6506dc14f20cf6b627ca7326395f00aa20c6b83eb5c8625cacf1c9"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/public.tsv",
+        "inode": 5243091,
+        "dev": 114,
+        "sha256": "f36ba6c61e1685ba82bc6c5b6ee8756c33996f55c196e827f668b153cbe6e8f7"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "rows": {
+      "native": 22,
+      "rust": 22
+    },
+    "equal": false
+  },
+  {
+    "fixture": "public_literal.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/public_literal.conf",
+        "inode": 5243089,
+        "dev": 114,
+        "sha256": "ad8055198b409526f8d68576035284c2dd537587433bb5d323b804a86bfeab94"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/public.tsv",
+        "inode": 5243091,
+        "dev": 114,
+        "sha256": "f36ba6c61e1685ba82bc6c5b6ee8756c33996f55c196e827f668b153cbe6e8f7"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "rows": {
+      "native": 40,
+      "rust": 40
+    },
+    "equal": false
+  },
+  {
+    "fixture": "query_capture.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/query_capture.conf",
+        "inode": 5243096,
+        "dev": 114,
+        "sha256": "6103b68a4fc4f45938785f970c0bdfcf18387b59ffd0236f2c9d61f24c1ca43e"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/query.tsv",
+        "inode": 5243097,
+        "dev": 114,
+        "sha256": "b81183cf8a7402edd898f15e33d5932e57ab5de1141ef02e514eea7c272d2c59"
+      }
+    ],
+    "exit": {
+      "native": 4,
+      "rust": 1
+    },
+    "rows": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "fixture": "query_ordinary.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/query_ordinary.conf",
+        "inode": 5243095,
+        "dev": 114,
+        "sha256": "20ff819f9c8c2b766d5abdf447511aecff0b1e2b019d3fd34f46c1ff30ee9ba3"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/query.tsv",
+        "inode": 5243097,
+        "dev": 114,
+        "sha256": "b81183cf8a7402edd898f15e33d5932e57ab5de1141ef02e514eea7c272d2c59"
+      }
+    ],
+    "exit": {
+      "native": 4,
+      "rust": 1
+    },
+    "rows": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  }
+]

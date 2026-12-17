@@ -515,6 +515,33 @@ mod tests {
     }
 
     #[test]
+    fn following_embedded_cr_word_preserves_physical_spans() {
+        for separator in ["\n", "\r\n"] {
+            for ending in ["", separator] {
+                let prefix = format!("SecRuleEngine On{separator}");
+                let source = format!(
+                    "{prefix}SecRule REQUEST_URI \"@streq /guava\" \"id:926402,phase:1,pass,log,msg:'lychee',tag:'apricot\"{separator}clem\rentine{ending}"
+                );
+                let map = SourceMap::new(&source);
+                let lines = map.component_signature_lines();
+                assert_eq!(lines.len(), 2);
+                let line = &lines[1];
+                assert!(line.reaches_source_eof(&source));
+                let start = line.text().find("clem\rentine").unwrap();
+                let span = line
+                    .map_span(start..start + "clem\rentine".len(), &map)
+                    .unwrap();
+                assert_eq!(
+                    (span.start.byte, span.start.line, span.start.column),
+                    (source.find("clem\rentine").unwrap(), 3, 1)
+                );
+                assert_eq!((span.end.line, span.end.column), (3, 12));
+                assert_eq!(&source[span.start.byte..span.end.byte], "clem\rentine");
+            }
+        }
+    }
+
+    #[test]
     fn component_signature_framing_preserves_raw_newline_and_other_lines() {
         let src = "SecComponentSignature \"Apple\nPear/1\"\nSecRuleEngine On\r\n";
         let map = SourceMap::new(src);

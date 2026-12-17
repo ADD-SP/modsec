@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 bytes=1154 error=Rules error. File: /tmp/t2245-pair/evidence/fixtures/query_ordinary.conf. Line: 10. Column: 49. syntax error, unexpected Id 

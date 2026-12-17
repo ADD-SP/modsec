@@ -1,0 +1,70 @@
+[
+  {
+    "fixture": "form_capture.conf",
+    "before_equal": false,
+    "after_equal": false,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true,
+    "after_differing_transactions": [
+      0,
+      1,
+      3,
+      10
+    ]
+  },
+  {
+    "fixture": "form_ordinary.conf",
+    "before_equal": false,
+    "after_equal": false,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true,
+    "after_differing_transactions": [
+      0,
+      1,
+      3,
+      10
+    ]
+  },
+  {
+    "fixture": "public_capture_then_count.conf",
+    "before_equal": false,
+    "after_equal": false,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true,
+    "after_differing_transactions": [
+      0,
+      1,
+      3,
+      10
+    ]
+  },
+  {
+    "fixture": "public_literal.conf",
+    "before_equal": false,
+    "after_equal": false,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true,
+    "after_differing_transactions": [
+      0,
+      1,
+      3,
+      10
+    ]
+  },
+  {
+    "fixture": "query_capture.conf",
+    "before_equal": true,
+    "after_equal": true,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true,
+    "after_differing_transactions": []
+  },
+  {
+    "fixture": "query_ordinary.conf",
+    "before_equal": true,
+    "after_equal": true,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true,
+    "after_differing_transactions": []
+  }
+]

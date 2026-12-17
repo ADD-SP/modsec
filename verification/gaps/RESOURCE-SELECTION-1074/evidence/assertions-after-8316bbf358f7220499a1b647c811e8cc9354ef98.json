@@ -1,0 +1,272 @@
+[
+  {
+    "engine": "native",
+    "assertion": "public fence: fig predicate phase1 and phase2; no kiwi",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "computed-before: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "computed-before: selected write remains visible to unselected tx5",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "computed-before: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "computed-after: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "computed-after: selected write remains visible to unselected tx5",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "computed-after: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "header-before: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "header-before: selected write remains visible to unselected tx5",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "header-before: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "header-after: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "header-after: selected write remains visible to unselected tx5",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "header-after: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "missing-before: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "missing-before: selected write remains visible to unselected tx5",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "missing-before: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "missing-after: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "missing-after: selected write remains visible to unselected tx5",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "missing-after: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "computed-empty-first: selected writer visible in unselected tx1",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "header-empty-first: selected writer visible in unselected tx1",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "named-before: selected bucket initially hides fig",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "named-before: selected lemon and isolated unbound fig",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "dynamic-named-before: selected bucket initially hides fig",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "dynamic-named-before: selected lemon and isolated unbound fig",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "all accepted configurations: absent-member negation and kiwi negative never log",
+    "pass": true
+  },
+  {
+    "engine": "native",
+    "assertion": "altered labels: selected tx1 plum direct and retained message",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "public fence: fig predicate phase1 and phase2; no kiwi",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "computed-before: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "computed-before: selected write remains visible to unselected tx5",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "computed-before: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "computed-after: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "computed-after: selected write remains visible to unselected tx5",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "computed-after: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "header-before: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "header-before: selected write remains visible to unselected tx5",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "header-before: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "header-after: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "header-after: selected write remains visible to unselected tx5",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "header-after: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "missing-before: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "missing-before: selected write remains visible to unselected tx5",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "missing-before: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "missing-after: selected tx1 retained fig message/logdata, count and direct/later predicates",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "missing-after: selected write remains visible to unselected tx5",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "missing-after: all called phases complete",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "computed-empty-first: selected writer visible in unselected tx1",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "header-empty-first: selected writer visible in unselected tx1",
+    "pass": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "named-before: selected bucket initially hides fig",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "named-before: selected lemon and isolated unbound fig",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "dynamic-named-before: selected bucket initially hides fig",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "dynamic-named-before: selected lemon and isolated unbound fig",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "all accepted configurations: absent-member negation and kiwi negative never log",
+    "pass": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "altered labels: selected tx1 plum direct and retained message",
+    "pass": false
+  }
+]

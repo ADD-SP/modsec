@@ -146,7 +146,9 @@ peg::parser! {
                 // This supported declaration has no operand, unlike the
                 // ordinary multiword declarations excluded by the word rule.
                 !("SecResponseBodyMimeTypesClear" ![_])
-                ['a'..='z' | 'A'..='Z' | '0'..='9']+ ['\r' | '\n']*)?
+                ['a'..='z' | 'A'..='Z' | '0'..='9']+
+                ("\r" ['a'..='z' | 'A'..='Z' | '0'..='9']+)*
+                ['\r' | '\n']*)?
             ['\r' | '\n']*
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize, bool, usize, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
@@ -232,10 +234,16 @@ peg::parser! {
             target_start:position!() quoted_or_single() target_end:position!() ws0() ![_]
             { (tag_start, tag_end, target_start, target_end) }
         pub rule msg_target_update() -> (usize, usize, usize, usize) =
-            ws0() "SecRuleUpdateTargetByMsg" ws()
+            ws0() msg_target_update_keyword() ws()
             msg_start:position!() msg_operand() msg_end:position!() ws()
-            target_start:position!() quoted_or_single() target_end:position!() ws0() ![_]
+            target_start:position!() (quoted_or_single() / (![' ' | '\t' | '\r' | '\n' | '"' | '\'' | '#' | '\\'] [_])+ ) target_end:position!() ws0() ![_]
             { (msg_start, msg_end, target_start, target_end) }
+        rule msg_target_update_keyword() =
+            ("S" / "s") ("e" / "E") ("c" / "C") ("R" / "r") ("u" / "U")
+            ("l" / "L") ("e" / "E") ("U" / "u") ("p" / "P") ("d" / "D")
+            ("a" / "A") ("t" / "T") ("e" / "E") ("T" / "t") ("a" / "A")
+            ("r" / "R") ("g" / "G") ("e" / "E") ("t" / "T") ("B" / "b")
+            ("y" / "Y") ("M" / "m") ("s" / "S") ("g" / "G")
         rule msg_operand() = quoted_or_single() / (![' ' | '\t' | '\r' | '\n' | '"' | '\'' | '#'] [_])+
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
         pub rule remove_by_msg_selector() -> (usize, usize) =

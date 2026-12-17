@@ -1,0 +1,1 @@
+LOAD	ERR	Rules error. File: /tmp/t2259-pairs/evidence/fixtures/unknown-target.conf. Line: 6. Column: 50. Expecting a variable, got:  :  FRUIT_UNKNOWN:tray

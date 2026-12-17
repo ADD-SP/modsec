@@ -1,0 +1,106 @@
+[
+  {
+    "fixture": "form_capture.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/form_capture.conf",
+        "inode": 7350840,
+        "dev": 82,
+        "sha256": "e3af0f5d85d17621d55cf9937c0ed25c79684ec943cec0d5600a6e15dc4bde9c"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/form.tsv",
+        "inode": 7350844,
+        "dev": 82,
+        "sha256": "3cd25a09aa0cfd632c4dba244c68ac76e3bd05a15a2a7bce9cd7de063be87e9d"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "rows": {
+      "native": 53,
+      "rust": 53
+    },
+    "equal": false
+  },
+  {
+    "fixture": "form_ordinary.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/form_ordinary.conf",
+        "inode": 7350839,
+        "dev": 82,
+        "sha256": "73653a2c8b77d9cc6e17babc3a3a72c221f232ece788461117694136424d0fbd"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/form.tsv",
+        "inode": 7350844,
+        "dev": 82,
+        "sha256": "3cd25a09aa0cfd632c4dba244c68ac76e3bd05a15a2a7bce9cd7de063be87e9d"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "rows": {
+      "native": 71,
+      "rust": 71
+    },
+    "equal": true
+  },
+  {
+    "fixture": "public_capture_then_count.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf",
+        "inode": 7350843,
+        "dev": 82,
+        "sha256": "2a13aea73a6506dc14f20cf6b627ca7326395f00aa20c6b83eb5c8625cacf1c9"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/public.tsv",
+        "inode": 7350837,
+        "dev": 82,
+        "sha256": "f36ba6c61e1685ba82bc6c5b6ee8756c33996f55c196e827f668b153cbe6e8f7"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "rows": {
+      "native": 22,
+      "rust": 22
+    },
+    "equal": false
+  },
+  {
+    "fixture": "public_literal.conf",
+    "identity": [
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/public_literal.conf",
+        "inode": 7350838,
+        "dev": 82,
+        "sha256": "ad8055198b409526f8d68576035284c2dd537587433bb5d323b804a86bfeab94"
+      },
+      {
+        "path": "/tmp/t2245-pair/evidence/fixtures/public.tsv",
+        "inode": 7350837,
+        "dev": 82,
+        "sha256": "f36ba6c61e1685ba82bc6c5b6ee8756c33996f55c196e827f668b153cbe6e8f7"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "rows": {
+      "native": 40,
+      "rust": 40
+    },
+    "equal": true
+  }
+]

@@ -521,6 +521,72 @@ mod assignment_prototype {
         }
     }
 
+    #[derive(Debug)]
+    struct BorrowedShape(bool);
+    impl Variable for BorrowedShape {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            None
+        }
+        fn try_resolve_borrowed_values_with_context<'a>(
+            &self,
+            _: &[u8],
+            request: &'a Request<'_>,
+            _: &modsec::ExtensionContext,
+        ) -> Result<Option<Vec<modsec::CustomVariableValueRef<'a>>>, modsec::VariableError>
+        {
+            let value = || modsec::CustomVariableValueRef {
+                key: None,
+                value: Cow::Borrowed(request.method()),
+            };
+            Ok(Some(if self.0 {
+                vec![value(), value()]
+            } else {
+                vec![modsec::CustomVariableValueRef {
+                    key: Some(Cow::Borrowed(b"ripe")),
+                    value: Cow::Borrowed(request.method()),
+                }]
+            }))
+        }
+    }
+
+    #[test]
+    fn borrowed_unkeyed_shapes_reject_but_singleton_and_keyed_selection_work() {
+        for (multiple, selector) in [(true, "FRUIT"), (false, "FRUIT")] {
+            let mut c = EngineConfig::new();
+            c.variables_mut()
+                .register("FRUIT", BorrowedShape(multiple))
+                .unwrap();
+            let rules = Engine.load_with_config(
+                &format!("SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175280,phase:1,pass,log,msg:'fruit',logdata:'%{{{selector}}}'\""),
+                &c,
+            ).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            let error = tx.process_request_headers().unwrap_err();
+            match error {
+                modsec::TransactionError::Variable(error) => assert!(
+                    error
+                        .source()
+                        .unwrap()
+                        .is::<modsec::RegisteredLogdataShapeError>()
+                ),
+                other => panic!("unexpected error: {other:?}"),
+            }
+            assert!(tx.messages().is_empty());
+        }
+
+        let mut c = EngineConfig::new();
+        c.variables_mut()
+            .register("FRUIT", BorrowedShape(false))
+            .unwrap();
+        let rules = Engine.load_with_config(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175281,phase:1,pass,log,msg:'fruit',logdata:'%{FRUIT:ripe}'\"",
+            &c,
+        ).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("GET"));
+    }
+
     #[test]
     fn borrowed_bytes_are_retained_without_second_expansion_and_lookup_is_lazy() {
         let calls = Arc::new(AtomicUsize::new(0));

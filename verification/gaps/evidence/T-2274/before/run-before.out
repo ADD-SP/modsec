@@ -1,0 +1,17 @@
+public-item1 True 31 31 native-only 0 rust-only 0
+computed-before False 378 369 native-only 41 rust-only 32
+computed-after False 378 333 native-only 115 rust-only 70
+missing-before False 378 163 native-only 258 rust-only 43
+missing-after False 378 168 native-only 235 rust-only 25
+header-before False 369 360 native-only 41 rust-only 32
+header-after False 369 333 native-only 92 rust-only 56
+explicit-empty-before False 1 1 native-only 1 rust-only 1
+explicit-empty-after False 1 1 native-only 1 rust-only 1
+named-before True 369 369 native-only 0 rust-only 0
+named-after True 333 333 native-only 0 rust-only 0
+dynamic-named-before True 369 369 native-only 0 rust-only 0
+dynamic-named-after True 333 333 native-only 0 rust-only 0
+computed-empty-first False 241 232 native-only 23 rust-only 14
+header-empty-first False 232 223 native-only 23 rust-only 14
+explicit-empty-empty-first False 1 1 native-only 1 rust-only 1
+altered-computed False 280 271 native-only 41 rust-only 32

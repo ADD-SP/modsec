@@ -1,0 +1,22 @@
+OBS 0 body 223451 exact-capture 
+OBS 0 body 223452 count-after-capture 
+OBS 0 body 223453 different-rule-witness seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)
+OBS 1 body 223451 exact-capture 
+OBS 1 body 223452 count-after-capture 
+OBS 1 body 223453 different-rule-witness seed-APRICOT-GUAVA|GUAVA|GUAVA|3|ARGS_POST:regex(^crate_)
+OBS 2 body 223451 exact-capture 
+OBS 2 body 223452 count-after-capture 
+OBS 2 body 223453 different-rule-witness seed-APRICOT-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)
+OBS 3 body 223451 exact-capture 
+OBS 3 body 223453 different-rule-witness seed-GUAVA-APRICOT|APRICOT|APRICOT||
+OBS 4 body 223451 exact-capture 
+OBS 4 body 223453 different-rule-witness seed-APRICOT|APRICOT|APRICOT||
+OBS 5 body 223451 exact-capture 
+OBS 5 body 223453 different-rule-witness seed-GUAVA|GUAVA|GUAVA||
+OBS 6 body 223453 different-rule-witness seed||||
+OBS 7 body 223453 different-rule-witness seed||||
+OBS 8 body 223453 different-rule-witness seed||||
+OBS 9 body 223453 different-rule-witness seed||||
+OBS 10 body 223451 exact-capture 
+OBS 10 body 223452 count-after-capture 
+OBS 10 body 223453 different-rule-witness seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)

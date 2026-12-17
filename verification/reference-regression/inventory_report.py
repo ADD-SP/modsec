@@ -46,6 +46,11 @@ def assemble_summary(declaration_summary, paired_comparisons, native, rust,
 
 def report(inventory, native_rows, rust_rows, declarations, *, strict_rust_source_binding=False):
     """Join rows by full source identity; preserve missing, duplicate and orphan rows."""
+    # Explicit separate closed consumer schema; never impersonate batch producers.
+    if inventory.get("schema") == "ordinary-fixed-fruit/v1":
+        from fixed_fruit_report import report_fixed
+        return report_fixed(inventory, native_rows, rust_rows, declarations,
+                            strict=strict_rust_source_binding)
     files = inventory.get("files", [])
     # Keep manifest rows (including repeated identities) rather than collapsing
     # them into a set: duplicate declarations are positional ambiguity.

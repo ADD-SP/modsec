@@ -1,0 +1,32 @@
+{
+  "public.conf": {
+    "sha256": "7255033f20990b399ec2b3f469417b561cb3aa562f43d49f7bc398a7be4249b3",
+    "inode": 13003289,
+    "device": 79
+  },
+  "public.tsv": {
+    "sha256": "195b5d737fb49241c382d5c3943ea0f4fe455cdfff56a4f7e0c2ddc54995a174",
+    "inode": 13003282,
+    "device": 79
+  },
+  "matrix.conf": {
+    "sha256": "80e1ba72c0cdf2d19d52513bdc8f4b419ed55c23675cf3485747ec4567592aa1",
+    "inode": 13003304,
+    "device": 79
+  },
+  "matrix.tsv": {
+    "sha256": "e0286df9726b96618cf09c59be6b55d2f341906611df6034222f80020f9c911b",
+    "inode": 13003313,
+    "device": 79
+  },
+  "altered.conf": {
+    "sha256": "f9def096ebd984daa8f9e2e168ec36e1b069ce0eac018ab474b9ddb3ae59e458",
+    "inode": 13003336,
+    "device": 79
+  },
+  "altered.tsv": {
+    "sha256": "afce9b33cbe44e91d5f2a37e10fa2da2f7210f7aa96f9e17d76ae4845e2f756b",
+    "inode": 13003331,
+    "device": 79
+  }
+}

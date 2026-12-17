@@ -1,0 +1,5 @@
+# Retained named-query and method metadata
+
+For the measured ordinary, non-chain, non-`multiMatch` pair `ARGS_GET:basket|REQUEST_METHOD`, retained `msg` and `logdata` expansion uses the final successful selector candidate in selector order. This does not redefine capture: `%{tx.1}` remains the capture value produced by the operator. The regression also checks repeated query labels, selector order, capture enabled/disabled, interleaved misses, later-phase state, negative matches, and method/query controls.
+
+The fixed-scope paired evidence, exact public counterexample, input/rule hashes, raw ordered outputs, normalization, source consumers, commands, version details, endpoint provenance, and limitations are in [`verification/gaps/evidence/t2258/REPORT.md`](../verification/gaps/evidence/t2258/REPORT.md). It is a finite synthetic comparison, not an independent review or general compatibility claim. Mixed `multiMatch` and broader original-query/additional-key discrepancies remain out of scope.

@@ -1,0 +1,146 @@
+[
+  {
+    "config": "mq-c0-p1-multi",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 60
+  },
+  {
+    "config": "mq-c0-p1-second",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 30
+  },
+  {
+    "config": "mq-c0-p1",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 35
+  },
+  {
+    "config": "mq-c0-p2",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 44
+  },
+  {
+    "config": "mq-c0-p3",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 53
+  },
+  {
+    "config": "mq-c1-p1-multi",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 60
+  },
+  {
+    "config": "mq-c1-p1-second",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 30
+  },
+  {
+    "config": "mq-c1-p1",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 35
+  },
+  {
+    "config": "mq-c1-p2",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 44
+  },
+  {
+    "config": "mq-c1-p3",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 53
+  },
+  {
+    "config": "public-capture",
+    "transactions": 3,
+    "snapshots": 15,
+    "equal": 5
+  },
+  {
+    "config": "public",
+    "transactions": 3,
+    "snapshots": 15,
+    "equal": 5
+  },
+  {
+    "config": "qm-c0-p1-multi",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 60
+  },
+  {
+    "config": "qm-c0-p1-second",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 30
+  },
+  {
+    "config": "qm-c0-p1",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 35
+  },
+  {
+    "config": "qm-c0-p2",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 44
+  },
+  {
+    "config": "qm-c0-p3",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 53
+  },
+  {
+    "config": "qm-c1-p1-multi",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 60
+  },
+  {
+    "config": "qm-c1-p1-second",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 30
+  },
+  {
+    "config": "qm-c1-p1",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 35
+  },
+  {
+    "config": "qm-c1-p2",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 44
+  },
+  {
+    "config": "qm-c1-p3",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 53
+  },
+  {
+    "config": "query-c0-second",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 80
+  },
+  {
+    "config": "query-c1-second",
+    "transactions": 16,
+    "snapshots": 80,
+    "equal": 80
+  }
+]

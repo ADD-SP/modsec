@@ -1,0 +1,1 @@
+native AFTER stdout byte-equal to retained BEFORE for all three fixtures

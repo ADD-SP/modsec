@@ -1,0 +1,2 @@
+matrix.native: mirrored bare-last/literal-first-successful direct and exact TX witnesses, no-transform middle-match, phase visibility PASS
+altered.native: mirrored bare-last/literal-first-successful direct and exact TX witnesses, no-transform middle-match, phase visibility PASS

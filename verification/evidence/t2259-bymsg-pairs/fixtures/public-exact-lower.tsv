@@ -1,0 +1,6 @@
+added	GET	/grove?seed=fig&basket=kumquat
+miss	GET	/grove?seed=fig&basket=melon
+both	GET	/grove?seed=kumquat&basket=kumquat
+reverse	GET	/grove?basket=kumquat&seed=kumquat
+original	GET	/grove?seed=kumquat&basket=fig
+fresh	GET	/grove?seed=fig&basket=fig
