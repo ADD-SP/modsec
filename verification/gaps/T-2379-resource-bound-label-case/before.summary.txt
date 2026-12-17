@@ -1,0 +1,33 @@
+{
+  "public-exact": {
+    "native_messages": 13,
+    "rust_messages": 13,
+    "different_transactions": 2
+  },
+  "public-unrelated": {
+    "native_messages": 13,
+    "rust_messages": 13,
+    "different_transactions": 0
+  },
+  "reversed": {
+    "native_messages": 13,
+    "rust_messages": 13,
+    "different_transactions": 2
+  },
+  "altered": {
+    "native_messages": 13,
+    "rust_messages": 13,
+    "different_transactions": 2
+  },
+  "retained": {
+    "native_messages": 26,
+    "rust_messages": 25,
+    "different_transactions": 2
+  },
+  "member-case": {
+    "native_messages": 26,
+    "rust_messages": 25,
+    "different_transactions": 2
+  }
+}
+Structural and discriminating native assertions passed; equality is reported separately, not asserted for BEFORE.

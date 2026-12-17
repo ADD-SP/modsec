@@ -191,3 +191,45 @@ SecRule RESOURCE:rind "@streq plum" "id:51168,phase:1,pass,log,msg:'other label'
         }
     }
 }
+
+#[test]
+fn ordinary_resource_key_case_variants_share_values_without_merging_other_labels() {
+    for (initial, rebound, unrelated) in [
+        ("CitrusCrate", "citrusCrate", "tropicalCrate"),
+        ("pomeloBin", "POMELOBIN", "mangoBin"),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\n\
+                 SecRule REQUEST_METHOD \"@streq POST\" \"id:51201,phase:1,pass,nolog,initcol:resource={initial}\"\n\
+                 SecRule REQUEST_METHOD \"@streq POST\" \"id:51202,phase:1,pass,nolog,setvar:RESOURCE.kernel=salak,setvar:RESOURCE.RIND=feijoa\"\n\
+                 SecRule REQUEST_METHOD \"@streq PUT\" \"id:51203,phase:1,pass,nolog,initcol:resource={rebound}\"\n\
+                 SecRule REQUEST_METHOD \"@streq PUT\" \"id:51204,phase:1,pass,nolog,setvar:RESOURCE.rind=damson\"\n\
+                 SecRule REQUEST_METHOD \"@streq PATCH\" \"id:51205,phase:1,pass,nolog,initcol:resource={unrelated}\"\n\
+                 SecRule REQUEST_METHOD \"@streq PATCH\" \"id:51206,phase:1,pass,nolog,setvar:RESOURCE.rind=plum\"\n\
+                 SecRule REQUEST_METHOD \"@streq GET\" \"id:51207,phase:1,pass,nolog,initcol:resource={initial}\"\n\
+                 SecRule RESOURCE:kernel \"@streq salak\" \"id:51208,phase:1,pass,log,msg:'kernel',logdata:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VAR}}'\"\n\
+                 SecRule RESOURCE:rind \"@streq damson\" \"id:51209,phase:1,pass,log,msg:'rind',logdata:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VAR}}'\"\n\
+                 SecRule RESOURCE:rind \"@streq feijoa\" \"id:51210,phase:1,pass,log,msg:'stale rind'\"\n\
+                 SecRule RESOURCE:rind \"@streq plum\" \"id:51211,phase:1,pass,log,msg:'unrelated'\"\n"
+            ))
+            .unwrap();
+
+        for method in ["POST", "PUT", "PATCH"] {
+            let mut writer = rules.transaction(Request::new(method));
+            assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+        }
+
+        let mut reader = rules.transaction(Request::new("GET"));
+        assert_eq!(reader.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(reader.messages().len(), 2);
+        assert_eq!(
+            reader.messages()[0].logdata.as_deref(),
+            Some(format!("RESOURCE:{initial}::::kernel|salak").as_str())
+        );
+        assert_eq!(
+            reader.messages()[1].logdata.as_deref(),
+            Some(format!("RESOURCE:{initial}::::rind|damson").as_str())
+        );
+    }
+}

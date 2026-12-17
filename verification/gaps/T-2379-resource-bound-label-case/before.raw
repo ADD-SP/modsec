@@ -1,0 +1,318 @@
+LOAD	public-exact	accepted
+PHASE	public-exact	1	1	Continue
+PHASE	public-exact	1	2	Continue
+PHASE	public-exact	1	3	Continue
+PHASE	public-exact	1	4	Continue
+PHASE	public-exact	1	5	Continue
+MSG	public-exact	1	937407	field	|
+PHASE	public-exact	2	1	Continue
+PHASE	public-exact	2	2	Continue
+PHASE	public-exact	2	3	Continue
+PHASE	public-exact	2	4	Continue
+PHASE	public-exact	2	5	Continue
+MSG	public-exact	2	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-exact	2	937407	field	medlar|medlar
+PHASE	public-exact	3	1	Continue
+PHASE	public-exact	3	2	Continue
+PHASE	public-exact	3	3	Continue
+PHASE	public-exact	3	4	Continue
+PHASE	public-exact	3	5	Continue
+MSG	public-exact	3	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-exact	3	937407	field	medlar|medlar
+PHASE	public-exact	4	1	Continue
+PHASE	public-exact	4	2	Continue
+PHASE	public-exact	4	3	Continue
+PHASE	public-exact	4	4	Continue
+PHASE	public-exact	4	5	Continue
+MSG	public-exact	4	937406	damson	RESOURCE:CitrusCrate::::rind|damson
+MSG	public-exact	4	937407	field	damson|damson
+PHASE	public-exact	5	1	Continue
+PHASE	public-exact	5	2	Continue
+PHASE	public-exact	5	3	Continue
+PHASE	public-exact	5	4	Continue
+PHASE	public-exact	5	5	Continue
+MSG	public-exact	5	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-exact	5	937407	field	medlar|medlar
+PHASE	public-exact	6	1	Continue
+PHASE	public-exact	6	2	Continue
+PHASE	public-exact	6	3	Continue
+PHASE	public-exact	6	4	Continue
+PHASE	public-exact	6	5	Continue
+MSG	public-exact	6	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-exact	6	937407	field	medlar|medlar
+PHASE	public-exact	7	1	Continue
+PHASE	public-exact	7	2	Continue
+PHASE	public-exact	7	3	Continue
+PHASE	public-exact	7	4	Continue
+PHASE	public-exact	7	5	Continue
+MSG	public-exact	7	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-exact	7	937407	field	medlar|medlar
+LOAD	public-unrelated	accepted
+PHASE	public-unrelated	1	1	Continue
+PHASE	public-unrelated	1	2	Continue
+PHASE	public-unrelated	1	3	Continue
+PHASE	public-unrelated	1	4	Continue
+PHASE	public-unrelated	1	5	Continue
+MSG	public-unrelated	1	937407	field	|
+PHASE	public-unrelated	2	1	Continue
+PHASE	public-unrelated	2	2	Continue
+PHASE	public-unrelated	2	3	Continue
+PHASE	public-unrelated	2	4	Continue
+PHASE	public-unrelated	2	5	Continue
+MSG	public-unrelated	2	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-unrelated	2	937407	field	medlar|medlar
+PHASE	public-unrelated	3	1	Continue
+PHASE	public-unrelated	3	2	Continue
+PHASE	public-unrelated	3	3	Continue
+PHASE	public-unrelated	3	4	Continue
+PHASE	public-unrelated	3	5	Continue
+MSG	public-unrelated	3	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-unrelated	3	937407	field	medlar|medlar
+PHASE	public-unrelated	4	1	Continue
+PHASE	public-unrelated	4	2	Continue
+PHASE	public-unrelated	4	3	Continue
+PHASE	public-unrelated	4	4	Continue
+PHASE	public-unrelated	4	5	Continue
+MSG	public-unrelated	4	937406	damson	RESOURCE:tropicalCrate::::rind|damson
+MSG	public-unrelated	4	937407	field	damson|damson
+PHASE	public-unrelated	5	1	Continue
+PHASE	public-unrelated	5	2	Continue
+PHASE	public-unrelated	5	3	Continue
+PHASE	public-unrelated	5	4	Continue
+PHASE	public-unrelated	5	5	Continue
+MSG	public-unrelated	5	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-unrelated	5	937407	field	medlar|medlar
+PHASE	public-unrelated	6	1	Continue
+PHASE	public-unrelated	6	2	Continue
+PHASE	public-unrelated	6	3	Continue
+PHASE	public-unrelated	6	4	Continue
+PHASE	public-unrelated	6	5	Continue
+MSG	public-unrelated	6	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-unrelated	6	937407	field	medlar|medlar
+PHASE	public-unrelated	7	1	Continue
+PHASE	public-unrelated	7	2	Continue
+PHASE	public-unrelated	7	3	Continue
+PHASE	public-unrelated	7	4	Continue
+PHASE	public-unrelated	7	5	Continue
+MSG	public-unrelated	7	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-unrelated	7	937407	field	medlar|medlar
+LOAD	reversed	accepted
+PHASE	reversed	1	1	Continue
+PHASE	reversed	1	2	Continue
+PHASE	reversed	1	3	Continue
+PHASE	reversed	1	4	Continue
+PHASE	reversed	1	5	Continue
+MSG	reversed	1	937407	field	|
+PHASE	reversed	2	1	Continue
+PHASE	reversed	2	2	Continue
+PHASE	reversed	2	3	Continue
+PHASE	reversed	2	4	Continue
+PHASE	reversed	2	5	Continue
+MSG	reversed	2	937405	medlar	RESOURCE:CitrusCrate::::rind|medlar
+MSG	reversed	2	937407	field	medlar|medlar
+PHASE	reversed	3	1	Continue
+PHASE	reversed	3	2	Continue
+PHASE	reversed	3	3	Continue
+PHASE	reversed	3	4	Continue
+PHASE	reversed	3	5	Continue
+MSG	reversed	3	937405	medlar	RESOURCE:CitrusCrate::::rind|medlar
+MSG	reversed	3	937407	field	medlar|medlar
+PHASE	reversed	4	1	Continue
+PHASE	reversed	4	2	Continue
+PHASE	reversed	4	3	Continue
+PHASE	reversed	4	4	Continue
+PHASE	reversed	4	5	Continue
+MSG	reversed	4	937406	damson	RESOURCE:citrusCrate::::rind|damson
+MSG	reversed	4	937407	field	damson|damson
+PHASE	reversed	5	1	Continue
+PHASE	reversed	5	2	Continue
+PHASE	reversed	5	3	Continue
+PHASE	reversed	5	4	Continue
+PHASE	reversed	5	5	Continue
+MSG	reversed	5	937405	medlar	RESOURCE:CitrusCrate::::rind|medlar
+MSG	reversed	5	937407	field	medlar|medlar
+PHASE	reversed	6	1	Continue
+PHASE	reversed	6	2	Continue
+PHASE	reversed	6	3	Continue
+PHASE	reversed	6	4	Continue
+PHASE	reversed	6	5	Continue
+MSG	reversed	6	937405	medlar	RESOURCE:CitrusCrate::::rind|medlar
+MSG	reversed	6	937407	field	medlar|medlar
+PHASE	reversed	7	1	Continue
+PHASE	reversed	7	2	Continue
+PHASE	reversed	7	3	Continue
+PHASE	reversed	7	4	Continue
+PHASE	reversed	7	5	Continue
+MSG	reversed	7	937405	medlar	RESOURCE:CitrusCrate::::rind|medlar
+MSG	reversed	7	937407	field	medlar|medlar
+LOAD	altered	accepted
+PHASE	altered	1	1	Continue
+PHASE	altered	1	2	Continue
+PHASE	altered	1	3	Continue
+PHASE	altered	1	4	Continue
+PHASE	altered	1	5	Continue
+MSG	altered	1	937407	field	|
+PHASE	altered	2	1	Continue
+PHASE	altered	2	2	Continue
+PHASE	altered	2	3	Continue
+PHASE	altered	2	4	Continue
+PHASE	altered	2	5	Continue
+MSG	altered	2	937405	salak	RESOURCE:pomeloBin::::kernel|salak
+MSG	altered	2	937407	field	salak|salak
+PHASE	altered	3	1	Continue
+PHASE	altered	3	2	Continue
+PHASE	altered	3	3	Continue
+PHASE	altered	3	4	Continue
+PHASE	altered	3	5	Continue
+MSG	altered	3	937405	salak	RESOURCE:pomeloBin::::kernel|salak
+MSG	altered	3	937407	field	salak|salak
+PHASE	altered	4	1	Continue
+PHASE	altered	4	2	Continue
+PHASE	altered	4	3	Continue
+PHASE	altered	4	4	Continue
+PHASE	altered	4	5	Continue
+MSG	altered	4	937406	feijoa	RESOURCE:POMELOBIN::::kernel|feijoa
+MSG	altered	4	937407	field	feijoa|feijoa
+PHASE	altered	5	1	Continue
+PHASE	altered	5	2	Continue
+PHASE	altered	5	3	Continue
+PHASE	altered	5	4	Continue
+PHASE	altered	5	5	Continue
+MSG	altered	5	937405	salak	RESOURCE:pomeloBin::::kernel|salak
+MSG	altered	5	937407	field	salak|salak
+PHASE	altered	6	1	Continue
+PHASE	altered	6	2	Continue
+PHASE	altered	6	3	Continue
+PHASE	altered	6	4	Continue
+PHASE	altered	6	5	Continue
+MSG	altered	6	937405	salak	RESOURCE:pomeloBin::::kernel|salak
+MSG	altered	6	937407	field	salak|salak
+PHASE	altered	7	1	Continue
+PHASE	altered	7	2	Continue
+PHASE	altered	7	3	Continue
+PHASE	altered	7	4	Continue
+PHASE	altered	7	5	Continue
+MSG	altered	7	937405	salak	RESOURCE:pomeloBin::::kernel|salak
+MSG	altered	7	937407	field	salak|salak
+LOAD	retained	accepted
+PHASE	retained	1	1	Continue
+PHASE	retained	1	2	Continue
+PHASE	retained	1	3	Continue
+PHASE	retained	1	4	Continue
+PHASE	retained	1	5	Continue
+MSG	retained	1	937412	uri	/orchard-box?rind=stone
+MSG	retained	1	937407	field	|
+PHASE	retained	2	1	Continue
+PHASE	retained	2	2	Continue
+PHASE	retained	2	3	Continue
+PHASE	retained	2	4	Continue
+PHASE	retained	2	5	Continue
+MSG	retained	2	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	retained	2	937409	retained	RESOURCE:citrusCrate::::kernel|salak
+MSG	retained	2	937412	uri	/orchard-box?RIND=stone&rind=peel
+MSG	retained	2	937413	method	POST
+MSG	retained	2	937407	field	medlar|medlar
+PHASE	retained	3	1	Continue
+PHASE	retained	3	2	Continue
+PHASE	retained	3	3	Continue
+PHASE	retained	3	4	Continue
+PHASE	retained	3	5	Continue
+MSG	retained	3	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	retained	3	937409	retained	RESOURCE:citrusCrate::::kernel|salak
+MSG	retained	3	937412	uri	/orchard-box?rind=stone
+MSG	retained	3	937407	field	medlar|medlar
+PHASE	retained	4	1	Continue
+PHASE	retained	4	2	Continue
+PHASE	retained	4	3	Continue
+PHASE	retained	4	4	Continue
+PHASE	retained	4	5	Continue
+MSG	retained	4	937406	damson	RESOURCE:CitrusCrate::::rind|damson
+MSG	retained	4	937412	uri	/orchard-box?RIND=stone&rind=peel
+MSG	retained	4	937407	field	damson|damson
+PHASE	retained	5	1	Continue
+PHASE	retained	5	2	Continue
+PHASE	retained	5	3	Continue
+PHASE	retained	5	4	Continue
+PHASE	retained	5	5	Continue
+MSG	retained	5	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	retained	5	937409	retained	RESOURCE:citrusCrate::::kernel|salak
+MSG	retained	5	937412	uri	/orchard-box?rind=stone
+MSG	retained	5	937407	field	medlar|medlar
+PHASE	retained	6	1	Continue
+PHASE	retained	6	2	Continue
+PHASE	retained	6	3	Continue
+PHASE	retained	6	4	Continue
+PHASE	retained	6	5	Continue
+MSG	retained	6	937412	uri	/orchard-box?rind=stone
+MSG	retained	6	937407	field	|
+PHASE	retained	7	1	Continue
+PHASE	retained	7	2	Continue
+PHASE	retained	7	3	Continue
+PHASE	retained	7	4	Continue
+PHASE	retained	7	5	Continue
+MSG	retained	7	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	retained	7	937409	retained	RESOURCE:citrusCrate::::kernel|salak
+MSG	retained	7	937412	uri	/orchard-box?rind=stone
+MSG	retained	7	937413	method	POST
+MSG	retained	7	937407	field	medlar|medlar
+LOAD	member-case	accepted
+PHASE	member-case	1	1	Continue
+PHASE	member-case	1	2	Continue
+PHASE	member-case	1	3	Continue
+PHASE	member-case	1	4	Continue
+PHASE	member-case	1	5	Continue
+MSG	member-case	1	937412	uri	/orchard-box?rind=stone
+MSG	member-case	1	937407	field	|
+PHASE	member-case	2	1	Continue
+PHASE	member-case	2	2	Continue
+PHASE	member-case	2	3	Continue
+PHASE	member-case	2	4	Continue
+PHASE	member-case	2	5	Continue
+MSG	member-case	2	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	member-case	2	937409	retained	RESOURCE:citrusCrate::::kernel|salak
+MSG	member-case	2	937412	uri	/orchard-box?RIND=stone&rind=peel
+MSG	member-case	2	937413	method	POST
+MSG	member-case	2	937407	field	medlar|medlar
+PHASE	member-case	3	1	Continue
+PHASE	member-case	3	2	Continue
+PHASE	member-case	3	3	Continue
+PHASE	member-case	3	4	Continue
+PHASE	member-case	3	5	Continue
+MSG	member-case	3	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	member-case	3	937409	retained	RESOURCE:citrusCrate::::kernel|salak
+MSG	member-case	3	937412	uri	/orchard-box?rind=stone
+MSG	member-case	3	937407	field	medlar|medlar
+PHASE	member-case	4	1	Continue
+PHASE	member-case	4	2	Continue
+PHASE	member-case	4	3	Continue
+PHASE	member-case	4	4	Continue
+PHASE	member-case	4	5	Continue
+MSG	member-case	4	937406	damson	RESOURCE:CitrusCrate::::rind|damson
+MSG	member-case	4	937412	uri	/orchard-box?RIND=stone&rind=peel
+MSG	member-case	4	937407	field	damson|damson
+PHASE	member-case	5	1	Continue
+PHASE	member-case	5	2	Continue
+PHASE	member-case	5	3	Continue
+PHASE	member-case	5	4	Continue
+PHASE	member-case	5	5	Continue
+MSG	member-case	5	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	member-case	5	937409	retained	RESOURCE:citrusCrate::::kernel|salak
+MSG	member-case	5	937412	uri	/orchard-box?rind=stone
+MSG	member-case	5	937407	field	medlar|medlar
+PHASE	member-case	6	1	Continue
+PHASE	member-case	6	2	Continue
+PHASE	member-case	6	3	Continue
+PHASE	member-case	6	4	Continue
+PHASE	member-case	6	5	Continue
+MSG	member-case	6	937412	uri	/orchard-box?rind=stone
+MSG	member-case	6	937407	field	|
+PHASE	member-case	7	1	Continue
+PHASE	member-case	7	2	Continue
+PHASE	member-case	7	3	Continue
+PHASE	member-case	7	4	Continue
+PHASE	member-case	7	5	Continue
+MSG	member-case	7	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	member-case	7	937409	retained	RESOURCE:citrusCrate::::kernel|salak
+MSG	member-case	7	937412	uri	/orchard-box?rind=stone
+MSG	member-case	7	937413	method	POST
+MSG	member-case	7	937407	field	medlar|medlar
