@@ -1270,6 +1270,62 @@ fn json_audit_serializes_selected_ordinary_bodies_only() {
 }
 
 #[test]
+fn json_audit_omits_response_bytes_when_response_mime_is_unselected() {
+    use modsec::{AuditTextContext, Engine, Header, Request};
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\n",
+            "SecAuditLogParts ACEZ\nSecResponseBodyAccess On\n",
+            "SecResponseBodyMimeType text/plain\n",
+            "SecRule REQUEST_BODY \"@contains nectarine\" \"id:885301,phase:2,pass,auditlog\"\n",
+        ))
+        .unwrap();
+    let request_headers = [
+        Header {
+            name: b"Host",
+            value: b"basket.invalid",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+    ];
+    let response_headers = [Header {
+        name: b"Content-Type",
+        value: b"application/fruit",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket/nectarine")
+            .with_headers(&request_headers)
+            .with_protocol(b"HTTP/1.1")
+            .with_request_body(b"nectarine")
+            .with_response_headers(&response_headers)
+            .with_response_status(203)
+            .with_response_body(b"persimmon\nloquat")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_logging().unwrap();
+
+    let json = tx
+        .serialize_audit_json(AuditTextContext {
+            transaction_id: "fruit",
+            boundary: "edge",
+            timestamp: "20261217-120000",
+        })
+        .unwrap()
+        .unwrap();
+    assert!(String::from_utf8(json)
+        .unwrap()
+        .contains("\"response\":{\"http_code\":203,\"body\":\"\"}"));
+}
+
+#[test]
 fn json_audit_uses_processed_partial_body_prefixes() {
     use modsec::{AuditTextContext, Engine, Header, Request};
     let rules = Engine
