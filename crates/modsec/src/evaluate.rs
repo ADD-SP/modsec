@@ -1782,7 +1782,7 @@ pub(super) fn request_headers(
                             )));
                         }
 let present = match resource_collection_key.as_deref() {
-                            Some(key) => collections.get_resource(key, member),
+                            Some(key) => resources.get_resource(key, member),
                             None => collections.get_unbound_resource(member),
                         }
                         .map_err(StateError::from)?
@@ -3131,9 +3131,7 @@ let present = match resource_collection_key.as_deref() {
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
                             let member = name.to_ascii_lowercase();
                             if let Some(key) = resource_collection_key.as_deref() {
-                                let binding = crate::collections::ResourceCollection::from_store(
-                                    collections.clone(),
-                                )
+                                let binding = resources.clone()
                                 .bind(key)
                                 .map_err(|_| {
                                     StateError::InvalidSetVar(

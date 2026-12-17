@@ -497,7 +497,7 @@ impl TransactionState {
             Option<&str>,
         ),
     ) -> Result<Vec<u8>, StateError> {
-        let (global, scope, _revision, collections, _resources, ip_key, resource_key) = context;
+        let (global, scope, _revision, collections, resources, ip_key, resource_key) = context;
         let mut staged = Vec::with_capacity(input.len());
         let mut rest = input;
         while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
@@ -636,7 +636,7 @@ impl TransactionState {
                     StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
                 })?;
 let value = match resource_key {
-                    Some(key) => collections.get_resource(key, &member.to_ascii_lowercase()),
+                    Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
                     None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
                 }
                 .map_err(StateError::from)?;
