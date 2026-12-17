@@ -28,6 +28,69 @@ def records(a="apple", b="apple", assertions=("pass", "pass")):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_supplied_native_and_rust_labels_reach_complete_bound_report(self):
+        """Both optional channels are measured; absent native output stays absent."""
+        import copy
+        from inventory_report import assemble_summary
+        from stage_projection import (adapt_native_batch, adapt_rust_batch,
+                                      NATIVE_BATCH_SCHEMA, RUST_BATCH_SCHEMA)
+        labels = [{"rule_id": 41, "message": "pear", "logdata": "",
+                   "tags": ["fruit:a", "fruit:a", "fruit:b"]}]
+        stages = [{"stage": "headers", "messages": labels, "tags": labels[0]["tags"]},
+                  {"stage": "get", "messages": []}]
+        nrow = {"source_root": "/synthetic", "relative_path": "pear.json", "source_sha256": "a"*64,
+                "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
+                "observation": {"stages": copy.deepcopy(stages), "phase_calls": phase_call_ledger()}}
+        rrow = {"root": "/synthetic", "path": "pear.json", "source_file_sha256": "a"*64,
+                "ordinal": 0, "disposition": "all_phases_observed_incomplete",
+                "actual": {"stages": copy.deepcopy(stages)}}
+        def compare():
+            out = []
+            for index, (stage, transaction) in enumerate((("headers", "txn-1"), ("get", "txn-2"))):
+                n, r, declaration = records()
+                declaration.update(stage=stage, transaction=transaction)
+                declaration["bindings"] = {side: {"ordinal": 0, "source_index": index,
+                    "stage": stage, "transaction": transaction} for side in ("native", "rust")}
+                binding = {**{key: declaration[key] for key in IDENTITY if key not in ("stage", "transaction")},
+                    "source_root": "/synthetic", "raw_reference": "in-memory fruit",
+                    "stage_bindings": [{"source_index": i, "source_stage": name,
+                        "stage": name, "transaction": tx} for i, (name, tx) in
+                        enumerate((("headers", "txn-1"), ("get", "txn-2")))]}
+                n = adapt_native_batch(nrow, {**binding, "producer_schema": NATIVE_BATCH_SCHEMA})
+                r = adapt_rust_batch(rrow, {**binding, "producer_schema": RUST_BATCH_SCHEMA})
+                out.append(project_pair(n, r, declaration, ["messages", "tags"]))
+            summary = assemble_summary({}, out, {}, {}, [], [], [])
+            return out, summary
+        out, summary = compare()
+        self.assertEqual(out[0]["actual_fields"][0]["disposition"], "equal")
+        self.assertEqual(out[1]["actual_fields"][0]["native"], [])
+        self.assertEqual(out[1]["actual_fields"][0]["disposition"], "equal")
+        self.assertEqual(out[1]["actual_fields"][1]["availability"], "unavailable")
+        self.assertEqual(summary["measured_actual_field_count"], 3)
+        self.assertEqual(summary["receipt_admitted_count"], 0)
+        rrow["actual"]["stages"][0]["messages"][0]["rule_id"] = 42
+        changed, counts = compare()
+        self.assertEqual(changed[0]["actual_fields"][0]["disposition"], "different")
+        self.assertEqual(changed[1]["actual_fields"], out[1]["actual_fields"])
+        self.assertEqual(counts["measured_actual_field_count"], 3)
+        for malformed in (None, ["pear"], [{"rule_id": True}], [{"tags": None}]):
+            rrow["actual"]["stages"][0]["messages"] = malformed
+            invalid, counts = compare()
+            self.assertEqual(invalid[0]["actual_fields"][0]["availability"], "unavailable")
+            self.assertEqual(counts["measured_actual_field_count"], 2)
+        # Deliberate measurement markers cannot be bypassed by a present value.
+        rrow["actual"]["stages"][0]["messages"] = copy.deepcopy(labels)
+        rrow["actual"]["stages"][0]["messages_availability"] = "unavailable"
+        unavailable, counts = compare()
+        self.assertEqual(unavailable[0]["actual_fields"][0]["disposition"], "invalid_or_missing")
+        self.assertEqual(counts["measured_actual_field_count"], 2)
+        del rrow["actual"]["stages"][0]["messages_availability"]
+        del nrow["observation"]["stages"][0]["messages"]
+        absent, counts = compare()
+        self.assertEqual(absent[0]["actual_fields"][0]["availability"], "unavailable")
+        self.assertNotIn("messages", absent[0]["native"]["record"]["observation"]["stages"][0])
+        self.assertEqual(counts["measured_actual_field_count"], 2)
+
     def test_observed_rule_association_and_label_availability(self):
         n, r, d = records()
         ns, rs = n["observation"]["stages"][0], r["actual"]["stages"][0]
