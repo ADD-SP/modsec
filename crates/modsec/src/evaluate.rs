@@ -320,9 +320,7 @@ fn plural_metadata_match(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<(Vec<u
 /// Return the complete matched-context sequence in native collection order.
 /// Names and values are permuted together: this is important for collections
 /// whose case-insensitive multimap iteration differs from selector order.
-fn native_ordered_matches(
-    matched_values: &[(Vec<u8>, Vec<u8>)],
-) -> Vec<(Vec<u8>, Vec<u8>)> {
+fn native_ordered_matches(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Vec<(Vec<u8>, Vec<u8>)> {
     let names = matched_values
         .iter()
         .map(|(_, name)| name.as_slice())
@@ -3905,7 +3903,8 @@ pub(super) fn request_headers(
                                         ))
                                 {
                                     {
-                                        let effect_order = if response_header_pattern_selector(rule) {
+                                        let effect_order = if response_header_pattern_selector(rule)
+                                        {
                                             native_order_indices(matched_values)
                                         } else {
                                             (0..matched_values.len()).collect()
