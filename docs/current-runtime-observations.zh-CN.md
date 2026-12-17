@@ -17,7 +17,7 @@ cargo test --locked -p modsec --test collection_state global_regressions::global
 cargo test --locked -p modsec --test default_action_groups default_action_setvar::runtime_default_macros_use_current_transaction_state_for_rules_and_actions -- --exact
 cargo test --locked -p modsec --test message_logging rule_messages::late_phase_default_message_projects_to_rules_and_secactions -- --exact
 cargo test --locked -p modsec --test message_logging debug_log_level::level_four_records_phase_two_ordinary_evaluation_only -- --exact
-cargo test --locked -p modsec --test observer_regressions phase_call_observer::phase_four_reprocessing_is_opt_in_and_reuses_borrowed_body -- --exact
+cargo test --locked -p modsec --test extension_regressions phase_call_observer::phase_four_reprocessing_is_opt_in_and_reuses_borrowed_body -- --exact
 ```
 
 这些是合成本地 Rust 回归，不调用原生 ModSecurity、策略语料、网络流量或审计/日志 sink。`-- --list` 可列出共享测试二进制中的测试。当前测试源码模块位于 `crates/modsec/tests/{message_logging,collection_state,...}/`；历史报告保留其记录时的原始命令和路径。

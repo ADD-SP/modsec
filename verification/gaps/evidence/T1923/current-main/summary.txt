@@ -1,0 +1,13 @@
+Paired inputs: public-report-derived reconstructed synthetic fruit-label matrix, 22 ordered cases per configuration; 66 snapshots each. Exact client MSG and TX records compared; native phase return fields retained raw but not compared as equivalent values.
+
+Before-feature integrated-main parent 1e40bc75ac8961c8f5174e39a0794acd00ea228a:
+labels: 46/66 exact MSG+TX snapshots
+counts (with MATCHED_VAR_NAME): 0/66 exact full snapshots; numeric counts align, differences are regex matched-name text and corresponding TX name fields
+counts-values (numeric-only macros): 66/66 exact snapshots
+
+Candidate cfe96a59bcfcaf11cff1d948f6c829990440a0d1:
+labels: 61/66 exact MSG+TX snapshots; 15 more equal than parent; five residual name-format logdata differences; TX equal in all 66
+counts (with MATCHED_VAR_NAME): 0/66 exact full snapshots due to the same separate name formatting; numeric values align
+counts-values: 66/66 exact snapshots
+
+The formerly reported case-variant predicate miss is not reproduced in the reconstructed current-main parent/candidate; the candidate's five residual label differences concern regex name formatting. The named numeric count miss seen in an older pre-main candidate is not reproduced in current integrated main; T-1923 does not change count code. Keep original full-fixture observations and broader count/case gaps open: original private source fixture is unavailable, this is participating reconstructed evidence, and no independent replay is claimed.

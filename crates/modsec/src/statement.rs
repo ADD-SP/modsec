@@ -116,6 +116,11 @@ impl Error for ParseError {}
 peg::parser! {
     grammar statement() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']+
+        // SecLang permits a physical backslash continuation between the
+        // operator and quoted action field. Keep it explicit (rather than
+        // treating arbitrary backslashes/newlines as whitespace) so spans
+        // still cover the actual logical source bytes.
+        rule action_separator() = ws() ("\\" ("\r\n" / "\n") [' ' | '\t']* ws0())?
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
         // Metadata action values are sometimes emitted without the inner
         // single quotes (for example `msg:fruit`). Keep this admission within
@@ -167,7 +172,7 @@ peg::parser! {
             // final action string at EOF (unlike operator strings). Keep this
             // recovery local to this final field; it must not consume a later
             // statement or relax other quoted operands.
-            actions:(ws() a0:position!() field:(payload:$("\"" (!"\"" "\\" [_] / !"\"" [_])* "\"") { (payload, true) } / payload:$("\"" [_]*) { (payload, false) }) a1:position!() { (a0, a1, field) })?
+            actions:(action_separator() a0:position!() field:(payload:$("\"" (!"\"" "\\" [_] / !"\"" [_])* "\"") { (payload, true) } / payload:$("\"" [_]*) { (payload, false) }) a1:position!() { (a0, a1, field) })?
             padding_start:position!() tail:$terminal_tag_suffix() padding_end:position!() ![_]
             {? let (a0, a1, (payload, closed)) = actions.unwrap_or((start, start, ("", false)));
                let ordinary_padding = tail.bytes().all(|b| matches!(b, b' ' | b'\t'));

@@ -1,3 +1,12 @@
+#[path = "target_update_group/action_update.rs"]
+mod action_update;
+#[path = "target_update_group/bare_id_target.rs"]
+mod bare_id_target;
+#[path = "target_update_group/outer_quoted_targets.rs"]
+mod outer_quoted_targets;
+#[path = "target_update_group/target_exclusions.rs"]
+mod target_exclusions;
+
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
 #[test]

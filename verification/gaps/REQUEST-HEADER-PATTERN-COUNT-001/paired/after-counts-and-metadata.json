@@ -1,0 +1,148 @@
+[
+  {
+    "configuration": "public",
+    "transaction": "positive",
+    "ordered_count_messages": [
+      "MSG 882001 pattern-value-count | 3",
+      "MSG 882002 keyed-value-count | 3",
+      "MSG 882003 pattern-name-count | 3",
+      "MSG 882004 keyed-name-count | 3"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "public",
+    "transaction": "reverse",
+    "ordered_count_messages": [
+      "MSG 882001 pattern-value-count | 3",
+      "MSG 882002 keyed-value-count | 3",
+      "MSG 882003 pattern-name-count | 3",
+      "MSG 882004 keyed-name-count | 3"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "public",
+    "transaction": "negative",
+    "ordered_count_messages": [
+      "MSG 882001 pattern-value-count | 1",
+      "MSG 882002 keyed-value-count | 1",
+      "MSG 882003 pattern-name-count | 1",
+      "MSG 882004 keyed-name-count | 1"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "public",
+    "transaction": "absent",
+    "ordered_count_messages": [
+      "MSG 882001 pattern-value-count | 0",
+      "MSG 882002 keyed-value-count | 0",
+      "MSG 882003 pattern-name-count | 0",
+      "MSG 882004 keyed-name-count | 0"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "public",
+    "transaction": "fresh",
+    "ordered_count_messages": [
+      "MSG 882001 pattern-value-count | 0",
+      "MSG 882002 keyed-value-count | 0",
+      "MSG 882003 pattern-name-count | 0",
+      "MSG 882004 keyed-name-count | 0"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "altered",
+    "transaction": "positive",
+    "ordered_count_messages": [
+      "MSG 893001 count-1 | REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)=3|REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)|3",
+      "MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=3|REQUEST_HEADERS:x-fruit-lychee|3",
+      "MSG 893003 count-3 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)=3|REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)|3",
+      "MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=3|REQUEST_HEADERS_NAMES:x-fruit-lychee|3",
+      "MSG 893005 count-5 | REQUEST_HEADERS:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS:regex(^X-Fruit-Missing$)|0",
+      "MSG 893006 count-6 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)|0"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "altered",
+    "transaction": "reverse",
+    "ordered_count_messages": [
+      "MSG 893001 count-1 | REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)=3|REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)|3",
+      "MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=3|REQUEST_HEADERS:x-fruit-lychee|3",
+      "MSG 893003 count-3 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)=3|REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)|3",
+      "MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=3|REQUEST_HEADERS_NAMES:x-fruit-lychee|3",
+      "MSG 893005 count-5 | REQUEST_HEADERS:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS:regex(^X-Fruit-Missing$)|0",
+      "MSG 893006 count-6 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)|0"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "altered",
+    "transaction": "negative-value",
+    "ordered_count_messages": [
+      "MSG 893001 count-1 | REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)=1|REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)|1",
+      "MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=1|REQUEST_HEADERS:x-fruit-lychee|1",
+      "MSG 893003 count-3 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)=1|REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)|1",
+      "MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=1|REQUEST_HEADERS_NAMES:x-fruit-lychee|1",
+      "MSG 893005 count-5 | REQUEST_HEADERS:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS:regex(^X-Fruit-Missing$)|0",
+      "MSG 893006 count-6 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)|0"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "altered",
+    "transaction": "value-is-not-name",
+    "ordered_count_messages": [
+      "MSG 893001 count-1 | REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)=0|REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)|0",
+      "MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=0|REQUEST_HEADERS:x-fruit-lychee|0",
+      "MSG 893003 count-3 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)|0",
+      "MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=0|REQUEST_HEADERS_NAMES:x-fruit-lychee|0",
+      "MSG 893005 count-5 | REQUEST_HEADERS:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS:regex(^X-Fruit-Missing$)|0",
+      "MSG 893006 count-6 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)|0"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "altered",
+    "transaction": "empty-value",
+    "ordered_count_messages": [
+      "MSG 893001 count-1 | REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)=1|REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)|1",
+      "MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=1|REQUEST_HEADERS:x-fruit-lychee|1",
+      "MSG 893003 count-3 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)=1|REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)|1",
+      "MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=1|REQUEST_HEADERS_NAMES:x-fruit-lychee|1",
+      "MSG 893005 count-5 | REQUEST_HEADERS:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS:regex(^X-Fruit-Missing$)|0",
+      "MSG 893006 count-6 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)|0"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "altered",
+    "transaction": "absent",
+    "ordered_count_messages": [
+      "MSG 893001 count-1 | REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)=0|REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)|0",
+      "MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=0|REQUEST_HEADERS:x-fruit-lychee|0",
+      "MSG 893003 count-3 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)|0",
+      "MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=0|REQUEST_HEADERS_NAMES:x-fruit-lychee|0",
+      "MSG 893005 count-5 | REQUEST_HEADERS:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS:regex(^X-Fruit-Missing$)|0",
+      "MSG 893006 count-6 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)|0"
+    ],
+    "native_after_equals_rust_after": true
+  },
+  {
+    "configuration": "altered",
+    "transaction": "fresh",
+    "ordered_count_messages": [
+      "MSG 893001 count-1 | REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)=0|REQUEST_HEADERS:regex(^X-Fruit-((Lychee))$)|0",
+      "MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=0|REQUEST_HEADERS:x-fruit-lychee|0",
+      "MSG 893003 count-3 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Lychee))$)|0",
+      "MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=0|REQUEST_HEADERS_NAMES:x-fruit-lychee|0",
+      "MSG 893005 count-5 | REQUEST_HEADERS:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS:regex(^X-Fruit-Missing$)|0",
+      "MSG 893006 count-6 | REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)=0|REQUEST_HEADERS_NAMES:regex(^X-Fruit-Missing$)|0"
+    ],
+    "native_after_equals_rust_after": true
+  }
+]

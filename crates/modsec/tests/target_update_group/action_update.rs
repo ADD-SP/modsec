@@ -511,32 +511,32 @@ fn bare_metadata_update_followed_by_declaration_is_rejected() {
 fn repeated_bare_metadata_updates_preserve_native_single_operand_bytes() {
     for (source, ending, kind) in [
         (
-            include_str!("../../../verification/t1533/fixtures/bare-repeated-msg-lf.conf"),
+            include_str!("../../../../verification/t1533/fixtures/bare-repeated-msg-lf.conf"),
             "\n",
             "msg",
         ),
         (
-            include_str!("../../../verification/t1533/fixtures/bare-repeated-msg-crlf.conf"),
+            include_str!("../../../../verification/t1533/fixtures/bare-repeated-msg-crlf.conf"),
             "\r\n",
             "msg",
         ),
         (
-            include_str!("../../../verification/t1533/fixtures/bare-repeated-msg-noeol.conf"),
+            include_str!("../../../../verification/t1533/fixtures/bare-repeated-msg-noeol.conf"),
             "",
             "msg",
         ),
         (
-            include_str!("../../../verification/t1533/fixtures/bare-repeated-tag-lf.conf"),
+            include_str!("../../../../verification/t1533/fixtures/bare-repeated-tag-lf.conf"),
             "\n",
             "tag",
         ),
         (
-            include_str!("../../../verification/t1533/fixtures/bare-repeated-tag-crlf.conf"),
+            include_str!("../../../../verification/t1533/fixtures/bare-repeated-tag-crlf.conf"),
             "\r\n",
             "tag",
         ),
         (
-            include_str!("../../../verification/t1533/fixtures/bare-repeated-tag-noeol.conf"),
+            include_str!("../../../../verification/t1533/fixtures/bare-repeated-tag-noeol.conf"),
             "",
             "tag",
         ),
@@ -913,7 +913,7 @@ fn transformed_match_is_retained_and_its_label_is_consumable_downstream() {
 fn measured_omitted_update_has_event_data_but_rule_logdata_readback_is_present_empty() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-split-first-last.conf"
+            "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-split-first-last.conf"
         ))
         .unwrap();
 
@@ -965,70 +965,70 @@ fn measured_logdata_update_order_and_target_controls_match_native_fixtures() {
     let fixtures = [
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-pre-first-last.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-pre-first-last.conf"
             ),
             Some("last=GET"),
             Some(b"".as_slice()),
         ),
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-pre-last-first.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-pre-last-first.conf"
             ),
             Some("first=GET"),
             Some(b"".as_slice()),
         ),
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-post-first-last.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-post-first-last.conf"
             ),
             Some("last=GET"),
             Some(b"".as_slice()),
         ),
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-post-last-first.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-post-last-first.conf"
             ),
             Some("first=GET"),
             Some(b"".as_slice()),
         ),
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-split-last-first.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-split-last-first.conf"
             ),
             Some("first=GET"),
             Some(b"".as_slice()),
         ),
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/declared-pre-first-last.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/declared-pre-first-last.conf"
             ),
             Some("declared=GET"),
             Some(b"declared=GET".as_slice()),
         ),
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/declared-split-last-first.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/declared-split-last-first.conf"
             ),
             Some("declared=GET"),
             Some(b"declared=GET".as_slice()),
         ),
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/missing-update-target.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/missing-update-target.conf"
             ),
             None,
             Some(b"".as_slice()),
         ),
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/absent-target.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/absent-target.conf"
             ),
             None,
             None,
         ),
         (
             include_str!(
-                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/unmatched-target.conf"
+                "../../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/unmatched-target.conf"
             ),
             None,
             None,
@@ -1075,7 +1075,7 @@ fn measured_logdata_update_order_and_target_controls_match_native_fixtures() {
 fn updated_runtime_message_does_not_become_rule_msg_metadata() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/UPDATE-MSG-001.conf"
+            "../../../../verification/gaps/UPDATE-MSG-001.conf"
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("HEAD"));
@@ -1102,7 +1102,7 @@ fn updated_runtime_message_does_not_become_rule_msg_metadata() {
 fn nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/UPDATE-MSG-001-nolog.conf"
+            "../../../../verification/gaps/UPDATE-MSG-001-nolog.conf"
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("HEAD"));
@@ -1121,7 +1121,7 @@ fn nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty() {
 fn omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event() {
     for (source, expected) in [
         (
-            include_str!("../../../verification/gaps/UPDATE-MSG-001-default.conf"),
+            include_str!("../../../../verification/gaps/UPDATE-MSG-001-default.conf"),
             vec![
                 (86700, Some("guava-message=HEAD")),
                 (86701, Some("note-present")),
@@ -1129,7 +1129,7 @@ fn omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event() 
             ],
         ),
         (
-            include_str!("../../../verification/gaps/UPDATE-MSG-001-default-nolog.conf"),
+            include_str!("../../../../verification/gaps/UPDATE-MSG-001-default-nolog.conf"),
             vec![(86701, Some("note-present")), (86702, Some("note-empty"))],
         ),
     ] {
@@ -1151,7 +1151,7 @@ fn omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event() 
 fn repeated_split_message_updates_are_last_write_wins_but_rule_msg_stays_declared() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/UPDATE-MSG-001-repeat-split.conf"
+            "../../../../verification/gaps/UPDATE-MSG-001-repeat-split.conf"
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("HEAD"));

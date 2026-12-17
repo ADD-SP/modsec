@@ -1,0 +1,41 @@
+LOAD OK
+CASE positive
+CONNECTION Continue
+PHASE 1 Continue
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 3
+MSG 882002 keyed-value-count | 3
+MSG 882003 pattern-name-count | 3
+MSG 882004 keyed-name-count | 3
+CASE reverse
+CONNECTION Continue
+PHASE 1 Continue
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 3
+MSG 882002 keyed-value-count | 3
+MSG 882003 pattern-name-count | 3
+MSG 882004 keyed-name-count | 3
+CASE negative
+CONNECTION Continue
+PHASE 1 Continue
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 1
+MSG 882002 keyed-value-count | 1
+MSG 882003 pattern-name-count | 1
+MSG 882004 keyed-name-count | 1
+CASE absent
+CONNECTION Continue
+PHASE 1 Continue
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 0
+MSG 882002 keyed-value-count | 0
+MSG 882003 pattern-name-count | 0
+MSG 882004 keyed-name-count | 0
+CASE fresh
+CONNECTION Continue
+PHASE 1 Continue
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 0
+MSG 882002 keyed-value-count | 0
+MSG 882003 pattern-name-count | 0
+MSG 882004 keyed-name-count | 0
