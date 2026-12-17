@@ -3019,12 +3019,6 @@ pub(super) fn request_headers(
                                 )
                                 .into());
                             }
-                            // RESOURCE setvar against an unbound collection is a native-compatible
-                            // no-op. Do not manufacture an empty-key collection: a later initcol
-                            // binds normally and subsequent rules can observe its values.
-                            let Some(key) = resource_collection_key.as_deref() else {
-                                continue;
-                            };
                             let value = match state.expand_logdata_for_rule(
                                 operand,
                                 matched
@@ -3048,25 +3042,36 @@ pub(super) fn request_headers(
                                 Err(StateError::MissingVariable(_)) => Vec::new(),
                                 Err(error) => return Err(error.into()),
                             };
-                            let binding = crate::collections::ResourceCollection::from_store(
-                                collections.clone(),
-                            )
-                            .bind(key)
-                            .map_err(|_| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
                             let relative =
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
-                            if relative {
-                                binding
-                                    .add_numeric_operand(&name.to_ascii_lowercase(), &value)
-                                    .map_err(StateError::from)?;
+                            let member = name.to_ascii_lowercase();
+                            if let Some(key) = resource_collection_key.as_deref() {
+                                let binding = crate::collections::ResourceCollection::from_store(
+                                    collections.clone(),
+                                )
+                                .bind(key)
+                                .map_err(|_| {
+                                    StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                })?;
+                                if relative {
+                                    binding
+                                        .add_numeric_operand(&member, &value)
+                                        .map_err(StateError::from)?;
+                                } else {
+                                    binding.set(member, value).map_err(StateError::from)?;
+                                }
                             } else {
-                                binding
-                                    .set(name.to_ascii_lowercase(), value)
-                                    .map_err(StateError::from)?;
+                                if relative {
+                                    collections
+                                        .add_unbound_resource_numeric(&member, &value)
+                                        .map_err(StateError::from)?;
+                                } else {
+                                    collections
+                                        .set_unbound_resource(&member, value)
+                                        .map_err(StateError::from)?;
+                                }
                             }
                             continue;
                         }

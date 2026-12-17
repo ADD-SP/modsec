@@ -254,9 +254,10 @@ fn later_action_assignment_remains_visible_in_two_transactions() {
 }
 
 #[test]
-fn unbound_resource_assignments_are_noops_but_later_binding_and_other_assignments_work() {
+fn unbound_resource_assignments_persist_separately_from_later_bound_collection() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
+        "SecAction \"id:79300,phase:1,pass,log,msg:'unbound snapshot',logdata:'fruit=%{RESOURCE:fruit};juice=%{RESOURCE:juice}'\"\n",
         "SecAction \"id:79301,phase:1,pass,nolog,setvar:RESOURCE.fruit=plum\"\n",
         "SecAction \"id:79302,phase:2,pass,nolog,setvar:RESOURCE.juice=%{RESOURCE:fruit},setvar:RESOURCE.juice_dot=%{RESOURCE.fruit}\"\n",
         "SecAction \"id:79303,phase:3,initcol:resource=fruit-box,pass,nolog\"\n",
@@ -269,6 +270,12 @@ fn unbound_resource_assignments_are_noops_but_later_binding_and_other_assignment
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
     assert_eq!(tx.resource_collection_key(), Some("fruit-box"));
+    let hidden = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79300")
+        .unwrap();
+    assert_eq!(hidden.logdata.as_deref(), Some("fruit=;juice="));
     assert!(
         tx.messages()
             .iter()
@@ -282,6 +289,16 @@ fn unbound_resource_assignments_are_noops_but_later_binding_and_other_assignment
             .as_deref(),
         Some(b"peach".as_slice())
     );
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    let snapshot = fresh
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79300")
+        .unwrap();
+    assert_eq!(snapshot.logdata.as_deref(), Some("fruit=plum;juice=plum"));
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
     let malformed=Engine.load("SecRuleEngine On\nSecAction \"id:79302,phase:1,pass,log,initcol:resource=fruit,setvar:resource.bad-name=plum\"\n").unwrap();
     let mut tx = malformed.transaction(Request::new("GET"));
     assert!(tx.process_request_headers().is_err());

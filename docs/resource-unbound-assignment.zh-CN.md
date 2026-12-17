@@ -1,0 +1,5 @@
+# 普通未绑定 RESOURCE 赋值
+
+对于普通规则级字面成员赋值 `setvar:RESOURCE.member=value`，在执行 `initcol:resource` 前进行的赋值既不会被丢弃，也不会绑定到空键，而是写入独立的未绑定 RESOURCE 命名空间。同一事务中后续未绑定赋值及 RESOURCE 宏读取可以观察到这些值；之后的 `initcol:resource=...` 会改为选择具名命名空间，因此未绑定值不可见。未绑定值仍保存在规则集的集合存储中，新事务在绑定键之前也能读取。冒号和点号成员写法行为相同。已绑定赋值行为以及宿主 `ResourceCollection::bind` 校验不变。
+
+此范围有意限定为普通字面成员赋值；不涵盖动态选择器、删除/过期或宿主创建的空绑定。必须区分未绑定值与显式绑定集合中的缺失成员。历史范围及重建限制见 `crates/modsec/tests/resource_binding_action.rs` 和 `verification/T2119-resource-rhs/` 中的配对证据。
