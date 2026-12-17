@@ -33,7 +33,14 @@ fn standalone_round_delivery_matches_native_with_and_without_observer() {
         "/../../verification/gaps/STANDALONE-MULTIMATCH-DELIVERY-001/"
     );
     let mut differences = Vec::new();
-    for name in ["public", "control", "positive", "rounds", "uri", "uri-control"] {
+    for name in [
+        "public",
+        "control",
+        "positive",
+        "rounds",
+        "uri",
+        "uri-control",
+    ] {
         let source = std::fs::read_to_string(format!("{directory}{name}.conf")).unwrap();
         for mode in ["observer", "none"] {
             let sink = Sink::default();
@@ -74,20 +81,24 @@ fn standalone_round_delivery_matches_native_with_and_without_observer() {
                     // native-compatible retention and delivery are separate channels.
                     assert!(tx.messages().is_empty());
                 }
-                assert_eq!(tx.message_visibility().count(), tx.retained_messages().len());
+                assert_eq!(
+                    tx.message_visibility().count(),
+                    tx.retained_messages().len()
+                );
             }
             println!("fixture|{name}|{mode}\n{actual}");
-            let reference = std::fs::read_to_string(format!(
-                "{directory}{name}.native-{mode}.out"
-            ))
-            .unwrap();
+            let reference =
+                std::fs::read_to_string(format!("{directory}{name}.native-{mode}.out")).unwrap();
             let (_, expected) = reference.split_once('\n').unwrap();
             if actual != expected {
                 differences.push(format!("{name}/{mode}"));
             }
         }
     }
-    assert!(differences.is_empty(), "native differences: {differences:?}");
+    assert!(
+        differences.is_empty(),
+        "native differences: {differences:?}"
+    );
 }
 
 #[test]
