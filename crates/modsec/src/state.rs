@@ -629,7 +629,7 @@ impl TransactionState {
                 let member = std::str::from_utf8(member).map_err(|_| {
                     StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
                 })?;
-                let value = match resource_key {
+                let value = match resource_key.filter(|key| !key.is_empty()) {
                     Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
                     None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
                 }
@@ -989,7 +989,7 @@ impl TransactionState {
                 }
                 let (collections, resources, key) =
                     resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
-                let value = match key {
+                let value = match key.filter(|key| !key.is_empty()) {
                     Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
                     None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
                 }

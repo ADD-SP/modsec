@@ -1916,7 +1916,10 @@ pub(super) fn request_headers(
                                 "invalid RESOURCE selector: {selector}"
                             )));
                         }
-                        let present = match resource_collection_key.as_deref() {
+                        let present = match resource_collection_key
+                            .as_deref()
+                            .filter(|key| !key.is_empty())
+                        {
                             Some(key) => resources.get_resource(key, member),
                             None => collections.get_unbound_resource(member),
                         }
@@ -2203,7 +2206,10 @@ pub(super) fn request_headers(
                     // An omitted initcol is a distinct, persistent empty-key
                     // resource scope. Once a transaction selects a named
                     // bucket, however, never fall back to that scope.
-                    let value = match resource_collection_key.as_deref() {
+                    let value = match resource_collection_key
+                        .as_deref()
+                        .filter(|key| !key.is_empty())
+                    {
                         Some(key) => resources
                             .get_resource(key, name)
                             .map_err(StateError::from)?,
@@ -3362,7 +3368,10 @@ pub(super) fn request_headers(
                             let relative =
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
                             let member = name.to_ascii_lowercase();
-                            if let Some(key) = resource_collection_key.as_deref() {
+                            if let Some(key) = resource_collection_key
+                                .as_deref()
+                                .filter(|key| !key.is_empty())
+                            {
                                 let binding = resources.bind_rule_key(key);
                                 if relative {
                                     binding

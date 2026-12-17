@@ -106,6 +106,64 @@ fn computed_resource_key_expands_absent_tx_label_to_empty_without_changing_tx_er
 }
 
 #[test]
+fn empty_resource_selection_reads_and_writes_the_unbound_fruit_scope() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:99018,phase:1,setvar:RESOURCE.seed=fig,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:99019,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Label},pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:99024,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Label},pass,nolog\"\n",
+            "SecRule RESOURCE:seed \"@streq fig\" \"id:99020,phase:1,pass,log,msg:'seed',logdata:'seed=%{RESOURCE:seed}'\"\n",
+            "SecRule &RESOURCE:seed \"@eq 1\" \"id:99021,phase:1,pass,log,msg:'count-one'\"\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:99022,phase:1,setvar:RESOURCE.seed=lemon,pass,nolog\"\n",
+            "SecRule RESOURCE:seed \"@streq lemon\" \"id:99023,phase:2,pass,log,msg:'later-lemon'\"\n",
+        ))
+        .unwrap();
+    let empty_header = [Header {
+        name: b"X-Label",
+        value: b"",
+    }];
+
+    let mut writer = rules.transaction(Request::new("POST"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+    let mut selected = rules.transaction(Request::new("GET").with_headers(&empty_header));
+    assert_eq!(selected.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(selected.resource_collection_key(), Some(""));
+    assert!(selected.messages().iter().any(|m| m.rule_id.to_string() == "99020"));
+    assert!(selected.messages().iter().any(|m| m.rule_id.to_string() == "99021"));
+    assert!(selected.messages().iter().any(|m| m.logdata.as_deref() == Some("seed=fig")));
+
+    let mut selected_writer = rules.transaction(Request::new("PUT").with_headers(&empty_header));
+    assert_eq!(selected_writer.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(selected_writer.process_request_body().unwrap(), Outcome::Continue);
+    assert!(selected_writer.messages().iter().any(|m| m.rule_id.to_string() == "99023"));
+    let mut unselected_reader = rules.transaction(Request::new("GET"));
+    assert_eq!(unselected_reader.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(unselected_reader.process_request_body().unwrap(), Outcome::Continue);
+    assert!(unselected_reader.messages().iter().any(|m| m.rule_id.to_string() == "99023"));
+}
+
+#[test]
+fn absent_tx_resource_key_selects_empty_readback_without_missing_variable_error() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:99025,phase:1,setvar:RESOURCE.seed=fig,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:99026,phase:1,initcol:resource=%{TX.missing},pass,nolog\"\n",
+            "SecRule RESOURCE:seed \"@streq fig\" \"id:99027,phase:1,pass,log,msg:'seed',logdata:'seed=%{RESOURCE:seed}'\"\n",
+            "SecRule &RESOURCE:seed \"@eq 1\" \"id:99028,phase:1,pass,log,msg:'count-one'\"\n",
+        ))
+        .unwrap();
+    let mut writer = rules.transaction(Request::new("POST"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+    let mut reader = rules.transaction(Request::new("GET"));
+    assert_eq!(reader.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(reader.resource_collection_key(), Some(""));
+    assert!(reader.messages().iter().any(|m| m.rule_id.to_string() == "99027"));
+    assert!(reader.messages().iter().any(|m| m.rule_id.to_string() == "99028"));
+}
+
+#[test]
 fn same_action_resource_assignment_keeps_empty_readback() {
     let rules = Engine.load(concat!(
   "SecRuleEngine On\n",
