@@ -1,0 +1,5 @@
+482ab5bba59b5de5bee0fb27155288eee72f7d12ee56edf53cb27e9a1816538e test/test-cases/secrules-language-tests/transformations/base64Decode.json identical to release archive
+b685c435bf043b5a2039b1f2ff1f6c311a9791bfefd4a6152eeb6f23aed80331 src/actions/transformations/base64_decode.cc identical to release archive
+730a9eadb1a055f7b0a6be44f5bb61223fbedb232a3078f2d28f2aa8889700df src/utils/base64.cc identical to release archive
+4d8453f8c9a9df1649f8356eb101914f7d77c3e2c97e4b22487835a3a3d9151d others/mbedtls/tf-psa-crypto/utilities/base64.c identical to release archive
+Only zero-based record 5 inspected as inert data; not executed: contains non-layout escape spelling. No fixture replay performed.
