@@ -1460,6 +1460,17 @@ pub struct EnrolledRule {
     /// Standalone statements report one. This is compiler-retained structural metadata only.
     pub member_count: usize,
 }
+
+/// One retained declaration joined to its compiled label and exact source location.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EnrolledDeclaration<'a> {
+    /// Structural enrollment metadata.
+    pub enrollment: EnrolledRule,
+    /// Final effective compile-time label for this retained top-level group.
+    pub label: RuleLabel<'a>,
+    /// Physical declaration origin, absent for in-memory input or unavailable source maps.
+    pub origin: Option<&'a RuleOrigin>,
+}
 /// Rule severity, either a supported textual name or its numeric CRS level.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Severity {
@@ -1607,6 +1618,7 @@ pub struct RuleSet {
     debug_log_level: u8,
     debug_log_path: Option<std::path::PathBuf>,
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
+    enrolled_origins: Vec<Option<RuleOrigin>>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     mode_was_configured: bool,
@@ -1665,6 +1677,28 @@ pub struct RuleLabel<'a> {
     pub maturity: Option<i32>,
 }
 
+fn label_for_rule(rule: &Rule) -> RuleLabel<'_> {
+    RuleLabel {
+        phase: rule.phase,
+        message: rule.message.as_deref(),
+        logdata: rule.logdata.as_deref(),
+        tags: &rule.tags,
+        version: rule.version.as_deref(),
+        revision: rule.revision.as_deref(),
+        severity: rule.severity.as_ref(),
+        effective_severity: rule.severity.as_ref().or(rule.default_severity.as_ref()),
+        severity_origin: if rule.severity.is_some() {
+            RuleSeverityOrigin::Explicit
+        } else if rule.default_severity.is_some() {
+            RuleSeverityOrigin::PhaseDefault
+        } else {
+            RuleSeverityOrigin::Absent
+        },
+        accuracy: rule.accuracy,
+        maturity: rule.maturity,
+    }
+}
+
 /// Provenance of the effective severity on a compiled ordinary rule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RuleSeverityOrigin {
@@ -1715,6 +1749,46 @@ impl RuleSet {
                 },
             })
         })
+    }
+
+    /// Returns each retained ordinary declaration joined with its own final label and origin.
+    ///
+    /// Entries are top-level compiled groups in enrollment order. For a chain, the
+    /// origin is the starter declaration and the label is the final group label;
+    /// continuation members are not separate entries. In-memory text has no
+    /// filesystem origin. No receipt-occurrence identity is provided.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// let rules = Engine::default().load(r#"SecAction "id:7,phase:1,pass,nolog,msg:'fruit'""#)?;
+    /// let declarations: Vec<_> = rules.enrolled_declarations().collect();
+    /// assert_eq!(declarations[0].enrollment.declared_id, Some(7));
+    /// assert_eq!(declarations[0].label.message, Some("fruit"));
+    /// assert_eq!(declarations[0].origin, None);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn enrolled_declarations(&self) -> impl Iterator<Item = EnrolledDeclaration<'_>> + '_ {
+        self.rules
+            .iter()
+            .zip(&self.enrolled_origins)
+            .filter_map(|(rule, origin)| {
+                let kind = rule.inventory_kind?;
+                Some(EnrolledDeclaration {
+                    enrollment: EnrolledRule {
+                        kind,
+                        declared_id: rule.inventory_declared_id,
+                        phase: rule.phase,
+                        chained: rule.inventory_chained,
+                        chain_starter: rule.inventory_chained,
+                        member_count: match &rule.condition {
+                            RuleCondition::All(members) => members.len(),
+                            _ => 1,
+                        },
+                    },
+                    label: label_for_rule(rule),
+                    origin: origin.as_ref(),
+                })
+            })
     }
 
     /// Returns the accepted effective `SecDebugLogLevel` (default `0`).
@@ -1818,26 +1892,9 @@ impl RuleSet {
         if matches!(rule.condition, RuleCondition::Marker { .. }) {
             return RuleLabelLookup::Unsupported;
         }
-        RuleLabelLookup::Rule(RuleLabel {
-            phase: rule.phase,
-            message: rule.message.as_deref(),
-            logdata: rule.logdata.as_deref(),
-            tags: &rule.tags,
-            version: rule.version.as_deref(),
-            revision: rule.revision.as_deref(),
-            severity: rule.severity.as_ref(),
-            effective_severity: rule.severity.as_ref().or(rule.default_severity.as_ref()),
-            severity_origin: if rule.severity.is_some() {
-                RuleSeverityOrigin::Explicit
-            } else if rule.default_severity.is_some() {
-                RuleSeverityOrigin::PhaseDefault
-            } else {
-                RuleSeverityOrigin::Absent
-            },
-            accuracy: rule.accuracy,
-            maturity: rule.maturity,
-        })
+        RuleLabelLookup::Rule(label_for_rule(rule))
     }
+
     /// Return a new immutable ruleset sharing an explicitly selected host GLOBAL namespace.
     ///
     /// This is opt-in: ordinary independent loads have isolated GLOBAL state.
@@ -3958,6 +4015,18 @@ impl Engine {
                 ))
             })
             .collect();
+        let enrolled_origins = compiled
+            .rule_lines
+            .iter()
+            .map(|line| {
+                let line = (*line)?;
+                let origin = origins?.get(line.checked_sub(1)?)?;
+                Some(RuleOrigin {
+                    path: origin.path.clone(),
+                    line: origin.line,
+                })
+            })
+            .collect();
         let body_mode = match compiled.mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -3998,6 +4067,7 @@ impl Engine {
                 None
             },
             rule_origins,
+            enrolled_origins,
             phase_observer: None,
             mode: compiled.mode,
             mode_was_configured: compiled.mode_was_configured,

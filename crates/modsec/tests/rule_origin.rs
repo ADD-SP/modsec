@@ -46,6 +46,45 @@ fn inspects_finalized_static_labels_without_runtime_expansion() {
 }
 
 #[test]
+fn enrolled_declarations_join_duplicate_actions_to_their_own_origins() {
+    use modsec::ConfigSource;
+    let units = [
+        ConfigSource::new(
+            "fruit-a.conf",
+            "SecAction \"id:77001,phase:1,pass,nolog,msg:'apple'\"\nSecAction \"phase:1,pass,nolog,msg:'anonymous'\"\n",
+        ),
+        ConfigSource::new(
+            "fruit-b.conf",
+            "SecAction \"id:77001,phase:1,pass,nolog,msg:'pear'\"\n",
+        ),
+    ];
+    let rules = Engine.load_sources(&units).unwrap();
+    let rows: Vec<_> = rules.enrolled_declarations().collect();
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows[0].label.message, Some("apple"));
+    assert_eq!(
+        rows[0].origin.unwrap().path(),
+        std::path::Path::new("fruit-a.conf")
+    );
+    assert_eq!(rows[0].origin.unwrap().line(), 1);
+    assert_eq!(rows[1].enrollment.declared_id, None);
+    assert_eq!(rows[1].label.message, Some("anonymous"));
+    assert_eq!(rows[1].origin.unwrap().line(), 2);
+    assert_eq!(rows[2].label.message, Some("pear"));
+    assert_eq!(
+        rows[2].origin.unwrap().path(),
+        std::path::Path::new("fruit-b.conf")
+    );
+    assert_eq!(rows[2].origin.unwrap().line(), 1);
+    let memory = Engine
+        .load("SecAction \"id:77001,phase:1,pass,nolog,msg:'plum'\"")
+        .unwrap();
+    let row = memory.enrolled_declarations().next().unwrap();
+    assert_eq!(row.label.message, Some("plum"));
+    assert!(row.origin.is_none());
+}
+
+#[test]
 fn readback_keeps_explicit_and_late_phase_default_metadata_distinct() {
     let rules = Engine.load(concat!(
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:70110,phase:1,pass,severity:WARNING,accuracy:'7',maturity:'8'\"\n",

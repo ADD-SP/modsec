@@ -562,6 +562,8 @@ pub(super) struct CompiledRules {
     pub(super) mode: RuleEngineMode,
     pub(super) mode_was_configured: bool,
     pub(super) rules: Vec<Rule>,
+    /// Combined-source declaration lines aligned with retained rules (None for markers).
+    pub(super) rule_lines: Vec<Option<usize>>,
     pub(super) component_signatures: Vec<String>,
     pub(super) declaration_lines: std::collections::HashMap<crate::RuleId, usize>,
 }
@@ -606,6 +608,7 @@ pub(super) fn compile(
     }
     let mut mode = None;
     let mut rules = Vec::new();
+    let mut rule_lines = Vec::new();
     let mut declaration_lines = std::collections::HashMap::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
@@ -721,6 +724,7 @@ pub(super) fn compile(
                     inventory_declared_id: None,
                     inventory_chained: false,
                 });
+                rule_lines.push(None);
             }
             Statement::TargetUpdate {
                 rule_id,
@@ -1595,6 +1599,7 @@ pub(super) fn compile(
                     inventory_declared_id: id_was_explicit.then_some(id),
                     inventory_chained: false,
                 });
+                rule_lines.push(Some(line));
             }
             Statement::Engine { value, line } => {
                 continuation = None;
@@ -3101,6 +3106,7 @@ pub(super) fn compile(
                     inventory_declared_id: explicit_id.then_some(id),
                     inventory_chained: chain,
                 });
+                rule_lines.push(Some(line));
             }
         }
     }
@@ -3194,6 +3200,7 @@ pub(super) fn compile(
     let mut index = 0;
     while index < rules.len() {
         let mut starter = rules[index].clone();
+        let starter_line = rule_lines[index];
         index += 1;
         let mut deferred_actions = Vec::new();
         if starter.chain {
@@ -3235,13 +3242,13 @@ pub(super) fn compile(
                     starter.log = false;
                     starter.message = None;
                     starter.logdata = None;
-                    grouped.push(starter);
+                    grouped.push((starter, starter_line));
                     continue;
                 }
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while index < next_link {
-                deferred_actions.push(rules[index].clone());
+                deferred_actions.push((rules[index].clone(), rule_lines[index]));
                 index += 1;
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
@@ -3275,7 +3282,7 @@ pub(super) fn compile(
                 while rules.get(index).is_some_and(|rule| {
                     rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction)
                 }) {
-                    deferred_actions.push(rules[index].clone());
+                    deferred_actions.push((rules[index].clone(), rule_lines[index]));
                     index += 1;
                 }
                 if index == rules.len() {
@@ -3293,13 +3300,13 @@ pub(super) fn compile(
             chain_tag_segment_lengths.reverse();
             starter.chain_tag_segment_lengths = Some(chain_tag_segment_lengths);
         }
-        grouped.push(starter);
+        grouped.push((starter, starter_line));
         grouped.extend(deferred_actions);
         // The group remains at its starter's position; independent actions
         // are kept immediately after it and retain their declaration order.
         // (Only moved while a later child links the open chain.)
     }
-    grouped.retain(|rule| {
+    grouped.retain(|(rule, _)| {
         !metadata_removals.iter().any(|(selector, by_tag)| {
             if *by_tag {
                 rule.tags.iter().any(|tag| tag == selector)
@@ -3310,6 +3317,7 @@ pub(super) fn compile(
             .iter()
             .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id))
     });
+    let (mut grouped, retained_rule_lines): (Vec<_>, Vec<_>) = grouped.into_iter().unzip();
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
     for (tag, target, line) in tag_target_updates {
         let parsed = crate::target_list::parse(&target)
@@ -3590,6 +3598,7 @@ pub(super) fn compile(
         mode: mode.unwrap_or(RuleEngineMode::DetectionOnly),
         mode_was_configured: mode.is_some(),
         rules: grouped,
+        rule_lines: retained_rule_lines,
         component_signatures,
         declaration_lines,
     })
