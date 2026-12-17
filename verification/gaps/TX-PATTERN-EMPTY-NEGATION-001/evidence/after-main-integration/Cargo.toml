@@ -1,0 +1,12 @@
+[package]
+name = "form-head-current"
+version = "0.0.0"
+edition = "2024"
+[[bin]]
+name = "form-head-current"
+path = "rust-client.rs"
+[dependencies]
+modsec = { path = "/workspace/crates/modsec" }
+enrollment-readback = { path = "/workspace/verification/enrollment-readback" }
+
+[workspace]

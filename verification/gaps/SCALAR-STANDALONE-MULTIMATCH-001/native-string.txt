@@ -1,0 +1,91 @@
+ModSecurity v3.0.17 (Linux)
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=PAPAYA' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463851.761179"] [ref "o9,6v4,21"] [hostname ""] [uri "/orchard"] [unique_id "179753463851.761179"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=PAPAYA' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463851.761179"] [ref "o9,6v4,21t:lowercase"] [hostname ""] [uri "/orchard"] [unique_id "179753463851.761179"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=PAPAYA' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463851.761179"] [ref "o9,6v4,21t:lowercase"] [hostname ""] [uri "/orchard"] [unique_id "179753463851.761179"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463851.761179"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463851.761179"]
+/orchard?fruit=PAPAYA result=1
+later=1,1,1,1 intervention=0
+251303|n=1|
+251303|n=2|
+251303|n=3|
+251304|count=3|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=papaya' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463838.312895"] [ref "o9,6v4,21"] [hostname ""] [uri "/orchard"] [unique_id "179753463838.312895"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=papaya' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463838.312895"] [ref "o9,6v4,21t:lowercase"] [hostname ""] [uri "/orchard"] [unique_id "179753463838.312895"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463838.312895"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463838.312895"]
+/orchard?fruit=papaya result=1
+later=1,1,1,1 intervention=0
+251303|n=1|
+251303|n=2|
+251304|count=2|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/ORCHARD?fruit=Papaya' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463814.080964"] [ref "o9,6v4,21"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463814.080964"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/ORCHARD?fruit=Papaya' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463814.080964"] [ref "o9,6v4,21t:lowercase"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463814.080964"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/ORCHARD?fruit=Papaya' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463814.080964"] [ref "o9,6v4,21t:lowercase"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463814.080964"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463814.080964"] [ref ""] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463814.080964"]
+/ORCHARD?fruit=Papaya result=1
+later=1,1,1,1 intervention=0
+251303|n=1|
+251303|n=2|
+251303|n=3|
+251304|count=3|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=PEAR' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463842.836504"] [ref "o9,6v4,19"] [hostname ""] [uri "/orchard"] [unique_id "179753463842.836504"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=PEAR' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463842.836504"] [ref "o9,6v4,19t:lowercase"] [hostname ""] [uri "/orchard"] [unique_id "179753463842.836504"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=PEAR' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463842.836504"] [ref "o9,6v4,19t:lowercase"] [hostname ""] [uri "/orchard"] [unique_id "179753463842.836504"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463842.836504"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463842.836504"]
+/orchard?fruit=PEAR result=1
+later=1,1,1,1 intervention=0
+251303|n=1|
+251303|n=2|
+251303|n=3|
+251304|count=3|
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count="] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463854.999908"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463854.999908"]
+/orchard result=1
+later=1,1,1,1 intervention=0
+251304|count=|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=PAPAYA' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463881.557602"] [ref "o9,6v4,21"] [hostname ""] [uri "/orchard"] [unique_id "179753463881.557602"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=PAPAYA' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463881.557602"] [ref "o9,6v4,21t:lowercase"] [hostname ""] [uri "/orchard"] [unique_id "179753463881.557602"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/orchard?fruit=PAPAYA' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463881.557602"] [ref "o9,6v4,21t:lowercase"] [hostname ""] [uri "/orchard"] [unique_id "179753463881.557602"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463881.557602"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463881.557602"]
+/orchard?fruit=PAPAYA result=1
+later=1,1,1,1 intervention=0
+251303|n=1|
+251303|n=2|
+251303|n=3|
+251304|count=3|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/ORCHARD?fruit=papaya' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463870.450469"] [ref "o9,6v4,21"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463870.450469"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/ORCHARD?fruit=papaya' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463870.450469"] [ref "o9,6v4,21t:lowercase"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463870.450469"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/ORCHARD?fruit=papaya' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463870.450469"] [ref "o9,6v4,21t:lowercase"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463870.450469"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463870.450469"] [ref ""] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463870.450469"]
+/ORCHARD?fruit=papaya result=1
+later=1,1,1,1 intervention=0
+251303|n=1|
+251303|n=2|
+251303|n=3|
+251304|count=3|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/market?fruit=APRICOT' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463850.572579"] [ref "o8,6v4,21"] [hostname ""] [uri "/market"] [unique_id "179753463850.572579"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/market?fruit=APRICOT' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463850.572579"] [ref "o8,6v4,21t:lowercase"] [hostname ""] [uri "/market"] [unique_id "179753463850.572579"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/market?fruit=APRICOT' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463850.572579"] [ref "o8,6v4,21t:lowercase"] [hostname ""] [uri "/market"] [unique_id "179753463850.572579"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463850.572579"] [ref ""] [hostname ""] [uri "/market"] [unique_id "179753463850.572579"]
+/market?fruit=APRICOT result=1
+later=1,1,1,1 intervention=0
+251303|n=1|
+251303|n=2|
+251303|n=3|
+251304|count=3|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/market?fruit=apricot' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463842.007328"] [ref "o8,6v4,21"] [hostname ""] [uri "/market"] [unique_id "179753463842.007328"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/market?fruit=apricot' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463842.007328"] [ref "o8,6v4,21t:lowercase"] [hostname ""] [uri "/market"] [unique_id "179753463842.007328"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463842.007328"] [ref ""] [hostname ""] [uri "/market"] [unique_id "179753463842.007328"]
+/market?fruit=apricot result=1
+later=1,1,1,1 intervention=0
+251303|n=1|
+251303|n=2|
+251304|count=2|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/MARKET?fruit=Apricot' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=1"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/MARKET"] [unique_id "179753463886.260161"] [ref "o8,6v4,21"] [hostname ""] [uri "/MARKET"] [unique_id "179753463886.260161"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/MARKET?fruit=Apricot' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/MARKET"] [unique_id "179753463886.260161"] [ref "o8,6v4,21t:lowercase"] [hostname ""] [uri "/MARKET"] [unique_id "179753463886.260161"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `fruit=' against variable `REQUEST_URI' (Value: `/MARKET?fruit=Apricot' ) [file "scalar-fruit"] [line "3"] [id "251303"] [rev ""] [msg "n=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/MARKET"] [unique_id "179753463886.260161"] [ref "o8,6v4,21t:lowercase"] [hostname ""] [uri "/MARKET"] [unique_id "179753463886.260161"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251304"] [rev ""] [msg "count=3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/MARKET"] [unique_id "179753463886.260161"] [ref ""] [hostname ""] [uri "/MARKET"] [unique_id "179753463886.260161"]
+/MARKET?fruit=Apricot result=1
+later=1,1,1,1 intervention=0
+251303|n=1|
+251303|n=2|
+251303|n=3|
+251304|count=3|

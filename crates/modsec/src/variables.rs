@@ -893,6 +893,7 @@ fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value
         .upload_metadata()
         .unwrap_or(&[])
         .iter()
+        .chain(request.multipart_file_metadata().unwrap_or(&[]))
         .filter(|upload| wanted.is_none_or(|name| name.eq_ignore_ascii_case(upload.field_name)))
         .map(|upload| Value {
             key: Some(upload.field_name),

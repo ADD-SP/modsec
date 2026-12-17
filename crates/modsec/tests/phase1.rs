@@ -2507,6 +2507,19 @@ fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selector_is_reta
 }
 
 #[test]
+fn negated_pattern_selected_tx_regex_does_not_match_an_empty_selection() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9921,phase:1,pass,nolog,setvar:TX.fruit=apple\"\n",
+            "SecRule TX:/^vegetable_[0-9]+$/ \"!@rx .\" \"id:9922,phase:1,deny,status:420\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn ctl_rule_remove_by_tag_is_ordered_transaction_local_and_preserves_ruleset() {
     let rules = Engine
         .load(
@@ -3122,3 +3135,6 @@ fn rule_id_width_boundaries_keep_full_identity_and_reject_overflow() {
             .is_err()
     );
 }
+
+#[path = "grouped_sources/form_composition_trial.rs"]
+mod form_composition_trial;

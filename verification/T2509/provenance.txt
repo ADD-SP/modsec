@@ -1,0 +1,8 @@
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+9e6e1f02eea0ded72dca78c3376d32c4d2477a358515796968e76391c16a3d2f  -
+9e6e1f02eea0ded72dca78c3376d32c4d2477a358515796968e76391c16a3d2f  /opt/modsecurity-3.0.17/src/request_body_processor/multipart.cc
+3.0.17
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x0000710930f69000)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)

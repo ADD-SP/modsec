@@ -1,0 +1,1160 @@
+3.0.17
+ModSecurity v3.0.17 (Linux)
+actions=id:248701 later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506024.272001"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506017.226291"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506042.077138"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506099.001367"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506048.805987"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975350602.165162"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506036.416390"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506010.595022"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701 later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701 later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506050.609587"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506077.665112"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506087.352328"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506012.541291"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506083.870593"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506099.195807"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506040.821596"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506075.039597"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506068.590102"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506088.311228"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506079.121264"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506047.508686"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506065.472297"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506069.045243"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506097.025177"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506068.601501"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506020.046266"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506073.725646"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506085.615619"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506032.980400"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506031.714036"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975350603.987973"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506065.497037"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506021.439891"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506084.221356"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506097.344579"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506051.565552"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506051.648728"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506065.487666"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506086.093062"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506025.487264"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506097.963705"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506055.892887"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506072.304676"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506091.718595"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506071.578571"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506098.283763"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506067.786559"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506068.196913"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506078.583197"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506058.693291"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506055.278976"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506028.105543"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506028.311706"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975350601.207241"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506088.386935"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506040.114057"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506066.961055"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506040.762251"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506063.603299"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506015.368028"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506094.669785"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506045.253194"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506022.748194"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506015.841238"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506086.321444"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506077.021026"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506014.085226"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506067.255169"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506052.365815"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506067.214340"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506074.085984"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506053.985539"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506068.451211"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975350602.560399"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506054.997511"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506065.042105"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506050.669312"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506091.245364"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506023.774169"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506067.470950"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506096.032617"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506034.317185"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506066.283649"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506093.637011"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506047.186685"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506037.283258"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506081.398029"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506030.491338"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506019.130899"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506053.612391"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506026.873170"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506045.117948"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975350600.099903"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506097.332647"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975350602.868946"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506030.601597"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506042.686232"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506054.736714"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506020.360788"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975350608.362031"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506017.533315"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975350604.097565"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506094.574464"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506058.253464"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506071.955304"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506013.943960"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506064.241714"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506034.496728"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975350607.440082"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506041.079312"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753506081.569728"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,fruit:apple later=0 default= load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=1 default= load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules error. File: fruit-metadata. Line: 4. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules error. File: fruit-metadata. Line: 4. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules error. File: fruit-metadata. Line: 4. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=msg:'apple' later=0 default= load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=msg:'apple' later=1 default= load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=msg:'apple' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=msg:'apple' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=0 default= load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=1 default= load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=id:0,msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=id:0,msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=id:0,msg:'apple' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:248701 later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701 later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701 later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,msg:'apple' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,tag:'pear' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,tag:'pear' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,rev:'plum' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,rev:'plum' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,severity:NOTICE later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,severity:NOTICE later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,ver:'mango' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,ver:'mango' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,logdata:'peach' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,logdata:'peach' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,maturity:1,accuracy:2 later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,fruit:apple later=false default=
+load=rejected line 3: unsupported action `fruit`
+actions=id:248701,fruit:apple later=true default=
+load=rejected line 3: unsupported action `fruit`
+actions=id:248701,fruit:apple later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 4: unsupported action `fruit`
+actions=id:248701,fruit:apple later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 3: unsupported action `fruit`
+actions=id:248701,fruit:apple later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 4: unsupported action `fruit`
+actions=id:248701,fruit:apple later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 3: unsupported action `fruit`
+actions=id:248701,fruit:apple later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 4: unsupported action `fruit`
+actions=id:248701,fruit:apple later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 3: unsupported action `fruit`
+actions=msg:'apple' later=false default=
+load=rejected line 3: missing id
+actions=msg:'apple' later=true default=
+load=rejected line 3: missing id
+actions=msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 4: missing id
+actions=msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 3: missing id
+actions=msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 4: missing id
+actions=msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 3: missing id
+actions=msg:'apple' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 4: missing id
+actions=msg:'apple' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 3: missing id
+actions=id:0,msg:'apple' later=false default=
+load=rejected line 3: id must be nonzero
+actions=id:0,msg:'apple' later=true default=
+load=rejected line 3: id must be nonzero
+actions=id:0,msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 4: id must be nonzero
+actions=id:0,msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 3: id must be nonzero
+actions=id:0,msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 4: id must be nonzero
+actions=id:0,msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 3: id must be nonzero
+actions=id:0,msg:'apple' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 4: id must be nonzero
+actions=id:0,msg:'apple' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 3: id must be nonzero

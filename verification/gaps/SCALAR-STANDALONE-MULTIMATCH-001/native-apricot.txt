@@ -1,0 +1,61 @@
+ModSecurity v3.0.17 (Linux)
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=;capture="] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463863.665989"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463863.665989"]
+/orchard?fruit=PAPAYA result=1
+later=1,1,1,1 intervention=0
+251302|count=;capture=|
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=;capture="] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463850.764442"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463850.764442"]
+/orchard?fruit=papaya result=1
+later=1,1,1,1 intervention=0
+251302|count=;capture=|
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=;capture="] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463877.066344"] [ref ""] [hostname ""] [uri "/ORCHARD"] [unique_id "179753463877.066344"]
+/ORCHARD?fruit=Papaya result=1
+later=1,1,1,1 intervention=0
+251302|count=;capture=|
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=;capture="] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463815.759399"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463815.759399"]
+/orchard?fruit=PEAR result=1
+later=1,1,1,1 intervention=0
+251302|count=;capture=|
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=;capture="] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463836.935395"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463836.935395"]
+/orchard result=1
+later=1,1,1,1 intervention=0
+251302|count=;capture=|
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=;capture="] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179753463829.735607"] [ref ""] [hostname ""] [uri "/orchard"] [unique_id "179753463829.735607"]
+/orchard?fruit=PAPAYA result=1
+later=1,1,1,1 intervention=0
+251302|count=;capture=|
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=;capture="] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/ORCHARD"] [unique_id "17975346380.562241"] [ref ""] [hostname ""] [uri "/ORCHARD"] [unique_id "17975346380.562241"]
+/ORCHARD?fruit=papaya result=1
+later=1,1,1,1 intervention=0
+251302|count=;capture=|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/market?fruit=APRICOT' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=APRICOT"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"] [ref "o14,7o14,7v4,21"] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/market?fruit=APRICOT' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=apricot"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"] [ref "o14,7o14,7v4,21t:lowercase"] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/market?fruit=APRICOT' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=APRICOT"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"] [ref "o14,7o14,7v4,21t:uppercase"] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/market?fruit=APRICOT' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=apricot"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"] [ref "o14,7o14,7v4,21t:lowercase"] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=4;capture=apricot"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"] [ref ""] [hostname ""] [uri "/market"] [unique_id "179753463883.863611"]
+/market?fruit=APRICOT result=1
+later=1,1,1,1 intervention=0
+251301|solo=APRICOT|
+251301|solo=apricot|
+251301|solo=APRICOT|
+251301|solo=apricot|
+251302|count=4;capture=apricot|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/market?fruit=apricot' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=apricot"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "17975346389.763490"] [ref "o14,7o14,7v4,21"] [hostname ""] [uri "/market"] [unique_id "17975346389.763490"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/market?fruit=apricot' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=APRICOT"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "17975346389.763490"] [ref "o14,7o14,7v4,21t:uppercase"] [hostname ""] [uri "/market"] [unique_id "17975346389.763490"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/market?fruit=apricot' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=apricot"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "17975346389.763490"] [ref "o14,7o14,7v4,21t:lowercase"] [hostname ""] [uri "/market"] [unique_id "17975346389.763490"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=3;capture=apricot"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/market"] [unique_id "17975346389.763490"] [ref ""] [hostname ""] [uri "/market"] [unique_id "17975346389.763490"]
+/market?fruit=apricot result=1
+later=1,1,1,1 intervention=0
+251301|solo=apricot|
+251301|solo=APRICOT|
+251301|solo=apricot|
+251302|count=3;capture=apricot|
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/MARKET?fruit=Apricot' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=apricot"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/MARKET"] [unique_id "179753463893.463449"] [ref "o14,7o14,7v4,21t:lowercase"] [hostname ""] [uri "/MARKET"] [unique_id "179753463893.463449"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/MARKET?fruit=Apricot' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=APRICOT"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/MARKET"] [unique_id "179753463893.463449"] [ref "o14,7o14,7v4,21t:uppercase"] [hostname ""] [uri "/MARKET"] [unique_id "179753463893.463449"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `(APRICOT|apricot)' against variable `REQUEST_URI' (Value: `/MARKET?fruit=Apricot' ) [file "scalar-fruit"] [line "3"] [id "251301"] [rev ""] [msg "solo=apricot"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/MARKET"] [unique_id "179753463893.463449"] [ref "o14,7o14,7v4,21t:lowercase"] [hostname ""] [uri "/MARKET"] [unique_id "179753463893.463449"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "scalar-fruit"] [line "4"] [id "251302"] [rev ""] [msg "count=3;capture=apricot"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/MARKET"] [unique_id "179753463893.463449"] [ref ""] [hostname ""] [uri "/MARKET"] [unique_id "179753463893.463449"]
+/MARKET?fruit=Apricot result=1
+later=1,1,1,1 intervention=0
+251301|solo=apricot|
+251301|solo=APRICOT|
+251301|solo=apricot|
+251302|count=3;capture=apricot|

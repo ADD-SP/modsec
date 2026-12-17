@@ -2578,6 +2578,7 @@ impl RuleSet {
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
+            request_body_file_metadata: None,
             query_arguments: None,
             query_origins: Vec::new(),
             collections: self.collections.clone(),
@@ -4500,7 +4501,7 @@ impl Engine {
                         .map(|cwd| cwd.join("memory.conf"));
                 }
             }
-            let actions = parsed
+            let mut actions = parsed
                 .actions
                 .strip_prefix('"')
                 .map(|s| {
@@ -4512,6 +4513,22 @@ impl Engine {
                     s.to_owned()
                 })
                 .unwrap_or_default();
+            // The released scanner's bare accuracy/maturity token consumes
+            // commas, outer double quotes and newlines up to an apostrophe or
+            // physical EOF. On the terminal apostrophe-free path, suffix log
+            // actions and later defaults are operand text, not declarations.
+            // Keep the existing quoted/nonterminal paths unchanged.
+            let numeric_tail = action_list::terminal_numeric_end(&actions).filter(|end| {
+                let offset = parsed.actions_span.start + 1 + end;
+                logical
+                    .map_span(offset..offset, &source_map)
+                    .ok()
+                    .and_then(|range| source.get(range.start.byte..))
+                    .is_some_and(|suffix| !suffix.contains('\''))
+            });
+            if let Some(end) = numeric_tail {
+                actions.truncate(end);
+            }
             // A logical-line boundary is not necessarily the end of the
             // complete source document: it may be a physical newline, a
             // continuation, or an expanded Include boundary. Keep EOF
@@ -4616,6 +4633,9 @@ impl Engine {
                 line,
                 source_path: rule_source_path,
             });
+            if numeric_tail.is_some() {
+                break;
+            }
         }
 
         let mut compiled = compile::compile(
@@ -5267,6 +5287,7 @@ pub struct Transaction<'s, 'r> {
     request_body_multipart_boundary_quoted: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
+    request_body_file_metadata: Option<Vec<UploadMetadata<'r>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     query_origins: Vec<fields::ArgumentOrigin>,
@@ -8145,18 +8166,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers, quoted_boundary, file_sizes, unmatched_boundary) =
-                multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
-                    |error| {
-                        TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
-                    },
-                )?;
+            let (
+                arguments,
+                headers,
+                quoted_boundary,
+                file_sizes,
+                unmatched_boundary,
+                file_metadata,
+            ) = multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
+                |error| TransactionError::RequestBodyProcessing(format!("multipart: {error:?}")),
+            )?;
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
+            self.request_body_file_metadata = Some(file_metadata);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -8265,6 +8291,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        let file_metadata = self.request_body_file_metadata.clone();
+        let request = if let Some(labels) = file_metadata.as_deref() {
+            request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
         let request = if let Some(sizes) = file_sizes {
@@ -8869,6 +8901,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        // Parsed metadata stays transaction-local and remains visible after phase 2.
+        let file_metadata = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_file_metadata.clone())
+            .flatten();
+        let request = if let Some(labels) = file_metadata.as_deref() {
+            request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
+        let file_sizes = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_file_sizes.clone())
+            .flatten();
+        let request = if let Some(sizes) = file_sizes.as_deref() {
+            request.with_multipart_file_sizes(sizes)
+        } else {
+            request
+        };
         // Phase 2 computes a bounded inspected view retained by the transaction.
         // Rebind only this rule-facing snapshot in subsequent stages; the public
         // request and caller-owned bytes continue to borrow the original input.
