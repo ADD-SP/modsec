@@ -689,6 +689,16 @@ pub(super) fn request_headers(
                 if !matches!(operator, MethodOperator::Regex { negated: true, .. })
                     && selectors.len() == 1
                     && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
+        // Native saves standalone multiMatch records at successful-round time,
+        // before the final ordered log actions run. Keep chain commits and the
+        // legacy message view independent from this early host-delivery gate.
+        let standalone_round_delivery = !is_chain
+            && !rule.continuation_member
+            && rule.multi_match
+            && matches!(&rule.condition,
+                RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                if selectors.len() == 1
+                    && !matches!(operator, MethodOperator::Regex { negated: true, .. }));
         let member_count = conditions(&rule.condition).count();
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
@@ -3553,6 +3563,8 @@ pub(super) fn request_headers(
                 || standalone_uri_rounds
                 || uri_member_commit)
                 && !is_chain;
+            let ordinary_delivery_log =
+                rule.delivery_log || (standalone_round_delivery && execute_count_rounds);
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
             } else {
@@ -3677,7 +3689,7 @@ pub(super) fn request_headers(
                 // A runtime message update supplies SecAction's otherwise absent
                 // message metadata, just as it does for an ordinary rule.
                 let mut message_record = if (rule.log
-                    || (rule.delivery_log && !rule.chain && !rule.continuation_member))
+                    || (ordinary_delivery_log && !rule.chain && !rule.continuation_member))
                     && (rule.message.is_some()
                         || rule.action_update_message.is_some()
                         || !matches!(rule.condition, RuleCondition::Always))
@@ -5290,7 +5302,7 @@ pub(super) fn request_headers(
                         // are saved in the same order as their host deliveries. Keep
                         // the existing audit-only unchained gate independent of the
                         // legacy messages view.
-                        if rule.delivery_log
+                        if ordinary_delivery_log
                             && (rule.log || (!rule.chain && !rule.continuation_member))
                         {
                             state.ordinary_relevant |= message.audit_logging != Some(false);
@@ -5298,10 +5310,10 @@ pub(super) fn request_headers(
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }
                         if !rule.log {
-                            // Ordered auditlog can restore ordinary host delivery after
-                            // nolog without restoring the legacy message observation.
+                            // Host delivery can precede final log actions for standalone
+                            // rounds, without restoring the legacy message observation.
                             // Use the retained stream's occurrence, not that legacy view.
-                            if rule.delivery_log
+                            if ordinary_delivery_log
                                 && !rule.chain
                                 && !rule.continuation_member
                                 && let Some(observer) = observer
@@ -5403,11 +5415,11 @@ pub(super) fn request_headers(
                                 };
                                 observer.on_message_with_metadata(event, metadata)
                             }));
-                            // Ordinary callback delivery follows the same final ordered
-                            // save gate as native-compatible retention, independently
+                            // Ordinary callback delivery follows the same round-time or
+                            // final save gate as native-compatible retention, independently
                             // of the legacy message view. Keep chain paths unchanged.
                             if rule.log
-                                && (rule.delivery_log || rule.chain || rule.continuation_member)
+                                && (ordinary_delivery_log || rule.chain || rule.continuation_member)
                             {
                                 let event = crate::LogDeliveryObservation {
                                     transaction_id,

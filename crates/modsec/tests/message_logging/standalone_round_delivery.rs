@@ -63,7 +63,16 @@ fn standalone_round_delivery_matches_native_with_and_without_observer() {
                 let deliveries = sink.0.lock().unwrap().drain(..).collect::<Vec<_>>();
                 let mut identity = None;
                 for (transaction_id, occurrence, message) in deliveries {
-                    assert_eq!(&message, &tx.retained_messages()[occurrence]);
+                    let associated = if name == "positive" || message.rule_id == 256021 {
+                        assert_eq!(
+                            tx.message_contexts()[occurrence].transaction_id,
+                            transaction_id
+                        );
+                        &tx.messages()[occurrence]
+                    } else {
+                        &tx.retained_messages()[occurrence]
+                    };
+                    assert_eq!(&message, associated);
                     assert_eq!(*identity.get_or_insert(transaction_id), transaction_id);
                     actual.push_str(&row("delivery", &message));
                 }
