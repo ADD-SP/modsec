@@ -665,3 +665,48 @@ fn shared_rules_resolve_distinct_borrowed_header_backings_concurrently() {
         }
     });
 }
+
+#[test]
+fn keyed_response_header_value_regex_and_count_selectors_are_case_insensitive() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RESPONSE_HEADERS:/^x-basket$/ \"@streq apple\" \"id:63820,phase:3,pass,log,msg:'selected-value'\"\n",
+        "SecRule &RESPONSE_HEADERS:/^x-basket$/ \"@eq 2\" \"id:63821,phase:3,pass,log,msg:'selected-count'\"\n",
+        "SecRule RESPONSE_HEADERS:/^X-Baskets$/ \"@streq apple\" \"id:63822,phase:3,pass,log,msg:'near-miss'\"\n",
+        "SecRule RESPONSE_HEADERS:/(?-i)^x-basket$/ \"@streq apple\" \"id:63823,phase:3,pass,log,msg:'case-sensitive-override'\"\n",
+    )).unwrap();
+    let headers = [
+        Header {
+            name: b"X-Basket",
+            value: b"apple",
+        },
+        Header {
+            name: b"x-basket",
+            value: b"pear",
+        },
+        Header {
+            name: b"X-Other",
+            value: b"apple",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+    assert_eq!(ids, [63820, 63821]);
+    let empty = [Header {
+        name: b"X-Basket",
+        value: b"",
+    }];
+    let mut empty_tx = rules.transaction(Request::new("GET").with_response_headers(&empty));
+    assert_eq!(
+        empty_tx.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(empty_tx.messages().is_empty());
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        absent.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(absent.messages().is_empty());
+}
