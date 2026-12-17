@@ -254,10 +254,34 @@ fn later_action_assignment_remains_visible_in_two_transactions() {
 }
 
 #[test]
-fn unbound_or_malformed_resource_assignment_is_not_silenced() {
-    let unbound=Engine.load("SecRuleEngine On\nSecAction \"id:79301,phase:1,pass,log,setvar:resource.fruit=plum\"\n").unwrap();
-    let mut tx = unbound.transaction(Request::new("GET"));
-    assert!(tx.process_request_headers().is_err());
+fn unbound_resource_assignments_are_noops_but_later_binding_and_other_assignments_work() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79301,phase:1,pass,nolog,setvar:RESOURCE.fruit=plum\"\n",
+        "SecAction \"id:79302,phase:2,pass,nolog,setvar:RESOURCE.juice=%{RESOURCE:fruit},setvar:RESOURCE.juice_dot=%{RESOURCE.fruit}\"\n",
+        "SecAction \"id:79303,phase:3,initcol:resource=fruit-box,pass,nolog\"\n",
+        "SecAction \"id:79304,phase:3,setvar:TX.literal=pear,setvar:TX.copy=%{TX.literal},setvar:RESOURCE.fruit=peach,pass,nolog\"\n",
+        "SecRule RESOURCE:fruit \"@streq peach\" \"id:79305,phase:3,pass,log,msg:'fruit visible'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.resource_collection_key(), Some("fruit-box"));
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "79305")
+    );
+    assert_eq!(
+        tx.bind_resource("fruit-box")
+            .unwrap()
+            .get("fruit")
+            .unwrap()
+            .as_deref(),
+        Some(b"peach".as_slice())
+    );
     let malformed=Engine.load("SecRuleEngine On\nSecAction \"id:79302,phase:1,pass,log,initcol:resource=fruit,setvar:resource.bad-name=plum\"\n").unwrap();
     let mut tx = malformed.transaction(Request::new("GET"));
     assert!(tx.process_request_headers().is_err());

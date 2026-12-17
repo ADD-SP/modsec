@@ -3019,17 +3019,12 @@ pub(super) fn request_headers(
                                 )
                                 .into());
                             }
-                            // The initcol binding is committed after its action list.
-                            // An assignment in that same list is a native-compatible no-op;
-                            // an actually unbound assignment remains an error.
-                            if resource_collection_key.is_none() && pending_resource_key.is_some() {
+                            // RESOURCE setvar against an unbound collection is a native-compatible
+                            // no-op. Do not manufacture an empty-key collection: a later initcol
+                            // binds normally and subsequent rules can observe its values.
+                            let Some(key) = resource_collection_key.as_deref() else {
                                 continue;
-                            }
-                            let key = resource_collection_key.as_deref().ok_or_else(|| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
+                            };
                             let value = match state.expand_logdata_for_rule(
                                 operand,
                                 matched
