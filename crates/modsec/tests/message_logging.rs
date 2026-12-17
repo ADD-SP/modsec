@@ -66,3 +66,6 @@ mod quoted_labels;
 
 #[path = "message_logging/standalone_round_delivery.rs"]
 mod standalone_round_delivery;
+
+#[path = "message_logging/diagnostic_chronology.rs"]
+mod diagnostic_chronology;

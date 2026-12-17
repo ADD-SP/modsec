@@ -62,3 +62,10 @@ synthetic local in-memory garden labels. Native public diagnostics require
 only a fixed `garden.debug` filename in script-created private disposable
 scratch; no data-directed or external input path, live sink, traffic, official
 test input, instrumentation, or native source modification is used.
+
+## Follow-up: cross-channel chronology
+
+The publicly confirmed remaining post-phase replay difference is separately
+tracked and boundedly repaired in ORDINARY-DIAGNOSTIC-CHRONOLOGY-001 (T-2554).
+See its fresh two-rule before/after evidence; broader parent diagnostic limits
+above remain open. Independent confirmation of that repair is pending.
