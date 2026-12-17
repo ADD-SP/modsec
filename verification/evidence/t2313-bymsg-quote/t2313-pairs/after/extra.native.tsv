@@ -1,0 +1,2 @@
+LOAD	rejected
+ERROR	Rules error. File: /tmp/t2313-pairs/fixtures/extra.conf. Line: 6. Column: 55. Invalid input:  surplus
