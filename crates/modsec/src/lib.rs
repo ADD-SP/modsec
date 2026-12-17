@@ -5402,6 +5402,36 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.state.get(name)
     }
 
+    /// Remove a transaction-local TX label and return its former bytes, if any.
+    ///
+    /// The name accepts the same `TX.name` or bare `name` forms as [`Self::tx_get`]
+    /// and is normalized case-insensitively. `Some(Vec::new())` means an assigned
+    /// empty value was removed; `None` means the label was absent. The change is
+    /// immediately visible to subsequent rule phases and [`Self::readback`], but
+    /// does not execute a phase or synthesize a rule-originated observer event.
+    /// This operates only on this transaction's local TX labels, not persistent
+    /// collections or other request data.
+    ///
+    /// # Errors
+    /// Returns the same typed name-validation errors as [`Self::tx_set`]. Invalid
+    /// names are rejected without changing transaction state.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.tx_set("Fruit", b"apple")?;
+    /// assert_eq!(tx.tx_remove("TX.fruit")?.as_deref(), Some(b"apple".as_slice()));
+    /// assert_eq!(tx.tx_get("fruit")?, None);
+    /// assert_eq!(tx.tx_remove("fruit")?, None);
+    /// tx.tx_set("fruit", b"")?;
+    /// assert_eq!(tx.tx_remove("fruit")?, Some(Vec::new()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn tx_remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, state::StateError> {
+        self.state.remove(name)
+    }
+
     /// Read one explicitly selected effective transaction variable without
     /// executing a phase or changing transaction state. Collection values keep
     /// their original keys, order, multiplicity, and empty-value distinction.
