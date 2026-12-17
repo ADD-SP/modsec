@@ -7649,10 +7649,12 @@ mod persistent_collection_integration_tests {
             reader.process_request_headers().unwrap(),
             super::Outcome::Continue
         );
-        assert!(!reader
-            .messages()
-            .iter()
-            .any(|message| message.rule_id.to_string() == "900104"));
+        assert!(
+            !reader
+                .messages()
+                .iter()
+                .any(|message| message.rule_id.to_string() == "900104")
+        );
     }
 
     #[test]
