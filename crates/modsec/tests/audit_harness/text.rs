@@ -218,6 +218,8 @@ fn native_serial_omits_empty_absent_and_unselected_body_sections() {
     let request_only = render("C", Some(b"apple"), Some(b"mango"));
     assert!(request_only.windows(5).any(|part| part == b"apple"));
     assert!(!request_only.windows(5).any(|part| part == b"mango"));
+    let request_with_empty_response = render("CE", Some(b"apple"), Some(b""));
+    assert!(request_with_empty_response.ends_with(b"apple\n\n\n---fruitbnd---Z--\n\n"));
 }
 
 #[test]
