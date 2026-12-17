@@ -1604,6 +1604,30 @@ pub(super) fn request_headers(
                     } else if is_rule_logdata_selector(selector) {
                         usize::from(rule.logdata.is_some())
                     } else if selector
+                        .get(..9)
+                        .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:"))
+                    {
+                        // RESOURCE count selectors address one literal member in
+                        // the transaction's currently bound bucket. Count its
+                        // presence, not the number or length of its value bytes.
+                        let member = &selector[9..];
+                        if member.is_empty()
+                            || !member.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(TransactionError::InvalidTxSelector(
+                                format!("invalid RESOURCE selector: {selector}"),
+                            ));
+                        }
+                        match resource_collection_key.as_deref() {
+                            Some(key) => usize::from(
+                                collections
+                                    .get_resource(key, member)
+                                    .map_err(StateError::from)?
+                                    .is_some(),
+                            ),
+                            None => 0,
+                        }
+                    } else if selector
                         .get(..6)
                         .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
                         && selector
