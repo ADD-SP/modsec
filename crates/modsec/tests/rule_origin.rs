@@ -379,7 +379,7 @@ mod terminal_tag_text_matrix {
         let source = "SecRule REQUEST_METHOD \\
  \"@streq PATCH\" \"id:97642,phase:1,pass,log,tag:'pear',tag:'pear',tag:'birch\t\"";
         assert_rule(
-            &source,
+            source,
             97642,
             &["pear".into(), "pear".into(), "birch\t\"".into()],
         );
