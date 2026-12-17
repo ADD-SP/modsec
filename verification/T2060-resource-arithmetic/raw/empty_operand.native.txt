@@ -1,0 +1,3 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=-1
+Rules error. File: cases/empty_operand.conf. Line: 5. Column: 89. syntax error, unexpected "," 

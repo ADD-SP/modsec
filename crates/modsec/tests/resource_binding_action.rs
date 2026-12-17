@@ -227,3 +227,171 @@ fn unbound_or_malformed_resource_assignment_is_not_silenced() {
     let mut tx = malformed.transaction(Request::new("GET"));
     assert!(tx.process_request_headers().is_err());
 }
+
+#[test]
+fn bound_resource_literal_relative_updates_are_arithmetic_and_shared() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79401,phase:1,initcol:resource=fruit,pass,nolog\"\n",
+        "SecAction \"id:79402,phase:1,setvar:RESOURCE.count=5,pass,nolog\"\n",
+        "SecAction \"id:79403,phase:1,setvar:RESOURCE.count=+2,pass,nolog\"\n",
+        "SecAction \"id:79404,phase:1,setvar:RESOURCE.count=-1,pass,nolog\"\n",
+        "SecRule RESOURCE:count \"@streq 6\" \"id:79405,phase:1,pass,log,msg:'count',logdata:'count=%{RESOURCE:count}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .find(|m| m.rule_id.to_string() == "79405")
+            .unwrap()
+            .logdata
+            .as_deref(),
+        Some("count=6")
+    );
+    let mut rebound = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        rebound.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(
+        rebound
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "79405")
+    );
+}
+
+#[test]
+fn relative_resource_update_uses_zero_for_missing_empty_and_nonnumeric_current() {
+    for (seed, expected) in [(None, "2"), (Some("plum"), "2")] {
+        let mut rules = String::from(
+            "SecRuleEngine On\nSecAction \"id:79501,phase:1,initcol:resource=fruit,pass,nolog\"\n",
+        );
+        if let Some(seed) = seed {
+            rules.push_str(&format!(
+                "SecAction \"id:79502,phase:1,setvar:resource.count={seed},pass,nolog\"\n"
+            ));
+        }
+        rules.push_str("SecAction \"id:79503,phase:1,setvar:resource.count=+2,pass,nolog\"\nSecAction \"id:79504,phase:1,pass,log,msg:'read',logdata:'count=%{RESOURCE:count}'\"\n");
+        let rules = Engine.load(&rules).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().last().unwrap().logdata.as_deref(),
+            Some(format!("count={expected}").as_str())
+        );
+    }
+}
+
+#[test]
+fn tx_expanded_sign_operand_is_relative_but_expansion_only_sign_is_plain() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79511,phase:1,initcol:resource=fruit,setvar:tx.step=2,pass,nolog\"\n",
+        "SecAction \"id:79512,phase:1,setvar:resource.count=5,pass,nolog\"\n",
+        "SecAction \"id:79513,phase:1,setvar:resource.count=+%{TX.step},pass,nolog\"\n",
+        "SecAction \"id:79514,phase:1,pass,log,msg:'read',logdata:'count=%{RESOURCE:count}'\"\n",
+        "SecAction \"id:79515,phase:1,setvar:resource.label=%{TX.step},pass,nolog\"\n",
+        "SecAction \"id:79516,phase:1,pass,log,msg:'plain',logdata:'label=%{RESOURCE:label}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let data: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|m| m.logdata.as_deref().unwrap())
+        .collect();
+    assert_eq!(data, ["count=7", "label=2"]);
+}
+
+#[test]
+fn resource_member_count_tracks_bound_member_presence_not_value_bytes() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79401,phase:1,initcol:resource=fruit,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79402,phase:1,pass,log,msg:'present-empty'\"\n",
+            "SecAction \"id:79403,phase:1,setvar:resource.label=plum,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79404,phase:1,pass,log,msg:'overwritten'\"\n",
+            "SecRule &RESOURCE:missing \"@eq 0\" \"id:79407,phase:1,pass,log,msg:'missing'\"\n",
+            "SecRule &RESOURCE:label \"@eq 2\" \"id:79408,phase:1,pass,log,msg:'wrong-count'\"\n",
+        ))
+        .unwrap();
+    let seed = rules.transaction(Request::new("GET"));
+    seed.bind_resource("fruit")
+        .unwrap()
+        .set("label", b"")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, ["79402", "79404", "79407"]);
+    // A fresh transaction not bound by initcol has no visible RESOURCE member.
+    let fresh_rules = Engine
+        .load("SecRuleEngine On\nSecRule &RESOURCE:label \"@eq 0\" \"id:79409,phase:1,pass,log\"\n")
+        .unwrap();
+    let mut fresh = fresh_rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        fresh
+            .messages()
+            .iter()
+            .map(|m| m.rule_id.to_string())
+            .collect::<Vec<_>>(),
+        ["79409"]
+    );
+    drop(fresh_rules);
+}
+
+#[test]
+fn resource_count_observes_overwrite_distinct_bucket_and_later_phase_state() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79501,phase:1,initcol:resource=fruit-a,pass,log\"\n",
+        "SecAction \"id:79502,phase:1,setvar:resource.label=plum,pass,log\"\n",
+        "SecRule &RESOURCE:label \"@eq 1\" \"id:79503,phase:1,pass,log,msg:'bucket-a-present'\"\n",
+        "SecAction \"id:79504,phase:1,setvar:resource.label=pear,pass,log\"\n",
+        "SecRule &RESOURCE:label \"@eq 1\" \"id:79505,phase:1,pass,log,msg:'bucket-a-overwritten'\"\n",
+        "SecAction \"id:79506,phase:2,initcol:resource=fruit-b,pass,log\"\n",
+        "SecRule &RESOURCE:label \"@eq 0\" \"id:79507,phase:2,pass,log,msg:'bucket-b-empty'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let phase1 = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(phase1, ["79503", "79505"]);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let ids = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, ["79503", "79505", "79507"]);
+
+    // A new transaction bound to bucket A sees the committed clear, not bucket B state.
+    let fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        fresh
+            .bind_resource("fruit-a")
+            .unwrap()
+            .get("label")
+            .unwrap(),
+        Some(b"pear".to_vec())
+    );
+    assert_eq!(
+        fresh
+            .bind_resource("fruit-b")
+            .unwrap()
+            .get("label")
+            .unwrap(),
+        None
+    );
+}
