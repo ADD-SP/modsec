@@ -163,8 +163,8 @@ fn late_phase_two_default_ordinary_controls_preserve_precedence_and_scope() {
     }
 
     assert!(
-        Engine.load(base).is_err(),
-        "omitted action without any default must remain rejected"
+        Engine.load(base).is_ok(),
+        "metadata-only rules use native built-in defaults without a declaration"
     );
 
     // The deliberately restricted method-unit loader remains restricted; this

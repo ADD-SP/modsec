@@ -143,3 +143,87 @@ fn debug_callback_unwind_is_contained_and_missing_recipient_is_valid() {
     );
     assert!(Engine.load("SecDebugLogLevel 9").is_err()); // existing unsupported configuration remains an error
 }
+
+#[test]
+fn request_body_entry_debug_precedes_rules_and_repeats_without_re_evaluation() {
+    let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:250401,phase:1,pass,log,msg:'pear'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:250402,phase:2,pass,log,msg:'pear'\"\n";
+    for level in [
+        DebugObservationLevel::Off,
+        DebugObservationLevel::Execution,
+        DebugObservationLevel::Audit,
+    ] {
+        let trace = Trace::default();
+        let rules = Engine
+            .load(source)
+            .unwrap()
+            .with_phase_observer(trace.clone())
+            .with_debug_observation_level(level);
+        let mut previous_id = None;
+        for _ in 0..2 {
+            trace.0.lock().unwrap().clear();
+            let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit/pear"));
+            let id = tx.observer_transaction_id();
+            assert_ne!(previous_id, Some(id));
+            previous_id = Some(id);
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            trace.0.lock().unwrap().clear();
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), 2);
+            let events = trace.0.lock().unwrap();
+            if level == DebugObservationLevel::Off {
+                assert!(events.is_empty());
+            } else {
+                assert_eq!(
+                    events.iter().map(|e| e.2.as_str()).collect::<Vec<_>>(),
+                    [
+                        "phase_started:2",
+                        "rule_evaluated:phase:2:rule:250402:matched:true",
+                        "phase_started:2",
+                    ]
+                );
+                assert!(events.iter().all(|e| e.0 == id && e.1 == 4));
+            }
+        }
+    }
+}
+
+#[test]
+fn empty_request_body_entry_needs_no_rules_or_recipient_and_contains_unwind() {
+    let trace = Trace::default();
+    let rules = Engine
+        .load("SecRuleEngine On")
+        .unwrap()
+        .with_phase_observer(trace.clone())
+        .with_debug_observation_level(DebugObservationLevel::Execution);
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        trace.0.lock().unwrap().as_slice(),
+        &[(tx.observer_transaction_id(), 4, "phase_started:2".into())]
+    );
+    assert!(tx.messages().is_empty());
+    let rules = Engine
+        .load("SecRuleEngine On")
+        .unwrap()
+        .with_phase_observer(PanicTrace)
+        .with_debug_observation_level(DebugObservationLevel::Execution);
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET"))
+            .process_request_body()
+            .unwrap(),
+        Outcome::Continue
+    );
+    let rules = Engine
+        .load("SecRuleEngine On")
+        .unwrap()
+        .with_debug_observation_level(DebugObservationLevel::Execution);
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET"))
+            .process_request_body()
+            .unwrap(),
+        Outcome::Continue
+    );
+}

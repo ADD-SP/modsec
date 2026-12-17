@@ -14,3 +14,6 @@ mod late_default;
 
 #[path = "default_action_groups/implicit_transform_action.rs"]
 mod implicit_transform_action;
+
+#[path = "default_action_groups/implicit_metadata.rs"]
+mod implicit_metadata;
