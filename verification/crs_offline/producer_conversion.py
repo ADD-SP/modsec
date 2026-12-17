@@ -132,7 +132,8 @@ def bind_measured_rust_receipts(rows: list[dict[str, Any]], bundle: dict[str, An
         raise ValueError("measured load bytes do not match load receipt")
     observed = [row.get("producer_transaction_id") for row in rows]
     receipts = [row["rust_receipt"]["transaction_id"] for row in bound]
-    if any(not isinstance(tx, str) or not tx for tx in observed) or receipts != observed:
+    if (any(not isinstance(tx, str) or not tx for tx in observed) or
+            len(set(observed)) != len(observed) or receipts != observed):
         raise ValueError("transaction receipts do not match observed stage identities")
     return [{**row, "rust_receipt": {**row["rust_receipt"],
              "association": "measured-observer-and-load-bytes"}} for row in bound]

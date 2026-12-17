@@ -107,6 +107,12 @@ class ProducerConversionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "load bytes"):
             bind_measured_rust_receipts(rows, {**base, "load_inputs": [{"ordinal": 0, "input_hex": "00"}]}, b"")
         self.assertEqual(bound[0]["rust_receipt"]["load_input_hex"], "")
+        duplicate_observations = [dict(row, producer_transaction_id="1") for row in rows]
+        duplicate_receipts = {**base, "transactions": [
+            {"stage_ordinal": i, "load_instance_id": "load", "transaction_id": "1"}
+            for i in range(2)]}
+        with self.assertRaisesRegex(ValueError, "observed stage"):
+            bind_measured_rust_receipts(duplicate_observations, duplicate_receipts, b"")
         self.assertNotIn("rust_receipt", bind_rust_receipt_bundle(convert_rust(rust([[41]]), SOURCE), {
             **base, "transactions": [{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "1"}]}))
 
