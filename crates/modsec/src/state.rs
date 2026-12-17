@@ -487,7 +487,7 @@ impl TransactionState {
         &self,
         input: &[u8],
         matched: Option<(&[u8], &[u8])>,
-        plural_fallback: Option<(&[u8], &[u8])>,
+        logdata_match: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
         context: (
@@ -650,25 +650,42 @@ impl TransactionState {
             rest = &after[end + 1..];
         }
         staged.extend_from_slice(rest);
-        if matched == plural_fallback {
-            self.expand_logdata_with_global(
-                &staged,
-                matched,
-                request_method,
-                request,
-                global,
-                scope,
-            )
-        } else {
-            self.expand_bytes_with_context_inner_and_plural_fallback(
-                &staged,
-                (matched, plural_fallback),
-                request_method,
-                Some(request),
-                (true, true),
-                Some((global, scope)),
-            )
+        if logdata_match == matched {
+            return self.expand_logdata_with_global(
+                &staged, matched, request_method, request, global, scope,
+            );
         }
+        // Keep evaluator association for the selected pair, while retained logdata
+        // uses the selected context only for singular MATCHED_VAR tokens. Shared plural
+        // projections and all other macro behavior remain on the original context.
+        // Values are expanded as tokens, not injected and recursively reparsed.
+        let expand = |part: &[u8], context| {
+            self.expand_logdata_with_global(part, context, request_method, request, global, scope)
+        };
+        let mut output = Vec::with_capacity(staged.len());
+        let mut rest = staged.as_slice();
+        let mut consumed = 0;
+        while let Some(start) = rest[consumed..].windows(2).position(|w| w == b"%{") {
+            let start = consumed + start;
+            let after = &rest[start + 2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                break;
+            };
+            let token_end = start + 2 + end + 1;
+            let reference = &after[..end];
+            if reference.eq_ignore_ascii_case(b"MATCHED_VAR")
+                || reference.eq_ignore_ascii_case(b"MATCHED_VAR_NAME")
+            {
+                output.extend(expand(&rest[..start], logdata_match)?);
+                output.extend(expand(&rest[start..token_end], matched)?);
+                rest = &rest[token_end..];
+                consumed = 0;
+            } else {
+                consumed = token_end;
+            }
+        }
+        output.extend(expand(rest, logdata_match)?);
+        Ok(output)
     }
 
     /// Expand macros using borrowed request fields in addition to transaction state.
