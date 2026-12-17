@@ -1018,7 +1018,14 @@ mod following_cr_word {
                 let included = Engine.load_file(&root).unwrap();
                 let layered = Engine.load_sources(&ordered).unwrap();
                 let expected = format!("apricot\"{separator}SecFruit blueberry{ending}");
-                for rules in [&text, &file, &included, &layered] {
+                for (rules, expected) in [
+                    (&text, expected.clone()),
+                    (&file, expected.clone()),
+                    // Native-compatible Include expansion retains the root
+                    // directive's physical newline after the child bytes.
+                    (&included, format!("{expected}\n")),
+                    (&layered, expected.clone()),
+                ] {
                     assert!(matches!(rules.rule_label(926411), RuleLabelLookup::Rule(label)
                         if label.tags == [expected.as_str()] && label.message == Some("lychee")));
                     for (method, uri, ids) in [
