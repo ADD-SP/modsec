@@ -2368,6 +2368,10 @@ mod tests {
             .as_ref(),
             b"A"
         );
+        assert_eq!(
+            apply_transformations(b"%2521", &[Transformation::UrlDecodeUni]).as_ref(),
+            b"%21"
+        );
     }
 
     #[test]
