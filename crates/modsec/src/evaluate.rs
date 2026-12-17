@@ -1840,6 +1840,22 @@ pub(super) fn request_headers(
                                 .map_err(StateError::from)?
                                 .is_some(),
                         )
+                    } else if selector.split_once(':').is_some_and(|(family, name)| {
+                        (family.eq_ignore_ascii_case("ARGS_GET")
+                            || family.eq_ignore_ascii_case("ARGS_POST"))
+                            && name.starts_with('/')
+                            && name.ends_with('/')
+                    }) {
+                        // Keep count selectors aligned with ordinary target selection,
+                        // preserving duplicates and the supported positive pattern syntax.
+                        crate::target_list::Compiled::new(selector)
+                            .and_then(|targets| targets.select(request).map(|values| values.len()))
+                            .map_err(|error| match error {
+                                crate::target_list::SelectionError::Regex(error) => {
+                                    TransactionError::Regex(error)
+                                }
+                                _ => TransactionError::InvalidTxSelector(error.to_string()),
+                            })?
                     } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_borrowed_values_with_context(
@@ -1958,11 +1974,31 @@ pub(super) fn request_headers(
                         }
                     }
                     let yes = crate::operators::negate(matched, *negated);
+                    // Native count variables expose a regex-specific name in
+                    // MATCHED_VAR_NAME, rather than the slash-delimited rule
+                    // spelling. Keep this metadata projection distinct from
+                    // the selector used above to resolve/count members.
+                    let matched_name = selector
+                        .split_once(':')
+                        .and_then(|(family, name)| {
+                            ((family.eq_ignore_ascii_case("ARGS_GET")
+                                || family.eq_ignore_ascii_case("ARGS_POST"))
+                                && name.starts_with('/')
+                                && name.ends_with('/'))
+                            .then(|| {
+                                format!(
+                                    "{}:regex({})",
+                                    family.to_ascii_uppercase(),
+                                    &name[1..name.len() - 1]
+                                )
+                            })
+                        })
+                        .unwrap_or_else(|| selector.to_owned());
                     (
                         yes,
                         Some((
                             rounds.last().cloned().unwrap_or_default(),
-                            selector.as_bytes().to_vec(),
+                            matched_name.into_bytes(),
                         )),
                     )
                 }

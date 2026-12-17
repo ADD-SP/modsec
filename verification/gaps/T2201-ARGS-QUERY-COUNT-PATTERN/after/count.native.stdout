@@ -1,0 +1,46 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 bytes=238 error=
+INPUT 0 GET /orchard?hamper_37=QUINCE&hamper_82=DAMSON
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:regex(^hamper_)' (Value: `2' ) [file "/tmp/t2201-pair/fixtures/count.conf"] [line "2"] [id "219330"] [rev ""] [msg "count-two"] [data "2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749099875.595354"] [ref ""]
+OBS 0 headers 219330 count-two 2
+RETURN 0 body 1
+INPUT 1 GET /orchard?hamper_37=FIG&hamper_82=DAMSON
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:regex(^hamper_)' (Value: `2' ) [file "/tmp/t2201-pair/fixtures/count.conf"] [line "2"] [id "219330"] [rev ""] [msg "count-two"] [data "2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749099828.868927"] [ref ""]
+OBS 1 headers 219330 count-two 2
+RETURN 1 body 1
+INPUT 2 GET /orchard?other_37=QUINCE
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RETURN 2 body 1
+INPUT 3 GET /orchard?hamper_37=QUINCE&hamper_37=DAMSON
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:regex(^hamper_)' (Value: `2' ) [file "/tmp/t2201-pair/fixtures/count.conf"] [line "2"] [id "219330"] [rev ""] [msg "count-two"] [data "2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749099878.329762"] [ref ""]
+OBS 3 headers 219330 count-two 2
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:hamper_37' (Value: `2' ) [file "/tmp/t2201-pair/fixtures/count.conf"] [line "3"] [id "219331"] [rev ""] [msg "literal-count-two"] [data "2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749099878.329762"] [ref ""]
+OBS 3 headers 219331 literal-count-two 2
+RETURN 3 body 1
+INPUT 4 GET /orchard?hamper_37=DAMSON&hamper_37=QUINCE
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:regex(^hamper_)' (Value: `2' ) [file "/tmp/t2201-pair/fixtures/count.conf"] [line "2"] [id "219330"] [rev ""] [msg "count-two"] [data "2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749099885.776743"] [ref ""]
+OBS 4 headers 219330 count-two 2
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:hamper_37' (Value: `2' ) [file "/tmp/t2201-pair/fixtures/count.conf"] [line "3"] [id "219331"] [rev ""] [msg "literal-count-two"] [data "2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749099885.776743"] [ref ""]
+OBS 4 headers 219331 literal-count-two 2
+RETURN 4 body 1
+INPUT 5 GET /orchard?hamper_37=QUINCE&hamper_82=DAMSON
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:regex(^hamper_)' (Value: `2' ) [file "/tmp/t2201-pair/fixtures/count.conf"] [line "2"] [id "219330"] [rev ""] [msg "count-two"] [data "2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749099811.871072"] [ref ""]
+OBS 5 headers 219330 count-two 2
+RETURN 5 body 1
