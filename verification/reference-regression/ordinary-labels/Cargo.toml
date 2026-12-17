@@ -6,3 +6,7 @@ license.workspace = true
 
 [dependencies]
 modsec = { path = "../../../crates/modsec" }
+
+[[bin]]
+name = "ordinary-labels-fixed-rust"
+path = "src/fixed.rs"
