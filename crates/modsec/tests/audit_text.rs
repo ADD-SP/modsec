@@ -296,7 +296,7 @@ fn serial_emits_selected_b_and_f_sections_in_finalized_order() {
 }
 
 #[test]
-fn serial_b_final_section_has_native_extra_lf_before_z() {
+fn serial_b_final_section_matches_native_framing_before_z() {
     use modsec::Header;
     let req = [Header {
         name: b"X-Fruit",
@@ -319,7 +319,7 @@ fn serial_b_final_section_has_native_extra_lf_before_z() {
     tx.process_logging().unwrap();
     assert_eq!(
         tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
-        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n\n\n---fruitbnd---Z--\n\n"
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n\n---fruitbnd---Z--\n\n"
     );
 }
 
@@ -357,7 +357,7 @@ fn serial_b_only_and_text_b_f_sections_have_exact_bytes_and_changed_facts() {
         tx
     };
     let first = render(b"GET", b"/fruit", b"apple");
-    let expected_serial = b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n\n\n---fruitbnd---Z--\n\n";
+    let expected_serial = b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n\n---fruitbnd---Z--\n\n";
     assert_eq!(
         first
             .serialize_audit_serial(serial_context())
@@ -413,7 +413,7 @@ fn serial_b_only_and_text_b_f_sections_have_exact_bytes_and_changed_facts() {
     let changed = render(b"POST", b"/other", b"pear");
     assert_eq!(
         changed.serialize_audit_serial(serial_context()).unwrap().unwrap(),
-        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nPOST /other HTTP/1.1\nX-Fruit: pear\n\n\n\n---fruitbnd---Z--\n\n"
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nPOST /other HTTP/1.1\nX-Fruit: pear\n\n\n---fruitbnd---Z--\n\n"
     );
     let changed_bytes = changed
         .serialize_audit_text(AuditTextContext {

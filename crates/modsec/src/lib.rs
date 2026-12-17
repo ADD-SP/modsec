@@ -5566,7 +5566,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .find(|section| section.part != AuditLogPart::Z)
             .is_some_and(|section| section.part == AuditLogPart::B)
         {
-            // Native closes the B payload and adds another separator before Z.
             bytes.push(b'\n');
         }
         bytes.extend_from_slice(b"---");
