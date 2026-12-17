@@ -73,6 +73,19 @@ peg::parser! {
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
 
+        // Released scanner FREE_TEXT_QUOTE excludes apostrophes, not commas
+        // or outer double quotes. A bare numeric metadata operand can therefore
+        // own the rest of the document. Recognize the apostrophe-free terminal
+        // path separately; the loader checks the physical document suffix.
+        rule numeric_metadata_name() =
+            ['a' | 'A'] ['c' | 'C'] ['c' | 'C'] ['u' | 'U'] ['r' | 'R'] ['a' | 'A'] ['c' | 'C'] ['y' | 'Y'] /
+            ['m' | 'M'] ['a' | 'A'] ['t' | 'T'] ['u' | 'U'] ['r' | 'R'] ['i' | 'I'] ['t' | 'T'] ['y' | 'Y']
+        rule bare_numeric_start() = ws() numeric_metadata_name() ":" !['\'' | '"']
+        pub rule terminal_numeric_end() -> usize =
+            (!bare_numeric_start() item() ",")* ws() numeric_metadata_name() ":"
+            !['\'' | '"'] (!['\'' | '"' | ','] [_])+ end:position!()
+            (!"'" [_])* ![_] { end }
+
         // Diagnostic-only recovery: consume complete entries, then identify
         // the name before a value separator at the first incomplete entry.
         // This does not admit any additional action syntax.
@@ -114,6 +127,12 @@ pub(crate) fn incomplete_action(source: &str) -> Option<&str> {
 /// Whether RHS equals are admitted by native ordinary setvar free-text tokens.
 pub(crate) fn assignment_equals_are_escaped(value: &str) -> bool {
     actions::assignment_equals(value).is_ok()
+}
+
+/// End of the first bare numeric operand when its remaining action bytes
+/// belong to the native apostrophe-free terminal token, not subsequent actions.
+pub(crate) fn terminal_numeric_end(source: &str) -> Option<usize> {
+    actions::terminal_numeric_end(source).ok()
 }
 
 /// Parse ordered, repeated actions. Commas delimit actions, including in setvar.
@@ -385,6 +404,36 @@ msg:'piña";
                 parse_terminal_message(other, "").unwrap().is_none(),
                 "{other:?}"
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod terminal_numeric_tests {
+    use super::terminal_numeric_end;
+
+    #[test]
+    fn terminal_numeric_path_retains_prefix_but_not_suffix_entries() {
+        for source in [
+            "id:3,accuracy:4,nolog",
+            "id:3,msg:'apple',mAtUrItY:6,accuracy:4",
+            "id:3,accuracy:'4',maturity:6,nolog",
+        ] {
+            let end = terminal_numeric_end(source).unwrap();
+            assert!(!source[..end].ends_with("nolog"));
+            assert!(source[end..].starts_with(','));
+        }
+    }
+
+    #[test]
+    fn quoted_and_apostrophe_boundaries_do_not_take_terminal_path() {
+        for source in [
+            "id:3,accuracy:'4',nolog",
+            "id:3,maturity:'6'",
+            "id:3,accuracy:4,maturity:'6'",
+            "id:3,msg:'accuracy:4',nolog",
+        ] {
+            assert_eq!(terminal_numeric_end(source), None, "{source}");
         }
     }
 }
