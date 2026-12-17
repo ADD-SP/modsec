@@ -1,0 +1,11 @@
+2001:db8::1/128	component=1	public=1
+2001:db8:1::abcd/128	component=1	public=1
+2001:0db8:0000:0000:0000:0000:0000:0001/128	component=1	public=1
+2001:DB8::A/128	component=1	public=1
+2001:db8::1/0128	component=1	public=1
+2001:db8::1/+128	component=1	public=1
+2001:db8::1	component=1	public=1
+2001:db8::1/127	component=1	public=1
+192.0.2.1/32	component=1	public=1
+192.0.2.1,2001:db8::1/128	component=1	public=1
+2001:db8::1/128,192.0.2.1	component=1	public=1
