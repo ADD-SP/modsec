@@ -1,0 +1,86 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 
+TX 0
+CONNECTION 1
+URI 1
+PHASE 1 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 2 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 3 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 4 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 5 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+TX 1
+CONNECTION 1
+URI 1
+PHASE 1 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 2 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 3 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 4 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 5 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+TX 2
+CONNECTION 1
+URI 1
+PHASE 1 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 2 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 3 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 4 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|
+PHASE 5 RETURN 1
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+MSG 907205|empty-read|empty=;colon=;missing=|

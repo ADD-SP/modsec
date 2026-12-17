@@ -1,0 +1,154 @@
+LOAD OK
+TX 0
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=|orchard
+MSG 907016|orchard-907016||orchard
+MSG 907017|orchard-907017|later=pear|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=|orchard
+MSG 907016|orchard-907016||orchard
+MSG 907017|orchard-907017|later=pear|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=|orchard
+MSG 907016|orchard-907016||orchard
+MSG 907017|orchard-907017|later=pear|orchard
+TX 1
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=pear|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=pear|orchard
+MSG 907016|orchard-907016||orchard
+MSG 907017|orchard-907017|later=pear|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=pear|orchard
+MSG 907016|orchard-907016||orchard
+MSG 907017|orchard-907017|later=pear|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=pear|orchard
+MSG 907016|orchard-907016||orchard
+MSG 907017|orchard-907017|later=pear|orchard
+TX 2
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=pear|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=pear|orchard
+MSG 907016|orchard-907016||orchard
+MSG 907017|orchard-907017|later=pear|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=pear|orchard
+MSG 907016|orchard-907016||orchard
+MSG 907017|orchard-907017|later=pear|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907010|orchard-907010|unbound=|orchard
+MSG 907001|orchard-907001||orchard
+MSG 907011|orchard-907011|before=quince|orchard
+MSG 907002|orchard-907002||orchard
+MSG 907012|orchard-907012||orchard
+MSG 907013|orchard-907013|label=quince;other=fig;missing=|orchard
+MSG 907014|orchard-907014||orchard
+MSG 907015|orchard-907015|new=pear|orchard
+MSG 907016|orchard-907016||orchard
+MSG 907017|orchard-907017|later=pear|orchard
