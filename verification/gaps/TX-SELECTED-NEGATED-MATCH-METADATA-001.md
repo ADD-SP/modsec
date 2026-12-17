@@ -6,7 +6,35 @@
 - Cause: metadata context was only retained for candidates where the underlying (pre-negation) operator matched. A successful negated selection with no such candidate therefore had no matched name/value context.
 - Fix: for a successful negated selected TX selector with no positive candidate, retain the final nonmatching selected candidate as its match context. Candidate visitation, aggregate truth, and positive-candidate precedence remain unchanged.
 - Permanent regression: `crates/modsec/tests/labels/tx_regex_numeric.rs::negated_regex_selected_tx_retains_the_last_candidate_match_context` covers two selected fruit candidates, metadata, matched-name assignment and a subsequent witness rule.
-- Verification boundary: targeted Rust test passes. Independent before/after paired comparison against the installed unmodified v3.0.17 and exact raw artifact capture are still required; this record does not claim cross-implementation verification or closure.
+- Verification boundary: author-run before/after paired comparison against installed unmodified v3.0.17 is retained below. It is not independent confirmation; the record remains open pending independent review/confirmation.
+
+## Related, distinct observations from the same finite paired report
+
+These are deliberately separate stable cases: the measured trigger and observed behavior are not the original successful-negation metadata defect. They are retained as open observations, not claimed as introduced or fixed by this change. Full original inputs and raw ordered records are in the report's `reversed`, `one-match`, `first-match`, `absent`, and `all-match` fixtures and `comparison.json`.
+
+### TX-SELECTED-CANDIDATE-ORDER-METADATA-001
+
+- Category/status: semantic difference; open, not attributed to this PR.
+- Evidence: paired report `reversed` fixture, each of three fresh transactions; Rust after `9b8606bf3cba71ef4ada145ba88ebeef27a4481d` retains `TX:fruit_pear|PEAR`, while installed v3.0.17 retains `TX:fruit_apple|APPLE`. Ordered events exist on both sides; nine retained-data differences total. The `ordered` fixture separately agrees when initialization order is APPLE then PEAR.
+- Scope: selected TX candidate ordering/context in this reversed initialization order only. Do not infer broader ordering behavior.
+
+### TX-SELECTED-MIXED-CANDIDATE-EVENTS-001
+
+- Category/status: semantic difference; open, pre-existing at measured base, not attributed to this PR.
+- Evidence: paired report `one-match` and `first-match` fixtures, three transactions each. Native emits selected-negated primary and dependent witness records absent in Rust; nine native-only records per fixture. Positive selected event agrees.
+- Scope: selected aggregate behavior with a mixture of underlying positive and nonmatching candidates. Separate one-match and first-match fixture inputs/raw records remain identifiable in the report.
+
+### TX-SELECTED-ABSENT-CANDIDATE-EVENT-001
+
+- Category/status: semantic difference; open, pre-existing at measured base, not attributed to this PR.
+- Evidence: paired report `absent` fixture, three transactions. With a selector matching zero candidates, Rust emits three selected-negated records carrying `|`; native emits none. Literal controls agree.
+- Scope: empty selected candidate set; distinct from successful negated evaluation over one or more candidates.
+
+### TX-SELECTED-POSITIVE-MULTI-MATCH-METADATA-001
+
+- Category/status: semantic difference; open, pre-existing at measured base, not attributed to this PR.
+- Evidence: paired report `all-match` fixture, three transactions. Both candidate values match; primary retained metadata differs (native pear, Rust apple), while subsequent/nested witness context agrees. Three retained-data differences.
+- Scope: positive multi-candidate metadata only; not a negation case.
 # Participating paired measurement, T-1994 / PR #988
 
 This is supporting author measurement, NOT independent review or acceptance. No product edit, commit, PR write, instrumentation, intervention query, external request or official-suite execution was made.
