@@ -13,3 +13,38 @@ This is not a complete ModSecurity v3 serial record: it does not synthesize clie
 `Transaction::deliver_audit_text` is the explicit synchronous delivery companion: it serializes first, then calls only the supplied `AuditSink` with the configured destination metadata. It never opens that path. Serialization errors and sink errors are distinct (`Result<Option<Result<(), S::Error>>, AuditTextError>`). Hosts may retry sink failures, but retries are not deduplicated and may duplicate a record if a sink committed before returning an error. A configured non-Serial destination yields no delivery.
 
 `Transaction::deliver_audit_text` 是显式同步交付接口：先序列化，再仅向调用方提供的 `AuditSink` 传入配置的目的地元数据；引擎不会打开该路径。序列化错误与 sink 错误分别报告（`Result<Option<Result<(), S::Error>>, AuditTextError>`）。宿主可以重试 sink 失败，但接口不去重；若 sink 已提交后才报错，重试可能产生重复记录。配置的目的地非 Serial 时不交付。
+
+## Host delivery example
+
+The sink owns the destination policy; the engine passes the configured destination as metadata and never opens it. For example, a host can collect records in memory:
+
+```rust
+use modsec::{AuditDestination, AuditSink, Engine, Request};
+struct MemorySink(Vec<Vec<u8>>);
+impl AuditSink for MemorySink {
+    type Error = std::convert::Infallible;
+    fn write_record(&mut self, _destination: &AuditDestination, bytes: &[u8]) -> Result<(), Self::Error> {
+        self.0.push(bytes.to_vec());
+        Ok(())
+    }
+}
+let engine = Engine::new()?;
+let rules = engine.load_rules("SecRuleEngine On\\nSecAuditEngine RelevantOnly\\nSecAuditLogType Serial\\nSecAuditLog /host/selected/path\\nSecRule REQUEST_METHOD \\\"@streq POST\\\" \\\"id:991001,phase:1,deny,log\\\"")?;
+let mut tx = rules.transaction(Request::new("POST", "/fruit", "HTTP/1.1"));
+tx.process_request_headers()?;
+tx.process_request_body()?;
+tx.process_response_headers()?;
+tx.process_response_body()?;
+tx.process_logging()?;
+let mut sink = MemorySink(Vec::new());
+let delivered = tx.deliver_audit_text(
+    modsec::AuditTextContext { action_id: "host-id", boundary: "host-boundary", timestamp: "20261217-120000" },
+    &mut sink,
+)?;
+assert!(delivered.is_some());
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+The path above is deliberately inert metadata: this example's sink stores bytes only in memory. Hosts must define durability, atomicity, and retry/idempotency policy; a retry after an ambiguous sink failure can duplicate output. The serialized record remains a limited A/Z envelope, not a complete native record.
+
+宿主交付示例：sink 自行决定目的地策略；引擎仅将配置目的地作为元数据传递，绝不会打开路径。上例的 sink 仅将记录保存在内存中。宿主须自行定义持久性、原子性及重试/幂等策略；sink 失败状态不明确时重试可能产生重复输出。该记录仍是有限的 A/Z 信封，并非完整原生记录。
