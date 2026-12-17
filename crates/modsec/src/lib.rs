@@ -1172,7 +1172,7 @@ mod native_log_field_tests {
         let rendered = metadata.rendered_data_field().unwrap();
         assert!(rendered.starts_with(b"[data \""));
         assert!(rendered.ends_with(br#"\x22 (1 characters omitted)"]"#));
-        assert_eq!(rendered.iter().filter(|&&byte| byte == b'a').count(), 199);
+        assert!(rendered[7..206].iter().all(|&byte| byte == b'a'));
     }
 }
 
