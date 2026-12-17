@@ -17,6 +17,8 @@ type Row = (
     Option<Vec<u8>>,
     Option<Vec<u8>>,
     Option<Vec<Vec<u8>>>,
+    Option<Vec<u8>>,
+    Option<Vec<u8>>,
 );
 #[derive(Clone, Debug, Default)]
 struct Seen(Arc<Mutex<Vec<Row>>>);
@@ -31,6 +33,8 @@ impl Observer for Seen {
             m.message_bytes().map(<[u8]>::to_vec),
             m.logdata_bytes().map(<[u8]>::to_vec),
             m.tag_bytes().map(|v| v.to_vec()),
+            m.rendered_message_field(),
+            m.rendered_data_field(),
         ));
     }
     fn on_log_delivery_with_metadata(
@@ -46,6 +50,8 @@ impl Observer for Seen {
             m.message_bytes().map(<[u8]>::to_vec),
             m.logdata_bytes().map(<[u8]>::to_vec),
             m.tag_bytes().map(|v| v.to_vec()),
+            m.rendered_message_field(),
+            m.rendered_data_field(),
         ));
     }
 }
@@ -84,6 +90,8 @@ fn callbacks_deliver_retained_bytes_for_phase_one_and_response_rules() {
     assert!(a_records.iter().any(|e| e.1 == 1
         && e.4.as_deref() == Some(&[0xf0, 0x28, 0x8c, 0x28][..])
         && e.5.as_deref() == Some(&[0xf0, 0x28, 0x8c, 0x28][..])
+        && e.7.as_deref() == Some(br#"[msg "\xf0(\x8c("]"#.as_slice())
+        && e.8.as_deref() == Some(br#"[data "\xf0(\x8c("]"#.as_slice())
         && e.6.as_deref()
             == Some(
                 &[
