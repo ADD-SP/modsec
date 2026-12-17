@@ -1600,8 +1600,12 @@ fn request_protocol_count_is_a_single_scalar_across_phases_and_transactions() {
         vec![204398]
     );
     for malformed in ["&REQUEST_PROTOCOL:foo", "&REQUEST_PROTOCOL.foo"] {
-        assert!(Engine.load(&format!(
-            "SecRuleEngine On\\nSecRule {malformed} \\\"@eq 1\\\" \\\"id:204402,phase:1,pass\\\"\\n"
-        )).is_err());
+        let invalid =
+            format!("SecRuleEngine On\nSecRule {malformed} \"@eq 1\" \"id:204402,phase:1,pass\"\n");
+        let error = Engine.load(&invalid).unwrap_err();
+        assert!(
+            error.to_string().contains("selector") || error.to_string().contains("count"),
+            "expected selector-specific error for {malformed}, got: {error}"
+        );
     }
 }

@@ -1,0 +1,7 @@
+quince	HEAD	/fruit/quince?label=yellow	1.0
+plum	PUT	/fruit/plum	1.1
+empty-query	GET	/fruit/plum?	2.0
+old-version	HEAD	/fruit/pear	0.9
+empty-version	HEAD	/fruit/pear	EMPTY
+repeat	HEAD	/fruit/quince?label=yellow	1.0
+absent	ABSENT	ABSENT	ABSENT
