@@ -4,3 +4,6 @@
 mod action;
 #[path = "typed_failures/operator.rs"]
 mod operator;
+
+#[path = "typed_failures/variable_occurrence.rs"]
+mod variable_occurrence;
