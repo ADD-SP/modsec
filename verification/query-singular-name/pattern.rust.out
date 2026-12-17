@@ -1,0 +1,8 @@
+TX /garden?Dill=PEAR&Other=apple
+426803 ARGS_GET:/^Dill$/:pear
+426804 ARGS_GET:/^Dill$/
+TX /garden?Dill=pear&Dill=pear
+426803 ARGS_GET:/^Dill$/:pear
+426804 ARGS_GET:/^Dill$/
+TX /garden?Dill=apple
+TX /garden
