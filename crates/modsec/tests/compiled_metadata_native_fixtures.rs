@@ -285,7 +285,7 @@ fn phase_default_severity_labels_numeric_values_and_rule_override_are_retained()
         assert_eq!(inherited.severity, None);
         assert_eq!(
             inherited.effective_severity,
-            Some(&Severity::Numeric(numeric as i32))
+            Some(&Severity::Numeric(numeric))
         );
         assert_eq!(inherited.severity_origin, RuleSeverityOrigin::PhaseDefault);
         let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
