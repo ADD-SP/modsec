@@ -1,7 +1,8 @@
 # STATIC-ID-LIST-001 — ordinary static decimal identifier list
 
 - Category: missing grammar capability / load acceptance.
-- Status: implemented with permanent regressions; independent integrated verification pending.
+- Status: independently confirmed at integrated revision (ASCII-space scope);
+  adjacent horizontal tabs tracked separately in STATIC-ID-TAB-001.
 - Discovery: public PR #1229 comment 7820980792, observed integrated revision
   `edc150fff08b023144f65b0ad53e58c794a5eb8b`.
 - Reproduced engine: `cd9d479feb2ea2ac08109d537347b224831c03c9`.
