@@ -542,3 +542,11 @@ retained-fruit inputs and inert in-memory receipt mutations: build with
 `python3 -m unittest test_producer_conversion test_paired_report` from this
 directory. No native runner, general suite, policy, network, or intervention is
 used. These checks do not establish native equivalence or broad compatibility.
+The actual producer smoke is `target/debug/modsec-unit-replay --stage --retain-v1
+--load-receipts-v1 < verification/crs_offline/fixtures/retained-fruit/rust-input.txt`.
+It exercises exactly the checked-in two synthetic GET stages and their fixed
+rules; the consumer KAT also passes a measured row through `paired_report` and
+rejects a swapped ID before reporting. The smoke demonstrates observer IDs and
+receipt emission for this run only: IDs are process-local, repeated runs may
+reuse them, and the sidecar is neither authenticated nor proof of filesystem
+identity or engine compatibility.

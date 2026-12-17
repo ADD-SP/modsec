@@ -116,6 +116,30 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertNotIn("rust_receipt", bind_rust_receipt_bundle(convert_rust(rust([[41]]), SOURCE), {
             **base, "transactions": [{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "1"}]}))
 
+    def test_measured_receipt_positive_and_negative_downstream_report_kat(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = "a" * 64
+        ident = inv["files"][0]["tests"][0]["identity"]
+        ident["sha256"] = "a" * 64
+        for stage in inv["files"][0]["tests"][0]["stages"]:
+            stage["identity"]["sha256"] = "a" * 64
+        transcript = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\t1\t2f\n"
+            "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n")
+        rows = convert_rust(transcript, ident)
+        bundle = {"format": "modsec-rust-load-receipts-v1", "source_identity": ident.copy(),
+            "load_inputs": [{"ordinal": 0, "input_hex": "6162"}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "load"}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "1"}]}
+        measured = bind_measured_rust_receipts(rows, bundle, b"ab")
+        report = paired_report(inv, [], measured)
+        rust = report["rows"][0]["rust"][0]
+        self.assertEqual(rust["raw"]["rust_receipt"]["association"], "measured-observer-and-load-bytes")
+        self.assertIsNone(rust["actual_ordered_ids"])
+        swapped = {**bundle, "transactions": [{**bundle["transactions"][0], "transaction_id": "2"}]}
+        with self.assertRaisesRegex(ValueError, "observed stage"):
+            bad = bind_measured_rust_receipts(rows, swapped, b"ab")
+            paired_report(inv, [], bad)
+
     def test_supplied_versioned_rust_receipts_bind_exact_load_and_transactions(self):
         rows = convert_rust(rust([[41], []]), SOURCE)
         bundle = {"format": "modsec-rust-load-receipts-v1",
