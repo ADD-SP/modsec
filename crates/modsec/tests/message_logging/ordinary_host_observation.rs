@@ -106,9 +106,13 @@ mod explicit_post {
     #[test]
     fn single_explicit_post_message_distinguishes_delivery_from_legacy_retention() {
         for phase in [1, 2] {
-            for (suffix, delivered) in [("", true), (",noauditlog", false)] {
+            for (actions, delivered) in [
+                ("log", true),
+                ("log,noauditlog", false),
+                ("noauditlog,log", true),
+            ] {
                 let source = format!(
-                    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:315210,phase:{phase},pass,log{suffix},msg:'ordinary basket',logdata:'papaya'\"\n"
+                    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:315210,phase:{phase},pass,{actions},msg:'ordinary basket',logdata:'papaya'\"\n"
                 );
                 let host = Host::default();
                 let rules = Engine
@@ -135,7 +139,7 @@ mod explicit_post {
                         assert_eq!(
                             callbacks.len(),
                             usize::from(matched && delivered),
-                            "{phase} {suffix} {method} {current}"
+                            "{phase} {actions} {method} {current}"
                         );
                         if matched {
                             let message = &tx.messages()[0];

@@ -997,7 +997,9 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// Observe delivery to the host-facing rule log channel. This is distinct
     /// from retaining a record in `Transaction::messages()` and from `on_message`:
     /// it is called for the measured effective non-disruptive logged matches that
-    /// deliver host warnings and have a retained record. A retained record alone does
+    /// deliver host warnings and have a retained record. For ordinary unchained
+    /// matches, a final ordered action disabling delivery also disables this callback,
+    /// without removing the legacy `messages()` record. A retained record alone does
     /// not imply delivery: disruptive matches are reported by `on_message` (when
     /// retained) and the transaction outcome, not this warning channel. The delivery
     /// carries its retained occurrence and record. This is a structured delivery
@@ -5905,7 +5907,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Both native retained-message and callback channels use the ordered delivery
     /// gate. Audit relevance is a separate policy flag. This trial covers only
     /// ordinary unchained records, not disruptive or completed-chain messages.
-    /// Legacy [`Self::messages`] and observer delivery remain unchanged.
+    /// Legacy [`Self::messages`] remains a separate view. Its ordinary log-delivery
+    /// callback additionally honors the final ordered delivery gate.
     ///
     /// ```
     /// use modsec::{Engine, Request};
