@@ -27,3 +27,13 @@ No dependencies, public API, FFI, unsafe implementation, contract, layout, owner
 本地定向命令 `cargo test -p modsec --locked --test default_action_groups --test phase1`：51 + 105 通过，两个原有可选 CRS 检查忽略。本范围未要求运行这些检查。首次编译发现无用的 `effective_pass`，已删除；首次数字标签测试误用无引号格式，已改带引号格式并保留原行为。nightly 格式检查通过。精确提交的干净构建、全目标 Clippy 和集成回归在 PR 分别报告。
 
 无依赖、公共 API、FFI、unsafe 实现、契约、布局、所有权或同步变更。§6.4 直接及间接范围核对：仅改变普通规则准入，新接收声明进入的编译、执行和读回路径原本已可通过相同声明加 `phase:1` 到达，未影响项目自写 unsafe 对象或不变量；未修改可选 FFI 操作符。本证据限普通功能兼容性，不是安全证明或完整兼容性结论。T2487-001 等待独立集成复验，尚未关闭。
+
+## Current-main integration correction / 当前主线集成修正
+
+The original baseline statements about whole-TX rejection above describe that historical fork only. An actual on-disk product/test patch replay onto authorized main `76393a0230293fe77e7ef957a8cccc8869681551` exposed a semantic test conflict: #1192 now supports whole TX, making the newly added negative control obsolete. Job `job-0000000000004537` preserved that failure (artifact `85032ca8-a886-4211-92ee-2fcc1e5e6edc`). The patch applied; affected build, all-target Clippy, nightly formatting and the 96-case native/Rust comparison succeeded, but targeted/workspace tests failed on that assertion. No passing-test claim is made for that replay.
+
+To resolve the confirmed semantic conflict, Swarm `merge_base` imported that main revision. The unknown-variable rejection and other error controls remain; whole-TX metadata-only loading now has a positive fresh-transaction/no-match assertion, preserving #1192 without duplicating its selector implementation or behavioral suite. No new product code, dependencies, public API, FFI or unsafe changes were required by this integration correction. The zero affected-object §6.4 assessment for this increment remains unchanged; imported main changes retain their own review provenance. Final exact-head checks and incremental review are reported on the PR.
+
+上文关于整体 TX 拒绝的描述仅适用于历史分叉基线。在授权主线 `76393a0230293fe77e7ef957a8cccc8869681551` 上实际应用磁盘补丁并运行测试，发现语义冲突：#1192 已支持整体 TX，因此新增的拒绝断言过时。任务 `job-0000000000004537` 及归档 `85032ca8-a886-4211-92ee-2fcc1e5e6edc` 保留失败。补丁可应用，构建、全目标 Clippy、nightly 格式及 96 组原版/Rust 对照成功，但定向和工作区测试在该断言失败，不计通过。
+
+为解决此已确认冲突，使用 Swarm `merge_base` 导入上述主线。保留未知变量及其他错误控制，将整体 TX 改为仅元数据加载成功、独立空事务不匹配的正向断言；不重复 #1192 的实现或专项测试。集成修正未新增产品实现、依赖、公开 API、FFI 或 unsafe 变更；本增量直接及间接受影响 unsafe 对象仍为空，导入变更保留各自审查来源。最终精确提交检查及增量审查另见 PR。

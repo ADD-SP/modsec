@@ -104,12 +104,22 @@ fn implicit_metadata_preserves_invalid_and_unsupported_declarations() {
             format!("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"{actions}\"\n");
         assert!(Engine.load(&source).is_err(), "accepted {source}");
     }
-    for variable in ["UNKNOWN_FRUIT", "TX"] {
-        let source = format!(
-            "SecRuleEngine On\nSecRule {variable} \"@streq apple\" \"id:248703,msg:'apple'\"\n"
-        );
-        assert!(Engine.load(&source).is_err(), "accepted {source}");
-    }
+    let unknown = "SecRuleEngine On\nSecRule UNKNOWN_FRUIT \"@streq apple\" \"id:248703,msg:'apple'\"\n";
+    assert!(Engine.load(unknown).is_err(), "accepted {unknown}");
     let duplicate = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:248703\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:248703\"\n";
     assert!(Engine.load(duplicate).is_err());
+}
+
+#[test]
+fn implicit_metadata_accepts_the_integrated_whole_tx_selector() {
+    // #1192 added whole-TX support after this increment's original fork.
+    // Keep the metadata-only admission coverage without restoring its old limit.
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule TX \"@streq apple\" \"id:248704,msg:'apple'\"\n")
+        .unwrap();
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(tx.messages().is_empty(), "a fresh TX collection has no fruit");
+    }
 }
