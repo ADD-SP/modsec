@@ -52,3 +52,16 @@ Driver 授权集成当前公共主线 `63b1e3678b3f7fd4d1f9995f4a6f01494908e547`
 在当前 PR 头 `7cba2aad36f24e942663991ed0337c24724c0ae3`（基线 `abbd6b7a815a64c21fc8f2d492afd6270aaac71b`，包含 #1171 所在目标 `cf12c15271074db8283c3c12b6b9bc0f8db34a86`）上，我重新运行独立公开 API 保留字节客户端，分别测试此分支及干净 T-2461 主线 `359c99e6a0db4ef649176d9dbb502acbb4bd39a6`（通过 `git -C /opt/tasks/T-2461 rev-parse HEAD` 核实）。精确测试源、清单/锁文件及两端原始 stdout 保存于 artifact `5cff8f84-8a6f-4f50-ba4d-21d1a1366506`（SHA-256 `11a4983035ac2963dcdaa5d0c27edd2d6f6bb3be0ea69581b29be70227b10589`）。在 `/workspace` 执行的命令为 `EXPECT_ACCEPT=1 cargo test --manifest-path /tmp/t2445-assertions/Cargo.toml --locked --offline --test readback -- --nocapture`（清单依赖指向 `/workspace/crates/modsec`），以及将 `EXPECT_ACCEPT=0` 并使用相应依赖 `/opt/tasks/T-2461/crates/modsec` 的同一命令。仅使用两条已提供的良性无副作用 GET/pass/log 声明（ID 10004、10006）。此精确分支头的公开 `RuleMessage.logdata` 保留 ID 10004 字节 `5c224d6574686f645c22203a205c224745545c222c205c2250726f746f636f6c5c22203a205c22485454502f312e315c22`，以及 ID 10006 字节 `76616c75653d4745545c5c5c22656e64`；二者与上文所引归档的原生 v3.0.17 字节一致。原生结果是复用的作者证据，本次未重跑，也不是独立确认。干净主线在加载阶段拒绝两条规则（ID 10004 诊断字节 109 / 第 2 行第 93 列；ID 10006 字节 104 / 第 2 行第 88 列），因此不声称该端点保留字节。此结论仍仅限作者测量的指定输入，并非一般语法等价；嵌套 `msg` 与不完整声明差异仍开放。
 
 在同一精确分支 SHA 上，`cargo test -p modsec --test message_logging --locked` 通过 199 项；`cargo test -p modsec --test phase1 --locked` 通过 105 项（含 §2.1）；`cargo build --workspace --locked`、`cargo clippy --workspace --locked -- -D warnings` 及 `cargo +nightly fmt --all -- --check` 均通过。这些作者自测与独立审查及原生差分证据相互独立。
+# 当前已发布头 a8804c1 的验证
+
+上文 post-#1171 公共 API readback 证据采集于 `7cba2aad36f24e942663991ed0337c24724c0ae3`，早于后续集成提交。期间 logdata 文法和分组回归未变化：`git diff 7cba2aad36f24e942663991ed0337c24724c0ae3..a8804c1e2189b838884708b6a71f93e3f34482ae -- crates/modsec/src/statement.rs crates/modsec/tests/message_logging.rs crates/modsec/tests/message_logging/quoted_logdata.rs` 为空。因此 artifact `5cff8f84-8a6f-4f50-ba4d-21d1a1366506` 中的原始公共 API 观测、精确输入和命令仍是针对相同生产及测试源码的最新测量，并非声称在 `a8804c1` 重新执行。
+
+在精确源码 HEAD `a8804c1e2189b838884708b6a71f93e3f34482ae`、Linux x86_64、继承 Cargo 设置及锁定依赖下重新验证：
+
+- `cargo test -p modsec --test message_logging --locked`：202 项通过。
+- `cargo test -p modsec --test phase1 --locked`：106 项通过，含 §2.1 的 `three_independent_transactions`。
+- `cargo build --workspace --locked`：通过。
+- `cargo clippy --workspace --locked -- -D warnings`：通过。
+- `cargo +nightly fmt --all -- --check`：通过。
+
+§6.4 可达性说明：相对集成主线 SHA `63b1e3678b3f7fd4d1f9995f4a6f01494908e547` 的源码差异还包括本任务解析器/测试/文档之外的较广变更。本任务解析器变更仅限生成式 `SecRule` action-payload 文法，没有新增或修改 `unsafe`、FFI 或调用现有 detector unsafe 区域。扫描到的既有 unsafe 位置为 `detector.rs`（`unsafe extern` 及两处调用）和 `header_bridge.rs`（`unsafe extern`）；本解析器改动未新增 unsafe block/impl/function。此源码清单不是 Safety Agent 报告，也不证明更广泛 evaluator 改动的安全性。Reviewer/Merger 必须评估这些改动并取得适用的精确 HEAD §6.4 证据；本记录不声称该要求已满足。
