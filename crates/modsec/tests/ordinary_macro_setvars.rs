@@ -12,3 +12,5 @@ mod standalone_argument_candidate_setvar;
 mod t1205_keyed_args_get;
 #[path = "inbound_data_error_macro.rs"]
 mod inbound_data_error_macro;
+#[path = "repeated_capture_effects.rs"]
+mod repeated_capture_effects;
