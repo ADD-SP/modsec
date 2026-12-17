@@ -64,6 +64,59 @@ def bind_load_observations(rows: list[dict[str, Any]], observations: list[dict[s
     return output
 
 
+def bind_rust_receipt_bundle(rows: list[dict[str, Any]], bundle: dict[str, Any]) -> list[dict[str, Any]]:
+    """Bind an explicitly versioned, caller-supplied Rust receipt bundle.
+
+    The bundle is retained data, not authenticated producer output. Missing
+    fields are never inferred from the stage transcript.
+    """
+    if not isinstance(bundle, dict) or bundle.get("format") != "modsec-rust-load-receipts-v1":
+        raise ValueError("unsupported Rust receipt bundle version")
+    inputs, loads, transactions = (bundle.get("load_inputs"), bundle.get("load_instances"),
+                                   bundle.get("transactions"))
+    source = bundle.get("source_identity")
+    if (not isinstance(source, dict) or not isinstance(source.get("path"), str) or
+            not source["path"] or not isinstance(source.get("sha256"), str) or
+            len(source["sha256"]) != 64 or
+            any(c not in "0123456789abcdef" for c in source["sha256"]) or
+            type(source.get("ordinal")) is not int or source["ordinal"] < 0):
+        raise ValueError("receipt bundle requires exact source identity")
+    if not isinstance(rows, list) or not rows or any(
+            not isinstance(row, dict) or row.get("producer") != "rust" or
+            any(row.get(key) != source[key] for key in ("path", "sha256", "ordinal"))
+            for row in rows):
+        raise ValueError("receipt bundle source identity does not match Rust rows")
+    if not all(isinstance(value, list) for value in (inputs, loads, transactions)):
+        raise ValueError("Rust receipt bundle requires explicit receipt lists")
+    if len(inputs) != 1 or len(loads) != 1:
+        raise ValueError("receipt bundle requires exactly one load input and successful load instance")
+    inp, load = inputs[0], loads[0]
+    if (not isinstance(inp, dict) or type(inp.get("ordinal")) is not int or inp["ordinal"] != 0 or
+            not isinstance(inp.get("input_hex"), str) or
+            len(inp["input_hex"]) % 2 or any(c not in "0123456789abcdef" for c in inp["input_hex"]) or
+            not isinstance(load, dict) or type(load.get("ordinal")) is not int or load["ordinal"] != 0 or
+            load.get("result") != "success" or not isinstance(load.get("instance_id"), str) or
+            not load["instance_id"]):
+        raise ValueError("invalid Rust load input or successful load-instance receipt")
+    by_ordinal = {}
+    for tx in transactions:
+        if (not isinstance(tx, dict) or type(tx.get("stage_ordinal")) is not int or
+                tx["stage_ordinal"] < 0 or tx["stage_ordinal"] in by_ordinal or
+                tx.get("load_instance_id") != load["instance_id"] or
+                not isinstance(tx.get("transaction_id"), str) or not tx["transaction_id"]):
+            raise ValueError("invalid or detached Rust transaction receipt")
+        by_ordinal[tx["stage_ordinal"]] = tx
+    if set(by_ordinal) != {row.get("stage_ordinal") for row in rows}:
+        raise ValueError("missing or unmatched Rust transaction receipt")
+    output = []
+    for row in rows:
+        tx = by_ordinal[row["stage_ordinal"]]
+        output.append({**row, "rust_receipt": {"format": bundle["format"],
+            "load_input_hex": inp["input_hex"], "load_instance_id": load["instance_id"],
+            "transaction_id": tx["transaction_id"]}})
+    return output
+
+
 def discover_source(inventory: dict[str, Any], path: str, ordinal: int) -> dict[str, Any]:
     """Resolve a producer's caller-known path/ordinal to inventory's exact digest."""
     matches = []

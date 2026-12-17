@@ -276,6 +276,11 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
                                       "producer_load_instance", "producer_transaction_id"):
                             if field in record:
                                 observation[field] = record[field]
+                        # Explicitly supplied versioned Rust receipt data is kept
+                        # as evidence, but is not a substitute for the separate
+                        # inventory/profile/startup binding above.
+                        if record.get("producer") == "rust" and "rust_receipt" in record:
+                            observation["rust_receipt"] = record["rust_receipt"]
                         if record.get("producer") == "native" and "transaction_association" in record:
                             observation["transaction_association"] = record["transaction_association"]
                         # Preserve the historical report schema unless this optional
