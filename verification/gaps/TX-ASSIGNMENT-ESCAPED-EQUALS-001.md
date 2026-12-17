@@ -1,7 +1,7 @@
 # TX-ASSIGNMENT-ESCAPED-EQUALS-001 — escaped ordinary RHS admission
 
 - **Category / 类别:** missing capability / 功能缺失.
-- **Status / 状态:** open; independently reproduced by author, not repaired or independently reverified / 开放；作者直接复现，尚未修复或独立复验。
+- **Status / 状态:** partially repaired, pending independent review; leading escaped RHS remains open / 部分修复，待独立审查；起始转义 RHS 仍开放。
 - **Found at / 发现版本:** `cf2d72fee038c890248eb7a83ab5e509c3816959` (T-2497).
 - **Scope / 范围:** local ordinary TX fruit label assignment in SecAction or standalone SecRule, using public APIs and no rule chains / 本地普通 TX 水果标签赋值，公共接口，无规则链。
 
@@ -24,3 +24,14 @@ Full paired bundle, commands, environment, exact source version and raw results:
 Reproduce with the bundle README commands: compile native public client with `c++ -std=c++17 -Wall -Wextra -Werror native.cpp $(pkg-config --cflags --libs modsecurity) -o native`; build external Rust client with `cargo build --offline --locked --manifest-path client/Cargo.toml`; run `python3 generate.py; python3 run.py; python3 assert_results.py`. The assertion script intentionally retains this known difference, not a conformance pass. Appendix A archive hash and native runtime both match. / 按材料说明复现。断言程序明确保留该已知差异，不将其标为兼容通过。源码包哈希及原生运行时均符合附录 A。
 
 Related: [TX-ASSIGNMENT-EXTRA-EQUALS-001](TX-ASSIGNMENT-EXTRA-EQUALS-001.md). This is **not** asserted to be the exact unavailable initial fixture in #1186 comment 7816780056. No introduction/regression attribution. No official input, chain, general escaping, default/update action, audit serialization, random acceptance or safety claim. / 关联未转义等号记录，但不声称是公开评论中无法取得的精确初始夹具。不归因引入版本或回归，不涵盖官方输入、链、通用转义、默认/更新动作、审计序列化、随机验收或安全结论。
+
+
+## Scoped repair / 限定修复
+
+T-2497 now admits native-compatible escaped equals **within literal text**, including one or three backslashes before an equals, two separated escaped equals, a terminal escaped equals, and macro expansion followed by literal text containing an escaped equals. The existing `peg` action grammar recognizes the native free-text escape token shape, with a non-backslash prefix and pairs of backslashes followed by the final backslash/equals. Macro tokens stay separate: a macro closing brace cannot serve as that prefix. Both the backslashes and equals remain unchanged in runtime values. The shared TX validator is reused in ordinary actions, defaults and action updates; terminal escaped equals are no longer misclassified as empty TX values. No dependency or runtime action semantics changed. / 修复接受字面文本内部原生兼容的转义等号，包括一条/三条反斜杠、两个分离的转义等号、末尾转义等号及宏后字面文本内的转义等号。沿用现有 peg 生成器，按原生自由文本转义形状识别；宏令牌单独处理，其右花括号不能充当前缀。运行时原样保留字节。普通动作、默认值及动作更新复用验证；末尾转义等号不再误判为空 TX 值。未改依赖或运行时动作语义。
+
+Permanent regressions are grouped in `ordinary_macro_setvars::ordinary_setvar::setvar_assignment_equals`: normal literal/macro-text/terminal cases, whole-argument quoted and bare forms, SecAction/SecRule, all five phases, later logdata, fresh GET/POST/GET, defaults and action updates. Existing unescaped, quoted-RHS and physical-fixture rejection assertions remain unchanged; even-backslash and macro-adjacent error cases are added. / 永久回归仍在现有分组内，覆盖普通文本、宏后文本、末尾、带引号/裸形式、两种规则、五阶段、日志、独立事务、默认值与更新。既有未转义及物理夹具拒绝断言未变，另加偶数反斜杠与宏邻接错误例。
+
+**Residual boundary:** `setvar:TX.trace=\=lychee` is accepted by native, but TX.trace is absent in the measured public readback; Rust still rejects. This is not the repaired interior-literal shape. Its exact fixture and output are retained in the repair evidence, without inferring the native destination key or runtime semantics. This record must remain open for that scope and must not be marked completely closed by this PR. / **残余边界：** 原生接受 RHS 起始转义等号，但测得 TX.trace 缺失；Rust 仍拒绝。此非已修复的内部字面形状。保留精确输入及输出，不推断原生目标键或执行语义。本记录因此必须保持开放，不得由此 PR 完全关闭。
+
+§6.4 direct and indirect inventory: changes are safe Rust generated-grammar admission and TX compile validation, plus safe integration regressions. Runtime TX bytes are already arbitrary byte strings; no FFI wrapper, unsafe function/block/impl, safety contract, generic bound, lifetime or dependency invariant changes. Later TX/log macro readback remains through existing safe byte APIs. No §6.4 object is affected; this is an applicability inventory, not a Safety verdict. / 直接及间接影响仅为安全 Rust 的生成式语法准入、TX 编译验证及安全测试。运行时 TX 已支持字节串；不改变 FFI、unsafe、安全契约、泛型约束、生命周期或依赖不变量。后续读取沿用安全字节接口。无受影响专项对象；这仅为适用性清单，非 Safety 结论。
