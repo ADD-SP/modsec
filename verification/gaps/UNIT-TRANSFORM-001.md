@@ -74,7 +74,9 @@ inputs and expectations remain unchanged. With the default mapping, native
 `src/actions/transformations/url_decode_uni.cc` converts a `%uHHHH` scalar to
 its low byte, with the special full-width ASCII adjustment for U+FF01–U+FF5E.
 The Rust implementation previously preserved most scalars above U+00FF as
-literal escape text and mapped only part of this range.
+literal escape text and mapped only part of this range. Existing independent
+native observations for these unchanged official inputs are recorded in
+report #1340201 and Designer report 5847.
 
 Regression command: `cargo test -p modsec --lib transformations::tests::url_decode_uni_narrows_unicode_scalars_to_the_low_byte --locked`.
 This covers low-byte narrowing across U+1100/U+11FF and U+FF00/U+FF7F/U+FF80/
