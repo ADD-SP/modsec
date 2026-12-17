@@ -1,8 +1,10 @@
 #include <cstddef>
 #include <exception>
+#include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "header_index_order.h"
 
 namespace {
 
@@ -37,18 +39,29 @@ struct HeaderEqual {
 
 }  // namespace
 
-// Physical-index projection of ModSecurity's anchored multimap semantics.
+// Physical-index projection of the anchored multimap's observed iteration semantics.
 // This helper links only the host C++ standard library, never libmodsecurity.
-extern "C" int modsec_header_indices(const unsigned char* const* names,
-                                     const std::size_t* lengths,
-                                     std::size_t count,
-                                     std::size_t* output) noexcept {
+rust::Vec<std::size_t> header_indices(rust::Slice<const std::uint8_t> bytes,
+                                      rust::Slice<const std::size_t> offsets) {
+    if (offsets.empty() || offsets.front() != 0 || offsets.back() != bytes.size()) {
+        throw std::invalid_argument("invalid header byte offsets");
+    }
+    for (std::size_t i = 1; i < offsets.size(); ++i) {
+        if (offsets[i] < offsets[i - 1] || offsets[i] > bytes.size()) {
+            throw std::invalid_argument("invalid header byte offsets");
+        }
+    }
     try {
         std::unordered_multimap<std::string, std::size_t, HeaderHash, HeaderEqual>
             index;
         index.reserve(10);
+        const std::size_t count = offsets.size() - 1;
         for (std::size_t i = 0; i < count; ++i) {
-            index.emplace(std::string(reinterpret_cast<const char*>(names[i]), lengths[i]), i);
+            const auto length = offsets[i + 1] - offsets[i];
+            const auto* data = length == 0
+                                   ? ""
+                                   : reinterpret_cast<const char*>(bytes.data() + offsets[i]);
+            index.emplace(std::string(data, length), i);
         }
 
         std::vector<std::size_t> order;
@@ -56,13 +69,15 @@ extern "C" int modsec_header_indices(const unsigned char* const* names,
         for (const auto& entry : index) {
             order.insert(order.begin(), entry.second);
         }
-        for (std::size_t i = 0; i < count; ++i) {
-            output[i] = order[i];
+        rust::Vec<std::size_t> result;
+        result.reserve(order.size());
+        for (const auto index : order) {
+            result.push_back(index);
         }
-        return 1;
-    } catch (const std::exception&) {
-        return 0;
+        return result;
+    } catch (const std::exception& error) {
+        throw std::runtime_error(error.what());
     } catch (...) {
-        return 0;
+        throw std::runtime_error("unknown header index failure");
     }
 }

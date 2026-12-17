@@ -55,6 +55,19 @@ class ReceiptAdmissionTests(unittest.TestCase):
         decl["pairs"][f"fruit.json|{'a' * 64}|0"]["native_manifest"]["ordinal"] = 7
         self.assertFalse(admit(inv, native, rust, decl)[0].paired)
 
+    def test_admitted_synthetic_receipt_is_a_immutable_snapshot(self):
+        inv, native, rust, decl = self.setup_case()
+        test = inv["files"][0]["tests"][0]
+        test["raw_case"] = {"expected": {"fruit": "apple"}, "labels": ["apple"]}
+        receipt = admit(inv, native, rust, decl)[0]
+        self.assertTrue(receipt.paired)
+        before = dict(receipt.receipt.fields)
+        test["raw_case"]["expected"]["fruit"] = "pear"
+        test["raw_case"]["labels"].append("pear")
+        self.assertEqual(dict(receipt.receipt.fields), before)
+        self.assertIn("apple", repr(before["raw_case"]))
+        self.assertNotIn("pear", repr(before["raw_case"]))
+
     def test_duplicate_occurrence_missing_unknown_and_duplicate_rows_fail_closed(self):
         inv, native, rust, decl = self.setup_case()
         inv["files"][0]["tests"].append(copy.deepcopy(inv["files"][0]["tests"][0]))

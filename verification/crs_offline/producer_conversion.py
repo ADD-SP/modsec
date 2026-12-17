@@ -64,6 +64,59 @@ def bind_load_observations(rows: list[dict[str, Any]], observations: list[dict[s
     return output
 
 
+def bind_rust_receipt_bundle(rows: list[dict[str, Any]], bundle: dict[str, Any]) -> list[dict[str, Any]]:
+    """Bind an explicitly versioned, caller-supplied Rust receipt bundle.
+
+    The bundle is retained data, not authenticated producer output. Missing
+    fields are never inferred from the stage transcript.
+    """
+    if not isinstance(bundle, dict) or bundle.get("format") != "modsec-rust-load-receipts-v1":
+        raise ValueError("unsupported Rust receipt bundle version")
+    inputs, loads, transactions = (bundle.get("load_inputs"), bundle.get("load_instances"),
+                                   bundle.get("transactions"))
+    source = bundle.get("source_identity")
+    if (not isinstance(source, dict) or not isinstance(source.get("path"), str) or
+            not source["path"] or not isinstance(source.get("sha256"), str) or
+            len(source["sha256"]) != 64 or
+            any(c not in "0123456789abcdef" for c in source["sha256"]) or
+            type(source.get("ordinal")) is not int or source["ordinal"] < 0):
+        raise ValueError("receipt bundle requires exact source identity")
+    if not isinstance(rows, list) or not rows or any(
+            not isinstance(row, dict) or row.get("producer") != "rust" or
+            any(row.get(key) != source[key] for key in ("path", "sha256", "ordinal"))
+            for row in rows):
+        raise ValueError("receipt bundle source identity does not match Rust rows")
+    if not all(isinstance(value, list) for value in (inputs, loads, transactions)):
+        raise ValueError("Rust receipt bundle requires explicit receipt lists")
+    if len(inputs) != 1 or len(loads) != 1:
+        raise ValueError("receipt bundle requires exactly one load input and successful load instance")
+    inp, load = inputs[0], loads[0]
+    if (not isinstance(inp, dict) or type(inp.get("ordinal")) is not int or inp["ordinal"] != 0 or
+            not isinstance(inp.get("input_hex"), str) or
+            len(inp["input_hex"]) % 2 or any(c not in "0123456789abcdef" for c in inp["input_hex"]) or
+            not isinstance(load, dict) or type(load.get("ordinal")) is not int or load["ordinal"] != 0 or
+            load.get("result") != "success" or not isinstance(load.get("instance_id"), str) or
+            not load["instance_id"]):
+        raise ValueError("invalid Rust load input or successful load-instance receipt")
+    by_ordinal = {}
+    for tx in transactions:
+        if (not isinstance(tx, dict) or type(tx.get("stage_ordinal")) is not int or
+                tx["stage_ordinal"] < 0 or tx["stage_ordinal"] in by_ordinal or
+                tx.get("load_instance_id") != load["instance_id"] or
+                not isinstance(tx.get("transaction_id"), str) or not tx["transaction_id"]):
+            raise ValueError("invalid or detached Rust transaction receipt")
+        by_ordinal[tx["stage_ordinal"]] = tx
+    if set(by_ordinal) != {row.get("stage_ordinal") for row in rows}:
+        raise ValueError("missing or unmatched Rust transaction receipt")
+    output = []
+    for row in rows:
+        tx = by_ordinal[row["stage_ordinal"]]
+        output.append({**row, "rust_receipt": {"format": bundle["format"],
+            "load_input_hex": inp["input_hex"], "load_instance_id": load["instance_id"],
+            "transaction_id": tx["transaction_id"]}})
+    return output
+
+
 def discover_source(inventory: dict[str, Any], path: str, ordinal: int) -> dict[str, Any]:
     """Resolve a producer's caller-known path/ordinal to inventory's exact digest."""
     matches = []
@@ -89,6 +142,10 @@ def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
     legacy format. Current PHASE/TX output is not reduced to that projection.
     """
     lines = _framed(raw)
+    # The fixed public-API retained-message producer has its own strict wire
+    # shape, but shares this public conversion entry point and downstream rows.
+    if lines and (lines[0].startswith("VERSION\tModSecurity v3.0.17") or lines[0].startswith("LOAD_INPUT\t")):
+        return convert_native_retained_fixture(raw, source)
     if not lines or lines[0] != "log_callback\tregistered" or len(lines) < 2:
         raise ValueError("missing native callback registration framing")
     load = lines[1].split("\t")
@@ -169,6 +226,92 @@ def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             for i, ids in enumerate(groups[:-1])]
 
 
+def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
+    """Strictly project the checked-in public-API fruit client's native transcript.
+
+    This narrow adapter validates the actual MESSAGE/SNAPSHOT record shapes; it
+    does not treat stderr or synthesized values as native observations.
+    """
+    lines = _framed(raw)
+    if len(lines) < 4 or not lines[0].startswith("LOAD_INPUT\t0\t") or not lines[1].startswith("VERSION\tModSecurity v3.0.17"):
+        raise ValueError("missing native version receipt")
+    input_fields = lines[0].split("\t")
+    if len(input_fields) != 3 or not input_fields[2] or len(input_fields[2]) % 2 or any(c not in "0123456789abcdef" for c in input_fields[2]):
+        raise ValueError("invalid native load input")
+    load = lines[2].split("\t")
+    if len(load) != 3 or load[0] != "LOAD" or int(load[1]) < 0:
+        raise ValueError("invalid native load receipt")
+    if bytes.fromhex(input_fields[2]).decode("utf-8") == "" or len(lines[3].split("\t")) != 3 or lines[3].split("\t")[0] != "LOAD_INSTANCE":
+        raise ValueError("missing native load instance")
+    instance = lines[3].split("\t")
+    if instance[1] != "0" or instance[2] != "return=" + load[1]:
+        raise ValueError("native load instance disagrees with load result")
+    stages: dict[int, dict[str, Any]] = {}
+    transactions: dict[int, str] = {}
+    transaction_load_instances: dict[int, str] = {}
+    returns: dict[int, dict[str, int]] = {}
+    for line in lines[4:]:
+        f = line.split("\t")
+        try:
+            if f[0] == "TX" and len(f) == 7:
+                n = int(f[1]); txid = f[3]
+                if n != len(transactions) or n in transactions or f[2] != "0" or not txid or len(txid) % 2 or any(c not in "0123456789abcdef" for c in txid): raise ValueError()
+                for value in (f[4], f[5], f[6]):
+                    if len(value) % 2 or any(c not in "0123456789abcdef" for c in value): raise ValueError()
+                transactions[n] = txid
+                transaction_load_instances[n] = f[2]
+                stages[n] = {"messages": [], "snapshots": {}, "logging": False}
+                returns[n] = {}
+            elif f[0] == "ENGINE_STATE" and len(f) == 3:
+                n, state = int(f[1]), int(f[2])
+                if n not in stages or state not in {0, 1, 2} or stages[n].get("engine_state") is not None: raise ValueError()
+                stages[n]["engine_state"] = state
+            elif f[0] == "RETURN" and len(f) == 4:
+                n, result = int(f[1]), int(f[3]); phase = f[2]
+                if n not in stages or phase not in {"URI", "HEADERS", "LOGGING"} or result < 0 or phase in returns[n]: raise ValueError()
+                returns[n][phase] = result
+            elif f[0] == "SNAPSHOT" and len(f) == 5:
+                n = int(f[1]); phase = f[2]; txid = f[3]; count = int(f[4])
+                if n not in stages or txid != transactions[n] or phase not in {"HEADERS", "LOGGING"} or count < 0: raise ValueError()
+                if phase in stages[n]["snapshots"]: raise ValueError()
+                stages[n]["snapshots"][phase] = count
+                if phase == "LOGGING":
+                    if stages[n]["logging"]: raise ValueError()
+                    stages[n]["logging"] = True
+            elif f[0] == "MESSAGE" and len(f) >= 10:
+                n = int(f[1]); phase = f[2]; pos = int(f[3]); txid = f[4]; rid = int(f[5]); rule_phase = int(f[6]); msg = f[7]; data = f[8]; count = int(f[9]); tags = f[10:]
+                if n not in stages or txid != transactions[n] or phase not in {"HEADERS", "LOGGING"} or pos < 0 or rid < 0 or rule_phase < 0 or count != len(tags): raise ValueError()
+                for value in [txid, msg, data, *tags]:
+                    if len(value) % 2 or any(c not in "0123456789abcdef" for c in value): raise ValueError()
+                stages[n]["messages"].append({"position":pos,"rule_id":rid,"phase":rule_phase,"message_hex":msg,"data_hex":data,"tags_hex":tags,"transaction_id_hex":txid,"message_phase":phase})
+            elif f[0] in {"ENGINE_STATE", "RETURN"}:
+                continue
+            else: raise ValueError()
+        except (ValueError, IndexError) as exc:
+            raise ValueError("malformed native retained fixture record") from exc
+    if (not stages or set(stages) != set(range(len(stages))) or
+            any(not stage["logging"] or stage.get("engine_state") not in {0, 1, 2} or
+                set(stage["snapshots"]) != {"HEADERS", "LOGGING"} or
+                set(returns[n]) != {"URI", "HEADERS", "LOGGING"} or
+                any(stage["snapshots"][phase] != sum(m["message_phase"] == phase for m in stage["messages"])
+                    for phase in ("HEADERS", "LOGGING"))
+                for n, stage in stages.items())):
+        raise ValueError("native retained fixture lacks logging snapshots")
+    output=[]
+    for n, stage in stages.items():
+        messages=[m for m in stage["messages"] if m["message_phase"] == "LOGGING"]
+        if [m["position"] for m in messages] != list(range(len(messages))): raise ValueError("native retained message positions are incomplete")
+        output.append({**_identity(source,n,"native"),"logging_completed":True,"native_stage_boundary":True,"stored_channel_observed":True,"actual_ordered_ids":[m["rule_id"] for m in messages],"stored_messages":messages,"status":"complete",
+                       "observed_return_codes": returns[n], "engine_state": stages[n]["engine_state"],
+                       "producer_transaction_id": transactions[n],
+                       "producer_load_instance": transaction_load_instances[n],
+                       # Preserve the exact bytes consumed by this producer's
+                       # load; this is evidence, not an inventory identity.
+                       "producer_load_input_hex": input_fields[2],
+                       "producer_load_return": load[1]})
+    return output
+
+
 def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[dict[str, Any]]:
     phases = ("CONNECTION", "URI", "REQUEST_HEADERS", "REQUEST_BODY",
               "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING")
@@ -181,7 +324,7 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
     bound_states: dict[int, tuple[str, int, str]] = {}
     phase_results: dict[int, dict[str, int | None]] = {}
     callback_logs: list[dict[str, Any]] = []
-    retained: dict[int, list[tuple[int, int]]] = {}
+    retained: dict[int, list[dict[str, Any]]] = {}
     seen_logging: set[int] = set()
     logging_results: dict[int,int] = {}
     stage_ends: list[tuple[int, int]] = []
@@ -237,7 +380,8 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                     raise ValueError()
                 if f[2:5] != ["LOGGING", "native.RuleMessage.m_transaction.m_id", f[4]] or rid < 0 or phase < 0: raise ValueError()
                 if len(f[7])%2 or any(c not in "0123456789abcdef" for c in f[7]): raise ValueError()
-                retained.setdefault(n, []).append((rid,f[4]))
+                retained.setdefault(n, []).append({"rule_id": rid, "transaction_id": f[4],
+                    "phase": phase, "message_hex": f[7]})
             elif f[0] == "logging" and len(f)==4:
                 n=int(f[1]); result=int(f[2])
                 if n != len(stage_ends) + 1 or n in ids or n not in seen_logging or f[3] != "stored_channel=observed" or result < 0: raise ValueError()
@@ -297,8 +441,8 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
         if stage_ends[n-1][1] != 0 or boundaries[n][1] < 0: raise ValueError("invalid native stage outcome")
         # Current format uses RETAIN as the authoritative per-transaction channel;
         # legacy rule rows are only accepted by the legacy parser above.
-        if [x[0] for x in retained.get(n, [])] != ids[n]: raise ValueError("native retained and stored channels disagree")
-        if any(x[1] != ident for x in retained.get(n, [])): raise ValueError("native retained message has a mixed transaction ID")
+        if [x["rule_id"] for x in retained.get(n, [])] != ids[n]: raise ValueError("native retained and stored channels disagree")
+        if any(x["transaction_id"] != ident for x in retained.get(n, [])): raise ValueError("native retained message has a mixed transaction ID")
         output.append({**_identity(source,n-1,"native"), "logging_completed": True,
                        "native_stage_boundary": True,"stored_channel_observed":True,
                        "actual_ordered_ids":ids[n],"phase_results":phase_results[n],
@@ -306,23 +450,27 @@ def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[di
                        # later supplied load receipt must agree with these.
                        "startup_observations": [["ENGINE_STATE", engine_states[n][1]],
                                                 ["BOUND_ENGINE_STATE", bound_states[n][2]]],
-                       "callback_logs":callbacks,"status":"complete"})
+                       "callback_logs":callbacks,"stored_messages":retained.get(n, []),"status":"complete"})
     return output
 
 
-def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
+def convert_rust(raw: str, source: dict[str, Any],
+                 retained_messages: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Convert engine-stage's measured STAGE LOGGING field after full transcript validation."""
     lines = _framed(raw)
     load_count = 0
     calls: dict[int, list[str]] = {}
     ids: dict[int, list[int]] = {}
     audits: dict[int, str | None] = {}
+    retained_v1: dict[int, list[dict[str, Any]]] = {}
+    observed_txids: dict[int, str] = {}
+    retained_mode = False
     last_stage = -1
     for row_number, line in enumerate(lines):
         f = line.split("\t")
         if f[0] == "LOAD":
             load_count += 1
-            if row_number != 0 or load_count != 1 or f != ["LOAD", "ok", "1"]:
+            if row_number != (1 if retained_mode else 0) or load_count != 1 or f != ["LOAD", "ok", "1"]:
                 raise ValueError("Rust ruleset load is malformed or misplaced")
         elif f[0] == "STAGE":
             if len(f) not in (5, 6):
@@ -338,6 +486,8 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             # an earlier transaction would sever receipts from their invocation.
             if index < last_stage or index > last_stage + 1:
                 raise ValueError("Rust stage records are not chronological")
+            if retained_mode and index not in observed_txids:
+                raise ValueError("retained-v1 stage lacks prior transaction identity")
             last_stage = index
             calls.setdefault(index, []).append(f[2])
             if f[2] == "LOGGING":
@@ -362,10 +512,52 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
                 raise ValueError("unexpected channel on non-logging Rust stage")
         elif f[0] == "FRAME" and len(f) > 1 and f[1] == "error":
             raise ValueError("Rust bridge framing error")
+        elif f[0] == "RETAINV1":
+            # Versioned actual-byte observations emitted by the opt-in Rust producer.
+            if not retained_mode:
+                raise ValueError("RETAINV1 record lacks opt-in mode marker")
+            if len(f) != 9:
+                raise ValueError("malformed RETAINV1 record")
+            try:
+                stage, position, transaction_id, rule_id, phase = int(f[1]), int(f[2]), f[3], int(f[4]), int(f[5])
+                valid_hex = lambda value: len(value) % 2 == 0 and all(c in "0123456789abcdef" for c in value)
+                optional = lambda value: None if value == "-" else bytes.fromhex(value)
+                if (stage not in calls or stage != last_stage or position < 0 or not transaction_id or
+                        observed_txids.get(stage, transaction_id) != transaction_id or
+                        rule_id < 0 or phase < 0 or (f[6] != "-" and not valid_hex(f[6])) or
+                        (f[7] != "-" and not valid_hex(f[7])) or (f[8] not in ("-", "~") and
+                        any(not valid_hex(tag) for tag in f[8].split(",")))):
+                    raise ValueError()
+                tags = (None if f[8] == "-" else [] if f[8] == "~" else
+                        [bytes.fromhex(tag).hex() for tag in f[8].split(",")])
+                retained_v1.setdefault(stage, []).append({"position": position, "transaction_id": transaction_id,
+                    "rule_id": rule_id, "phase": phase,
+                    "message_hex": optional(f[6]).hex() if optional(f[6]) is not None else None,
+                    "logdata_hex": optional(f[7]).hex() if optional(f[7]) is not None else None,
+                    "tags_hex": tags})
+            except (ValueError, IndexError) as exc:
+                raise ValueError("malformed RETAINV1 observation") from exc
+        elif f[0] == "TX" and len(f) == 5 and f[2] == "rust.observer_transaction_id":
+            try:
+                stage = int(f[1])
+                if stage < 0 or not f[3] or stage in observed_txids:
+                    raise ValueError()
+                observed_txids[stage] = f[3]
+            except ValueError as exc:
+                raise ValueError("malformed Rust transaction identity") from exc
+        elif f == ["MODE", "retained-v1"]:
+            if retained_mode or row_number != 0:
+                raise ValueError("duplicate or misplaced retained-v1 mode marker")
+            retained_mode = True
+        elif f[0] in {"BIND", "BOUND", "ENGINE_STATE", "RETAIN"}:
+            # Additional measured channels are not the stage result channel.
+            continue
         else:
             raise ValueError("unexpected Rust transcript record")
     if load_count != 1 or not calls:
         raise ValueError("missing load or stage records")
+    if retained_mode and set(observed_txids) != set(calls):
+        raise ValueError("retained-v1 transaction identities do not match stages")
     allowed_phases = {"HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"}
     phase_order = {name: order for order, name in enumerate(
         ("HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"))}
@@ -377,8 +569,48 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             raise ValueError("Rust stage transcript incomplete or out of order")
         if any(phase_order[left] >= phase_order[right] for left, right in zip(phases, phases[1:])):
             raise ValueError("Rust stage phases are not in lifecycle order")
-        output.append({**_identity(source, index, "rust"), "logging_completed": True,
+        row = {**_identity(source, index, "rust"), "logging_completed": True,
                        "native_stage_boundary": True, "stored_channel_observed": True,
                        "actual_ordered_ids": ids[index], "audit_decision": audits[index],
-                       "status": "complete"})
+                       "status": "complete"}
+        if retained_mode:
+            row["producer_transaction_id"] = observed_txids[index]
+            # The stage producer emits one successful LOAD receipt per process;
+            # this is its local ordinal, not a cross-process identity.
+            row["producer_load_instance"] = 0
+            observations = sorted(retained_v1.get(index, []), key=lambda item: item["position"])
+            if ([x["position"] for x in observations] != list(range(len(ids[index]))) or
+                    [x["rule_id"] for x in observations] != ids[index]):
+                raise ValueError("RETAINV1 observations conflict with stored IDs or positions")
+            if any(x["transaction_id"] != observed_txids[index] for x in observations):
+                raise ValueError("RETAINV1 transaction identity mismatch")
+            row["retained_v1_observations"] = observations
+            row["retained_v1_observations_available"] = True
+        output.append(row)
+    # Optional caller-supplied observation, kept distinct from the transcript's
+    # ID-only stored channel. This is data, not producer attestation.
+    if retained_messages is not None:
+        if not isinstance(retained_messages, list):
+            raise ValueError("retained message observations must be a list")
+        by_stage: dict[int, list[dict[str, Any]]] = {i: [] for i in range(len(output))}
+        positions: set[tuple[int, int]] = set()
+        for item in retained_messages:
+            if not isinstance(item, dict):
+                raise ValueError("malformed retained message observation")
+            stage, position, rule_id = item.get("stage_ordinal"), item.get("position"), item.get("rule_id")
+            label = item.get("label")
+            if (type(stage) is not int or stage not in by_stage or type(position) is not int or position < 0 or
+                    type(rule_id) is not int or rule_id < 0 or position >= len(ids[stage]) or
+                    ids[stage][position] != rule_id or (stage, position) in positions or
+                    item.get("phase") != "LOGGING" or not isinstance(label, str) or not label):
+                raise ValueError("invalid or mismatched retained message observation")
+            positions.add((stage, position))
+            by_stage[stage].append({"position": position, "rule_id": rule_id,
+                                    "phase": "LOGGING", "label": label})
+        for stage, messages in by_stage.items():
+            messages.sort(key=lambda message: message["position"])
+            if [m["position"] for m in messages] != list(range(len(ids[stage]))):
+                raise ValueError("retained message observation count mismatch")
+            output[stage]["retained_message_observations"] = messages
+            output[stage]["retained_message_observations_available"] = True
     return output

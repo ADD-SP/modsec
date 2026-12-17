@@ -1,0 +1,6 @@
+head-original	HEAD	/library?edition=4	1.1
+options-absent	OPTIONS	/pear	1.0
+get-empty	GET	/pear?	1.1
+put-encoded	PUT	/peach%2Fplum?fruit=pear+plum	1.1
+get-empty-uri	GET		1.1
+head-repeat	HEAD	/library?edition=4	1.1

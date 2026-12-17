@@ -1,0 +1,3 @@
+S["CFLAGS"]="-O1 -g0"
+S["CXXFLAGS"]="-O1 -g0"
+S["prefix"]="/usr/local"

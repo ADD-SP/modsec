@@ -121,11 +121,19 @@ enum NameMatch {
     Regex(crate::regex::Regex),
 }
 impl NameMatch {
-    fn compile(value: Option<&str>) -> Result<Self, SelectionError> {
+    fn compile(value: Option<&str>, response_header_name: bool) -> Result<Self, SelectionError> {
         let Some(s) = value else { return Ok(Self::Any) };
         let s = s.trim_matches(['\'', '"']);
         if s.starts_with('/') && s.ends_with('/') && s.len() >= 2 {
-            return crate::regex::Regex::new(&s[1..s.len() - 1])
+            // Response header name regexes are caseless by default in ModSecurity;
+            // PCRE inline modifiers such as (?-i) retain their normal override.
+            let pattern = &s[1..s.len() - 1];
+            let pattern = if response_header_name {
+                format!("(?i){pattern}")
+            } else {
+                pattern.to_owned()
+            };
+            return crate::regex::Regex::new(&pattern)
                 .map(Self::Regex)
                 .map_err(SelectionError::Regex);
         }
@@ -205,6 +213,7 @@ impl Compiled {
                 let position = positions.map_or(index, |positions| positions[index]);
                 let family = target.variable.to_ascii_uppercase();
                 if family != "REQUEST_HEADERS"
+                    && family != "RESPONSE_HEADERS"
                     && family != "REQUEST_HEADERS_NAMES"
                     && family != "RESPONSE_HEADERS_NAMES"
                     && family != "ARGS"
@@ -217,10 +226,12 @@ impl Compiled {
                 {
                     return Err(SelectionError::UnsupportedFamily(family));
                 }
+                let response_header_name =
+                    family == "RESPONSE_HEADERS_NAMES" || family == "RESPONSE_HEADERS";
                 Ok(Rule {
                     position,
                     family,
-                    name: NameMatch::compile(target.selector)?,
+                    name: NameMatch::compile(target.selector, response_header_name)?,
                     excluded: target.excluded,
                 })
             })
@@ -233,6 +244,7 @@ impl Compiled {
                 collection: matches!(
                     target.variable.to_ascii_uppercase().as_str(),
                     "REQUEST_HEADERS"
+                        | "RESPONSE_HEADERS"
                         | "REQUEST_HEADERS_NAMES"
                         | "RESPONSE_HEADERS_NAMES"
                         | "ARGS"
@@ -432,6 +444,77 @@ fn combined_argument_name_candidates<'a>(request: &'a crate::Request<'_>) -> Vec
 mod tests {
     use super::*;
     use crate::Argument;
+
+    #[test]
+    fn response_header_value_and_name_regex_selectors_match() {
+        let headers = [
+            crate::Header {
+                name: b"X-Note",
+                value: b"pear",
+            },
+            crate::Header {
+                name: b"X-Other",
+                value: b"plum",
+            },
+            crate::Header {
+                name: b"X-Note-Extra",
+                value: b"apple",
+            },
+        ];
+        let request = Request::new("GET").with_response_headers(&headers);
+        let values = Compiled::new("RESPONSE_HEADERS:/^X-Note$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            values.iter().map(|c| c.value).collect::<Vec<_>>(),
+            [b"pear".as_slice()]
+        );
+        let names = Compiled::new("RESPONSE_HEADERS_NAMES:/^X-Note$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            names.iter().map(|c| c.value).collect::<Vec<_>>(),
+            [b"X-Note".as_slice()]
+        );
+        assert!(Compiled::new("RESPONSE_HEADERS:/[/").is_err());
+    }
+
+    #[test]
+    fn response_value_regex_is_caseless_by_default_with_inline_override() {
+        let headers = [
+            crate::Header {
+                name: b"X-Basket",
+                value: b"apple",
+            },
+            crate::Header {
+                name: b"x-basket",
+                value: b"pear",
+            },
+            crate::Header {
+                name: b"X-Basket-Extra",
+                value: b"plum",
+            },
+        ];
+        let request = Request::new("GET").with_response_headers(&headers);
+        let selected = Compiled::new("RESPONSE_HEADERS:/^x-basket$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            selected.iter().map(|v| v.value).collect::<Vec<_>>(),
+            [b"apple".as_slice(), b"pear"]
+        );
+        let sensitive = Compiled::new("RESPONSE_HEADERS:/(?-i)^x-basket$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            sensitive.iter().map(|v| v.value).collect::<Vec<_>>(),
+            [b"pear".as_slice()]
+        );
+    }
 
     #[test]
     fn combined_selection_includes_generated_json_members_without_query_label() {

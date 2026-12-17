@@ -1,0 +1,98 @@
+## Independent integrated #1002 comparison — tab-label repair confirmed; after-quote gap retained
+
+I freshly checked out and verified actual product HEAD **918088f8155815271e8245f2bfa8baea46caadc1** in `/tmp/p2041/product`. The merged PR head, separately verified through read_pr, is **11b4a7a210cf79aa627484754a18dfd4d11d286f**. This report concerns the integrated SHA, not an execution of the old PR head. I read #991 comment **7790321207**, located the new shared integration test `terminal_tag_retains_horizontal_tabs_as_label_bytes`, and inspected checked-in evidence/native source under `verification/gaps/terminal-tag-literal-001/`. I immediately wrote two independent temporary clients and compiled them from source; no archived executable/template was run, no product edits, instrumentation, external traffic, scenarios or intervention calls.
+
+### Actual paired results
+
+Both clients read **the same physical 13 configuration files**, using one common manifest. Each accepted ruleset is reused for fresh transactions in order **OPTIONS, GET, OPTIONS, POST**. Both receive URI `/packing/list`, HTTP/1.1, Host `packing.invalid`, 127.0.0.1:3456 → 127.0.0.1:80, empty bodies, supplied response 200/HTTP/1.1 and Content-Type text/plain. Ordered phase invocations: connection, request headers, request body, response headers, response body, logging. Native processURI is explicitly URI, method, version `1.1`. The closed known-answer control actually yields ordered IDs **204101,204102**, then no messages on GET, the same two IDs on fresh OPTIONS, then no messages on POST: counts **[2,0,2,0]**. Thus positive/negative method discrimination and transaction isolation are observed, not inferred from phase integers.
+
+I also freshly source-built the identical Rust client on previous integrated **118085893707793254ad9b3681518632b856ce45**, verified its actual HEAD, and ran it against those exact physical files.
+
+| Configuration | Previous Rust | Current Rust | Native v3.0.17 |
+|---|---|---|---|
+| original-internal / original-before | reject | accept | accept |
+| new-internal / new-before / new-comma | reject | accept | accept |
+| new-lf / new-crlf | reject | accept | accept |
+| closed-control / minimal-no-after | accept | accept | accept |
+| bad-apostrophe / bad-percent | reject | reject | reject |
+| original-after / minimal-after | reject | reject | accept |
+
+For the **11 agreeing configurations** (nine accepted, two rejected), ordered LOAD/TX/COUNT/MSG/TAG projections are byte-identical. All accepted two-rule cases retain counts [2,0,2,0] from request headers through logging. Original cases retain IDs 202001 then 202002, messages Index then Labels, tags linen then birch,birch,terminal-label. Fresh cases retain IDs **204101 then 204102**, messages **Packing then Inventory**, logdata **card-7 then shelf-3**, and tags **folio**, then **copper,copper,terminal-label**, preserving order and duplicates. Minimal controls retain counts [1,0,1,0]. Snapshots are cumulative, not extra emissions.
+
+Actual native phase returns are uniformly **1** and current Rust returns **Ok(Continue)** for executed phases; these are retained separately, not treated as sufficient outcome evidence. Response 200 is an input, not an inferred intervention/status observation.
+
+### Exact executed rule bytes
+
+All text is ASCII. In the following Python string notation, `\t` denotes **one actual 09 byte**, `\n` denotes 0a, and `\r\n` denotes 0d0a. Quotes appearing at the end of an unterminated tag remain literal tag bytes. Each configuration is its indicated prefix plus tail, with **no extra bytes**. Every internal prefix line terminator is LF. All files end at EOF immediately after the tail unless LF/CRLF is explicitly shown.
+
+Original prefix (exact reconstruction from #991's public generator):
+```python
+original = ('SecRuleEngine On\n'
+ 'SecRule REQUEST_METHOD "@streq OPTIONS" "id:202001,phase:1,pass,log,msg:\'Index\',tag:\'linen\'"\n'
+ 'SecRule REQUEST_METHOD "@streq OPTIONS" "id:202002,phase:1,pass,log,msg:\'Labels\',tag:\'birch\',tag:\'birch\',')
+```
+
+Fresh prefix (different concrete labels, IDs, messages and logdata from author tests):
+```python
+fresh = ('SecRuleEngine On\n'
+ 'SecRule REQUEST_METHOD "@streq OPTIONS" "id:204101,phase:1,log,pass,msg:\'Packing\',logdata:\'card-7\',tag:\'folio\'"\n'
+ 'SecRule REQUEST_METHOD "@streq OPTIONS" "id:204102,phase:1,pass,log,msg:\'Inventory\',logdata:\'shelf-3\',tag:\'copper\',tag:\'copper\',')
+```
+
+Tails, in escaped notation:
+```text
+original-internal:    tag:'olive\tbranch"
+original-before:      tag:'willow\t"
+original-after:       tag:'hazel"\t
+new-internal:         tag:'linen!?_:/row\t blue"
+new-before:           tag:'ribbon  .:-\t"
+new-comma:            tag:'paper,clips:\t box"
+closed-control:       tag:'linen\tblue'"
+bad-apostrophe:       tag:'ribbon'roll"
+bad-percent:          tag:'ribbon%roll"
+new-lf:               tag:'ribbon  .:-\t"\n
+new-crlf:             tag:'ribbon  .:-\t"\r\n
+```
+
+The two minimal controls are exactly:
+```python
+minimal = 'SecRuleEngine On\nSecRule REQUEST_METHOD "@streq OPTIONS" "id:204103,phase:1,pass,log,tag:\'hazel'
+minimal_after = minimal + '"\t'  # EOF, no newline
+minimal_no_after = minimal + '"' # EOF, no newline
+```
+
+Selected independently observed terminal tag hex, identical on both clients where accepted:
+- new-internal: **6c696e656e213f5f3a2f726f770920626c756522**
+- new-before: **726962626f6e20202e3a2d0922**
+- new-comma: **70617065722c636c6970733a0920626f7822**
+- new-lf: **726962626f6e20202e3a2d09220a**
+- new-crlf: **726962626f6e20202e3a2d09220d0a**
+
+In particular, LF/CRLF are retained label bytes here, not normalized away.
+
+### Remaining observable discrepancy / §5.5 disposition
+
+The exact original after-quote case still rejects in Rust at line 3 with `invalid or unsupported directive syntax`, while native accepts and retains **hazel"\t**, hex **68617a656c2209**, in the actual ordered public rule messages through logging. The one-rule minimal-after configuration independently reproduces it at line 2: native accepts, emits ID **204103** on both OPTIONS transactions and no messages on GET/POST; Rust rejects. Removing only the final 09 byte makes both accept and retain **hazel"**, hex **68617a656c22**. This isolates the physical-framing boundary from prior rules, duplicate tags and action order.
+
+This is an actionable **remaining load/observable-label compatibility difference**, already explicitly excluded from #1002, not a newly introduced regression and not a claim about disconnected internal parser representation. Keep the after-quote scope open under terminal-tag-literal-001; only the measured in-label tab scope is independently confirmed repaired. Read-only assignment: no permanent repository gap/regression edits made.
+
+Both fresh malformed controls reject without executing transactions. Native reports “Expecting an action” for the apostrophe suffix and “Expecting a variable” for percent; Rust reports “invalid action list”. Exact diagnostics are retained; wording/location need not match. No unobserved native values are supplied.
+
+### Reproduction, checks and limits
+
+Complete **source-only durable evidence**: artifact **e8343fb4-2f73-4b17-b7ab-ea5cfea3ec8f**, SHA-256 **4fb1bd91345424e2d47b7d9daec1bf96a5fb39679354ca8b21c00feef59b62db**. It contains BOTH final executable sources (`client.rs`, `native.cpp`), all 13 binary-exact shared files, one manifest, fixture hashes, exact-input JSON, Cargo.lock, actual checkout receipts, isolated reproduction commands, raw current/previous/native outputs and diagnostics, normalized projections, known-answer checks and build/test logs. Restore `evidence/` under `/tmp/p2041`, create the exact detached worktrees, and compile from source using `commands.txt`. No archived binaries. The initial inputs were also saved immediately before completion of the runs.
+
+Build/test steps tracked separately, current integrated SHA:
+- `RUSTFLAGS='-D warnings' CARGO_TARGET_DIR=/tmp/p2041/clean-target cargo build --locked -p modsec --lib`: **passed**, initially empty target directory; same supplied image, not a separately provisioned image.
+- `cargo test --locked -p modsec --test rule_origin`: **14 passed**, none filtered.
+- `cargo test --locked -p modsec --test phase1 three_independent_transactions`: **1 passed**, 97 filtered.
+- Current/previous Rust: `RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example p2041 -- /tmp/p2041/evidence/manifest.txt`: **exit 0** on each verified checkout. Normal locked Cargo environment; no offline resolution.
+- Native: `g++ -std=c++17 evidence/native.cpp $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib`, then shared-manifest execution: **passed/exit 0**.
+- Independent normalization/known-answer assertions: passed.
+- Workspace tests, Clippy, formatting, coverage, official/CRS suites and acceptance: **not run** here. No dependency/production changes.
+
+Provenance: Rust/Cargo 1.100.1, Debian g++ 14.2.0; pkg-config **3.0.17**, `-I/usr/local/include -lmodsecurity`; runtime **ModSecurity v3.0.17 (Linux)**. Official source archive SHA-256 verified **f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50**. Installed configure command is `./configure --prefix=/usr/local --disable-static`; selected component/version metadata, installed library/header hashes and locked Rust dependencies are in the artifact. One initial metadata lookup used nonexistent root `config.h`; corrected to `src/config.h`, without affecting builds/runs. No environment, cache or credential dump.
+
+Normalization keeps all deterministic semantic bytes and transaction/phase/message/tag indexes. It excludes API-specific PHASE/URI records and exact diagnostic wording only from the equality projection; raw data remain available. No timestamps or random transaction IDs are emitted. Native logging callback is silent; comparison covers public retained messages, not error/audit destination delivery. Other omissions: status/intervention APIs, captures, persistent collections, nonempty bodies, all other metadata, Unicode/control alphabets, concurrency, CRS and complete grammar. No source/fixture access blocker or substituted reference implementation. This is bounded Phase 1 integration evidence, **not final acceptance or a claim of complete compatibility**.
+
+<!-- kon-swarm:14e51522905280f88f09f4e32c2ab0437be5239e1fc219f89b26a6b0994aa789 -->

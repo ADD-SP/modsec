@@ -110,3 +110,21 @@ operator `param`。原生 KAT 使用无害合成水果字符串证明：字面�
 ## 转换字节证据（T-1073）
 
 `replay_transformations.py` 现在对源夹具的原始文件字节计算 SHA-256，并与转换后输入摘要分开记录。即使输出缺失或不能用于断言，也保留实际输出字节。投影器对源输入和预期输出均使用上游 `unit_test.cc` 的 `json2bin` 转换验证，并要求十六进制为偶数长度且无空白等非规范字符。没有预期值时仍可记录测量值，但不声称相等；格式错误或含糊的预期值不可比较。合成 KAT 覆盖普通及转义小写水果、空字节、错误输出、过期/缺失摘要、格式错误预期和严格传输帧。此证据仅针对契约，不是语料重放、转换完整性覆盖或原生兼容性证明。
+
+显式合成 KAT：`python3 -m unittest -v verification.unit-replay.test_replay.ExpectationTests.test_synthetic_main_projection_paired_report_both_modes` 将实际 `replay.main` 的流式和批处理输出送入配对报告，并在内存中替换 worker 调用。它验证有效类型化断言，以及缺失/null/无效期望时仍保留观测值。它不执行或验证真实 producer、worker 构建、进程行为或一般上游兼容性；不计套件通过。
+
+### 预期可用性与实测值分离（T-1893）
+
+回放将夹具断言与适配器可靠性分开。缺失、null、不支持类型及格式错误的
+`ret` 均产生 `assertion=invalid_expectation` 和具体 `assertion_error`，不会
+通过夹具断言；但不会覆盖 `adapter_error`，因此可靠的实测布尔值仍可用于配对报告。
+适配器不可用或响应格式错误时，实际值仍不可比较。定向内存 KAT 使用罐装 worker
+响应测试 stream 和 batch 的 `main` 路径，两侧使用相同惰性 mango 相等标签，并验证
+通过 feeder 读取所给字节快照、核验原生输入转换、保留报告中的原始预期与断言状态，
+并核对回放计数。它区分两侧断言同样无效时可靠但不同的布尔实际值，与缺失实际值
+（不可用，不等于 `false`）。已有转换 KAT 另行确保空输出字节与缺失输出不同。此前把
+无效预期当作适配器错误的配对统计应视为失效。本测试不使测得的适配器字节失效，也不
+证明引擎兼容性；未运行 producer、语料或真实引擎。此验证工具 KAT 不计入测试套件或验收。
+# 固定 retained-fruit 实测收据
+
+新增显式模式 `--stage --retain-v1 --load-receipts-v1` 仅接受固定 retained-fruit 的 `RULES` 字节及其两个 GET 事务（`/fruit`、`/vegetable`）。在实际 `Engine.load` 调用处将输入字节与嵌入夹具逐字节核对；仅在该调用成功后记录加载成功。每个事务收据使用实际事务公开 observer ID，并关联同一成功加载实例。stderr 输出 `RUST_RECEIPTS_V1` JSON 行；stdout 及默认流/schema 不变。来源身份描述被消费的固定夹具字节及 SHA-256，不声称运行时文件读取，也不建立 inventory/profile/startup 来源证明。此窄范围本地 KAT 不构成套件成绩。

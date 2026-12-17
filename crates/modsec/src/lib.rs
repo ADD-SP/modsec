@@ -278,7 +278,7 @@ pub mod regex;
 pub mod request_body;
 pub mod request_body_buffer;
 pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
-pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
+pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError, RequestBodySegments};
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -293,8 +293,9 @@ pub use extension::{
     OperatorRegistry,
 };
 pub use extension::{
-    CustomVariableValue, CustomVariableValueRef, RegisteredLogdataShapeError, Variable,
-    VariableError, VariableRegistrationError, VariableRegistry,
+    CustomVariableValue, CustomVariableValueRef, RegisteredAssignmentShapeError,
+    RegisteredLogdataShapeError, Variable, VariableError, VariableRegistrationError,
+    VariableRegistry,
 };
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationFailure,
@@ -518,6 +519,8 @@ pub enum TransactionError {
     DebugLog(std::io::Error),
     /// A request body cannot be attached in the transaction's current lifecycle state.
     RequestBodyUnavailable(RequestBodyAttachError),
+    /// Caller-owned storage could not complete segmented request-body input.
+    RequestBodyBuffer(RequestBodyBufferError),
     /// A transaction-state expression or lookup failed.
     State(state::StateError),
     /// A compiled regular expression failed during matching.
@@ -572,6 +575,7 @@ impl fmt::Display for TransactionError {
         match self {
             Self::DebugLog(error) => write!(f, "debug log write failed: {error}"),
             Self::RequestBodyUnavailable(error) => error.fmt(f),
+            Self::RequestBodyBuffer(error) => error.fmt(f),
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
             Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
@@ -608,6 +612,7 @@ impl Error for TransactionError {
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
             Self::RequestBodyUnavailable(error) => Some(error),
+            Self::RequestBodyBuffer(error) => Some(error),
             Self::Operator(error) => Some(error),
             Self::OperatorFailure(error) => Some(error),
             Self::Transformation(error) => Some(error),
@@ -737,6 +742,11 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
     fn on_phase_call(&self, _event: PhaseCallObservation) {}
+    /// Observe a successfully committed host response attachment or status update.
+    /// Events contain only presence, byte length, and status facts, never payload bytes.
+    /// The callback runs synchronously after transaction readback reflects the change;
+    /// rejected operations and no-op status updates do not emit an event.
+    fn on_host_state(&self, _event: HostStateObservation) {}
     /// Observe a successful literal assignment to a transaction-local `TX` name.
     /// This bounded event excludes arithmetic, deletion, regex-selected, chained,
     /// and non-TX mutations. The callback is synchronous and its byte slice is
@@ -863,6 +873,36 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// Summary of a committed host-provided response state transition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HostStateObservation {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Per-transaction ordinal across host-state events, starting at one.
+    pub ordinal: u64,
+    /// The committed field and its bounded value summary.
+    pub state: HostStateChange,
+}
+
+/// Non-sensitive summary for a committed host attachment or response status change.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostStateChange {
+    /// Response status attached before phase three.
+    ResponseStatus { status: u16 },
+    /// Response status supplied as part of the initial `Request` value.
+    InitialResponseStatus { status: u16 },
+    /// Status revised after phase three.
+    ResponseStatusUpdated { previous: Option<u16>, status: u16 },
+    /// Request body supplied with `Request` when the transaction was created.
+    RequestBody { present: bool, byte_len: usize },
+    /// Response body supplied with `Request` when the transaction was created.
+    InitialResponseBody { present: bool, byte_len: usize },
+    /// Response body attached through the direct host attachment API.
+    ResponseBody { present: bool, byte_len: usize },
+    /// Response body submitted through the body processing preparation API.
+    ResponseBodySubmitted { present: bool, byte_len: usize },
 }
 
 /// A committed write to a transaction-local custom extension label.
@@ -1375,11 +1415,14 @@ struct Rule {
     /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
     action_update_message: Option<String>,
     logdata: Option<String>,
+    assignment_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
     logdata_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
     /// Runtime event data supplied by SecRuleUpdateActionById when no
     /// declaration-time logdata is present. This is not RULE:logdata metadata.
     action_update_logdata: Option<String>,
     tags: Vec<String>,
+    /// Per-member explicit tag segment sizes for finalized chain tag expansion.
+    chain_tag_segment_lengths: Option<Vec<usize>>,
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,
@@ -1394,6 +1437,8 @@ struct Rule {
     inventory_kind: Option<EnrolledRuleKind>,
     inventory_declared_id: Option<RuleId>,
     inventory_chained: bool,
+    /// Physical origin attached to this executable group, never resolved by numeric ID.
+    message_origin: Option<RuleMessageOrigin>,
 }
 
 /// Source statement category for a retained executable enrollment.
@@ -1418,6 +1463,17 @@ pub struct EnrolledRule {
     /// Number of source statements in this completed executable chain, including its starter.
     /// Standalone statements report one. This is compiler-retained structural metadata only.
     pub member_count: usize,
+}
+
+/// One retained declaration joined to its compiled label and exact source location.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EnrolledDeclaration<'a> {
+    /// Structural enrollment metadata.
+    pub enrollment: EnrolledRule,
+    /// Final effective compile-time label for this retained top-level group.
+    pub label: RuleLabel<'a>,
+    /// Physical declaration origin, absent for in-memory input or unavailable source maps.
+    pub origin: Option<&'a RuleOrigin>,
 }
 /// Rule severity, either a supported textual name or its numeric CRS level.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1501,6 +1557,162 @@ pub struct FinalizedAuditRecord<'a> {
     /// Whether the logging phase has finalized eligibility.
     pub logging_processed: bool,
 }
+
+/// Caller-supplied framing context for the bounded native-text serializer.
+/// `transaction_id` is rendered as ASCII and `boundary` must be a nonempty
+/// printable ASCII token (no whitespace or delimiter dashes).
+///
+/// The serializer is opt-in; the host supplies framing values and receives
+/// bytes directly. This example emits only the current A/Z subset after an
+/// eligible transaction has reached logging finalization:
+///
+/// ```
+/// use modsec::{AuditTextContext, Engine, Request};
+///
+/// let rules = Engine.load(r#"
+/// SecAuditEngine On
+/// SecAuditLogType Serial
+/// SecAuditLog /synthetic/audit.log
+/// SecAuditLogParts AZ
+/// SecRuleEngine On
+/// SecAction "id:991,phase:1,auditlog,pass"
+/// "#).unwrap();
+/// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit")
+///     .with_remote_addr(b"192.0.2.1").with_remote_port(b"1234")
+///     .with_server_addr(b"192.0.2.2").with_server_port(b"80")
+///     .with_unique_id(b"fruit-unique"));
+/// tx.process_request_headers().unwrap();
+/// tx.process_logging().unwrap();
+/// let bytes = tx.serialize_audit_text(AuditTextContext {
+///     transaction_id: "fruit-tx-1",
+///     boundary: "fruit-boundary",
+///     timestamp: "20261216-120000",
+/// }).unwrap().expect("eligible audit record");
+/// assert!(bytes.windows(4).any(|part| part == b"-A--"));
+/// assert!(bytes.ends_with(b"--fruit-boundary-Z--\n"));
+/// ```
+///
+/// This narrow API does not provide complete ModSecurity v3 audit-format
+/// compatibility; sections other than A and Z fail explicitly.
+#[derive(Debug, Clone, Copy)]
+pub struct AuditTextContext<'a> {
+    pub transaction_id: &'a str,
+    pub boundary: &'a str,
+    /// Timestamp in the ordinary audit header's `YYYYMMDD-HHMMSS` form.
+    pub timestamp: &'a str,
+}
+
+/// Provenance of the civil timestamp supplied to native-shaped audit output.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditTimeProvenance {
+    /// Sampled by the host clock and projected using the stated UTC offset.
+    HostClock,
+    /// Fixed synthetic/test instant; not a measured wall-clock reading.
+    Synthetic,
+}
+
+/// Timestamp inputs for the identity-bound Serial A/Z serializer.
+/// `timestamp` is `DD/Mon/YYYY:HH:MM:SS`; `utc_offset_minutes` is east of UTC.
+#[derive(Debug, Clone, Copy)]
+pub struct AuditSerialContext<'a> {
+    pub boundary: &'a str,
+    pub timestamp: &'a str,
+    pub utc_offset_minutes: i16,
+    pub time_provenance: AuditTimeProvenance,
+}
+
+/// Failure to serialize the intentionally narrow A/Z-only audit format.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditTextError {
+    InvalidContext,
+    UnsupportedSection(AuditLogPart),
+    IncompleteConnectionFacts,
+    MissingTransactionIdentity,
+}
+impl fmt::Display for AuditTextError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "audit text serialization failed: {self:?}")
+    }
+}
+impl Error for AuditTextError {}
+
+fn audit_timestamp_to_iso(timestamp: &str) -> Option<String> {
+    let bytes = timestamp.as_bytes();
+    if bytes.len() != 20
+        || bytes[2] != b'/'
+        || bytes[6] != b'/'
+        || bytes[11] != b':'
+        || bytes[14] != b':'
+        || bytes[17] != b':'
+    {
+        return None;
+    }
+    let month = match &bytes[3..6] {
+        b"Jan" => b"01",
+        b"Feb" => b"02",
+        b"Mar" => b"03",
+        b"Apr" => b"04",
+        b"May" => b"05",
+        b"Jun" => b"06",
+        b"Jul" => b"07",
+        b"Aug" => b"08",
+        b"Sep" => b"09",
+        b"Oct" => b"10",
+        b"Nov" => b"11",
+        b"Dec" => b"12",
+        _ => return None,
+    };
+    if !bytes[0..2]
+        .iter()
+        .chain(&bytes[7..11])
+        .chain(&bytes[12..14])
+        .chain(&bytes[15..17])
+        .chain(&bytes[18..20])
+        .all(u8::is_ascii_digit)
+    {
+        return None;
+    }
+    let number =
+        |range: std::ops::Range<usize>| -> Option<u32> { timestamp.get(range)?.parse().ok() };
+    let day = number(0..2)?;
+    let year = number(7..11)?;
+    let hour = number(12..14)?;
+    let minute = number(15..17)?;
+    let second = number(18..20)?;
+    let month_number = match month {
+        b"01" => 1,
+        b"02" => 2,
+        b"03" => 3,
+        b"04" => 4,
+        b"05" => 5,
+        b"06" => 6,
+        b"07" => 7,
+        b"08" => 8,
+        b"09" => 9,
+        b"10" => 10,
+        b"11" => 11,
+        _ => 12,
+    };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month_number {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    };
+    if day == 0 || day > days || hour > 23 || minute > 59 || second > 60 {
+        return None;
+    }
+    Some(format!(
+        "{}{}{}-{}{}{}",
+        &timestamp[7..11],
+        std::str::from_utf8(month).ok()?,
+        &timestamp[0..2],
+        &timestamp[12..14],
+        &timestamp[15..17],
+        &timestamp[18..20]
+    ))
+}
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
@@ -1508,7 +1720,7 @@ pub struct RuleSet {
     debug_log_level: u8,
     debug_log_path: Option<std::path::PathBuf>,
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
-    rule_message_origins: std::collections::HashMap<RuleId, RuleMessageOrigin>,
+    enrolled_origins: Vec<Option<RuleOrigin>>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     mode_was_configured: bool,
@@ -1554,6 +1766,50 @@ pub struct RuleLabel<'a> {
     pub version: Option<&'a str>,
     /// Effective revision label.
     pub revision: Option<&'a str>,
+    /// Severity explicitly declared on this rule; absent when omitted.
+    pub severity: Option<&'a Severity>,
+    /// Effective severity after phase-default inheritance, without erasing
+    /// whether the declaration itself was explicit.
+    pub effective_severity: Option<&'a Severity>,
+    /// Where the effective severity came from.
+    pub severity_origin: RuleSeverityOrigin,
+    /// Numeric accuracy declaration (absence is distinct from runtime default zero).
+    pub accuracy: Option<i32>,
+    /// Numeric maturity declaration (absence is distinct from runtime default zero).
+    pub maturity: Option<i32>,
+}
+
+fn label_for_rule(rule: &Rule) -> RuleLabel<'_> {
+    RuleLabel {
+        phase: rule.phase,
+        message: rule.message.as_deref(),
+        logdata: rule.logdata.as_deref(),
+        tags: &rule.tags,
+        version: rule.version.as_deref(),
+        revision: rule.revision.as_deref(),
+        severity: rule.severity.as_ref(),
+        effective_severity: rule.severity.as_ref().or(rule.default_severity.as_ref()),
+        severity_origin: if rule.severity.is_some() {
+            RuleSeverityOrigin::Explicit
+        } else if rule.default_severity.is_some() {
+            RuleSeverityOrigin::PhaseDefault
+        } else {
+            RuleSeverityOrigin::Absent
+        },
+        accuracy: rule.accuracy,
+        maturity: rule.maturity,
+    }
+}
+
+/// Provenance of the effective severity on a compiled ordinary rule.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleSeverityOrigin {
+    /// Neither a rule severity nor a phase default supplied one.
+    Absent,
+    /// The rule declared its own severity.
+    Explicit,
+    /// The rule inherited a severity from its effective phase default.
+    PhaseDefault,
 }
 
 /// Result of inspecting a compiled identifier.
@@ -1597,8 +1853,60 @@ impl RuleSet {
         })
     }
 
+    /// Returns each retained ordinary declaration joined with its own final label and origin.
+    ///
+    /// Entries are top-level compiled groups in enrollment order. For a chain, the
+    /// origin is the starter declaration and the label is the final group label;
+    /// continuation members are not separate entries. In-memory text has no
+    /// filesystem origin. No receipt-occurrence identity is provided.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// let rules = Engine::default().load(r#"SecAction "id:7,phase:1,pass,nolog,msg:'fruit'""#)?;
+    /// let declarations: Vec<_> = rules.enrolled_declarations().collect();
+    /// assert_eq!(declarations[0].enrollment.declared_id, Some(7));
+    /// assert_eq!(declarations[0].label.message, Some("fruit"));
+    /// assert_eq!(declarations[0].origin, None);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn enrolled_declarations(&self) -> impl Iterator<Item = EnrolledDeclaration<'_>> + '_ {
+        self.rules
+            .iter()
+            .zip(&self.enrolled_origins)
+            .filter_map(|(rule, origin)| {
+                let kind = rule.inventory_kind?;
+                Some(EnrolledDeclaration {
+                    enrollment: EnrolledRule {
+                        kind,
+                        declared_id: rule.inventory_declared_id,
+                        phase: rule.phase,
+                        chained: rule.inventory_chained,
+                        chain_starter: rule.inventory_chained,
+                        member_count: match &rule.condition {
+                            RuleCondition::All(members) => members.len(),
+                            _ => 1,
+                        },
+                    },
+                    label: label_for_rule(rule),
+                    origin: origin.as_ref(),
+                })
+            })
+    }
+
     /// Returns the accepted effective `SecDebugLogLevel` (default `0`).
-    /// This is immutable load-time metadata; reading it performs no I/O.
+    ///
+    /// This implementation currently accepts levels `0`, `4`, and `5` only.
+    /// Level zero suppresses ordinary debug records; level four records the
+    /// supported phase and rule/message-retention events; level five adds the
+    /// transaction's disabled-audit-engine diagnostic when its effective audit
+    /// engine mode is `Off`. Other values are rejected rather than silently
+    /// treated as supported. This is immutable load-time metadata; reading it
+    /// performs no I/O.
+    ///
+    /// ```
+    /// let rules = modsec::Engine::default().load("SecDebugLogLevel 0").unwrap();
+    /// assert_eq!(rules.debug_log_level(), 0);
+    /// ```
     pub fn debug_log_level(&self) -> u8 {
         self.debug_log_level
     }
@@ -1674,7 +1982,7 @@ impl RuleSet {
     /// example markers) are reported as [`RuleLabelLookup::Unsupported`].
     ///
     /// ```
-    /// use modsec::{Engine, RuleLabelLookup};
+    /// use modsec::{Engine, RuleLabelLookup, RuleSeverityOrigin};
     /// let rules = Engine.load(r#"SecRule REQUEST_METHOD "@streq GET" "id:7,phase:1,pass,msg:'fruit %{REQUEST_METHOD}',tag:pear,tag:apple""#)?;
     /// match rules.rule_label(7) {
     ///     RuleLabelLookup::Rule(label) => {
@@ -1684,6 +1992,11 @@ impl RuleSet {
     ///     other => panic!("unexpected lookup: {other:?}"),
     /// }
     /// assert_eq!(rules.rule_label(8), RuleLabelLookup::Unknown);
+    /// if let RuleLabelLookup::Rule(label) = rules.rule_label(7) {
+    ///     assert_eq!(label.severity_origin, RuleSeverityOrigin::Absent);
+    ///     assert_eq!(label.severity, None);
+    ///     assert_eq!(label.accuracy, None);
+    /// }
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn rule_label(&self, id: RuleId) -> RuleLabelLookup<'_> {
@@ -1693,15 +2006,9 @@ impl RuleSet {
         if matches!(rule.condition, RuleCondition::Marker { .. }) {
             return RuleLabelLookup::Unsupported;
         }
-        RuleLabelLookup::Rule(RuleLabel {
-            phase: rule.phase,
-            message: rule.message.as_deref(),
-            logdata: rule.logdata.as_deref(),
-            tags: &rule.tags,
-            version: rule.version.as_deref(),
-            revision: rule.revision.as_deref(),
-        })
+        RuleLabelLookup::Rule(label_for_rule(rule))
     }
+
     /// Return a new immutable ruleset sharing an explicitly selected host GLOBAL namespace.
     ///
     /// This is opt-in: ordinary independent loads have isolated GLOBAL state.
@@ -1801,12 +2108,13 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
-        Transaction {
+        let mut transaction = Transaction {
             ruleset: self,
             mode: self.mode,
             request,
             generated_unique_id: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
+            host_state_event_count: 0,
             processed: false,
             connection_processed: false,
             request_headers_intervened: false,
@@ -1818,9 +2126,11 @@ impl RuleSet {
             response_body_call_count: 0,
             response_body_phase_entered: false,
             response_body_snapshot: None,
+            response_body_projection_selected: false,
             response_body_submitted: false,
             response_body_submission_selected: false,
             logging_processed: false,
+            debug_audit_engine_notice_written: false,
             logging_call_count: 0,
             processing_failed: false,
             ip_collection_key: None,
@@ -1896,7 +2206,23 @@ impl RuleSet {
             global_binding: self.global_collection.bind(),
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
+        };
+        if let Some(body) = transaction.request.request_body() {
+            transaction.observe_host_state(HostStateChange::RequestBody {
+                present: true,
+                byte_len: body.len(),
+            });
         }
+        if let Some(status) = transaction.request.response_status() {
+            transaction.observe_host_state(HostStateChange::InitialResponseStatus { status });
+        }
+        if let Some(body) = transaction.request.response_body() {
+            transaction.observe_host_state(HostStateChange::InitialResponseBody {
+                present: true,
+                byte_len: body.len(),
+            });
+        }
+        transaction
     }
 
     /// Create a transaction with an automatically prepared, transaction-owned
@@ -2381,6 +2707,148 @@ impl Engine {
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
         self.load_sources_internal(units, config, None)
+    }
+
+    /// Compile ordinary configuration source units in order, composing their
+    /// phase-indexed `SecDefaultAction` transformation lists. Each unit may contain
+    /// at most one default per phase, restricted to `phase:1..=5,pass,log` and `t:lowercase`,
+    /// `t:uppercase`, `t:trim`, or `t:hexEncode`. The listed transformations
+    /// are concatenated in source-unit and declaration order within their phase
+    /// and applied to rules without explicit transformations. All other directives and rules
+    /// are parsed and compiled normally; this is not a general emulation of
+    /// repeated native ruleset loading. Includes are not expanded.
+    ///
+    /// Ordinary [`Engine::load_sources`] keeps combined-stream semantics,
+    /// including duplicate-default errors. This opt-in route only changes the
+    /// supported defaults; duplicate rule IDs and all other parser/compiler
+    /// behavior remain errors as usual.
+    pub fn load_sources_composed(
+        &self,
+        units: &[ConfigSource<'_>],
+    ) -> Result<RuleSet, SourceError> {
+        self.load_sources_composed_with_config(units, &EngineConfig::default())
+    }
+
+    /// Configured variant of [`Engine::load_sources_composed`].
+    pub fn load_sources_composed_with_config(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        // Defaults are scoped by phase. Merge declarations from distinct
+        // physical units only within their own phase, preserving order.
+        let mut transforms: [Vec<String>; 6] = std::array::from_fn(|_| Vec::new());
+        let mut phases_seen = [false; 6];
+        let mut rewritten = Vec::with_capacity(units.len());
+        let mut origin = None;
+        let mut origin_unit = None;
+        let mut origin_line = None;
+        for unit in units {
+            let source_map = source_map::SourceMap::new(unit.text);
+            let logical_lines = source_map.logical_lines();
+            let mut kept: Vec<String> = unit.text.lines().map(str::to_owned).collect();
+            let mut unit_phases_seen = [false; 6];
+            for (logical_index, logical) in logical_lines.iter().enumerate() {
+                let index = source_map
+                    .position(logical.start_byte())
+                    .map_or(0, |p| p.line - 1);
+                let line = logical.text();
+                if line
+                    .trim()
+                    .to_ascii_lowercase()
+                    .starts_with("secdefaultaction")
+                {
+                    let body = line
+                        .trim()
+                        .get("SecDefaultAction".len()..)
+                        .unwrap_or("")
+                        .trim();
+                    let (default, metadata) =
+                        crate::defaults::lower_with_metadata(body).map_err(|error| {
+                            SourceError::RuleAt {
+                                path: unit.path.clone(),
+                                source: LoadError::new(index + 1, error.to_string()),
+                            }
+                        })?;
+                    if std::mem::replace(&mut unit_phases_seen[default.phase as usize], true) {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only one SecDefaultAction per phase per source unit is supported",
+                            ),
+                        });
+                    }
+                    if default.disruptive != crate::defaults::DisruptiveAction::Pass
+                        || !default.log
+                        || default.audit_log
+                        || default.status != 403
+                        || metadata.message.is_some()
+                        || metadata.logdata.is_some()
+                        || !metadata.tags.is_empty()
+                        || !metadata.setvars.is_empty()
+                        || metadata.severity.is_some()
+                        || default.transformations.iter().any(|name| {
+                            crate::transformations::prepare(name, &config.transformations).is_err()
+                        })
+                    {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "composed defaults support pass/log and transformations registered with this loader",
+                            ),
+                        });
+                    }
+                    if origin.is_none() {
+                        origin = Some(unit.path.clone());
+                        origin_unit = Some(rewritten.len());
+                        origin_line = Some(index);
+                    }
+                    phases_seen[default.phase as usize] = true;
+                    transforms[default.phase as usize].extend(default.transformations);
+                    let record_end = logical_lines
+                        .get(logical_index + 1)
+                        .map_or(unit.text.len(), |next| next.start_byte());
+                    let last = source_map
+                        .position(record_end.saturating_sub(1))
+                        .map_or(index, |p| p.line - 1);
+                    for physical in kept.iter_mut().take(last + 1).skip(index) {
+                        physical.clear();
+                    }
+                }
+            }
+            rewritten.push((unit.path.clone(), kept.join("\n")));
+        }
+        if let Some(path) = origin {
+            let defaults: Vec<_> = transforms
+                .iter()
+                .enumerate()
+                .filter(|(phase, _)| phases_seen[*phase])
+                .map(|(phase, ts)| {
+                    let mut default = format!("SecDefaultAction \"phase:{phase},pass,log");
+                    for transform in ts {
+                        default.push_str(",t:");
+                        default.push_str(transform);
+                    }
+                    default.push('\"');
+                    default
+                })
+                .collect();
+            if let (Some(unit), Some(line)) = (origin_unit, origin_line) {
+                let physical: Vec<_> = rewritten[unit].1.split('\n').map(str::to_owned).collect();
+                let mut physical = physical;
+                physical.splice(line..=line, defaults);
+                rewritten[unit].1 = physical.join("\n");
+            } else {
+                rewritten.push((path, defaults.join("\n")));
+            }
+        }
+        let sources: Vec<_> = rewritten
+            .iter()
+            .map(|(path, text)| ConfigSource::new(path, text))
+            .collect();
+        self.load_sources_internal(&sources, config, None)
     }
 
     /// Compile sources and return receipts for successful phrase-file reads.
@@ -3097,7 +3565,7 @@ impl Engine {
                         continue;
                     }
                     "SecDebugLogLevel" => {
-                        if !matches!(directive.body.trim(), "0" | "4") {
+                        if !matches!(directive.body.trim(), "0" | "4" | "5") {
                             return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
                         }
                         debug_log_level =
@@ -3604,13 +4072,14 @@ impl Engine {
                 .actions
                 .strip_prefix('"')
                 .map(|s| {
-                    if parsed.actions_closed {
+                    let s = if parsed.actions_closed {
                         s.strip_suffix('"').unwrap_or(s)
                     } else {
                         s
-                    }
+                    };
+                    s.to_owned()
                 })
-                .unwrap_or("");
+                .unwrap_or_default();
             // A logical-line boundary is not necessarily the end of the
             // complete source document: it may be a physical newline, a
             // continuation, or an expanded Include boundary. Keep EOF
@@ -3646,12 +4115,26 @@ impl Engine {
                                 .position(logical.content_end_byte())
                                 .ok()
                                 .map(|position| position.line.saturating_sub(1));
-                            if let Some(prior) =
-                                terminal_index.and_then(|index| origins.get(..index))
-                            {
-                                for parent in prior.iter().rev().filter(|line| {
-                                    line.text.is_empty() && line.path != terminal.path
-                                }) {
+                            if let Some(index) = terminal_index {
+                                // Only include directives on this terminal
+                                // source's expansion ancestry contribute their
+                                // physical ending. Earlier unrelated Include
+                                // markers are not containing origins.
+                                let mut child_path = terminal.path.as_path();
+                                let mut cursor = index;
+                                while cursor > 0 {
+                                    let marker_index = (0..cursor).rev().find(|&candidate| {
+                                        let marker = &origins[candidate];
+                                        marker.text.is_empty()
+                                            && marker.path != child_path
+                                            && origins
+                                                .get(candidate + 1)
+                                                .is_some_and(|child| child.path == child_path)
+                                    });
+                                    let Some(marker_index) = marker_index else {
+                                        break;
+                                    };
+                                    let parent = &origins[marker_index];
                                     let end = parent.bytes.end;
                                     let after =
                                         end + usize::from(
@@ -3665,6 +4148,8 @@ impl Engine {
                                             ) == Some(&b'\n'),
                                         );
                                     suffix.push_str(parent.source.get(end..after).unwrap_or(""));
+                                    child_path = parent.path.as_path();
+                                    cursor = marker_index;
                                 }
                             }
                             suffix
@@ -3675,6 +4160,12 @@ impl Engine {
             };
             let terminal_action_eof = parsed.actions_closed && physical_ending.is_some();
             let terminal_physical_ending = physical_ending.unwrap_or_default();
+            let terminal_action_padding =
+                if parsed.actions_padding.end > parsed.actions_padding.start {
+                    text[parsed.actions_padding.clone()].to_owned()
+                } else {
+                    String::new()
+                };
             let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
@@ -3683,12 +4174,13 @@ impl Engine {
                 actions_omitted,
                 terminal_action_eof,
                 terminal_physical_ending,
+                terminal_action_padding,
                 line,
                 source_path: rule_source_path,
             });
         }
 
-        let compiled = compile::compile(
+        let mut compiled = compile::compile(
             statements,
             operators,
             variables,
@@ -3711,21 +4203,30 @@ impl Engine {
                 ))
             })
             .collect();
-        let rule_message_origins = compiled
-            .declaration_lines
+        let enrolled_origins: Vec<Option<RuleOrigin>> = compiled
+            .rule_lines
             .iter()
-            .filter_map(|(id, line)| {
+            .map(|line| {
+                let line = (*line)?;
                 let origin = origins?.get(line.checked_sub(1)?)?;
-                let lost_lines = message_origin_line_loss(*line, &message_origin_updates, origins?);
-                Some((
-                    *id,
-                    RuleMessageOrigin {
-                        path: origin.path.clone(),
-                        line: origin.line.saturating_sub(lost_lines),
-                    },
-                ))
+                Some(RuleOrigin {
+                    path: origin.path.clone(),
+                    line: origin.line,
+                })
             })
             .collect();
+        // Keep the physical enrollment provenance while matching the native
+        // scanner's line counter for message contexts, per retained rule group.
+        for (rule, line) in compiled.rules.iter_mut().zip(&compiled.rule_lines) {
+            rule.message_origin = line.and_then(|line| {
+                let origin = origins?.get(line.checked_sub(1)?)?;
+                let lost_lines = message_origin_line_loss(line, &message_origin_updates, origins?);
+                Some(RuleMessageOrigin {
+                    path: origin.path.clone(),
+                    line: origin.line.saturating_sub(lost_lines),
+                })
+            });
+        }
         let body_mode = match compiled.mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -3737,7 +4238,7 @@ impl Engine {
         });
         let collections = collections::CollectionStore::default();
         let resource_collection = collections::ResourceCollection::from_store(collections.clone());
-        if debug_log_level == 4 && debug_log_path.is_none() {
+        if debug_log_level >= 4 && debug_log_path.is_none() {
             return Err(LoadError::configuration(
                 0,
                 "SecDebugLogLevel 4 requires SecDebugLog destination",
@@ -3746,7 +4247,7 @@ impl Engine {
         Ok(RuleSet {
             debug_log_level,
             debug_log_path: debug_log_path.clone(),
-            debug_log: if debug_log_level == 4 {
+            debug_log: if debug_log_level >= 4 {
                 debug_log_path
                     .map(|path| {
                         std::fs::OpenOptions::new()
@@ -3766,7 +4267,7 @@ impl Engine {
                 None
             },
             rule_origins,
-            rule_message_origins,
+            enrolled_origins,
             phase_observer: None,
             mode: compiled.mode,
             mode_was_configured: compiled.mode_was_configured,
@@ -4014,6 +4515,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     generated_unique_id: Option<EffectiveUniqueId>,
     observer_transaction_id: u64,
+    host_state_event_count: u64,
     processed: bool,
     connection_processed: bool,
     request_headers_intervened: bool,
@@ -4026,9 +4528,11 @@ pub struct Transaction<'s, 'r> {
     response_body_phase_entered: bool,
     /// Bounded response body retained for the logging phase.
     response_body_snapshot: Option<&'r [u8]>,
+    response_body_projection_selected: bool,
     response_body_submitted: bool,
     response_body_submission_selected: bool,
     logging_processed: bool,
+    debug_audit_engine_notice_written: bool,
     logging_call_count: u64,
     processing_failed: bool,
     ip_collection_key: Option<String>,
@@ -4097,6 +4601,31 @@ impl fmt::Display for ResponseAttachmentError {
     }
 }
 impl Error for ResponseAttachmentError {}
+
+/// Failure while coalescing or submitting a segmented response body.
+#[derive(Debug)]
+pub enum ResponseSegmentError {
+    /// The phase lifecycle rejected the attachment.
+    Attachment(ResponseAttachmentError),
+    /// Caller-owned storage could not be completed; the transaction is unchanged.
+    Buffer(RequestBodyBufferError),
+}
+impl fmt::Display for ResponseSegmentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Attachment(error) => error.fmt(f),
+            Self::Buffer(error) => error.fmt(f),
+        }
+    }
+}
+impl Error for ResponseSegmentError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Attachment(error) => Some(error),
+            Self::Buffer(error) => Some(error),
+        }
+    }
+}
 
 /// Result of synchronously submitting one complete borrowed response body.
 /// `intervention_status` is a status requested by the engine for the host to
@@ -4175,6 +4704,24 @@ pub struct RuleMessageContext {
 pub enum MatchReason {
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
+    /// A successful ordinary literal `REQUEST_HEADERS:key @streq` match.
+    /// `matched_name` is the engine's selected variable identity, `matched`
+    /// is the actual compared field value, and `expected` is the literal
+    /// operand. This carries no byte offsets or transformation/chain claims.
+    RequestHeaderEquals {
+        matched_name: Vec<u8>,
+        matched: Vec<u8>,
+        expected: Vec<u8>,
+    },
+    /// A successful positive literal `@streq` on a keyed request-header
+    /// selector with multiple matching candidates. The candidates retain the
+    /// evaluator's observed name/value facts in collection order; they do not
+    /// identify physical offsets or a unique occurrence. A single matching
+    /// candidate continues to use [`MatchReason::RequestHeaderEquals`].
+    RequestHeaderEqualsMultiple {
+        candidates: Vec<RequestHeaderMatchCandidate>,
+        expected: Vec<u8>,
+    },
     /// A successful method string comparison, retaining its subject identity,
     /// original and transformed bytes, operator spelling, and literal operand.
     RequestMethodMatch {
@@ -4184,6 +4731,16 @@ pub enum MatchReason {
         operator: String,
         operand: Vec<u8>,
     },
+}
+
+/// One observed successful keyed request-header candidate for an ambiguous
+/// literal equality explanation. This is not a physical occurrence ID.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RequestHeaderMatchCandidate {
+    /// Selected variable identity reported by the evaluator.
+    pub matched_name: Vec<u8>,
+    /// Compared field value bytes.
+    pub matched: Vec<u8>,
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
@@ -4235,24 +4792,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.ruleset.rule_engine_mode_setting()
     }
 
-    fn enrich_message_context_origins(&mut self, first_new: usize) {
-        for (message, context) in self.messages[first_new..]
-            .iter()
-            .zip(&mut self.message_contexts[first_new..])
-        {
-            context.origin = self
-                .ruleset
-                .rule_message_origins
-                .get(&message.rule_id)
-                .cloned();
-        }
-    }
 
     /// Return this transaction's opaque process-local observer correlation token.
     /// It is stable during this transaction and must not be persisted or treated as
     /// a request identifier.
     pub fn observer_transaction_id(&self) -> u64 {
         self.observer_transaction_id
+    }
+    fn observe_host_state(&mut self, state: HostStateChange) {
+        self.host_state_event_count += 1;
+        let event = HostStateObservation {
+            transaction_id: self.observer_transaction_id,
+            ordinal: self.host_state_event_count,
+            state,
+        };
+        if let Some(observer) = &self.ruleset.phase_observer {
+            let _ = catch_unwind(AssertUnwindSafe(|| observer.on_host_state(event)));
+        }
     }
     /// Attach response headers after request setup and before response-header processing.
     /// Borrowed bytes remain caller-owned and are read directly. `Some(&[])` is present-empty.
@@ -4279,6 +4835,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(ResponseAttachmentError::AlreadyAttached);
         }
         self.request = self.request.with_response_status(status);
+        self.observe_host_state(HostStateChange::ResponseStatus { status });
         Ok(())
     }
 
@@ -4300,7 +4857,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
         }
+        let previous = self.request.response_status();
+        if previous == Some(status) {
+            return Ok(());
+        }
         self.request = self.request.with_response_status(status);
+        self.observe_host_state(HostStateChange::ResponseStatusUpdated { previous, status });
         Ok(())
     }
 
@@ -4332,6 +4894,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(ResponseAttachmentError::AlreadyAttached);
         }
         self.request = self.request.with_response_body(body);
+        self.observe_host_state(HostStateChange::ResponseBody {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(())
     }
 
@@ -4370,15 +4936,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &mut self,
         body: &'r [u8],
     ) -> Result<ResponseBodySubmission, ResponseAttachmentError> {
-        if !self.response_headers_processed
-            || self.response_body_phase_entered
-            || self.logging_processed
-        {
-            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
-        }
-        if self.request.response_body().is_some() {
-            return Err(ResponseAttachmentError::AlreadyAttached);
-        }
+        self.validate_response_body_submission()?;
         self.request = self.request.with_response_body(body);
         let selected = self.response_body_is_selected();
         // A cleared list followed by explicit MIME entries has distinct native
@@ -4407,10 +4965,59 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.response_body_snapshot = Some(&body[..retained_len]);
         self.response_body_submitted = true;
         self.response_body_submission_selected = selected && self.ruleset.response_body_access;
+        self.observe_host_state(HostStateChange::ResponseBodySubmitted {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(ResponseBodySubmission {
             intervention_status: rejected.then_some(403),
             retained_len,
         })
+    }
+
+    fn validate_response_body_submission(&self) -> Result<(), ResponseAttachmentError> {
+        if !self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+        {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_body().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        Ok(())
+    }
+
+    /// Coalesce borrowed response fragments into caller-owned storage and submit
+    /// the resulting complete body synchronously. This is not streaming parsing.
+    /// Keep `storage` alive and immutable until this transaction is dropped.
+    /// A single segment is borrowed directly; multiple segments are coalesced
+    /// once into `storage`. An empty segment list is a present-empty body,
+    /// distinct from not supplying a body. All response
+    /// selection, limits, and phase-four behavior are identical to
+    /// [`submit_response_body`](Self::submit_response_body).
+    pub fn submit_response_body_segments(
+        &mut self,
+        segments: &'r RequestBodySegments<'r>,
+        storage: &'r mut RequestBodyBuffer,
+    ) -> Result<ResponseBodySubmission, ResponseSegmentError> {
+        self.validate_response_body_submission()
+            .map_err(ResponseSegmentError::Attachment)?;
+        if let Some(body) = segments.single_segment() {
+            return self
+                .submit_response_body(body)
+                .map_err(ResponseSegmentError::Attachment);
+        }
+        if segments.is_empty() {
+            return self
+                .submit_response_body(&[])
+                .map_err(ResponseSegmentError::Attachment);
+        }
+        segments
+            .finish_into(storage)
+            .map_err(ResponseSegmentError::Buffer)?;
+        self.submit_response_body(storage.as_slice())
+            .map_err(ResponseSegmentError::Attachment)
     }
 
     /// Borrow the engine-retained response body view after submission or phase four.
@@ -4709,6 +5316,198 @@ impl<'s, 'r> Transaction<'s, 'r> {
         })
     }
 
+    /// Serialize the selected record as in-memory bytes, without routing or I/O.
+    /// This first increment supports only selected A/Z framing and the caller's
+    /// timestamp/transaction association; any other selected part is an explicit
+    /// error. Invoke after logging finalization. It deliberately does not claim
+    /// the complete v3 serial A-section metadata layout. Context identifiers
+    /// and boundary are limited to 128 ASCII graphic bytes each, bounding
+    /// context-derived output allocation (apart from engine facts).
+    pub fn serialize_audit_text(
+        &self,
+        context: AuditTextContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        // This initial serializer contract excludes transactions for which the
+        // request-header phase already requested host intervention. Audit
+        // selection alone does not make an intervened transaction eligible.
+        if self.request_headers_intervened || self.processing_failed {
+            return Ok(None);
+        }
+        let Some(facts) = self.finalized_audit_record() else {
+            return Ok(None);
+        };
+        let valid_id =
+            |s: &str| !s.is_empty() && s.len() <= 128 && s.bytes().all(|b| b.is_ascii_graphic());
+        let valid_boundary = valid_id(context.boundary) && !context.boundary.contains("--");
+        if !valid_boundary
+            || !valid_id(context.transaction_id)
+            || context.timestamp.len() != 15
+            || !context.timestamp.bytes().enumerate().all(|(i, b)| {
+                if i == 8 {
+                    b == b'-'
+                } else {
+                    b.is_ascii_digit()
+                }
+            })
+        {
+            return Err(AuditTextError::InvalidContext);
+        }
+        if let Some(part) = facts
+            .sections
+            .iter()
+            .map(|s| s.part)
+            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
+        {
+            return Err(AuditTextError::UnsupportedSection(part));
+        }
+        let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
+            self.remote_addr(),
+            self.remote_port(),
+            self.server_addr(),
+            self.server_port(),
+        ) else {
+            return Err(AuditTextError::IncompleteConnectionFacts);
+        };
+        let fields = [remote_addr, remote_port, server_addr, server_port];
+        if fields
+            .iter()
+            .any(|value| value.is_empty() || !value.iter().all(u8::is_ascii_graphic))
+        {
+            return Err(AuditTextError::InvalidContext);
+        }
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"-A--\n");
+        bytes.extend_from_slice(context.timestamp.as_bytes());
+        bytes.push(b' ');
+        bytes.extend_from_slice(context.transaction_id.as_bytes());
+        if let Some(unique_id) = self.unique_id() {
+            if unique_id.is_empty() || !unique_id.iter().all(u8::is_ascii_graphic) {
+                return Err(AuditTextError::InvalidContext);
+            }
+            bytes.push(b' ');
+            bytes.extend_from_slice(unique_id);
+        }
+        for field in fields {
+            bytes.push(b' ');
+            bytes.extend_from_slice(field);
+        }
+        bytes.push(b'\n');
+        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"-Z--\n");
+        Ok(Some(bytes))
+    }
+
+    /// Serialize selected Serial A/Z sections using this transaction's effective
+    /// identity, never a separately supplied mutable ID. An explicitly supplied
+    /// unique ID takes precedence; otherwise use `transaction_with_correlation`.
+    /// The timestamp and offset remain explicit host facts. No clock is sampled
+    /// and no timezone is guessed. Native-shaped A/Z delimiters and blank lines
+    /// follow the bounded native observation; the boundary is caller supplied.
+    ///
+    /// ```
+    /// use modsec::{AuditSerialContext, AuditTimeProvenance, Engine, Request};
+    /// let rules = Engine.load("SecAuditEngine On\nSecAuditLogParts AZ\n")?;
+    /// let request = Request::new("GET")
+    ///     .with_remote_addr(b"192.0.2.1").with_remote_port(b"1234")
+    ///     .with_server_addr(b"192.0.2.2").with_server_port(b"80");
+    /// let mut tx = rules.transaction_with_correlation(request)?;
+    /// tx.process_request_headers()?;
+    /// tx.process_logging()?;
+    /// let record = tx.serialize_audit_serial(AuditSerialContext {
+    ///     boundary: "fruitbnd", timestamp: "17/Dec/2026:12:00:00",
+    ///     utc_offset_minutes: 0, time_provenance: AuditTimeProvenance::Synthetic,
+    /// })?.expect("eligible record");
+    /// assert!(record.windows(5).any(|bytes| bytes == b"+0000"));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn serialize_audit_serial(
+        &self,
+        context: AuditSerialContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        if self.request_headers_intervened
+            || self.processing_failed
+            || self.finalized_audit_record().is_none()
+        {
+            return Ok(None);
+        }
+        let Some(identity) = self.correlation_id() else {
+            return Err(AuditTextError::MissingTransactionIdentity);
+        };
+        if context.utc_offset_minutes.unsigned_abs() > 14 * 60 {
+            return Err(AuditTextError::InvalidContext);
+        }
+        let identity = std::str::from_utf8(identity).map_err(|_| AuditTextError::InvalidContext)?;
+        let iso_timestamp =
+            audit_timestamp_to_iso(context.timestamp).ok_or(AuditTextError::InvalidContext)?;
+        let base = self.serialize_audit_text(AuditTextContext {
+            transaction_id: identity,
+            boundary: context.boundary,
+            timestamp: &iso_timestamp,
+        })?;
+        let Some(_validated_legacy_projection) = base else {
+            return Ok(None);
+        };
+        let sign = if context.utc_offset_minutes < 0 {
+            b'-'
+        } else {
+            b'+'
+        };
+        let offset = context.utc_offset_minutes.unsigned_abs();
+        let suffix = format!("{}{:02}{:02}", char::from(sign), offset / 60, offset % 60);
+        let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
+            self.remote_addr(),
+            self.remote_port(),
+            self.server_addr(),
+            self.server_port(),
+        ) else {
+            return Err(AuditTextError::IncompleteConnectionFacts);
+        };
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"--A--\n");
+        bytes.extend_from_slice(context.timestamp.as_bytes());
+        bytes.push(b' ');
+        bytes.extend_from_slice(suffix.as_bytes());
+        bytes.push(b' ');
+        bytes.extend_from_slice(identity.as_bytes());
+        for field in [remote_addr, remote_port, server_addr, server_port] {
+            bytes.push(b' ');
+            bytes.extend_from_slice(field);
+        }
+        bytes.extend_from_slice(b"\n\n--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"--Z--\n\n");
+        Ok(Some(bytes))
+    }
+
+    /// Serialize this transaction's selected ordinary Serial record and synchronously
+    /// offer it to the caller's sink. This method performs no filesystem or network
+    /// access. `None` means no eligible record (or no configured destination);
+    /// serialization failures are returned separately from sink failures. A failed
+    /// sink call may be retried by the host, but delivery is not deduplicated and a
+    /// retry can therefore produce duplicate records if the sink committed before
+    /// reporting failure.
+    pub fn deliver_audit_text<S: AuditSink>(
+        &self,
+        context: AuditTextContext<'_>,
+        sink: &mut S,
+    ) -> Result<Option<Result<(), S::Error>>, AuditTextError> {
+        let Some(destination) = self.ruleset.audit_destination.as_ref() else {
+            return Ok(None);
+        };
+        if destination.log_type != AuditLogType::Serial {
+            return Ok(None);
+        }
+        let Some(record) = self.serialize_audit_text(context)? else {
+            return Ok(None);
+        };
+        Ok(Some(sink.write_record(destination, &record)))
+    }
+
     /// Synchronously hand selected engine facts to a host sink. Returns `None`
     /// until logging finalized an eligible decision or when no destination is configured.
     /// The borrowed view is valid only during this call (and while this transaction
@@ -4839,7 +5638,48 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(TransactionError::RequestBodyUnavailable(error));
         }
         self.request = self.request.with_request_body(body);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(())
+    }
+
+    /// Complete borrowed segments into caller-owned storage and attach them in this
+    /// transaction. Call after successful header processing and before phase two.
+    /// Storage is borrowed for the transaction lifetime and must remain immutable
+    /// until it is dropped. On failure the body remains unattached and may be retried.
+    pub fn set_request_body_segments(
+        &mut self,
+        segments: &RequestBodySegments<'_>,
+        storage: &'r mut RequestBodyBuffer,
+    ) -> Result<(), TransactionError> {
+        let attach_error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed
+            || self.request_headers_intervened
+            || self.mode == RuleEngineMode::Off
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = attach_error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        segments
+            .finish_into(storage)
+            .map_err(TransactionError::RequestBodyBuffer)?;
+        self.set_request_body(storage.as_slice())
     }
 
     /// Return the body-policy result after request-body processing has begun.
@@ -4948,6 +5788,36 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// The returned slice is borrowed from this transaction.
     pub fn tx_get(&self, name: &str) -> Result<Option<&[u8]>, state::StateError> {
         self.state.get(name)
+    }
+
+    /// Remove a transaction-local TX label and return its former bytes, if any.
+    ///
+    /// The name accepts the same `TX.name` or bare `name` forms as [`Self::tx_get`]
+    /// and is normalized case-insensitively. `Some(Vec::new())` means an assigned
+    /// empty value was removed; `None` means the label was absent. The change is
+    /// immediately visible to subsequent rule phases and [`Self::readback`], but
+    /// does not execute a phase or synthesize a rule-originated observer event.
+    /// This operates only on this transaction's local TX labels, not persistent
+    /// collections or other request data.
+    ///
+    /// # Errors
+    /// Returns the same typed name-validation errors as [`Self::tx_set`]. Invalid
+    /// names are rejected without changing transaction state.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.tx_set("Fruit", b"apple")?;
+    /// assert_eq!(tx.tx_remove("TX.fruit")?.as_deref(), Some(b"apple".as_slice()));
+    /// assert_eq!(tx.tx_get("fruit")?, None);
+    /// assert_eq!(tx.tx_remove("fruit")?, None);
+    /// tx.tx_set("fruit", b"")?;
+    /// assert_eq!(tx.tx_remove("fruit")?, Some(Vec::new()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn tx_remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, state::StateError> {
+        self.state.remove(name)
     }
 
     /// Read one explicitly selected effective transaction variable without
@@ -5080,12 +5950,31 @@ impl<'s, 'r> Transaction<'s, 'r> {
             b"RESPONSE_HEADERS",
             b"RESPONSE_HEADERS_NAMES",
             b"UNIQUE_ID",
+            // These scalar request labels already have rule-engine projections;
+            // expose those same projections through the host readback API.
+            b"REQUEST_METHOD",
+            b"REQUEST_PROTOCOL",
+            b"REQUEST_URI",
+            b"REQUEST_URI_RAW",
+            b"QUERY_STRING",
         ]
         .iter()
         .any(|family| {
             upper == *family
                 || (upper.starts_with(family) && upper.get(family.len()) == Some(&b':'))
         }) {
+            return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
+        }
+        if [
+            b"REQUEST_METHOD".as_slice(),
+            b"REQUEST_PROTOCOL",
+            b"REQUEST_URI",
+            b"REQUEST_URI_RAW",
+            b"QUERY_STRING",
+        ]
+        .iter()
+        .any(|family| upper.starts_with(family) && upper.get(family.len()) == Some(&b':'))
+        {
             return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
         }
         let is_post = upper == b"ARGS_POST" || upper.starts_with(b"ARGS_POST:");
@@ -5097,6 +5986,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .iter()
             .position(|byte| *byte == b':')
             .map(|index| &selector[index + 1..]);
+        if is_post && self.request.form_arguments().is_some() {
+            let arguments = self.request.form_arguments().unwrap_or_default();
+            return Ok(Some(
+                arguments
+                    .iter()
+                    .filter(|argument| {
+                        name.is_none_or(|name| argument.name.eq_ignore_ascii_case(name))
+                    })
+                    .map(|argument| VariableValue {
+                        key: Some(argument.name),
+                        bytes: std::borrow::Cow::Borrowed(argument.value),
+                    })
+                    .collect(),
+            ));
+        }
         if is_post
             && self.request_body_argument_origin != Some(ParsedArgumentOrigin::Xml)
             && let Some(arguments) = self.request_body_arguments.as_deref()
@@ -5160,18 +6064,40 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let Some(headers) = self.request.response_headers() else {
                 return Ok(None);
             };
-            let selected = headers
-                .iter()
-                .filter(|header| name.is_none_or(|name| header.name.eq_ignore_ascii_case(name)))
-                .map(|header| VariableValue {
-                    key: Some(header.name),
-                    bytes: std::borrow::Cow::Borrowed(if is_response_name {
-                        header.name
-                    } else {
-                        header.value
-                    }),
-                })
-                .collect();
+            // Response collection selectors accept the same slash-delimited
+            // name patterns as rule evaluation. Compile once per readback and
+            // apply it to header names (not values); exact selectors retain
+            // their historical ASCII-case-insensitive comparison.
+            let name_pattern = name
+                .filter(|name| name.starts_with(b"/") && name.ends_with(b"/") && name.len() >= 2)
+                .map(|name| {
+                    std::str::from_utf8(&name[1..name.len() - 1])
+                        .ok()
+                        .and_then(|pattern| crate::regex::Regex::new(pattern).ok())
+                });
+            if name_pattern.as_ref().is_some_and(Option::is_none) {
+                return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
+            }
+            let mut selected = Vec::new();
+            for header in headers {
+                let matches = match (name, name_pattern.as_ref()) {
+                    (None, _) => true,
+                    (Some(_), Some(Some(regex))) => regex.is_match(header.name).map_err(|_| {
+                        TransactionReadError::UnsupportedSelector(selector.to_vec())
+                    })?,
+                    (Some(name), _) => header.name.eq_ignore_ascii_case(name),
+                };
+                if matches {
+                    selected.push(VariableValue {
+                        key: Some(header.name),
+                        bytes: std::borrow::Cow::Borrowed(if is_response_name {
+                            header.name
+                        } else {
+                            header.value
+                        }),
+                    });
+                }
+            }
             return Ok(Some(selected));
         } else {
             RequestVariables::resolve(&self.request, selector)
@@ -5223,7 +6149,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 bytes: std::borrow::Cow::Borrowed(id.as_bytes()),
             }]);
         }
-        if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
+        // Explicit host form descriptors are the effective ordinary form source.
+        // Add them to aggregate ARGS alongside the URI query, but never append
+        // transaction-parsed URL-encoded/multipart values when they override it.
+        let host_form_is_authoritative = self.request.form_arguments().is_some()
+            && matches!(
+                self.request_body_processor.as_str(),
+                "URLENCODED" | "MULTIPART"
+            );
+        if is_args
+            && !host_form_is_authoritative
+            && let Some(arguments) = self.request_body_arguments.as_deref()
+        {
             let selected = arguments
                 .iter()
                 .filter(|argument| {
@@ -5234,6 +6171,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
                 });
             values.get_or_insert_with(Vec::new).extend(selected);
+        }
+        if is_args && host_form_is_authoritative {
+            let host_values = RequestVariables::resolve(&self.request, selector);
+            if let Some(host_values) = host_values {
+                values.get_or_insert_with(Vec::new).extend(host_values);
+            }
         }
         Ok(values)
     }
@@ -5279,7 +6222,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .map_or(self.request, |id| {
                 self.request.with_effective_unique_id(id.as_bytes())
             });
-        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 0,
@@ -5318,7 +6260,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
             None,
         );
-        self.enrich_message_context_origins(first_new_message);
         match evaluated {
             Ok(outcome) => {
                 self.observe_phase_number(
@@ -5468,7 +6409,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
             rule_outcomes.as_mut(),
         );
-        self.enrich_message_context_origins(first_new_message);
         let mut debug_write_error = None;
         if let Some(outcomes) = rule_outcomes {
             for (rule_id, matched) in outcomes {
@@ -5829,11 +6769,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
             }
         } else {
             match (query_arguments, body_arguments.as_deref()) {
-                (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+                // Explicit host descriptors are authoritative, even when the
+                // supplied slice is empty. Raw body parsing remains available
+                // as a fallback when no host form source was supplied.
+                (Some(query), Some(body)) if request.form_arguments().is_none() => {
+                    request.with_argument_sources(Some(query), Some(body))
+                }
+                (Some(query), Some(_body)) => {
+                    request.with_argument_sources(Some(query), request.form_arguments())
+                }
                 (Some(query), None) => {
                     request.with_argument_sources(Some(query), self.request.form_arguments())
                 }
-                (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+                (None, Some(body)) if request.form_arguments().is_none() => {
+                    request.with_argument_sources(None, Some(body))
+                }
+                (None, Some(_body)) => {
+                    request.with_argument_sources(None, request.form_arguments())
+                }
                 (None, None) => request,
             }
         };
@@ -5886,6 +6839,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 Err(error) => PhaseCallResult::Error(match error {
                     TransactionError::RequestBodyUnavailable(_) => {
                         PhaseCallFailure::RequestBodyUnavailable
+                    }
+                    TransactionError::RequestBodyBuffer(_) => {
+                        PhaseCallFailure::RequestBodyProcessing
                     }
                     TransactionError::State(_) => PhaseCallFailure::State,
                     TransactionError::Regex(_) => PhaseCallFailure::Regex,
@@ -6021,6 +6977,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Ok(Outcome::Continue);
             }
         }
+        self.response_body_projection_selected = true;
         let retained_len = if exceeds
             && self.ruleset.response_body_limit_action
                 == request_body::BodyLimitAction::ProcessPartial
@@ -6044,6 +7001,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .with_response_body(&body[..self.ruleset.response_body_limit])
         } else if self.response_body_submitted {
             self.request.with_response_body(&body[..retained_len])
+        } else if self.request.response_body().is_none() {
+            // Native phase-four evaluation treats an absent, selected response
+            // body as an empty value. Keep the public host attachment absent;
+            // this temporary request view is only the evaluator's phase input.
+            self.request.with_phase4_empty_response_body()
         } else {
             self.request
         };
@@ -6058,6 +7020,50 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.observe_result(5, &result);
         self.observe_phase_call(PhaseCall::Logging, self.logging_call_count, &result);
         result
+    }
+
+    /// Evaluate ordinary phase-five rules without finalizing logging.
+    ///
+    /// This opt-in call may be repeated before [`process_logging`](Self::process_logging).
+    /// It runs the same phase-five evaluator against the transaction's retained
+    /// borrowed request, response-header and response-body projections and current
+    /// transaction state; it does not reattach or reopen inputs. The normal
+    /// attachment boundaries remain in force (in particular, finalization closes
+    /// phase processing). This call does not select audit eligibility or publish
+    /// finalized audit facts. The ordinary final call remains once-only and
+    /// determines eligibility/facts, but does not dispatch them to a sink.
+    ///
+    /// Every invocation, including an out-of-order error, is reported to the phase
+    /// observer. A real evaluator error follows the usual transaction failure
+    /// semantics and prevents subsequent execution; calling this method again
+    /// does not clear or recover that failure. After `process_logging` has
+    /// finalized the transaction, this method returns the typed out-of-order
+    /// state error and never reopens attachments. Rule messages and effects are
+    /// produced by the ordinary evaluator, not synthesized. This Rust call
+    /// sequence does not assert parity with all native repeated-finalization
+    /// behavior.
+    pub fn evaluate_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.logging_call_count = self.logging_call_count.saturating_add(1);
+        self.observe_phase_number(5, PhaseBoundary::Started, None);
+        let result = if self.logging_processed {
+            Err(TransactionError::State(
+                state::StateError::ConnectionPhaseOutOfOrder,
+            ))
+        } else {
+            let outcome = self.process_logging_evaluation();
+            self.logging_processed = false;
+            outcome
+        };
+        self.observe_result(5, &result);
+        self.observe_phase_call(PhaseCall::Logging, self.logging_call_count, &result);
+        result
+    }
+
+    fn process_logging_evaluation(&mut self) -> Result<Outcome, TransactionError> {
+        let request = self
+            .response_body_snapshot
+            .map_or(self.request, |body| self.request.with_response_body(body));
+        self.process_phase_once_with_request(5, request)
     }
 
     fn observe_phase_call(
@@ -6079,6 +7085,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::RequestBodyUnavailable(_) => {
                     PhaseCallFailure::RequestBodyUnavailable
                 }
+                TransactionError::RequestBodyBuffer(_) => PhaseCallFailure::RequestBodyProcessing,
                 TransactionError::State(_) => PhaseCallFailure::State,
                 TransactionError::Regex(_) => PhaseCallFailure::Regex,
                 TransactionError::InvalidTxSelector(_) => PhaseCallFailure::InvalidTxSelector,
@@ -6117,6 +7124,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .response_body_snapshot
             .map_or(self.request, |body| self.request.with_response_body(body));
         let outcome = self.process_phase_once_with_request(5, request)?;
+        if self.ruleset.debug_log_level >= 5
+            && !self.debug_audit_engine_notice_written
+            && self.audit_override.unwrap_or(self.ruleset.audit_engine) == AuditEngineMode::Off
+        {
+            self.write_debug_event("Audit log engine was not set.")?;
+            self.debug_audit_engine_notice_written = true;
+        }
         self.audit_decision = Some(
             match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
                 AuditEngineMode::Off => false,
@@ -6338,17 +7352,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else if phase == 3 {
             request.without_response_body()
         } else if phase == 5
-            && (!self.response_body_processed || self.response_body_snapshot.is_none())
+            && (!self.response_body_processed
+                || (self.response_body_snapshot.is_none()
+                    && !self.response_body_projection_selected))
         {
-            // RESPONSE_BODY is the body selected by phase-four processing, not
-            // merely the host's retained response bytes. When phase four was
-            // omitted or did not select/retain a body, expose the measured
-            // empty rule-facing value to phase-five selectors and expansions.
-            request.with_response_body(&[])
+            // A phase-five body with no selected phase-four projection is
+            // unavailable, even though RESPONSE_BODY's late-phase view is empty.
+            request.with_unavailable_response_body()
+        } else if phase == 5 {
+            // Carry the selected phase-four projection into phase five. In
+            // particular, a selected-but-absent body is an observable empty
+            // body (length zero), while the host attachment remains absent.
+            match self.response_body_snapshot {
+                Some(body) => request.with_response_body(body),
+                None => request.with_phase4_empty_response_body(),
+            }
         } else {
             request
         };
-        let first_new_message = self.messages.len();
         let request = self.generated_unique_id.as_ref().map_or(request, |id| {
             request.with_effective_unique_id(id.as_bytes())
         });
@@ -6394,7 +7415,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
             rule_outcomes.as_mut(),
         );
-        self.enrich_message_context_origins(first_new_message);
         let mut debug_write_error = None;
         if let Some(outcomes) = rule_outcomes {
             for (rule_id, matched) in outcomes {
@@ -8072,3 +9092,4 @@ mod empty_literal_message_tests {
         }
     }
 }
+mod header_bridge;

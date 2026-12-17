@@ -1,0 +1,19 @@
+case	override-upper value/count	override-lower value/count
+upper-early	RESPONSE_HEADERS:@streq apple;&RESPONSE_HEADERS:@eq 1	&RESPONSE_HEADERS:@eq 0
+lower-early	&RESPONSE_HEADERS:@eq 0	RESPONSE_HEADERS:@streq apple;&RESPONSE_HEADERS:@eq 1
+mixed-early	RESPONSE_HEADERS:@streq apple;&RESPONSE_HEADERS:@eq 1	RESPONSE_HEADERS:@streq pear;&RESPONSE_HEADERS:@eq 1
+repeat-upper-early	RESPONSE_HEADERS:@streq apple;RESPONSE_HEADERS:@streq pear;&RESPONSE_HEADERS:@eq 2	&RESPONSE_HEADERS:@eq 0
+repeat-lower-early	&RESPONSE_HEADERS:@eq 0	RESPONSE_HEADERS:@streq apple;RESPONSE_HEADERS:@streq pear;&RESPONSE_HEADERS:@eq 2
+near-early	&RESPONSE_HEADERS:@eq 0	&RESPONSE_HEADERS:@eq 0
+absent-early	&RESPONSE_HEADERS:@eq 0	&RESPONSE_HEADERS:@eq 0
+empty-early	&RESPONSE_HEADERS:@eq 1	&RESPONSE_HEADERS:@eq 0
+fresh-upper-early	RESPONSE_HEADERS:@streq apple;&RESPONSE_HEADERS:@eq 1	&RESPONSE_HEADERS:@eq 0
+upper-delayed	RESPONSE_HEADERS:@streq apple;&RESPONSE_HEADERS:@eq 1	&RESPONSE_HEADERS:@eq 0
+lower-delayed	&RESPONSE_HEADERS:@eq 0	RESPONSE_HEADERS:@streq apple;&RESPONSE_HEADERS:@eq 1
+mixed-delayed	RESPONSE_HEADERS:@streq apple;&RESPONSE_HEADERS:@eq 1	RESPONSE_HEADERS:@streq pear;&RESPONSE_HEADERS:@eq 1
+repeat-upper-delayed	RESPONSE_HEADERS:@streq apple;RESPONSE_HEADERS:@streq pear;&RESPONSE_HEADERS:@eq 2	&RESPONSE_HEADERS:@eq 0
+repeat-lower-delayed	&RESPONSE_HEADERS:@eq 0	RESPONSE_HEADERS:@streq apple;RESPONSE_HEADERS:@streq pear;&RESPONSE_HEADERS:@eq 2
+near-delayed	&RESPONSE_HEADERS:@eq 0	&RESPONSE_HEADERS:@eq 0
+absent-delayed	&RESPONSE_HEADERS:@eq 0	&RESPONSE_HEADERS:@eq 0
+empty-delayed	&RESPONSE_HEADERS:@eq 1	&RESPONSE_HEADERS:@eq 0
+fresh-upper-delayed	RESPONSE_HEADERS:@streq apple;&RESPONSE_HEADERS:@eq 1	&RESPONSE_HEADERS:@eq 0

@@ -28,6 +28,47 @@ def records(a="apple", b="apple", assertions=("pass", "pass")):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_malformed_list_items_rejected_symmetrically(self):
+        from stage_projection import project_pair
+        from inventory_report import assemble_summary
+        for field, malformed in (("tags", ["pear", 7]),
+                                 ("messages", [{"message": "pear"}, {"message": 7}])):
+            for bad_side in ("native", "rust"):
+                n, r, d = records()
+                n["observation"]["stages"][0].update(tags=["pear"], messages=[{"message": "pear"}])
+                r["actual"]["stages"][0].update(tags=["pear"], messages=[{"message": "pear"}])
+                row = n if bad_side == "native" else r
+                section = "observation" if bad_side == "native" else "actual"
+                row[section]["stages"][0][field] = malformed
+                out = project_pair(n, r, d, [field])
+                self.assertEqual(out["actual_fields"][0]["disposition"], "invalid_or_missing")
+                summary = assemble_summary({}, [out], {}, {}, [], [], [])
+                self.assertEqual(summary["measured_actual_field_count"], 0)
+                # A malformed field does not suppress a valid neighboring measure.
+                out = project_pair(n, r, d, [field, "status"])
+                self.assertEqual(out["actual_fields"][1]["disposition"], "equal")
+                self.assertEqual(assemble_summary({}, [out], {}, {}, [], [], [])[
+                    "measured_actual_field_count"], 1)
+
+    def test_supplied_rust_retained_message_fields_are_not_dropped(self):
+        from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
+        message = {"text": "ordinary fruit text", "logdata": "pear detail",
+                   "tags": ["fruit:a", "fruit:b"]}
+        row = {"root": "/synthetic", "path": "fruit.json", "source_file_sha256": "a" * 64,
+               "ordinal": 0, "disposition": "all_phases_observed_incomplete",
+               "actual": {"stages": [{"stage": "request_headers", "result": "continue",
+                                      "outcome": "continue", "host_effect": "continue",
+                                      "message_count": 1, "message": message["text"],
+                                      "logdata": message["logdata"], "tags": message["tags"]}]}}
+        binding = {"producer_schema": RUST_BATCH_SCHEMA, "root": "/synthetic",
+                   "relative_path": "fruit.json", "source_sha256": "a" * 64, "ordinal": 0,
+                   "stage_bindings": [{"source_index": 0, "source_stage": "request_headers",
+                                       "stage": "headers", "transaction": "tx"}]}
+        projected = adapt_rust_batch(row, binding)["actual"]["stages"][0]
+        self.assertEqual([projected[k] for k in ("outcome", "host_effect", "message_count", "message", "logdata", "tags")],
+                         ["continue", "continue", 1, message["text"], message["logdata"], message["tags"]])
+        self.assertNotIn("message", adapt_rust_batch({**row, "actual": {"stages": [{"stage": "request_headers", "result": "continue"}]}}, binding)["actual"]["stages"][0])
+
     def test_na_requires_positive_bound_evidence_on_both_channels(self):
         n, r, d = records()
         # Known-but-absent applicability evidence remains unavailable; unknown
@@ -109,7 +150,7 @@ class ProjectionTests(unittest.TestCase):
         n["observation"]["stages"].append(dict(n["observation"]["stages"][0]))
         self.assertEqual(project_pair(n, r, d, ["status"])["mapping"]["reliability"], "unavailable_or_unreliable")
 
-    def test_repeated_labels_require_and_honor_declared_positions(self):
+    def test_repeated_labels_are_ambiguous_even_with_positions(self):
         n, r, d = records()
         n["observation"]["stages"].append({"stage": "headers", "transaction": "txn-1", "status": "banana"})
         r["actual"]["stages"].append({"stage": "headers", "transaction": "txn-1", "status": "banana"})
@@ -118,9 +159,35 @@ class ProjectionTests(unittest.TestCase):
         d["bindings"]["rust"]["source_index"] = 0
         out = project_pair(n, r, d, ["status"])
         self.assertTrue(out["mapping"]["one_to_one"])
-        self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
-        d["bindings"]["native"]["source_index"] = 1
+        self.assertEqual(out["actual_fields"][0]["native"], "apple")
+        # An explicit index remains useful for an unambiguous producer row.
+        n, r, d = records()
+        n["observation"]["stages"].append({"stage": "response", "transaction": "txn-1", "status": "banana"})
+        r["actual"]["stages"].append({"stage": "response", "transaction": "txn-1", "status": "banana"})
+        d["bindings"]["native"]["source_index"] = 0
+        d["bindings"]["rust"]["source_index"] = 0
         out = project_pair(n, r, d, ["status"])
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
+        # Repeated invocations with the same stage/transaction labels remain
+        # distinct when the hand-authored producer binding names each position.
+        n, r, d = records("apple", "apple")
+        n["observation"]["stages"].append({"stage": "headers", "transaction": "txn-1", "status": "banana"})
+        r["actual"]["stages"].append({"stage": "headers", "transaction": "txn-1", "status": "banana"})
+        d["bindings"]["native"]["source_index"] = 1
+        d["bindings"]["rust"]["source_index"] = 1
+        out = project_pair(n, r, d, ["status"])
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["native"], "banana")
+        self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
+        d["bindings"]["native"]["source_index"] = 0
+        out = project_pair(n, r, d, ["status"])
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["native"], "apple")
+        d["bindings"]["native"]["source_index"] = 1
+        d["bindings"]["rust"]["source_index"] = 0
+        out = project_pair(n, r, d, ["status"])
+        self.assertTrue(out["mapping"]["one_to_one"])
         self.assertEqual(out["actual_fields"][0]["disposition"], "different")
         d["bindings"]["native"]["source_index"] = 8
         self.assertFalse(project_pair(n, r, d, ["status"])["mapping"]["one_to_one"])
@@ -421,6 +488,58 @@ class NativeProducerAdapterTests(unittest.TestCase):
 
 
 class RustProducerAdapterTests(unittest.TestCase):
+    def test_in_memory_batch_composition_retains_nested_messages_and_fails_closed(self):
+        from stage_projection import (adapt_rust_batch, adapt_native_batch,
+                                      RUST_BATCH_SCHEMA, NATIVE_BATCH_SCHEMA)
+        digest = "9" * 64
+        native_messages = [{"message": "apple text", "logdata": "a=1", "tags": ["x", "x"]},
+                           {"message": "second"}]
+        rust_messages = [{"message": "apple text", "logdata": "a=1", "tags": ["x", "x"]},
+                         {"message": "second"}]
+        nrec = {"source_root": "/fruit", "relative_path": "pass/log.json", "source_sha256": digest,
+                "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
+                "observation": {"stages": [{"stage": "logging"}], "phase_calls": phase_call_ledger()}}
+        rrec = {"root": "/fruit", "path": "pass/log.json", "source_file_sha256": digest,
+                "ordinal": 0, "disposition": "all_phases_observed_incomplete",
+                "actual": {"stages": [{"stage": "logging", "outcome": "pass",
+                    "host_effect": "continued", "message_count": 2, "message": "apple text",
+                    "logdata": "a=1", "tags": ["x", "x"], "messages": rust_messages}]}}
+        def manifest(schema, native=False):
+            common = {"producer_schema": schema, "suite": "synthetic-fruit", "revision": "r1",
+                "base": "paired", "raw_reference": "hand-authored", "relative_path": "pass/log.json",
+                "source_sha256": digest, "ordinal": 0,
+                "stage_bindings": [{"source_index": 0, "source_stage": "logging", "stage": "log", "transaction": "fruit-tx"}]}
+            common.update({"source_root": "/fruit"} if native else {"root": "/fruit"})
+            return common
+        n = adapt_native_batch(nrec, manifest(NATIVE_BATCH_SCHEMA, True))
+        r = adapt_rust_batch(rrec, manifest(RUST_BATCH_SCHEMA))
+        declaration = dict(zip(IDENTITY, ("synthetic-fruit", "r1", "/fruit", "pass/log.json", digest,
+                                           0, "paired", "log", "fruit-tx")))
+        declaration["bindings"] = {side: {"ordinal": 0, "stage": "log", "transaction": "fruit-tx"}
+                                    for side in ("native", "rust")}
+        fields = ["outcome", "host_effect", "message_count", "message", "logdata", "tags", "messages"]
+        paired = project_pair(n, r, declaration, fields)
+        self.assertEqual([x["availability"] for x in paired["actual_fields"]], ["unavailable"] * len(fields))
+        self.assertEqual([r["actual"]["stages"][0][f] for f in fields],
+                         ["pass", "continued", 2, "apple text", "a=1", ["x", "x"], native_messages])
+        self.assertEqual(paired["expected_assertions"]["disposition"], "retained_independently")
+        # Edge: repeated occurrences are not guessed/uniqued; an explicit source index
+        # continues to select the measured occurrence, while absent fields stay absent.
+        rrec["actual"]["stages"].append(dict(rrec["actual"]["stages"][0]))
+        self.assertEqual(project_pair(n, adapt_rust_batch(rrec, manifest(RUST_BATCH_SCHEMA)),
+                                      declaration, ["messages"])["actual_fields"][0]["availability"], "unavailable")
+        del rrec["actual"]["stages"][0]["messages"]
+        self.assertEqual(project_pair(n, adapt_rust_batch(rrec, manifest(RUST_BATCH_SCHEMA)),
+                                      declaration, ["messages"])["actual_fields"][0]["availability"], "unavailable")
+        rrec["actual"]["stages"][0]["messages"] = [{"message": 4}]
+        self.assertEqual(project_pair(n, adapt_rust_batch(rrec, manifest(RUST_BATCH_SCHEMA)),
+                                      declaration, ["messages"])["actual_fields"][0]["disposition"], "invalid_or_missing")
+        rrec["actual"]["stages"][0]["messages"] = [{"message": "different"}]
+        changed = project_pair(n, adapt_rust_batch(rrec, manifest(RUST_BATCH_SCHEMA)),
+                               declaration, ["messages"])["actual_fields"][0]
+        self.assertEqual(changed["disposition"], "invalid_or_missing")
+        self.assertEqual(changed["rust"], [{"message": "different"}])
+
     def test_typed_actions_project_status_but_continue_never_does(self):
         from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
         record = {"root":"/fixtures", "path":"fruit.json", "source_file_sha256":"c"*64,

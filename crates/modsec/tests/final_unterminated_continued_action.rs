@@ -211,6 +211,90 @@ fn continued_terminal_message_remains_eligible_at_included_file_eof() {
 }
 
 #[test]
+fn earlier_unrelated_include_ending_is_not_appended_to_terminal_child_label() {
+    let fixture = Fixture::new();
+    fs::write(fixture.0.join("empty.conf"), "# harmless comment\r\n").unwrap();
+    fs::write(
+        fixture.0.join("terminal.conf"),
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq GET\" \"id:76212,phase:1,pass,log,msg:'feijoa-95!\"",
+    )
+    .unwrap();
+    fs::write(
+        fixture.0.join("root.conf"),
+        "Include empty.conf\r\nInclude terminal.conf\n",
+    )
+    .unwrap();
+
+    let rules = Engine
+        .load_file(fixture.0.join("root.conf"))
+        .expect("terminal child rule loads after unrelated include");
+    let mut matched = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matched.messages().len(), 1);
+    assert_eq!(matched.messages()[0].rule_id, 76212);
+    assert_eq!(
+        matched.messages()[0].message.as_deref(),
+        Some("feijoa-95!\"\n")
+    );
+    let mut fresh = rules.transaction(Request::new("GET"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(
+        fresh.messages()[0].message.as_deref(),
+        Some("feijoa-95!\"\n")
+    );
+}
+
+#[test]
+fn unrelated_earlier_include_endings_do_not_contaminate_terminal_labels() {
+    let fixture = Fixture::new();
+    let root = fixture.0.join("root.conf");
+    let empty = fixture.0.join("empty.conf");
+    let terminal = fixture.0.join("terminal.conf");
+    // Exercise comments, blank files, physical CRLF/LF and the real final
+    // Include terminator independently; none belongs to terminal.conf.
+    for (index, (earlier, earlier_include_ending, final_include_ending)) in [
+        ("# ordinary comment\r\n", "\r\n", "\n"),
+        ("# second harmless comment\n", "\n", "\r\n"),
+        ("", "\r\n", ""),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        fs::write(&empty, earlier.as_bytes()).unwrap();
+        fs::write(
+            &terminal,
+            format!("SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq GET\" \"id:{},phase:1,pass,log,msg:'feijoa-95!\"", 76213 + index).as_bytes(),
+        )
+        .unwrap();
+        fs::write(
+            &root,
+            format!("Include empty.conf{earlier_include_ending}Include terminal.conf{final_include_ending}").as_bytes(),
+        )
+        .unwrap();
+        let rules = Engine
+            .load_file(&root)
+            .expect("synthetic included rules load");
+        for method in ["GET", "POST"] {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            if method == "GET" {
+                assert_eq!(tx.messages().len(), 1);
+                assert_eq!(tx.messages()[0].rule_id, 76213 + index as u64);
+                assert_eq!(
+                    tx.messages()[0].message.as_deref(),
+                    Some(format!("feijoa-95!\"{final_include_ending}").as_str())
+                );
+            } else {
+                assert!(tx.messages().is_empty());
+            }
+        }
+    }
+}
+
+#[test]
 fn continued_unterminated_action_preserves_message_and_tag_effects() {
     let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq POST\" \"id:76126,phase:1,deny,status:403,msg:'ripe pear',tag:'fruit:pear'\n";
     let rules = Engine.load(source).expect("labeled continued rule loads");

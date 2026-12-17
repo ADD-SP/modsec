@@ -1,0 +1,3 @@
+hit	GET	apple
+fresh-miss	POST	pear
+fresh-hit	GET	apple

@@ -1,0 +1,22 @@
+PASS: 11 configurations, 33 paired transactions, 165 exact ordered message snapshots; phase returns checked.
+PASS: 11 existing-behavior controls unchanged before/after; consumer dependency versions match each locked product.
+colon native: LOAD 8 ; 1 | rust-before: LOAD OK; Ok(Continue) | rust-after: LOAD OK; Ok(Continue)
+control-builtin native: LOAD 4 ; 1 | rust-before: LOAD OK; Ok(Continue) | rust-after: LOAD OK; Ok(Continue)
+control-dotted native: LOAD 4 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE.label.part"))) | rust-after: LOAD OK; Err(State(InvalidMacro("RESOURCE.label.part")))
+control-empty-member native: LOAD -1 Rules error. File: /tmp/dot-study/fixtures/control-empty-member.conf. Line: 7. Column: 103. Expecting an action, got:  }'" | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE."))) | rust-after: LOAD OK; Err(State(InvalidMacro("RESOURCE.")))
+control-ip native: LOAD 4 ; 1 | rust-before: LOAD OK; Ok(Continue) | rust-after: LOAD OK; Ok(Continue)
+control-malformed native: LOAD 4 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE..label"))) | rust-after: LOAD OK; Err(State(InvalidMacro("RESOURCE..label")))
+control-tx native: LOAD 4 ; 1 | rust-before: LOAD OK; Ok(Continue) | rust-after: LOAD OK; Ok(Continue)
+control-unknown native: LOAD -1 Rules error. File: /tmp/dot-study/fixtures/control-unknown.conf. Line: 7. Column: 105. Expecting a variable, got:  :  FRUIT.label}'" | rust-before: LOAD ERR LoadError { line: 7, message: "unknown retained-text macro family `FRUIT`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } | rust-after: LOAD ERR LoadError { line: 7, message: "unknown retained-text macro family `FRUIT`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+control-unstored native: LOAD 4 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE.missing"))) | rust-after: LOAD OK; Ok(Continue)
+count native: LOAD 2 ; 1 | rust-before: LOAD ERR LoadError { line: 5, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } | rust-after: LOAD ERR LoadError { line: 5, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+dot native: LOAD 8 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE.label"))) | rust-after: LOAD OK; Ok(Continue)
+dynamic-header native: LOAD 1 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket"))) | rust-after: LOAD OK; Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+dynamic native: LOAD 1 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("REQUEST_METHOD"))) | rust-after: LOAD OK; Err(State(InvalidMacro("REQUEST_METHOD")))
+empty native: LOAD 5 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE.empty"))) | rust-after: LOAD OK; Ok(Continue)
+fresh-keys native: LOAD 5 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE.label"))) | rust-after: LOAD OK; Ok(Continue)
+mixed native: LOAD 8 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("rEsOuRcE.LaBeL"))) | rust-after: LOAD OK; Ok(Continue)
+same-action native: LOAD 2 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE.label"))) | rust-after: LOAD OK; Ok(Continue)
+states native: LOAD 10 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE.label"))) | rust-after: LOAD OK; Ok(Continue)
+unsupported-empty-assignment native: LOAD -1 Rules error. File: /tmp/dot-study/fixtures/unsupported-empty-assignment.conf. Line: 9. Column: 9. syntax error, unexpected CONFIG_DIR_SEC_ACTION  | rust-before: LOAD ERR LoadError { line: 8, message: "empty setvar assignment value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } | rust-after: LOAD ERR LoadError { line: 8, message: "empty setvar assignment value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+unsupported-empty-macro native: LOAD 10 ; 1 | rust-before: LOAD OK; Err(State(InvalidMacro("RESOURCE.label"))) | rust-after: LOAD OK; Err(State(MissingVariable("absent")))

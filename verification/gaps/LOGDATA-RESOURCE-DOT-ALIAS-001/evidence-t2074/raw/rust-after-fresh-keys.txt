@@ -1,0 +1,70 @@
+LOAD OK
+TX 0
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+MSG 907105|quince-positive||orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+MSG 907105|quince-positive||orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+MSG 907105|quince-positive||orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+MSG 907105|quince-positive||orchard
+TX 1
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907102|bind-fig||
+MSG 907104|fresh-read|label=;colon=|orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907102|bind-fig||
+MSG 907104|fresh-read|label=;colon=|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907102|bind-fig||
+MSG 907104|fresh-read|label=;colon=|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907102|bind-fig||
+MSG 907104|fresh-read|label=;colon=|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907102|bind-fig||
+MSG 907104|fresh-read|label=;colon=|orchard
+TX 2
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+MSG 907105|quince-positive||orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+MSG 907105|quince-positive||orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+MSG 907105|quince-positive||orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+MSG 907104|fresh-read|label=quince;colon=quince|orchard
+MSG 907105|quince-positive||orchard

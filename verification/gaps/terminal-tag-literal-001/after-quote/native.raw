@@ -1,0 +1,138 @@
+LOAD	/tmp/t2048-check/original.conf	OK
+PHASE	/tmp/t2048-check/original.conf	0	connection	1
+URI	/tmp/t2048-check/original.conf	0	OPTIONS	1
+PHASE	/tmp/t2048-check/original.conf	0	headers	1
+MSG	/tmp/t2048-check/original.conf	0	headers	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	0	headers	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	0	headers	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	0	headers	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	0	headers	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	0	headers	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	0	body	1
+MSG	/tmp/t2048-check/original.conf	0	body	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	0	body	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	0	body	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	0	body	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	0	body	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	0	body	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	0	response_headers	1
+MSG	/tmp/t2048-check/original.conf	0	response_headers	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	0	response_headers	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	0	response_headers	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	0	response_headers	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	0	response_headers	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	0	response_headers	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	0	response_body	1
+MSG	/tmp/t2048-check/original.conf	0	response_body	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	0	response_body	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	0	response_body	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	0	response_body	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	0	response_body	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	0	response_body	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	0	logging	1
+MSG	/tmp/t2048-check/original.conf	0	logging	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	0	logging	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	0	logging	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	0	logging	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	0	logging	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	0	logging	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	1	connection	1
+URI	/tmp/t2048-check/original.conf	1	POST	1
+PHASE	/tmp/t2048-check/original.conf	1	headers	1
+PHASE	/tmp/t2048-check/original.conf	1	body	1
+PHASE	/tmp/t2048-check/original.conf	1	response_headers	1
+PHASE	/tmp/t2048-check/original.conf	1	response_body	1
+PHASE	/tmp/t2048-check/original.conf	1	logging	1
+PHASE	/tmp/t2048-check/original.conf	2	connection	1
+URI	/tmp/t2048-check/original.conf	2	OPTIONS	1
+PHASE	/tmp/t2048-check/original.conf	2	headers	1
+MSG	/tmp/t2048-check/original.conf	2	headers	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	2	headers	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	2	headers	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	2	headers	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	2	headers	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	2	headers	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	2	body	1
+MSG	/tmp/t2048-check/original.conf	2	body	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	2	body	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	2	body	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	2	body	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	2	body	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	2	body	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	2	response_headers	1
+MSG	/tmp/t2048-check/original.conf	2	response_headers	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	2	response_headers	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	2	response_headers	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	2	response_headers	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	2	response_headers	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	2	response_headers	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	2	response_body	1
+MSG	/tmp/t2048-check/original.conf	2	response_body	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	2	response_body	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	2	response_body	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	2	response_body	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	2	response_body	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	2	response_body	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	2	logging	1
+MSG	/tmp/t2048-check/original.conf	2	logging	0	202001	496e646578	
+TAG	/tmp/t2048-check/original.conf	2	logging	0	0	6c696e656e
+MSG	/tmp/t2048-check/original.conf	2	logging	1	202002	4c6162656c73	
+TAG	/tmp/t2048-check/original.conf	2	logging	1	0	6269726368
+TAG	/tmp/t2048-check/original.conf	2	logging	1	1	6269726368
+TAG	/tmp/t2048-check/original.conf	2	logging	1	2	68617a656c2209
+PHASE	/tmp/t2048-check/original.conf	3	connection	1
+URI	/tmp/t2048-check/original.conf	3	GET	1
+PHASE	/tmp/t2048-check/original.conf	3	headers	1
+PHASE	/tmp/t2048-check/original.conf	3	body	1
+PHASE	/tmp/t2048-check/original.conf	3	response_headers	1
+PHASE	/tmp/t2048-check/original.conf	3	response_body	1
+PHASE	/tmp/t2048-check/original.conf	3	logging	1
+LOAD	/tmp/t2048-check/minimal.conf	OK
+PHASE	/tmp/t2048-check/minimal.conf	0	connection	1
+URI	/tmp/t2048-check/minimal.conf	0	OPTIONS	1
+PHASE	/tmp/t2048-check/minimal.conf	0	headers	1
+MSG	/tmp/t2048-check/minimal.conf	0	headers	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	0	headers	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	0	body	1
+MSG	/tmp/t2048-check/minimal.conf	0	body	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	0	body	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	0	response_headers	1
+MSG	/tmp/t2048-check/minimal.conf	0	response_headers	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	0	response_headers	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	0	response_body	1
+MSG	/tmp/t2048-check/minimal.conf	0	response_body	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	0	response_body	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	0	logging	1
+MSG	/tmp/t2048-check/minimal.conf	0	logging	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	0	logging	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	1	connection	1
+URI	/tmp/t2048-check/minimal.conf	1	POST	1
+PHASE	/tmp/t2048-check/minimal.conf	1	headers	1
+PHASE	/tmp/t2048-check/minimal.conf	1	body	1
+PHASE	/tmp/t2048-check/minimal.conf	1	response_headers	1
+PHASE	/tmp/t2048-check/minimal.conf	1	response_body	1
+PHASE	/tmp/t2048-check/minimal.conf	1	logging	1
+PHASE	/tmp/t2048-check/minimal.conf	2	connection	1
+URI	/tmp/t2048-check/minimal.conf	2	OPTIONS	1
+PHASE	/tmp/t2048-check/minimal.conf	2	headers	1
+MSG	/tmp/t2048-check/minimal.conf	2	headers	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	2	headers	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	2	body	1
+MSG	/tmp/t2048-check/minimal.conf	2	body	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	2	body	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	2	response_headers	1
+MSG	/tmp/t2048-check/minimal.conf	2	response_headers	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	2	response_headers	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	2	response_body	1
+MSG	/tmp/t2048-check/minimal.conf	2	response_body	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	2	response_body	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	2	logging	1
+MSG	/tmp/t2048-check/minimal.conf	2	logging	0	204103		
+TAG	/tmp/t2048-check/minimal.conf	2	logging	0	0	68617a656c2209
+PHASE	/tmp/t2048-check/minimal.conf	3	connection	1
+URI	/tmp/t2048-check/minimal.conf	3	GET	1
+PHASE	/tmp/t2048-check/minimal.conf	3	headers	1
+PHASE	/tmp/t2048-check/minimal.conf	3	body	1
+PHASE	/tmp/t2048-check/minimal.conf	3	response_headers	1
+PHASE	/tmp/t2048-check/minimal.conf	3	response_body	1
+PHASE	/tmp/t2048-check/minimal.conf	3	logging	1

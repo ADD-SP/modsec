@@ -1,0 +1,6 @@
+use modsec::{Engine,Header,Request,Transaction,RuleLabelLookup};
+fn labels(rules:&modsec::RuleSet,stage:&str){for id in [196804,196805]{if let RuleLabelLookup::Rule(l)=rules.rule_label(id){println!("LABEL {stage} {id} {:?}",l.tags);}}}
+fn snap(tx:&Transaction<'_,'_>,n:usize,stage:&str){println!("SNAP {n} {stage} {}",tx.messages().len());for (i,r) in tx.messages().iter().enumerate(){println!("REC {n} {stage} {} {:?}",r.rule_id,r.tags);println!("META message={:?} data={:?} severity={:?} tag_bytes={:?}",r.message,r.logdata,r.severity,tx.message_tag_bytes(i));}}
+fn main(){let path=std::env::args().nth(1).unwrap();let rules=match Engine.load_file(path){Ok(r)=>{println!("LOAD accepted");r},Err(e)=>{println!("LOAD rejected {e:?}");return}};
+labels(&rules,"before");
+for (n,(method,uri)) in [("PUT","/quince"),("PATCH","/nectarine"),("PUT","/quince"),("PATCH","/quince"),("PUT","/quince"),("PUT","/nectarine")].iter().enumerate(){let headers=[Header{name:b"Host",value:b"fruit.invalid"},Header{name:b"X-Fruit",value:if n==4{b"medlar"}else{b"KumQuat"}}];let mut tx=rules.transaction(Request::with_uri(method.as_bytes(),uri.as_bytes()).with_protocol(b"HTTP/1.1").with_headers(&headers));snap(&tx,n,"fresh");println!("HEADERS {:?}",tx.process_request_headers());snap(&tx,n,"headers");println!("BODY {:?}",tx.process_request_body());snap(&tx,n,"body");}labels(&rules,"after");}

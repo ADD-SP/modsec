@@ -183,6 +183,12 @@ class CoordinatorValidation(unittest.TestCase):
         self.assertEqual([x["report"]["mapping"]["identity"]["stage"] for x in reports], ["named_post_kat", "fresh_get_nonmatch"])
         self.assertEqual(reports[1]["report"]["actual_fields"][0]["native"], 0)
         self.assertEqual(result["stages"][0]["report"]["native"]["record"]["original"]["stderr"], b"native diagnostic")
+        kat_report = reports[0]["report"]
+        measured = {item["field"]: item for item in kat_report["actual_fields"]}
+        self.assertEqual([measured[key]["disposition"] for key in ("message", "logdata", "tags")],
+                         ["equal", "equal", "equal"])
+        self.assertEqual(measured["tags"]["native"], ["fruit:synthetic", "fruit:ordered"])
+        self.assertEqual(reports[1]["report"]["actual_fields"][0]["disposition"], "equal")
 
         def project(native=n, rust=r):
             return coordinator.project_pair(native, rust, coordinator.EXPECTED)["stages"]
@@ -230,6 +236,17 @@ class CoordinatorValidation(unittest.TestCase):
         self.assertEqual(fields["rust_result"]["disposition"], "different")
         self.assertEqual(changed_report["rust"]["record"]["actual"]["stages"][0]["outcome"], "Stop")
         self.assertEqual(changed_report["rust"]["record"]["actual"]["stages"][0]["rust_result"], "Ok(Stop)")
+        # Actual empty strings and repeated tags are values, not absence or deduplicated metadata.
+        repeated = line.replace(b"msg=fruit method", b"msg=").replace(
+            b"data=method-data", b"data=").replace(b"fruit:synthetic,fruit:ordered", b"fruit:synthetic,fruit:synthetic")
+        changed = coordinator.parse_client("rust", repeated, b"", 0,
+                                           coordinator.EXPECTED_SHA256, 286)
+        changed_report = coordinator.project_pair(n, changed, coordinator.EXPECTED)["stages"][0]["report"]
+        fields = {item["field"]: item for item in changed_report["actual_fields"]}
+        self.assertEqual(fields["message"]["rust"], "")
+        self.assertEqual(fields["logdata"]["rust"], "")
+        self.assertEqual(fields["tags"]["rust"], ["fruit:synthetic", "fruit:synthetic"])
+        self.assertEqual(fields["message"]["disposition"], "different")
 
 
 if __name__ == "__main__":

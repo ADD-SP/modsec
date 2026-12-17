@@ -1,4 +1,4 @@
-use modsec::{Engine, RuleLabelLookup};
+use modsec::{Engine, RuleLabelLookup, RuleSeverityOrigin, Severity};
 use std::{
     fs,
     path::PathBuf,
@@ -27,6 +27,10 @@ fn inspects_finalized_static_labels_without_runtime_expansion() {
             assert_eq!(label.tags, ["pear", "apple"]);
             assert_eq!(label.version, Some("v1"));
             assert_eq!(label.revision, Some("r2"));
+            assert_eq!(label.severity, None);
+            assert_eq!(label.effective_severity, None);
+            assert_eq!(label.severity_origin, RuleSeverityOrigin::Absent);
+            assert_eq!((label.accuracy, label.maturity), (None, None));
         }
         other => panic!("unexpected result: {other:?}"),
     }
@@ -39,6 +43,154 @@ fn inspects_finalized_static_labels_without_runtime_expansion() {
     );
     let error = engine.load("SecRule this is malformed").unwrap_err();
     assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
+}
+
+#[test]
+fn enrolled_declarations_join_duplicate_actions_to_their_own_origins() {
+    use modsec::ConfigSource;
+    let units = [
+        ConfigSource::new(
+            "fruit-a.conf",
+            "SecAction \"id:77001,phase:1,pass,nolog,msg:'apple'\"\nSecAction \"phase:1,pass,nolog,msg:'anonymous'\"\n",
+        ),
+        ConfigSource::new(
+            "fruit-b.conf",
+            "SecAction \"id:77001,phase:1,pass,nolog,msg:'pear'\"\n",
+        ),
+    ];
+    let rules = Engine.load_sources(&units).unwrap();
+    let rows: Vec<_> = rules.enrolled_declarations().collect();
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows[0].label.message, Some("apple"));
+    assert_eq!(
+        rows[0].origin.unwrap().path(),
+        std::path::Path::new("fruit-a.conf")
+    );
+    assert_eq!(rows[0].origin.unwrap().line(), 1);
+    assert_eq!(rows[1].enrollment.declared_id, None);
+    assert_eq!(rows[1].label.message, Some("anonymous"));
+    assert_eq!(rows[1].origin.unwrap().line(), 2);
+    assert_eq!(rows[2].label.message, Some("pear"));
+    assert_eq!(
+        rows[2].origin.unwrap().path(),
+        std::path::Path::new("fruit-b.conf")
+    );
+    assert_eq!(rows[2].origin.unwrap().line(), 1);
+    let memory = Engine
+        .load("SecAction \"id:77001,phase:1,pass,nolog,msg:'plum'\"")
+        .unwrap();
+    let row = memory.enrolled_declarations().next().unwrap();
+    assert_eq!(row.label.message, Some("plum"));
+    assert!(row.origin.is_none());
+}
+
+#[test]
+fn enrolled_declarations_keep_duplicate_rules_and_chain_starters_positional() {
+    use modsec::ConfigSource;
+    let sources = [
+        ConfigSource::new(
+            "fruit-rules-a.conf",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:77011,phase:1,pass,nolog,msg:'apple',chain\"\nSecRule REQUEST_URI \"@streq /fruit\" \"nolog\"\n",
+        ),
+        ConfigSource::new(
+            "fruit-rules-b.conf",
+            "SecAction \"id:77011,phase:1,pass,nolog,msg:'pear'\"\n",
+        ),
+    ];
+    let rules = Engine.load_sources(&sources).unwrap();
+    let rows: Vec<_> = rules.enrolled_declarations().collect();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].enrollment.declared_id, Some(77011));
+    assert_eq!(rows[0].enrollment.member_count, 2);
+    assert_eq!(rows[0].label.message, Some("apple"));
+    assert_eq!(
+        rows[0].origin.unwrap().path(),
+        std::path::Path::new("fruit-rules-a.conf")
+    );
+    assert_eq!(rows[0].origin.unwrap().line(), 1);
+    assert_eq!(rows[1].enrollment.declared_id, Some(77011));
+    assert_eq!(rows[1].label.message, Some("pear"));
+    assert_eq!(
+        rows[1].origin.unwrap().path(),
+        std::path::Path::new("fruit-rules-b.conf")
+    );
+    assert_eq!(rows[1].origin.unwrap().line(), 1);
+    assert!(matches!(rules.rule_label(77011), RuleLabelLookup::Rule(_)));
+}
+
+#[test]
+fn readback_keeps_explicit_and_late_phase_default_metadata_distinct() {
+    let rules = Engine.load(concat!(
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:70110,phase:1,pass,severity:WARNING,accuracy:'7',maturity:'8'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:70111,phase:1,pass\"\n",
+        "SecDefaultAction \"phase:1,pass,severity:4\"\n",
+    )).unwrap();
+    assert!(
+        matches!(rules.rule_label(70110), RuleLabelLookup::Rule(label)
+        if label.severity == Some(&Severity::Warning)
+            && label.effective_severity == Some(&Severity::Warning)
+            && label.severity_origin == RuleSeverityOrigin::Explicit
+            && (label.accuracy, label.maturity) == (Some(7), Some(8)))
+    );
+    assert!(
+        matches!(rules.rule_label(70111), RuleLabelLookup::Rule(label)
+        if label.severity.is_none()
+            && label.effective_severity == Some(&Severity::Numeric(4))
+            && label.severity_origin == RuleSeverityOrigin::PhaseDefault
+            && label.accuracy.is_none() && label.maturity.is_none())
+    );
+    let mut a = rules.transaction(modsec::Request::new("GET"));
+    let mut b = rules.transaction(modsec::Request::new("POST"));
+    a.process_request_headers().unwrap();
+    b.process_request_headers().unwrap();
+    assert_eq!(a.messages().len(), 2);
+    assert!(b.messages().is_empty());
+}
+
+#[test]
+fn late_phase_defaults_match_retained_records_across_phases_and_transactions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI \"@streq /apple\" \"id:184606,phase:1,pass,log,tag:'plum'\"\n",
+            "SecRule REQUEST_URI \"@streq /apple\" \"id:184607,phase:2,pass,log,tag:'plum'\"\n",
+            "SecDefaultAction \"phase:1,pass,log,msg:'banana',logdata:'peach',severity:4,tag:'kiwi'\"\n",
+            "SecDefaultAction \"phase:2,pass,log,msg:'mango',logdata:'melon',severity:2,tag:'fig'\"\n",
+        ))
+        .unwrap();
+
+    for (id, phase, message, logdata, severity, tags) in [
+        (184606, 1, "banana", "peach", 4, ["kiwi", "plum"]),
+        (184607, 2, "mango", "melon", 2, ["fig", "plum"]),
+    ] {
+        assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label)
+            if label.phase == phase
+                && label.message == Some(message)
+                && label.logdata == Some(logdata)
+                && label.severity.is_none()
+                && label.effective_severity == Some(&Severity::Numeric(severity))
+                && label.severity_origin == RuleSeverityOrigin::PhaseDefault
+                && label.tags == tags));
+    }
+
+    for _ in 0..2 {
+        let mut tx = rules.transaction(modsec::Request::with_uri(b"GET", b"/apple"));
+        tx.process_request_headers().unwrap();
+        let phase_one = &tx.messages()[0];
+        assert_eq!(phase_one.rule_id, 184606);
+        assert_eq!(phase_one.message.as_deref(), Some("banana"));
+        assert_eq!(phase_one.logdata.as_deref(), Some("peach"));
+        assert_eq!(phase_one.severity, Some(Severity::Numeric(4)));
+        assert_eq!(phase_one.tags, ["kiwi", "plum"]);
+
+        tx.process_request_body().unwrap();
+        let phase_two = &tx.messages()[1];
+        assert_eq!(phase_two.rule_id, 184607);
+        assert_eq!(phase_two.message.as_deref(), Some("mango"));
+        assert_eq!(phase_two.logdata.as_deref(), Some("melon"));
+        assert_eq!(phase_two.severity, Some(Severity::Numeric(2)));
+        assert_eq!(phase_two.tags, ["fig", "plum"]);
+    }
 }
 
 struct Fixture(PathBuf);
@@ -90,4 +242,458 @@ fn file_rule_origins_follow_typed_ids_and_include_locations() {
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:303,phase:1,pass\"")
         .unwrap();
     assert_eq!(memory.rule_origin(303), None);
+}
+
+#[test]
+fn terminal_unclosed_tag_is_retained_only_at_physical_rule_end() {
+    let engine = Engine;
+    for (ending, expected_ending) in [("", ""), ("\n", "\n"), ("\r\n", "\r\n")] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \\
+ \"@streq PATCH\" \"id:97603,phase:1,pass,log,tag:'basket.note-68!\"{ending}"
+        );
+        let rules = engine
+            .load(&source)
+            .unwrap_or_else(|error| panic!("{error}: {source:?}"));
+        assert!(
+            matches!(rules.rule_label(97603), RuleLabelLookup::Rule(label)
+            if label.tags == [format!("basket.note-68!\"{expected_ending}")])
+        );
+        let mut tx = rules.transaction(modsec::Request::with_uri(b"PATCH", b"/"));
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().iter().any(|message| message.rule_id == 97603
+            && message.tags == [format!("basket.note-68!\"{expected_ending}")]));
+        let mut fresh = rules.transaction(modsec::Request::with_uri(b"GET", b"/"));
+        fresh.process_request_headers().unwrap();
+        assert!(
+            !fresh
+                .messages()
+                .iter()
+                .any(|message| message.rule_id == 97603)
+        );
+    }
+    assert!(engine.load("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97604,phase:1,pass,log,tag:'basket.note-68!'\"\n").is_ok());
+    assert!(engine.load("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97605,phase:1,pass,log,tag:'basket note\"").is_ok());
+}
+
+#[cfg(test)]
+mod terminal_tag_text_matrix {
+    use super::*;
+    use modsec::{Outcome, Request};
+
+    const ORIGINAL: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:97603,phase:1,pass,log,tag:'basket.note-68!\"";
+
+    fn assert_rule(source: &str, id: u64, tags: &[String]) {
+        let rules = Engine
+            .load(source)
+            .unwrap_or_else(|error| panic!("{error}: {source:?}"));
+        assert!(
+            matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == tags),
+            "actual={:?} expected={tags:?} source={source:?}",
+            rules.rule_label(id)
+        );
+        for method in ["PATCH", "POST", "PATCH"] {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            if method == "PATCH" {
+                assert_eq!(tx.messages().len(), 1);
+                assert_eq!(tx.messages()[0].rule_id, id);
+                assert_eq!(tx.messages()[0].tags, tags);
+                assert_eq!(tx.messages()[0].message, None);
+                assert_eq!(tx.messages()[0].logdata, None);
+            } else {
+                assert!(tx.messages().is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn exact_public_original_and_physical_line_endings() {
+        assert_rule(ORIGINAL, 97603, &["basket.note-68!\"".into()]);
+        for continuation in ["\n", "\r\n"] {
+            for final_ending in ["", "\n", "\r\n"] {
+                let source = format!(
+                    "SecRuleEngine On\nSecRule REQUEST_METHOD \\{continuation} \"@streq PATCH\" \"id:97603,phase:1,pass,log,tag:'basket.note-68!\"{final_ending}"
+                );
+                let expected = format!("basket.note-68!\"{final_ending}");
+                assert_rule(&source, 97603, &[expected]);
+            }
+        }
+    }
+
+    #[test]
+    fn after_quote_padding_is_preserved_only_for_terminal_tag_recovery() {
+        for (id, padding, ending) in [
+            (97701, "\t", ""),
+            (97702, "  ", "\n"),
+            (97703, " \t ", "\r\n"),
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'hazel\"{padding}{ending}"
+            );
+            assert_rule(&source, id, &[format!("hazel\"{padding}{ending}")]);
+        }
+
+        let closed = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97704,phase:1,pass,log,tag:'apple'\" \t\n";
+        assert_rule(closed, 97704, &["apple".into()]);
+        let nonterminal = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97705,phase:1,pass,log,tag:'hazel\"\t\nSecRule REQUEST_METHOD \"@streq POST\" \"id:97706,phase:1,pass,log\"";
+        assert!(Engine.load(nonterminal).is_err());
+        for malformed in ["tag:'hazel'roll\"\t", "tag:'hazel%roll\"\t"] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97707,phase:1,pass,log,{malformed}\""
+            );
+            assert_eq!(
+                Engine.load(&source).unwrap_err().kind(),
+                modsec::LoadErrorKind::Syntax
+            );
+        }
+    }
+
+    #[test]
+    fn public_after_quote_tab_reproductions_retain_ordered_labels() {
+        let original = concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202001,phase:1,pass,log,msg:'Index',tag:'linen'\"\n",
+            "SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202002,phase:1,pass,log,msg:'Labels',tag:'birch',tag:'birch',",
+            "tag:'hazel\"\t",
+        );
+        let tags = vec![
+            "birch".to_owned(),
+            "birch".to_owned(),
+            "hazel\"\t".to_owned(),
+        ];
+        let rules = Engine.load(original).unwrap();
+        assert!(
+            matches!(rules.rule_label(202002), RuleLabelLookup::Rule(label) if label.tags == tags)
+        );
+        let mut tx = rules.transaction(Request::new("OPTIONS"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [202001, 202002]
+        );
+        assert_eq!(tx.messages()[1].tags, tags);
+        let mut miss = rules.transaction(Request::new("GET"));
+        miss.process_request_headers().unwrap();
+        assert!(miss.messages().is_empty());
+
+        let minimal = concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\t",
+        );
+        let rules = Engine.load(minimal).unwrap();
+        assert!(
+            matches!(rules.rule_label(204103), RuleLabelLookup::Rule(label) if label.tags == ["hazel\"\t"])
+        );
+        let mut tx = rules.transaction(Request::new("OPTIONS"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [204103]
+        );
+        let closed = "  SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204104,phase:1,pass,log,tag:'pear'\"  \t\r\n";
+        let rules = Engine.load(closed).unwrap();
+        assert!(
+            matches!(rules.rule_label(204104), RuleLabelLookup::Rule(label) if label.tags == ["pear"])
+        );
+    }
+
+    #[test]
+    fn preserves_closed_duplicate_tag_order_and_rejects_nearby_errors() {
+        let source = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97607,phase:1,pass,log,tag:'apple',tag:'pear'\"\n";
+        assert_rule(source, 97607, &["apple".into(), "pear".into()]);
+        for suffix in ["tag:'pear%", "fruitaction:'pear'"] {
+            let src = format!(
+                "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97608,phase:1,pass,log,{suffix}\""
+            );
+            assert!(Engine.load(&src).is_err(), "{src}");
+        }
+    }
+
+    #[test]
+    fn terminal_tag_preserves_internal_ascii_spaces_and_quote_across_endings() {
+        for ending in ["", "\n", "\r\n"] {
+            let public_case = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PUT\" \"id:98742,phase:1,pass,log,tag:'tamarillo extra\"{ending}"
+            );
+            let public_rules = Engine.load(&public_case).unwrap();
+            let public_tags = [format!("tamarillo extra\"{ending}")];
+            assert!(
+                matches!(public_rules.rule_label(98742), RuleLabelLookup::Rule(label) if label.tags == public_tags)
+            );
+            let mut hit = public_rules.transaction(Request::new("PUT"));
+            hit.process_request_headers().unwrap();
+            assert_eq!(hit.messages().len(), 1);
+            assert_eq!(hit.messages()[0].rule_id, 98742);
+            assert_eq!(hit.messages()[0].tags, public_tags);
+            let mut miss = public_rules.transaction(Request::new("GET"));
+            miss.process_request_headers().unwrap();
+            assert!(miss.messages().is_empty());
+
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:98741,phase:1,pass,log,msg:'Thursday',tag:'quince',tag:'quince',tag:'tamarillo extra\"{ending}"
+            );
+            let tags = [
+                "quince".to_owned(),
+                "quince".to_owned(),
+                format!("tamarillo extra\"{ending}"),
+            ];
+            let rules = Engine.load(&source).unwrap();
+            assert!(
+                matches!(rules.rule_label(98741), RuleLabelLookup::Rule(label) if label.tags == tags)
+            );
+            let mut tx = rules.transaction(Request::new("PATCH"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("Thursday"));
+            assert_eq!(tx.messages()[0].tags, tags);
+            let mut fresh = rules.transaction(Request::new("POST"));
+            fresh.process_request_headers().unwrap();
+            assert!(fresh.messages().is_empty());
+        }
+        // Ordinary ASCII punctuation is text after the opening tag quote;
+        // controls, macro-like percent and escapes stay outside recovery.
+        for suffix in ["tag:'tamarillo%", "tag:'tamarillo\\textra"] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PUT\" \"id:98743,phase:1,pass,log,{suffix}\""
+            );
+            let error = Engine.load(&source).expect_err("non-ordinary tag spelling");
+            assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax, "{source:?}");
+        }
+    }
+
+    #[test]
+    fn earlier_complete_tag_prefixes_remain_ordered_before_terminal_literal() {
+        for prefix in ["tag:'apple',", "tag:'apple',tag:'apple',"] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:97603,phase:1,pass,log,{prefix}tag:'basket.note-68!\""
+            );
+            let mut expected: Vec<String> = prefix
+                .matches("tag:'apple'")
+                .map(|_| "apple".to_owned())
+                .collect();
+            expected.push("basket.note-68!\"".to_owned());
+            assert_rule(&source, 97603, &expected);
+        }
+    }
+
+    #[test]
+    fn terminal_tag_punctuation_follows_literal_and_separator_boundaries() {
+        // These ordinary label bytes are internal text after the opening
+        // quote; comma is text there, but remains an action separator before
+        // a subsequent complete tag action.
+        for (id, label) in [
+            (97631, "cedar:grove"),
+            (97632, "cedar,grove"),
+            (97633, "cedar::grove--north/east"),
+            (97634, "cedar...grove__lot-7"),
+            (97635, "cedar:grove,orchard/row"),
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'{label}\""
+            );
+            assert_rule(&source, id, &[format!("{label}\"")]);
+        }
+
+        // Only a complete action boundary splits tags. Multiple separators
+        // in the prefix and adjacent completed tags remain ordered.
+        let source = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97636,phase:1,pass,log,tag:'cedar:row',tag:'cedar,grove:row\"";
+        assert_rule(
+            source,
+            97636,
+            &["cedar:row".into(), "cedar,grove:row\"".into()],
+        );
+
+        for tail in ["cedar%grove", "cedar\\\\grove", "cedar'grove"] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:97637,phase:1,pass,log,tag:'{tail}\""
+            );
+            assert_eq!(
+                Engine.load(&source).unwrap_err().kind(),
+                modsec::LoadErrorKind::Syntax
+            );
+        }
+    }
+
+    #[test]
+    fn terminal_tag_retains_horizontal_tabs_as_label_bytes() {
+        for (id, label) in [
+            (97638, "olive\tbranch"),
+            (97639, "willow\t"),
+            (97640, "maple  \t  grove"),
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\
+ \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'{label}\""
+            );
+            assert_rule(&source, id, &[format!("{label}\"")]);
+        }
+
+        // Earlier completed tags and duplicates retain their position and bytes.
+        let source = "SecRule REQUEST_METHOD \\
+ \"@streq PATCH\" \"id:97642,phase:1,pass,log,tag:'pear',tag:'pear',tag:'birch\t\"";
+        assert_rule(
+            source,
+            97642,
+            &["pear".into(), "pear".into(), "birch\t\"".into()],
+        );
+    }
+
+    #[test]
+    fn designer_measured_53_synthetic_configurations_load_from_fresh_source() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../verification/gaps/terminal-tag-literal-001");
+        let manifest = fs::read_to_string(root.join("manifest.txt")).unwrap()
+            + &fs::read_to_string(root.join("supplement-manifest.txt")).unwrap();
+        let mut count = 0;
+        for row in manifest.lines() {
+            let (input, _) = row.split_once('|').unwrap();
+            let case = std::path::Path::new(input)
+                .parent()
+                .unwrap()
+                .file_name()
+                .unwrap();
+            let path = root.join("inputs").join(case).join("root.conf");
+            Engine.load_file(&path).unwrap_or_else(|error| {
+                panic!("measured native-accepted fixture {case:?} failed: {error}")
+            });
+            count += 1;
+        }
+        assert_eq!(count, 53);
+    }
+
+    #[test]
+    fn nested_file_endings_keep_containing_text_order() {
+        let dir = std::env::temp_dir().join(format!(
+            "modsec-tag-text-{}",
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        for child in ["", "\n", "\r\n"] {
+            for middle in ["", "\n", "\r\n"] {
+                for root in ["", "\n", "\r\n"] {
+                    fs::write(dir.join("child.conf"), format!("{ORIGINAL}{child}")).unwrap();
+                    fs::write(
+                        dir.join("middle.conf"),
+                        format!("Include child.conf{middle}"),
+                    )
+                    .unwrap();
+                    fs::write(dir.join("root.conf"), format!("Include middle.conf{root}")).unwrap();
+                    let rules = Engine.load_file(dir.join("root.conf")).unwrap();
+                    let expected = format!("basket.note-68!\"{child}{middle}{root}");
+                    assert!(
+                        matches!(rules.rule_label(97603), RuleLabelLookup::Rule(label) if label.tags == [expected.as_str()])
+                    );
+                }
+            }
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unrelated_prior_sibling_does_not_enter_terminal_tag() {
+        let dir = std::env::temp_dir().join(format!(
+            "modsec-tag-sibling-{}",
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("sibling.conf"), "# fruit comment\r\n").unwrap();
+        fs::write(dir.join("child.conf"), ORIGINAL).unwrap();
+        fs::write(
+            dir.join("root.conf"),
+            "Include sibling.conf\r\nInclude child.conf\n",
+        )
+        .unwrap();
+        let rules = Engine.load_file(dir.join("root.conf")).unwrap();
+        assert!(
+            matches!(rules.rule_label(97603), RuleLabelLookup::Rule(label) if label.tags == ["basket.note-68!\"\n"])
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+mod execution_occurrence {
+    use super::Fixture;
+    use modsec::{ConfigSource, Engine, Request};
+
+    #[test]
+    fn retained_origins_follow_executed_groups_not_ids_or_labels() {
+        let fixture = Fixture::new();
+        let a = fixture.0.join("apple.conf");
+        let b = fixture.0.join("pear.conf");
+        let first = concat!(
+            "SecRuleEngine On\n",
+            "SecAuditEngine Off\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:741,phase:1,pass,log,msg:'fruit',chain\"\n",
+            "SecRule REQUEST_URI \"@streq /orchard\" \"setvar:TX.fruit=pear\"\n",
+        );
+        let second = concat!(
+            "SecAction \"id:741,phase:1,pass,log,msg:'fruit'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:742,phase:1,pass,log,msg:'fruit'\"\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit'\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:743,phase:2,pass,log,msg:'fruit'\"\n",
+        );
+        std::fs::write(&a, first).unwrap();
+        std::fs::write(&b, second).unwrap();
+        let units = [ConfigSource::new(&a, first), ConfigSource::new(&b, second)];
+        // Retain two live immutable generations and test them in the same order.
+        let generations = [
+            Engine.load_sources(&units).unwrap(),
+            Engine.load_sources(&units).unwrap(),
+        ];
+        for rules in &generations {
+            let legacy = rules.rule_origin(741).cloned();
+            for (method, uri, expected) in [
+                (
+                    "PUT",
+                    "/orchard",
+                    vec![(&a, 3, 1), (&b, 1, 1), (&b, 3, 1), (&b, 4, 2)],
+                ),
+                ("GET", "/orchard", vec![(&b, 1, 1), (&b, 2, 1), (&b, 3, 1)]),
+                ("PUT", "/basket", vec![(&b, 1, 1), (&b, 3, 1)]),
+                (
+                    "PUT",
+                    "/orchard",
+                    vec![(&a, 3, 1), (&b, 1, 1), (&b, 3, 1), (&b, 4, 2)],
+                ),
+            ] {
+                let mut tx =
+                    rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+                tx.process_request_headers().unwrap();
+                tx.process_request_body().unwrap();
+                assert_eq!(tx.messages().len(), expected.len());
+                assert_eq!(tx.message_contexts().len(), expected.len());
+                for (context, (path, line, phase)) in tx.message_contexts().iter().zip(expected) {
+                    let origin = context.origin.as_ref().unwrap();
+                    assert_eq!(
+                        (&origin.path, origin.line, context.phase),
+                        (path, line, phase)
+                    );
+                }
+                assert!(
+                    tx.messages()
+                        .iter()
+                        .all(|m| m.message.as_deref() == Some("fruit"))
+                );
+                assert_eq!(rules.rule_origin(741), legacy.as_ref());
+            }
+        }
+        let memory = Engine.load(&format!("{first}{second}")).unwrap();
+        let mut tx = memory.transaction(Request::with_uri(b"PUT", b"/orchard"));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert_eq!(tx.messages().len(), 4);
+        assert!(tx.message_contexts().iter().all(|c| c.origin.is_none()));
+        assert!(
+            Engine
+                .load("SecAction \"phase:9,pass,log,msg:'fruit'\"")
+                .is_err()
+        );
+    }
 }

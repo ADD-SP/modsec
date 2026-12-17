@@ -1,0 +1,14 @@
+noid_0
+noid_1
+noid_2
+noid_8
+noid_pear
+id_0
+id_1
+id_2
+id_8
+id_pear
+noid_end
+id_end
+conditional_control
+conditional_zero

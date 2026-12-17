@@ -1,0 +1,4778 @@
+[
+  {
+    "case": "sibling-lf-child-eof-earlier-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-lf-child-eof-earlier-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-lf-child-lf-earlier-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-lf-child-lf-earlier-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-lf-child-crlf-earlier-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-lf-child-crlf-earlier-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-crlf-child-eof-earlier-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-crlf-child-eof-earlier-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-crlf-child-lf-earlier-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-crlf-child-lf-earlier-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-crlf-child-crlf-earlier-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "sibling-crlf-child-crlf-earlier-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "elderberry-child-eof-parent-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d34322122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d34322122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d34322122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d34322122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d34322122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d34322122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "elderberry-child-eof-parent-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "elderberry-child-eof-parent-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "elderberry-child-lf-parent-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "elderberry-child-lf-parent-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "elderberry-child-lf-parent-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "elderberry-child-crlf-parent-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "elderberry-child-crlf-parent-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "elderberry-child-crlf-parent-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 656c64657262657272792d343221220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-eof-middle-eof-root-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e22 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e22 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e22 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e22 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e22 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e22 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-eof-middle-eof-root-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-eof-middle-eof-root-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-eof-middle-lf-root-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-eof-middle-lf-root-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-eof-middle-lf-root-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-eof-middle-crlf-root-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-eof-middle-crlf-root-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-eof-middle-crlf-root-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-lf-middle-eof-root-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-lf-middle-eof-root-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-lf-middle-eof-root-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-lf-middle-lf-root-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-lf-middle-lf-root-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-lf-middle-lf-root-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-lf-middle-crlf-root-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-lf-middle-crlf-root-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-lf-middle-crlf-root-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-crlf-middle-eof-root-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-crlf-middle-eof-root-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-crlf-middle-eof-root-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-crlf-middle-lf-root-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-crlf-middle-lf-root-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-crlf-middle-lf-root-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-crlf-middle-crlf-root-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-crlf-middle-crlf-root-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "deep-child-crlf-middle-crlf-root-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 72616d627574616e220d0a0d0a0d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "complete-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "direct-eof",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d372122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d372122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d372122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d372122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d372122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d372122 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "complete-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "direct-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "complete-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 6665696a6f612d393521 ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "direct-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 PUT URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172",
+        "MSG 98102 706c756d ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 98101 6170706c65 ",
+        "MSG 98102 706c756d ",
+        "MSG 98104 726561646261636b 70656172",
+        "MSG 98103 62696c62657272792d3721220d0a ",
+        "VALUE fruit 70656172",
+        "VALUE late 6d65646c6172"
+      ],
+      "phase": [
+        "TX 0 PUT PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 PUT PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "unknown-action",
+    "native": {
+      "exit": 0,
+      "accepted": false,
+      "observations": [],
+      "phase": []
+    },
+    "before": {
+      "exit": 0,
+      "accepted": false,
+      "observations": [],
+      "phase": []
+    },
+    "after": {
+      "exit": 0,
+      "accepted": false,
+      "observations": [],
+      "phase": []
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "followed-declaration",
+    "native": {
+      "exit": 0,
+      "accepted": false,
+      "observations": [],
+      "phase": []
+    },
+    "before": {
+      "exit": 0,
+      "accepted": false,
+      "observations": [],
+      "phase": []
+    },
+    "after": {
+      "exit": 0,
+      "accepted": false,
+      "observations": [],
+      "phase": []
+    },
+    "before_equal": true,
+    "after_equal": true
+  },
+  {
+    "case": "exact-harmless-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 GET URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 GET PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 GET PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "exact-ordinary-lf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 GET URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 GET PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 GET PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "exact-harmless-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 GET URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 GET PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 GET PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  },
+  {
+    "case": "exact-ordinary-crlf",
+    "native": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET URI 1 PHASE 1",
+        "TX 1 POST URI 1 PHASE 1",
+        "TX 2 GET URI 1 PHASE 1"
+      ]
+    },
+    "before": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a0d0a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 GET PHASE Ok(Continue)"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "accepted": true,
+      "observations": [
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING",
+        "MSG 76212 6665696a6f612d393521220a ",
+        "VALUE fruit MISSING",
+        "VALUE late MISSING"
+      ],
+      "phase": [
+        "TX 0 GET PHASE Ok(Continue)",
+        "TX 1 POST PHASE Ok(Continue)",
+        "TX 2 GET PHASE Ok(Continue)"
+      ]
+    },
+    "before_equal": false,
+    "after_equal": true
+  }
+]

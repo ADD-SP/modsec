@@ -1,0 +1,1 @@
+LOAD	ERROR	Rules error. File: /tmp/hpc-before/evidence/rules.conf. Line: 5. Column: 59. syntax error, unexpected Id 

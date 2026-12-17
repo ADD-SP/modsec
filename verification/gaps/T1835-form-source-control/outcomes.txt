@@ -1,0 +1,447 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD 40
+CASE post-mixed method=POST uri="/fruit?fruit=pear" body="fruit=plum&fruit=apple&empty=" host=pear.local
+RET connection=1
+RET uri=1
+RET host=1 content_type=1 content_length=1
+RET phase1=1
+READ 1 ARGS:fruit count=1 "pear"
+READ 1 ARGS:empty count=0
+READ 1 ARGS:missing count=0
+READ 1 ARGS_GET:fruit count=1 "pear"
+READ 1 ARGS_GET:empty count=0
+READ 1 ARGS_GET:missing count=0
+READ 1 ARGS_POST:fruit count=0
+READ 1 ARGS_POST:empty count=0
+READ 1 ARGS_POST:missing count=0
+RET append=1
+RET phase2=1
+READ 2 ARGS:fruit count=3 "apple" "plum" "pear"
+READ 2 ARGS:empty count=1 ""
+READ 2 ARGS:missing count=0
+READ 2 ARGS_GET:fruit count=1 "pear"
+READ 2 ARGS_GET:empty count=0
+READ 2 ARGS_GET:missing count=0
+READ 2 ARGS_POST:fruit count=2 "apple" "plum"
+READ 2 ARGS_POST:empty count=1 ""
+READ 2 ARGS_POST:missing count=0
+RET phase3=1
+READ 3 ARGS:fruit count=3 "apple" "plum" "pear"
+READ 3 ARGS:empty count=1 ""
+READ 3 ARGS:missing count=0
+READ 3 ARGS_GET:fruit count=1 "pear"
+READ 3 ARGS_GET:empty count=0
+READ 3 ARGS_GET:missing count=0
+READ 3 ARGS_POST:fruit count=2 "apple" "plum"
+READ 3 ARGS_POST:empty count=1 ""
+READ 3 ARGS_POST:missing count=0
+RET phase4=1
+READ 4 ARGS:fruit count=3 "apple" "plum" "pear"
+READ 4 ARGS:empty count=1 ""
+READ 4 ARGS:missing count=0
+READ 4 ARGS_GET:fruit count=1 "pear"
+READ 4 ARGS_GET:empty count=0
+READ 4 ARGS_GET:missing count=0
+READ 4 ARGS_POST:fruit count=2 "apple" "plum"
+READ 4 ARGS_POST:empty count=1 ""
+READ 4 ARGS_POST:missing count=0
+RET phase5=1
+READ 5 ARGS:fruit count=3 "apple" "plum" "pear"
+READ 5 ARGS:empty count=1 ""
+READ 5 ARGS:missing count=0
+READ 5 ARGS_GET:fruit count=1 "pear"
+READ 5 ARGS_GET:empty count=0
+READ 5 ARGS_GET:missing count=0
+READ 5 ARGS_POST:fruit count=2 "apple" "plum"
+READ 5 ARGS_POST:empty count=1 ""
+READ 5 ARGS_POST:missing count=0
+MESSAGE phase=1 id=183600 msg="fruit-macro" data="A=pear;P=;E=;H=pear.local"
+MESSAGE phase=1 id=183601 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=2 id=183700 msg="fruit-macro" data="A=apple;P=apple;E=;H=pear.local"
+MESSAGE phase=2 id=183701 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=2 id=183702 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=2 id=183703 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=2 id=183705 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=2 id=183706 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=2 id=183707 msg="present-empty" data=""
+MESSAGE phase=3 id=183800 msg="fruit-macro" data="A=apple;P=apple;E=;H=pear.local"
+MESSAGE phase=3 id=183801 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=3 id=183802 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=3 id=183803 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=3 id=183805 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=3 id=183806 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=3 id=183807 msg="present-empty" data=""
+MESSAGE phase=4 id=183900 msg="fruit-macro" data="A=apple;P=apple;E=;H=pear.local"
+MESSAGE phase=4 id=183901 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=4 id=183902 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=4 id=183903 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=4 id=183905 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=4 id=183906 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=4 id=183907 msg="present-empty" data=""
+MESSAGE phase=5 id=184000 msg="fruit-macro" data="A=apple;P=apple;E=;H=pear.local"
+MESSAGE phase=5 id=184001 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=5 id=184002 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=5 id=184003 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=5 id=184005 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=5 id=184006 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=5 id=184007 msg="present-empty" data=""
+CASE get-mixed method=GET uri="/fruit?fruit=pear" body="fruit=plum&fruit=apple&empty=" host=plum.local
+RET connection=1
+RET uri=1
+RET host=1 content_type=1 content_length=1
+RET phase1=1
+READ 1 ARGS:fruit count=1 "pear"
+READ 1 ARGS:empty count=0
+READ 1 ARGS:missing count=0
+READ 1 ARGS_GET:fruit count=1 "pear"
+READ 1 ARGS_GET:empty count=0
+READ 1 ARGS_GET:missing count=0
+READ 1 ARGS_POST:fruit count=0
+READ 1 ARGS_POST:empty count=0
+READ 1 ARGS_POST:missing count=0
+RET append=1
+RET phase2=1
+READ 2 ARGS:fruit count=3 "apple" "plum" "pear"
+READ 2 ARGS:empty count=1 ""
+READ 2 ARGS:missing count=0
+READ 2 ARGS_GET:fruit count=1 "pear"
+READ 2 ARGS_GET:empty count=0
+READ 2 ARGS_GET:missing count=0
+READ 2 ARGS_POST:fruit count=2 "apple" "plum"
+READ 2 ARGS_POST:empty count=1 ""
+READ 2 ARGS_POST:missing count=0
+RET phase3=1
+READ 3 ARGS:fruit count=3 "apple" "plum" "pear"
+READ 3 ARGS:empty count=1 ""
+READ 3 ARGS:missing count=0
+READ 3 ARGS_GET:fruit count=1 "pear"
+READ 3 ARGS_GET:empty count=0
+READ 3 ARGS_GET:missing count=0
+READ 3 ARGS_POST:fruit count=2 "apple" "plum"
+READ 3 ARGS_POST:empty count=1 ""
+READ 3 ARGS_POST:missing count=0
+RET phase4=1
+READ 4 ARGS:fruit count=3 "apple" "plum" "pear"
+READ 4 ARGS:empty count=1 ""
+READ 4 ARGS:missing count=0
+READ 4 ARGS_GET:fruit count=1 "pear"
+READ 4 ARGS_GET:empty count=0
+READ 4 ARGS_GET:missing count=0
+READ 4 ARGS_POST:fruit count=2 "apple" "plum"
+READ 4 ARGS_POST:empty count=1 ""
+READ 4 ARGS_POST:missing count=0
+RET phase5=1
+READ 5 ARGS:fruit count=3 "apple" "plum" "pear"
+READ 5 ARGS:empty count=1 ""
+READ 5 ARGS:missing count=0
+READ 5 ARGS_GET:fruit count=1 "pear"
+READ 5 ARGS_GET:empty count=0
+READ 5 ARGS_GET:missing count=0
+READ 5 ARGS_POST:fruit count=2 "apple" "plum"
+READ 5 ARGS_POST:empty count=1 ""
+READ 5 ARGS_POST:missing count=0
+MESSAGE phase=1 id=183600 msg="fruit-macro" data="A=pear;P=;E=;H=plum.local"
+MESSAGE phase=1 id=183601 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=2 id=183700 msg="fruit-macro" data="A=apple;P=apple;E=;H=plum.local"
+MESSAGE phase=2 id=183701 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=2 id=183702 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=2 id=183703 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=2 id=183705 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=2 id=183706 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=2 id=183707 msg="present-empty" data=""
+MESSAGE phase=3 id=183800 msg="fruit-macro" data="A=apple;P=apple;E=;H=plum.local"
+MESSAGE phase=3 id=183801 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=3 id=183802 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=3 id=183803 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=3 id=183805 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=3 id=183806 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=3 id=183807 msg="present-empty" data=""
+MESSAGE phase=4 id=183900 msg="fruit-macro" data="A=apple;P=apple;E=;H=plum.local"
+MESSAGE phase=4 id=183901 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=4 id=183902 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=4 id=183903 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=4 id=183905 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=4 id=183906 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=4 id=183907 msg="present-empty" data=""
+MESSAGE phase=5 id=184000 msg="fruit-macro" data="A=apple;P=apple;E=;H=plum.local"
+MESSAGE phase=5 id=184001 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=5 id=184002 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=5 id=184003 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=5 id=184005 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=5 id=184006 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=5 id=184007 msg="present-empty" data=""
+CASE post-body method=POST uri="/fruit" body="fruit=plum&fruit=apple&empty=" host=apple.local
+RET connection=1
+RET uri=1
+RET host=1 content_type=1 content_length=1
+RET phase1=1
+READ 1 ARGS:fruit count=0
+READ 1 ARGS:empty count=0
+READ 1 ARGS:missing count=0
+READ 1 ARGS_GET:fruit count=0
+READ 1 ARGS_GET:empty count=0
+READ 1 ARGS_GET:missing count=0
+READ 1 ARGS_POST:fruit count=0
+READ 1 ARGS_POST:empty count=0
+READ 1 ARGS_POST:missing count=0
+RET append=1
+RET phase2=1
+READ 2 ARGS:fruit count=2 "apple" "plum"
+READ 2 ARGS:empty count=1 ""
+READ 2 ARGS:missing count=0
+READ 2 ARGS_GET:fruit count=0
+READ 2 ARGS_GET:empty count=0
+READ 2 ARGS_GET:missing count=0
+READ 2 ARGS_POST:fruit count=2 "apple" "plum"
+READ 2 ARGS_POST:empty count=1 ""
+READ 2 ARGS_POST:missing count=0
+RET phase3=1
+READ 3 ARGS:fruit count=2 "apple" "plum"
+READ 3 ARGS:empty count=1 ""
+READ 3 ARGS:missing count=0
+READ 3 ARGS_GET:fruit count=0
+READ 3 ARGS_GET:empty count=0
+READ 3 ARGS_GET:missing count=0
+READ 3 ARGS_POST:fruit count=2 "apple" "plum"
+READ 3 ARGS_POST:empty count=1 ""
+READ 3 ARGS_POST:missing count=0
+RET phase4=1
+READ 4 ARGS:fruit count=2 "apple" "plum"
+READ 4 ARGS:empty count=1 ""
+READ 4 ARGS:missing count=0
+READ 4 ARGS_GET:fruit count=0
+READ 4 ARGS_GET:empty count=0
+READ 4 ARGS_GET:missing count=0
+READ 4 ARGS_POST:fruit count=2 "apple" "plum"
+READ 4 ARGS_POST:empty count=1 ""
+READ 4 ARGS_POST:missing count=0
+RET phase5=1
+READ 5 ARGS:fruit count=2 "apple" "plum"
+READ 5 ARGS:empty count=1 ""
+READ 5 ARGS:missing count=0
+READ 5 ARGS_GET:fruit count=0
+READ 5 ARGS_GET:empty count=0
+READ 5 ARGS_GET:missing count=0
+READ 5 ARGS_POST:fruit count=2 "apple" "plum"
+READ 5 ARGS_POST:empty count=1 ""
+READ 5 ARGS_POST:missing count=0
+MESSAGE phase=1 id=183600 msg="fruit-macro" data="A=;P=;E=;H=apple.local"
+MESSAGE phase=2 id=183700 msg="fruit-macro" data="A=apple;P=apple;E=;H=apple.local"
+MESSAGE phase=2 id=183702 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=2 id=183703 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=2 id=183705 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=2 id=183706 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=2 id=183707 msg="present-empty" data=""
+MESSAGE phase=3 id=183800 msg="fruit-macro" data="A=apple;P=apple;E=;H=apple.local"
+MESSAGE phase=3 id=183802 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=3 id=183803 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=3 id=183805 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=3 id=183806 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=3 id=183807 msg="present-empty" data=""
+MESSAGE phase=4 id=183900 msg="fruit-macro" data="A=apple;P=apple;E=;H=apple.local"
+MESSAGE phase=4 id=183902 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=4 id=183903 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=4 id=183905 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=4 id=183906 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=4 id=183907 msg="present-empty" data=""
+MESSAGE phase=5 id=184000 msg="fruit-macro" data="A=apple;P=apple;E=;H=apple.local"
+MESSAGE phase=5 id=184002 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=5 id=184003 msg="ARGS-apple" data="ARGS:fruit=apple"
+MESSAGE phase=5 id=184005 msg="ARGS_POST-plum" data="ARGS_POST:fruit=plum"
+MESSAGE phase=5 id=184006 msg="ARGS_POST-apple" data="ARGS_POST:fruit=apple"
+MESSAGE phase=5 id=184007 msg="present-empty" data=""
+CASE post-empty method=POST uri="/fruit?fruit=pear" body="" host=pear.local
+RET connection=1
+RET uri=1
+RET host=1 content_type=1 content_length=1
+RET phase1=1
+READ 1 ARGS:fruit count=1 "pear"
+READ 1 ARGS:empty count=0
+READ 1 ARGS:missing count=0
+READ 1 ARGS_GET:fruit count=1 "pear"
+READ 1 ARGS_GET:empty count=0
+READ 1 ARGS_GET:missing count=0
+READ 1 ARGS_POST:fruit count=0
+READ 1 ARGS_POST:empty count=0
+READ 1 ARGS_POST:missing count=0
+RET append=1
+RET phase2=1
+READ 2 ARGS:fruit count=1 "pear"
+READ 2 ARGS:empty count=0
+READ 2 ARGS:missing count=0
+READ 2 ARGS_GET:fruit count=1 "pear"
+READ 2 ARGS_GET:empty count=0
+READ 2 ARGS_GET:missing count=0
+READ 2 ARGS_POST:fruit count=0
+READ 2 ARGS_POST:empty count=0
+READ 2 ARGS_POST:missing count=0
+RET phase3=1
+READ 3 ARGS:fruit count=1 "pear"
+READ 3 ARGS:empty count=0
+READ 3 ARGS:missing count=0
+READ 3 ARGS_GET:fruit count=1 "pear"
+READ 3 ARGS_GET:empty count=0
+READ 3 ARGS_GET:missing count=0
+READ 3 ARGS_POST:fruit count=0
+READ 3 ARGS_POST:empty count=0
+READ 3 ARGS_POST:missing count=0
+RET phase4=1
+READ 4 ARGS:fruit count=1 "pear"
+READ 4 ARGS:empty count=0
+READ 4 ARGS:missing count=0
+READ 4 ARGS_GET:fruit count=1 "pear"
+READ 4 ARGS_GET:empty count=0
+READ 4 ARGS_GET:missing count=0
+READ 4 ARGS_POST:fruit count=0
+READ 4 ARGS_POST:empty count=0
+READ 4 ARGS_POST:missing count=0
+RET phase5=1
+READ 5 ARGS:fruit count=1 "pear"
+READ 5 ARGS:empty count=0
+READ 5 ARGS:missing count=0
+READ 5 ARGS_GET:fruit count=1 "pear"
+READ 5 ARGS_GET:empty count=0
+READ 5 ARGS_GET:missing count=0
+READ 5 ARGS_POST:fruit count=0
+READ 5 ARGS_POST:empty count=0
+READ 5 ARGS_POST:missing count=0
+MESSAGE phase=1 id=183600 msg="fruit-macro" data="A=pear;P=;E=;H=pear.local"
+MESSAGE phase=1 id=183601 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=2 id=183700 msg="fruit-macro" data="A=pear;P=;E=;H=pear.local"
+MESSAGE phase=2 id=183701 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=3 id=183800 msg="fruit-macro" data="A=pear;P=;E=;H=pear.local"
+MESSAGE phase=3 id=183801 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=4 id=183900 msg="fruit-macro" data="A=pear;P=;E=;H=pear.local"
+MESSAGE phase=4 id=183901 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=5 id=184000 msg="fruit-macro" data="A=pear;P=;E=;H=pear.local"
+MESSAGE phase=5 id=184001 msg="ARGS-pear" data="ARGS:fruit=pear"
+CASE get-query-repeat method=GET uri="/fruit?fruit=pear&fruit=plum&empty=" body="" host=plum.local
+RET connection=1
+RET uri=1
+RET host=1 content_type=1 content_length=1
+RET phase1=1
+READ 1 ARGS:fruit count=2 "plum" "pear"
+READ 1 ARGS:empty count=1 ""
+READ 1 ARGS:missing count=0
+READ 1 ARGS_GET:fruit count=2 "plum" "pear"
+READ 1 ARGS_GET:empty count=1 ""
+READ 1 ARGS_GET:missing count=0
+READ 1 ARGS_POST:fruit count=0
+READ 1 ARGS_POST:empty count=0
+READ 1 ARGS_POST:missing count=0
+RET append=1
+RET phase2=1
+READ 2 ARGS:fruit count=2 "plum" "pear"
+READ 2 ARGS:empty count=1 ""
+READ 2 ARGS:missing count=0
+READ 2 ARGS_GET:fruit count=2 "plum" "pear"
+READ 2 ARGS_GET:empty count=1 ""
+READ 2 ARGS_GET:missing count=0
+READ 2 ARGS_POST:fruit count=0
+READ 2 ARGS_POST:empty count=0
+READ 2 ARGS_POST:missing count=0
+RET phase3=1
+READ 3 ARGS:fruit count=2 "plum" "pear"
+READ 3 ARGS:empty count=1 ""
+READ 3 ARGS:missing count=0
+READ 3 ARGS_GET:fruit count=2 "plum" "pear"
+READ 3 ARGS_GET:empty count=1 ""
+READ 3 ARGS_GET:missing count=0
+READ 3 ARGS_POST:fruit count=0
+READ 3 ARGS_POST:empty count=0
+READ 3 ARGS_POST:missing count=0
+RET phase4=1
+READ 4 ARGS:fruit count=2 "plum" "pear"
+READ 4 ARGS:empty count=1 ""
+READ 4 ARGS:missing count=0
+READ 4 ARGS_GET:fruit count=2 "plum" "pear"
+READ 4 ARGS_GET:empty count=1 ""
+READ 4 ARGS_GET:missing count=0
+READ 4 ARGS_POST:fruit count=0
+READ 4 ARGS_POST:empty count=0
+READ 4 ARGS_POST:missing count=0
+RET phase5=1
+READ 5 ARGS:fruit count=2 "plum" "pear"
+READ 5 ARGS:empty count=1 ""
+READ 5 ARGS:missing count=0
+READ 5 ARGS_GET:fruit count=2 "plum" "pear"
+READ 5 ARGS_GET:empty count=1 ""
+READ 5 ARGS_GET:missing count=0
+READ 5 ARGS_POST:fruit count=0
+READ 5 ARGS_POST:empty count=0
+READ 5 ARGS_POST:missing count=0
+MESSAGE phase=1 id=183600 msg="fruit-macro" data="A=plum;P=;E=;H=plum.local"
+MESSAGE phase=1 id=183601 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=1 id=183602 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=2 id=183700 msg="fruit-macro" data="A=plum;P=;E=;H=plum.local"
+MESSAGE phase=2 id=183701 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=2 id=183702 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=3 id=183800 msg="fruit-macro" data="A=plum;P=;E=;H=plum.local"
+MESSAGE phase=3 id=183801 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=3 id=183802 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=4 id=183900 msg="fruit-macro" data="A=plum;P=;E=;H=plum.local"
+MESSAGE phase=4 id=183901 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=4 id=183902 msg="ARGS-plum" data="ARGS:fruit=plum"
+MESSAGE phase=5 id=184000 msg="fruit-macro" data="A=plum;P=;E=;H=plum.local"
+MESSAGE phase=5 id=184001 msg="ARGS-pear" data="ARGS:fruit=pear"
+MESSAGE phase=5 id=184002 msg="ARGS-plum" data="ARGS:fruit=plum"
+CASE fresh-empty method=GET uri="/fruit" body="" host=apple.local
+RET connection=1
+RET uri=1
+RET host=1 content_type=1 content_length=1
+RET phase1=1
+READ 1 ARGS:fruit count=0
+READ 1 ARGS:empty count=0
+READ 1 ARGS:missing count=0
+READ 1 ARGS_GET:fruit count=0
+READ 1 ARGS_GET:empty count=0
+READ 1 ARGS_GET:missing count=0
+READ 1 ARGS_POST:fruit count=0
+READ 1 ARGS_POST:empty count=0
+READ 1 ARGS_POST:missing count=0
+RET append=1
+RET phase2=1
+READ 2 ARGS:fruit count=0
+READ 2 ARGS:empty count=0
+READ 2 ARGS:missing count=0
+READ 2 ARGS_GET:fruit count=0
+READ 2 ARGS_GET:empty count=0
+READ 2 ARGS_GET:missing count=0
+READ 2 ARGS_POST:fruit count=0
+READ 2 ARGS_POST:empty count=0
+READ 2 ARGS_POST:missing count=0
+RET phase3=1
+READ 3 ARGS:fruit count=0
+READ 3 ARGS:empty count=0
+READ 3 ARGS:missing count=0
+READ 3 ARGS_GET:fruit count=0
+READ 3 ARGS_GET:empty count=0
+READ 3 ARGS_GET:missing count=0
+READ 3 ARGS_POST:fruit count=0
+READ 3 ARGS_POST:empty count=0
+READ 3 ARGS_POST:missing count=0
+RET phase4=1
+READ 4 ARGS:fruit count=0
+READ 4 ARGS:empty count=0
+READ 4 ARGS:missing count=0
+READ 4 ARGS_GET:fruit count=0
+READ 4 ARGS_GET:empty count=0
+READ 4 ARGS_GET:missing count=0
+READ 4 ARGS_POST:fruit count=0
+READ 4 ARGS_POST:empty count=0
+READ 4 ARGS_POST:missing count=0
+RET phase5=1
+READ 5 ARGS:fruit count=0
+READ 5 ARGS:empty count=0
+READ 5 ARGS:missing count=0
+READ 5 ARGS_GET:fruit count=0
+READ 5 ARGS_GET:empty count=0
+READ 5 ARGS_GET:missing count=0
+READ 5 ARGS_POST:fruit count=0
+READ 5 ARGS_POST:empty count=0
+READ 5 ARGS_POST:missing count=0
+MESSAGE phase=1 id=183600 msg="fruit-macro" data="A=;P=;E=;H=apple.local"
+MESSAGE phase=2 id=183700 msg="fruit-macro" data="A=;P=;E=;H=apple.local"
+MESSAGE phase=3 id=183800 msg="fruit-macro" data="A=;P=;E=;H=apple.local"
+MESSAGE phase=4 id=183900 msg="fruit-macro" data="A=;P=;E=;H=apple.local"
+MESSAGE phase=5 id=184000 msg="fruit-macro" data="A=;P=;E=;H=apple.local"

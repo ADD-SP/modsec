@@ -1,0 +1,5 @@
+# Dynamic operands on TX name patterns
+
+`TX:/.../` evaluates a textual operator against each TX entry whose name matches the selector. The operator operand is expanded in the current transaction for each rule evaluation: `%{REQUEST_METHOD}` reads the request method and `%{TX.name}` reads local TX state. An absent TX operand follows ordinary operator-operand expansion (empty bytes); a present empty value remains present in TX lookup/readback. A malformed or unsupported macro remains a runtime error. The selected TX values and candidate order are not changed by expansion.
+
+This increment is limited to the pattern-selected TX evaluation path. It does not extend other operator families, chains, targets or response fields. Regression coverage uses inert fruit labels and checks transaction isolation and TX readback. Reference comparison scope for this increment is limited to behaviors exposed by the locally available unmodified ModSecurity 3.0.17; no claim is made for behaviors not independently exercised against it.

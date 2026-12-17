@@ -209,3 +209,38 @@ lowercase fruit, empty bytes, unequal output, stale/missing digest, malformed
 expectations and strict transport framing. This is focused contract evidence,
 not corpus replay, exhaustive transformation coverage, or native compatibility
 proof.
+
+The explicit synthetic KAT `python3 -m unittest -v verification.unit-replay.test_replay.ExpectationTests.test_synthetic_main_projection_paired_report_both_modes` checks actual `replay.main` stream and batch output through paired reporting, with the worker call stubbed in memory. It verifies valid typed assertion behavior and retention of observations for missing/null/invalid expectations. It does not execute or validate real producers, worker builds, process behavior, or general upstream compatibility; no suite credit. This KAT also covers malformed numeric (`ret: 2`) and container (`ret: [1]`) expectations: their exact raw values and successful synthetic observations survive projection, while assertion outcomes remain invalid and actual-pair equality remains unavailable. A prior test edit mistakenly expected a nonexistent `raw_ret` field; it was corrected to check the emitted `expected_raw` evidence.
+
+显式合成 KAT `python3 verification/unit-replay/test_replay.py ExpectationTests.test_synthetic_main_projection_paired_report_both_modes` 在内存中 stub worker，验证 `replay.main` 的 stream 和 batch 实际输出经过 paired report。它覆盖畸形数字（`ret: 2`）及容器值（`ret: [1]`）：原始值和成功的合成观测均保留，但断言仍无效，实际配对比较不可用。一次测试修改曾误用不存在的 `raw_ret` 字段，已改为断言实际输出字段 `expected_raw`。本测试不执行或验证真实 producer、worker 构建、进程行为或一般上游兼容性，也不计入测试套件成绩。
+
+### Expectation availability vs. measured actual (T-1893)
+
+Replay keeps fixture assertions separate from adapter reliability. Missing,
+null, unsupported-type, and malformed `ret` values yield
+`assertion=invalid_expectation` and a specific `assertion_error`; they never
+pass the fixture assertion. They do not overwrite `adapter_error`, so a
+reliable observed boolean remains available to the paired report. Conversely,
+actuals from unavailable or malformed adapter responses remain incomparable.
+The targeted in-memory KAT exercises the stream and batch `main` paths with
+canned worker responses and the same inert mango equality labels on both sides;
+it drives the supplied byte snapshot through the feeder, checks native input
+conversion, preserves raw expectations and assertion state in the report, and
+checks replay counts. It distinguishes a reliable differing boolean actual
+under equally invalid assertions from an absent actual (unavailable, not
+`false`). The existing transformation KAT separately preserves empty output
+bytes as distinct from absent output. This invalidates prior paired accounting
+that treated invalid expectations as adapter errors. It does not invalidate
+measured adapter bytes or prove engine compatibility.
+No producer process, corpus, or real engine was run; this
+verification-only KAT earns no suite or acceptance credit.
+### Versioned retained-message observations (T-1938)
+
+`--stage --retain-v1` adds `RETAINV1` records sourced from indexed safe Rust message-byte getters. The default stage output is unchanged. Fields encode transaction ordinal, occurrence position, observer transaction ID, stored rule ID/phase, and optional message/logdata/tag bytes (`-` means unavailable; empty hex means present-empty). For tags, `~` means a present empty vector, distinct from `-`; comma-separated hex entries preserve order, duplicates, and empty tag bytes. `convert_rust` validates occurrence/ID and transaction association and reports bytes separately from display text. It rejects malformed shapes and conflicting IDs; absent rows are never inferred. Targeted synthetic checks: `PYTHONPATH=verification/crs_offline python3 -m unittest verification/crs_offline/test_producer_conversion.py`. Hand-authored converter fixtures are contract tests, not engine evidence or suite credit; the producer stream remains a separate executable KAT.
+
+### 版本化保留消息观测（T-1938）
+
+`--stage --retain-v1` 增加由安全 Rust 消息字节 getter 索引读取的 `RETAINV1` 记录；默认 stage 输出保持不变。字段记录事务序号、出现位置、observer 事务 ID、已存储规则 ID/阶段及可选 message/logdata/tag 字节（`-` 表示不可用，空十六进制表示存在但为空）。标签字段中 `~` 表示存在但为空的向量，与 `-` 不可用不同；逗号分隔的十六进制条目保留顺序、重复项和空标签字节。`convert_rust` 校验出现位置、ID 与事务关联，并将字节与显示文本分开报告；畸形形状和冲突 ID 会被拒绝，缺失记录绝不推断。定向合成检查命令见上文。手写转换器夹具仅验证契约，不是引擎证据或套件成绩；producer 流另由可执行 KAT 验证。
+# Fixed retained-fruit measured receipts
+
+The additive opt-in `--stage --retain-v1 --load-receipts-v1` accepts only the fixed retained-fruit `RULES` bytes and its two GET transactions (`/fruit`, `/vegetable`). At the actual `Engine.load` call it checks the supplied bytes against the embedded fixture bytes; it records success only after that call succeeds. Each transaction receipt uses the public observer transaction ID captured from that actual transaction and references the one successful load instance. The `RUST_RECEIPTS_V1` JSON line is emitted on stderr; stdout and the default stream/schema are unchanged. Its source identity names the fixed fixture and SHA-256 of those consumed bytes; it does not claim a runtime filesystem read or establish inventory/profile/startup provenance. This narrow local KAT is not suite credit.

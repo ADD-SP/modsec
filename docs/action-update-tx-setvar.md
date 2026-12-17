@@ -1,0 +1,7 @@
+# TX assignments in action updates
+
+`SecRuleUpdateActionById` compiles the supported ordinary literal `setvar:TX.name=value` form into the target rule's runtime action list. This is distinct from compile-time descriptor metadata: assignments do not change the rule's original action descriptor. Updates are appended in directive order and execute after the target's declared actions, only when the rule matches. Thus an updated TX value wins over an original assignment to the same key, is available to message/data expansion for that event, and is visible to later rules in the transaction. A missing target is a no-op; a nonmatching target does not run the update; transactions do not share TX state.
+
+The supported slice is ordinary literal TX assignment only. Other collections, macro-valued expressions, chain behavior, target/phase controls, and §3.3 providers are not introduced by this change. Empty values and additional unquoted equals signs are rejected; unsupported forms return a load error rather than being silently ignored.
+
+Native comparison: local synthetic fixtures against unmodified ModSecurity v3.0.17 confirm before/after update placement, original assignment ordering, last update wins, event message/data readback, later-rule TX visibility, absent targets, nonmatches and fresh GET/POST/GET transaction isolation. The participating measurements and original repro are indexed in `verification/gaps/TX-ACTION-UPDATE-001/REPORT.md`; these are not an independent verification claim.

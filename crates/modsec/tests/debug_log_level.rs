@@ -90,10 +90,76 @@ fn disabled_debug_level_loads_without_changing_rule_messages_or_host_delivery() 
 
 #[test]
 fn debug_levels_other_than_measured_disabled_zero_are_rejected() {
-    for setting in ["", "-1", "1", "9", "abc"] {
+    for setting in ["", "-1", "1", "6", "9", "abc"] {
         let config = format!("SecDebugLogLevel {setting}\n");
         assert!(Engine.load(&config).is_err(), "accepted {setting:?}");
     }
+}
+
+#[test]
+fn level_five_retains_existing_phase_events_without_inventing_outcomes() {
+    let directory = temp_path("debug-level-five");
+    fs::create_dir(&directory).unwrap();
+    let path = directory.join("debug.log");
+    let source = format!(
+        "SecDebugLogLevel 5\nSecDebugLog {}\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:51803,phase:1,pass,log,msg:'fruit'\"\n",
+        path.display()
+    );
+    let rules = Engine.load(&source).unwrap();
+    assert_eq!(rules.debug_log_level(), 5);
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+    }
+    let output = fs::read_to_string(&path).unwrap();
+    assert!(!output.contains("phase_outcome:"));
+    assert_eq!(output.matches("phase_started:1").count(), 2);
+    assert!(!output.contains("fruit"));
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn level_five_reports_only_the_effective_disabled_audit_engine_once_per_transaction() {
+    let directory = temp_path("level-five-audit");
+    fs::create_dir(&directory).unwrap();
+    let path = directory.join("debug.log");
+    let rules = Engine
+        .load(&format!(
+            "SecDebugLogLevel 5\nSecDebugLog {}\nSecRuleEngine On\n",
+            path.display()
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("GET"));
+    transaction.process_request_headers().unwrap();
+    transaction.process_logging().unwrap();
+    transaction.process_logging().unwrap();
+    let output = fs::read_to_string(&path).unwrap();
+    assert_eq!(output.matches("Audit log engine was not set.").count(), 1);
+
+    // Deduplication belongs to a transaction, not the shared sink or ruleset.
+    let mut fresh_transaction = rules.transaction(Request::new("POST"));
+    fresh_transaction.process_request_headers().unwrap();
+    fresh_transaction.process_logging().unwrap();
+    fresh_transaction.process_logging().unwrap();
+    let output = fs::read_to_string(&path).unwrap();
+    assert_eq!(output.matches("Audit log engine was not set.").count(), 2);
+
+    let enabled_path = directory.join("enabled.log");
+    let enabled = Engine
+        .load(&format!(
+            "SecDebugLogLevel 5\nSecDebugLog {}\nSecAuditEngine On\nSecRuleEngine On\n",
+            enabled_path.display()
+        ))
+        .unwrap();
+    let mut transaction = enabled.transaction(Request::new("GET"));
+    transaction.process_request_headers().unwrap();
+    transaction.process_logging().unwrap();
+    assert!(
+        !fs::read_to_string(&enabled_path)
+            .unwrap()
+            .contains("Audit log engine was not set.")
+    );
+    fs::remove_dir_all(directory).unwrap();
 }
 
 #[test]

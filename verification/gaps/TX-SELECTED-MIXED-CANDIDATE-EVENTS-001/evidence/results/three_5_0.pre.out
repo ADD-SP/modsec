@@ -1,0 +1,27 @@
+LOAD ok bytes=1905
+PHASE 0 connection Continue
+PHASE 0 request_headers Continue
+RAW 0 [RuleMessage { rule_id: 205701, message: Some("method-control"), logdata: Some("REQUEST_METHOD|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205713, message: Some("equal-positive"), logdata: Some("TX:label_m|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205716, message: Some("all-wrong"), logdata: Some("TX:label_z|UGLI"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205717, message: Some("all-wrong-witness"), logdata: Some("TX:aw|TX:label_z"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205718, message: Some("absent-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 0 205701 method-control REQUEST_METHOD|CITRON
+OBS 0 205713 equal-positive TX:label_m|CITRON
+OBS 0 205716 all-wrong TX:label_z|UGLI
+OBS 0 205717 all-wrong-witness TX:aw|TX:label_z
+OBS 0 205718 absent-negative |
+PHASE 0 request_body Continue
+PHASE 1 connection Continue
+PHASE 1 request_headers Continue
+RAW 1 [RuleMessage { rule_id: 205713, message: Some("equal-positive"), logdata: Some("TX:label_m|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205716, message: Some("all-wrong"), logdata: Some("TX:label_z|UGLI"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205717, message: Some("all-wrong-witness"), logdata: Some("TX:aw|TX:label_z"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205718, message: Some("absent-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 1 205713 equal-positive TX:label_m|CITRON
+OBS 1 205716 all-wrong TX:label_z|UGLI
+OBS 1 205717 all-wrong-witness TX:aw|TX:label_z
+OBS 1 205718 absent-negative |
+PHASE 1 request_body Continue
+PHASE 2 connection Continue
+PHASE 2 request_headers Continue
+RAW 2 [RuleMessage { rule_id: 205701, message: Some("method-control"), logdata: Some("REQUEST_METHOD|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205713, message: Some("equal-positive"), logdata: Some("TX:label_m|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205716, message: Some("all-wrong"), logdata: Some("TX:label_z|UGLI"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205717, message: Some("all-wrong-witness"), logdata: Some("TX:aw|TX:label_z"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 205718, message: Some("absent-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 2 205701 method-control REQUEST_METHOD|CITRON
+OBS 2 205713 equal-positive TX:label_m|CITRON
+OBS 2 205716 all-wrong TX:label_z|UGLI
+OBS 2 205717 all-wrong-witness TX:aw|TX:label_z
+OBS 2 205718 absent-negative |
+PHASE 2 request_body Continue

@@ -125,6 +125,44 @@ fn named_argument_count_exclusions_reject_mixed_or_empty_targets() {
     }
 }
 
+#[test]
+fn scalar_request_counts_are_single_values_across_phases_and_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule &REQUEST_METHOD \"@eq 1\" \"id:201001,phase:1,pass,log,msg:'method-one',logdata:'%{REQUEST_METHOD}'\"\n",
+        "SecRule &REQUEST_URI \"@eq 1\" \"id:201003,phase:2,pass,log,msg:'uri-one',logdata:'%{REQUEST_URI}'\"\n",
+        "SecRule &REQUEST_URI_RAW \"@eq 1\" \"id:201004,phase:2,pass,log,msg:'raw-uri-one',logdata:'%{REQUEST_URI_RAW}'\"\n",
+        "SecRule &QUERY_STRING \"@eq 1\" \"id:201005,phase:2,pass,log,msg:'query-one',logdata:'%{QUERY_STRING}'\"\n",
+        "SecRule &REQUEST_METHOD \"@eq 2\" \"id:201006,phase:1,pass,log,msg:'wrong-count'\"\n",
+    )).unwrap();
+    for (method, uri) in [
+        ("HEAD", "/library?edition=4"),
+        ("OPTIONS", "/library"),
+        ("GET", "/library?"),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+        assert!(ids.contains(&201001), "{method} {uri}: {ids:?}");
+        assert!(ids.contains(&201003), "{method} {uri}: {ids:?}");
+        assert!(ids.contains(&201004), "{method} {uri}: {ids:?}");
+        assert!(ids.contains(&201005), "{method} {uri}: {ids:?}");
+        assert!(!ids.contains(&201006));
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("method-one"));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(method));
+    }
+    for malformed in ["&REQUEST_METHOD:foo", "&QUERY_STRING.foo"] {
+        assert!(
+            Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecRule {malformed} \"@eq 1\" \"id:201007,phase:1,pass\"\n"
+                ))
+                .is_err()
+        );
+    }
+}
+
 fn run(rule: &str, request: Request<'_>) -> Outcome {
     Engine
         .load(&format!("SecRuleEngine On\n{rule}\n"))
@@ -528,6 +566,135 @@ fn request_header_count_string_equality_uses_decimal_bytes_and_transformations()
             rule_id: 119
         }
     );
+}
+
+#[test]
+fn anchored_response_name_counts_project_matching_occurrences_only() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/^X-Basket$/ "@ge 0" "id:895001,phase:1,pass,log,msg:'regex',logdata:'%{MATCHED_VAR}',setvar:TX.regex=%{MATCHED_VAR}""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:X-Basket "@ge 0" "id:895002,phase:1,pass,log,msg:'literal',logdata:'%{MATCHED_VAR}',setvar:TX.literal=%{MATCHED_VAR}""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/^x-basket$/ "@ge 0" "id:895003,phase:1,pass,log,msg:'case',logdata:'%{MATCHED_VAR}',setvar:TX.case=%{MATCHED_VAR}""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/(?-i)^X-Basket$/ "@ge 0" "id:895005,phase:1,pass,log,msg:'sensitive',logdata:'%{MATCHED_VAR}'""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/(?i)^X-Basket$/ "@ge 0" "id:895006,phase:1,pass,log,msg:'caseless',logdata:'%{MATCHED_VAR}'""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS "@ge 0" "id:895004,phase:1,pass,log,msg:'total',logdata:'%{MATCHED_VAR}'""#,
+        ))
+        .unwrap();
+    for (
+        headers,
+        expected_regex,
+        expected_literal,
+        expected_case,
+        expected_total,
+        expected_sensitive,
+        expected_caseless,
+    ) in [
+        (&[][..], "0", "0", "0", "0", "0", "0"),
+        (
+            &[Header {
+                name: b"X-Basket",
+                value: b"pear",
+            }][..],
+            "1",
+            "1",
+            "1",
+            "1",
+            "1",
+            "1",
+        ),
+        (
+            &[
+                Header {
+                    name: b"X-Basket",
+                    value: b"pear",
+                },
+                Header {
+                    name: b"X-Basket",
+                    value: b"",
+                },
+            ][..],
+            "2",
+            "2",
+            "2",
+            "2",
+            "2",
+            "2",
+        ),
+        (
+            &[Header {
+                name: b"x-basket",
+                value: b"plum",
+            }][..],
+            "1",
+            "1",
+            "1",
+            "1",
+            "0",
+            "1",
+        ),
+        (
+            &[Header {
+                name: b"X-Basket-Extra",
+                value: b"plum",
+            }][..],
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0",
+        ),
+    ] {
+        let mut tx = rules.transaction(Request::new("GET").with_response_headers(headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let logdata = |id| {
+            tx.messages()
+                .iter()
+                .find(|message| message.rule_id == id)
+                .and_then(|message| message.logdata.as_deref())
+        };
+        assert_eq!(logdata(895001), Some(expected_regex));
+        assert_eq!(logdata(895002), Some(expected_literal));
+        assert_eq!(logdata(895003), Some(expected_case));
+        assert_eq!(logdata(895005), Some(expected_sensitive));
+        assert_eq!(logdata(895006), Some(expected_caseless));
+        assert_eq!(logdata(895004), Some(expected_total));
+        assert_eq!(tx.tx_get("regex").unwrap(), Some(expected_regex.as_bytes()));
+        assert_eq!(
+            tx.tx_get("literal").unwrap(),
+            Some(expected_literal.as_bytes())
+        );
+    }
+
+    let delayed_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/^X-Basket$/ "@ge 0" "id:895010,phase:1,pass,log,msg:'early',logdata:'%{MATCHED_VAR}',setvar:TX.early=%{MATCHED_VAR}""#,
+            "\n",
+            r#"SecRule &RESPONSE_HEADERS_NAMES:/^X-Basket$/ "@ge 0" "id:895011,phase:2,pass,log,msg:'late',logdata:'%{MATCHED_VAR}',setvar:TX.late=%{MATCHED_VAR}""#,
+        ))
+        .unwrap();
+    let mut delayed = delayed_rules.transaction(Request::new("GET"));
+    delayed.process_request_headers().unwrap();
+    assert_eq!(delayed.tx_get("early").unwrap(), Some(b"0".as_slice()));
+    delayed
+        .attach_response_headers(&[Header {
+            name: b"X-Basket",
+            value: b"pear",
+        }])
+        .unwrap();
+    delayed.process_request_body().unwrap();
+    delayed.process_response_headers().unwrap();
+    assert_eq!(delayed.tx_get("late").unwrap(), Some(b"1".as_slice()));
+    let fresh = delayed_rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.tx_get("early").unwrap(), None);
+    assert_eq!(fresh.tx_get("late").unwrap(), None);
 }
 
 #[test]
@@ -1386,4 +1553,59 @@ fn named_post_count_round_messages_follow_phase_two_tx_state() {
         [Some("1"), Some("2"), Some("3")]
     );
     assert_eq!(tx.messages().last().unwrap().logdata.as_deref(), Some("3"));
+}
+
+#[test]
+fn request_protocol_count_is_a_single_scalar_across_phases_and_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule &REQUEST_PROTOCOL \"@eq 1\" \"id:204399,phase:1,pass,log,msg:'protocol-one',logdata:'%{MATCHED_VAR}',setvar:TX.protocol_count=%{MATCHED_VAR}\"\n",
+        "SecRule &REQUEST_PROTOCOL \"@eq 0\" \"id:204398,phase:1,pass,log,msg:'protocol-zero'\"\n",
+        "SecRule TX:protocol_count \"@streq 1\" \"id:204400,phase:2,pass,log,msg:'protocol-phase-two'\"\n",
+        "SecRule &REQUEST_PROTOCOL \"@eq 2\" \"id:204403,phase:1,pass,log,msg:'protocol-wrong-count'\"\n",
+        "SecRule &REQUEST_PROTOCOL \"@eq 1\" \"id:204401,phase:5,pass,log,msg:'protocol-phase-five'\"\n",
+    )).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"HEAD", b"/fruit/quince?label=yellow").with_protocol(b"1.0"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            vec![204399]
+        );
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("1"));
+        assert_eq!(
+            tx.readback(b"REQUEST_PROTOCOL").unwrap().unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"HTTP/1.0"
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().last().unwrap().rule_id, 204400);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().last().unwrap().rule_id, 204401);
+    }
+    let mut absent = rules.transaction(Request::with_uri(b"HEAD", b"/fruit/quince?label=yellow"));
+    assert_eq!(absent.readback(b"REQUEST_PROTOCOL").unwrap(), None);
+    absent.process_request_headers().unwrap();
+    assert_eq!(
+        absent
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        vec![204398]
+    );
+    for malformed in ["&REQUEST_PROTOCOL:foo", "&REQUEST_PROTOCOL.foo"] {
+        let invalid =
+            format!("SecRuleEngine On\nSecRule {malformed} \"@eq 1\" \"id:204402,phase:1,pass\"\n");
+        let error = Engine.load(&invalid).unwrap_err();
+        assert!(
+            error.to_string().contains("selector") || error.to_string().contains("count"),
+            "expected selector-specific error for {malformed}, got: {error}"
+        );
+    }
 }

@@ -8,6 +8,17 @@ import re
 from typing import Any
 
 
+def _immutable(value: Any) -> Any:
+    """Snapshot declaration values into recursively immutable receipt data."""
+    if isinstance(value, dict):
+        return tuple(sorted((str(k), _immutable(v)) for k, v in value.items()))
+    if isinstance(value, (list, tuple)):
+        return tuple(_immutable(v) for v in value)
+    if isinstance(value, set):
+        return frozenset(_immutable(v) for v in value)
+    return value
+
+
 @dataclass(frozen=True)
 class SourceIdentity:
     path: str | None
@@ -135,15 +146,15 @@ def admit(inventory: dict, native_rows: list, rust_rows: list,
                   "incomplete_or_duplicate_rows" if len(np) != 1 or len(rp) != 1 else
                   "missing_trusted_scope_binding")
         raw_test = p["test"] if isinstance(p["test"], dict) else {}
-        declared_fields = {name: {"status": "known", "value": value}
+        declared_fields = {name: ("known", _immutable(value))
                            for name, value in raw_test.items()}
         raw_case = raw_test.get("raw_case")
         expected = raw_case.get("expected") if isinstance(raw_case, dict) else raw_test.get("expected")
         if isinstance(expected, dict):
             for name, value in expected.items():
-                declared_fields["expected:" + str(name)] = {"status": "known", "value": value}
+                declared_fields["expected:" + str(name)] = ("known", _immutable(value))
         else:
-            declared_fields["expected"] = {"status": "unknown_or_unresolved", "value": None}
+            declared_fields["expected"] = ("unknown_or_unresolved", None)
         result.append(Admission(PositionReceipt(p["file_position"], p["case_position"],
             p["occurrence"], SourceIdentity(path if isinstance(path, str) else None,
                 digest if isinstance(digest, str) else None,

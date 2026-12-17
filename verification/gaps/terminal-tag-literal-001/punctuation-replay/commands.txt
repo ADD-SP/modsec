@@ -1,0 +1,5 @@
+Source-built isolated replay; project root /workspace, identical absolute fixture paths and manifest on both clients.
+g++ -std=c++17 verification/gaps/terminal-tag-literal-001/punctuation-replay/source/native.cpp $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib -o /tmp/t2006-native
+/tmp/t2006-native manifest.txt > verification/gaps/terminal-tag-literal-001/punctuation-replay/native.raw 2> verification/gaps/terminal-tag-literal-001/punctuation-replay/native.stderr
+RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example t2006_punctuation -- manifest.txt > verification/gaps/terminal-tag-literal-001/punctuation-replay/rust.raw 2> verification/gaps/terminal-tag-literal-001/punctuation-replay/rust.stderr
+Native is installed unmodified ModSecurity 3.0.17 (pkg-config 3.0.17); source archive SHA-256 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50. Rust/Cargo 1.100.1, g++ 14.2.0. No traffic or policy input; synthetic ordinary labels only.

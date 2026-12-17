@@ -1,0 +1,29 @@
+{
+  "snapshots": 36,
+  "matching_snapshots": 36,
+  "previously_differing_now_matching": 20,
+  "MSG_rows_per_client": 216,
+  "TX_rows_per_client": 2700,
+  "case_order": [
+    "original",
+    "positive",
+    "negative",
+    "duplicate",
+    "empty",
+    "missing",
+    "original_delayed",
+    "positive_delayed",
+    "negative_delayed",
+    "duplicate_delayed",
+    "empty_delayed",
+    "fresh"
+  ],
+  "native_load": "LOAD|9",
+  "rust_load": "LOAD|OK",
+  "native_phase_return_counts": {
+    "1": 36
+  },
+  "rust_phase_result_counts": {
+    "Continue": 36
+  }
+}

@@ -10,10 +10,169 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paired_transforms import CASES, paired_report, run_adapter
 import project_outcomes
-from replay_transformations import replay_entry
+import paired_report as report_module
+from replay_transformations import replay_entry, replay_bound_entry
 
 
 class PairedTransformTests(unittest.TestCase):
+    def test_source_bound_transform_replay_and_detached_inputs(self):
+        cases = [
+            {"name": "lowercase", "input": "ApPlE", "output": "apple"},
+            {"name": "lowercase", "input": "ApPlE", "output": "apple"},
+            {"name": "none", "input": "PeAr", "output": "PeAr"},
+        ]
+        source_bytes = json.dumps(cases, separators=(",", ":")).encode()
+        source = "synthetic/ordinal-binding.json"
+        def feeder(request):
+            operation, encoded = request.decode("ascii").strip().split("\t")
+            raw = bytes.fromhex(encoded)
+            return {"stdout": (raw.lower() if operation == "transform-lowercase" else raw).hex().encode()+b"\n",
+                    "stderr": b"", "returncode": 0}
+        rows = [replay_bound_entry(source_bytes, source, i, case, feeder)
+                for i, case in enumerate(cases)]
+        self.assertEqual([r["ordinal"] for r in rows], [0, 1, 2])
+        self.assertEqual([r["source_sha256"] for r in rows],
+                         [hashlib.sha256(source_bytes).hexdigest()] * 3)
+        self.assertEqual([r["actual_output_hex"] for r in rows],
+                         [b"apple".hex(), b"apple".hex(), b"PeAr".hex()])
+        discovery = {"cases": [{"category": "transformations", "source": source,
+            "ordinal": i, "sha256": rows[i]["source_sha256"], "case": case}
+            for i, case in enumerate(cases)]}
+        projected = project_outcomes.project(discovery, rows)
+        self.assertTrue(all(r["measurement_valid"] for r in projected))
+        with self.assertRaisesRegex(ValueError, "does not match source occurrence"):
+            replay_bound_entry(source_bytes, source, 0, cases[1] | {"input": "Pear"}, feeder)
+        with self.assertRaisesRegex(ValueError, "does not match source occurrence"):
+            replay_bound_entry(source_bytes, source, 0, {**cases[0], "output": True}, feeder)
+        with self.assertRaisesRegex(ValueError, "ordinal"):
+            replay_bound_entry(source_bytes, source, True, cases[0], feeder)
+
+    def test_invalid_expectation_echo_types_and_unassertable_equality_fail_closed(self):
+        # Exact minimal regression: JSON false must not echo source 0, and
+        # producer-declared equality must not become fixture equality absent bytes.
+        cases = [
+            {"name": "lowercase", "input": "ApPlE", "output": 0},
+            {"name": "lowercase", "input": "PeAr", "output": {"nested": [False]}},
+            {"name": "lowercase", "input": "PlUm"},
+            {"name": "lowercase", "input": "KiWi", "output": "kiwi"},
+        ]
+        source_bytes = json.dumps(cases, separators=(",", ":")).encode() + b"\n"
+        digest = hashlib.sha256(source_bytes).hexdigest()
+        source = "synthetic/invalid-expectations.json"
+        discovery = {"cases": [{"category": "transformations", "source": source,
+            "ordinal": i, "sha256": digest, "case": case} for i, case in enumerate(cases)]}
+
+        def feeder(request):
+            _op, encoded = request.decode("ascii").strip().split("\t")
+            actual = bytes.fromhex(encoded).lower()
+            return {"stdout": actual.hex().encode() + b"\n", "stderr": b"", "returncode": 0}
+
+        replayed = [replay_entry({"source": source, "ordinal": i, "case": case}, feeder,
+                                 trusted_source_bytes=source_bytes) for i, case in enumerate(cases)]
+        # False/0 and nested false/0 are not interchangeable in JSON metadata.
+        replayed[0]["expected_output_raw"] = False
+        replayed[1]["expected_output_raw"] = {"nested": [0]}
+        replayed[2]["actual_equals_expected"] = True
+        replayed[2]["assertion"] = "pass"
+        projected = project_outcomes.project(discovery, replayed)
+        self.assertTrue(all(row["measurement_valid"] for row in projected))
+        self.assertEqual([row["measured_output_hex"] for row in projected],
+                         [b"apple".hex(), b"pear".hex(), b"plum".hex(), b"kiwi".hex()])
+        self.assertEqual([row["producer_assertion_valid"] for row in projected], [False, False, False, True])
+        self.assertEqual([row["actual_equality"] for row in projected], [None, None, None, True])
+        self.assertEqual([row["expected_assertion_valid"] for row in projected], [False, False, False, True])
+        # An actual-vs-actual observation remains independent of source expectations.
+        report = report_module.report(discovery, None, {"side": "rust",
+            "producer": report_module.PRODUCERS["rust"], "source_sha256": digest, "rows": replayed})
+        self.assertEqual(report["comparisons"][0]["status"], "unavailable")
+        self.assertEqual(report["comparisons"][3]["rust"][0]["status"], "comparable")
+
+    def test_authenticated_replay_entry_composes_with_report_and_missing_sibling(self):
+        # Locally authored inert data is supplied as trusted bytes; no fixture
+        # path is opened. Its digest and ordinal are independently declared.
+        case = {"name": "lowercase", "input": "ApPlE"}
+        source_bytes = (json.dumps([case], separators=(",", ":")) + "\n").encode()
+        digest = hashlib.sha256(source_bytes).hexdigest()
+        source = "synthetic/in-memory-fruit.json"
+        discovery = {"cases": [{"category": "transformations", "source": source,
+            "ordinal": 0, "sha256": digest, "case": case}]}
+
+        def feeder(request):
+            operation, encoded = request.decode("ascii").strip().split("\t")
+            self.assertEqual(operation, "transform-lowercase")
+            actual = bytes.fromhex(encoded).lower()
+            return {"stdout": actual.hex().encode() + b"\n", "stderr": b"", "returncode": 0}
+
+        row = replay_entry({"source": source, "ordinal": 0, "case": case}, feeder,
+                           trusted_source_bytes=source_bytes)
+        self.assertEqual(row["source_sha256"], digest)
+        self.assertEqual(row["actual_output_hex"], b"apple".hex())
+        self.assertEqual(row["execution_state"], "observed")
+        self.assertEqual(row["assertion"], "not_asserted")
+        # replay_entry is specifically the Rust producer format. Keep the
+        # native stream absent rather than mislabelling a replay row as native.
+        stream = {"side": "rust", "producer": report_module.PRODUCERS["rust"],
+                  "source_sha256": digest, "rows": [row]}
+        result = report_module.report(discovery, None, stream)
+        comparison = result["comparisons"][0]
+        self.assertEqual(comparison["identity"], ("transformations", source, 0))
+        self.assertEqual(comparison["status"], "unavailable")
+        projected = comparison["rust"][0]
+        self.assertEqual(projected["status"], "comparable")
+        self.assertTrue(projected["measurement_valid"])
+        self.assertEqual(projected["measured_output_hex"], b"apple".hex())
+        self.assertFalse(projected["expected_assertion_valid"])
+        self.assertTrue(projected["producer_assertion_valid"])
+        self.assertEqual(projected["outcomes"][0]["actual_output_hex"], b"apple".hex())
+        self.assertEqual(result["accounting"]["unavailable_cases"], 1)
+        self.assertEqual(result["streams"]["rust"]["status"], "available")
+
+    def test_unattested_replay_entry_cannot_be_promoted_to_report_evidence(self):
+        # replay_entry deliberately cannot authenticate this in-memory source:
+        # preserve its None digest instead of promoting a declared digest.
+        cases = [
+            {"name": "lowercase", "input": "ApPlE", "output": "apple"},
+            {"name": "lowercase", "input": "Pear"},
+            {"name": "lowercase", "input": "PlUm", "output": None},
+            {"name": "lowercase", "input": "KiWi", "output": "wrong"},
+        ]
+        source_bytes = json.dumps(cases, separators=(",", ":")).encode() + b"\n"
+        digest = hashlib.sha256(source_bytes).hexdigest()
+        path = "synthetic/fruit.json"
+        discovery = {"cases": [{"category": "transformations", "source": path,
+            "ordinal": i, "sha256": digest, "case": case} for i, case in enumerate(cases)]}
+        def in_memory_adapter(request):
+            operation, encoded = request.decode("ascii").strip().split("\t")
+            self.assertEqual(operation, "transform-lowercase")
+            return {"stdout": bytes.fromhex(encoded).lower().hex().encode() + b"\n",
+                    "stderr": b"", "returncode": 0}
+        # Supply the actual locally-authored bytes, but omit the final newline
+        # used by the independently declared digest above. This keeps the
+        # positive replay authentication real while exercising a detached
+        # provenance mismatch without any file access.
+        detached_bytes = source_bytes.rstrip(b"\n")
+        self.assertNotEqual(hashlib.sha256(detached_bytes).hexdigest(), digest)
+        replayed_rows = [replay_entry({"source": path,
+            "ordinal": i, "case": case}, in_memory_adapter,
+            trusted_source_bytes=detached_bytes) for i, case in enumerate(cases)]
+        self.assertTrue(all(row["source_sha256"] == hashlib.sha256(detached_bytes).hexdigest()
+                            for row in replayed_rows))
+        self.assertEqual([row["actual_output_hex"] for row in replayed_rows],
+                         [b"apple".hex(), b"pear".hex(), b"plum".hex(), b"kiwi".hex()])
+        # replay_entry emits Rust-producer records: retain truthful attribution
+        # even though the detached digest makes their observations unusable.
+        # No native producer outcome is supplied or inferred here.
+        stream = {"side": "rust", "producer": report_module.PRODUCERS["rust"],
+                  "source_sha256": digest, "rows": replayed_rows}
+        result = report_module.report(discovery, None, stream)
+        self.assertTrue(all(row["status"] != "compared" for row in result["comparisons"]))
+        self.assertTrue(all(row["status"] == "unavailable" for row in result["comparisons"]))
+        self.assertEqual(result["streams"]["rust"]["status"], "available")
+        self.assertTrue(all(not any(item.get("measurement_valid") for item in row["native"]) for row in result["comparisons"]))
+        self.assertTrue(all(row["rust"][0]["outcomes"][0]["actual_output_hex"] in
+                            {b"apple".hex(), b"pear".hex(), b"plum".hex(), b"kiwi".hex()}
+                            for row in result["comparisons"]))
+
     def test_actual_producer_projection_and_paired_report_vertical_kat(self):
         case = {"type": "tfn", "name": "lowercase", "input": "ApPlE", "output": "apple"}
         source_bytes = (json.dumps([case], separators=(",", ":")) + "\n").encode()

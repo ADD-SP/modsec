@@ -1,0 +1,1378 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	18	
+CASE	1	pre-single	179743008259.919665
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	1	pre-single	1	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	pre-single	2	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810220	72657461696e65642d7175696e63652d70312d61742d7032	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	pre-single	3	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810220	72657461696e65642d7175696e63652d70312d61742d7032	
+MSG	810300	76616c75655f7033	7175696e6365
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810302	7175696e63655f7033	7175696e6365
+MSG	810320	72657461696e65642d7175696e63652d70312d61742d7033	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	present	7175696e6365
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	present	7175696e6365
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	1	pre-duplicate	179743008254.778908
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	1	pre-duplicate	1	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810103	6c79636865655f7031	6c7963686565
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	present	6c7963686565
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	pre-duplicate	2	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810103	6c79636865655f7031	6c7963686565
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810203	6c79636865655f7032	6c7963686565
+MSG	810220	72657461696e65642d7175696e63652d70312d61742d7032	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	present	6c7963686565
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	present	6c7963686565
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	pre-duplicate	3	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810103	6c79636865655f7031	6c7963686565
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810203	6c79636865655f7032	6c7963686565
+MSG	810220	72657461696e65642d7175696e63652d70312d61742d7032	
+MSG	810300	76616c75655f7033	7175696e6365
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810302	7175696e63655f7033	7175696e6365
+MSG	810303	6c79636865655f7033	6c7963686565
+MSG	810320	72657461696e65642d7175696e63652d70312d61742d7033	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	present	6c7963686565
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	present	6c7963686565
+TX	empty_p2	missing	
+TX	value_p3	present	7175696e6365
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	present	7175696e6365
+TX	lychee_p3	present	6c7963686565
+TX	empty_p3	missing	
+END
+CASE	1	between-single	179743008260.912499
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	1	between-single	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	1	between-single	2	1
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	between-single	3	1
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810300	76616c75655f7033	7175696e6365
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810302	7175696e63655f7033	7175696e6365
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	present	7175696e6365
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	present	7175696e6365
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	1	between-duplicate	179743008298.553109
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	1	between-duplicate	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	1	between-duplicate	2	1
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810203	6c79636865655f7032	6c7963686565
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	present	6c7963686565
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	between-duplicate	3	1
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810203	6c79636865655f7032	6c7963686565
+MSG	810300	76616c75655f7033	7175696e6365
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810302	7175696e63655f7033	7175696e6365
+MSG	810303	6c79636865655f7033	6c7963686565
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	present	6c7963686565
+TX	empty_p2	missing	
+TX	value_p3	present	7175696e6365
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	present	7175696e6365
+TX	lychee_p3	present	6c7963686565
+TX	empty_p3	missing	
+END
+CASE	1	missing	179743008292.890094
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	1	missing	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	missing	2	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	missing	3	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	1	pre-empty	179743008297.085014
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	1	pre-empty	1	1
+MSG	810100	76616c75655f7031	
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810104	656d7074795f7031	
+TX	value_p1	present	
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	present	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	pre-empty	2	1
+MSG	810100	76616c75655f7031	
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810104	656d7074795f7031	
+MSG	810200	76616c75655f7032	
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810204	656d7074795f7032	
+TX	value_p1	present	
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	present	
+TX	value_p2	present	
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	present	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	pre-empty	3	1
+MSG	810100	76616c75655f7031	
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810104	656d7074795f7031	
+MSG	810200	76616c75655f7032	
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810204	656d7074795f7032	
+MSG	810300	76616c75655f7033	
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810304	656d7074795f7033	
+TX	value_p1	present	
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	present	
+TX	value_p2	present	
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	present	
+TX	value_p3	present	
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	present	
+END
+CASE	1	between-empty	179743008221.004704
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	1	between-empty	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	1	between-empty	2	1
+MSG	810200	76616c75655f7032	
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810204	656d7074795f7032	
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	present	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	between-empty	3	1
+MSG	810200	76616c75655f7032	
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810204	656d7074795f7032	
+MSG	810300	76616c75655f7033	
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810304	656d7074795f7033	
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	present	
+TX	value_p3	present	
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	present	
+END
+CASE	1	pre-negative	179743008230.767817
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	1	pre-negative	1	1
+MSG	810100	76616c75655f7031	64757269616e
+MSG	810101	6e616d655f7031	582d4e6f7465
+TX	value_p1	present	64757269616e
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	pre-negative	2	1
+MSG	810100	76616c75655f7031	64757269616e
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810200	76616c75655f7032	64757269616e
+MSG	810201	6e616d655f7032	582d4e6f7465
+TX	value_p1	present	64757269616e
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	64757269616e
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	pre-negative	3	1
+MSG	810100	76616c75655f7031	64757269616e
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810200	76616c75655f7032	64757269616e
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810300	76616c75655f7033	64757269616e
+MSG	810301	6e616d655f7033	582d4e6f7465
+TX	value_p1	present	64757269616e
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	64757269616e
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	present	64757269616e
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	1	between-negative	179743008290.111218
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	1	between-negative	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	1	between-negative	2	1
+MSG	810200	76616c75655f7032	64757269616e
+MSG	810201	6e616d655f7032	582d4e6f7465
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	64757269616e
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	between-negative	3	1
+MSG	810200	76616c75655f7032	64757269616e
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810300	76616c75655f7033	64757269616e
+MSG	810301	6e616d655f7033	582d4e6f7465
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	64757269616e
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	present	64757269616e
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	1	fresh-final	179743008221.174370
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	1	fresh-final	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	fresh-final	2	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	1	fresh-final	3	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	2	pre-single	179743008217.425571
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	2	pre-single	1	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	pre-single	2	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810220	72657461696e65642d7175696e63652d70312d61742d7032	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	pre-single	3	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810220	72657461696e65642d7175696e63652d70312d61742d7032	
+MSG	810300	76616c75655f7033	7175696e6365
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810302	7175696e63655f7033	7175696e6365
+MSG	810320	72657461696e65642d7175696e63652d70312d61742d7033	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	present	7175696e6365
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	present	7175696e6365
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	2	pre-duplicate	179743008217.974822
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	2	pre-duplicate	1	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810103	6c79636865655f7031	6c7963686565
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	present	6c7963686565
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	pre-duplicate	2	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810103	6c79636865655f7031	6c7963686565
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810203	6c79636865655f7032	6c7963686565
+MSG	810220	72657461696e65642d7175696e63652d70312d61742d7032	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	present	6c7963686565
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	present	6c7963686565
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	pre-duplicate	3	1
+MSG	810100	76616c75655f7031	7175696e6365
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810102	7175696e63655f7031	7175696e6365
+MSG	810103	6c79636865655f7031	6c7963686565
+MSG	810120	72657461696e65642d7175696e63652d70312d61742d7031	
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810203	6c79636865655f7032	6c7963686565
+MSG	810220	72657461696e65642d7175696e63652d70312d61742d7032	
+MSG	810300	76616c75655f7033	7175696e6365
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810302	7175696e63655f7033	7175696e6365
+MSG	810303	6c79636865655f7033	6c7963686565
+MSG	810320	72657461696e65642d7175696e63652d70312d61742d7033	
+TX	value_p1	present	7175696e6365
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	present	7175696e6365
+TX	lychee_p1	present	6c7963686565
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	present	6c7963686565
+TX	empty_p2	missing	
+TX	value_p3	present	7175696e6365
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	present	7175696e6365
+TX	lychee_p3	present	6c7963686565
+TX	empty_p3	missing	
+END
+CASE	2	between-single	179743008269.575190
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	2	between-single	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	2	between-single	2	1
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	between-single	3	1
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810300	76616c75655f7033	7175696e6365
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810302	7175696e63655f7033	7175696e6365
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	present	7175696e6365
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	present	7175696e6365
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	2	between-duplicate	179743008267.898871
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	2	between-duplicate	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	2	between-duplicate	2	1
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810203	6c79636865655f7032	6c7963686565
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	present	6c7963686565
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	between-duplicate	3	1
+MSG	810200	76616c75655f7032	7175696e6365
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810202	7175696e63655f7032	7175696e6365
+MSG	810203	6c79636865655f7032	6c7963686565
+MSG	810300	76616c75655f7033	7175696e6365
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810302	7175696e63655f7033	7175696e6365
+MSG	810303	6c79636865655f7033	6c7963686565
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	7175696e6365
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	present	7175696e6365
+TX	lychee_p2	present	6c7963686565
+TX	empty_p2	missing	
+TX	value_p3	present	7175696e6365
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	present	7175696e6365
+TX	lychee_p3	present	6c7963686565
+TX	empty_p3	missing	
+END
+CASE	2	missing	179743008250.275365
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	2	missing	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	missing	2	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	missing	3	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	2	pre-empty	179743008253.588621
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	2	pre-empty	1	1
+MSG	810100	76616c75655f7031	
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810104	656d7074795f7031	
+TX	value_p1	present	
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	present	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	pre-empty	2	1
+MSG	810100	76616c75655f7031	
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810104	656d7074795f7031	
+MSG	810200	76616c75655f7032	
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810204	656d7074795f7032	
+TX	value_p1	present	
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	present	
+TX	value_p2	present	
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	present	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	pre-empty	3	1
+MSG	810100	76616c75655f7031	
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810104	656d7074795f7031	
+MSG	810200	76616c75655f7032	
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810204	656d7074795f7032	
+MSG	810300	76616c75655f7033	
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810304	656d7074795f7033	
+TX	value_p1	present	
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	present	
+TX	value_p2	present	
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	present	
+TX	value_p3	present	
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	present	
+END
+CASE	2	between-empty	17974300826.685058
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	2	between-empty	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	2	between-empty	2	1
+MSG	810200	76616c75655f7032	
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810204	656d7074795f7032	
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	present	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	between-empty	3	1
+MSG	810200	76616c75655f7032	
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810204	656d7074795f7032	
+MSG	810300	76616c75655f7033	
+MSG	810301	6e616d655f7033	582d4e6f7465
+MSG	810304	656d7074795f7033	
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	present	
+TX	value_p3	present	
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	present	
+END
+CASE	2	pre-negative	179743008222.486363
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	2	pre-negative	1	1
+MSG	810100	76616c75655f7031	64757269616e
+MSG	810101	6e616d655f7031	582d4e6f7465
+TX	value_p1	present	64757269616e
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	pre-negative	2	1
+MSG	810100	76616c75655f7031	64757269616e
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810200	76616c75655f7032	64757269616e
+MSG	810201	6e616d655f7032	582d4e6f7465
+TX	value_p1	present	64757269616e
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	64757269616e
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	pre-negative	3	1
+MSG	810100	76616c75655f7031	64757269616e
+MSG	810101	6e616d655f7031	582d4e6f7465
+MSG	810200	76616c75655f7032	64757269616e
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810300	76616c75655f7033	64757269616e
+MSG	810301	6e616d655f7033	582d4e6f7465
+TX	value_p1	present	64757269616e
+TX	name_p1	present	582d4e6f7465
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	64757269616e
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	present	64757269616e
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	2	between-negative	179743008239.808287
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	2	between-negative	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CALL	addResponseHeader	1
+CALL	addResponseHeader	1
+SNAP	2	between-negative	2	1
+MSG	810200	76616c75655f7032	64757269616e
+MSG	810201	6e616d655f7032	582d4e6f7465
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	64757269616e
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	between-negative	3	1
+MSG	810200	76616c75655f7032	64757269616e
+MSG	810201	6e616d655f7032	582d4e6f7465
+MSG	810300	76616c75655f7033	64757269616e
+MSG	810301	6e616d655f7033	582d4e6f7465
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	present	64757269616e
+TX	name_p2	present	582d4e6f7465
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	present	64757269616e
+TX	name_p3	present	582d4e6f7465
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+CASE	2	fresh-final	17974300825.689220
+CALL	processConnection	1
+CALL	processURI	1
+CALL	addRequestHeader	1
+SNAP	2	fresh-final	1	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	fresh-final	2	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END
+SNAP	2	fresh-final	3	1
+TX	value_p1	missing	
+TX	name_p1	missing	
+TX	quince_p1	missing	
+TX	lychee_p1	missing	
+TX	empty_p1	missing	
+TX	value_p2	missing	
+TX	name_p2	missing	
+TX	quince_p2	missing	
+TX	lychee_p2	missing	
+TX	empty_p2	missing	
+TX	value_p3	missing	
+TX	name_p3	missing	
+TX	quince_p3	missing	
+TX	lychee_p3	missing	
+TX	empty_p3	missing	
+END

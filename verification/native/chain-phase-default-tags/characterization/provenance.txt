@@ -1,0 +1,44 @@
+3.0.17
+-I/usr/local/include -lmodsecurity 
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  Cargo.lock
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so
+  $ ./configure --prefix=/usr/local --disable-static
+
+TASK_BASE e2ffdc5000108ad951f5d5de7d3b9c5760877522
+PRIMARY_STATUS
+
+EXPORTED_LOCK
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/labels1922-product/Cargo.lock
+
+NATIVE_COMPONENT_FLAGS
+DEFS = -DHAVE_CONFIG_H
+LIBS = 
+libmodsecurity_la_LIBADD = \
+
+NATIVE_HEADER_HASHES
+1f8f8331849b603d38ef6d2882f1a1e5708823d63c0c8161441c495c005a19db  /usr/local/include/modsecurity/modsecurity.h
+a025c9e233e2fd2f7fefc7bcaaaff62e938095a3f34acdce2859f98323b71691  /usr/local/include/modsecurity/transaction.h
+440bf1dc9fb85f525764d95f3948423349f65213d59d7df2374c2b32b1e878c7  /usr/local/include/modsecurity/rule_message.h
+
+LICENSE
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+crates/modsec/src/lib.rs expected=cd3977fb7a582866ba89a7b282eb447251c00c20
+exported=cd3977fb7a582866ba89a7b282eb447251c00c20
+crates/modsec/src/compile.rs expected=a5bce5b3a900da97e7b526696eaceb78f7cf14d6
+exported=a5bce5b3a900da97e7b526696eaceb78f7cf14d6
+crates/modsec/src/evaluate.rs expected=0db5c33b55f66225f8d28d3e42373f7cd17edb20
+exported=0db5c33b55f66225f8d28d3e42373f7cd17edb20

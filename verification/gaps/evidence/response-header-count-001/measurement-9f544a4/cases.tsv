@@ -1,0 +1,12 @@
+original	pre	X-Note=quince;Content-Type=persimmon;X-Note=lychee
+positive	pre	X-Basket=nectarine;Content-Type=text/plain
+negative	pre	X-Basket=pomelo;Content-Type=text/plain
+duplicate	pre	X-Basket=kumquat;Content-Type=text/plain;X-Basket=nectarine
+empty	pre	X-Basket=;Content-Type=text/plain
+missing	none	-
+original_delayed	between	X-Note=quince;Content-Type=persimmon;X-Note=lychee
+positive_delayed	between	X-Basket=nectarine;Content-Type=text/plain
+negative_delayed	between	X-Basket=pomelo;Content-Type=text/plain
+duplicate_delayed	between	X-Basket=kumquat;Content-Type=text/plain;X-Basket=nectarine
+empty_delayed	between	X-Basket=;Content-Type=text/plain
+fresh	none	-

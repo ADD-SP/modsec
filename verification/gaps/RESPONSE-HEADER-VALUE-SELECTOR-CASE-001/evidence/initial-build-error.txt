@@ -1,0 +1,10 @@
+/tmp/hpc-before/evidence/client.cpp: In function ‘void dump(modsecurity::Transaction&, const std::string&)’:
+/tmp/hpc-before/evidence/client.cpp:12:157: error: base operand of ‘->’ has non-pointer type ‘const modsecurity::RuleMessage’
+   12 | void dump(modsecurity::Transaction &tx,const std::string &label){std::cout<<"SNAP\t"<<label<<"\n";for(const auto &m:tx.m_rulesMessages)std::cout<<"MSG\t"<<m->m_rule.m_ruleId<<"\t"<<m->m_message<<"\t"<<m->m_data<<"\n";}
+      |                                                                                                                                                             ^~
+/tmp/hpc-before/evidence/client.cpp:12:183: error: base operand of ‘->’ has non-pointer type ‘const modsecurity::RuleMessage’
+   12 | void dump(modsecurity::Transaction &tx,const std::string &label){std::cout<<"SNAP\t"<<label<<"\n";for(const auto &m:tx.m_rulesMessages)std::cout<<"MSG\t"<<m->m_rule.m_ruleId<<"\t"<<m->m_message<<"\t"<<m->m_data<<"\n";}
+      |                                                                                                                                                                                       ^~
+/tmp/hpc-before/evidence/client.cpp:12:203: error: base operand of ‘->’ has non-pointer type ‘const modsecurity::RuleMessage’
+   12 | void dump(modsecurity::Transaction &tx,const std::string &label){std::cout<<"SNAP\t"<<label<<"\n";for(const auto &m:tx.m_rulesMessages)std::cout<<"MSG\t"<<m->m_rule.m_ruleId<<"\t"<<m->m_message<<"\t"<<m->m_data<<"\n";}
+      |                                                                                                                                                                                                           ^~

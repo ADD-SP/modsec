@@ -412,17 +412,29 @@ fn malformed_macro_names_in_global_assignment_are_typed_load_errors() {
         assert_eq!(error.line(), 3);
     }
 
-    // A supported built-in macro in the same assignment context remains
-    // accepted, and unrelated macro contexts are not newly validated.
+    // A supported built-in macro in the assignment context remains accepted.
     assert!(
         Engine
             .load(concat!(
                 "SecRuleEngine On\n",
                 "SecAction \"id:217124,phase:1,initcol:global=fruit,pass,nolog\"\n",
                 "SecAction \"id:217125,phase:1,pass,nolog,setvar:GLOBAL.copy=%{REQUEST_METHOD}\"\n",
-                "SecAction \"id:217126,phase:1,pass,nolog,msg:'%{UNRECOGNIZED.quince}'\"\n",
             ))
             .is_ok()
+    );
+    // Ordinary retained messages reject an unrecognized bare scalar at load;
+    // dotted dynamic references remain outside this narrow validation.
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:217126,phase:1,pass,nolog,msg:'%{UNRECOGNIZED}'\"\n",
+        ))
+        .unwrap_err();
+    assert_eq!(error.line(), 2);
+    assert!(
+        error
+            .to_string()
+            .contains("unknown retained-text macro family")
     );
 }
 

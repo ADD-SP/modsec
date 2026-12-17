@@ -11,6 +11,16 @@ import extract
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_json_echo_comparison_is_recursive_and_type_sensitive(self):
+        equal = projection._typed_json_equal
+        self.assertFalse(equal(False, 0))
+        self.assertFalse(equal(True, 1))
+        self.assertFalse(equal({"x": [False]}, {"x": [0]}))
+        self.assertTrue(equal({"x": [True, None]}, {"x": [True, None]}))
+        self.assertFalse(equal({}, {"x": None}))  # absent differs from explicit null
+        self.assertFalse(equal("", None))          # empty differs from absence/null
+        self.assertTrue(equal("", ""))
+
     def test_known_unsupported_ordinal_remains_in_declaration_view(self):
         discovery = {"ordinal_base": 0, "files": [{"category": "operators", "path": "operators/fruit.json",
             "status": "discovered", "sha256": "immutable", "cases": [
@@ -140,10 +150,38 @@ class ProjectionTests(unittest.TestCase):
             "assertion": "invalid_expectation", "adapter_error": None}
         row = projection.declaration_view(discovered, [producer])["rows"][0]
         self.assertTrue(row["measurement_valid"])
-        self.assertFalse(row["expected_assertion_valid"])
+        self.assertTrue(row["expected_assertion_valid"])
+        self.assertFalse(row["producer_assertion_valid"])
         self.assertEqual(row["status"], "unreliable")
         self.assertEqual(row["measured_output_hex"], b"apple".hex())
         self.assertTrue(row["actual_equality"])
+
+    def test_transform_observations_cannot_change_source_assertion_denominator(self):
+        discovery = {"cases": [
+            {"category": "transformations", "source": "transformations/fruit.json", "ordinal": 0,
+             "sha256": "digest", "case": {"name": "lowercase", "input": "Apple"}},
+            {"category": "transformations", "source": "transformations/fruit.json", "ordinal": 1,
+             "sha256": "digest", "case": {"name": "lowercase", "input": "Pear", "output": None}},
+        ]}
+        before = projection.declaration_view(discovery)
+        self.assertEqual(before["denominators"]["expected_assertion_valid"], 0)
+        def observation(ordinal, word):
+            input_bytes = word.encode()
+            return {"category": "transformations", "source": "transformations/fruit.json",
+                "ordinal": ordinal, "id": f"transformations:transformations/fruit.json#{ordinal}",
+                "source_sha256": "digest", "input_hex": input_bytes.hex(),
+                "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                "conversion_evidence": "upstream_json2bin_v1", "expected_output_state": "missing" if ordinal == 0 else "invalid_expected_output",
+                "expected_output_raw": None if ordinal == 0 else None,
+                "expected_output_hex": None, "actual_output_hex": word.lower().encode().hex(),
+                "actual_equals_expected": None, "assertion": "not_asserted" if ordinal == 0 else "invalid_expectation",
+                "adapter_error": None}
+        after = projection.declaration_view(discovery, [observation(0, "Apple"), observation(1, "Pear")])
+        self.assertEqual(after["denominators"]["expected_assertion_valid"], 0)
+        self.assertEqual(after["denominators"]["measurement_valid"], 2)
+        self.assertTrue(all(not row["expected_assertion_valid"] for row in after["rows"]))
+        self.assertEqual(after["rows"][0]["measured_output_hex"], b"apple".hex())
+        self.assertEqual(after["rows"][1]["measured_output_hex"], b"pear".hex())
 
     def test_paired_operator_actual_verdicts_survive_two_failed_assertions(self):
         discovery = {"cases": [

@@ -1,0 +1,6 @@
+libpcre2-8=10.46
+yajl=2.1.0
+libxml-2.0=2.9.14
+lmdb=0.9.31
+libcurl=8.14.1
+geoip=1.6.12

@@ -463,3 +463,217 @@ fn phase_five_direct_body_selectors_are_empty_when_phase_four_is_skipped() {
     assert_eq!(tx.response_body(), Some(&b"pear"[..]));
     assert_eq!(tx.retained_response_body(), Some(&b""[..]));
 }
+
+#[test]
+fn segmented_response_body_coalesces_for_phase_four_and_readback() {
+    use modsec::{RequestBodyBuffer, RequestBodySegments, ResponseSegmentError};
+    let rules = rules("ProcessPartial");
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&headers)
+            .with_response_status(200),
+    );
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let a = b"pe";
+    let b = b"ar";
+    let mut pieces = RequestBodySegments::new();
+    pieces.append(a).unwrap();
+    pieces.append(b).unwrap();
+    let mut storage = RequestBodyBuffer::new();
+    tx.submit_response_body_segments(&pieces, &mut storage)
+        .unwrap();
+    assert_eq!(tx.response_body(), Some(&b"pear"[..]));
+    assert_eq!(tx.response_status(), Some(200));
+    assert_eq!(tx.retained_response_body(), Some(&b"pear"[..]));
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("PEAR"))
+    );
+    let mut retry_storage = RequestBodyBuffer::new();
+    retry_storage.append(b"preserve").unwrap();
+    assert!(matches!(
+        tx.submit_response_body_segments(&pieces, &mut retry_storage),
+        Err(ResponseSegmentError::Attachment(
+            ResponseAttachmentError::PhaseAlreadyProcessed
+        ))
+    ));
+    assert_eq!(retry_storage.as_slice(), b"preserve");
+}
+
+#[test]
+fn one_segment_response_body_borrows_without_copying() {
+    use modsec::{RequestBodyBuffer, RequestBodySegments};
+    let rules = rules("ProcessPartial");
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&headers)
+            .with_response_status(200),
+    );
+    tx.process_response_headers().unwrap();
+    let segment = String::from("pear");
+    let mut segments = RequestBodySegments::new();
+    segments.append(segment.as_bytes()).unwrap();
+    let mut storage = RequestBodyBuffer::new();
+    tx.submit_response_body_segments(&segments, &mut storage)
+        .unwrap();
+    assert_eq!(tx.response_body().unwrap().as_ptr(), segment.as_ptr());
+    tx.process_response_body().unwrap();
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|message| message.message.as_deref() == Some("PEAR"))
+    );
+}
+
+#[test]
+fn segmented_response_empty_and_absent_remain_distinct_and_duplicate_is_typed() {
+    use modsec::{RequestBodyBuffer, RequestBodySegments, ResponseSegmentError};
+    let rules = rules("ProcessPartial");
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut absent = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    absent.process_response_headers().unwrap();
+    assert_eq!(absent.response_body(), None);
+    let mut pieces = RequestBodySegments::new();
+    pieces.append(b"").unwrap();
+    let mut storage = RequestBodyBuffer::new();
+    absent
+        .submit_response_body_segments(&pieces, &mut storage)
+        .unwrap();
+    assert_eq!(absent.response_body(), Some(&b""[..]));
+    let mut retry_storage = RequestBodyBuffer::new();
+    retry_storage.append(b"preserve").unwrap();
+    assert!(matches!(
+        absent.submit_response_body_segments(&pieces, &mut retry_storage),
+        Err(ResponseSegmentError::Attachment(
+            ResponseAttachmentError::AlreadyAttached
+        ))
+    ));
+    assert_eq!(retry_storage.as_slice(), b"preserve");
+}
+
+#[test]
+fn selected_absent_response_body_matches_phase_four_empty_but_stays_absent() {
+    use modsec::{HostStateObservation, Observer, PhaseCallObservation, PhaseEvent};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Debug, Default)]
+    struct Calls(Arc<Mutex<Vec<String>>>);
+    impl Observer for Calls {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_host_state(&self, event: HostStateObservation) {
+            self.0
+                .lock()
+                .unwrap()
+                .push(format!("HOST {:?}", event.state));
+        }
+        fn on_phase_call(&self, event: PhaseCallObservation) {
+            self.0
+                .lock()
+                .unwrap()
+                .push(format!("CALL {:?}", event.phase));
+        }
+    }
+
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecRule RESPONSE_BODY \"@rx ^$\" \"id:991206,phase:4,pass,log,msg:'empty4'\"\nSecAction \"id:991207,phase:5,pass,log,msg:'body=%{RESPONSE_BODY}'\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let observer = Calls::default();
+    let observed_rules = rules.clone().with_phase_observer(observer.clone());
+    for status in [200, 204] {
+        observer.0.lock().unwrap().clear();
+        let mut absent = observed_rules.transaction(
+            Request::new("GET")
+                .with_response_status(status)
+                .with_response_headers(&headers),
+        );
+        absent.process_response_headers().unwrap();
+        assert_eq!(absent.response_body(), None);
+        assert_eq!(absent.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(absent.response_body(), None);
+        assert_eq!(absent.retained_response_body(), None);
+        assert_eq!(absent.process_logging().unwrap(), Outcome::Continue);
+        let messages: Vec<_> = absent
+            .messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect();
+        assert_eq!(messages, ["empty4", "body="]);
+        let observations = observer.0.lock().unwrap();
+        assert!(
+            !observations
+                .iter()
+                .any(|line| line.contains("ResponseBodySubmitted"))
+        );
+        assert_eq!(
+            observations
+                .iter()
+                .filter(|line| line.starts_with("CALL"))
+                .count(),
+            3
+        );
+    }
+
+    let mut empty = observed_rules.transaction(
+        Request::new("GET")
+            .with_response_status(200)
+            .with_response_headers(&headers),
+    );
+    empty.process_response_headers().unwrap();
+    empty.submit_response_body(&[]).unwrap();
+    empty.process_response_body().unwrap();
+    assert_eq!(empty.response_body(), Some(&b""[..]));
+    empty.process_logging().unwrap();
+    let messages: Vec<_> = empty
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect();
+    assert_eq!(messages, ["empty4", "body="]);
+
+    // A missing or non-selected MIME type and disabled response access do not
+    // synthesize an empty phase-four body. Host absence remains unchanged.
+    let csv_headers = [Header {
+        name: b"Content-Type",
+        value: b"text/csv",
+    }];
+    for (headers, access) in [
+        (Some(&csv_headers[..]), true),
+        (None, true),
+        (Some(&headers[..]), false),
+    ] {
+        let config = format!(
+            "SecRuleEngine On\nSecResponseBodyAccess {}\nSecResponseBodyMimeType text/plain\nSecRule RESPONSE_BODY \"@rx ^$\" \"id:991208,phase:4,pass,log,msg:'empty4'\"\n",
+            if access { "On" } else { "Off" }
+        );
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules
+            .transaction(Request::new("GET").with_response_headers(headers.unwrap_or_default()));
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        assert_eq!(tx.response_body(), None);
+        assert!(
+            !tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("empty4"))
+        );
+    }
+}

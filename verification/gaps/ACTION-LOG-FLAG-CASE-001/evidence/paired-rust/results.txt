@@ -1,0 +1,13 @@
+Paired public Rust client evidence (offline synthetic fixtures)
+
+These are two separately recorded runs; do not treat them as one identical fixture comparison. Both used the same public client source (client.rs), public Engine/Request/transaction/process_request_headers/messages API, and command form:
+
+  cargo run --quiet --manifest-path /tmp/logclient/Cargo.toml -- /tmp/logclient/fixture.conf
+
+The Cargo manifest's modsec dependency path was switched between the old public checkout and the PR checkout. The old checkout endpoint was programmatically printed from /opt/tasks/T-1807 and verified as 1ea7a2698df212c8b26103a1d5bf4cb515a726e3.
+
+Run A (earlier capture): fixture was reported as native-capture.tar.gz:fixtures/000-review-Log.conf, SHA-256 b960530f4f99660dedf3b1cd52b94967c2605616bee046be68766b0a34330c34. Old endpoint 1ea7a2698df212c8b26103a1d5bf4cb515a726e3; new endpoint 8ce72dfffbad5ac09ced56ab412a3bbd5e6da206. Raw old stdout: LOAD ERR line 2: unsupported action `Log`. Raw new stdout: PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"]; PATCH result=Ok(Continue) messages=[]; PUT result=Ok(Continue) messages=["981310|case lychee|crate=salak"].
+
+Run B (follow-up): reported fixture spelling was `LoG` with msg `case lychee`, logdata `crate=salak`, method match PUT. The follow-up reported old endpoint 1ea7a2698df212c8b26103a1d5bf4cb515a726e3 and new endpoint 8c689036881dd899e2adc8ba17483aa5990dcc4b. Raw old stdout: OLD ENDPOINT:1ea7a2698df212c8b26103a1d5bf4cb515a726e3; LOAD ERR line 2: unsupported action `LoG`. Raw new stdout: NEW ENDPOINT:8c689036881dd899e2adc8ba17483aa5990dcc4b; PUT Ok(Continue) ["981310|case lychee|crate=salak"]; PATCH Ok(Continue) []; PUT Ok(Continue) ["981310|case lychee|crate=salak"].
+
+Evidence limitation: the follow-up transcript asserted same fixture bytes but did not preserve its fixture file or independently compute its hash. Its stated LoG spelling conflicts with Run A's Log spelling, and the endpoint differs. Therefore this record does NOT claim the runs used identical bytes, nor does it use Run B as exact current-head comparison evidence. Run A's new endpoint predates current PR head. The summary is limited to these separately reported executions; exact current-head paired fixture replay remains unverified. The native capture is retained separately at ../native-capture.tar.gz; this client evidence is not a replay of its 156 fixtures or a full native comparison. No broad compatibility claim.

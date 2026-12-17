@@ -1,0 +1,8 @@
+# RESPONSE-HEADER-REGEX-READBACK-001
+
+- **Category/status:** evaluator compatibility regression; implementation added on PR #923, independent confirmation pending.
+- **Scope:** ordinary `RESPONSE_HEADERS` value and `RESPONSE_HEADERS_NAMES` name selection with anchored `/^X-Note$/`; inert pass/log label observations only.
+- **Discovered:** integrated `bc276b674a61fc0e181fde87e66ad4cba6900965`; original public evidence: PR #901 comment #7773216061. Exact original archived fixture bytes were unavailable; designer measurements preserve published configurations and mark equivalent inputs as new.
+- **Minimal behavior:** duplicate `X-Note` response fields with values `quince` and `lychee`; anchored selector loaded but did not produce expected matching fruit-label readback compared with literal selector. The preserved native measurements, fixtures, inputs, commands and outputs are in `verification/evidence/T1825/` (artifact 73a725be-9ff7-4a75-89a8-9b3c01af48f1). Native results show exact and pattern selectors agree for the published fixtures; a new equivalent duplicate fixture exposes an adjacent ordinary candidate-order distinction (`@rx .*` exact returns quince, regex returns lychee), recorded separately and not generalized or changed here.
+- **Implementation:** PR #923 routes response-header value family into the existing compiled selector/matcher path. Permanent Rust tests cover values and names, malformed declaration rejection, preattached and between-phase timing, and fresh transaction isolation. Count-operator behavior is explicitly outside scope.
+- **Verification:** targeted Rust results and paired Rust-v-native results must be appended by author/reviewers before this gap can close. This record is not independent verification or closure.

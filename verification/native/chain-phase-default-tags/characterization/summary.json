@@ -1,0 +1,306 @@
+[
+  {
+    "case": "phase-one-three",
+    "members": 3,
+    "phase": 1,
+    "native": [
+      "cranberry",
+      "fig",
+      "cranberry",
+      "plum",
+      "cranberry",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "fig",
+      "plum",
+      "satsuma"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "public-chain-min",
+    "members": 2,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "cranberry",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "satsuma"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "standalone-default",
+    "members": 1,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "satsuma"
+    ],
+    "equal_tags": true
+  },
+  {
+    "case": "standalone-repeat-default",
+    "members": 1,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "cranberry",
+      "guava",
+      "satsuma",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "cranberry",
+      "guava",
+      "satsuma",
+      "satsuma"
+    ],
+    "equal_tags": true
+  },
+  {
+    "case": "three-all-local",
+    "members": 3,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "fig",
+      "cranberry",
+      "plum",
+      "cranberry",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "fig",
+      "plum",
+      "satsuma"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "three-default",
+    "members": 3,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "cranberry",
+      "cranberry",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "satsuma"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "three-last-only",
+    "members": 3,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "fig",
+      "cranberry",
+      "cranberry"
+    ],
+    "rust_base": [
+      "cranberry",
+      "fig"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "three-middle-only",
+    "members": 3,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "cranberry",
+      "plum",
+      "cranberry"
+    ],
+    "rust_base": [
+      "cranberry",
+      "plum"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "three-multiple-default",
+    "members": 3,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "guava",
+      "fig",
+      "cranberry",
+      "guava",
+      "plum",
+      "cranberry",
+      "guava",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "guava",
+      "fig",
+      "plum",
+      "satsuma"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "three-multiple-late",
+    "members": 3,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "guava",
+      "fig",
+      "cranberry",
+      "guava",
+      "plum",
+      "cranberry",
+      "guava",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "guava",
+      "fig",
+      "plum",
+      "satsuma"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "three-no-default",
+    "members": 3,
+    "phase": 2,
+    "native": [
+      "fig",
+      "plum",
+      "satsuma"
+    ],
+    "rust_base": [
+      "fig",
+      "plum",
+      "satsuma"
+    ],
+    "equal_tags": true
+  },
+  {
+    "case": "two-all-local",
+    "members": 2,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "plum",
+      "cranberry",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "plum",
+      "satsuma"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "two-child-only",
+    "members": 2,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "plum",
+      "cranberry"
+    ],
+    "rust_base": [
+      "cranberry",
+      "plum"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "two-default-late",
+    "members": 2,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "cranberry",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "satsuma"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "two-default",
+    "members": 2,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "cranberry",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "satsuma"
+    ],
+    "equal_tags": false
+  },
+  {
+    "case": "two-no-default",
+    "members": 2,
+    "phase": 2,
+    "native": [
+      "plum",
+      "satsuma"
+    ],
+    "rust_base": [
+      "plum",
+      "satsuma"
+    ],
+    "equal_tags": true
+  },
+  {
+    "case": "two-repeat-default",
+    "members": 2,
+    "phase": 2,
+    "native": [
+      "cranberry",
+      "cranberry",
+      "guava",
+      "plum",
+      "plum",
+      "cranberry",
+      "cranberry",
+      "guava",
+      "satsuma",
+      "satsuma"
+    ],
+    "rust_base": [
+      "cranberry",
+      "cranberry",
+      "guava",
+      "plum",
+      "plum",
+      "satsuma",
+      "satsuma"
+    ],
+    "equal_tags": false
+  }
+]

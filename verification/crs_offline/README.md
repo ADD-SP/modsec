@@ -424,6 +424,12 @@ one shared load. The report emits only aggregate metadata and digests.
 
 #### Retained measured fields and T1050 correction
 
+#### Two-producer fruit retained-label KAT
+
+The synthetic public-native fixture is also routed through the ordinary `convert_native` entry point, then into the existing paired report alongside the checked-in Rust stage producer. The adapter validates observed return records, engine states, transaction IDs, message positions and snapshot/message counts before setting availability fields. Reproduce the locked fixture run with:
+`PYTHONPATH=verification/crs_offline python3 -m unittest test_producer_conversion.ProducerConversionTests.test_two_measured_fruit_producers_join_without_invented_load_receipts`.
+The broader scoped regression is `PYTHONPATH=verification/crs_offline python3 -m unittest test_producer_conversion test_paired_report`. Evidence and limitations are in `verification/gaps/CRS-RETAINED-FRUIT-PAIR-001.md`; these synthetic observations do not supply load/association receipts, so comparisons remain unavailable. No compatibility, authenticity, or coverage claim is made.
+
 The earlier #768 implementation joined the measured process/load identities but retained only a subset of each client’s aggregate. That loss made the joined result insufficient to review complete phase counts, ID digest, chain totals, and effective settings. `actual_same_load.fields()` now requires exactly one well-formed instance of every required field and keeps the complete observation on that original instance: all phase-array entries (including whitespace-separated Rust/native forms), the SHA-256 key, chain count, and five effective Rust settings. Contradictory duplicates, malformed values, and partial settings fail closed; parsing does not fill values from the declaration. Unavailable native read receipts and provenance remain explicitly unavailable, and no source provenance or parity is inferred from aggregate counts.
 
 Run the exact-format synthetic KATs with `python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'` and association regressions with `python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`. The KATs exercise complete Rust and native client records and missing, malformed, duplicate, and contradictory-field negatives. The retained §5.5 record is `verification/gaps/T1050-startup-aggregate-retention.md`. Actual joined output is restricted to the reviewed fixed-profile startup load-only clients; no scenario content or transactions are read or run.
@@ -471,3 +477,49 @@ python3.11 -m venv .venv
 python -m pip install --requirement requirements.txt
 python -m unittest discover -s . -p 'test_producer_conversion.py'
 ```
+
+### Cross-adapter admission boundary (unavailable)
+
+Converted positions in this adapter are not admitted by `verification/reference-regression/inventory_report.py`'s `receipt_admission.admit`. The interfaces do not share a declared identity/position contract: this adapter uses its own inventory and producer-association shape, while reference-regression admission requires `files[].tests[].identity` and paired native/Rust row envelopes. No checked converter-to-admission bridge supplies side-specific source, stage, and registration evidence. Consequently these converted positions remain unavailable for reference-regression receipt admission; no field renaming or inferred identity is performed. The first missing boundary is an explicit typed mapping from converted position records to retained inventory positions, validated against each side's actual source identity/digest and stage evidence. This is not a suite result.
+
+The scoped negative-boundary component KAT is `python3 verification/reference-regression/test_cross_adapter_admission_kat.py` (one test; passed). It calls the current `_identity` and `inventory_report.report` interfaces with hand-authored synthetic fruit records, confirms that the converted-side identity has no admitted inventory join, and checks the receipt's unpaired/ambiguous disposition. It does not call the converter/binder pipeline or implement the missing bridge, and establishes no positive cross-adapter admission, engine behavior, or suite coverage.
+## Native retained-message observations
+
+Current native transcript conversion preserves each supplied `RETAIN` record, in order, as `stored_messages` with rule ID, transaction ID, phase and original message hex bytes. `actual_ordered_ids` remains the existing ID-only projection/judgment. Callback `log` records remain separately available as `callback_logs`; the converter makes no equivalence claim between callback and retained channels. Hex framing is validated, but empty bytes are preserved. This is transcript conversion evidence only; it does not authenticate a producer or establish undocumented Rust-side behavior. See `verification/gaps/CRS-RETAINED-BYTES-001.md`.
+
+The earlier broad discovery disclosed three failures outside this focused check. Their tested revision, test identities, command/environment limits and unknown causes are recorded as open verification issues in `verification/gaps/CRS-RETAINED-BYTES-001.md`; they are not suite credit and were not rerun during the scoped follow-up.
+
+### Optional supplied retained-message labels
+
+`convert_rust(raw, source, retained_messages=...)` accepts only an explicit caller-supplied sequence of inert data records (`stage_ordinal`, `position`, `phase="LOGGING"`, `rule_id`, nonempty `label`). It validates exact positional correspondence to transcript IDs, including repeated IDs, then carries the separate channel through load binding and paired reporting. Omitting the argument means unavailable; supplying `[]` means an explicitly observed empty sequence (valid only where the ID list is empty). This channel never derives bytes from bridge output, callback text, rule messages, or engine execution; it does not establish authenticity or alter ID-only comparisons. KAT: `python3 -m unittest test_producer_conversion test_paired_report` from this directory.
+
+### Legacy schema compatibility correction
+
+The initial opt-in implementation added default keys to report observations without an explicit retained-message channel. The corrected implementation preserves the exact prior observation key set on that path; retained-message keys appear only when the Rust converter receives an explicit observation argument. Independent static counting found **11 + 20 = 31** test methods in the two named modules; an earlier 11 + 21 statement was erroneous. Of 23 independent legacy-shaped differential observations, 11 had the unintended added keys (not behavior/judgment changes); 12 were byte-identical. This correction removes the keys when unavailable. Historical discovery failures remain unknown and unclassified; they were not rerun and receive no suite credit.
+
+### Retained Rust message bridge KAT
+
+`python3 -m unittest test_producer_conversion` includes an isolated integration KAT that runs the built `modsec-unit-replay --stage --retain-v1` executable on internally authored fruit-only phase-1 rules and two fresh transactions. Its actual transcript passes through `convert_rust` and `paired_report`; the fixture asserts actual stored message bytes, ordered repeated tags, a present empty tag vector distinct from omitted tags, transaction-local IDs, and a no-match empty observation. It does not invent the native side: the report's paired comparison remains unavailable. This is a local producer/decoder/report regression, not suite credit or an engine compatibility claim. §6.4 affected object: verification `modsec-unit-replay` stage producer; no unsafe was added or changed.
+
+### Native retained-fruit report receipts
+
+The fixed native retained-fruit conversion path carries measured load input bytes,
+load return, load-instance label, and transaction ID into each paired-report
+observation. These are raw producer observations, not inventory identity or proof
+of profile equivalence. Without independent binding evidence, the report keeps
+actual comparisons unavailable. The integration KAT asserts preservation through
+conversion and reporting.
+
+### Supplied Rust load and transaction receipts (synthetic consumer)
+
+`bind_rust_receipt_bundle(rows, bundle)` binds a caller-supplied
+`modsec-rust-load-receipts-v1` object: an exact `source_identity` (path, SHA-256, and source ordinal) matching every supplied Rust row, one exact load input (hex, where `""`
+means explicitly empty and a missing field is invalid), one successful load
+instance, and one transaction receipt per stage ordinal tied to that instance.
+It preserves these inert supplied values on converted Rust rows and through
+`paired_report`. This is not producer output or a measurement claim. The report
+keeps comparison unavailable unless the independent inventory declaration,
+profile, startup observations, and transaction linkage also validate. Legacy
+rows without receipts retain their former shape and receive no fabricated
+receipt. Synthetic KAT: `python3 -m unittest test_producer_conversion
+test_paired_report` from this directory.

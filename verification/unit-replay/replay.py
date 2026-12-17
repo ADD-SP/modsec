@@ -125,6 +125,20 @@ def decode_expectation(raw):
     return None, "invalid_data_expectation"
 
 
+def expectation_state(case):
+    """Classify the source expectation without conflating JSON types."""
+    if "ret" not in case:
+        return "missing"
+    raw = case["ret"]
+    if raw is None:
+        return "null"
+    if type(raw) is int and raw in (0, 1):
+        return "declared"
+    if type(raw) is bool or isinstance(raw, str):
+        return "unsupported"
+    return "malformed"
+
+
 def parse_stream_response(raw, returncode=0):
     """Parse one complete wire record, including its required LF terminator."""
     if returncode or not raw:
@@ -249,12 +263,19 @@ def main():
             observation = result["observation"]
             error = result["adapter_error"]
             expected_raw = case.get("ret")
+            expected_state = expectation_state(case)
             expected, expectation_error = decode_expectation(expected_raw)
+            if expected_state == "missing":
+                expectation_error = "missing_expectation"
+            elif expected_state == "null":
+                expectation_error = "null_expectation"
+            elif expected_state in ("unsupported", "malformed"):
+                expectation_error = f"{expected_state}_expectation"
             if expectation_error:
-                error = expectation_error if error is None else f"{error};{expectation_error}"
                 verdict = "invalid_expectation"
             else:
-                verdict = ("pass" if observation == expected else "fail") if observation is not None else "not_asserted"
+                verdict = (("pass" if observation == expected else "fail")
+                           if observation is not None and error is None else "not_asserted")
             counts["supported" if case.get("name") in SUPPORTED else "unsupported"] += 1
             if error and error.startswith("invalid_data"): counts["invalid_data"] += 1
             counts["observed"] += observation is not None
@@ -273,7 +294,9 @@ def main():
                 "effective_param_hex": encode(case.get("param")),
                 "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
                 "expected_raw": expected_raw,
+                "expected_state": expected_state,
                 "expected": expected, "observation": observation, "assertion": verdict,
+                "assertion_error": expectation_error,
                 "adapter_error": error,
                 "adapter_returncode": result.get("adapter_returncode"),
                 "adapter_stderr": result.get("adapter_stderr"),

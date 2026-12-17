@@ -1,0 +1,2 @@
+SecRuleEngine On
+SecRule &REQUEST_PROTOCOL "@eq 1" "id:240001,phase:1,pass,log,t:none,msg:'protocol-count-one',logdata:'%{REQUEST_PROTOCOL}'"

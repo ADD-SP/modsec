@@ -1,0 +1,5 @@
+/workspace/verification/gaps/terminal-tag-literal-001/punctuation-replay/inputs/public-colon.conf|PUT
+/workspace/verification/gaps/terminal-tag-literal-001/punctuation-replay/inputs/combined.conf|OPTIONS
+/workspace/verification/gaps/terminal-tag-literal-001/punctuation-replay/inputs/malformed-percent.conf|OPTIONS
+/workspace/verification/gaps/terminal-tag-literal-001/punctuation-replay/inputs/malformed-tab.conf|OPTIONS
+/workspace/verification/gaps/terminal-tag-literal-001/punctuation-replay/inputs/unsupported-action.conf|OPTIONS

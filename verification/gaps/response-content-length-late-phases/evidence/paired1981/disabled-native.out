@@ -1,0 +1,127 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 10 
+CASE absent
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE empty
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE positive
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE negative
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE fresh-absent
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 204
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-absent
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-empty
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-positive
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE missing-mime
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE fresh-empty
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 204
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]

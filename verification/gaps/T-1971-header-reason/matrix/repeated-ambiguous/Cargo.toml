@@ -1,0 +1,13 @@
+[package]
+name = "matrix1971"
+version = "0.0.0"
+edition = "2024"
+
+[[bin]]
+name = "matrix1971"
+path = "rust.rs"
+
+[dependencies]
+modsec = { path = "../../../../../crates/modsec" }
+
+[workspace]

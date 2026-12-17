@@ -48,6 +48,11 @@ fn is_plain_string_count_family(selector: &str) -> bool {
         "RESPONSE_HEADERS",
         "RESPONSE_HEADERS_NAMES",
         "RESPONSE_CONTENT_TYPE",
+        "REQUEST_METHOD",
+        "REQUEST_PROTOCOL",
+        "REQUEST_URI",
+        "REQUEST_URI_RAW",
+        "QUERY_STRING",
     ]
     .iter()
     .any(|name| family.eq_ignore_ascii_case(name))
@@ -246,11 +251,29 @@ fn validate_retained_text(
                 "REQBODY_ERROR",
                 "WEBAPPID",
                 "UNIQUE_ID",
+                "MULTIPART_STRICT_ERROR",
+                "MULTIPART_BOUNDARY_QUOTED",
+                "MULTIPART_BOUNDARY_WHITESPACE",
+                "MULTIPART_DATA_BEFORE",
+                "MULTIPART_DATA_AFTER",
+                "MULTIPART_DUPLICATE_PART_HEADER",
+                "MULTIPART_HEADER_FOLDING",
+                "MULTIPART_LF_LINE",
+                "MULTIPART_MISSING_SEMICOLON",
+                "MULTIPART_INVALID_QUOTING",
+                "MULTIPART_INVALID_PART",
+                "MULTIPART_INVALID_HEADER_FOLDING",
+                "MULTIPART_FILE_LIMIT_EXCEEDED",
+                "MULTIPART_UNMATCHED_BOUNDARY",
             ]
             .iter()
             .any(|name| family.eq_ignore_ascii_case(name));
         if validate_macro_families
             && !variable.starts_with('&')
+            // Message templates historically admitted qualified unknown
+            // families until expansion. Match native load-time validation
+            // for every selector form, while preserving logdata's separate
+            // validation policy at its call sites.
             && !known_builtin
             && variables.get(family).is_none()
         {
@@ -329,6 +352,7 @@ pub(super) enum Statement {
         actions_omitted: bool,
         terminal_action_eof: bool,
         terminal_physical_ending: String,
+        terminal_action_padding: String,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -544,6 +568,8 @@ pub(super) struct CompiledRules {
     pub(super) mode: RuleEngineMode,
     pub(super) mode_was_configured: bool,
     pub(super) rules: Vec<Rule>,
+    /// Combined-source declaration lines aligned with retained rules (None for markers).
+    pub(super) rule_lines: Vec<Option<usize>>,
     pub(super) component_signatures: Vec<String>,
     pub(super) declaration_lines: std::collections::HashMap<crate::RuleId, usize>,
 }
@@ -574,16 +600,21 @@ pub(super) fn compile(
     // A phase default can occur after a rule declaration. Keep its transform
     // list available to rule lowering, while the ordered pass below remains
     // responsible for validating declarations and duplicate defaults.
-    let mut future_phase_transforms: [Option<Vec<String>>; 5] = std::array::from_fn(|_| None);
+    let mut future_phase_defaults: [Option<(
+        crate::defaults::DefaultAction,
+        crate::defaults::Metadata,
+    )>; 5] = std::array::from_fn(|_| None);
     for statement in &statements {
         if let Statement::DefaultAction { body, .. } = statement
-            && let Ok((default, _)) = crate::defaults::lower_with_metadata(body)
+            && let Ok((default, metadata)) = crate::defaults::lower_with_metadata(body)
         {
-            future_phase_transforms[default.phase as usize - 1] = Some(default.transformations);
+            let slot = default.phase as usize - 1;
+            future_phase_defaults[slot] = Some((default, metadata));
         }
     }
     let mut mode = None;
     let mut rules = Vec::new();
+    let mut rule_lines = Vec::new();
     let mut declaration_lines = std::collections::HashMap::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
@@ -682,9 +713,11 @@ pub(super) fn compile(
                     message: None,
                     action_update_message: None,
                     logdata: None,
+                    assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: Vec::new(),
+                    chain_tag_segment_lengths: None,
                     version: None,
                     revision: None,
                     severity: None,
@@ -696,7 +729,9 @@ pub(super) fn compile(
                     inventory_kind: None,
                     inventory_declared_id: None,
                     inventory_chained: false,
+                    message_origin: None,
                 });
+                rule_lines.push(None);
             }
             Statement::TargetUpdate {
                 rule_id,
@@ -713,7 +748,7 @@ pub(super) fn compile(
                 for target in parsed {
                     let family = target.variable.to_ascii_uppercase();
                     let selector = target.selector;
-                    if family == "&RESPONSE_HEADERS" && (selector.is_some() || target.excluded) {
+                    if family == "&RESPONSE_HEADERS" && target.excluded {
                         return Err(LoadError::unsupported(
                             line,
                             "prototype supports only positive total response count",
@@ -823,6 +858,7 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -846,6 +882,7 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -877,6 +914,7 @@ pub(super) fn compile(
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -914,6 +952,7 @@ pub(super) fn compile(
                                         matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -1012,6 +1051,7 @@ pub(super) fn compile(
                 let mut updated_tags = Vec::new();
                 let mut logdata = None;
                 let mut updated_log = None;
+                let mut updated_setvars = Vec::new();
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -1071,6 +1111,37 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "tag requires a non-empty value"));
                         }
                         updated_tags.push(format!("{tag}{ending}"));
+                    } else if entry.name.eq_ignore_ascii_case("setvar")
+                        || entry
+                            .name
+                            .get(..7)
+                            .is_some_and(|p| p.eq_ignore_ascii_case("setvar:"))
+                    {
+                        // Action updates compile ordinary literal TX assignments through
+                        // the same runtime action path as declared actions. Other setvar
+                        // namespaces/expressions remain outside this supported increment.
+                        let raw = if entry.name.eq_ignore_ascii_case("setvar") {
+                            entry.argument.unwrap_or("")
+                        } else {
+                            &entry.name[7..]
+                        };
+                        let raw = strip_matching_action_quotes(raw);
+                        let normalized = format!("setvar:{raw}");
+                        if !normalized
+                            .get(..10)
+                            .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
+                            || !raw.contains('=')
+                            || raw.ends_with('=')
+                            || ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or invalid action-update setvar",
+                            ));
+                        }
+                        updated_setvars.push(RuleAction::SetVar {
+                            expression: normalized.into_bytes(),
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1087,6 +1158,7 @@ pub(super) fn compile(
                     updated_tags,
                     logdata,
                     updated_log,
+                    updated_setvars,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -1131,13 +1203,25 @@ pub(super) fn compile(
                         // `log` is the default for unconditional actions, but
                         // retain it explicitly as the same host-visible intent
                         // used by SecRule.
-                    } else if action == "log" {
+                    } else if action == "skip" {
+                        // SecAction participates in the ordinary phase rule
+                        // sequence; its skip count is consumed by the same
+                        // evaluator as a matching SecRule.
+                        let raw = raw_argument.unwrap_or("");
+                        if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
+                            return Err(LoadError::new(line, "invalid skip argument"));
+                        }
+                        let count = raw
+                            .parse::<usize>()
+                            .map_err(|_| LoadError::new(line, "invalid skip argument"))?;
+                        compiled.push(RuleAction::Skip { count });
+                    } else if action.eq_ignore_ascii_case("log") {
                         if raw_argument.is_some() {
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
                         explicit_log = true;
-                    } else if action == "nolog" {
+                    } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_argument.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }
@@ -1162,7 +1246,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         if let Some(value) = argument {
-                            validate_retained_text(value, line, variables, false)?;
+                            validate_retained_text(value, line, variables, true)?;
                         }
                         message = raw_argument
                             .map(strip_matching_action_quotes)
@@ -1452,7 +1536,11 @@ pub(super) fn compile(
                         }
                     }
                 }
-                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
+                // A standalone SecAction may omit id entirely. Zero is only
+                // the private sentinel for an absent ID; explicit zero remains
+                // invalid below and must never be exposed as a rule identity.
+                let id_was_explicit = id.is_some();
+                let id = id.unwrap_or(0);
                 // Native SecAction rules default to request headers (phase 1), independent
                 // of SecDefaultAction declarations; those defaults affect actions,
                 // not scheduling.
@@ -1472,7 +1560,7 @@ pub(super) fn compile(
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is
                 // populated and checked only for conditional SecRule entries.
-                if id == 0 || !(0..=5).contains(&phase) {
+                if !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 // Retained SecAction messages have the declaration's source
@@ -1499,9 +1587,11 @@ pub(super) fn compile(
                     message,
                     action_update_message: None,
                     logdata,
+                    assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags,
+                    chain_tag_segment_lengths: None,
                     version,
                     revision,
                     severity,
@@ -1513,9 +1603,11 @@ pub(super) fn compile(
                     maturity,
                     audit_logging,
                     inventory_kind: Some(crate::EnrolledRuleKind::SecAction),
-                    inventory_declared_id: Some(id),
+                    inventory_declared_id: id_was_explicit.then_some(id),
                     inventory_chained: false,
+                    message_origin: None,
                 });
+                rule_lines.push(Some(line));
             }
             Statement::Engine { value, line } => {
                 continuation = None;
@@ -1533,6 +1625,7 @@ pub(super) fn compile(
                 actions_omitted,
                 terminal_action_eof,
                 terminal_physical_ending,
+                terminal_action_padding,
                 line,
                 source_path,
             } => {
@@ -1551,6 +1644,7 @@ pub(super) fn compile(
                 let actionless = actions.trim().is_empty();
                 omitted_terminal_chain_link = (parent.is_some() && actions_omitted).then_some(line);
                 let mut terminal_message = None;
+                let mut terminal_tag = None;
                 let parsed_actions = if actionless {
                     Vec::new()
                 } else {
@@ -1567,7 +1661,21 @@ pub(super) fn compile(
                                     terminal_message = Some(message);
                                     parsed
                                 }
-                                None => return Err(LoadError::new(line, "invalid action list")),
+                                None => match crate::action_list::parse_terminal_tag(
+                                    &actions,
+                                    &terminal_action_padding,
+                                    &terminal_physical_ending,
+                                )
+                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                                {
+                                    Some((parsed, tag)) => {
+                                        terminal_tag = Some(tag);
+                                        parsed
+                                    }
+                                    None => {
+                                        return Err(LoadError::new(line, "invalid action list"));
+                                    }
+                                },
                             }
                         }
                         Err(_) => return Err(LoadError::new(line, "invalid action list")),
@@ -1579,21 +1687,55 @@ pub(super) fn compile(
                     .and_then(|a| a.argument)
                     .and_then(|v| crate::defaults::Phase::parse(v.trim_matches(['\'', '"'])))
                     .map(|phase| phase as u8);
-                // Phase-scoped defaults are selected independently from rule
-                // scheduling: an implicit rule may inherit the latest declared
-                // phase default, but remains scheduled in request headers.
-                let effective_phase = requested_phase
+                // Keep the engine's existing default-action selection for
+                // non-log semantics. Logging itself follows the rule's
+                // effective phase: implicit rules use phase 1; explicit or
+                // chained rules use their declared/parent phase.
+                let effective_log_phase = requested_phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| {
-                        phase_defaults
-                            .iter()
-                            .rev()
-                            .position(Option::is_some)
-                            .map(|offset| (5 - offset) as u8)
-                    });
+                    .or(Some(1));
+                let effective_phase = phase_defaults
+                    .iter()
+                    .rev()
+                    .position(Option::is_some)
+                    .map(|offset| (5 - offset) as u8);
                 let inherited_default = effective_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
-                    .or_else(|| phase_defaults[0].as_ref());
+                    .or_else(|| phase_defaults[0].as_ref())
+                    .or_else(|| {
+                        (requested_phase.is_none() && parent.is_none())
+                            .then(|| future_phase_defaults[0].as_ref())
+                            .flatten()
+                    })
+                    // Native ruleset loading accepts an ordinary rule before
+                    // a later phase default. Its non-transform actions are
+                    // retained for the rule just like a preceding default;
+                    // transforms remain selected only from the rule's actual
+                    // phase below (implicit rules still execute in phase 1).
+                    .or_else(|| {
+                        (requested_phase.is_none() && parent.is_none())
+                            .then(|| future_phase_defaults.iter().rev().find_map(Option::as_ref))
+                            .flatten()
+                    });
+                let effective_log_default = effective_log_phase
+                    .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
+                    .or_else(|| {
+                        effective_log_phase
+                            .and_then(|phase| future_phase_defaults[phase as usize - 1].as_ref())
+                    })
+                    .or_else(|| phase_defaults[0].as_ref())
+                    .or_else(|| future_phase_defaults[0].as_ref());
+                // Rule scheduling defaults to phase 1 even when a later
+                // SecDefaultAction exists. Its non-transform metadata has
+                // historically been selected from the latest declared
+                // default, but transformations belong to the rule's actual
+                // phase slot (unless phase is explicit or inherited by chain).
+                let transform_phase = requested_phase
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
+                    .unwrap_or(1);
+                let transform_default = phase_defaults
+                    .get(transform_phase.saturating_sub(1) as usize)
+                    .and_then(Option::as_ref);
                 let inherited = inherited_default
                     .map(|d| {
                         crate::defaults::inherit(&d.0, actions.trim_matches('"'))
@@ -1635,6 +1777,11 @@ pub(super) fn compile(
                         "FILES_NAMES",
                         "FILES_SIZES",
                         "GLOBAL",
+                        "REQUEST_METHOD",
+                        "REQUEST_PROTOCOL",
+                        "REQUEST_URI",
+                        "REQUEST_URI_RAW",
+                        "QUERY_STRING",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
@@ -1643,6 +1790,27 @@ pub(super) fn compile(
                             .iter()
                             .any(|name| selector.eq_ignore_ascii_case(name))
                 });
+                if let Some(selector) = variable.strip_prefix('&')
+                    && [
+                        "REQUEST_METHOD",
+                        "REQUEST_PROTOCOL",
+                        "REQUEST_URI",
+                        "REQUEST_URI_RAW",
+                        "QUERY_STRING",
+                    ]
+                    .iter()
+                    .any(|scalar| {
+                        selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .is_some_and(|(family, _)| family.eq_ignore_ascii_case(scalar))
+                    })
+                {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "scalar request counts do not accept keys",
+                    ));
+                }
                 if let Some(selector) = variable.strip_prefix('&')
                     && selector
                         .split_once(':')
@@ -1823,17 +1991,16 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled_actions = Vec::new();
-                let future_transforms = inherited_default
-                    .is_none()
-                    .then(|| {
-                        effective_phase
-                            .and_then(|phase| future_phase_transforms[phase as usize - 1].as_ref())
-                            .or_else(|| future_phase_transforms[0].as_ref())
-                    })
-                    .flatten();
-                let prepared_future_transforms = future_transforms
+                let selected_transforms = transform_default
+                    .map(|default| default.0.transformations.as_slice())
+                    .or_else(|| {
+                        future_phase_defaults[transform_phase as usize - 1]
+                            .as_ref()
+                            .map(|default| default.0.transformations.as_slice())
+                    });
+                let prepared_future_transforms = selected_transforms
                     .into_iter()
-                    .flatten()
+                    .flat_map(|names| names.iter())
                     .map(|name| {
                         crate::transformations::prepare(name, transformation_registry)
                             .map_err(|message| LoadError::new(line, message))
@@ -1843,20 +2010,7 @@ pub(super) fn compile(
                 // action semantics. Seed the executable plan from raw defaults
                 // only; the ordered action loop below appends explicit `t:`
                 // actions (and applies positional `t:none`) exactly once.
-                let mut transformations = inherited_default
-                    .map(|default| {
-                        default
-                            .0
-                            .transformations
-                            .iter()
-                            .map(|name| {
-                                crate::transformations::prepare(name, transformation_registry)
-                                    .map_err(|message| LoadError::new(line, message))
-                            })
-                            .collect::<Result<Vec<_>, _>>()
-                    })
-                    .transpose()?
-                    .unwrap_or(prepared_future_transforms);
+                let mut transformations = prepared_future_transforms;
                 let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
@@ -1917,9 +2071,6 @@ pub(super) fn compile(
                         let count = raw
                             .parse::<usize>()
                             .map_err(|_| LoadError::new(line, "invalid skip argument"))?;
-                        if count == 0 {
-                            return Err(LoadError::new(line, "invalid skip argument"));
-                        }
                         skip = Some(count);
                     } else if action == "skipAfter" {
                         let marker = value.unwrap_or("");
@@ -1927,13 +2078,13 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "invalid skipAfter marker"));
                         }
                         skip_after = Some(marker.to_owned());
-                    } else if action == "log" {
+                    } else if action.eq_ignore_ascii_case("log") {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
                         explicit_log = true;
-                    } else if action == "nolog" {
+                    } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }
@@ -1954,7 +2105,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         if let Some(text) = value {
-                            validate_retained_text(text, line, variables, false)?;
+                            validate_retained_text(text, line, variables, true)?;
                         }
                         message = raw_value
                             .map(strip_matching_action_quotes)
@@ -2238,6 +2389,9 @@ pub(super) fn compile(
                         }
                     }
                 }
+                if let Some(tag) = terminal_tag {
+                    tags.push(tag);
+                }
                 let explicit_id = id.is_some();
                 let id = match id {
                     Some(id) => id,
@@ -2313,10 +2467,10 @@ pub(super) fn compile(
                         .or_else(|| inherited.as_ref().map(|d| d.status))
                         .unwrap_or(403)
                 };
-                if let Some(default) = inherited.as_ref()
+                if let Some(default) = effective_log_default
                     && !explicit_log
                 {
-                    log = default.log;
+                    log = default.0.log;
                 }
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
@@ -2474,6 +2628,22 @@ pub(super) fn compile(
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
                     let has_exclusions = targets.iter().any(|t| t.excluded);
+                    // Response selectors use the compiled matcher; malformed
+                    // request-name regexes historically remain ordinary literal
+                    // selectors and must not become load errors as a side effect.
+                    let has_regex_selector = targets.iter().any(|target| {
+                        if matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
+                            "RESPONSE_HEADERS" | "RESPONSE_HEADERS_NAMES"
+                        ) {
+                            target.selector.is_some_and(|selector| {
+                                let selector = selector.trim_matches(['\'', '"']);
+                                selector.starts_with('/') && selector.ends_with('/')
+                            })
+                        } else {
+                            false
+                        }
+                    });
                     let custom_excluded = targets
                         .iter()
                         .filter(|t| {
@@ -2798,7 +2968,7 @@ pub(super) fn compile(
                                 }
                             })
                             .collect(),
-                        compiled_targets: has_exclusions
+                        compiled_targets: (has_exclusions || has_regex_selector)
                             .then(|| {
                                 // The compiled selector operates on collection members;
                                 // retain scalar targets in the legacy resolver.
@@ -2809,6 +2979,7 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -2837,6 +3008,7 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -2935,7 +3107,13 @@ pub(super) fn compile(
                     phase,
                     transformations,
                     multi_match,
-                    log: inherited.as_ref().map_or(log, |d| d.log),
+                    log: if explicit_log {
+                        log
+                    } else if audit_logging.is_some() {
+                        inherited.as_ref().map_or(log, |d| d.log)
+                    } else {
+                        effective_log_default.map_or(log, |d| d.0.log)
+                    },
                     message: message.or_else(|| {
                         inherited.as_ref().and_then(|_| {
                             inherited_default.and_then(|default| default.1.message.clone())
@@ -2943,9 +3121,11 @@ pub(super) fn compile(
                     }),
                     action_update_message: None,
                     logdata,
+                    assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: effective_tags,
+                    chain_tag_segment_lengths: None,
                     version,
                     revision,
                     severity,
@@ -2962,7 +3142,9 @@ pub(super) fn compile(
                     inventory_kind: Some(crate::EnrolledRuleKind::SecRule),
                     inventory_declared_id: explicit_id.then_some(id),
                     inventory_chained: chain,
+                    message_origin: None,
                 });
+                rule_lines.push(Some(line));
             }
         }
     }
@@ -2984,8 +3166,17 @@ pub(super) fn compile(
         }
     }
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
-        action_updates
+    for (
+        rule_id,
+        transformations,
+        reset_transformations,
+        message,
+        severity,
+        tags,
+        logdata,
+        log,
+        setvars,
+    ) in action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
@@ -3022,6 +3213,8 @@ pub(super) fn compile(
                     rule.action_update_logdata = Some(logdata);
                 }
             }
+            // Native applies updated actions after the rule's original actions.
+            rule.actions.extend(setvars);
         }
     }
     for rule in &mut rules {
@@ -3045,9 +3238,11 @@ pub(super) fn compile(
     let mut index = 0;
     while index < rules.len() {
         let mut starter = rules[index].clone();
+        let starter_line = rule_lines[index];
         index += 1;
         let mut deferred_actions = Vec::new();
         if starter.chain {
+            let mut chain_tag_segment_lengths = vec![starter.tags.len()];
             let mut chain_message_seen = starter.message.is_some();
             let mut chain_logdata_seen = starter.logdata.is_some();
             let mut conditions = vec![RuleCondition::ChainMember {
@@ -3085,13 +3280,13 @@ pub(super) fn compile(
                     starter.log = false;
                     starter.message = None;
                     starter.logdata = None;
-                    grouped.push(starter);
+                    grouped.push((starter, starter_line));
                     continue;
                 }
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while index < next_link {
-                deferred_actions.push(rules[index].clone());
+                deferred_actions.push((rules[index].clone(), rule_lines[index]));
                 index += 1;
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
@@ -3107,6 +3302,7 @@ pub(super) fn compile(
                     chain_logdata_seen = true;
                     starter.logdata.clone_from(&member.logdata);
                 }
+                chain_tag_segment_lengths.push(member.tags.len());
                 starter.tags.splice(0..0, member.tags.iter().cloned());
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
@@ -3124,7 +3320,7 @@ pub(super) fn compile(
                 while rules.get(index).is_some_and(|rule| {
                     rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction)
                 }) {
-                    deferred_actions.push(rules[index].clone());
+                    deferred_actions.push((rules[index].clone(), rule_lines[index]));
                     index += 1;
                 }
                 if index == rules.len() {
@@ -3138,14 +3334,17 @@ pub(super) fn compile(
             });
             starter.condition = RuleCondition::All(conditions);
             starter.chain = false;
+            // Collected starter-to-leaf; the tag stream is leaf-to-starter.
+            chain_tag_segment_lengths.reverse();
+            starter.chain_tag_segment_lengths = Some(chain_tag_segment_lengths);
         }
-        grouped.push(starter);
+        grouped.push((starter, starter_line));
         grouped.extend(deferred_actions);
         // The group remains at its starter's position; independent actions
         // are kept immediately after it and retain their declaration order.
         // (Only moved while a later child links the open chain.)
     }
-    grouped.retain(|rule| {
+    grouped.retain(|(rule, _)| {
         !metadata_removals.iter().any(|(selector, by_tag)| {
             if *by_tag {
                 rule.tags.iter().any(|tag| tag == selector)
@@ -3156,6 +3355,7 @@ pub(super) fn compile(
             .iter()
             .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id))
     });
+    let (mut grouped, retained_rule_lines): (Vec<_>, Vec<_>) = grouped.into_iter().unzip();
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
     for (tag, target, line) in tag_target_updates {
         let parsed = crate::target_list::parse(&target)
@@ -3277,16 +3477,138 @@ pub(super) fn compile(
             if rule.logdata.is_none() {
                 rule.logdata.clone_from(&metadata.logdata);
             }
-            let mut effective_tags = metadata.tags.clone();
-            effective_tags.append(&mut rule.tags);
-            rule.tags = effective_tags;
+            if let Some(segment_lengths) = rule.chain_tag_segment_lengths.take() {
+                let mut explicit_tags = std::mem::take(&mut rule.tags).into_iter();
+                let mut effective_tags = Vec::new();
+                for length in segment_lengths {
+                    effective_tags.extend(metadata.tags.iter().cloned());
+                    effective_tags.extend(explicit_tags.by_ref().take(length));
+                }
+                effective_tags.extend(explicit_tags);
+                rule.tags = effective_tags;
+            } else {
+                let mut effective_tags = metadata.tags.clone();
+                effective_tags.append(&mut rule.tags);
+                rule.tags = effective_tags;
+            }
+        }
+    }
+    fn reject_chain_assignment_providers(
+        condition: &RuleCondition,
+        variables: &crate::VariableRegistry,
+    ) -> Result<(), LoadError> {
+        match condition {
+            RuleCondition::All(members) => {
+                for member in members {
+                    reject_chain_assignment_providers(member, variables)?;
+                }
+            }
+            RuleCondition::ChainMember {
+                actions, condition, ..
+            } => {
+                for action in actions {
+                    let RuleAction::SetVar { expression } = action else {
+                        continue;
+                    };
+                    let Ok(text) = std::str::from_utf8(expression) else {
+                        continue;
+                    };
+                    let mut rest = text;
+                    while let Some(start) = rest.find("%{") {
+                        let after = &rest[start + 2..];
+                        let Some(end) = after.find('}') else { break };
+                        if variables
+                            .get(after[..end].split([':', '.']).next().unwrap_or(""))
+                            .is_some()
+                        {
+                            return Err(LoadError::unsupported(
+                                1,
+                                "registered TX assignment does not support chains",
+                            ));
+                        }
+                        rest = &after[end + 1..];
+                    }
+                }
+                reject_chain_assignment_providers(condition, variables)?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+    for rule in &grouped {
+        reject_chain_assignment_providers(&rule.condition, variables)?;
+    }
+    // Bind after action updates and phase defaults: only effective ordinary
+    // TX actions are admitted. The prototype deliberately supports a whole
+    // scalar RHS and static destination, not provider collections or templates.
+    for rule in &mut grouped {
+        for action in &rule.actions {
+            let RuleAction::SetVar { expression } = action else {
+                continue;
+            };
+            let Ok(text) = std::str::from_utf8(expression) else {
+                continue;
+            };
+            let Some((destination, rhs)) = text.split_once('=') else {
+                continue;
+            };
+            if !destination
+                .get(..10)
+                .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
+            {
+                continue;
+            }
+            let mut target = destination;
+            while let Some(start) = target.find("%{") {
+                let after = &target[start + 2..];
+                let Some(end) = after.find('}') else { break };
+                let family = after[..end].split([':', '.']).next().unwrap_or("");
+                if variables.get(family).is_some() {
+                    return Err(LoadError::unsupported(
+                        1,
+                        "registered assignment destination macros are unsupported",
+                    ));
+                }
+                target = &after[end + 1..];
+            }
+            let mut rest = rhs;
+            while let Some(start) = rest.find("%{") {
+                let after = &rest[start + 2..];
+                let Some(end) = after.find('}') else { break };
+                let selector = &after[..end];
+                let family = selector.split([':', '.']).next().unwrap_or("");
+                if let Some(provider) = variables.get(family) {
+                    let selected_key = selector.strip_prefix(&format!("{family}:"));
+                    if rhs != format!("%{{{selector}}}")
+                        || (selector != family
+                            && !selected_key.is_some_and(|key| {
+                                !key.is_empty() && !key.contains(['%', '{', '}', ':'])
+                            }))
+                        || destination.contains("%{")
+                        || matches!(rule.condition, RuleCondition::All(_))
+                    {
+                        return Err(LoadError::unsupported(
+                            1,
+                            "registered TX assignment requires a whole RHS, static destination and non-chain rule",
+                        ));
+                    }
+                    rule.assignment_variables
+                        .insert(family.to_ascii_uppercase(), provider);
+                }
+                rest = &after[end + 1..];
+            }
         }
     }
     for rule in &mut grouped {
-        if let Some(text) = rule
-            .action_update_logdata
-            .as_ref()
-            .or(rule.logdata.as_ref())
+        for text in [
+            rule.message.as_ref(),
+            rule.action_update_message.as_ref(),
+            rule.action_update_logdata
+                .as_ref()
+                .or(rule.logdata.as_ref()),
+        ]
+        .into_iter()
+        .flatten()
         {
             let mut rest = text.as_str();
             while let Some(start) = rest.find("%{") {
@@ -3294,12 +3616,10 @@ pub(super) fn compile(
                 let Some(end) = after.find('}') else { break };
                 let selector = &after[..end];
                 if let Some(provider) = variables.get(selector) {
-                    if matches!(rule.condition, RuleCondition::All(_)) {
-                        return Err(LoadError::new(
-                            1,
-                            "registered logdata macros do not support chains",
-                        ));
-                    }
+                    // Chain lowering has already selected the retained starter
+                    // template using native inheritance precedence. Keep its
+                    // provider bound to that template; execution expands it
+                    // only after the whole chain succeeds.
                     rule.logdata_variables
                         .insert(selector.to_ascii_uppercase(), provider);
                 } else if let Some((base, _)) = selector.split_once([':', '.'])
@@ -3320,6 +3640,7 @@ pub(super) fn compile(
         mode: mode.unwrap_or(RuleEngineMode::DetectionOnly),
         mode_was_configured: mode.is_some(),
         rules: grouped,
+        rule_lines: retained_rule_lines,
         component_signatures,
         declaration_lines,
     })

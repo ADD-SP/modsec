@@ -1,0 +1,29 @@
+++ git -C /workspace rev-parse HEAD
++ '[' be7ed70c73605805d6d86be58c5ce584b653830b = be7ed70c73605805d6d86be58c5ce584b653830b ']'
++ git -C /workspace merge-base --is-ancestor 8542d81c6971b4cd43e867de4ac31a9d497157fb be7ed70c73605805d6d86be58c5ce584b653830b
++ git -C /workspace worktree add --detach /tmp/t1685.bl7OwC/pre 8542d81c6971b4cd43e867de4ac31a9d497157fb
+Preparing worktree (detached HEAD 8542d81c)
++ git -C /tmp/t1685.bl7OwC/pre rev-parse HEAD
++ git -C /workspace rev-parse HEAD
++ python3 /tmp/pair/prepare.py
++ cp /tmp/pair/rust-after.rs /workspace/crates/modsec/examples/t1685_paired.rs
++ cp /tmp/pair/rust-before.rs /tmp/t1685.bl7OwC/pre/crates/modsec/examples/t1685_paired.rs
+++ pkg-config --cflags --libs modsecurity
++ g++ -std=c++17 /tmp/pair/native.cpp -I/usr/local/include -lmodsecurity -o /tmp/t1685.bl7OwC/native
++ for c in original progress state body
++ /tmp/t1685.bl7OwC/native /tmp/pair/original.conf /tmp/pair/inputs.tsv
++ for mode in default opt
++ for mode in default opt
++ for c in original progress state body
++ /tmp/t1685.bl7OwC/native /tmp/pair/progress.conf /tmp/pair/inputs.tsv
++ for mode in default opt
++ for mode in default opt
++ for c in original progress state body
++ /tmp/t1685.bl7OwC/native /tmp/pair/state.conf /tmp/pair/inputs.tsv
++ for mode in default opt
++ for mode in default opt
++ for c in original progress state body
++ /tmp/t1685.bl7OwC/native /tmp/pair/body.conf /tmp/pair/inputs.tsv
++ for mode in default opt
++ for mode in default opt
++ python3 /tmp/pair/compare.py

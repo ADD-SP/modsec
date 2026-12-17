@@ -1,0 +1,232 @@
+{
+  "transactions": 32,
+  "messages_per_side": 92,
+  "origin_differences": 20,
+  "differences_by_label": {
+    "grapefruit": 8,
+    "persimmon": 4,
+    "gooseberry": 8
+  },
+  "mismatches": [
+    {
+      "kind": "actions",
+      "key": [
+        "0",
+        "0",
+        "0"
+      ],
+      "label": "grapefruit",
+      "native": "/tmp/occurrence-before/actions-a.conf:4",
+      "rust": "/tmp/occurrence-before/actions-b.conf:3"
+    },
+    {
+      "kind": "actions",
+      "key": [
+        "0",
+        "1",
+        "0"
+      ],
+      "label": "grapefruit",
+      "native": "/tmp/occurrence-before/actions-a.conf:4",
+      "rust": "/tmp/occurrence-before/actions-b.conf:3"
+    },
+    {
+      "kind": "actions",
+      "key": [
+        "0",
+        "2",
+        "0"
+      ],
+      "label": "grapefruit",
+      "native": "/tmp/occurrence-before/actions-a.conf:4",
+      "rust": "/tmp/occurrence-before/actions-b.conf:3"
+    },
+    {
+      "kind": "actions",
+      "key": [
+        "0",
+        "3",
+        "0"
+      ],
+      "label": "grapefruit",
+      "native": "/tmp/occurrence-before/actions-a.conf:4",
+      "rust": "/tmp/occurrence-before/actions-b.conf:3"
+    },
+    {
+      "kind": "actions",
+      "key": [
+        "1",
+        "0",
+        "0"
+      ],
+      "label": "grapefruit",
+      "native": "/tmp/occurrence-before/actions-a.conf:4",
+      "rust": "/tmp/occurrence-before/actions-b.conf:3"
+    },
+    {
+      "kind": "actions",
+      "key": [
+        "1",
+        "1",
+        "0"
+      ],
+      "label": "grapefruit",
+      "native": "/tmp/occurrence-before/actions-a.conf:4",
+      "rust": "/tmp/occurrence-before/actions-b.conf:3"
+    },
+    {
+      "kind": "actions",
+      "key": [
+        "1",
+        "2",
+        "0"
+      ],
+      "label": "grapefruit",
+      "native": "/tmp/occurrence-before/actions-a.conf:4",
+      "rust": "/tmp/occurrence-before/actions-b.conf:3"
+    },
+    {
+      "kind": "actions",
+      "key": [
+        "1",
+        "3",
+        "0"
+      ],
+      "label": "grapefruit",
+      "native": "/tmp/occurrence-before/actions-a.conf:4",
+      "rust": "/tmp/occurrence-before/actions-b.conf:3"
+    },
+    {
+      "kind": "chain",
+      "key": [
+        "0",
+        "0",
+        "0"
+      ],
+      "label": "persimmon",
+      "native": "/tmp/occurrence-before/chain-a.conf:4",
+      "rust": "/tmp/occurrence-before/chain-b.conf:2"
+    },
+    {
+      "kind": "chain",
+      "key": [
+        "0",
+        "3",
+        "0"
+      ],
+      "label": "persimmon",
+      "native": "/tmp/occurrence-before/chain-a.conf:4",
+      "rust": "/tmp/occurrence-before/chain-b.conf:2"
+    },
+    {
+      "kind": "chain",
+      "key": [
+        "1",
+        "0",
+        "0"
+      ],
+      "label": "persimmon",
+      "native": "/tmp/occurrence-before/chain-a.conf:4",
+      "rust": "/tmp/occurrence-before/chain-b.conf:2"
+    },
+    {
+      "kind": "chain",
+      "key": [
+        "1",
+        "3",
+        "0"
+      ],
+      "label": "persimmon",
+      "native": "/tmp/occurrence-before/chain-a.conf:4",
+      "rust": "/tmp/occurrence-before/chain-b.conf:2"
+    },
+    {
+      "kind": "anonymous",
+      "key": [
+        "0",
+        "0",
+        "0"
+      ],
+      "label": "gooseberry",
+      "native": "/tmp/occurrence-before/anonymous.conf:4",
+      "rust": "NONE"
+    },
+    {
+      "kind": "anonymous",
+      "key": [
+        "0",
+        "1",
+        "0"
+      ],
+      "label": "gooseberry",
+      "native": "/tmp/occurrence-before/anonymous.conf:4",
+      "rust": "NONE"
+    },
+    {
+      "kind": "anonymous",
+      "key": [
+        "0",
+        "2",
+        "0"
+      ],
+      "label": "gooseberry",
+      "native": "/tmp/occurrence-before/anonymous.conf:4",
+      "rust": "NONE"
+    },
+    {
+      "kind": "anonymous",
+      "key": [
+        "0",
+        "3",
+        "0"
+      ],
+      "label": "gooseberry",
+      "native": "/tmp/occurrence-before/anonymous.conf:4",
+      "rust": "NONE"
+    },
+    {
+      "kind": "anonymous",
+      "key": [
+        "1",
+        "0",
+        "0"
+      ],
+      "label": "gooseberry",
+      "native": "/tmp/occurrence-before/anonymous.conf:4",
+      "rust": "NONE"
+    },
+    {
+      "kind": "anonymous",
+      "key": [
+        "1",
+        "1",
+        "0"
+      ],
+      "label": "gooseberry",
+      "native": "/tmp/occurrence-before/anonymous.conf:4",
+      "rust": "NONE"
+    },
+    {
+      "kind": "anonymous",
+      "key": [
+        "1",
+        "2",
+        "0"
+      ],
+      "label": "gooseberry",
+      "native": "/tmp/occurrence-before/anonymous.conf:4",
+      "rust": "NONE"
+    },
+    {
+      "kind": "anonymous",
+      "key": [
+        "1",
+        "3",
+        "0"
+      ],
+      "label": "gooseberry",
+      "native": "/tmp/occurrence-before/anonymous.conf:4",
+      "rust": "NONE"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "configurations": 53,
+  "physical_files": 119,
+  "counts": {
+    "native": {
+      "accepted": 53,
+      "rejected": 0,
+      "transactions": 212,
+      "phase_snapshots": 1272
+    },
+    "head": {
+      "accepted": 45,
+      "rejected": 8,
+      "transactions": 180,
+      "phase_snapshots": 1080
+    },
+    "base": {
+      "accepted": 12,
+      "rejected": 41,
+      "transactions": 48,
+      "phase_snapshots": 288
+    }
+  },
+  "readbacks": {
+    "native": 0,
+    "head": 90,
+    "base": 24
+  },
+  "head_load_differences": [
+    "prior-sibling-lf-eof",
+    "prior-sibling-lf-lf",
+    "prior-sibling-lf-crlf",
+    "prior-sibling-crlf-eof",
+    "prior-sibling-crlf-lf",
+    "prior-sibling-crlf-crlf",
+    "direct-prefix-1",
+    "direct-prefix-2"
+  ],
+  "head_both_accepted_ordered_agreement": 45,
+  "base_both_accepted_ordered_agreement": 12,
+  "known_answer_validation": "passed for every accepted endpoint and all native cases",
+  "input_hash_validation": "passed"
+}
