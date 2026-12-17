@@ -1,0 +1,140 @@
+[
+  {
+    "path": "/tmp/t2283-evidence/controls.tsv",
+    "device": 75,
+    "inode": 2893194,
+    "sha256": "c3c48d8f683e1af1b19e24dcfefee2e080c27c92fb58d7db6c2f08020945089c"
+  },
+  {
+    "path": "/tmp/t2283-evidence/expanded.tsv",
+    "device": 75,
+    "inode": 2893170,
+    "sha256": "08157102ea341dc5f10521227047ed1bed9498a8cfd001c6454f4d17f92e47f2"
+  },
+  {
+    "path": "/tmp/t2283-evidence/public-get.tsv",
+    "device": 75,
+    "inode": 2893199,
+    "sha256": "adec03cd4f8fa7bb47f7e1f30803d1ca3000ea3fdb36f4e563b55b99f7eae8ff"
+  },
+  {
+    "path": "/tmp/t2283-evidence/public-post.tsv",
+    "device": 75,
+    "inode": 2892821,
+    "sha256": "d920d34d8750ee056d0af83fe8897babe1a84c1f3d02fe3b923bc3713eb33b35"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/controls.conf",
+    "device": 75,
+    "inode": 2893159,
+    "sha256": "b7e7580cb1f71786108e811b17b8bd2f16bd517758f1735dcb5864b240c04fe0"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/get-mq-c0.conf",
+    "device": 75,
+    "inode": 2893148,
+    "sha256": "32dbecf539d1bceb49e8478171ed0c71020a42c42f98d08e1627ae4afbbebc5f"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/get-mq-c1.conf",
+    "device": 75,
+    "inode": 2893146,
+    "sha256": "cc8f9cc24486796a124ef42fa96f949dd68e34ab31a6f672d58dbb69bdec5cd1"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/get-pair-c0.conf",
+    "device": 75,
+    "inode": 2893150,
+    "sha256": "986ed013f72e9e43490db956faa443f432a7651b1d036a5ee422d6274771a430"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/get-pair-c1.conf",
+    "device": 75,
+    "inode": 2893145,
+    "sha256": "25b051bde135f4653a10ac30e280e8792cbf10c89d2bfb4ca843bdd2e3f66630"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/get-qm-c0.conf",
+    "device": 75,
+    "inode": 2893147,
+    "sha256": "5fea3041fcb2190ce957990a5e89ea3f7a407da36bddab866b081e119412235e"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/get-qm-c1.conf",
+    "device": 75,
+    "inode": 2893155,
+    "sha256": "72bfb7f296088207db9f821a2f0e6d0b69df09de0dd01cfda855c107800fe939"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/get-single-c0.conf",
+    "device": 75,
+    "inode": 2893162,
+    "sha256": "a8384ff20b037acff060e38ddd25dcfd1fa81400d5fdecdbf35b4480584ae5a2"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/get-single-c1.conf",
+    "device": 75,
+    "inode": 2893163,
+    "sha256": "bd54c63629c7eca03d059e3086567074c39233060711f9d79c4c0e4ecc952ddc"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/post-mq-c0.conf",
+    "device": 75,
+    "inode": 2893151,
+    "sha256": "00d3a8e5a9bcb6ac0a62e884016c9696cbb936bac6f2fa73704492eafd4bd100"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/post-mq-c1.conf",
+    "device": 75,
+    "inode": 2893153,
+    "sha256": "b28fefcf4701058c5f4759da1e85c6faeac3e9e9c1baa025e835c7b08ddbcc81"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/post-pair-c0.conf",
+    "device": 75,
+    "inode": 2893157,
+    "sha256": "51be3f96ffd4e15805e0ee271f5735b179b806cbcfcc0cab23037391ef9f1dbd"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/post-pair-c1.conf",
+    "device": 75,
+    "inode": 2893160,
+    "sha256": "d802b2292141aeef9aced121ed79a898d6c7f091c463f826cfb7bb68aadd5864"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/post-qm-c0.conf",
+    "device": 75,
+    "inode": 2893158,
+    "sha256": "233c7c67a234802352280e7b79a8af898d2f0b3af35a44a4d087f67bc0ea3baf"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/post-qm-c1.conf",
+    "device": 75,
+    "inode": 2893149,
+    "sha256": "4a6b6d1d5bf99b8a19454ee1b02e3d25c3dc4881a2b0d684403fa4a09a7c258e"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/post-single-c0.conf",
+    "device": 75,
+    "inode": 2893161,
+    "sha256": "6f8a3b562d2e0c242990aab36e0815b82eff903f1f92fbedce1b977d1f3d3c34"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/post-single-c1.conf",
+    "device": 75,
+    "inode": 2893156,
+    "sha256": "1d9eb0ffa711000902fad783735dec777b17f2f801929c61bb0879cd71f90da3"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/public-get.conf",
+    "device": 75,
+    "inode": 2893154,
+    "sha256": "1564f8f93769ae0d6877588beb21b4e1a85a757d8bb21dc32ff06d42eeb10f32"
+  },
+  {
+    "path": "/tmp/t2283-evidence/rules/public-post.conf",
+    "device": 75,
+    "inode": 2893152,
+    "sha256": "fcdc1ee0a0b8c65b74d5e5f518db859c4e3b744d936595d12c1e4717c5b5e482"
+  }
+]

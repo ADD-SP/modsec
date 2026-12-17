@@ -1,0 +1,9 @@
+Rambutan	/fruit?basket=Persimmon	basket=Rambutan&basket=Persimmon
+Persimmon	/fruit?basket=Rambutan&extra=Persimmon	basket=Rambutan&basket=Persimmon&extra=Rambutan
+Rambutan	/fruit?basket=Stone&basket=Persimmon&extra=Stone&extra=Rambutan	basket=Stone&basket=Persimmon&extra=Stone&extra=Rambutan
+GET	/fruit?basket=Rambutan&basket=Persimmon	basket=Rambutan&basket=Persimmon
+Rambutan	/fruit?other=Stone	seed=Stone
+GET	/fruit?extra=Persimmon	extra=Persimmon
+GET	/fruit?basket=Stone&extra=Stone	basket=Stone&extra=Stone
+Persimmon	/fruit?extra=Rambutan&basket=Persimmon	extra=Rambutan&basket=Persimmon
+GET	/fruit	seed=Stone

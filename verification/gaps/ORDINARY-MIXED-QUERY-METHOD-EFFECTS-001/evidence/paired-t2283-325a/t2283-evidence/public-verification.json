@@ -1,0 +1,12 @@
+[
+  {
+    "file": "public-get.conf",
+    "sha256": "1564f8f93769ae0d6877588beb21b4e1a85a757d8bb21dc32ff06d42eeb10f32",
+    "exact_fenced_body": true
+  },
+  {
+    "file": "public-post.conf",
+    "sha256": "fcdc1ee0a0b8c65b74d5e5f518db859c4e3b744d936595d12c1e4717c5b5e482",
+    "exact_fenced_body": true
+  }
+]

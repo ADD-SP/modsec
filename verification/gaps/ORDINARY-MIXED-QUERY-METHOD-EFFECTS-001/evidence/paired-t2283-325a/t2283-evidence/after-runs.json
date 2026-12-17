@@ -1,0 +1,78 @@
+[
+  {
+    "name": "controls",
+    "exit": 0
+  },
+  {
+    "name": "get-mq-c0",
+    "exit": 0
+  },
+  {
+    "name": "get-mq-c1",
+    "exit": 0
+  },
+  {
+    "name": "get-pair-c0",
+    "exit": 0
+  },
+  {
+    "name": "get-pair-c1",
+    "exit": 0
+  },
+  {
+    "name": "get-qm-c0",
+    "exit": 0
+  },
+  {
+    "name": "get-qm-c1",
+    "exit": 0
+  },
+  {
+    "name": "get-single-c0",
+    "exit": 0
+  },
+  {
+    "name": "get-single-c1",
+    "exit": 0
+  },
+  {
+    "name": "post-mq-c0",
+    "exit": 0
+  },
+  {
+    "name": "post-mq-c1",
+    "exit": 0
+  },
+  {
+    "name": "post-pair-c0",
+    "exit": 0
+  },
+  {
+    "name": "post-pair-c1",
+    "exit": 0
+  },
+  {
+    "name": "post-qm-c0",
+    "exit": 0
+  },
+  {
+    "name": "post-qm-c1",
+    "exit": 0
+  },
+  {
+    "name": "post-single-c0",
+    "exit": 0
+  },
+  {
+    "name": "post-single-c1",
+    "exit": 0
+  },
+  {
+    "name": "public-get",
+    "exit": 0
+  },
+  {
+    "name": "public-post",
+    "exit": 0
+  }
+]

@@ -1,0 +1,30 @@
+   Compiling modsec v0.1.0 (/tmp/t2283-prototype/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 2.37s
+     Running tests/multi_match.rs (/tmp/t2283-after-src/target/debug/build/modsec/130691ee7ab88240/out/multi_match-130691ee7ab88240)
+
+running 22 tests
+test mixed_query_method_multi_match_replays_successful_rounds ... ok
+test method_return::scalar_method_returning_to_prior_value_emits_new_round ... ok
+test multi_match_still_rejects_ip_conditions ... ok
+test multi_match_exposes_successive_transforms_once_to_later_rules ... ok
+test named_argument_count_multi_match_checks_original_and_ordered_intermediate_rounds ... ok
+test named_argument_count_multi_match_retains_original_and_checks_repeated_rounds_once ... ok
+test named_query_multi_match_orders_physical_occurrences_before_transform_rounds ... ok
+test named_query_pattern_selection_combines_with_multi_match_effects ... ok
+test ordinary_mixed_query_method_reversed_order_and_misses_are_isolated ... ok
+test ordinary_mixed_query_method_without_capture_keeps_single_retained_message ... ok
+test ordinary_mixed_query_retained_match_fix_preserves_capture_value ... ok
+test ordinary_multiple_sources_public_reductions::named_post_and_method_no_capture ... ok
+test ordinary_mixed_query_retained_metadata_uses_last_success_not_capture_context ... ok
+test ordinary_multiple_sources_public_reductions::named_query_method_and_missing_third_key_no_capture ... ok
+test ordinary_named_query_and_method_replay_successes_in_selector_order ... ok
+test ordinary_query_success_rounds_replay_capture_actions_and_retained_records ... ok
+test ordinary_query_multi_match_preserves_success_multiplicity_and_controls ... ok
+test repeated_and_identity_rounds_run_actions_only_once_and_none_resets ... ok
+test rules_without_multi_match_keep_final_transform_only_semantics ... ok
+test scalar_method_identity_multi_match_does_not_duplicate_success_effects ... ok
+test scalar_method_multi_match_replays_distinct_successful_transformations ... ok
+test scalar_tx_multi_match_checks_each_round_without_mutating_value ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
