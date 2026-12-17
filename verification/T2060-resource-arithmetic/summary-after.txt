@@ -1,4 +1,4 @@
-Control assertions passed; these characterize BEFORE, not compatibility or independent validation.
+AFTER returned-fact/control assertions passed for the listed cases; this is author-run paired evidence, not independent validation.
 tx order: POST GET PUT GET PATCH GET HEAD GET POST GET; HEAD uses isolated pear, others rebind shared apple
 Case	implementation	load	later phase1 retained values (tx:value)
 absent	native	load=33	0:value=;missing=; 1:value=;missing=; 2:value=2;missing=; 3:value=2;missing=; 4:value=1;missing=; 5:value=1;missing=; 6:value=;missing=; 7:value=1;missing=; 8:value=1;missing=; 9:value=1;missing=
