@@ -5373,9 +5373,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.extend_from_slice(protocol);
                     bytes.push(b'\n');
                     for header in headers {
-                        bytes.extend_from_slice(&header.name);
+                        bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
-                        bytes.extend_from_slice(&header.value);
+                        bytes.extend_from_slice(header.value);
                         bytes.push(b'\n');
                     }
                     bytes.push(b'\n');
@@ -5393,9 +5393,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.extend_from_slice(status.to_string().as_bytes());
                     bytes.push(b'\n');
                     for header in headers {
-                        bytes.extend_from_slice(&header.name);
+                        bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
-                        bytes.extend_from_slice(&header.value);
+                        bytes.extend_from_slice(header.value);
                         bytes.push(b'\n');
                     }
                     bytes.push(b'\n');
@@ -5522,9 +5522,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.extend_from_slice(protocol);
                     bytes.push(b'\n');
                     for header in headers {
-                        bytes.extend_from_slice(&header.name);
+                        bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
-                        bytes.extend_from_slice(&header.value);
+                        bytes.extend_from_slice(header.value);
                         bytes.push(b'\n');
                     }
                 }
@@ -5541,9 +5541,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.extend_from_slice(status.to_string().as_bytes());
                     bytes.push(b'\n');
                     for header in headers {
-                        bytes.extend_from_slice(&header.name);
+                        bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
-                        bytes.extend_from_slice(&header.value);
+                        bytes.extend_from_slice(header.value);
                         bytes.push(b'\n');
                     }
                 }
