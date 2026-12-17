@@ -195,6 +195,7 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
         raise ValueError("native load instance disagrees with load result")
     stages: dict[int, dict[str, Any]] = {}
     transactions: dict[int, str] = {}
+    transaction_load_instances: dict[int, str] = {}
     returns: dict[int, dict[str, int]] = {}
     for line in lines[4:]:
         f = line.split("\t")
@@ -205,6 +206,7 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
                 for value in (f[4], f[5], f[6]):
                     if len(value) % 2 or any(c not in "0123456789abcdef" for c in value): raise ValueError()
                 transactions[n] = txid
+                transaction_load_instances[n] = f[2]
                 stages[n] = {"messages": [], "snapshots": {}, "logging": False}
                 returns[n] = {}
             elif f[0] == "ENGINE_STATE" and len(f) == 3:
@@ -247,7 +249,9 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
         messages=[m for m in stage["messages"] if m["message_phase"] == "LOGGING"]
         if [m["position"] for m in messages] != list(range(len(messages))): raise ValueError("native retained message positions are incomplete")
         output.append({**_identity(source,n,"native"),"logging_completed":True,"native_stage_boundary":True,"stored_channel_observed":True,"actual_ordered_ids":[m["rule_id"] for m in messages],"stored_messages":messages,"status":"complete",
-                       "observed_return_codes": returns[n], "engine_state": stages[n]["engine_state"]})
+                       "observed_return_codes": returns[n], "engine_state": stages[n]["engine_state"],
+                       "producer_transaction_id": transactions[n],
+                       "producer_load_instance": transaction_load_instances[n]})
     return output
 
 
@@ -513,6 +517,10 @@ def convert_rust(raw: str, source: dict[str, Any],
                        "actual_ordered_ids": ids[index], "audit_decision": audits[index],
                        "status": "complete"}
         if retained_mode:
+            row["producer_transaction_id"] = observed_txids[index]
+            # The stage producer emits one successful LOAD receipt per process;
+            # this is its local ordinal, not a cross-process identity.
+            row["producer_load_instance"] = 0
             observations = sorted(retained_v1.get(index, []), key=lambda item: item["position"])
             if ([x["position"] for x in observations] != list(range(len(ids[index]))) or
                     [x["rule_id"] for x in observations] != ids[index]):

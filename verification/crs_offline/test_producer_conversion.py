@@ -200,6 +200,11 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(native_stages[0][0]["tags_hex"], ["6672756974", "6672756974"])
         self.assertEqual(native_stages[0][1]["message_hex"], "")
         self.assertEqual(native_stages[1], [])
+        native_associations = [(row["producer_load_instance"], row["producer_transaction_id"])
+                               for row in native_rows]
+        self.assertEqual([load for load, _ in native_associations], ["0", "0"])
+        self.assertTrue(all(txid for _, txid in native_associations))
+        self.assertNotEqual(native_associations[0][1], native_associations[1][1])
 
         rust_text = rust_run.stdout.decode("utf-8")
         rust_records = convert_rust(rust_text, source)
@@ -210,6 +215,8 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertIsNone(retained[1]["logdata_hex"])
         self.assertEqual(retained[1]["tags_hex"], [])
         self.assertEqual(rust_records[1]["actual_ordered_ids"], [])
+        self.assertEqual([(row["producer_load_instance"], row["producer_transaction_id"])
+                          for row in rust_records], [(0, "1"), (0, "2")])
 
         # Deliberately do not synthesize producer load/transaction association
         # receipts. The paired report must retain raw evidence but withhold
