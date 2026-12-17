@@ -2475,7 +2475,7 @@ impl Engine {
 
     /// Compile ordinary configuration source units in order, composing their
     /// phase-indexed `SecDefaultAction` transformation lists. Each unit may contain
-    /// at most one default, restricted to `phase:1..=5,pass,log` and `t:lowercase`,
+    /// at most one default per phase, restricted to `phase:1..=5,pass,log` and `t:lowercase`,
     /// `t:uppercase`, `t:trim`, or `t:hexEncode`. The listed transformations
     /// are concatenated in source-unit and declaration order within their phase
     /// and applied to rules without explicit transformations. All other directives and rules
@@ -2511,7 +2511,7 @@ impl Engine {
             let source_map = source_map::SourceMap::new(unit.text);
             let logical_lines = source_map.logical_lines();
             let mut kept: Vec<String> = unit.text.lines().map(str::to_owned).collect();
-            let mut seen = false;
+            let mut unit_phases_seen = [false; 6];
             for (logical_index, logical) in logical_lines.iter().enumerate() {
                 let index = source_map
                     .position(logical.start_byte())
@@ -2522,15 +2522,6 @@ impl Engine {
                     .to_ascii_lowercase()
                     .starts_with("secdefaultaction")
                 {
-                    if std::mem::replace(&mut seen, true) {
-                        return Err(SourceError::RuleAt {
-                            path: unit.path.clone(),
-                            source: LoadError::unsupported(
-                                index + 1,
-                                "only one SecDefaultAction per source unit is supported",
-                            ),
-                        });
-                    }
                     let body = line
                         .trim()
                         .get("SecDefaultAction".len()..)
@@ -2543,6 +2534,15 @@ impl Engine {
                                 source: LoadError::new(index + 1, error.to_string()),
                             }
                         })?;
+                    if std::mem::replace(&mut unit_phases_seen[default.phase as usize], true) {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only one SecDefaultAction per phase per source unit is supported",
+                            ),
+                        });
+                    }
                     if default.disruptive != crate::defaults::DisruptiveAction::Pass
                         || !default.log
                         || default.audit_log

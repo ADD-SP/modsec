@@ -278,6 +278,45 @@ fn later_phase_defaults_compose_by_phase_and_preserve_order_and_reset() {
 }
 
 #[test]
+fn one_unit_composes_distinct_phase_defaults_in_either_order_and_isolates_phases() {
+    for (name, defaults) in [
+        (
+            "forward.conf",
+            "SecDefaultAction \"phase:2,pass,log,t:lowercase\"\nSecDefaultAction \"phase:3,pass,log,t:uppercase\"\n",
+        ),
+        (
+            "reverse.conf",
+            "SecDefaultAction \"phase:3,pass,log,t:uppercase\"\nSecDefaultAction \"phase:2,pass,log,t:lowercase\"\n",
+        ),
+    ] {
+        let source = format!(
+            "{defaults}SecRule REQUEST_METHOD \"@streq CiTrOn\" \"id:995100,phase:1,pass,log,msg:'phase one'\"\nSecRule REQUEST_METHOD \"@streq citron\" \"id:995101,phase:2,pass,log,msg:'phase two'\"\nSecRule REQUEST_METHOD \"@streq CITRON\" \"id:995102,phase:3,pass,log,msg:'phase three'\"\n"
+        );
+        let rules = Engine
+            .load_sources_composed(&[ConfigSource::new(name, &source)])
+            .unwrap();
+        for _ in 0..2 {
+            let mut tx = rules.transaction(Request::new("CiTrOn"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                [995100]
+            );
+            tx.process_request_body().unwrap();
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                [995100, 995101]
+            );
+            tx.process_response_headers().unwrap();
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                [995100, 995101, 995102]
+            );
+        }
+    }
+}
+
+#[test]
 fn native_t1985_physical_fixtures_match_across_composed_unit_boundaries() {
     const CONTINUED: &str = include_str!("fixtures/t1985-defaults-continued.conf");
     const RULE: &str = include_str!("fixtures/t1985-rule.conf");
