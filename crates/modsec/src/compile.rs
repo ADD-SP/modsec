@@ -727,6 +727,7 @@ pub(super) fn compile(
                     inventory_kind: None,
                     inventory_declared_id: None,
                     inventory_chained: false,
+                    message_origin: None,
                 });
                 rule_lines.push(None);
             }
@@ -1602,6 +1603,7 @@ pub(super) fn compile(
                     inventory_kind: Some(crate::EnrolledRuleKind::SecAction),
                     inventory_declared_id: id_was_explicit.then_some(id),
                     inventory_chained: false,
+                    message_origin: None,
                 });
                 rule_lines.push(Some(line));
             }
@@ -3133,6 +3135,7 @@ pub(super) fn compile(
                     inventory_kind: Some(crate::EnrolledRuleKind::SecRule),
                     inventory_declared_id: explicit_id.then_some(id),
                     inventory_chained: chain,
+                    message_origin: None,
                 });
                 rule_lines.push(Some(line));
             }

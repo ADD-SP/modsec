@@ -3262,7 +3262,7 @@ pub(super) fn request_headers(
                                     phase,
                                     decision: crate::RuleMessageDecision::Deny,
                                     status: Some(*status),
-                                    origin: None,
+                                    origin: rule.message_origin.clone(),
                                 });
                                 if let Some(observer) = observer {
                                     let occurrence = messages.len() - 1;
@@ -3552,7 +3552,7 @@ pub(super) fn request_headers(
                         phase,
                         decision: crate::RuleMessageDecision::Ordinary,
                         status: None,
-                        origin: None,
+                        origin: rule.message_origin.clone(),
                     });
                     if let Some(observer) = observer {
                         let occurrence = messages.len() - 1;
@@ -3881,6 +3881,7 @@ mod tests {
                 inventory_kind: None,
                 inventory_declared_id: None,
                 inventory_chained: false,
+                message_origin: None,
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
@@ -3919,6 +3920,7 @@ mod tests {
                 inventory_kind: None,
                 inventory_declared_id: None,
                 inventory_chained: false,
+                message_origin: None,
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
@@ -3957,6 +3959,7 @@ mod tests {
                 inventory_kind: None,
                 inventory_declared_id: None,
                 inventory_chained: false,
+                message_origin: None,
             },
         ];
         assert_eq!(
@@ -4129,6 +4132,7 @@ mod tests {
             inventory_kind: None,
             inventory_declared_id: Some(id),
             inventory_chained: false,
+            message_origin: None,
         };
         let rules = [
             make(

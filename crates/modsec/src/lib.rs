@@ -1435,6 +1435,8 @@ struct Rule {
     inventory_kind: Option<EnrolledRuleKind>,
     inventory_declared_id: Option<RuleId>,
     inventory_chained: bool,
+    /// Physical origin attached to this executable group, never resolved by numeric ID.
+    message_origin: Option<RuleMessageOrigin>,
 }
 
 /// Source statement category for a retained executable enrollment.
@@ -4002,7 +4004,7 @@ impl Engine {
             });
         }
 
-        let compiled = compile::compile(
+        let mut compiled = compile::compile(
             statements,
             operators,
             variables,
@@ -4025,7 +4027,7 @@ impl Engine {
                 ))
             })
             .collect();
-        let enrolled_origins = compiled
+        let enrolled_origins: Vec<Option<RuleOrigin>> = compiled
             .rule_lines
             .iter()
             .map(|line| {
@@ -4037,6 +4039,15 @@ impl Engine {
                 })
             })
             .collect();
+        // Compiler rule_lines are aligned with retained executable groups, including
+        // chain collapse and removals. Attach once before any runtime filtering;
+        // the executing group then owns its origin even for anonymous/duplicate IDs.
+        for (rule, origin) in compiled.rules.iter_mut().zip(&enrolled_origins) {
+            rule.message_origin = origin.as_ref().map(|origin| RuleMessageOrigin {
+                path: origin.path().to_path_buf(),
+                line: origin.line(),
+            });
+        }
         let body_mode = match compiled.mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -4596,21 +4607,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Read the configuration provenance without changing effective mode.
     pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
         self.ruleset.rule_engine_mode_setting()
-    }
-
-    fn enrich_message_context_origins(&mut self, first_new: usize) {
-        for (message, context) in self.messages[first_new..]
-            .iter()
-            .zip(&mut self.message_contexts[first_new..])
-        {
-            context.origin = (message.rule_id != 0)
-                .then(|| self.ruleset.rule_origin(message.rule_id))
-                .flatten()
-                .map(|origin| RuleMessageOrigin {
-                    path: origin.path().to_path_buf(),
-                    line: origin.line(),
-                });
-        }
     }
 
     /// Return this transaction's opaque process-local observer correlation token.
@@ -5934,7 +5930,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .map_or(self.request, |id| {
                 self.request.with_effective_unique_id(id.as_bytes())
             });
-        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 0,
@@ -5973,7 +5968,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
             None,
         );
-        self.enrich_message_context_origins(first_new_message);
         match evaluated {
             Ok(outcome) => {
                 self.observe_phase_number(
@@ -6123,7 +6117,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
             rule_outcomes.as_mut(),
         );
-        self.enrich_message_context_origins(first_new_message);
         let mut debug_write_error = None;
         if let Some(outcomes) = rule_outcomes {
             for (rule_id, matched) in outcomes {
@@ -7085,7 +7078,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
-        let first_new_message = self.messages.len();
         let request = self.generated_unique_id.as_ref().map_or(request, |id| {
             request.with_effective_unique_id(id.as_bytes())
         });
@@ -7131,7 +7123,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_cpu_start,
             rule_outcomes.as_mut(),
         );
-        self.enrich_message_context_origins(first_new_message);
         let mut debug_write_error = None;
         if let Some(outcomes) = rule_outcomes {
             for (rule_id, matched) in outcomes {
