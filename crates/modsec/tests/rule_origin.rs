@@ -1012,7 +1012,10 @@ mod following_cr_word {
                 let root = dir.join("root.conf");
                 fs::write(&root, "Include fruit.conf\n").unwrap();
                 let prefix = "# mango\n";
-                let ordered = [ConfigSource::new("prefix.conf", prefix), ConfigSource::new(&child, &content)];
+                let ordered = [
+                    ConfigSource::new("prefix.conf", prefix),
+                    ConfigSource::new(&child, &content),
+                ];
                 let text = Engine.load(&content).unwrap();
                 let file = Engine.load_file(&child).unwrap();
                 let included = Engine.load_file(&root).unwrap();
@@ -1026,17 +1029,23 @@ mod following_cr_word {
                     (&included, format!("{expected}\n")),
                     (&layered, expected.clone()),
                 ] {
-                    assert!(matches!(rules.rule_label(926411), RuleLabelLookup::Rule(label)
-                        if label.tags == [expected.as_str()] && label.message == Some("lychee")));
+                    assert!(
+                        matches!(rules.rule_label(926411), RuleLabelLookup::Rule(label)
+                        if label.tags == [expected.as_str()] && label.message == Some("lychee"))
+                    );
                     for (method, uri, ids) in [
                         ("PATCH", "/guava", vec![926410, 926411]),
                         ("GET", "/guava", vec![926411]),
                         ("PATCH", "/melon", vec![926410]),
                         ("GET", "/melon", vec![]),
                     ] {
-                        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+                        let mut tx =
+                            rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
                         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-                        assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), ids);
+                        assert_eq!(
+                            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                            ids
+                        );
                         if let Some(message) = tx.messages().iter().find(|m| m.rule_id == 926411) {
                             assert_eq!(message.tags, [expected.as_str()]);
                             assert_eq!(message.message.as_deref(), Some("lychee"));
