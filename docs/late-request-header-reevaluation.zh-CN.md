@@ -4,4 +4,4 @@
 
 回归测试 `explicit_late_request_header_reentry_reuses_transaction_state` 展示匹配的合成水果请求头、TX 计数器变化、保留的消息元数据、默认幂等行为、新事务及状态缺失错误。此有限行为不代表完整兼容 ModSecurity。
 
-此显式调用本身不会刷新已完成的审计资格，也不会分发审计输出。此前已选中的最终视图会反映事务当前保留的消息记录；若先前未选中，则在后续显式重新求值 logging 刷新资格前仍保持未选中。检查最终视图不等于向物理 sink 交付。共享 `repeated_logging` 回归测试分别验证这些状态。
+成功重新求值后，会依据事务中保留的消息刷新 RelevantOnly 资格，宿主可读取的最终视图可包含新增记录。此刷新仅更新选择/视图，不会向物理 sink 分发审计输出。Audit Off 仍保持未选中。共享 `repeated_logging` 回归测试区分同一事务匹配、资格选择、视图与 sink 交付。

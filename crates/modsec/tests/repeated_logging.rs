@@ -124,7 +124,7 @@ fn repeated_logging_refreshes_relevant_only_audit_selection_on_late_match() {
 }
 
 #[test]
-fn late_header_messages_affect_audit_view_only_after_selection_or_logging_refresh() {
+fn late_header_messages_refresh_relevant_only_audit_view_without_sink_delivery() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -145,16 +145,21 @@ fn late_header_messages_affect_audit_view_only_after_selection_or_logging_refres
     assert_eq!(tx.audit_decision(), Some(false));
     assert!(tx.finalized_audit_record().is_none());
 
-    // Late phase 1 evaluates and retains a real message, but does not
-    // independently recompute audit selection or emit an audit record.
+    // Late phase 1 retains a real message and refreshes selection, but does
+    // not emit an audit record to a physical sink.
     tx.re_evaluate_request_headers_after_logging().unwrap();
     assert_eq!(tx.messages().len(), 1);
     assert_eq!(tx.messages()[0].rule_id, 991655);
-    assert_eq!(tx.audit_decision(), Some(false));
-    assert!(tx.finalized_audit_record().is_none());
+    assert_eq!(tx.audit_decision(), Some(true));
+    let record = tx.finalized_audit_record().unwrap();
+    let h_section = record
+        .sections
+        .iter()
+        .find(|section| section.part == modsec::AuditLogPart::H)
+        .unwrap();
+    assert_eq!(h_section.messages.unwrap().len(), 1);
 
-    // Selection is refreshed only by an explicit subsequent logging pass.
-    // That pass still runs ordinary rules and updates transaction state.
+    // A subsequent logging pass still runs ordinary rules and updates state.
     assert_eq!(tx.re_evaluate_logging().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("calls").unwrap(), Some(&b"2"[..]));
     assert_eq!(tx.messages().len(), 2);

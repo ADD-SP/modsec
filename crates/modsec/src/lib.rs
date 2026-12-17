@@ -6464,6 +6464,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// The same request, TX state, collections, and retained records are reused;
     /// rule actions therefore run again. The default `process_request_headers`
     /// lifecycle remains idempotent. Call only after `process_logging`.
+    /// After a successful replay, RelevantOnly audit selection is refreshed
+    /// from all retained messages, just as it is after late phase-five replay.
     pub fn re_evaluate_request_headers_after_logging(
         &mut self,
     ) -> Result<Outcome, TransactionError> {
@@ -6478,7 +6480,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             ));
         }
         self.replay_request_headers_after_logging = true;
-        self.process_request_headers()
+        let outcome = self.process_request_headers()?;
+        self.refresh_audit_decision()?;
+        Ok(outcome)
     }
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
