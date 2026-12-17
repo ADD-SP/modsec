@@ -32,6 +32,14 @@ Original-name and lower-case anchored selectors, explicit (?i), literal upper/lo
 
 ## Reproduce / 复现
 
+### Explicit case override supplement / 显式大小写覆盖补证
+
+To address review #6382922779, a separate constructed fruit-label measurement is retained under `evidence/override/`. It is supplemental participating-team evidence, not independent review, and does not claim replay of unavailable historical bytes or a new before-fix baseline. A freshly compiled C++17 client against installed unmodified v3.0.17 and a Rust client at `b0e7270f56bfadb1fc47dbcbf3b95e900dde3892` read identical physical rules and inputs. All 36 ordered retained-message snapshots agree, and each client repeats byte-for-byte. `(?-i)` selects only the exact-case name for both ordinary values and `&RESPONSE_HEADERS` counts; literal, implicit regex and `(?i)` controls remain case-insensitive. Near-miss, absent, empty, repeated, fresh-transaction and early/delayed phase visibility cases are included. Full commands, version details, shared fixtures, raw outputs and comparison are in `evidence/override/REPORT.md`; this finite observation is not a general compatibility proof.
+
+为回应审查意见 #6382922779，`evidence/override/` 保存了独立构造的水果标签补测。它属于实现团队参与式证据，不是独立审查；不声称重放不可得的历史字节，也不是新的修复前基线。针对 Rust 提交 `b0e7270f56bfadb1fc47dbcbf3b95e900dde3892`，以新编译 C++17 客户端调用已安装未修改的 v3.0.17；两端读取相同物理规则和输入，36 个有序保留消息快照全部一致，双方重复结果逐字节稳定。`(?-i)` 对普通值选择及 `&RESPONSE_HEADERS` 计数均仅选择名称大小写精确匹配；字面、隐式正则和 `(?i)` 控制仍大小写不敏感。包括近名、缺失、空值、重复、新事务及提前/延迟阶段可见性。完整命令、版本、共享夹具、原始输出和比较见 `evidence/override/REPORT.md`。该有限观测不构成普遍兼容性证明。
+
+For standalone reproduction from the exact measured source SHA, use `evidence/override/run.sh` as documented in its report; it compiles the reference client and the temporary Rust example from source. / 从精确测量提交独立复现，按补证报告运行 `evidence/override/run.sh`；该脚本从源码编译参考端及临时 Rust 示例。
+
 Export the exact after SHA into a disposable directory, copy `after/` there as `evidence/`, run `bash evidence/run.sh`, `bash evidence/repeat.sh`. run.sh compiles public C++ via `c++ -std=c++17 ... $(pkg-config --cflags --libs modsecurity)` and copies client.rs temporarily into crates/modsec/examples/hpc_after.rs, then `cargo run --locked -p modsec --example hpc_after -- "$PWD/evidence"`. Both clients use identical physical files and row order. Run `python3 evidence/compare.py` for ordered raw-message comparisons. `verify.py` checks all saved before/after/clean2 relations. No binaries included; no repository source edits. Versions, commands, locked dependency revision and reference tarball hash are retained. Relevant environment overrides: none supplied. Build/run passed; general regression tests, Clippy, formatting were not executed here (consumer measurement only), and no upstream-build evidence from others is adopted.
 
 在准确修改后提交的临时导出检出中，将 after/ 复制为 evidence/ 并运行上述脚本，即可由源码重建两端。两端同文件同顺序。verify.py 验证所保存全部前后及第二检出结果。归档无二进制；未改仓库源码。版本、命令、锁定版本、原版源码包摘要均保留；未提供环境覆盖。此任务仅客户端测量，构建和执行成功；未执行通用回归、Clippy 或格式检查，也不采用他人的上游构建证据。
