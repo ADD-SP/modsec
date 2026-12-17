@@ -1,0 +1,5 @@
+candidate=f0fbcf647fe5a5298ccb8883358cbdc3dab7f47a
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+pkg-config modsecurity=3.0.17
+-I/usr/local/include -lmodsecurity 
