@@ -5168,6 +5168,53 @@ pub(super) fn request_headers(
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }
                         if !rule.log {
+                            // Ordered auditlog can restore ordinary host delivery after
+                            // nolog without restoring the legacy message observation.
+                            // Use the retained stream's occurrence, not that legacy view.
+                            if rule.delivery_log
+                                && !rule.chain
+                                && !rule.continuation_member
+                                && let Some(observer) = observer
+                            {
+                                let event = crate::LogDeliveryObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: rule.id,
+                                    occurrence: state.ordinary_retained.len() - 1,
+                                    decision: crate::RuleMessageDecision::Ordinary,
+                                    status: None,
+                                    message: &message,
+                                };
+                                let metadata = crate::MessageByteMetadata {
+                                    message: retained_message_bytes.as_deref(),
+                                    logdata: retained_logdata_bytes.as_deref().map(|bytes| {
+                                        if bytes.is_empty() {
+                                            message.logdata.as_deref().unwrap_or("").as_bytes()
+                                        } else {
+                                            bytes
+                                        }
+                                    }),
+                                    tags: retained_tags_bytes.as_deref(),
+                                };
+                                let reason = if argument_substring_matches.len() == 1
+                                    && matched_values.len() == 1
+                                {
+                                    Some(crate::MatchReason::ArgumentSubstring(
+                                        argument_substring_matches[0].clone(),
+                                    ))
+                                } else {
+                                    method_streq_reason(rule, request.method())
+                                        .or_else(|| header_streq_reason(rule, matched_values))
+                                };
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_log_delivery_with_match_reason(
+                                            event,
+                                            metadata,
+                                            reason.as_ref(),
+                                        )
+                                    }));
+                            }
                             continue;
                         }
                         message_match_reasons.push(
