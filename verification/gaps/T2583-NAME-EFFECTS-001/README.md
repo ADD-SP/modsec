@@ -52,3 +52,16 @@ selector acceptance, audit sinks or exhaustive inputs. No dependency change.
 No direct unsafe edits. Retained TX values can reach existing opaque consumers;
 Driver notified for independent current-head §6.4 assessment. Routine evidence
 cannot substitute for it. Separate build/test/fmt/Clippy receipts follow on PR.
+
+## Scoped correction
+
+The standalone action scheduler omitted combined/form slash name selectors from
+ordinary TX replay, although selection already retained every successful
+physical candidate. Enable the existing adjacent ordinary TX assignment
+schedule for one such selector, grouping candidates with the existing
+first-seen helper. Do not alter selection, capture snapshots, message slots,
+GET patterns, literal reverse order, chains, multiMatch, or other actions.
+The original two-effect reduction and all 54 ordered matrix streams now agree
+(108 transactions); `after-rust.txt` retains fresh synthetic Rust output.
+Status: scoped correction implemented; independent verification pending; general
+compatibility and the parent's malformed-selector acceptance gap remain open.
