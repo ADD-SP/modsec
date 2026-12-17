@@ -22,5 +22,6 @@ All commands below ran in the assigned workspace and inherited Cargo configurati
 | `60b1e44fd45e2ad2db47941aa44afa64974c1482` | `cargo clippy -p modsec --all-targets --locked -- -D warnings` | All targets in affected package | Passed. |
 | `60b1e44fd45e2ad2db47941aa44afa64974c1482` | `cargo +nightly fmt --all -- --check` | Initial formatting check | Failed only on formatting of the new assertion; fixed immediately. |
 | `dd91180ed7767d6625dab737f1c322b9b803c145` | `cargo +nightly fmt --all -- --check` | Final formatted head | Passed. |
+| `3cb41ca08339cd2c3fd86e5b811d12b8f0e7a12a` | `cargo test -p modsec --lib transformations::tests::byte_conversion_transformations_cover_known_answers_and_invalid_hex --locked` | Reconfirmed targeted regression at evidence-ledger head | Passed, 1 test. |
 
 The formatting-only commit did not alter executable code; the targeted and package tests, locked check and Clippy passed on the directly preceding implementation commit. Independent review/reproduction remains required before closure.
