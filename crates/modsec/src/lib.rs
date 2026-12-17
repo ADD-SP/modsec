@@ -864,6 +864,10 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe the real input and result for the narrowly supported scalar
+    /// `REQUEST_METHOD @streq` evaluation. Bytes are borrowed for this call.
+    /// Other selectors/operators and chains are intentionally excluded.
+    fn on_method_streq(&self, _event: MethodStreqObservation<'_>) {}
     /// Observe a typed custom Action failure at its ordinary top-level rule boundary.
     /// Called synchronously once before the original typed error is returned; callback
     /// panics are contained. This is opt-in and does not replace rule or phase events.
@@ -1221,6 +1225,22 @@ pub struct RuleEvent {
     pub matched: bool,
     /// Status code when this matching rule denied the transaction.
     pub intervention: Option<u16>,
+}
+
+/// Actual facts from one ordinary scalar method string-equality candidate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MethodStreqObservation<'a> {
+    pub transaction_id: u64,
+    pub phase: u8,
+    pub rule_id: RuleId,
+    /// Original request method bytes, before transformations.
+    pub input: &'a [u8],
+    /// Candidate bytes actually passed to `@streq` after transformations.
+    pub candidate: &'a [u8],
+    /// Expanded operand actually passed to the operator.
+    pub operand: &'a [u8],
+    pub matched: bool,
+    pub effective_match: bool,
 }
 
 /// Boundary state.
@@ -9980,6 +10000,70 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
         fn on_phase(&self, event: PhaseEvent) {
             self.0.lock().unwrap().push(event);
         }
+    }
+
+    #[derive(Clone, Debug, Default)]
+    struct MethodFacts(
+        std::sync::Arc<
+            std::sync::Mutex<Vec<(u64, u8, u64, Vec<u8>, Vec<u8>, Vec<u8>, bool, bool)>>,
+        >,
+    );
+    impl Observer for MethodFacts {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_method_streq(&self, e: super::MethodStreqObservation<'_>) {
+            self.0.lock().unwrap().push((
+                e.transaction_id,
+                e.phase,
+                e.rule_id,
+                e.input.to_vec(),
+                e.candidate.to_vec(),
+                e.operand.to_vec(),
+                e.matched,
+                e.effective_match,
+            ));
+        }
+    }
+
+    #[test]
+    fn method_streq_observation_reports_real_scalar_facts_and_excludes_others() {
+        let seen = MethodFacts::default();
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,pass,nolog\"\n",
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:992,phase:1,pass,nolog\"\n",
+                "SecRule REQUEST_URI \"@streq /x\" \"id:993,phase:1,pass,nolog\"\n",
+            ))
+            .unwrap()
+            .with_phase_observer(seen.clone());
+        let mut tx = rules.transaction(Request::with_uri(b"POST", b"/x"));
+        tx.process_request_headers().unwrap();
+        let facts = seen.0.lock().unwrap();
+        assert_eq!(facts.len(), 2);
+        assert_eq!(
+            (
+                facts[0].2,
+                facts[0].3.as_slice(),
+                facts[0].4.as_slice(),
+                facts[0].5.as_slice(),
+                facts[0].6,
+                facts[0].7
+            ),
+            (
+                991,
+                b"POST".as_slice(),
+                b"POST".as_slice(),
+                b"POST".as_slice(),
+                true,
+                true
+            )
+        );
+        assert_eq!((facts[1].2, facts[1].6, facts[1].7), (992, false, false));
+        assert!(
+            facts
+                .iter()
+                .all(|e| e.0 == tx.observer_transaction_id() && e.1 == 1)
+        );
     }
 
     #[test]

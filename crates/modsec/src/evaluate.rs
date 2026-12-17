@@ -1484,6 +1484,35 @@ pub(super) fn request_headers(
                                         } else {
                                             crate::operators::negate(matched, *negated)
                                         };
+                                    if !is_chain
+                                        && !multi_match
+                                        && !has_target_updates
+                                        && custom_resolved.is_none()
+                                        && selectors.len() == 1
+                                        && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD")
+                                        && matches!(
+                                            operator,
+                                            MethodOperator::String(
+                                                crate::operators::StringOperator::Streq
+                                            )
+                                        )
+                                        && let Some(observer) = observer
+                                    {
+                                        let event = crate::MethodStreqObservation {
+                                            transaction_id,
+                                            phase,
+                                            rule_id: rule.id,
+                                            input: request.method(),
+                                            candidate,
+                                            operand: operator_parameter,
+                                            matched,
+                                            effective_match,
+                                        };
+                                        let _ =
+                                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(
+                                                || observer.on_method_streq(event),
+                                            ));
+                                    }
                                     // Preserve identity for the selected candidate. The
                                     // ordinary unkeyed REQUEST_HEADERS selector gets its
                                     // field name from the real request candidate; other
