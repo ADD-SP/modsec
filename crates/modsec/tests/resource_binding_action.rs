@@ -421,3 +421,37 @@ fn resource_clear_is_a_bound_only_noop_and_updates_retained_readbacks() {
         Some(b"pear".to_vec())
     );
 }
+
+#[test]
+fn resource_rule_clear_removes_old_expiry_before_recreation() {
+    use std::time::{Duration, UNIX_EPOCH};
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79631,phase:1,initcol:resource=fruit,pass,log\"\n",
+            "SecAction \"id:79632,phase:1,setvar:!RESOURCE.label,pass,log\"\n",
+        ))
+        .unwrap();
+    let deadline = UNIX_EPOCH + Duration::from_secs(30);
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.bind_resource("fruit")
+        .unwrap()
+        .set("label", b"old")
+        .unwrap();
+    tx.bind_resource("fruit")
+        .unwrap()
+        .set_expiry_at("label", deadline)
+        .unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let binding = tx.bind_resource("fruit").unwrap();
+    assert_eq!(binding.get("label").unwrap(), None);
+    binding.set("label", b"recreated").unwrap();
+    assert_eq!(
+        binding
+            .get_at("label", deadline + Duration::from_secs(1))
+            .unwrap(),
+        Some(b"recreated".to_vec())
+    );
+}
