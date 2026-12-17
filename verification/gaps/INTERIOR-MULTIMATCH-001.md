@@ -90,3 +90,12 @@ indirectly. Existing operator and transformation evaluation receives the same
 legal input subjects; the change replays owned snapshots through safe TX state
 and retained-message operations. No affected section 6.4 object was identified;
 this inventory is not a substitute for Safety review where applicable.
+
+## Structured-channel follow-up
+
+INTERIOR-STRUCTURED-CALLBACK-2541 tracks the separately confirmed missing
+structured delivery of empty interior query-round messages and the retained
+host-channel projection. It preserves these callback-free legacy assertions.
+Its reconstructed public fixture does not reproduce the original report's
+callback-dependent native retention claim; that validation discrepancy remains
+explicit rather than changing this record's measured expectations.

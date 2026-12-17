@@ -1125,3 +1125,6 @@ mod interior_multi_match;
 
 #[path = "chained_rules/scalar_member_rounds.rs"]
 mod scalar_member_rounds;
+
+#[path = "chained_rules/interior_structured_callback.rs"]
+mod interior_structured_callback;

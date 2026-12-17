@@ -40,10 +40,4 @@ fn main() {
         "cargo:warning=libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c"
     );
     c_build.compile("libinjection");
-
-    cxx_build::bridge("src/header_bridge.rs")
-        .file("header_index_order.cpp")
-        .include(".")
-        .std("c++17")
-        .compile("header_bridge");
 }

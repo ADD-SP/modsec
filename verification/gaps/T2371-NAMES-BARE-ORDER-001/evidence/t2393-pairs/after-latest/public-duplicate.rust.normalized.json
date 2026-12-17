@@ -1,0 +1,23 @@
+[
+  {
+    "tx": "exact",
+    "phase": "p2",
+    "rule": 229101,
+    "message": "fruit",
+    "data": "ARGS_NAMES:PeAcH=peach"
+  },
+  {
+    "tx": "exact",
+    "phase": "final",
+    "rule": 229101,
+    "message": "fruit",
+    "data": "ARGS_NAMES:PeAcH=peach"
+  },
+  {
+    "tx": "exact",
+    "phase": "final",
+    "rule": 229102,
+    "message": "fruit",
+    "data": "5"
+  }
+]

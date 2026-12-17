@@ -1,0 +1,982 @@
+[
+  {
+    "tx": "forward-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig&nectarine=plum"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig&nectarine=plum"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig&nectarine=plum"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig&nectarine=plum"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig&nectarine=plum"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig&nectarine=plum"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nashi=plum&nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nashi=plum&nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nashi=plum&nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nashi=plum&nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nashi=plum&nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nashi=plum&nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nashi=fig"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nectarine=fig&nectarine=plum"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nectarine=fig&nectarine=plum"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nectarine=fig&nectarine=plum"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nectarine=fig&nectarine=plum"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nectarine=fig&nectarine=plum"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?nectarine=pear&nectarine=fig&nectarine=plum"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?NECTARINE=pear&Nashi=fig&Nectarine=plum"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?NECTARINE=pear&Nashi=fig&Nectarine=plum"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?NECTARINE=pear&Nashi=fig&Nectarine=plum"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?NECTARINE=pear&Nashi=fig&Nectarine=plum"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?NECTARINE=pear&Nashi=fig&Nectarine=plum"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?NECTARINE=pear&Nashi=fig&Nectarine=plum"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=nectarine"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=nectarine"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=nectarine"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=nectarine"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=nectarine"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=nectarine"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=pear"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=pear"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=pear"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "empty",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "empty",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "empty",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "empty",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "empty",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "empty",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "empty",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  }
+]

@@ -1,0 +1,14 @@
+run=0 phase=1 continue=1
+249612	fresh fruit pair	TX:mango|kiwi
+249613	fresh echo	TX:echo|kiwi
+run=0 phase=2 continue=1
+249612	fresh fruit pair	TX:mango|kiwi
+249613	fresh echo	TX:echo|kiwi
+run=1 phase=1 continue=1
+run=1 phase=2 continue=1
+run=2 phase=1 continue=1
+249612	fresh fruit pair	TX:mango|kiwi
+249613	fresh echo	TX:echo|kiwi
+run=2 phase=2 continue=1
+249612	fresh fruit pair	TX:mango|kiwi
+249613	fresh echo	TX:echo|kiwi

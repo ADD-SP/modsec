@@ -432,3 +432,54 @@ mod configured_inapplicability {
         assert_eq!(fresh.messages().len(), 1);
     }
 }
+
+// A disruptive return must not flush configured removals beyond its source position.
+#[test]
+fn configured_removals_stop_at_interruption_and_flush_on_natural_completion() {
+    let source = r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:254210,phase:1,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:254211,phase:1,deny,status:403"
+SecRule REQUEST_METHOD "@streq GET" "id:254212,phase:1,pass,nolog"
+SecRuleRemoveById 254210
+SecRuleRemoveById 254212
+"#;
+    let trace = Trace::default();
+    let rules = Engine
+        .load(source)
+        .unwrap()
+        .with_phase_observer(trace.clone())
+        .with_debug_observation_level(DebugObservationLevel::RuleProcessing);
+    for method in ["GET", "POST", "GET"] {
+        trace.0.lock().unwrap().clear();
+        let mut tx = rules.transaction(Request::new(method));
+        let outcome = tx.process_request_headers().unwrap();
+        assert_eq!(
+            outcome,
+            if method == "POST" {
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 254211,
+                }
+            } else {
+                Outcome::Continue
+            }
+        );
+        let events = trace.0.lock().unwrap();
+        let skips = events
+            .iter()
+            .filter(|e| e.2.starts_with("rule_skipped:"))
+            .map(|e| e.2.as_str())
+            .collect::<Vec<_>>();
+        let first = "rule_skipped:phase:1:rule:254210:reason:SecRuleRemoveById";
+        let last = "rule_skipped:phase:1:rule:254212:reason:SecRuleRemoveById";
+        assert_eq!(
+            skips,
+            if method == "POST" {
+                vec![first]
+            } else {
+                vec![first, last]
+            }
+        );
+        assert!(events.iter().all(|e| e.0 == tx.observer_transaction_id()));
+    }
+}
