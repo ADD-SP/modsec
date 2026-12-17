@@ -542,6 +542,62 @@ fn message_update_on_scalar_tx_adds_named_arguments_without_replacing_original()
 }
 
 #[test]
+fn scalar_tx_message_addition_replays_ordinary_tx_effects_per_match() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T2224-scalar-target-update/minimal.conf"
+        ))
+        .expect("scalar TX rule accepts a named form target update");
+    let query = [Argument {
+        name: b"vine",
+        value: b"guava",
+    }];
+    let form = [Argument {
+        name: b"crate",
+        value: b"lychee",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?vine=guava")
+            .with_argument_sources(Some(&query), Some(&form)),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("hits").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [426611, 426612]
+    );
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("2"));
+    let mut fresh = rules.transaction(Request::with_uri(b"POST", b"/basket?vine=plum"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("hits").unwrap(), Some(b"0".as_slice()));
+
+    let phase4 = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\n",
+            "SecAction \"id:426614,phase:1,pass,nolog,setvar:TX.hits=2\"\n",
+            "SecRule TX.hits \"@streq 2\" \"id:426615,phase:4,pass,log,msg:'fruit-phase-four',setvar:TX.readback=%{TX.hits}\"\n",
+        ))
+        .unwrap();
+    let response_headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut response_tx = phase4.transaction(
+        Request::new("GET")
+            .with_response_headers(&response_headers)
+            .with_response_body(b"ordinary fruit body"),
+    );
+    response_tx.process_request_headers().unwrap();
+    response_tx.process_response_headers().unwrap();
+    response_tx.process_response_body().unwrap();
+    assert_eq!(
+        response_tx.tx_get("readback").unwrap(),
+        Some(b"2".as_slice())
+    );
+}
+
+#[test]
 fn message_update_on_scalar_tx_rejects_unmatched_multimatch_cardinality() {
     let error = Engine
         .load(include_str!(

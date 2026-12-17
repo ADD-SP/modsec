@@ -1,0 +1,9 @@
+/tmp/t2273-pair/fixtures/absent-message.conf: OK
+/tmp/t2273-pair/fixtures/changed.conf: OK
+/tmp/t2273-pair/fixtures/form.conf: OK
+/tmp/t2273-pair/fixtures/minimal.conf: OK
+/tmp/t2273-pair/fixtures/no-update.conf: OK
+/tmp/t2273-pair/fixtures/ordinary.conf: OK
+/tmp/t2273-pair/fixtures/query.conf: OK
+/tmp/t2273-pair/cases.tsv: OK
+/tmp/t2273-pair/configs.txt: OK
