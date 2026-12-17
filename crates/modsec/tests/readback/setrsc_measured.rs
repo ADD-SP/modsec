@@ -11,7 +11,7 @@ fn check(source: &str, expected: &[&[(&str, &str)]]) {
     ];
     assert_eq!(expected.len(), requests.len());
     for (index, ((method, uri), expected)) in requests.iter().zip(expected).enumerate() {
-        let mut tx = rules.transaction(Request::with_uri(*method, *uri).with_protocol(b"HTTP/1.1"));
+        let mut tx = rules.transaction(Request::with_uri(method, uri).with_protocol(b"HTTP/1.1"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         let actual: Vec<_> = tx
             .messages()
