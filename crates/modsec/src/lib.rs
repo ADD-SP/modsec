@@ -5819,6 +5819,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// equivalent Rust host API. `STATUS` and `STATUS_LINE` are not aliases.
     /// This readback does not run a
     /// phase. Header values and names retain caller-provided bytes and order.
+    /// `ARGS_NAMES`, `ARGS_GET_NAMES`, and `ARGS_POST_NAMES` project effective
+    /// argument keys as borrowed byte values; `:literal` filters by key. They
+    /// share the ordinary argument source's host precedence and phase
+    /// availability and do not imply native host-API parity. Missing or
+    /// unprepared sources return `None`; prepared empty sources return
+    /// `Some(vec![])`; present empty-name entries yield an empty byte value.
     ///
     /// ```
     /// use modsec::{Argument, Engine, Request};
@@ -5827,6 +5833,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
     /// assert_eq!(values[0].bytes.as_ref(), b"fruit");
+    /// let named = tx.readback(b"ARGS_NAMES:q")?.unwrap();
+    /// assert_eq!(named[0].bytes.as_ref(), b"q");
     /// let mut tx = rules.transaction(Request::new("GET"));
     /// tx.tx_set("Fruit", b"apple")?;
     /// tx.tx_set("fruit", &[0xff, 0])?;
@@ -5857,6 +5865,37 @@ impl<'s, 'r> Transaction<'s, 'r> {
         selector: &[u8],
     ) -> Result<Option<Vec<VariableValue<'_>>>, TransactionReadError> {
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
+        // Project keys from the same effective ordinary argument source.
+        // This preserves host-source precedence, phase availability,
+        // duplicate order, and the existing literal keyed filter.
+        let name_source: Option<&[u8]> =
+            if upper == b"ARGS_NAMES" || upper.starts_with(b"ARGS_NAMES:") {
+                Some(b"ARGS")
+            } else if upper == b"ARGS_GET_NAMES" || upper.starts_with(b"ARGS_GET_NAMES:") {
+                Some(b"ARGS_GET")
+            } else if upper == b"ARGS_POST_NAMES" || upper.starts_with(b"ARGS_POST_NAMES:") {
+                Some(b"ARGS_POST")
+            } else {
+                None
+            };
+        if let Some(source) = name_source {
+            let mut value_selector = source.to_vec();
+            if let Some(colon) = selector.iter().position(|byte| *byte == b':') {
+                value_selector.push(b':');
+                value_selector.extend_from_slice(&selector[colon + 1..]);
+            }
+            return Ok(self.readback(&value_selector)?.map(|values| {
+                values
+                    .into_iter()
+                    .filter_map(|value| {
+                        value.key.map(|key| VariableValue {
+                            key: None,
+                            bytes: std::borrow::Cow::Borrowed(key),
+                        })
+                    })
+                    .collect()
+            }));
+        }
         // Scalar response metadata follows the same presence semantics as the
         // typed field accessors: None is unavailable, while an empty protocol
         // is a present value. Status is exposed as decimal ASCII for the
