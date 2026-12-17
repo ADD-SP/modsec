@@ -46,7 +46,10 @@ fn absent_tx_macro_in_setrsc_leaves_resource_unbound_and_transaction_continues()
         ))
         .expect("missing TX macro is a valid computed setrsc argument");
     let mut tx = rules.transaction(Request::new("POST"));
-    assert_eq!(tx.process_request_headers().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
     assert_eq!(tx.resource_collection_key(), None);
     assert_eq!(tx.tx_get("readback").unwrap(), Some(b"yes".as_slice()));
 }
