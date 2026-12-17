@@ -1691,7 +1691,7 @@ pub(super) fn request_headers(
                             names.iter().all(|name| name.eq_ignore_ascii_case(first))
                         });
                         let native_index = if equivalent_names {
-                            retained.len().checked_sub(1)
+                            Some(0)
                         } else {
                             crate::variables::collection_indices(&names)
                                 .and_then(|order| order.last().copied())

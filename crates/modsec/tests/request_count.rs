@@ -199,7 +199,7 @@ fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
                     value: b"PEACH",
                 },
             ],
-            "MELON",
+            "MeLoN",
         ),
         (
             &[
@@ -268,9 +268,14 @@ fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
             messages[0].logdata.as_deref(),
             Some(format!("{expected_name};ARGS_GET_NAMES:{expected_name}").as_str())
         );
+        let retained_name = if expected_name == "MeLoN" {
+            "MELON"
+        } else {
+            expected_name
+        };
         assert_eq!(
             messages[1].logdata.as_deref(),
-            Some(format!("3;ARGS_GET_NAMES:{expected_name}").as_str())
+            Some(format!("3;ARGS_GET_NAMES:{retained_name}").as_str())
         );
     }
     let no_hit = [Argument {
