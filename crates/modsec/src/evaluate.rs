@@ -1319,17 +1319,12 @@ pub(super) fn request_headers(
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
-                                            // `candidate` may be transformed. Resolve field
-                                            // identity from the untransformed target candidate.
-                                            let original = selected.as_ref().and_then(|items| {
-                                                items.iter().find(|item| {
-                                                    item.position == selector_index
-                                                        && item.value == value.bytes.as_ref()
-                                                })
-                                            });
+                                            // The selected value carries the source field key.
+                                            // Do not rediscover identity by comparing its value:
+                                            // distinct fields can have equal names/values, and
+                                            // transformation rounds need not equal source bytes.
                                             name.extend_from_slice(
-                                                original
-                                                    .map_or(value.bytes.as_ref(), |item| item.name),
+                                                value.key.as_deref().unwrap_or(value.bytes.as_ref()),
                                             );
                                             name
                                         }
