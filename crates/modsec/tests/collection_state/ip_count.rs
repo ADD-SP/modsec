@@ -133,6 +133,19 @@ fn regex_ip_count_selects_live_members_in_bound_namespace() {
 }
 
 #[test]
+fn regex_ip_count_zero_matches_is_a_valid_zero_count() {
+    let source = concat!(
+        "SecAction \"id:291893,phase:1,pass,nolog,initcol:ip=orchard\"\n",
+        "SecAction \"id:291892,phase:1,pass,nolog,setvar:IP.apple=ripe\"\n",
+        "SecRule &IP:/^pear/ \"@eq 0\" \"id:291894,phase:1,pass,log,msg:zero-regex-count\"\n",
+    );
+    assert_eq!(
+        observed(source).iter().map(|m| m.0).collect::<Vec<_>>(),
+        vec![291894]
+    );
+}
+
+#[test]
 fn regex_ip_count_observes_empty_and_expired_members_and_rejects_bad_regex() {
     let rules = Engine
         .load(concat!(
