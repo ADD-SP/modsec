@@ -656,19 +656,30 @@ mod assignment_prototype {
     #[test]
     fn effective_defaults_updates_and_repeated_query_slots_resolve_at_execution() {
         let calls = Arc::new(AtomicUsize::new(0));
+        let default_calls = Arc::new(Mutex::new(Vec::new()));
         let mut c = EngineConfig::new();
         c.variables_mut()
             .register("FRUIT", BorrowedFruit(calls.clone()))
             .unwrap();
+        c.variables_mut()
+            .register(
+                "DEFAULT_FRUIT",
+                Observed(default_calls.clone(), Some(b"plum".to_vec())),
+            )
+            .unwrap();
         let rules = Engine.load_with_config(
-            "SecDefaultAction \"phase:1,pass,log,setvar:tx.default=%{FRUIT}\"\nSecRule ARGS_GET:guava @streq pear \"id:175254,phase:1,pass,log,setvar:tx.fruit=apple\"\nSecRuleUpdateActionById 175254 \"setvar:tx.fruit=%{FRUIT}\"",
+            "SecDefaultAction \"phase:1,pass,log,setvar:tx.default=%{DEFAULT_FRUIT}\"\nSecRule ARGS_GET:guava @streq pear \"id:175254,phase:1,pass,log,setvar:tx.fruit=apple\"\nSecRuleUpdateActionById 175254 \"setvar:tx.fruit=%{FRUIT}\"",
             &c).unwrap();
         let mut tx =
             rules.transaction(Request::with_uri(b"plum", b"/basket?guava=pear&guava=pear"));
         tx.process_request_headers().unwrap();
         assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"plum".as_slice()));
         assert_eq!(tx.tx_get("default").unwrap(), Some(b"plum".as_slice()));
-        assert_eq!(calls.load(Ordering::SeqCst), 4);
+        // Explicit update assignments visit both candidates; phase defaults
+        // resolve only once at full-match commit. Separate counters prevent
+        // one path masking an extra/missing call in the other.
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
+        assert_eq!(*default_calls.lock().unwrap(), [b"DEFAULT_FRUIT".to_vec()]);
     }
 
     #[derive(Debug)]
