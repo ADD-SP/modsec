@@ -20,4 +20,11 @@
 - Eleven substantive methods cover normal, boundary, error, actual execution and
   failed producer paths. New direct code is Python stdlib; dependency/unsafe
   inventories unchanged. Independent review and applicable Safety remain needed.
-- Evidence package/results will be appended after fixed-checkpoint execution.
+- Executed code SHA: `55b1f333309f9146be028d8f8a26d3bbafb3b838`.
+  Corpus artifact `21ce3028-b888-4b97-93f1-c5e01d0ae029` (SHA-256
+  `27c18c4c9d082a7ebefae2d35f30113da35fe6459ec8eea13abe768fad0448d1`),
+  summary `cca36677-2e64-4d2c-a775-f178937ca0a9`.
+  All 336 files / 5328 tests / 5334 stages indexed, 26 ordinary stages with
+  paired local observations, zero official assertion passes. Eleven host and
+  26 reader methods passed. Locked build/regression/fmt/Clippy and clean build
+  evidence are detailed in PINNED_HOST.md. This gap remains OPEN / HELD.

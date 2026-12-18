@@ -87,3 +87,38 @@ backend responses, server sinks or matching semantics. No external dependency
 or service was fetched, no traffic sent and no instrumentation added. This slice
 makes the explicitly local ordinary experiment reproducible; it does not close
 either host-materialization or original-predicate gap, or satisfy §2.2.
+
+## Fixed-revision author evidence
+
+Executed code revision: `55b1f333309f9146be028d8f8a26d3bbafb3b838`
+(on fixed main `f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284`).
+Artifact `21ce3028-b888-4b97-93f1-c5e01d0ae029`, SHA-256
+`27c18c4c9d082a7ebefae2d35f30113da35fe6459ec8eea13abe768fad0448d1`,
+contains the complete original inventory/mapping, original assertions and source
+bytes, selected declarations, effective configuration/source snapshots, MEX1,
+wire receipts, client versions and raw outputs. Summary:
+`cca36677-2e64-4d2c-a775-f178937ca0a9`.
+
+All 336 files / 5328 tests / 5334 stages are indexed. The existing local profile
+selects 26 ordinary stages; all 26 have paired bound six-phase observations
+under this new materialization. There are **zero official assertion passes**.
+All original execution/assertion/compatibility claims remain HELD, including
+these 26 stages. HTTP/1.0 source declarations are preserved, not upgraded.
+No skipped source stage is counted as execution or compatibility.
+
+Checks: 11 pinned-host methods and 26 source-reader methods passed. Earlier
+`9bc834ccdd3d365a20e67f25a73c755fa1dc7b84` ran the locked Rust/native build,
+9 backend methods, affected Cargo regressions, nightly format and affected
+all-target Clippy (`-- -D warnings`), job `job-0000000000004931`; archive
+`1a962bd8-f19f-4bbe-9e39-679f3a7677c4`, log
+`9410c400-d38a-4241-987c-7693462fce0f`.
+A separate `clean=true` container verified that SHA and passed the locked Rust
+build without preheat/shared sccache: `13128686-ba6e-4c63-bc6d-382d93c6d10c`.
+Subsequent changes affect Python HTTP/1.0 support/tests and docs only; equivalent
+Rust build/regression results are reused. No workspace-wide or coverage claim.
+
+The existing requirements.lock was installed offline, no dependency upgrade:
+Driver artifact `fad29dfe-a5bf-4012-8600-22f89274745e`, pure ruamel.yaml 0.18.6,
+wheel SHA-256 `57b53ba33def16c4f3d807c0ccbc00f8a6081827e81ba2491691b76882d0c636`.
+`pkg-config` reports ModSecurity 3.0.17; official source tar hash matches Appendix A.
+No original files, assertions or native reference source were modified.
