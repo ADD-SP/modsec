@@ -28,7 +28,9 @@ def json2bin(value):
     Preserve UTF-8 literals; each textual escape produces the low native byte.
     Undefined sscanf conversions and pathological expansion are held, not guessed.
     """
-    raw = value.encode('utf-8')
+    # YAJL_GET_STRING is assigned to std::string through a C-string pointer.
+    # A JSON-decoded NUL truncates here; escape-produced NULs below do not.
+    raw = value.encode('utf-8').split(b'\0', 1)[0]
     for token, width in ((b'x', 2), (b'u', 4)):
         pattern = re.compile(rb'\\' + token + rb'([a-zA-Z0-9]{' + str(width).encode() + rb'})')
         for _ in range(10000):

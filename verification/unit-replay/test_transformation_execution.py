@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+import subprocess
 
 import transformation_execution as replay
 
@@ -14,7 +16,7 @@ class TransformationExecutionTests(unittest.TestCase):
         for text, expected in [('', b''), ('Pear', b'Pear'), (r'A\x42\u0043', b'ABC'),
                                (r'\u0100', b'\0'), (r'\x80', b'\x80'),
                                (r'\x4G', b'\x04'), (r'\x5cx41', b'A'),
-                               ('é', 'é'.encode())]:
+                               ('é', 'é'.encode()), ('A\0B', b'A')]:
             self.assertEqual(replay.json2bin(text), expected)
         with self.assertRaisesRegex(ValueError, 'indeterminate'):
             replay.json2bin(r'\xGG')
@@ -75,6 +77,26 @@ class TransformationExecutionTests(unittest.TestCase):
         self.assertEqual(result['rust']['output_assertion'], 'fail')
         self.assertEqual(result['native']['output_assertion'], 'pass')
         self.assertEqual(result['ret_assertion'], 'internal_not_asserted_by_upstream')
+
+    def test_both_wrong_is_compatible_but_not_passing(self):
+        row, raw = self.fixture({'type': 'tfn', 'name': 'lowercase', 'input': 'Pear', 'output': 'apple'})
+        def call(argv, request):
+            if argv == ['rust']:
+                return self.result(b'70656172\n')
+            correlation = bytes.fromhex(request.decode().split('\t')[0]).decode()
+            return self.result(f'{correlation}\t50656172\tOK\t70656172\n'.encode())
+        result = replay.execute(row, raw, ['rust'], ['native'], call)
+        self.assertTrue(result['compatible'])
+        self.assertEqual([result[s]['output_assertion'] for s in ('rust', 'native')], ['fail', 'fail'])
+
+    def test_launch_and_timeout_errors_are_preserved(self):
+        result = replay.invoke(['/definitely/not/a/client'], b'')
+        self.assertEqual(result['error'], 'FileNotFoundError')
+        with patch.object(replay.subprocess, 'run', side_effect=subprocess.TimeoutExpired('client', 60, output=b'partial', stderr=b'late')):
+            result = replay.invoke(['client'], b'')
+        self.assertEqual(result['error'], 'TimeoutExpired')
+        self.assertEqual(base64.b64decode(result['stdout_base64']), b'partial')
+        self.assertEqual(base64.b64decode(result['stderr_base64']), b'late')
 
     def test_complete_original_snapshot_and_tamper_controls(self):
         snapshot = replay.build_snapshot(replay.SOURCE / 'test/test-cases/secrules-language-tests')
