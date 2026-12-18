@@ -256,13 +256,14 @@ fn validate_retained_text(
     variables: &crate::VariableRegistry,
     validate_macro_families: bool,
 ) -> Result<(), LoadError> {
-    let mut rest = value;
-    while let Some(start) = rest.find("%{") {
-        let after_open = &rest[start + 2..];
-        let Some(end) = after_open.find('}') else {
-            break;
+    for part in crate::retained_text::parts(value.as_bytes()) {
+        let part = part.map_err(|message| LoadError::new(line, message))?;
+        let crate::retained_text::Part::Macro(bytes) = part else {
+            continue;
         };
-        let variable = &after_open[..end];
+        // The input is UTF-8 and ASCII token boundaries preserve its validity.
+        let variable = std::str::from_utf8(&bytes[2..bytes.len() - 1])
+            .map_err(|_| LoadError::new(line, "non-UTF-8 retained macro"))?;
         // RULE is a recognized macro family only when it names a member or
         // is the bare scalar. The delimiters introduce a mandatory member;
         // native rejects either empty spelling while compiling retained text.
@@ -379,7 +380,6 @@ fn validate_retained_text(
                 "MODSEC_BUILD is a scalar and does not accept a key",
             ));
         }
-        rest = &after_open[end + 1..];
     }
     Ok(())
 }
@@ -1173,6 +1173,7 @@ pub(super) fn compile(
                         if value.is_empty() {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
+                        validate_retained_text(value, line, variables, true)?;
                         message = Some(format!("{value}{ending}"));
                     } else if entry.name.eq_ignore_ascii_case("severity") {
                         let value = entry.argument.unwrap_or("");
@@ -1182,6 +1183,7 @@ pub(super) fn compile(
                         if value.is_empty() {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
+                        validate_retained_text(value, line, variables, true)?;
                         logdata = Some(value.to_owned());
                     } else if entry.name.eq_ignore_ascii_case("log") {
                         if entry.argument.is_some() {
@@ -1209,6 +1211,7 @@ pub(super) fn compile(
                         if tag.is_empty() {
                             return Err(LoadError::new(line, "tag requires a non-empty value"));
                         }
+                        validate_retained_text(tag, line, variables, false)?;
                         updated_tags.push(format!("{tag}{ending}"));
                     } else if entry.name.eq_ignore_ascii_case("setvar")
                         || entry
@@ -1395,6 +1398,7 @@ pub(super) fn compile(
                         let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
+                        validate_retained_text(tag, line, variables, false)?;
                         tags.push(tag.to_owned());
                     } else if action.eq_ignore_ascii_case("ver") {
                         let ver = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
@@ -2477,6 +2481,7 @@ pub(super) fn compile(
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
+                        validate_retained_text(tag, line, variables, false)?;
                         tags.push(tag.to_owned());
                     } else if action.eq_ignore_ascii_case("ver") {
                         let ver = value.filter(|v| !v.is_empty()).ok_or_else(|| {
