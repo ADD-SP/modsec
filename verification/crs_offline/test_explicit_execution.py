@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-from explicit_execution import HERE, ROOT, PHASES, encode, execute, observe
+from explicit_execution import HERE, ROOT, PHASES, encode, execute, observe, rust_read_receipts
 
 FIXTURE = HERE / 'fixtures/explicit-execution'
 
@@ -50,7 +50,7 @@ class EncodingTests(unittest.TestCase):
         raw = b'TX\t0\tapple\n' + phases + b'END\t0\tapple\n'
         self.assertTrue(observe(raw, 1)[0]['raw_lifecycle_complete'])
         for bad in [raw.replace(b'END\t0\tapple', b'END\t0\tpear'),
-                    raw + phases, raw.replace(phases, b'')]:
+                    raw + phases, raw.replace(phases, b''), raw.replace(b'PHASE\t0\tapple', b'PHASE\t0\tpear')]:
             self.assertFalse(observe(bad, 1)[0]['raw_lifecycle_complete'])
 
 
@@ -106,6 +106,8 @@ class ExecutionTests(unittest.TestCase):
         result, out = self.run_records([ordinary()])
         self.assertTrue(result['full_crs_graph_selected'])
         self.assertTrue(result['source_snapshot_unchanged'])
+        self.assertEqual(result['rust_read_receipts']['status'], 'observed')
+        self.assertEqual(rust_read_receipts(b'SOURCE\t0\t00\t0\t0', result['sources_before'], True)['status'], 'held')
         self.assertEqual(result['records'][0]['dispatch'], 'observed')
         rust = (out / 'rust.stdout').read_bytes()
         source_rows = [line for line in rust.splitlines() if line.startswith(b'SOURCE\t')]
@@ -119,6 +121,15 @@ class ExecutionTests(unittest.TestCase):
         result, _ = self.run_records([record, ordinary()], FIXTURE / 'control.conf')
         self.assertEqual([r['dispatch'] for r in result['records']], ['held', 'observed'])
         self.assertEqual(result['records'][1]['execution_ordinal'], 0)
+
+    def test_launch_failure_remains_held_with_input_preserved(self):
+        out = Path(self.tmp.name) / 'launch-failure'
+        raw = json.dumps([ordinary()]).encode()
+        result = execute(raw, out, Path(self.tmp.name) / 'absent', self.native, FIXTURE / 'control.conf')
+        self.assertEqual(result['records'][0]['dispatch'], 'held_incomplete_execution')
+        self.assertEqual(result['clients']['rust']['dispatch'], 'held_launch_error')
+        self.assertEqual(result['rust_read_receipts']['status'], 'held')
+        self.assertEqual((out / 'records.json').read_bytes(), raw)
 
     def test_load_failure_retains_raw_error_and_held_execution(self):
         profile = Path(self.tmp.name) / 'invalid.conf'

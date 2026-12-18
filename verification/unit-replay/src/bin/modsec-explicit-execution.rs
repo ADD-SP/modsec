@@ -133,6 +133,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         context.phase,
                         hex(format!("message={message:?}; context={context:?}").as_bytes())
                     );
+                    let optional =
+                        |value: Option<&[u8]>| value.map(hex).unwrap_or_else(|| "-".to_owned());
+                    println!(
+                        "MESSAGE_BYTES\t{ordinal}\t{}\t{}\t{position}\t{}\t{}\t{:?}",
+                        context.transaction_id,
+                        $name,
+                        optional(tx.message_text_bytes(position)),
+                        optional(tx.message_logdata_bytes(position)),
+                        tx.message_tag_bytes(position)
+                            .map(|tags| tags.iter().map(|tag| hex(tag)).collect::<Vec<_>>())
+                    );
                 }
             }};
         }

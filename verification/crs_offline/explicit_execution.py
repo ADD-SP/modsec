@@ -123,6 +123,39 @@ def sources(profile, full_crs):
             for p in paths]
 
 
+def rust_read_receipts(raw, snapshots, full_crs):
+    """Validate loader-provided byte receipts; snapshots alone are not read proof."""
+    expected = {row['path']: row for row in snapshots}
+    observed = []
+    errors = []
+    for line in raw.splitlines():
+        if not line.startswith(b'SOURCE\t'):
+            continue
+        try:
+            _, index, path, size, fnv = line.split(b'\t')
+            path = bytes.fromhex(path.decode('ascii')).decode('utf-8')
+            row = expected[path]
+            content = Path(path).read_bytes()
+            checksum = 0xcbf29ce484222325
+            for byte in content:
+                checksum = ((checksum ^ byte) * 0x100000001b3) & ((1 << 64) - 1)
+            if (int(index) != len(observed) or int(size) != len(content) or
+                    int(fnv, 16) != checksum or digest(content) != row['sha256']):
+                raise ValueError('receipt/content mismatch')
+            observed.append(path)
+        except (ValueError, KeyError, OSError, UnicodeError) as error:
+            errors.append(str(error))
+    required = [row['path'] for row in snapshots if not row['path'].endswith('.data')]
+    if full_crs and observed[:len(required)] != required:
+        # Data-file reads may occur between rule-file reads; preserve their order
+        # while checking the official declaration sequence separately.
+        if [path for path in observed if path in required] != required:
+            errors.append('complete ordered CRS graph read receipts missing')
+    if not observed:
+        errors.append('no loader read receipts')
+    return {'status': 'observed' if not errors else 'held', 'paths': observed, 'errors': errors}
+
+
 def execute(raw, output, rust, native, profile=None):
     """Run both fixed public clients on identical explicit records, preserving raw I/O."""
     output = Path(output)
@@ -178,6 +211,7 @@ def execute(raw, output, rust, native, profile=None):
                          'transactions': observe(stdout, len(frames))}
     after = sources(profile, full_crs)
     unchanged = before == after
+    receipts = rust_read_receipts((output / 'rust.stdout').read_bytes(), before, full_crs) if frames else {'status': 'held', 'errors': ['no execution']}
     def tool(argv):
         try:
             p = subprocess.run(argv, cwd=ROOT, capture_output=True, timeout=15, check=False)
@@ -197,7 +231,13 @@ def execute(raw, output, rust, native, profile=None):
                            for name, client in [('rust', rust), ('native', native)]],
               'input': blob(raw), 'transport': blob(frame), 'sources_before': before,
               'sources_after': after, 'source_snapshot_unchanged': unchanged,
-              'full_crs_graph_selected': full_crs, 'native_read_receipts': 'held: public loader supplies no read receipts',
+              'full_crs_graph_selected': full_crs, 'rust_read_receipts': receipts,
+              'observation_limits': [
+                  'Rust messages use public Debug and indexed byte projections, not native formatted log bytes',
+                  'Retained Rust messages outside legacy message/context view lack public per-entry transaction/phase association',
+                  'Request URI/headers are preattached in Rust; native processURI/addRequestHeader occur after connection',
+                  'Host runs every phase once despite earlier interventions/errors; supplied response is never rewritten',
+                  'Native intervention() is called after every phase and may consume pending intervention; raw fields retained'], 'native_read_receipts': 'held: public loader supplies no read receipts',
               'upstream_semantics': 'held: no HTTP server, reflect mapping or status feedback inferred',
               'comparison': 'held: raw observation is not compatibility',
               'audit_sink': 'held: callback and retained messages only, no audit sink equivalence',
@@ -207,7 +247,7 @@ def execute(raw, output, rust, native, profile=None):
     for record in records:
         if record['dispatch'] == 'ready':
             index = record['execution_ordinal']
-            complete = unchanged and all(
+            complete = unchanged and receipts['status'] == 'observed' and all(
                 c.get('returncode') == 0 and c.get('transactions', [{}] * (index+1))[index].get('raw_lifecycle_complete')
                 for c in clients.values())
             record['dispatch'] = 'observed' if complete else 'held_incomplete_execution'
