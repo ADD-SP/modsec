@@ -14,12 +14,18 @@ class EffectiveRequestTests(unittest.TestCase):
 
     def test_null_defaulted_scalars_use_defaults_but_retain_presence(self):
         fields = {"method": None, "uri": None, "version": None,
-                  "protocol": None, "dest_addr": None}
+                  "protocol": None, "dest_addr": None, "port": None}
         request = map_request(fields)
         self.assertEqual((request.method, request.uri, request.version),
                          ("GET", "/", "HTTP/1.1"))
         self.assertEqual((request.protocol, request.dest_addr), ("http", "localhost"))
+        self.assertEqual(request.port, 80)
         self.assertEqual(request.present, frozenset(fields))
+
+    def test_port_zero_is_explicit_not_a_default(self):
+        request = map_request({"port": 0})
+        self.assertEqual(request.port, 0)
+        self.assertEqual(request.present, frozenset({"port"}))
 
     def test_explicit_fields_utf8_and_header_order_duplicates(self):
         request = map_request({"method": "POST", "uri": "/x", "version": "HTTP/2.0",
@@ -46,7 +52,8 @@ class EffectiveRequestTests(unittest.TestCase):
         self.assertEqual(request.headers, ())
 
     def test_invalid_shape_is_not_silently_normalized(self):
-        for source in ({"port": True}, {"headers": {"X": 1}},
+        for source in ({"port": True}, {"port": "80"}, {"port": -1},
+                       {"port": 65536}, {"headers": {"X": 1}},
                        {"ordered_headers": [["X"]]}, {"method": 7}):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 map_request(source)

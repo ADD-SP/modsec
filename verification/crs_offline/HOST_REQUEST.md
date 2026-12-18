@@ -7,10 +7,12 @@ version `HTTP/1.1`, protocol `http`, destination `localhost`, port `80`, and
 empty headers/body. Destination metadata is data only; this code performs no
 name resolution or network operation.
 
-Absent and YAML-null scalar fields for method, URI, version, protocol and
-destination use those same pinned defaults. `present` still records a key
-whose input value was null, distinguishing source presence from an absent
-field. Other malformed non-text values remain rejected.
+Absent and YAML-null scalar fields for method, URI, version, protocol,
+destination, and port use those same pinned defaults. The source schema makes
+port nullable and pinned `Input.GetPort()` maps nil to 80; explicit port zero
+is retained as zero. `present` still records a key whose input value was null,
+distinguishing source presence from an absent field. Other malformed values
+remain rejected, including non-integer or out-of-range non-null ports.
 
 Non-null `ordered_headers` preserves pair order and duplicates, including an
 explicit empty list. An absent or null value corresponds to Go's nil slice and

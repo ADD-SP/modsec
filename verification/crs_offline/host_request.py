@@ -42,6 +42,10 @@ def map_request(source: Mapping[str, Any]) -> EffectiveRequest:
         return value
 
     port = source.get("port", 80)
+    # In the pinned schema Port is a pointer: decoded YAML null leaves it nil,
+    # and Input.GetPort() supplies 80. Explicit zero remains an explicit value.
+    if port is None:
+        port = 80
     if isinstance(port, bool) or not isinstance(port, int) or not 0 <= port <= 65535:
         raise ValueError("port must be an integer between 0 and 65535")
     if source.get("ordered_headers") is not None:
