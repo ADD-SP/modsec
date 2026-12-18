@@ -1,0 +1,13 @@
+Discovery SHA: 960803a7f41c46230d80b8ed88a07e58c821bc21
+Scratch checkout verified by git rev-parse HEAD.
+CARGO_NET_OFFLINE=true cargo build -p modsec --example audit_json_sections --locked
+  PASS (client.rs copied temporarily to crates/modsec/examples/audit_json_sections.rs)
+target/debug/examples/audit_json_sections ABFZ
+  exit 1, stderr: Error: UnsupportedSection(B)
+Pristine public API counterpart reference.cc ABFZ:
+  exit 0; request.headers and response.headers emitted, including ordered duplicate keys.
+Additional discovery after header implementation at ad65a039c1705774c1f7df81c9f5e846aca4fe87:
+  omitted SecAuditLogParts used Rust ABFHZ; pristine uses ABCFHZ.
+  Configured Serial default public API pair: native includes request.body
+  "apple\\x0d\\x0apear"; Rust omits body. Intermediate raw receipts are
+  included in the paired-evidence artifact; server_id is redacted.

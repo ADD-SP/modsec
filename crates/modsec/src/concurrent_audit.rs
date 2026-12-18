@@ -1429,8 +1429,8 @@ mod configured_tests {
         assert!(matches!(
             tx.process_logging(),
             Err(crate::TransactionError::ConfiguredAudit(
-                ConfiguredAuditError::Serialization(crate::AuditTextError::UnsupportedSection(
-                    crate::AuditLogPart::B
+                ConfiguredAuditError::Serialization(crate::AuditTextError::MissingSectionFacts(
+                    crate::AuditLogPart::A
                 ))
             ))
         ));
@@ -1445,6 +1445,59 @@ mod configured_tests {
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn configured_json_default_and_recommended_sections_are_persisted() {
+        for kind in ["Serial", "Concurrent"] {
+            for selection in ["", "SecAuditLogParts ABIJDEFHZ\n"] {
+                let scratch = Scratch::new();
+                let config = format!(
+                    "SecAuditEngine On\nSecAuditLogType {kind}\nSecAuditLogFormat JSON\nSecAuditLog index.log\nSecAuditLogStorageDir records\n{selection}"
+                );
+                let rules = Engine
+                    .load(&config)
+                    .unwrap()
+                    .with_configured_audit(&scratch.0)
+                    .unwrap();
+                let headers = [crate::Header {
+                    name: b"Host",
+                    value: b"basket.invalid",
+                }];
+                let response = [crate::Header {
+                    name: b"X-Fruit",
+                    value: b"pear",
+                }];
+                for id in [b"apple".as_slice(), b"pear"] {
+                    let mut tx = rules.transaction(
+                        request()
+                            .with_unique_id(id)
+                            .with_headers(&headers)
+                            .with_response_headers(&response)
+                            .with_response_status(200)
+                            .with_request_body(b"apple"),
+                    );
+                    tx.process_request_headers().unwrap();
+                    tx.process_logging().unwrap();
+                    let record = configured_record(&tx).unwrap();
+                    let text = std::str::from_utf8(&record).unwrap();
+                    assert!(text.contains("\"headers\":{\"Host\":\"basket.invalid\"}"));
+                    assert!(text.contains("\"headers\":{\"X-Fruit\":\"pear\"}"));
+                    assert_eq!(text.contains("\"body\":\"apple\""), selection.is_empty());
+                    assert!(text.contains("\"producer\":{"));
+                    assert!(text.contains("\"messages\":[]"));
+                    assert!(text.contains(&format!(
+                        "\"unique_id\":\"{}\"",
+                        std::str::from_utf8(id).unwrap()
+                    )));
+                    let index = std::fs::read(scratch.0.join("index.log")).unwrap();
+                    tx.process_logging().unwrap();
+                    assert_eq!(index, std::fs::read(scratch.0.join("index.log")).unwrap());
+                }
+                let text = std::fs::read_to_string(scratch.0.join("index.log")).unwrap();
+                assert_eq!(text.lines().count(), 2);
+            }
+        }
     }
 
     #[test]
