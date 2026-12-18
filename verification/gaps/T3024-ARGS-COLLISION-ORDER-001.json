@@ -19,16 +19,32 @@
     "matrix": "The complete 156-case paired matrix was rerun; untouched original test inputs and native snapshots were not edited. This is author reproduction only."
   },
   "root_cause": "Candidate visitation order, distinct from the prior unapplied-transformation emission defect: named combined ARGS multiMatch candidates were consumed in query-before-form order. Native replays the form candidate before query. Reversing the flattened round list is wrong because it also reverses transformations within each candidate; the correct boundary is the selector's candidate list before each candidate's rounds are expanded.",
-  "adjacent_evidence": "PHASE-DEFAULT-CANDIDATE-REPLAY-001 reports a multiMatch collision-order/capture residual but does not expose exact overlapping fixtures in the available checked-out files; overlap and whether it shares this cause remain unconfirmed. Header behavior from #1455 was not modified.",
+  "adjacent_evidence": "Replayed the checked-out T-2925/#1454 eight-variant paired harness after the repair. The header variant and six other non-multiMatch controls agree (3 transactions, 12 successful phase returns each). The multiMatch variant now differs only in logdata key spelling (native ARGS:NOTICE=birch; Rust ARGS:notice=birch; 15 retained snapshots), while its callback/capture/order observations agree. This is a distinct existing spelling difference, not evidence of the order Gap closing. Header behavior from #1455 remained equal in this paired run.",
   "attempts": [
     "A local experimental reversal of flattened leaf match contexts was rejected: it reversed within-candidate transformation rounds as well as candidate order and reduced agreement to 145/156 (case-031,034,036,039,041,044 and 045-049 divergent). That experiment was reverted."
   ],
   "repair": "Reverse candidates for one literal named ARGS selector when multiMatch is active, before expanding transformations; preserve the transformation-round and associated capture order inside each candidate. The focused residual regression reads all five original configs and native callback snapshots unchanged.",
-  "repair_checkpoint": "PENDING",
+  "repair_checkpoint": "ea24b3320ada25bc55b48df18f6b85013bec388a",
   "paired_after": "The identical checked-out 156-case harness rerun after the repair reports 156/156 equal, with no divergent case. Output is in /tmp/t3024-after3 for this author run; independent verification remains required.",
+  "adjacent_reproduction": "Using /opt/tasks/T-3020/verification/phase-default-candidate-effects/{probe.rs,native.cpp,variants/*.conf,normalize.py}, compiled public clients against this revision and pristine installed v3.0.17; audit destinations remained local inert data. Seven non-multiMatch variants agree across 3 transactions and 12 successful phase calls each. The multiMatch variant retains 15 /data spelling differences only (normalized/multimatch.differences.json in /tmp/t3024-phase); no ordering/capture mismatch observed in that bounded variant.",
+  "verification": {
+    "base_sha": "9419df14c62b5433df9147227a55cc1d7c428857",
+    "repair_sha": "ea24b3320ada25bc55b48df18f6b85013bec388a",
+    "passed": [
+      "CARGO_NET_OFFLINE=true cargo build -p modsec --lib --locked",
+      "CARGO_NET_OFFLINE=true cargo test -p modsec --test request_fields named_combined_multimatch_collision --locked (1 passed)",
+      "CARGO_NET_OFFLINE=true cargo test -p modsec --test request_fields --locked (178 passed; includes new residual regression and existing header regressions)",
+      "CARGO_NET_OFFLINE=true cargo test --workspace --locked (passed, including existing §2.1 API transaction regression)",
+      "CARGO_NET_OFFLINE=true cargo clippy -p modsec --all-targets --locked -- -D warnings (passed)",
+      "cargo +nightly fmt --all -- --check (passed after applying rustfmt to the new regression)",
+      "clean=true scratch with copied public Cargo registry cache: CARGO_NET_OFFLINE=true cargo build -p modsec --lib --locked and CARGO_NET_OFFLINE=true cargo test -p modsec --test request_fields value_transformation_rounds --locked (3 passed)"
+    ],
+    "clean_environment": "First clean offline attempt could not resolve json-event-parser because the clean image had no local Cargo registry index. Copied only existing /usr/local/cargo/registry contents into clean scratch, no target artifacts or sccache; reran successfully.",
+    "limit": "No independent verification, formal random campaign, full official/CRS suite, llvm-cov, or safety review claim."
+  },
   "remaining": [
-    "Verify adjacent PHASE-DEFAULT collision variants; overlap remains unconfirmed.",
-    "Run required clean affected build, request_fields and §2.1 regressions, workspace tests, nightly fmt and targeted Clippy; obtain independent review and verification."
+    "Independent verification/review; independently verify that #1455 header behavior remains passing.",
+    "The adjacent PHASE-DEFAULT multiMatch spelling residual remains open and is distinct from this repaired order difference."
   ],
   "closure": "OPEN; no repair checkpoint or independent verification is claimed."
 }
