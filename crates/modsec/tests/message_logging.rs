@@ -107,3 +107,5 @@ mod skip_after_debug;
 
 #[path = "message_logging/multimatch_round_messages.rs"]
 mod multimatch_round_messages;
+#[path = "message_logging/terminal_percent.rs"]
+mod terminal_percent;
