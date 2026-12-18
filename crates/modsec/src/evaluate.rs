@@ -319,7 +319,10 @@ fn match_regex_operand(
             Ok(regex) => regex,
             // ModSecurity treats a transaction-expanded invalid @rx operand
             // as a rule non-match; it must not abort the remaining phase.
-            Err(error) if error.is_compile_error() => return Ok(None),
+            Err(error) if error.is_compile_error() => {
+                state.record_pcre_failure(crate::state::PcreFailure::Error);
+                return Ok(None);
+            }
             Err(error) => return Err(error.into()),
         };
         match match_regex_operator(operator, &regex, subject) {
