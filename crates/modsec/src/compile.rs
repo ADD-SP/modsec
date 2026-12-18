@@ -1049,6 +1049,7 @@ pub(super) fn compile(
                 }
                 rules.push(Rule {
                     phase_default_actions: 0..0,
+                    xml_namespaces: Default::default(),
                     condition: RuleCondition::Marker { name },
                     actions: Vec::new(),
                     chain: false,
@@ -2092,6 +2093,7 @@ pub(super) fn compile(
                 }
                 rules.push(Rule {
                     phase_default_actions: 0..0,
+                    xml_namespaces: Default::default(),
                     condition: RuleCondition::Always,
                     actions: compiled,
                     chain: false,
@@ -4029,6 +4031,7 @@ pub(super) fn compile(
                 let effective_tags = tags;
                 rules.push(Rule {
                     phase_default_actions: 0..0,
+                    xml_namespaces: Default::default(),
                     condition,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
