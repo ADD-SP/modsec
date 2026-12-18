@@ -13,6 +13,7 @@ pub(crate) fn process(fields: &[&str]) -> String {
         normalized[0] = name;
     }
     let fields = normalized.as_slice();
+    let mut initialization_ok = true;
     let result = (|| -> Result<bool, &'static str> {
         if fields.len() != 3 {
             return Err("adapter_field_count");
@@ -80,6 +81,11 @@ pub(crate) fn process(fields: &[&str]) -> String {
                     .map_err(|_| "invalid_ipmatch_parameter")?
                     .evaluate(&input)
             }
+            "validateByteRange" if initialized.is_some() => {
+                let (range, status) = ByteRange::initialize_component(&param);
+                initialization_ok = status.is_ok();
+                range.matches(&input)
+            }
             "validateByteRange" => ByteRange::parse(&param)
                 .map_err(|_| "invalid_byte_range_parameter")?
                 .matches(&input),
@@ -102,7 +108,11 @@ pub(crate) fn process(fields: &[&str]) -> String {
         })
     })();
     match result {
-        Ok(v) if initialized.is_some() => format!("initialized\t1\tobserved\t{}", u8::from(v)),
+        Ok(v) if initialized.is_some() => format!(
+            "initialized\t{}\tobserved\t{}",
+            u8::from(initialization_ok),
+            u8::from(v)
+        ),
         Ok(v) => format!("observed\t{}", u8::from(v)),
         Err(e) => e.to_owned(),
     }
@@ -177,6 +187,36 @@ mod tests {
                 b"missing-local-unit-resource"
             ),
             "local_phrase_initialization_error"
+        );
+    }
+
+    #[test]
+    fn failed_byte_range_initialization_is_observed_not_fabricated() {
+        for parameter in [b"".as_slice(), b"xxx"] {
+            assert_eq!(
+                replay("initialized-validateByteRange", b"TestCase", parameter),
+                "initialized\t0\tobserved\t1"
+            );
+            assert_eq!(
+                replay("initialized-validateByteRange", b"", parameter),
+                "initialized\t0\tobserved\t0"
+            );
+            assert_eq!(
+                replay("validateByteRange", b"TestCase", parameter),
+                "invalid_byte_range_parameter"
+            );
+        }
+        assert_eq!(
+            replay("initialized-validateByteRange", b"A", b"65,xxx,66"),
+            "initialized\t0\tobserved\t0"
+        );
+        assert_eq!(
+            replay("initialized-validateByteRange", b"B", b"65,xxx,66"),
+            "initialized\t0\tobserved\t1"
+        );
+        assert_eq!(
+            process(&["initialized-validateByteRange", "zz", ""]),
+            "invalid_hex"
         );
     }
 
