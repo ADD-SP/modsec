@@ -1,4 +1,4 @@
-# Configured GEO collection slice (T-2793 follow-up)
+# Configured GEO collection slice (T-2796; follow-up to merged T-2793/#1343)
 
 Baseline: 9ac685cef531f5b176e28b3e06e025da645c9d83 (includes merged #1343).
 Implementation measured: 165cd1cf0de2b5890c5cb7be2ad771a4b2d93b3e.
@@ -51,3 +51,26 @@ through the same bounded byte-candidate operator API; these contracts,
 allocation/ownership and concurrency invariants are unchanged. XML/audit FFI
 objects have no changed call path or invariant. No safety clearance is claimed
 by the author; Driver must route dedicated Safety and independent reviewers.
+
+## Acceptance evidence and revision accounting
+
+Carried implementation/evidence head: `4b515bc06816eba0705885f24038189ec1acca2b`.
+Job `job-0000000000004829` succeeded at that exact revision (exit 0).
+Immutable raw archive `geo-selector-acceptance-4b515bc.tar.gz`:
+`785f1869-caf2-456e-b191-cf81757a6721`, SHA-256
+`aad8a691eb8a31657eb4e06c10686466bdc77698d7ec95755811e61ebdc04be3`.
+Status artifact: `421c5fb6-bf68-4586-9fd2-279a83ca8235`.
+It contains affected label tests (158), library tests (328), §2.1/phase1 tests
+(121), both configured and selector native/Rust replays, nightly fmt,
+affected all-target Clippy with `-D warnings`, and affected coverage (11 GEO
+tests). All passed. Filtered coverage reports total line coverage 20.17%; this
+is the narrow GEO run, not a final project-wide coverage or safety assertion.
+
+That job also passed an isolated locked offline workspace build with sccache
+disabled and a fresh target directory. It preserved inherited Cargo settings
+and the warmed target. Offline registry use is not itself a vendored build.
+A supplemental T-2796 job runs the workspace tests and an explicitly vendored,
+locked, offline clean build; its exact revision/results are attached to the PR.
+These supplemental results must be checked before merge. Documentation-only
+updates following 4b515bc do not change the tested Rust code or paired inputs.
+No author measurement substitutes for independent review or dedicated Safety.

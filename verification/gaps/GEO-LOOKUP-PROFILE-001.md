@@ -108,7 +108,7 @@ Independent functional/safety confirmation and full acceptance job are HELD
 until attached results. Remaining scope from the extension README stays OPEN;
 author tests do not close this record.
 
-## Whole/literal-excluded GEO follow-up (T-2793, still OPEN)
+## Whole/literal-excluded GEO follow-up (T-2796, still OPEN)
 
 Baseline 9ac685cef531f5b176e28b3e06e025da645c9d83 rejects whole and excluded
 GEO at compile time; lower-case literal target matched identity is noncanonical.
@@ -121,3 +121,11 @@ regression: label_semantics::geo_lookup::configured_whole_and_excluded_geo_targe
 Independent confirmation pending. Pattern/count, multi-hit ordering, all macro
 contexts, nonempty tails, legacy backend and complete debug/audit compatibility
 remain HELD/open. No complete-profile compatibility claim.
+
+T-2796 carries implementation/evidence head
+4b515bc06816eba0705885f24038189ec1acca2b unchanged from the follow-up work
+prepared after merged #1343. Author acceptance job job-0000000000004829 passed;
+raw artifact 785f1869-caf2-456e-b191-cf81757a6721 and status artifact
+421c5fb6-bf68-4586-9fd2-279a83ca8235 are preserved. See the selector README for
+commands, measured coverage and supplemental workspace/vendored checks.
+Independent confirmation remains pending; this is not a closure record.
