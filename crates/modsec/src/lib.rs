@@ -11013,12 +11013,17 @@ mod secaction_numeric_framing_tests {
 
     #[test]
     fn invalid_bare_numeric_operand_reports_secaction_load_error() {
-        // Keep the action-looking suffix on the same physical SecAction
-        // source: framing must not turn an invalid metadata operand into a
-        // valid rule by treating its suffix as a separate action.
-        let result = Engine
-            .load("SecRuleEngine On\nSecAction \"id:265102,phase:1,pass,accuracy:mist,nolog\"\n");
-        assert!(result.is_err());
+        // This is an error path after the changed SecAction framing branch has
+        // recognized accuracy:7 and absorbed the action-looking suffix. The
+        // independently malformed action remains a load error rather than
+        // being hidden by the free-text operand framing.
+        let error = Engine
+            .load("SecRuleEngine On\nSecAction \"id:265102,phase:1,pass,not-an-action,accuracy:7,nolog\"\n")
+            .unwrap_err();
+        assert_eq!(error.kind(), super::LoadErrorKind::Unsupported);
+        assert_eq!(error.line(), 2);
+        assert!(error.to_string().contains("not-an-action"));
+        assert!(error.action_list_cause().is_none());
     }
 }
 
