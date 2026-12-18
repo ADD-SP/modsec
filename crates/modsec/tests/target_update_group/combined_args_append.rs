@@ -16,7 +16,6 @@ impl Observer for Messages {
     }
 }
 
-#[test]
 fn compare_matrix(variants: bool) {
     let root = concat!(
         env!("CARGO_MANIFEST_DIR"),
