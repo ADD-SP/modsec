@@ -21,6 +21,21 @@ class EffectiveRequestTests(unittest.TestCase):
         self.assertIn("data", request.present)
         self.assertNotIn("body", request.present)
 
+    def test_pinned_legacy_map_sort_and_nil_ordered_headers_fallback(self):
+        # go-ftw 2.3.0 postProcessHeaders sorts legacy map keys; a nil Go
+        # OrderedHeaders slice (including YAML null) takes that same path.
+        for ordered in (None,):
+            request = map_request({"headers": {"Z-last": "z", "A-first": "a"},
+                                   "ordered_headers": ordered})
+            self.assertEqual(request.headers, (("A-first", "a"), ("Z-last", "z")))
+            self.assertIn("ordered_headers", request.present)
+        self.assertEqual(map_request({"headers": {"Z": "z", "A": "a"}}).headers,
+                         (("A", "a"), ("Z", "z")))
+
+    def test_nonnull_empty_ordered_headers_stays_authoritative(self):
+        request = map_request({"headers": {"X": "legacy"}, "ordered_headers": []})
+        self.assertEqual(request.headers, ())
+
     def test_invalid_shape_is_not_silently_normalized(self):
         for source in ({"port": True}, {"headers": {"X": 1}},
                        {"ordered_headers": [["X"]]}, {"method": None}):

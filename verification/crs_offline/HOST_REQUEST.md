@@ -7,8 +7,11 @@ version `HTTP/1.1`, protocol `http`, destination `localhost`, port `80`, and
 empty headers/body. Destination metadata is data only; this code performs no
 name resolution or network operation.
 
-`ordered_headers` preserves pair order and duplicates; when absent, the legacy
-header mapping's iteration order is retained. Body `data` takes precedence
+Non-null `ordered_headers` preserves pair order and duplicates, including an
+explicit empty list. An absent or null value corresponds to Go's nil slice and
+falls back to `headers`; pinned go-ftw 2.3.0 sorts legacy map keys before
+creating ordered pairs. Raw source-key presence remains recorded separately.
+Body `data` takes precedence
 over `body`. `present` separately records explicitly supplied keys, so an
 explicit empty value is not confused with an FTW default. Text is encoded as
 UTF-8 bytes without rewriting it. Non-text and malformed fields are rejected
