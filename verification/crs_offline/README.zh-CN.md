@@ -67,7 +67,7 @@ python3 verification/crs_offline/original_stage_pair.py \
   --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native
 ```
 
-清单 SHA-256 必须为固定的 `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391`，除非调用者有意更新来源绑定契约。报告含双方实际阶段结果和原始断言结果。证据完整性与断言成功、行为一致是不同概念：证据完整的失败断言及观测到的分歧仍是可靠观测；缺少原生读取回执、本地连接元数据、宿主生成响应头/connector 细节、未绑定 CRS 提交来源等显式 hold 仍未解决。当前比较范围是 engine-stage 与显式 Rust 的有序 ID、六阶段返回值及有序存储消息快照；并未声称覆盖 §5.3 的所有结果类别。
+清单 SHA-256 必须为固定的 `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391`，除非调用者有意更新来源绑定契约。报告含双方实际阶段结果和原始断言结果。每阶段都保留精确原始文件身份及来源树溯源结果。`verified_pinned_archive_tree` 表示完整树与受信任的固定归档清单/配置文件匹配；它不等同于 Git 证明，也不证明任一引擎实际读取了每个文件。Git 溯源、归档溯源和运行时读取回执相互独立。证据完整性与断言成功、行为一致是不同概念：证据完整的失败断言及观测到的分歧仍是可靠观测；缺少原生读取回执、本地连接元数据、宿主生成响应头/connector 细节、未验证的来源树溯源等显式 hold 仍未解决。每阶段 `stored_log_ids` 保持列表形式。当前比较范围是 engine-stage 与显式 Rust 的有序 ID、六阶段返回值及有序存储消息快照；并未声称覆盖 §5.3 的所有结果类别。
 
 执行器也会通过 `engine_stage.encode_stage_records` 使用预解析输入，并调用 `modsec-unit-replay --stage --file-profile … --ftw-host`。该宿主模式依据固定 connector 的 `ngx_http_modsecurity_pre_access.c`，在读取请求体后调用请求体处理，即使请求体链为空。默认通用阶段策略保持不变。报告将该 file-profile 观测与六阶段显式配对客户端观测分开保存；观测到的分歧作为分歧报告，不会仅因结果不一致而转为 held。
 
