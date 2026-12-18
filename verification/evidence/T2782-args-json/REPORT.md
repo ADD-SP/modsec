@@ -114,7 +114,12 @@ revision above; report-only changes may follow without invalidating those checks
 | Formatting | cargo +nightly fmt --all -- --check | passed |
 | Probe controls | python3 verification/evidence/T2782-args-json/run.py --self-test | known-answer, changed-value, rejected-load, failed-phase, failed-client controls passed |
 | Clean build | cargo --config 'source.crates-io.replace-with="vendored-sources"' --config 'source.vendored-sources.directory="/tmp/t2782-vendor"' build -p modsec --locked --offline | passed in clean=true scratch, no preheat/shared sccache |
-| Workspace, §2.1 example, all-target affected Clippy, exact-head fmt | background exact-head job (reported on PR) | HELD until terminal results |
+| Workspace | cargo test --workspace --locked | passed at 1e50642fbccabc984a12ce2e9a877598a9c4f15f, job-0000000000004810 |
+| §2.1 example | cargo run -p modsec --example three_transactions --locked | passed in same job/revision |
+| Exact paired replay | native/client build; python3 verification/evidence/T2782-args-json/run.py /tmp/t2782-matrix; cmp after-final/comparison.json against replay | passed, same job/revision; all 336 observations reproduced |
+| Clippy | cargo clippy -p modsec --all-targets --locked -- -D warnings | initial job failed on constant chunks_exact in new test; fixed with as_chunks; retry passed at 07514188f858cb247454962e660750379e5cb1ce |
+| Focused regression after lint fix | cargo test -p modsec --test request_count aggregate_args_retained --locked | 2 passed, 183 filtered, at 07514188f858cb247454962e660750379e5cb1ce |
+| Nightly fmt after lint fix | cargo +nightly fmt --all -- --check | passed at 07514188f858cb247454962e660750379e5cb1ce |
 
 The clean container starts at assignment baseline, so a full git archive of
 c8446a501b5c181d75aa1d1bb124c4c976e91ef8 was extracted into a NEW empty directory,
@@ -179,3 +184,18 @@ remain HELD. Adjacent recorded semantic differences remain OPEN. No gap is close
 by author evidence, and no claim of full compatibility or safety certification is
 made. User-facing scope notes are bilingual aggregate-args-retained.md and its
 .zh-CN counterpart.
+
+## Final check delta
+
+Job-0000000000004810 exited 1 solely because Clippy rejected a constant-size
+chunks_exact loop in the added test. Its workspace tests, example, fmt, native
+and Rust client builds, paired replay and byte-for-byte comparison all passed.
+Raw status artifact: 8895fdec-5443-40ff-9205-5bbaf1d60275; workspace log:
+e0a95970-c9a4-4f47-9d68-fa30adae574f; paired archive:
+68942f5e-0cf3-44e2-9319-8d57debe63ef. The only subsequent code change is
+chunks_exact(3) to as_chunks::<3>().0 in the regression fixture reader; fixture
+length is already asserted as 10. Production, inputs, expectations and clients
+are unchanged. Reused clean build/workspace/replay evidence therefore covers the
+unchanged production paths; focused regression, all-target Clippy and nightly fmt
+were rerun successfully for the test delta. No failed check is represented as a
+pass, and independent review remains HELD.
