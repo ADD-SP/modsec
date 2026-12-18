@@ -21,6 +21,7 @@ from explicit_execution import execute
 from engine_stage import assess_stage_output, encode_stage_records
 from host_response import plan_stages
 from stored_observations import ObservationError, parse_stored_snapshots
+from source_provenance import inspect as inspect_crs_source
 
 
 INVENTORY_SHA256 = "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391"
@@ -509,8 +510,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                                                           for row in observations),
         "fully_observed_original_stage_count": sum(row.get("evidence_complete") is True
                                                    for row in observations),
-        "source_provenance": {"declared_commit": "af4996c059bb1bdfc269f685b5c816d33027f242",
-            "status": "held", "reason": "installed source tree has no .git or pinned CRS archive; profile and SHA256SUMS corroborate but do not bind tree to commit"},
+        "source_provenance": inspect_crs_source(source_root),
         "pair_report": pair}
     report_path = output / "original-stage-pair.json"
     report_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
