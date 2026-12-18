@@ -481,6 +481,16 @@ impl<'a> RuleDebugTrace<'a> {
             ),
         );
     }
+
+    fn unconditional_started(&mut self, id: u64) {
+        self.emit(
+            4,
+            &format!(
+                "rule_execution_started:phase:{}:rule:{id}:kind:unconditional",
+                self.phase
+            ),
+        );
+    }
 }
 
 pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
@@ -787,6 +797,9 @@ pub(super) fn request_headers(
     }) {
         if let Some(trace) = rule_outcomes.as_deref_mut() {
             trace.before_rule(index, phase);
+            if matches!(rule.condition, RuleCondition::Always) {
+                trace.unconditional_started(rule.id);
+            }
         }
         // Plural textual macro context is per top-level rule, unlike the
         // transaction's retained singular MATCHED_VAR state.
