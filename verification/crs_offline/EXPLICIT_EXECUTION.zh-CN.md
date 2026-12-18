@@ -96,3 +96,10 @@ held。Rust 在构造事务时预先附加 URI 和头，原生在连接后提供
 `ModSecurityIntervention`，之后恰好一次调用官方 helper 释放 API 拥有的 URL/
 log 缓冲区。参考库仅用于验证，生产 Rust 不链接它。已请 Driver 在合并前安排
 这些间接路径的专职 Safety；常规测试不替代 Safety 结论。
+
+## 可选固定本地普通宿主
+
+`PINNED_HOST.zh-CN.md` 说明显式选择的 ordinary-local-http-host/1 执行器。
+它在此后端之前提供确定性的本地请求头分帧和 HEAD 响应处理，保存建模字节与实际输入
+回执。它不是上游 go-ftw/服务器适配；原始断言、reflect、完整日志及官方默认值仍 HELD。
+既有显式执行不变，不会隐式应用此契约。
