@@ -1,9 +1,14 @@
 """Known-answer, type, presence, ordering and failure controls; no execution."""
 import base64
 import hashlib
+import gzip
+import json
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from reader import PREFIX, ingest, inventory, mapping
 
@@ -108,6 +113,37 @@ class ReaderTests(unittest.TestCase):
             self.assertEqual(result['stage_count'], 3)
             self.assertEqual(result['executed_count'], 0)
             self.assertEqual([r['status'] for r in result['files']], ['held', 'held', 'ingested'])
+
+    def test_dependency_and_size_guards(self):
+        for target, value in [('reader.__version__', '0.0.0'),
+                              ('reader.sys.version_info', (3, 12)),
+                              ('reader.MAX_BYTES', len(NORMAL) - 1),
+                              ('reader.MAX_NODES', 3)]:
+            with self.subTest(target=target), patch(target, value):
+                result = ingest(NORMAL, 'garden.yaml')
+                self.assertEqual(result['status'], 'held')
+                self.assertEqual(base64.b64decode(result['raw_base64']), NORMAL)
+        with patch('reader.MAX_BYTES', len(NORMAL)):
+            self.assertEqual(ingest(NORMAL, 'garden.yaml')['status'], 'ingested')
+
+    def test_reproduction_cli_archive_known_answer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'sources'
+            root.mkdir()
+            (root / 'garden.yaml').write_bytes(NORMAL)
+            output = Path(directory) / 'evidence'
+            run = subprocess.run([sys.executable, str(Path(__file__).with_name('check.py')),
+                                  str(root), str(output)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            summary = json.loads((output / 'summary.json').read_text())
+            self.assertEqual(summary['counts'], {'files': 1, 'ingested': 1, 'tests': 1, 'stages': 3})
+            self.assertEqual(summary['executed'], 0)
+            self.assertEqual(summary['compatibility'], 'held')
+            with gzip.open(output / 'records.jsonl.gz', 'rt') as stream:
+                records = [json.loads(line) for line in stream]
+            self.assertEqual(len(records), 1)
+            self.assertEqual(base64.b64decode(records[0]['raw_base64']), NORMAL)
+            self.assertEqual(summary['sources'], [records[0]['identity']])
 
     def test_original_benign_crs_record(self):
         path = Path('/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml')

@@ -6,6 +6,7 @@ import argparse
 import base64
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from ruamel.yaml import YAML, __version__
@@ -27,6 +28,8 @@ class Held(ValueError):
 
 def parser():
     """Create the pinned pure-Python YAML 1.2 composer (no constructors)."""
+    if sys.version_info < (3, 13):
+        raise Held('Python 3.13+ required for the locked pure-Python dependency set')
     if __version__ != '0.18.6':
         raise Held(f'parser version mismatch: {__version__}')
     return YAML(typ='safe', pure=True)
