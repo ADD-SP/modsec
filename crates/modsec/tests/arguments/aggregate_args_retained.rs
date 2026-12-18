@@ -1,0 +1,122 @@
+//! Original v3.0.17 public-client snapshots, not inferred candidate order.
+use modsec::{Engine, Header, LogDeliveryObservation, Observer, Outcome, Request};
+use std::sync::{Arc, Mutex};
+
+type Rows = Vec<(String, String, String)>;
+
+#[derive(Debug)]
+struct Logs(Arc<Mutex<Rows>>);
+impl Observer for Logs {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+        self.0.lock().unwrap().push((
+            event.message.message.clone().unwrap_or_default(),
+            event.message.logdata.clone().unwrap_or_default(),
+            event
+                .message
+                .tags
+                .iter()
+                .map(|tag| format!("{tag};"))
+                .collect(),
+        ));
+    }
+}
+
+#[test]
+fn aggregate_args_retained_text_uses_final_successful_source_group() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../verification/evidence/T2782-args-json");
+    // This checked-in snapshot is generated from native observations only. Cases
+    // with a separate interleaved TX scheduling gap are not full-row assertions;
+    // their no-action controls below still test retained source-group selection.
+    let snapshot = include_str!("../../../../verification/evidence/T2782-args-json/regression.tsv");
+    let fixtures: Vec<_> = snapshot
+        .lines()
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .collect();
+    assert_eq!(fixtures.len(), 186);
+    for variant in [
+        "base",
+        "capture",
+        "later_phase",
+        "noctl",
+        "noactions",
+        "onehit",
+        "transform",
+        "phase1",
+        "phase5",
+        "message",
+        "negated",
+    ] {
+        let source =
+            std::fs::read_to_string(root.join("inputs").join(format!("{variant}.conf"))).unwrap();
+        let observed = Arc::new(Mutex::new(Vec::new()));
+        let rules = Engine
+            .load(&source)
+            .unwrap()
+            .with_phase_observer(Logs(observed.clone()));
+        for fixture in fixtures.iter().filter(|fields| fields[0] == variant) {
+            assert_eq!(fixture.len(), 10);
+            observed.lock().unwrap().clear();
+            let body = std::fs::read(root.join("inputs").join(fixture[1])).unwrap();
+            let headers = [Header {
+                name: b"Content-Type",
+                value: fixture[3].as_bytes(),
+            }];
+            let mut tx = rules.transaction(
+                Request::with_uri(b"POST", fixture[2].as_bytes())
+                    .with_headers(&headers)
+                    .with_request_body(&body),
+            );
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+            let mut expected = Vec::new();
+            for fields in fixture[4..].as_chunks::<3>().0 {
+                if !fields[0].is_empty() {
+                    expected.push((
+                        fields[0].to_owned(),
+                        fields[1].to_owned(),
+                        fields[2].to_owned(),
+                    ));
+                }
+            }
+            let retained: Rows = tx
+                .messages()
+                .iter()
+                .map(|message| {
+                    (
+                        message.message.clone().unwrap_or_default(),
+                        message.logdata.clone().unwrap_or_default(),
+                        message.tags.iter().map(|tag| format!("{tag};")).collect(),
+                    )
+                })
+                .collect();
+            assert_eq!(retained, expected, "{variant}: {}", fixture[1]);
+            assert_eq!(
+                *observed.lock().unwrap(),
+                expected,
+                "callback {variant}: {}",
+                fixture[1]
+            );
+        }
+    }
+}
+
+#[test]
+fn invalid_aggregate_regex_is_rejected_and_fresh_rules_still_load() {
+    assert!(
+        Engine
+            .load("SecRule ARGS \"@rx [\" \"id:278290,phase:2,pass,log\"\n")
+            .is_err()
+    );
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule ARGS \"@rx .+\" \"id:278291,phase:2,pass,log\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/empty"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+}
