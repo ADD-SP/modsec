@@ -18,3 +18,17 @@
   ARGS-PATTERN-CAPTURE-001. They share fixtures, not a presumed common root.
 - Limits: no chain, multiMatch, negation, exclusion, update, form or later-phase fix
   is claimed. Existing raw observations and unrelated assertions are retained.
+
+## Earlier keyed-increment discovery (retained provenance)
+
+Discovery SHA: ef0004b1564320407327178b85692397eb3a2b65.
+The keyed replay increment recorded six positive differences and four aligned
+empty/miss controls before the pattern repair above. Complete original inputs,
+observations and commands remain in [the paired matrix](ARGS-LITERAL-REPLAY-001/README.md).
+The current bounded repair supersedes the earlier pending-implementation status;
+independent integrated confirmation remains outstanding.
+
+中文：字面键修复阶段曾记录六个正例差异和四个一致的空值/未命中对照。
+原始输入、观测及命令保留在上述配对矩阵中；上方有界修复取代此前待实现状态，
+仍待独立集成复验。本次合并保留既有模式修复与字面键调度的独立作用域。
+
