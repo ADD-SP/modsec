@@ -61,4 +61,3 @@ operator=@rxGlobal limit=10000000 dynamic=true uri=/plum outcome=Ok(Deny { statu
 test pcre_limits::static_and_expanded_operands_share_ruleset_policy_and_capture_results ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 131 filtered out; finished in 0.01s
-
