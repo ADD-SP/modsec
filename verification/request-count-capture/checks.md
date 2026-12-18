@@ -15,9 +15,6 @@ Production engine and dependencies remain pristine at
   18 个文件对、80 个事务、两个拒绝对通过。
 - Comparator controls / 比较器控制: `python3
   verification/request-count-capture/compare.py --self-test`: PASS.
-- Clean locked build, existing regression suite, §2.1, Clippy and final fmt:
-  pending, not inferred from targeted results.
-  干净锁定构建、既有回归、§2.1、Clippy 和最终 fmt 尚待执行，不能由定向结果推断。
 
 - Clean locked affected build / 干净锁定受影响构建: PASS at source/test
   checkpoint `e9111f5e49799baad99975d0ad750750a498fb19`, isolated
@@ -35,3 +32,34 @@ Production engine and dependencies remain pristine at
   `4a1fcf74-6013-4d0c-a14c-d222fb703ff7`. Permanent rerun entry point:
   `bash verification/request-count-capture/adapter-kat.sh`.
   旧假定程序路径不存在，实际程序完成 80 例且一致；上列脚本提供永久重跑入口。
+
+## Completed final checks / 已完成最终检查
+
+Checked revision: `8a79ae3125b7b16e49d30b0b98ba8a9b9a405a8e`.
+Job `job-0000000000004954` passed with inherited Cargo settings, default
+preheated workspace and locked offline dependencies; no RUSTFLAGS override.
+以下检查均在上述版本执行，沿用 Cargo 配置、默认预热环境及锁定离线依赖，未覆盖 RUSTFLAGS。
+The clean build above remains valid: only scoped adapter/comparator files
+changed afterward, not engine, tests, dependencies or build configuration.
+上述干净构建仍适用：其后只变更局部适配器与比较器，未改变引擎、测试、依赖或构建配置。
+
+| Check / 检查 | Command / 命令 | Outcome / 结果 |
+| --- | --- | --- |
+| Affected regression / 受影响回归 | `cargo test -p modsec --test request_count --locked --offline` | PASS, 191 tests / 191 例通过 |
+| Library / 库 | `cargo test -p modsec --lib --locked --offline` | PASS, 332 tests / 332 例通过 |
+| Integrated regression / 集成回归 | `cargo test --workspace --locked --offline` | PASS, all targets and doctests / 全部目标与文档测试通过 |
+| §2.1 example / 示例 | `cargo run -p modsec --example three_transactions --locked --offline` | PASS, GET Continue; POST deny 403; GET Continue |
+| Formatting / 格式 | `cargo +nightly fmt --all -- --check` | PASS / 通过 |
+| Clippy | `cargo clippy -p modsec --all-targets --locked --offline -- -D warnings` | PASS / 通过 |
+| Comparator KAT / 比较器控制 | `python3 verification/request-count-capture/compare.py --self-test` | PASS / 通过 |
+| Paired replay / 双端重放 | `OUT=/tmp/t2857-job-paired bash verification/request-count-capture/reproduce.sh` then `python3 verification/request-count-capture/compare.py /tmp/t2857-job-paired` | PASS, 18 pairs / 80 transactions / 2 rejection pairs / 18 对、80 事务、2 拒绝对通过 |
+| Adapter KAT / 适配器控制 | `bash verification/request-count-capture/adapter-kat.sh` | PASS, old assumed executable absent / 旧假定路径不存在且控制通过 |
+
+Raw logs and paired observations: artifact
+`c7984929-16a0-4b43-ae2a-1e6ac46ff225`, SHA256
+`f7be62b598b5e2bc590b1862531f544ecb933cde763c8f32219763d35bf75c38`.
+Command/status ledger: `707a6610-4ed2-4a54-ab74-0a015ae2e685`;
+checked revision: `25ffbfb3-8599-429f-9326-02c92b704152`.
+原始日志、双端观测、命令状态与版本分别保存在上述制品；未将自测当作独立复验。
+Independent review/verification remains required; no Gap is closed by self-test.
+仍需独立审查与复验；自测不关闭 Gap。
