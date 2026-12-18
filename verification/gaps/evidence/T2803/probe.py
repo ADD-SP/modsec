@@ -1,11 +1,12 @@
-import sys
-sys.path.insert(0,'verification/gaps/evidence/T2785')
-# Avoid executing the old probe module.
 from pathlib import Path
 import subprocess,json
 root=Path('verification/gaps/evidence/T2803')
-src=Path('verification/gaps/evidence/T2785/probe.py').read_text()
-exec(src[src.index('def frame('):src.index('def run(')])
+def frame(rules):
+    h = lambda s: s.encode().hex()
+    return "\n".join([h("ordinary.conf"), str(len(rules.splitlines())),
+        *map(h, rules.splitlines()), h("GET"), h("/test?test=test"), h("1.1"),
+        h("127.0.0.1"), "12345", h("127.0.0.1"), "80",
+        "0", h(""), "0", h(""), h("HTTP/1.1")])+"\n"
 def run(name,rules):
  (root/(name+'.conf')).write_text(rules)
  data=frame(rules); (root/(name+'.frame')).write_text(data)
@@ -24,3 +25,6 @@ for kind in ['SecAction','SecRule REQUEST_METHOD "@streq GET"']:
 for index,c in enumerate(json.loads(Path('/opt/modsecurity-3.0.17/test/test-cases/regression/action-ctl_rule_engine.json').read_text()),1):
  run(f'original-{index}','\n'.join(c['rules'])+'\n')
  (root/f'original-{index}.expected.json').write_text(json.dumps(c['expected'],indent=2)+'\n')
+
+for i,val in enumerate(['On ,pass','On,pass','On , pass','On\t,pass','On\t','On  ',"'On'",'On, ctl:ruleEngine=Off','On,ctl:ruleEngine=Off']):
+ run('spacing-'+str(i),'SecRuleEngine On\nSecAction "id:101,phase:1,ctl:ruleEngine='+val+'"\n')

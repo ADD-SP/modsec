@@ -5837,8 +5837,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// This is read-only host readback: it does not change transaction or
     /// ruleset configuration. The value reflects startup configuration and any
-    /// supported transaction-local rule action applied so far. A newly created
-    /// transaction reports its configured initial mode.
+    /// `ctl:ruleEngine=On`, `Off`, or `DetectionOnly` action applied so far.
+    /// Controls execute before disruption on the matching rule. Switching Off
+    /// does not stop the remaining rules in the current phase; subsequent phases
+    /// skip evaluation. A newly created transaction reports its configured
+    /// initial mode.
     pub fn rule_engine_mode(&self) -> RuleEngineMode {
         self.mode
     }
@@ -8260,13 +8263,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn process_request_body_evaluate(&mut self) -> Result<Outcome, TransactionError> {
-        let decision = self
-            .ruleset
-            .request_body_policy
-            .inspect_with_no_files_limit(
-                self.request.request_body().unwrap_or_default(),
-                self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
-            );
+        // A phase-one ctl changes this transaction's policy, not the shared
+        // ruleset's configured initial mode.
+        let policy = request_body::BodyPolicy {
+            engine: match self.mode {
+                RuleEngineMode::On => request_body::EngineMode::On,
+                RuleEngineMode::Off => request_body::EngineMode::Off,
+                RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
+            },
+            ..self.ruleset.request_body_policy
+        };
+        let decision = policy.inspect_with_no_files_limit(
+            self.request.request_body().unwrap_or_default(),
+            self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
+        );
         self.request_body_decision = Some(decision);
         self.state
             .set_inbound_data_error(decision.inbound_data_error());

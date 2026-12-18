@@ -192,3 +192,24 @@ fn original_ctl_rule_engine_texts_remain_permanent_regressions() {
         );
     }
 }
+
+#[test]
+fn phase_one_mode_control_updates_transaction_body_limit_policy() {
+    for (initial, mode, reject) in [
+        ("On", "DetectionOnly", false),
+        ("DetectionOnly", "On", true),
+        ("On", "Off", false),
+    ] {
+        let rules = Engine.load(&format!("SecRuleEngine {initial}\nSecRequestBodyAccess On\nSecRequestBodyLimit 3\nSecRequestBodyLimitAction Reject\nSecAction \"id:101,phase:1,pass,ctl:ruleEngine={mode}\"\n")).unwrap();
+        let mut tx = rules.transaction(Request::new("GET").with_request_body(b"pear"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            if reject {
+                Outcome::RequestBodyRejected { status: 403 }
+            } else {
+                Outcome::Continue
+            }
+        );
+    }
+}

@@ -167,12 +167,7 @@ load	reject	Syntax	line 2: invalid ctl ruleEngine value
 file	verification/gaps/evidence/T2803/action-value-6.conf
 load	reject	Syntax	line 2: invalid ctl ruleEngine value
 file	verification/gaps/evidence/T2803/action-value-7.conf
-load	accept
-stage	1	0	Continue
-stage	2	0	Continue
-stage	3	0	Continue
-stage	4	0	Continue
-stage	5	0	Continue
+load	reject	Syntax	line 2: invalid terminal ctl ruleEngine whitespace
 file	verification/gaps/evidence/T2803/action-value-8.conf
 load	reject	Syntax	line 2: invalid ctl ruleEngine value
 file	verification/gaps/evidence/T2803/original-1.conf
@@ -182,6 +177,7 @@ stage	2	0	Continue
 stage	3	0	Continue
 stage	4	0	Continue
 stage	5	0	Continue
+message	1:1:None:None
 file	verification/gaps/evidence/T2803/original-2.conf
 load	accept
 stage	1	0	Continue
@@ -189,20 +185,25 @@ stage	2	0	Continue
 stage	3	0	Continue
 stage	4	0	Continue
 stage	5	0	Continue
+message	1:1:None:None
+message	3:2:None:None
 file	verification/gaps/evidence/T2803/original-3.conf
 load	accept
 stage	1	0	Continue
 stage	2	0	Continue
-stage	3	0	Continue
+stage	3	302	Deny { status: 302, rule_id: 2 }
 stage	4	0	Continue
 stage	5	0	Continue
+message	1:1:None:None
+message	3:2:None:None
 file	verification/gaps/evidence/T2803/original-4.conf
 load	accept
 stage	1	0	Continue
 stage	2	0	Continue
-stage	3	0	Continue
+stage	3	302	Deny { status: 302, rule_id: 1 }
 stage	4	0	Continue
 stage	5	0	Continue
+message	3:1:None:None
 file	verification/gaps/evidence/T2803/original-5.conf
 load	accept
 stage	1	0	Continue
@@ -210,6 +211,7 @@ stage	2	0	Continue
 stage	3	0	Continue
 stage	4	0	Continue
 stage	5	0	Continue
+message	3:1:None:None
 file	verification/gaps/evidence/T2803/original-6.conf
 load	accept
 stage	1	0	Continue
@@ -217,6 +219,7 @@ stage	2	0	Continue
 stage	3	0	Continue
 stage	4	0	Continue
 stage	5	0	Continue
+message	3:1:None:None
 file	verification/gaps/evidence/T2803/original-7.conf
 load	accept
 stage	1	0	Continue
@@ -224,6 +227,7 @@ stage	2	0	Continue
 stage	3	0	Continue
 stage	4	0	Continue
 stage	5	0	Continue
+message	3:1:None:None
 file	verification/gaps/evidence/T2803/rule-DetectionOnly-DetectionOnly.conf
 load	accept
 stage	1	0	Continue
@@ -396,12 +400,54 @@ load	reject	Syntax	line 2: invalid ctl ruleEngine value
 file	verification/gaps/evidence/T2803/rule-value-6.conf
 load	reject	Syntax	line 2: invalid ctl ruleEngine value
 file	verification/gaps/evidence/T2803/rule-value-7.conf
+load	reject	Syntax	line 2: invalid terminal ctl ruleEngine whitespace
+file	verification/gaps/evidence/T2803/rule-value-8.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/spacing-0.conf
 load	accept
 stage	1	0	Continue
 stage	2	0	Continue
 stage	3	0	Continue
 stage	4	0	Continue
 stage	5	0	Continue
-message	1:101:None:None
-file	verification/gaps/evidence/T2803/rule-value-8.conf
-load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/spacing-1.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/spacing-2.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/spacing-3.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/spacing-4.conf
+load	reject	Syntax	line 2: invalid terminal ctl ruleEngine whitespace
+file	verification/gaps/evidence/T2803/spacing-5.conf
+load	reject	Syntax	line 2: invalid terminal ctl ruleEngine whitespace
+file	verification/gaps/evidence/T2803/spacing-6.conf
+load	reject	Syntax	line 2: invalid action list at byte 30 for action `ctl`
+file	verification/gaps/evidence/T2803/spacing-7.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/spacing-8.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
