@@ -1,0 +1,3 @@
+load=accept
+headers=Ok(Continue)
+message=RuleMessage { rule_id: 912302, message: Some("synthetic"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(1), maturity: Some(0), audit_logging: None }
