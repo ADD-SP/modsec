@@ -4498,6 +4498,21 @@ pub(super) fn request_headers(
                                 })
                             })
                     );
+                // A literal combined query lookup traverses duplicate occurrences
+                // in reverse for ordinary TX actions. Do not reverse matched_values:
+                // singular context, references and occurrence metadata have their
+                // own projections. Patterns and bare collections are distinct.
+                let reverse_literal_combined_query_effects = !rule.multi_match
+                    && !has_target_updates
+                    && phase == 1
+                    && request.form_arguments().is_none()
+                    && matches!(
+                        &rule.condition,
+                        RuleCondition::RequestVariables { selectors, negated: false, .. }
+                            if selectors.len() == 1 && selectors[0].split_once(':')
+                                .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS")
+                                    && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))
+                    );
                 let form_value_pattern_effects =
                     !is_chain && !rule.multi_match && form_value_pattern(&rule.condition);
                 let replay_query = !is_chain
@@ -4580,7 +4595,9 @@ pub(super) fn request_headers(
                                     .into_iter()
                                     .map(|index| (index, &matched_values[index]))
                                     .collect();
-                        } else if reverse_named_argument_effects {
+                        } else if reverse_named_argument_effects
+                            || reverse_literal_combined_query_effects
+                        {
                             candidate_contexts.reverse();
                         } else if bare_named_argument_effects
                             || pattern_named_argument_effects

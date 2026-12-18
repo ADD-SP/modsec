@@ -2,6 +2,8 @@
 mod bare_query_capture;
 #[path = "ordinary_macro_setvars/inbound_data_error_macro.rs"]
 mod inbound_data_error_macro;
+#[path = "ordinary_macro_setvars/literal_combined_replay.rs"]
+mod literal_combined_replay;
 #[path = "ordinary_macro_setvars/ordinary_setvar.rs"]
 mod ordinary_setvar;
 #[path = "ordinary_macro_setvars/pattern_query_context.rs"]

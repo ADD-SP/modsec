@@ -1,0 +1,40 @@
+ARGS:fruit	distinct	api=1,1	garden:direct=ARGS:fruit=pear;trace=|peach|pear;adjacent=|peach|peach|pear	readback:trace=|peach|pear;adjacent=|peach|peach|pear
+ARGS:fruit	reverse	api=1,1	garden:direct=ARGS:fruit=peach;trace=|pear|peach;adjacent=|pear|pear|peach	readback:trace=|pear|peach;adjacent=|pear|pear|peach
+ARGS:fruit	duplicate	api=1,1	garden:direct=ARGS:fruit=pear;trace=|pear|pear;adjacent=|pear|pear|pear	readback:trace=|pear|pear;adjacent=|pear|pear|pear
+ARGS:fruit	interleaved	api=1,1	garden:direct=ARGS:fruit=pear;trace=|peach|pear;adjacent=|peach|peach|pear	readback:trace=|peach|pear;adjacent=|peach|peach|pear
+ARGS:fruit	mixed	api=1,1	garden:direct=ARGS:fruit=pear;trace=|peach|pear;adjacent=|peach|peach|pear	readback:trace=|peach|pear;adjacent=|peach|peach|pear
+ARGS:fruit	single	api=1,1	garden:direct=ARGS:fruit=pear;trace=|pear;adjacent=|pear	readback:trace=|pear;adjacent=|pear
+ARGS:fruit	miss	api=1,1
+ARGS:fruit	empty	api=1,1
+ARGS:fruit	absent	api=1,1
+ARGS:fruit	none	api=1,1
+ARGS_GET:fruit	distinct	api=1,1	garden:direct=ARGS_GET:fruit=pear;trace=|peach|pear;adjacent=|peach|peach|pear	readback:trace=|peach|pear;adjacent=|peach|peach|pear
+ARGS_GET:fruit	reverse	api=1,1	garden:direct=ARGS_GET:fruit=peach;trace=|pear|peach;adjacent=|pear|pear|peach	readback:trace=|pear|peach;adjacent=|pear|pear|peach
+ARGS_GET:fruit	duplicate	api=1,1	garden:direct=ARGS_GET:fruit=pear;trace=|pear|pear;adjacent=|pear|pear|pear	readback:trace=|pear|pear;adjacent=|pear|pear|pear
+ARGS_GET:fruit	interleaved	api=1,1	garden:direct=ARGS_GET:fruit=pear;trace=|peach|pear;adjacent=|peach|peach|pear	readback:trace=|peach|pear;adjacent=|peach|peach|pear
+ARGS_GET:fruit	mixed	api=1,1	garden:direct=ARGS_GET:fruit=pear;trace=|peach|pear;adjacent=|peach|peach|pear	readback:trace=|peach|pear;adjacent=|peach|peach|pear
+ARGS_GET:fruit	single	api=1,1	garden:direct=ARGS_GET:fruit=pear;trace=|pear;adjacent=|pear	readback:trace=|pear;adjacent=|pear
+ARGS_GET:fruit	miss	api=1,1
+ARGS_GET:fruit	empty	api=1,1
+ARGS_GET:fruit	absent	api=1,1
+ARGS_GET:fruit	none	api=1,1
+ARGS:/^fruit$/	distinct	api=1,1
+ARGS:/^fruit$/	reverse	api=1,1
+ARGS:/^fruit$/	duplicate	api=1,1
+ARGS:/^fruit$/	interleaved	api=1,1
+ARGS:/^fruit$/	mixed	api=1,1
+ARGS:/^fruit$/	single	api=1,1
+ARGS:/^fruit$/	miss	api=1,1
+ARGS:/^fruit$/	empty	api=1,1
+ARGS:/^fruit$/	absent	api=1,1
+ARGS:/^fruit$/	none	api=1,1
+ARGS_GET:/^fruit$/	distinct	api=1,1	garden:direct=ARGS_GET:/^fruit$/=pear;trace=|pear|peach;adjacent=|pear|pear|peach	readback:trace=|pear|peach;adjacent=|pear|pear|peach
+ARGS_GET:/^fruit$/	reverse	api=1,1	garden:direct=ARGS_GET:/^fruit$/=peach;trace=|peach|pear;adjacent=|peach|peach|pear	readback:trace=|peach|pear;adjacent=|peach|peach|pear
+ARGS_GET:/^fruit$/	duplicate	api=1,1	garden:direct=ARGS_GET:/^fruit$/=pear;trace=|pear|pear;adjacent=|pear|pear|pear	readback:trace=|pear|pear;adjacent=|pear|pear|pear
+ARGS_GET:/^fruit$/	interleaved	api=1,1	garden:direct=ARGS_GET:/^fruit$/=pear;trace=|pear|peach;adjacent=|pear|pear|peach	readback:trace=|pear|peach;adjacent=|pear|pear|peach
+ARGS_GET:/^fruit$/	mixed	api=1,1	garden:direct=ARGS_GET:/^fruit$/=pear;trace=|pear|peach;adjacent=|pear|pear|peach	readback:trace=|pear|peach;adjacent=|pear|pear|peach
+ARGS_GET:/^fruit$/	single	api=1,1	garden:direct=ARGS_GET:/^fruit$/=pear;trace=|pear;adjacent=|pear	readback:trace=|pear;adjacent=|pear
+ARGS_GET:/^fruit$/	miss	api=1,1
+ARGS_GET:/^fruit$/	empty	api=1,1
+ARGS_GET:/^fruit$/	absent	api=1,1
+ARGS_GET:/^fruit$/	none	api=1,1
