@@ -18,7 +18,7 @@ CONTROLS = {
     "response-reject": "SecResponseBodyLimit 8\nSecResponseBodyLimitAction Reject\n",
     "action-final-partial": "SecResponseBodyLimit 8\nSecResponseBodyLimitAction Reject\nSecResponseBodyLimitAction ProcessPartial\n",
 }
-SMALL = "plain\ttext/plain\t10\nhtml\ttext/html\t10\nxml\ttext/xml\t10\njson\tapplication/json\t10\nmissing\t-\t10\nempty\ttext/plain\t0\nparameter\ttext/plain; charset=utf-8\t10\neight\ttext/plain\t8\nnine\ttext/plain\t9\nfresh\ttext/plain\t10\n"
+SMALL = "plain\ttext/plain\t10\nhtml\ttext/html\t11\nxml\ttext/xml\t19\njson\tapplication/json\t16\nmissing\t-\t10\nempty\ttext/plain\t0\nparameter\ttext/plain; charset=utf-8\t10\neight\ttext/plain\t8\nnine\ttext/plain\t9\nfresh\ttext/plain\t10\n"
 LARGE = "boundary\ttext/plain\t524288\npartial\ttext/plain\t524289\n"
 
 def digest(path):
@@ -80,6 +80,12 @@ def main():
     auxiliary = [Path("/opt/modsecurity-3.0.17/unicode.mapping"), *sorted((crs / "rules").glob("*.data"))]
     before = {str(p): digest(p) for p in sources + auxiliary}
     (args.output / "sources.json").write_text(json.dumps(before, indent=2) + "\n")
+    metadata = {"revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                "rust_binary_sha256": digest(args.rust), "native_binary_sha256": digest(args.native),
+                "rustc": subprocess.check_output(["rustc", "--version"], text=True).strip(),
+                "modsecurity_pkg_config": subprocess.check_output(["pkg-config", "--modversion", "modsecurity"], text=True).strip(),
+                "large": args.large, "scope": "ordinary local response bodies; no acceptance verdict"}
+    (args.output / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     base = "".join(f"Include {p}\n" for p in sources) + TAIL
     summary = {}
     for control, tail in CONTROLS.items():

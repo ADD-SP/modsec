@@ -19,7 +19,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if size > 524_289 {
             return Err("fixture length exceeds local probe bound".into());
         }
-        let body: Vec<u8> = b"pear ".iter().copied().cycle().take(size).collect();
+        let pattern: &[u8] = match fields[1] {
+            "application/json" => br#"{"fruit":"pear"}"#,
+            "text/xml" => b"<fruit>pear</fruit>",
+            "text/html" => b"<p>pear</p>",
+            _ => b"pear ",
+        };
+        let body: Vec<u8> = pattern.iter().copied().cycle().take(size).collect();
         let request_headers = [
             Header {
                 name: b"Host",

@@ -30,8 +30,11 @@ int main(int argc, char **argv) {
             size_t used = 0;
             const auto size = std::stoul(number, &used);
             if (used != number.size() || size > 524289) throw std::runtime_error("invalid fixture length");
+            const std::string pattern = mime == "application/json" ? "{\"fruit\":\"pear\"}"
+                : mime == "text/xml" ? "<fruit>pear</fruit>"
+                : mime == "text/html" ? "<p>pear</p>" : "pear ";
             std::string body;
-            for (size_t i=0; i<size; ++i) body += "pear "[i%5];
+            for (size_t i=0; i<size; ++i) body += pattern[i % pattern.size()];
             modsecurity::Transaction tx(&engine, &rules, nullptr);
             if (tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80) != 1 || tx.processURI("/fruit", "GET", "1.1") != 1) throw std::runtime_error("initial phase failed");
             tx.addRequestHeader("Host", "fruit.invalid");
