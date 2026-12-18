@@ -384,8 +384,11 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
     if host_receipt is not None:
         # Bind the stage-pair evidence to the same validated effective profile
         # used by actual_batch. A path alone is not a host receipt.
-        raw_receipt = host_receipt.read_bytes()
-        receipt = json.loads(raw_receipt)
+        try:
+            raw_receipt = host_receipt.read_bytes()
+            receipt = json.loads(raw_receipt)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise SourceError(f"host receipt is absent or invalid: {error}") from error
         if (not isinstance(receipt, dict) or receipt.get("status") != "materialized"
                 or receipt.get("effective_profile_path") != str(profile.resolve())
                 or receipt.get("effective_profile_sha256") != hashlib.sha256(profile.read_bytes()).hexdigest()):
@@ -424,7 +427,11 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
             "observations": details,
             "paired_actual_stage_count": 0,
             "fully_observed_original_stage_count": 0,
-            "fully_reliable_paired_original_stage_count": 0}
+            "fully_reliable_paired_original_stage_count": 0,
+            # Receipts bind configuration provenance only. In particular, a
+            # materialized profile is not evidence of a live host transaction.
+            "host_receipt": receipt_evidence,
+            "effective_host_claim": False}
         (output / "original-stage-pair.json").write_text(
             json.dumps(held, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return held

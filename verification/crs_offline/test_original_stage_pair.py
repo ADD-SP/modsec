@@ -2,10 +2,11 @@ import hashlib
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from original_stage_pair import (SourceError, _expectation_result, materialize_test,
-                                 read_inventory)
+                                 read_inventory, run as run_stage_pair)
 from paired_report import _assertions
 from inventory import inventory as generate_inventory
 
@@ -19,6 +20,58 @@ def stage(index, source_input, expectation=None, expectation_present=True):
 
 
 class OriginalStagePairTests(unittest.TestCase):
+    def test_receipt_binding_kats_valid_stale_unrelated_and_absent(self):
+        """A receipt binds profile configuration only; it never asserts live host facts."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "fixture.yaml"
+            source.write_text("tests:\n  - test_id: 1\n    stages:\n      - input:\n          method: GET\n          uri: /\n")
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(generate_inventory(root)))
+            profile = root / "profile.conf"
+            profile.write_text("SecRuleEngine On\n")
+            receipt = root / "receipt.json"
+
+            def write_receipt(path=profile):
+                raw = path.resolve()
+                payload = {"status": "materialized", "effective_profile_path": str(raw),
+                           "effective_profile_sha256": hashlib.sha256(raw.read_bytes()).hexdigest(),
+                           "tree_fingerprint": "a" * 64}
+                receipt.write_text(json.dumps(payload))
+
+            write_receipt()
+            # The source's default response/transport details are not represented by
+            # this fixture; execution is correctly held, while receipt binding is KAT'd.
+            selected = {"identity": {"sha256": hashlib.sha256(source.read_bytes()).hexdigest()},
+                        "stages": [{"identity": {"path": "fixture.yaml", "sha256": "a" * 64,
+                                                  "ordinal": 0, "stage_ordinal": 0},
+                                    "input": {"method": "GET", "uri": "/"},
+                                    "expectation": None, "expectation_present": False}]}
+            with patch("original_stage_pair.read_inventory", return_value=({}, selected)):
+                valid = run_stage_pair(manifest, root, "fixture.yaml", 0, Path("rust"),
+                                       Path("native"), root / "valid", profile, Path("runner"), receipt)
+            self.assertEqual(valid["host_receipt"]["effective_profile_sha256"],
+                             hashlib.sha256(profile.read_bytes()).hexdigest())
+            self.assertFalse(valid["effective_host_claim"])
+            self.assertEqual(valid["observations"][0]["dispatch"], "held")
+            self.assertTrue(valid["paired_actual_stage_count"] == 0)
+
+            stale_profile = root / "stale.conf"
+            stale_profile.write_text("SecRuleEngine Off\n")
+            with self.assertRaisesRegex(SourceError, "absent or invalid"):
+                run_stage_pair(manifest, root, "fixture.yaml", 0, Path("rust"),
+                               Path("native"), root / "stale", profile, Path("runner"),
+                               root / "missing.json")
+            write_receipt(stale_profile)
+            with self.assertRaisesRegex(SourceError, "stale or unrelated"):
+                run_stage_pair(manifest, root, "fixture.yaml", 0, Path("rust"),
+                               Path("native"), root / "unrelated", profile, Path("runner"), receipt)
+            with patch("original_stage_pair.read_inventory", return_value=({}, selected)):
+                absent = run_stage_pair(manifest, root, "fixture.yaml", 0, Path("rust"),
+                                        Path("native"), root / "absent", profile, Path("runner"))
+            self.assertIsNone(absent["host_receipt"])
+            self.assertEqual(absent["paired_actual_stage_count"], 0)
+
     def test_materializes_ftw_defaults_and_albedo_response_without_mutating_original(self):
         source_input = {"method": "GET", "uri": "/ordinary", "version": "HTTP/1.1",
                         "headers": {"Z-Header": "last", "A-Header": "first"}}
