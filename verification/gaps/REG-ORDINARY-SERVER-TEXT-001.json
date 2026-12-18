@@ -41,5 +41,11 @@
     "base": "e5b0e08cb00186f22fab5a7136c9457b0077ad15",
     "evidence": "verification/modsecurity-regression/evidence/T2895/current-main",
     "result": "Build, 305 message_logging tests, 11 replay tests, 69 Python controls, workspace tests including section 2.1, Clippy and nightly fmt pass. Clean offline locked affected build passes. Original paired results unchanged: server native6/Rust5+1debug failure; audit native8/Rust2+6fail. No gap closure or full compatibility claim."
+  },
+  "main1410_retest": {
+    "sha": "f2a8e485443e4ad169bf998151a69db52d5c7266",
+    "base": "c796b2d5439975be9dea8c5e321856ba6953ab2b",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/main1410",
+    "result": "Affected build, 309 message_logging tests, 11 replay tests, 69 Python controls, workspace tests including section 2.1, Clippy and nightly fmt pass. Clean offline locked build passes. Paired originals remain server native6/Rust5+1debugfailure and audit native8/Rust2+6fail; no closure."
   }
 }
