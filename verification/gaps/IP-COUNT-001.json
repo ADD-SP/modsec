@@ -14,7 +14,7 @@
   "actual": "Original Rust rejects with unsupported count target before evaluating; author repair loads and matches the three inputs in the bounded observed channels",
   "root_cause": "IP absent from ordinary count compiler admission and persistent member resolver",
   "fix_sha": "5507297a9",
-  "author_verification": "15 paired inputs on original and repaired source: three original counterexamples; nine fresh executable controls; two mutually rejected malformed targets; one explicitly retained regex-key load discrepancy. Five permanent regression tests cover literal/bare/quoted/case/dot forms, host expiry/deletion, chains, capture, transformation and errors.",
+  "author_verification": "15 paired inputs on original and repaired source: three original counterexamples; nine fresh executable controls; two mutually rejected malformed targets; one explicitly retained regex-key load discrepancy. Five permanent regression tests cover literal/bare/quoted/case/dot forms, host expiry/deletion, chains, capture, transformation and errors. Follow-up adds two permanent combined GeoLookup caller tests (serial and concurrent), plus three pristine native/Rust local known-answer comparisons; no safety-clearance claim.",
   "independent_reverification": "pending; keep open until merged and independently reverified",
   "remaining": [
     "Regex-keyed &IP counts accepted natively remain explicitly unsupported in Rust",

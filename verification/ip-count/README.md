@@ -131,3 +131,37 @@ was excluded. Unexecuted operator/body/parser/FFI branches remain outside this
 suite's scope. Current main `c796b2d5439975be9dea8c5e321856ba6953ab2b` was then
 integrated cleanly; its ordinary debug-result changes are outside count
 admission/resolution. Final integrated checks are reported on the PR separately.
+
+## Combined IP-count / GeoLookup regression follow-up
+
+The existing grouped `collection_state::ip_count` module now includes two
+additional permanent tests: configured/unconfigured `&IP:fruit`, `&IP:missing`
+and negated bare `&IP` geo lookups, prior GEO preservation into phase 2,
+transaction isolation, failed configuration followed by reuse, and 8 concurrent
+workers each alternating 16 seeded/unseeded transaction pairs on shared rules.
+The native counterpart is reproduced with:
+
+```sh
+python3 verification/ip-count/reproduce_geo.py /tmp/ip-count-geo target/debug/modsec-reference-regression-replay /tmp/ip-full-native
+```
+
+This narrowly screened script uses only its three built-in synthetic inputs and
+the unmodified local synthetic MMDB fixture, directly invoking the two public
+API adapters in separate temporary working directories. No network inputs,
+resolver names, external targets, oracle patches or hooks are used. Raw frames
+and stdout/stderr are saved before known-answer assertions: successful loading,
+no intervention at every returned phase, the negated count miss message, and
+retained-city phase-2 message only after a successful ordinary lookup. A process
+or load failure fails the script; zero messages cannot satisfy its controls.
+Unlike the older full runner this direct local comparison has no chroot/socket
+filter. The full runner's chroot lacks `/proc/self/fd`, which the Rust MMDB
+snapshot opener needs, so configured geo comparisons there produced environment
+load failures, not engine evaluation evidence. Those attempts are retained
+separately, not counted as successful comparisons.
+
+Decimal `0`/`1` subjects reach `GeoDatabase::lookup` but fail its numeric-IP
+parser before FFI. Seeded ordinary numeric lookups on the same shared database
+exercise FFI/copying concurrently with those misses. These regressions do not
+claim a count-derived successful native lookup, backend corruption coverage,
+Miri evidence, or §6.4 clearance. Independent current-head safety assessment
+remains required; IP-COUNT-001 stays open.
