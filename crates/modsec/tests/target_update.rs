@@ -2,6 +2,8 @@
 mod action_update;
 #[path = "target_update_group/bare_id_target.rs"]
 mod bare_id_target;
+#[path = "target_update_group/metadata_exclusions.rs"]
+mod metadata_exclusions;
 #[path = "target_update_group/outer_quoted_targets.rs"]
 mod outer_quoted_targets;
 #[path = "target_update_group/query_tx_append.rs"]
@@ -1622,7 +1624,6 @@ fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
 #[test]
 fn tag_target_update_rejects_bad_targets_and_unsupported_matched_rules() {
     for target in [
-        "!ARGS:pear",
         "ARGS",
         "ARGS:pear|ARGS:plum",
         "REQUEST_METHOD",

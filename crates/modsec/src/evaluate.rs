@@ -4064,8 +4064,34 @@ pub(super) fn request_headers(
                                     .map_or(0, |values| values.len())
                                 })
                         };
+                        // Native count variables expose a regex-specific name in
+                        // MATCHED_VAR_NAME, rather than the slash-delimited rule
+                        // spelling. Keep this metadata projection distinct from
+                        // the selector used above to resolve/count members.
+                        let matched_name = selector
+                            .split_once(':')
+                            .and_then(|(family, name)| {
+                                ((family.eq_ignore_ascii_case("ARGS")
+                                    || family.eq_ignore_ascii_case("ARGS_GET")
+                                    || family.eq_ignore_ascii_case("ARGS_POST")
+                                    || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    || family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
+                                    && name.starts_with('/')
+                                    && name.ends_with('/'))
+                                .then(|| {
+                                    format!(
+                                        "{}:regex({})",
+                                        family.to_ascii_uppercase(),
+                                        &name[1..name.len() - 1]
+                                    )
+                                })
+                            })
+                            .unwrap_or_else(|| selector.to_owned());
                         let bytes = count.to_string().into_bytes();
-                        let rounds = if multi_match {
+                        let mut rounds = if multi_match {
                             crate::transformations::prepared_transformation_rounds_with_map(
                                 &bytes,
                                 transformations,
@@ -4080,6 +4106,36 @@ pub(super) fn request_headers(
                                     .into_owned(),
                             ]
                         };
+                        if multi_match && !chain_member {
+                            use crate::transformations::PreparedTransformation::BuiltIn;
+                            // t:none discards preceding transformations. Native
+                            // length reports an applied transformation even when
+                            // its decimal output equals its input (e.g. "1").
+                            // Byte-preserving case/trim transforms do not do so.
+                            let start = transformations
+                                .iter()
+                                .rposition(|item| {
+                                    matches!(item, BuiltIn(crate::Transformation::None))
+                                })
+                                .map_or(0, |index| index + 1);
+                            let mut previous = bytes.as_slice();
+                            let mut applied = Vec::with_capacity(rounds.len());
+                            applied.push(bytes.clone());
+                            for (subject, transformation) in
+                                rounds.iter().skip(1).zip(&transformations[start..])
+                            {
+                                if subject != previous
+                                    || matches!(
+                                        transformation,
+                                        BuiltIn(crate::Transformation::Length)
+                                    )
+                                {
+                                    applied.push(subject.clone());
+                                }
+                                previous = subject;
+                            }
+                            rounds = applied;
+                        }
                         let rhs = state.expand_operator_operand_with_request(
                             parameter.as_bytes(),
                             Some(request.method()),
@@ -4123,46 +4179,27 @@ pub(super) fn request_headers(
                                 }
                                 _ => false,
                             };
-                            matched |= current;
-                            if current
-                                && multi_match
-                                && !chain_member
-                                && matches!(operator, MethodOperator::String(_))
-                                && leaf_matched_contexts
-                                    .iter()
-                                    .all(|(prior, _)| prior != transformed)
-                            {
+                            // Standalone count rounds are individual operator
+                            // applications. Negation and capture ownership belong
+                            // to each round, before successful actions are replayed.
+                            let successful = if multi_match && !chain_member {
+                                crate::operators::negate(current, *negated)
+                            } else {
+                                current
+                            };
+                            matched |= successful;
+                            if successful && multi_match && !chain_member {
                                 leaf_matched_contexts
-                                    .push((transformed.clone(), selector.as_bytes().to_vec()));
+                                    .push((transformed.clone(), matched_name.as_bytes().to_vec()));
+                                leaf_query_captures
+                                    .push((captures.clone(), capture_subject.clone()));
                             }
                         }
-                        let yes = crate::operators::negate(matched, *negated);
-                        // Native count variables expose a regex-specific name in
-                        // MATCHED_VAR_NAME, rather than the slash-delimited rule
-                        // spelling. Keep this metadata projection distinct from
-                        // the selector used above to resolve/count members.
-                        let matched_name = selector
-                            .split_once(':')
-                            .and_then(|(family, name)| {
-                                ((family.eq_ignore_ascii_case("ARGS")
-                                    || family.eq_ignore_ascii_case("ARGS_GET")
-                                    || family.eq_ignore_ascii_case("ARGS_POST")
-                                    || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
-                                    || family.eq_ignore_ascii_case("REQUEST_HEADERS")
-                                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
-                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
-                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
-                                    && name.starts_with('/')
-                                    && name.ends_with('/'))
-                                .then(|| {
-                                    format!(
-                                        "{}:regex({})",
-                                        family.to_ascii_uppercase(),
-                                        &name[1..name.len() - 1]
-                                    )
-                                })
-                            })
-                            .unwrap_or_else(|| selector.to_owned());
+                        let yes = if multi_match && !chain_member {
+                            matched
+                        } else {
+                            crate::operators::negate(matched, *negated)
+                        };
                         (
                             yes,
                             Some((
@@ -6569,7 +6606,31 @@ pub(super) fn request_headers(
                                         )
                                     })?
                                 } else {
-                                    path.clone()
+                                    let expanded = state.expand_logdata_for_rule(
+                                        path.as_bytes(),
+                                        matched.as_ref().map(|(value, name)| {
+                                            (value.as_slice(), name.as_slice())
+                                        }),
+                                        matched.as_ref().map(|(value, name)| {
+                                            (value.as_slice(), name.as_slice())
+                                        }),
+                                        Some(request.method()),
+                                        request,
+                                        (
+                                            global_binding,
+                                            global_collection_key.as_deref().unwrap_or(""),
+                                            rule.revision.as_deref(),
+                                            collections,
+                                            resources,
+                                            ip_collection_key.as_deref(),
+                                            resource_collection_key.as_deref(),
+                                        ),
+                                    )?;
+                                    let path = String::from_utf8_lossy(&expanded);
+                                    // Native returns a C string; embedded NUL terminates host data.
+                                    let path = path.split('\0').next().unwrap_or("");
+
+                                    path.to_owned()
                                 };
                                 if let Some(observer) = observer {
                                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
@@ -6603,7 +6664,7 @@ pub(super) fn request_headers(
                                 return Ok(Outcome::Redirect {
                                     status: *status,
                                     rule_id: rule.id,
-                                    path: path.clone(),
+                                    path: path.to_owned(),
                                 });
                             }
                         }

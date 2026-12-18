@@ -1,0 +1,1987 @@
+[
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":drop",
+    "sha256": "5c6688345b199db166b026c34b48e0cccb5523056c5ec0616ca1a0dc483f0bbc",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/000.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/000.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":drop,status:409",
+    "sha256": "83f73ce36e1e7cfbad9a564d3ea43196ab077869ba7ddfe8398ba215288f68ec",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/001.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t409\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t409\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/001.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t409\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t409\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":drop,status:200",
+    "sha256": "0685c356560e5d895c8f79de58ed5f51817e2b9383a27f5de29fb8e13c333517",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/002.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/002.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":drop,pass",
+    "sha256": "bd1130f299e078e290017d2d290898a00820acbc1c609b4bbc7e8e52a47dc7a4",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/003.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/003.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275532.800204\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275532.800204\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/003.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":pass,drop",
+    "sha256": "fcbd35abafb283afb588103494ebc26b05b64eda012e5a82bd007c722901d5b2",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/004.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/004.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":drop,allow",
+    "sha256": "13d2da0cc39906984327b80d088d7b537c2061828a702403aff97c0e3c4f6e86",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/005.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/005.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275589.405333\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275589.405333\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/005.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:/fruit,drop",
+    "sha256": "d9a09adbe86fa5350a4f7badc3ca250458237a74c2bb5878f06d206649b677f3",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/006.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/006.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":drop,redirect:https://example.invalid/fruit",
+    "sha256": "531d03db555903f3100039773fd5ea9949202fbcb6d5aeb38298dd2c226be526",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/007.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/007.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:/fruit,pass",
+    "sha256": "b4b59d1c1fae00f92fc05b13dee8381dfa983872bf753436e536edbb621852ad",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/008.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/008.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275545.233937\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275545.233937\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/008.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:/fruit,allow",
+    "sha256": "4ef320904aa64d2605ace59af481efc2bdd72480a93405c696e31ff41ee767be",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/009.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/009.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275539.854488\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275539.854488\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/009.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:'https://example.invalid/%{REQUEST_METHOD}'",
+    "sha256": "23dd5a4019622b499418cb5d3dedd19c4fbaa0caf525523044382ebb132dd850",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/010.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/010.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:'//example.invalid/%{TX.fruit}'",
+    "sha256": "c460db15e01c318df0048117ff514c54202597c0f1592cb53400eb39e54fcd98",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/011.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6170706c65\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6170706c65"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/011.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6170706c65\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6170706c65"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:'fruit/%{TX.absent}/pear'",
+    "sha256": "428b4e975bf14346b335b125f40a806f9a580eac535718414e34a98ccd2d302d",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/012.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t66727569742f2f70656172\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t66727569742f2f70656172"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/012.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t66727569742f2f70656172\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t66727569742f2f70656172"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect://example.invalid/fruit",
+    "sha256": "efeba15cf808635a69bfc753fba4c1513496812793408bf108d2a03efec5aa71",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/013.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/013.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:fruit/pear",
+    "sha256": "b7101cc9002cc6a1e28398465722dcd2f167f6c0b646c5491bf562a2ba8772e7",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/014.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t66727569742f70656172\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t66727569742f70656172"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/014.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t66727569742f70656172\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t66727569742f70656172"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:/fruit,status:308",
+    "sha256": "5fb9b6c90b31c12c6349f796ab7d21b6c7b389894c9515496527da2383231331",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/015.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/015.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:/fruit,status:307",
+    "sha256": "8f57751eafe6aa13d6701aac5582e558af25841fa082863f60121fadac381605",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/016.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t307\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t2f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/016.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t307\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t2f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect",
+    "sha256": "c6ba696efafe62716a86ffac2a66f4144f2452d68776653c84f15c9e303f7f7f",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/017.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t0\nRules error. File: /tmp/host-integrated-pairs/017.rules. Line: 3. Column: 65. Expecting an action, got:  redirect\"",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/017.rules"
+      ],
+      "stdout": "load\t0\nline 3: redirect requires a non-empty destination\n",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:''",
+    "sha256": "61cdbe95a9100945a3ce2b03bbc12b0720f1cb1919230aae1c3048e4fab9f849",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/018.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t0\nRules error. File: /tmp/host-integrated-pairs/018.rules. Line: 4. Column: 0. syntax error, unexpected end of file ",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/018.rules"
+      ],
+      "stdout": "load\t0\nline 3: redirect requires a non-empty destination\n",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":drop:pear",
+    "sha256": "b0d59405d06db1ec817c517a0f76b651b895912baddeb06b1845bab6ed1396fd",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/019.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t0\nRules error. File: /tmp/host-integrated-pairs/019.rules. Line: 3. Column: 66. Expecting an action, got:  :pear\"",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/019.rules"
+      ],
+      "stdout": "load\t0\nline 3: deny and drop take no argument\n",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecRule REQUEST_METHOD \"@streq GET\":redirect:/fruit/%{UNKNOWN}",
+    "sha256": "bce50398ca688102c69b3c78b8479148d3d958b1202de78225dbdc4996335bff",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/020.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t0\nRules error. File: /tmp/host-integrated-pairs/020.rules. Line: 3. Column: 84. Expecting a variable, got:  :  UNKNOWN}\"",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/020.rules"
+      ],
+      "stdout": "load\t0\nline 3: unknown retained-text macro family `UNKNOWN`\n",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:drop",
+    "sha256": "2ea260e85452059d8af5442ef05c2ec2e0ed9251fdf93ea81db1645a2d1fae8c",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/021.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/021.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:drop,status:409",
+    "sha256": "e2404ef51dc89a79787662d068d6f9e7c2946bf9385ba999789ea20112196097",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/022.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t409\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t409\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/022.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t409\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t409\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:drop,status:200",
+    "sha256": "572be330f5114316dc648215a6d6e906fd18d0c0ccedf812e453f7b56dc0100b",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/023.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/023.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:drop,pass",
+    "sha256": "64d72dc0be6f8c5759ee335e464261b2859a4281414a5759a9d068e9792916e8",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/024.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/024.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:pass,drop",
+    "sha256": "4cfc32f2ffeafbd39c19ad1aa61960ad00d9d6839f015cf0c0404f36e50324ad",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/025.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/025.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:drop,allow",
+    "sha256": "f421c91669cdb12cb1255bad621073b3fa29b431e36f53a426a182d1dd379f4c",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/026.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/026.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:/fruit,drop",
+    "sha256": "38edaea85895a9cb3790cb34835041869f52da50a7722ba0431ac388f1373529",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/027.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/027.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:drop,redirect:https://example.invalid/fruit",
+    "sha256": "24205c6bdd40fac5cb98300a41bcb7061f51edb9814c3a59ca0967e5881e484d",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/028.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/028.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:/fruit,pass",
+    "sha256": "318e5e926e69e1280752410901de7271832756de14451884a33ca39e89d834dc",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/029.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/029.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:/fruit,allow",
+    "sha256": "acd1b2c7ea92ec696fcf09b96b9fc03e1f7be21a2b87da1e8df9b7f37ac4a96a",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/030.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/030.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:'https://example.invalid/%{REQUEST_METHOD}'",
+    "sha256": "7c6a1e32d79ecb63ac1d6e36fb595719df57fe8c76c0b64f383d3d5706c4c387",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/031.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/031.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:'//example.invalid/%{TX.fruit}'",
+    "sha256": "f5f9c953c95e8c371ece1d5f6e7b404d755ef57379806e359796945f6b9ae760",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/032.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6170706c65\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6170706c65"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/032.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6170706c65\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6170706c65"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:'fruit/%{TX.absent}/pear'",
+    "sha256": "b16188d5ed04790bc8931d1acbff2826127dd7db9bb18d177b79d8486b46dae4",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/033.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t66727569742f2f70656172\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t66727569742f2f70656172"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/033.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t66727569742f2f70656172\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t66727569742f2f70656172"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect://example.invalid/fruit",
+    "sha256": "f11ddc04daf92a31b68290d415211e9ddde4d55f5f4378b30f3d6589909158ba",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/034.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/034.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f2f6578616d706c652e696e76616c69642f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:fruit/pear",
+    "sha256": "ca9251a12ca2b4d6276d33998762fb276cc9f44be708410bf11d0076c98b574e",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/035.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t66727569742f70656172\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t66727569742f70656172"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/035.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t66727569742f70656172\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t66727569742f70656172"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:/fruit,status:308",
+    "sha256": "19fd1d22650178a8779e6085d0b8639a21d708f953a648570adc7c7fb9a1d645",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/036.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/036.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:/fruit,status:307",
+    "sha256": "3a12b9ae7b76c2c18ecf526ac2a9f54482073f0e71378bdafc75a3a9455bec4f",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/037.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t307\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t2f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/037.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t307\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t2f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect",
+    "sha256": "d731921f50dce292067cedc999fafc7ea5805348184e42d44e8ed205cb8b957a",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/038.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t0\nRules error. File: /tmp/host-integrated-pairs/038.rules. Line: 3. Column: 39. Expecting an action, got:  redirect\"",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/038.rules"
+      ],
+      "stdout": "load\t0\nline 3: redirect requires a non-empty destination\n",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:''",
+    "sha256": "c5ea181a3acad546a3752bb92a9495b960c6d2545b359675b831653bd933242c",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/039.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t0\nRules error. File: /tmp/host-integrated-pairs/039.rules. Line: 4. Column: 0. syntax error, unexpected end of file ",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/039.rules"
+      ],
+      "stdout": "load\t0\nline 3: redirect requires a non-empty destination\n",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:drop:pear",
+    "sha256": "c8c554d1cc8e3f1ac35b1fa7b140af1f331ad554901d5674989da37a79cf3789",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/040.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t0\nRules error. File: /tmp/host-integrated-pairs/040.rules. Line: 3. Column: 40. Expecting an action, got:  :pear\"",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/040.rules"
+      ],
+      "stdout": "load\t0\nline 3: unsupported action `drop`\n",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "SecAction:redirect:/fruit/%{UNKNOWN}",
+    "sha256": "ffa40b5db2fea8774b0db13ececf522800a19ed7b49c2da16c3c852bc3820572",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/041.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t0\nRules error. File: /tmp/host-integrated-pairs/041.rules. Line: 3. Column: 58. Expecting a variable, got:  :  UNKNOWN}\"",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/041.rules"
+      ],
+      "stdout": "load\t0\nline 3: unknown retained-text macro family `UNKNOWN`\n",
+      "stderr": "",
+      "projection": [
+        "load\t0"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "DetectionOnly:drop",
+    "sha256": "b9e293e83aa1ce799d5bc95e157719a0f81db7bdaa989853e394dff946cd0183",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/042.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/042.rules\"] [line \"2\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275649.762463\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275649.762463\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/042.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "DetectionOnly:redirect:https://example.invalid/fruit",
+    "sha256": "15ccd64416e8e034599339d2397f6edb0b29091cd4d3f508ff7425c0422a46dd",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/043.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/043.rules\"] [line \"2\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275683.288160\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275683.288160\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/043.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "Off:drop",
+    "sha256": "6f71821d653709c8a419c3489ab5f818016a2b2ffadf318cbadcaceee511fdf0",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/044.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/044.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "Off:redirect:https://example.invalid/fruit",
+    "sha256": "f03a5b6df3fbdb277627c157222b3ab9f459157e21f4c3cc9024bb4dc8001d10",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/045.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/045.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "default:307",
+    "sha256": "1bb14fc880be1f4dd29a5f46c14ee2849cbb8c16d6c9761c8e35548b0420bc9e",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/046.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t307\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t2f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/046.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t307\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t2f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "default:406",
+    "sha256": "e984b7ac20f2774fdb85ebd313ff02defd57b5e9c96c34976ecc4a1762a141b6",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/047.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f6672756974"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/047.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t2f6672756974\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t2f6672756974"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecRule REQUEST_METHOD \"@streq GET\":drop:pass",
+    "sha256": "ba13ee273dae230792abe3145a11e279140f9d0a7af286b15c7005091155ce39",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/048.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/048.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275778.324792\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275778.324792\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/048.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecRule REQUEST_METHOD \"@streq GET\":drop:allow",
+    "sha256": "c4ad3a60b96f8a82cee7e2141d7ee4633b66c6da7ff422e02e3aa31fb64b8461",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/049.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/049.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275743.406410\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275743.406410\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/049.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecRule REQUEST_METHOD \"@streq GET\":drop:redirect:'https://example.invalid/%{REQUEST_METHOD}'",
+    "sha256": "b2aec14e7c314f8eb9b0d77831d58bda662890159c38c489ad9a4d350c77cf66",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/050.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/050.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecRule REQUEST_METHOD \"@streq GET\":redirect:https://example.invalid/fruit:pass",
+    "sha256": "138b5db3bc81ddc0e76b1992e47d0d9f15b048735b3f856057e167b4a2c221bf",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/051.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/051.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275768.975017\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275768.975017\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/051.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecRule REQUEST_METHOD \"@streq GET\":redirect:https://example.invalid/fruit:allow",
+    "sha256": "621c027bff052e3687b1ec4613bcf3882f5672b3bba57b912dba9a419ca8f32f",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/052.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/052.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275728.367583\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275728.367583\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/052.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecRule REQUEST_METHOD \"@streq GET\":redirect:https://example.invalid/fruit:redirect:'https://example.invalid/%{REQUEST_METHOD}'",
+    "sha256": "f8c5017f2ae7689940185c22620d576a1bb2c207382ba3eb0e6cd23828af9bb8",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/053.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/053.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecRule REQUEST_METHOD \"@streq GET\":redirect:'https://example.invalid/%{TX.fruit}':pass",
+    "sha256": "e2f2bd7fff3dc4fba1153f80bce29d2cbeef5dd80a2bc140158bcb01e55b8f0c",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/054.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/054.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275765.083954\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275765.083954\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/054.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecRule REQUEST_METHOD \"@streq GET\":redirect:'https://example.invalid/%{TX.fruit}':allow",
+    "sha256": "4bc9ca5b320691fda77db32749a4e846786f460464a90a0c2f027dd2aa713ed9",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/055.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"/tmp/host-integrated-pairs/055.rules\"] [line \"3\"] [id \"284011\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275787.619145\"] [ref \"v0,3\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758275787.619145\"]\n",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/055.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecRule REQUEST_METHOD \"@streq GET\":redirect:'https://example.invalid/%{TX.fruit}':redirect:'https://example.invalid/%{REQUEST_METHOD}'",
+    "sha256": "6fad21d6d0c1d91d21fdebebf73dbabeea40b70bc0f270b9b178345fbc1f555a",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/056.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/056.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecAction:drop:pass",
+    "sha256": "c0f6374ed8125883774cf660b61951a26ee778f83f719ecdf7f5d74d31f47ac7",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/057.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/057.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecAction:drop:allow",
+    "sha256": "c6dd1205b7ef976a3f31f10666bcc2b3d562115dcef1d501adcf83ff24e7fffa",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/058.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/058.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecAction:drop:redirect:'https://example.invalid/%{REQUEST_METHOD}'",
+    "sha256": "c0336428f2ad2a76bc937e4a87be3f0903b5e87f180b1350950ab0820c1ac23a",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/059.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/059.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecAction:redirect:https://example.invalid/fruit:pass",
+    "sha256": "5c2cb944e0f2eed4549c0dc9d075c651ff545f9bc6182b0c01fbfcb179ed8433",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/060.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/060.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecAction:redirect:https://example.invalid/fruit:allow",
+    "sha256": "33079ad81878845433f79ee13f3be161206fb27f7fe8ca603b4cd7120398f46a",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/061.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/061.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecAction:redirect:https://example.invalid/fruit:redirect:'https://example.invalid/%{REQUEST_METHOD}'",
+    "sha256": "19d29dd9acce9d24538b75b75e018bfda5e08a83e06b87211e7bc3150ca267ad",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/062.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/062.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecAction:redirect:'https://example.invalid/%{TX.fruit}':pass",
+    "sha256": "7859e6cc0ee97d7041710cf728ea0ad5001457757fa03376fbea242d64407420",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/063.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/063.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecAction:redirect:'https://example.invalid/%{TX.fruit}':allow",
+    "sha256": "934d28fbb5c80f6e25649e6cba33c040034bafb2f3f312070d21667c208aa991",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/064.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/064.rules"
+      ],
+      "stdout": "load\t1\nintervention\t0\t200\t0\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t0\t200\t0\t"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "update:SecAction:redirect:'https://example.invalid/%{TX.fruit}':redirect:'https://example.invalid/%{REQUEST_METHOD}'",
+    "sha256": "3a4e49b8ec3adf7cfac36df0f6c9fae43d37beea34eaca243c6d280905351fa2",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/065.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/065.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t307\t1\t68747470733a2f2f6578616d706c652e696e76616c69642f474554"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "actions.json#2",
+    "sha256": "45ef46ed0ab43f49d29f350593749f29f3da682725f454eccd31b6863034458f",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/066.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t302\t1\t687474703a2f2f7777772e676f6f676c652e636f6d\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t687474703a2f2f7777772e676f6f676c652e636f6d"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/066.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t302\t1\t687474703a2f2f7777772e676f6f676c652e636f6d\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t302\t1\t687474703a2f2f7777772e676f6f676c652e636f6d"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "actions.json#3",
+    "sha256": "4391b7d26d61ed22f5efa7884e84c63f4178ff366390030c5b58e1b3af07f5a3",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/067.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t306\t1\t687474703a2f2f7777772e676f6f676c652e636f6d\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t306\t1\t687474703a2f2f7777772e676f6f676c652e636f6d"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/067.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t306\t1\t687474703a2f2f7777772e676f6f676c652e636f6d\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t306\t1\t687474703a2f2f7777772e676f6f676c652e636f6d"
+      ]
+    },
+    "same": true
+  },
+  {
+    "name": "action-disruptive.json#6",
+    "sha256": "dd95060c130038808b2f2a3b37fcfab9f3f8d844bbbf0fc8e63ca1fb48dfc295",
+    "native": {
+      "command": [
+        "/tmp/host-redirect-native",
+        "/tmp/host-integrated-pairs/068.rules"
+      ],
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/host_redirect_drop",
+        "/tmp/host-integrated-pairs/068.rules"
+      ],
+      "stdout": "load\t1\nintervention\t1\t403\t1\t\n",
+      "stderr": "",
+      "projection": [
+        "load\t1",
+        "intervention\t1\t403\t1\t"
+      ]
+    },
+    "same": true
+  }
+]

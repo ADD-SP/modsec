@@ -106,10 +106,24 @@
       "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
       "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null,
+      "fix_sha": "6883a88f9a5b0fba862138f4fbfba0f03ce30aa8",
       "related_gaps": [
         "REDIRECT-HOST-001"
-      ]
+      ],
+      "fix_task": "T-2840",
+      "author_followup": {
+        "scope": "General inert ordinary/SecAction redirect admission and supported macro expansion; deny-like drop, explicit selection, status fallbacks. No destination is fetched.",
+        "regression": "crates/modsec/tests/phase_diagnostics/redirect_host_outcome.rs (message_logging test target)",
+        "evidence": "verification/host-redirect-drop/evidence/paired-evidence.tar.gz; evidence/original-summary.json",
+        "limitations": "Not full log/disruptive message metadata compatibility; unsupported macro names still explicitly rejected; independent retest pending.",
+        "remaining_observation": "Original #2/#3 now match load, per-phase status/redirect bytes and final status. Classified disruptive retained messages differ and original Rust debug predicates fail; retained as open residual, not compatibility closure.",
+        "integration": {
+          "code_sha": "6b0e784991e99ad40ef956d3803de1182ca9c1bc",
+          "main_sha": "dc536386006fdfc4109e6bc54229b15a894605eb",
+          "evidence": "verification/host-redirect-drop/INTEGRATION.md",
+          "result": "69 host projections match including 18 ordinary/update combinations; independent current-head review and Safety pending; no closure."
+        }
+      }
     },
     {
       "id": "REG-DROP-LOAD-001",
@@ -124,8 +138,21 @@
       "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
       "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null,
-      "related_gaps": []
+      "fix_sha": "6883a88f9a5b0fba862138f4fbfba0f03ce30aa8",
+      "related_gaps": [],
+      "fix_task": "T-2840",
+      "author_followup": {
+        "scope": "General inert ordinary/SecAction redirect admission and supported macro expansion; deny-like drop, explicit selection, status fallbacks. No destination is fetched.",
+        "regression": "crates/modsec/tests/phase_diagnostics/redirect_host_outcome.rs (message_logging test target)",
+        "evidence": "verification/host-redirect-drop/evidence/paired-evidence.tar.gz; evidence/original-summary.json",
+        "limitations": "Not full log/disruptive message metadata compatibility; unsupported macro names still explicitly rejected; independent retest pending.",
+        "integration": {
+          "code_sha": "6b0e784991e99ad40ef956d3803de1182ca9c1bc",
+          "main_sha": "dc536386006fdfc4109e6bc54229b15a894605eb",
+          "evidence": "verification/host-redirect-drop/INTEGRATION.md",
+          "result": "69 host projections match including 18 ordinary/update combinations; independent current-head review and Safety pending; no closure."
+        }
+      }
     },
     {
       "id": "REG-UPDATE-MSG-EXCLUDE-ARGS-001",

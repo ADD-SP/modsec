@@ -5,6 +5,100 @@ use crate::{
     StringOperator,
 };
 
+/// Admit only the measured literal collection subset. Pattern, count, mixed
+/// positive/negative, chain and scalar metadata updates remain explicit gaps.
+fn validate_metadata_exclusions(
+    targets: &[crate::target_list::Target<'_>],
+    line: usize,
+) -> Result<(), LoadError> {
+    if targets.iter().any(|target| {
+        !matches!(
+            target.variable.to_ascii_uppercase().as_str(),
+            "ARGS"
+                | "ARGS_GET"
+                | "ARGS_POST"
+                | "REQUEST_HEADERS"
+                | "RESPONSE_HEADERS"
+                | "REQUEST_COOKIES"
+        ) || target
+            .selector
+            .is_some_and(|key| key.trim_matches(['\'', '"']).starts_with('/'))
+    }) {
+        return Err(LoadError::unsupported(
+            line,
+            "metadata target exclusions support literal argument, header and cookie collections only",
+        ));
+    }
+    Ok(())
+}
+
+/// Extend the same immutable collection selector used by ById, keeping original
+/// positions and any precompiled target behavior intact. Negative targets never
+/// contribute candidates, so they do not acquire positive-update provenance.
+fn append_metadata_exclusions(
+    condition: &mut RuleCondition,
+    target: &str,
+    line: usize,
+) -> Result<(), LoadError> {
+    let RuleCondition::RequestVariables {
+        selectors,
+        compiled_targets,
+        ..
+    } = condition
+    else {
+        return Err(LoadError::unsupported(
+            line,
+            "metadata target exclusion requires a simple request-variable rule",
+        ));
+    };
+    if compiled_targets.is_none() {
+        let mut collections = Vec::new();
+        let mut positions = Vec::new();
+        for (position, selector) in selectors.iter().enumerate() {
+            if selector.is_empty() {
+                continue;
+            }
+            let parsed = crate::target_list::parse(selector)
+                .map_err(|error| LoadError::new(line, error.to_string()))?;
+            if parsed.iter().any(|item| {
+                matches!(
+                    item.variable.to_ascii_uppercase().as_str(),
+                    "REQUEST_HEADERS"
+                        | "RESPONSE_HEADERS"
+                        | "REQUEST_HEADERS_NAMES"
+                        | "RESPONSE_HEADERS_NAMES"
+                        | "ARGS"
+                        | "ARGS_GET"
+                        | "ARGS_POST"
+                        | "ARGS_NAMES"
+                        | "ARGS_GET_NAMES"
+                        | "ARGS_POST_NAMES"
+                        | "REQUEST_COOKIES"
+                )
+            }) {
+                collections.push(selector.as_str());
+                positions.push(position);
+            }
+        }
+        if !collections.is_empty() {
+            *compiled_targets = Some(
+                crate::target_list::Compiled::new_positioned(&collections.join("|"), &positions)
+                    .map_err(|error| LoadError::new(line, error.to_string()))?,
+            );
+        }
+    }
+    let count = crate::target_list::parse(target)
+        .map_err(|error| LoadError::new(line, error.to_string()))?
+        .len();
+    let positions = (selectors.len()..selectors.len() + count).collect::<Vec<_>>();
+    match compiled_targets {
+        Some(compiled) => compiled.append_positioned(target, &positions),
+        None => crate::target_list::Compiled::new_positioned(target, &positions)
+            .map(|compiled| *compiled_targets = Some(compiled)),
+    }
+    .map_err(|error| LoadError::new(line, error.to_string()))
+}
+
 /// Keep a count as its own decimal candidate when appending ordinary targets.
 /// Value selection must not turn the original cardinality into its members.
 fn lower_updated_argument_count(
@@ -851,6 +945,7 @@ pub(super) fn compile(
     let mut metadata_removals = Vec::new();
     let mut tag_target_updates = Vec::new();
     let mut msg_target_updates = Vec::new();
+    let mut metadata_target_exclusions = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(crate::RuleId, u8)> = None;
     // Native v3.0.17 accepts an omitted-actions terminal chain link at EOF,
@@ -1211,6 +1306,11 @@ pub(super) fn compile(
                                     );
                                 }
                             }
+                            if let Some(compiled) = compiled_targets {
+                                compiled
+                                    .record_update_regex_exclusions(&targets)
+                                    .map_err(|error| LoadError::new(line, error.to_string()))?;
+                            }
                         }
                         _ => {
                             return Err(LoadError::new(
@@ -1482,8 +1582,21 @@ pub(super) fn compile(
                                 LoadError::new(line, "allow accepts only phase or request")
                             })?,
                         ));
-                    } else if action == "deny" && raw_argument.is_none() {
+                    } else if (action.eq_ignore_ascii_case("deny")
+                        || action.eq_ignore_ascii_case("drop"))
+                        && raw_argument.is_none()
+                    {
                         disruptive = Some(RuleAction::Deny { status: 403 });
+                    } else if action.eq_ignore_ascii_case("redirect") {
+                        let path = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "redirect requires a non-empty destination")
+                        })?;
+                        validate_retained_text(path, line, variables, true)?;
+                        disruptive = Some(RuleAction::Redirect {
+                            path: path.to_owned(),
+                            status: 302,
+                            expand: false,
+                        });
                     } else if action == "block" && raw_argument.is_none() {
                         block = true;
                     } else if action == "status" {
@@ -1882,6 +1995,15 @@ pub(super) fn compile(
                         *value = status
                             .or_else(|| default.map(|d| d.0.status))
                             .unwrap_or(403);
+                    }
+                    if let RuleAction::Redirect { status: value, .. } = &mut action {
+                        *value = status
+                            .or_else(|| default.map(|d| d.0.status))
+                            .filter(|value| (301..=307).contains(value))
+                            .unwrap_or(302);
+                    }
+                    if let RuleAction::Deny { status: 200 } = action {
+                        action = RuleAction::Deny { status: 403 };
                     }
                     compiled.push(action);
                 }
@@ -2540,21 +2662,9 @@ pub(super) fn compile(
                         );
                     } else if action.eq_ignore_ascii_case("redirect") {
                         let destination = value.filter(|v| !v.is_empty()).ok_or_else(|| {
-                            LoadError::new(line, "redirect requires a non-empty relative path")
+                            LoadError::new(line, "redirect requires a non-empty destination")
                         })?;
-                        // This API intentionally supports only literal origin-relative paths;
-                        // never accept authority-form, scheme-relative, or absolute URLs.
-                        if !destination.starts_with('/')
-                            || destination.starts_with("//")
-                            || destination
-                                .bytes()
-                                .any(|b| b.is_ascii_control() || b == b'\\')
-                        {
-                            return Err(LoadError::new(
-                                line,
-                                "redirect requires a literal relative path",
-                            ));
-                        }
+                        validate_retained_text(destination, line, variables, true)?;
                         redirect_path = Some(destination.to_owned());
                         allow_scope = None;
                         deny = false;
@@ -2573,14 +2683,22 @@ pub(super) fn compile(
                         deny = false;
                         pass = false;
                         redirect_path = None;
-                    } else if action == "deny" {
+                    } else if action.eq_ignore_ascii_case("deny")
+                        || action.eq_ignore_ascii_case("drop")
+                    {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "deny and drop take no argument"));
+                        }
                         deny = true;
+                        pass = false;
+                        redirect_path = None;
                         allow_scope = None;
                     } else if action == "block" {
                         block = true;
                     } else if action == "pass" {
                         pass = true;
                         deny = false;
+                        redirect_path = None;
                         allow_scope = None;
                     } else if action == "skip" {
                         let raw = raw_value.unwrap_or("");
@@ -2951,8 +3069,13 @@ pub(super) fn compile(
                     || (block
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
-                        }));
-                if parent.is_some() && (deny || pass || block || allow_scope.is_some()) {
+                        })
+                        && !pass
+                        && allow_scope.is_none()
+                        && redirect_path.is_none());
+                if parent.is_some()
+                    && (deny || pass || block || allow_scope.is_some() || redirect_path.is_some())
+                {
                     return Err(LoadError::new(
                         line,
                         "disruptive action is not allowed on a chain continuation",
@@ -2988,7 +3111,11 @@ pub(super) fn compile(
                         // range; other explicit values fall back to 302.
                         Some(301..=307) => status.unwrap_or(302),
                         Some(_) => 302,
-                        None => inherited.as_ref().map(|d| d.status).unwrap_or(302),
+                        None => inherited
+                            .as_ref()
+                            .map(|d| d.status)
+                            .filter(|value| (301..=307).contains(value))
+                            .unwrap_or(302),
                     }
                 } else {
                     status
@@ -3751,7 +3878,9 @@ pub(super) fn compile(
                 if let Some(scope) = allow_scope {
                     compiled_actions.push(RuleAction::Allow(scope));
                 } else if effective_deny {
-                    compiled_actions.push(RuleAction::Deny { status });
+                    compiled_actions.push(RuleAction::Deny {
+                        status: if status == 200 { 403 } else { status },
+                    });
                 } else if let Some(path) = redirect_path {
                     compiled_actions.push(RuleAction::Redirect {
                         path,
@@ -4151,6 +4280,11 @@ pub(super) fn compile(
     for (tag, target, line) in tag_target_updates {
         let parsed = crate::target_list::parse(&target)
             .map_err(|_| LoadError::new(line, "invalid target update list"))?;
+        if parsed.iter().all(|target| target.excluded) {
+            validate_metadata_exclusions(&parsed, line)?;
+            metadata_target_exclusions.push((tag, true, target, line));
+            continue;
+        }
         if parsed.len() != 1
             || parsed[0].excluded
             || parsed[0].selector.is_none()
@@ -4181,17 +4315,10 @@ pub(super) fn compile(
                     compiled_targets,
                     ..
                 } => {
-                    if selectors
-                        .first()
-                        .is_some_and(|target| target.starts_with('&'))
-                    {
-                        if let Some(compiled) = compiled_targets {
-                            compiled
-                                .append_positioned(&addition, &[selectors.len()])
-                                .map_err(|error| LoadError::new(line, error.to_string()))?;
-                        }
-                    } else {
-                        *compiled_targets = None;
+                    if let Some(compiled) = compiled_targets {
+                        compiled
+                            .append_positioned(&addition, &[selectors.len()])
+                            .map_err(|error| LoadError::new(line, error.to_string()))?;
                     }
                     updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
@@ -4208,6 +4335,11 @@ pub(super) fn compile(
     for (message, target, line) in msg_target_updates {
         let parsed = crate::target_list::parse(&target)
             .map_err(|_| LoadError::new(line, "invalid target update list"))?;
+        if parsed.iter().all(|target| target.excluded) {
+            validate_metadata_exclusions(&parsed, line)?;
+            metadata_target_exclusions.push((message, false, target, line));
+            continue;
+        }
         if parsed.len() != 1
             || parsed[0].excluded
             || parsed[0].selector.is_none()
@@ -4370,6 +4502,20 @@ pub(super) fn compile(
                         "message target update matched a rule with unsupported target form",
                     ));
                 }
+            }
+        }
+    }
+    // Exclusions filter the final union, including additions made by another
+    // identity directive. Apply them last without changing positive provenance.
+    for (selector, by_tag, target, line) in metadata_target_exclusions {
+        for rule in &mut grouped {
+            let matches = if by_tag {
+                rule.tags.iter().any(|tag| tag == &selector)
+            } else {
+                rule.message.as_deref() == Some(selector.as_str())
+            };
+            if matches {
+                append_metadata_exclusions(&mut rule.condition, &target, line)?;
             }
         }
     }

@@ -1,0 +1,63 @@
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-all.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-exact.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-list.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-malformed.conf
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-none.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=1 id=281601
+fresh=1 messages=1 id=281601
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-pattern.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-all.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-exact.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-list.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-malformed.conf
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-none.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=1 id=281601
+fresh=1 messages=1 id=281601
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-pattern.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-all.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-exact.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-list.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-malformed.conf
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-none.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=1 id=281601
+fresh=1 messages=1 id=281601
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-pattern.conf
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+fresh=0 messages=0
+fresh=1 messages=0

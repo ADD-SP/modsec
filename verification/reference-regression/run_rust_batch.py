@@ -410,8 +410,7 @@ def parse_observation(observation):
                 path = bytes.fromhex(path_field)
             except ValueError:
                 return {"kind": "diagnostic", "diagnostic": observation}
-            if not path.startswith(b"/fruit/"):
-                return {"kind": "diagnostic", "diagnostic": observation}
+            # Destination bytes are inert returned host data, not fetch targets.
             entry.update({"result": "redirect", "status": int(status_text), "rule_id": int(rule_text), "path_utf8_hex": path.hex()})
         elif (result.startswith("request_body_rejected(status=") or result.startswith("response_body_rejected(status=")) and result.endswith(")"):
             rejection_kind, _, tail = result.partition("(status=")
