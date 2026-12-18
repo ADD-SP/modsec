@@ -54,6 +54,8 @@ pub(crate) struct MultipartParse<'a> {
     pub(crate) lf_line: bool,
     /// Parsed framing contains both CRLF and bare-LF line endings.
     pub(crate) crlf_lf_lines: bool,
+    /// Native part Content-Disposition filename parameter had invalid quoting.
+    pub(crate) invalid_quoting: bool,
 }
 
 pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> MultipartParse<'a> {
@@ -62,6 +64,7 @@ pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> Mul
     let mut file_payloads = Vec::new();
     let mut saw_lf = false;
     let mut saw_crlf = false;
+    let mut invalid_quoting = false;
     let error = parse_into(
         body,
         content_type,
@@ -70,6 +73,7 @@ pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> Mul
         &mut file_payloads,
         &mut saw_lf,
         &mut saw_crlf,
+        &mut invalid_quoting,
     )
     .err();
     // Native MULTIPART_STRICT_ERROR includes the parser's bare-LF framing
@@ -84,6 +88,7 @@ pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> Mul
         // intentionally absent when no multipart body was parsed.
         lf_line: saw_lf,
         crlf_lf_lines: saw_lf && saw_crlf,
+        invalid_quoting,
     }
 }
 
@@ -95,6 +100,7 @@ fn parse_into<'a>(
     file_payloads: &mut Vec<&'a [u8]>,
     saw_lf: &mut bool,
     saw_crlf: &mut bool,
+    invalid_quoting: &mut bool,
 ) -> Result<(), MultipartError> {
     let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
     let strict_error =
@@ -171,6 +177,8 @@ fn parse_into<'a>(
         record_line_endings(&data[end..marker_start + 1], saw_lf, saw_crlf);
         let ordinary_filename = disposition_parameter(headers, b"filename");
         let extended_filename = disposition_parameter(headers, b"filename*");
+        *invalid_quoting |= ordinary_filename.is_some_and(invalid_parameter_quoting)
+            || extended_filename.is_some_and(invalid_parameter_quoting);
         if ordinary_filename.is_none() && extended_filename.is_none() {
             *no_files_length += end - value_start;
         }
@@ -236,6 +244,12 @@ fn parse_into<'a>(
         data = strip_line_ending(after).ok_or(MultipartError::MalformedPart)?;
         record_line_ending(after, saw_lf, saw_crlf);
     }
+}
+
+fn invalid_parameter_quoting(value: &[u8]) -> bool {
+    value.starts_with(b"\"") != value.ends_with(b"\"")
+        || (value.starts_with(b"\"") && value[1..value.len().saturating_sub(1)].contains(&b'\"'))
+        || (!value.starts_with(b"\"") && value.contains(&b'\"'))
 }
 
 fn percent_decode(input: &[u8]) -> Option<Vec<u8>> {
@@ -413,6 +427,17 @@ fn trim(s: &[u8]) -> &[u8] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn records_invalid_quoting_only_in_part_filename_parameters() {
+        let body = b"--b\r\nContent-Disposition: form-data; name=\"x\"; filename=\"broken\r\n\r\ndata\r\n--b--\r\n";
+        let parsed = parse_with_headers(body, b"multipart/form-data; boundary=b");
+        assert!(parsed.invalid_quoting);
+
+        let valid = b"--b\r\nContent-Disposition: form-data; name=\"x\"; filename=\"ok\"\r\n\r\ndata\r\n--b--\r\n";
+        assert!(!parse_with_headers(valid, b"multipart/form-data; boundary=b").invalid_quoting);
+        assert!(!parse_with_headers(valid, b"multipart/form-data; boundary=\"b\"").invalid_quoting);
+    }
 
     #[test]
     fn records_bare_lf_and_mixed_line_endings_for_parsed_multipart() {
