@@ -31,6 +31,21 @@ fn standalone_action_has_execution_entry_diagnostic_and_later_readback() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     let events = trace.0.lock().unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .map(|event| event.2.as_str())
+            .collect::<Vec<_>>(),
+        [
+            "phase_started:1",
+            "rule_execution_started:phase:1:rule:732010:kind:unconditional",
+            "rule_evaluated:phase:1:rule:732011:matched:true",
+            "phase_finished:1",
+            "phase_started:2",
+            "rule_evaluated:phase:2:rule:732012:matched:true",
+            "phase_finished:2",
+        ]
+    );
     assert!(
         events
             .iter()
