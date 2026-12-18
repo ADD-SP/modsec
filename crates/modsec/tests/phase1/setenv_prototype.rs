@@ -122,17 +122,25 @@ fn malformed_action_reports_load_error() {
 }
 
 #[test]
-fn multimatch_setenv_remains_rejected_until_round_scheduling_is_supported() {
-    let error = Engine
-        .load(
-            "SecRuleEngine On\nSecRule ARGS_GET:PROTO_VALUE \"@streq set\" \"id:83156,phase:1,pass,multiMatch,setenv:PROTO_RESULT=written\"\n",
-        )
-        .expect_err("multiMatch setenv scheduling is not implemented");
-    assert!(
-        error
-            .to_string()
-            .contains("multiMatch with setenv is unsupported")
+fn multimatch_setenv_runs_per_successful_round_and_miss_is_inert() {
+    let rules = Engine.load(r#"
+SecRuleEngine On
+SecRule ARGS_GET:PROTO_VALUE "@streq set" "id:83156,phase:1,pass,multiMatch,setenv:PROTO_RESULT=written"
+SecRule ENV:PROTO_RESULT "@streq written" "id:83157,phase:1,deny,status:424"
+"#).unwrap();
+    let mut matched = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/?PROTO_VALUE=set&PROTO_VALUE=set",
+    ));
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 424,
+            rule_id: 83157
+        }
     );
+    let mut missed = rules.transaction(Request::with_uri(b"GET", b"/?PROTO_VALUE=no"));
+    assert_eq!(missed.process_request_headers().unwrap(), Outcome::Continue);
 }
 
 #[test]
