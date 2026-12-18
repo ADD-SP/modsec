@@ -1,7 +1,8 @@
 //! Opt-in, synchronous storage for caller-produced concurrent audit records.
 //!
-//! This adapter never interprets rule-configured paths as filesystem paths. The host
-//! supplies a fresh root inside its exclusively controlled private scratch directory.
+//! The default adapter never interprets configured paths: the host supplies a fresh
+//! root. `RuleSet::with_configured_audit` separately authorizes configured paths
+//! beneath a host-owned private parent and enables automatic logging persistence.
 //! See `docs/concurrent-audit.md` for the bounded storage and recovery contract.
 
 use crate::{AuditDestination, AuditLogType, AuditSerialContext, AuditSink, Transaction};
@@ -140,11 +141,21 @@ impl ConcurrentAuditStore {
         id: &str,
         timestamp: &str,
     ) -> Result<ConcurrentAuditSink<'_>, ConcurrentAuditError> {
-        if id.is_empty()
-            || id.len() > 128
-            || !id
-                .bytes()
-                .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
+        let valid_id = if self.append {
+            // Configured native filenames permit ordinary punctuation, but the
+            // host authorization never grants an ID the ability to select a path.
+            !id.is_empty()
+                && id
+                    .bytes()
+                    .all(|c| c.is_ascii_graphic() && c != b'/' && c != b'\\')
+        } else {
+            !id.is_empty()
+                && id.len() <= 128
+                && id
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
+        };
+        if !valid_id
             || timestamp.len() != 15
             || !timestamp.bytes().enumerate().all(|(i, c)| {
                 if i == 8 {
@@ -660,5 +671,141 @@ impl ConcurrentAuditStore {
             .map_err(ConfiguredAuditError::Storage)?
             .write_record(&self.destination, &record)
             .map_err(ConfiguredAuditError::Storage)
+    }
+}
+
+#[cfg(test)]
+mod configured_tests {
+    use super::*;
+    use crate::{Engine, Request};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    struct Scratch(PathBuf);
+    impl Scratch {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "modsec-configured-unit-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            directory(&path).unwrap();
+            Self(path)
+        }
+        fn rules(&self, extra: &str) -> crate::RuleSet {
+            Engine.load(&format!("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n{extra}")).unwrap().with_configured_audit(&self.0).unwrap()
+        }
+    }
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            std::fs::remove_dir_all(&self.0).unwrap();
+        }
+    }
+    fn request() -> Request<'static> {
+        Request::with_uri(b"GET", b"/garden")
+            .with_protocol(b"HTTP/1.1")
+            .with_unique_id(b"apple")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+    }
+    #[test]
+    fn same_creation_instant_and_id_append_across_reopen() {
+        let scratch = Scratch::new();
+        // Fixed inert instant removes wall-clock second-boundary races. No
+        // production clock override or process-wide timezone mutation is used.
+        let instant = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+        for _ in 0..2 {
+            let rules = scratch.rules("");
+            let mut tx = rules.transaction(request());
+            tx.configured_audit_started = Some(instant);
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+        }
+        let index = std::fs::read_to_string(scratch.0.join("index.log")).unwrap();
+        let rows: Vec<_> = index
+            .lines()
+            .map(|row| row.split(' ').collect::<Vec<_>>())
+            .collect();
+        assert_eq!(rows.len(), 2);
+        let path = rows[0][rows[0].len() - 4];
+        assert_eq!(path, rows[1][rows[1].len() - 4]);
+        let bytes = std::fs::read(path).unwrap();
+        assert_eq!(
+            bytes
+                .windows(b"---Z--".len())
+                .filter(|w| *w == b"---Z--")
+                .count(),
+            2
+        );
+        assert!(index.contains("[14/Nov/2023:") || index.contains("[15/Nov/2023:"));
+    }
+    #[test]
+    fn index_failure_retains_record_and_sticky_failure_without_retry() {
+        let scratch = Scratch::new();
+        let rules = scratch.rules("");
+        let store = rules.configured_audit.as_ref().unwrap();
+        // Controlled local index failure, retaining only test-owned fixture data.
+        store.index.lock().unwrap().file = File::open(scratch.0.join("index.log")).unwrap();
+        let mut tx = rules.transaction(request());
+        tx.process_request_headers().unwrap();
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Storage(ConcurrentAuditError::Io {
+                    operation: "write index (record retained)",
+                    ..
+                })
+            ))
+        ));
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::PreviousFailure
+            ))
+        ));
+        let mut next = rules.transaction(request());
+        next.process_request_headers().unwrap();
+        assert!(matches!(
+            next.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Storage(ConcurrentAuditError::IndexUnavailable)
+            ))
+        ));
+        assert!(
+            std::fs::read(scratch.0.join("index.log"))
+                .unwrap()
+                .is_empty()
+        );
+        let (timestamp, _) =
+            crate::clock::audit_stamp_at(tx.configured_audit_started.unwrap()).unwrap();
+        let compact = crate::audit_timestamp_to_iso(&timestamp).unwrap();
+        let path = scratch.0.join(format!(
+            "records/{}/{}/{}-apple",
+            &compact[..8],
+            &compact[..13],
+            compact
+        ));
+        assert!(std::fs::read(path).unwrap().ends_with(b"---Z--\n\n"));
+    }
+    #[test]
+    fn unsupported_selected_section_is_explicit_not_silently_discarded() {
+        let scratch = Scratch::new();
+        let rules = scratch.rules("SecAuditLogParts AHZ\n");
+        let mut tx = rules.transaction(request());
+        tx.process_request_headers().unwrap();
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Serialization(crate::AuditTextError::UnsupportedSection(
+                    crate::AuditLogPart::H
+                ))
+            ))
+        ));
+        assert!(
+            std::fs::read(scratch.0.join("index.log"))
+                .unwrap()
+                .is_empty()
+        );
     }
 }

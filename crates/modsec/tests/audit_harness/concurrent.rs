@@ -703,7 +703,7 @@ fn configured_runtime_rejects_unauthorized_or_missing_configuration_without_io()
     let scratch = Scratch::new();
     assert!(matches!(
         Engine
-            .load("SecAuditLog a\n")
+            .load("SecAuditEngine On\nSecAuditLog a\n")
             .unwrap()
             .with_configured_audit(&scratch.0),
         Err(ConfiguredAuditError::Configuration)
@@ -716,7 +716,7 @@ fn configured_runtime_rejects_unauthorized_or_missing_configuration_without_io()
         Err(ConfiguredAuditError::OutsideRoot)
     ));
     assert!(!scratch.0.join("index.log").exists());
-    let bad = Engine.load("SecAuditLogType Concurrent\nSecAuditLog missing/index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n").unwrap();
+    let bad = Engine.load("SecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog missing/index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n").unwrap();
     assert!(matches!(
         bad.with_configured_audit(&scratch.0),
         Err(ConfiguredAuditError::Storage(ConcurrentAuditError::Io {
@@ -734,4 +734,41 @@ fn configured_runtime_relative_paths_and_secondary_only() {
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
     assert_eq!(indexed_records(&scratch.0, "secondary.log").len(), 1);
+}
+
+#[test]
+fn configured_runtime_ordinary_punctuation_id_and_existing_permissions_are_retained() {
+    let scratch = Scratch::new();
+    for modes in [
+        "SecAuditLogFileMode 0600\nSecAuditLogDirMode 0700\n",
+        "SecAuditLogFileMode 0640\nSecAuditLogDirMode 0750\n",
+    ] {
+        let rules = configured_rules(&scratch.0, modes)
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        for id in [b"a".as_slice(), b"garden.one"] {
+            let mut tx = rules.transaction(configured_request(id));
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+        }
+    }
+    let rows = indexed_records(&scratch.0, "index.log");
+    assert_eq!(rows.len(), 4);
+    // Modes apply to creation, never chmod existing retained files/directories.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(
+            std::fs::metadata(scratch.0.join("records"))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777,
+            0o700
+        );
+        assert_eq!(
+            std::fs::metadata(&rows[0].0).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+    }
 }
