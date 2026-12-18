@@ -1,0 +1,15 @@
+case|starter-empty-inheritance|native|exit=3
+ModSecurity v3.0.17 (Linux)
+Rules error. File: chain-member-context. Line: 4. Column: 46. syntax error, unexpected "," 
+case|starter-empty-inheritance|rust|exit=1
+Error: LoadError { line: 4, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: None }
+case|interior-empty-inheritance|native|exit=3
+ModSecurity v3.0.17 (Linux)
+Rules error. File: chain-member-context. Line: 4. Column: 62. syntax error, unexpected "," 
+case|interior-empty-inheritance|rust|exit=1
+Error: LoadError { line: 4, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: None }
+case|terminal-empty-inheritance|native|exit=3
+ModSecurity v3.0.17 (Linux)
+Rules error. File: chain-member-context. Line: 4. Column: 44. syntax error, unexpected "," 
+case|terminal-empty-inheritance|rust|exit=1
+Error: LoadError { line: 4, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: None }

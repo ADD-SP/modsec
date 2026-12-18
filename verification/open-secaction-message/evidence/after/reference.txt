@@ -1,0 +1,35 @@
+18d0b651362982f72d5b9021e946a1c35a98d36d
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007a0ca2194000)
+146b2aa83d9aaf3c182af12a28cb46e55685364e20e7cdee15df4901819aa4f2  /tmp/t2773/after/inputs/apostrophe-negative-crlf.conf
+0e6c255a3cd0128d9e0739c1f3c6ceaf9020ce92a4fb27b902d60ceeb18c5a32  /tmp/t2773/after/inputs/apostrophe-negative-lf.conf
+afa0032033d384d3e38b6f422db239cf5ef64dd9e617dd1090f88cfe516a7a9f  /tmp/t2773/after/inputs/closed-terminal-crlf.conf
+9a3302936f0a1f179f26c3e67f1f52574e8013e9cda607fd4557616d37a64f53  /tmp/t2773/after/inputs/closed-terminal-lf.conf
+6c1a8bea5f32f857151f7e3e4914844f29fdb322c238ee9aa4205871c5a351dd  /tmp/t2773/after/inputs/min-closed-msg-control.conf
+71ac4206890d5af6f51ef23d5d5751645313b89b6071f4130b32b3936f85a718  /tmp/t2773/after/inputs/min-open-msg-effect.conf
+ea85731fc9107b2e59f4ba976e74299008c213311808ffb91ba5093a36417551  /tmp/t2773/after/inputs/min-open-msg-eof.conf
+d44ff5f581ed321cf917795669a88b21cfd3da82b677622aec7dda44d32af018  /tmp/t2773/after/inputs/min-open-msg.conf
+eedecec3d3a95da864c75a5b64c328c81cea7f3047433686a763492b892bee76  /tmp/t2773/after/inputs/min-open-numeric-eof.conf
+5910a0946ed259f300c60254ad06f28bb405bc21cfafc3fbd355d2884ad9164b  /tmp/t2773/after/inputs/nonnumeric-open-negative-crlf.conf
+1c9ff05302b53ce82b0d215fb46015b6fa6d93e03b330c4499f6e8cdd2412986  /tmp/t2773/after/inputs/nonnumeric-open-negative-lf.conf
+4ceb930a3a6e917bb56d4289beba220c531b9ae112a700183c17fc7a94a52c82  /tmp/t2773/after/inputs/open-bare-crlf.conf
+1d66d56cceb11c0411e675d1fd2cbb13644d06d05e32e0cb1a3fd1091af3c72c  /tmp/t2773/after/inputs/open-bare-lf.conf
+ec627944e430e3541aac1d1e1ec41ba3026cc69969232f5c03a22a4d9ce747ca  /tmp/t2773/after/inputs/open-comment-crlf.conf
+10482dc402b6b8b8bd9497525751ebedf95b108a84b29cefa548a7422e85ef21  /tmp/t2773/after/inputs/open-comment-lf.conf
+379461c5f0a7cd3c10fb51edb835ae423bd59c60cba7f16aeb4918f914118c12  /tmp/t2773/after/inputs/open-later-crlf.conf
+a454584cb89b860d5ecc5478a64def1999fc593cf5f77ac387948960301234a7  /tmp/t2773/after/inputs/open-later-lf.conf
+13356f71ef7d3902be70cb82eb0c19f71585918453078355d36c068f0e609eee  /tmp/t2773/after/inputs/open-maturity-crlf.conf
+9796ee52d4b37ee2a1f17844cdaae9e76844f1059ab9239906665b8e99157401  /tmp/t2773/after/inputs/open-maturity-lf.conf
+59ea88733b9b449faf56db7a7782604412b5c56b156e1bf43bea3625130d966e  /tmp/t2773/after/inputs/ordinary-phase-control-crlf.conf
+ef59eafb33f129495c4ee04a8a721a1ceaa612e88b50d55585ea28e482524830  /tmp/t2773/after/inputs/ordinary-phase-control-lf.conf
+2df884ecd59e1ad137be1198f02b2b30b194f6247d2039f2ff91089021d13b72  /tmp/t2773/after/inputs/ordinary-two-rule-control-crlf.conf
+9adf5bc1c312c375fddf2a492045b833bf8c74b982db4a7bc47855be44ef1f81  /tmp/t2773/after/inputs/ordinary-two-rule-control-lf.conf
+49e4d0d2e2755bdc9b25fdcff4de095145ea7bfb407403d3a4c241d474ef262e  /tmp/t2773/after/inputs/overflow-negative-crlf.conf
+b981960a6f20bcc5d4e53e6fceccde58ff55635532146caf8e02e968cb2b85bd  /tmp/t2773/after/inputs/overflow-negative-lf.conf
+ec6b98ed76cecf6c23847e22ff917ddd866af05470594778d34fdb09612b9a1a  /tmp/t2773/after/inputs/tail-limits-crlf.conf
+61f2bee8992090fbcf622d1df3a2df8e01e1cbffc3e78326e7e18d10e91d3d23  /tmp/t2773/after/inputs/tail-min-crlf.conf

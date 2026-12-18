@@ -1,0 +1,5 @@
+ModSecurity v3.0.17 (Linux)
+load=-1
+Rules error. File: ordinary-local. Line: 3. Column: 9. Accuracy: The input "2147483648
+SecRule REQUEST_METHOD "@streq HEAD" "id:276502,phase:1,deny,status:409,setvar:tx.fruit=melon,log,msg:melon"
+" is not a number. 

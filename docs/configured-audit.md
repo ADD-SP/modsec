@@ -1,0 +1,75 @@
+# Configured concurrent audit persistence
+
+Rule loading remains audit-filesystem-free. Hosts that trust an audit configuration
+can explicitly authorize its storage paths with
+`rules.with_configured_audit(private_parent)?`. The returned immutable ruleset owns
+the synchronous writer; clones share it. `process_logging()` then serializes and
+persists each eligible ordinary transaction automatically. No independent store
+root, per-transaction sink, explicit serializer or dispatch call is required.
+
+Run the self-cleaning public API example:
+
+```sh
+cargo run -p modsec --example configured_audit_garden --locked
+```
+
+The host must exclusively control an existing private parent and its descendants
+until all ruleset clones and transactions have been dropped. Absolute configured
+paths must be beneath the canonical parent; relative paths resolve against that
+parent, not the process working directory. Parent components and existing symlinks
+are rejected. This is not an arbitrary-path service or protection against concurrent
+filesystem mutation. Cleanup is host-owned and only occurs after users are dropped.
+
+## Configuration and behavior
+
+- `SecAuditLogType Concurrent`, Native format and `SecAuditLogStorageDir` select the
+  record destination. Indexes are optional. `SecAuditLog` and `SecAuditLog2` open for
+  append at authorization; existing parent directories are required. When both are
+  configured both initialize, but only the secondary receives rows, matching native.
+- An initially Off audit engine initializes no writer or paths. RelevantOnly opens
+  the writer but only selected transactions produce records. Existing rule/ctl
+  selection and audit-part controls are reused.
+- Records use `YYYYMMDD/YYYYMMDD-HHMM/YYYYMMDD-HHMMSS-ID`, using the transaction's
+  creation instant projected through the existing local timezone policy. Missing
+  IDs receive an engine-owned process-local correlation label; explicit IDs win.
+  Ordinary printable basename IDs, including punctuation, are supported; path
+  separators and whitespace are not authorized as IDs.
+- HTTP index rows retain metadata even with AZ-only records. Each row links the
+  exact path, record-segment byte length and MD5. Repeated ID/instant records append;
+  each row describes its appended segment (native offset field remains zero).
+- `SecAuditLogFileMode` and `SecAuditLogDirMode` accept ordinary octal permissions;
+  defaults request 0640 and 0750. Modes are subject to umask and only apply at
+  creation, never chmod retained entries. Index creation requests 0666, as native
+  fopen does, independently of FileMode. The private parent remains host-controlled.
+- Dropping/re-authorizing reopens retained records/indexes for append. One writer
+  may own a tree at a time; clones can share the writer across synchronous threads.
+  A writer-local Mutex orders complete record/index writes, with no global lock,
+  worker or async runtime. No cross-process coordination or durability is promised.
+- The default `process_logging` lifecycle stays idempotent: one automatic attempt
+  per selected transaction. Failed attempts are sticky and are never blindly
+  retried; subsequent calls return `PreviousFailure`. An index failure retains the
+  completed record and disables that store. Drop all users and inspect the private
+  tree before recovery. Initializing multiple paths is not atomic.
+
+## Limits and errors
+
+This integration deliberately does not enable filesystem access merely by loading
+rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/Z),
+not arbitrary native audit sections or JSON/Serial configured writers. Supply
+complete connection and request protocol facts. Unsupported selected sections,
+incomplete facts, clock projection and storage failures return structured
+`ConfiguredAuditError` (wrapped in `TransactionError::ConfiguredAudit` at logging),
+not silently dropped records. Error causes are preserved. Native success integers
+and its diagnostic-only persistence failures are not emulated as Rust error types.
+
+The existing clock policy restricts process timezone lookup; native arbitrary TZ
+paths and locale-specific month names are not claimed. No parity claim covers
+intervened/failed inspection, replay-driven repeated logging, unusual IDs, alternate
+permission syntax, multiple independent writers, rotation, crash recovery, fsync
+or cross-process locking. These are **held**, not passed. See
+`verification/configured-audit/REPORT.md` and
+`verification/gaps/AUDIT-CONFIGURED-RUNTIME-RESIDUALS-001.md`.
+
+The older `ConcurrentAuditStore::create` remains unchanged by default: independently
+chosen fresh root, exclusive files, 0700/0600 and safe TSV index. Its HTTP index
+sink remains separately opt-in. See [concurrent-audit.md](concurrent-audit.md).

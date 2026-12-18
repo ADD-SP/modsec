@@ -1,0 +1,68 @@
+ModSecurity v3.0.17 (Linux)
+load=5
+tx=1 method=HEAD
+uri-result=1
+stage=1
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "4"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+result=1 intervention=0 status=0 fruit=plum
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "4"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+stage=2
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "5"] [id "276502"] [rev ""] [msg "stage2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage2
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "5"] [id "276502"] [rev ""] [msg "stage2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+stage=3
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "6"] [id "276503"] [rev ""] [msg "stage3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage3
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "6"] [id "276503"] [rev ""] [msg "stage3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+stage=4
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "7"] [id "276504"] [rev ""] [msg "stage4"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage4
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "7"] [id "276504"] [rev ""] [msg "stage4"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+stage=5
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "8"] [id "276505"] [rev ""] [msg "stage5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage5
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "8"] [id "276505"] [rev ""] [msg "stage5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683116.332635"] [ref ""]
+tx=2 method=GET
+uri-result=1
+stage=1
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "4"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+result=1 intervention=0 status=0 fruit=plum
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "4"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+stage=2
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "5"] [id "276502"] [rev ""] [msg "stage2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage2
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "5"] [id "276502"] [rev ""] [msg "stage2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+stage=3
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "6"] [id "276503"] [rev ""] [msg "stage3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage3
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "6"] [id "276503"] [rev ""] [msg "stage3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+stage=4
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "7"] [id "276504"] [rev ""] [msg "stage4"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage4
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "7"] [id "276504"] [rev ""] [msg "stage4"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+stage=5
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "8"] [id "276505"] [rev ""] [msg "stage5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage5
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "8"] [id "276505"] [rev ""] [msg "stage5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683127.736235"] [ref ""]
+tx=3 method=HEAD
+uri-result=1
+stage=1
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "4"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]
+result=1 intervention=0 status=0 fruit=plum
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "4"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]
+stage=2
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "5"] [id "276502"] [rev ""] [msg "stage2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage2
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "5"] [id "276502"] [rev ""] [msg "stage2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]
+stage=3
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "6"] [id "276503"] [rev ""] [msg "stage3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage3
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "6"] [id "276503"] [rev ""] [msg "stage3"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]
+stage=4
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "7"] [id "276504"] [rev ""] [msg "stage4"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage4
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "7"] [id "276504"] [rev ""] [msg "stage4"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]
+stage=5
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "8"] [id "276505"] [rev ""] [msg "stage5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]
+result=1 intervention=0 status=0 fruit=stage5
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "8"] [id "276505"] [rev ""] [msg "stage5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683163.229595"] [ref ""]

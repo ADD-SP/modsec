@@ -1236,3 +1236,6 @@ mod ordinary_action_diagnostics;
 
 #[path = "configuration_loading/numeric_open_framing.rs"]
 mod numeric_open_framing;
+
+#[path = "configuration_loading/open_secaction_message.rs"]
+mod open_secaction_message;

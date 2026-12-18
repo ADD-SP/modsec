@@ -1,0 +1,26 @@
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+MEASURED form-ordinary: 50 exact messages; 0 diagnostic messages HELD
+MEASURED form-exact: 50 exact messages; 0 diagnostic messages HELD
+MEASURED form-overflow: 50 exact messages; 0 diagnostic messages HELD
+MEASURED form-empty: 50 exact messages; 0 diagnostic messages HELD
+MEASURED form-size-exact: 50 exact messages; 0 diagnostic messages HELD
+MEASURED form-size-overflow: 50 exact messages; 0 diagnostic messages HELD
+MEASURED json-exact: 50 exact messages; 0 diagnostic messages HELD
+HELD json-overflow: native='p2 REQBODY_ERROR_MSG=[JSON parsing error: parse error: client cancelled parse via callback return value\\n]' rust='p2 REQBODY_ERROR_MSG=[JSON argument count exceeds SecArgumentsLimit]'
+HELD json-overflow: native='p2 REQBODY_PROCESSOR_ERROR_MSG=[JSON parsing error: parse error: client cancelled parse via callback return value\\n]' rust='p2 REQBODY_PROCESSOR_ERROR_MSG=[]'
+HELD json-overflow: native='p2 tx=[1]|[1]|[JSON parsing error: parse error: client cancelled parse via callback return value\\n]|[JSON parsing error: parse error: client cancelled parse via callback return value\\n] general=[1]' rust='p2 tx=[1]|[1]|[JSON argument count exceeds SecArgumentsLimit]|[] general=[1]'
+HELD json-overflow: native='p3 REQBODY_ERROR_MSG=[JSON parsing error: parse error: client cancelled parse via callback return value\\n]' rust='p3 REQBODY_ERROR_MSG=[JSON argument count exceeds SecArgumentsLimit]'
+HELD json-overflow: native='p3 REQBODY_PROCESSOR_ERROR_MSG=[JSON parsing error: parse error: client cancelled parse via callback return value\\n]' rust='p3 REQBODY_PROCESSOR_ERROR_MSG=[]'
+HELD json-overflow: native='p3 tx=[1]|[1]|[JSON parsing error: parse error: client cancelled parse via callback return value\\n]|[JSON parsing error: parse error: client cancelled parse via callback return value\\n] general=[1]' rust='p3 tx=[1]|[1]|[JSON argument count exceeds SecArgumentsLimit]|[] general=[1]'
+HELD json-overflow: native='p4 REQBODY_ERROR_MSG=[JSON parsing error: parse error: client cancelled parse via callback return value\\n]' rust='p4 REQBODY_ERROR_MSG=[JSON argument count exceeds SecArgumentsLimit]'
+HELD json-overflow: native='p4 REQBODY_PROCESSOR_ERROR_MSG=[JSON parsing error: parse error: client cancelled parse via callback return value\\n]' rust='p4 REQBODY_PROCESSOR_ERROR_MSG=[]'
+HELD json-overflow: native='p4 tx=[1]|[1]|[JSON parsing error: parse error: client cancelled parse via callback return value\\n]|[JSON parsing error: parse error: client cancelled parse via callback return value\\n] general=[1]' rust='p4 tx=[1]|[1]|[JSON argument count exceeds SecArgumentsLimit]|[] general=[1]'
+HELD json-overflow: native='p5 REQBODY_ERROR_MSG=[JSON parsing error: parse error: client cancelled parse via callback return value\\n]' rust='p5 REQBODY_ERROR_MSG=[JSON argument count exceeds SecArgumentsLimit]'
+HELD json-overflow: native='p5 REQBODY_PROCESSOR_ERROR_MSG=[JSON parsing error: parse error: client cancelled parse via callback return value\\n]' rust='p5 REQBODY_PROCESSOR_ERROR_MSG=[]'
+HELD json-overflow: native='p5 tx=[1]|[1]|[JSON parsing error: parse error: client cancelled parse via callback return value\\n]|[JSON parsing error: parse error: client cancelled parse via callback return value\\n] general=[1]' rust='p5 tx=[1]|[1]|[JSON argument count exceeds SecArgumentsLimit]|[] general=[1]'
+MEASURED json-overflow: 38 exact messages; 12 diagnostic messages HELD
+MEASURED plain: 50 exact messages; 0 diagnostic messages HELD

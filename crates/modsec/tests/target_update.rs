@@ -2465,3 +2465,6 @@ fn emitted_message_origins_follow_native_target_update_scanner_lines() {
         );
     }
 }
+
+#[path = "target_update_group/combined_args_append.rs"]
+mod combined_args_append;

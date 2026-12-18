@@ -1,0 +1,32 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.95s
+apostrophe-negative-crlf.conf AGREE -1 -1
+apostrophe-negative-lf.conf AGREE -1 -1
+closed-terminal-crlf.conf AGREE 1 1
+closed-terminal-lf.conf AGREE 1 1
+min-closed-msg-control.conf AGREE 1 1
+min-open-msg-effect.conf AGREE 1 1
+min-open-msg-eof.conf AGREE 1 1
+min-open-msg.conf AGREE 1 1
+min-open-numeric-eof.conf AGREE 1 1
+nonnumeric-open-negative-crlf.conf AGREE 1 1
+nonnumeric-open-negative-lf.conf AGREE 1 1
+open-bare-crlf.conf AGREE 1 1
+open-bare-lf.conf AGREE 1 1
+open-comment-crlf.conf AGREE 1 1
+open-comment-lf.conf AGREE 1 1
+open-later-crlf.conf AGREE 1 1
+open-later-lf.conf AGREE 1 1
+open-maturity-crlf.conf AGREE 1 1
+open-maturity-lf.conf AGREE 1 1
+ordinary-phase-control-crlf.conf AGREE 5 5
+ordinary-phase-control-lf.conf AGREE 5 5
+ordinary-two-rule-control-crlf.conf AGREE 2 2
+ordinary-two-rule-control-lf.conf AGREE 2 2
+overflow-negative-crlf.conf AGREE -1 -1
+overflow-negative-lf.conf AGREE -1 -1
+tail-limits-crlf.conf AGREE 1 1
+tail-min-crlf.conf AGREE 1 1
+TOTAL 27 AGREE 27 DIFFER 0

@@ -1,0 +1,3 @@
+load=-1
+LoadError { line: 3, message: "invalid or unsupported directive syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 36, line: 3, column: 1 }, end: Position { byte: 36, line: 3, column: 1 } }), parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: None }
+line 3: invalid or unsupported directive syntax

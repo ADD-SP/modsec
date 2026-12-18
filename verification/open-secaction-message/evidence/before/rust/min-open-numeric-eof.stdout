@@ -1,0 +1,34 @@
+load=1 ids=[276501]
+tx=1 method=HEAD
+stage=1
+result=Ok(Continue) fruit=None
+stage=2
+result=Ok(Continue) fruit=None
+stage=3
+result=Ok(Continue) fruit=None
+stage=4
+result=Ok(Continue) fruit=None
+stage=5
+result=Ok(Continue) fruit=None
+tx=2 method=GET
+stage=1
+result=Ok(Continue) fruit=None
+stage=2
+result=Ok(Continue) fruit=None
+stage=3
+result=Ok(Continue) fruit=None
+stage=4
+result=Ok(Continue) fruit=None
+stage=5
+result=Ok(Continue) fruit=None
+tx=3 method=HEAD
+stage=1
+result=Ok(Continue) fruit=None
+stage=2
+result=Ok(Continue) fruit=None
+stage=3
+result=Ok(Continue) fruit=None
+stage=4
+result=Ok(Continue) fruit=None
+stage=5
+result=Ok(Continue) fruit=None

@@ -1180,9 +1180,9 @@ impl TransactionState {
                 continue;
             }
             if reference.eq_ignore_ascii_case("REQBODY_ERROR") {
-                // Retained macro is empty before body inspection and numeric
-                // afterward, independently of the direct variable's native
-                // present-empty pre-inspection value.
+                // Retained macros preserve the direct scalar's unset state:
+                // forms can remain present-empty after body inspection, while
+                // explicit processor or policy outcomes are numeric.
                 match self.request_body_error {
                     None => {}
                     Some(false) => output.extend_from_slice(b"0"),

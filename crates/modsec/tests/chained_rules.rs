@@ -1134,3 +1134,6 @@ mod terminal_query_rounds;
 
 #[path = "chained_rules/current_query_positions.rs"]
 mod current_query_positions;
+
+#[path = "chained_rules/member_context.rs"]
+mod member_context;
