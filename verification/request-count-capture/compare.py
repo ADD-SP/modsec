@@ -19,6 +19,11 @@ def compare(native, rust, transactions, rejected=False):
                 and 'TX|' not in native and 'TX|' not in rust)
     if not native.startswith('LOAD|OK\n') or not rust.startswith('LOAD|OK\n'):
         return False
+    # Fail closed on newly emitted fields rather than silently discarding them.
+    for text, allowed in [(native, PREFIX + ('LOAD|', 'P1RET|', 'P2RET|', 'INTERVENTION|', 'REASON|')),
+                          (rust, PREFIX + ('LOAD|', 'P1|', 'P2|'))]:
+        if any(not line.startswith(allowed) for line in text.splitlines()):
+            return False
     if observations(native) != observations(rust):
         return False
     for text, phases in [(native, ('P1RET|1', 'P2RET|1', 'INTERVENTION|0|0|0')),
@@ -62,6 +67,7 @@ if __name__ == '__main__':
     capture_n = n + 'CALL|2|msg|1|1|1\nTXREAD|1|1\n'
     capture_r = r + 'CALL|2|msg|1|1|1\nTXREAD|1|1\n'
     assert compare(capture_n, capture_r, 1)
+    assert not compare(capture_n, capture_r + 'UNSUPPORTED|field\n', 1)
     assert not compare(capture_n, capture_r.replace('msg|1|1|1', 'msg|1||'), 1)
     assert not compare(capture_n, capture_r.replace('TXREAD|1|1', 'TXREAD|1|'), 1)
     if sys.argv[1:] == ['--self-test']:

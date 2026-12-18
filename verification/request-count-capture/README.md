@@ -35,6 +35,7 @@ updates (T-2853), and arbitrary chain/round scheduling remain outside scope.
 OUT=/tmp/t2857-paired bash verification/request-count-capture/reproduce.sh
 python3 verification/request-count-capture/compare.py /tmp/t2857-paired
 python3 verification/request-count-capture/compare.py --self-test
+bash verification/request-count-capture/adapter-kat.sh
 cargo test -p modsec --test request_count --locked --offline capture_readback
 ```
 

@@ -32,6 +32,7 @@ TX.0/TX.1、TX.snap 均为 1/2，后续 TX 规则均匹配。
 OUT=/tmp/t2857-paired bash verification/request-count-capture/reproduce.sh
 python3 verification/request-count-capture/compare.py /tmp/t2857-paired
 python3 verification/request-count-capture/compare.py --self-test
+bash verification/request-count-capture/adapter-kat.sh
 cargo test -p modsec --test request_count --locked --offline capture_readback
 ```
 
