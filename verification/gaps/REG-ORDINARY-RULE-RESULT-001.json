@@ -23,5 +23,17 @@
   "limits": "No complete diagnostic compatibility, internal tracing, subject-value output, chains, multiMatch or other action policy claims; no parent gap closure",
   "repair_revision": "1626a2321fbeccfc714d5b1bdc85815c0a324939",
   "self_test_report": "verification/ordinary-rule-results/checks.md",
-  "independent_confirmation": "pending"
+  "independent_confirmation": "bounded_original_cases_confirmed_current_main; reduced_variants_and_full_scope_pending",
+  "independent_evidence": {
+    "verified_sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "oracle": "unmodified /usr/local libmodsecurity 3.0.17; pkg-config reports 3.0.17",
+    "command": "CARGO_NET_OFFLINE=true cargo build -p modsec-reference-regression-replay --locked && CARGO_NET_OFFLINE=true python3 verification/modsecurity-regression/paired.py /opt/modsecurity-3.0.17/test/test-cases/regression --execute-file operator-UnconditionalMatch.json --execute-file operator-validate-byte-range.json --rust target/debug/modsec-reference-regression-replay --output /tmp/t3010-pairs",
+    "result": "exit 0; both original fixture files supported 1/1, zero case failures; manifest records exact tested SHA and original fixture hashes",
+    "artifacts": {
+      "manifest": "525d0313-e6de-4349-ab87-905daa6b2af5",
+      "raw_results": "a31630e4-40d4-434b-ba21-0c4705e45ade"
+    },
+    "regressions": "cargo test -p modsec --test message_logging host_debug --locked: 14 passed; cargo test -p modsec --test message_logging debug_log_level --locked: 12 passed",
+    "limits": "Only original fixture predicates independently rerun. Reduced-fixture variants were not independently exercised; does not establish complete \u00a75.3 observable compatibility. Keep gap open pending targeted variant verification."
+  }
 }
