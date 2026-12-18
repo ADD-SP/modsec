@@ -2634,6 +2634,10 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
+        state.record_urlencoded_error(fields::query_urlencoded_error(
+            request.uri(),
+            self.argument_separator,
+        ));
         state.geo_database = self.geo_database.clone();
         let mut transaction = Transaction {
             ruleset: self,
@@ -6294,6 +6298,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Unlike `messages()`, these include audit-only records and exclude records
     /// whose commit-time delivery gate disables saving. Positive standalone
     /// multiMatch request rounds may be saved before final log actions run.
+    /// Non-disruptive unchained multiMatch records retain each successful round
+    /// separately, including its local match/capture context and TX effects.
     pub fn retained_messages(&self) -> &[RuleMessage] {
         &self.state.ordinary_retained
     }
@@ -7562,10 +7568,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_LINE`,
     /// `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_HEADERS[:name]`,
-    /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
+    /// `URLENCODED_ERROR`, `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
     /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
+    /// `URLENCODED_ERROR` is always one ASCII `0` or `1`: query decoding status
+    /// is available on transaction creation; form-body processing (even with
+    /// body-rule inspection Off) can set it to `1` at phase 2. Once set, it persists for this transaction.
+    /// Keys and pattern selectors are not supported for this scalar.
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
@@ -7673,6 +7683,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // typed field accessors: None is unavailable, while an empty protocol
         // is a present value. Status is exposed as decimal ASCII for the
         // ordinary SecLang scalar representation; protocol remains raw bytes.
+        if upper == b"URLENCODED_ERROR" {
+            return Ok(Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(if self.state.urlencoded_error() {
+                    b"1"
+                } else {
+                    b"0"
+                }),
+            }]));
+        }
         if upper == b"RESPONSE_STATUS" {
             return Ok(self.request.response_status().map(|status| {
                 vec![VariableValue {
@@ -8389,6 +8409,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::RequestBodyRejected { status: 403 });
         }
         if !decision.inspection_enabled() {
+            // Native form decoding still updates this marker when body-rule
+            // inspection is Off, just as multipart finalization below still
+            // publishes metadata. Do not run phase-2 rules or expose body data.
+            if !self.body_processed
+                && self.mode != RuleEngineMode::Off
+                && !decision.inbound_data_error()
+                && self.request_body_processor == "URLENCODED"
+            {
+                self.state.record_urlencoded_error(fields::urlencoded_error(
+                    self.request.request_body().unwrap_or_default(),
+                    self.ruleset.argument_separator,
+                ));
+            }
             // Native multipart finalization still publishes FILES for later
             // phases when request-body rule inspection is disabled. Keep the
             // original borrowed body; the disabled inspected view is empty.
@@ -8478,6 +8511,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
+            self.state.record_urlencoded_error(fields::urlencoded_error(
+                decision.inspected_body(),
+                self.ruleset.argument_separator,
+            ));
             match crate::fields::parse_form_with_separator(
                 decision.inspected_body(),
                 FormLimits {

@@ -1,0 +1,20 @@
+   + libInjection                                  ....v4.0.0
+   + Mbed TLS                                      ....v4.1.0
+   + SecLang tests                                 ....f73c730
+   + GeoIP/MaxMind                                 ....found 
+      * (MaxMind) v1.12.2
+      * (GeoIP) v1.6.12
+   + LibCURL                                       ....found v8.14.1
+   + YAJL                                          ....found v2.1.0
+   + LMDB                                          ....disabled
+   + LibXML2                                       ....found v2.9.14
+   + SSDEEP                                        ....found vunknown
+   + LUA                                           ....found v5.4.7
+   + PCRE2                                          ....found v10.46
+   + Test Utilities                                ....enabled
+   + Assertions                                    ....disabled
+   + SecDebugLog                                   ....enabled
+   + afl fuzzer                                    ....disabled
+   + library examples                              ....enabled
+   + Building parser                               ....disabled
+   + Treating pm operations as critical section    ....disabled
