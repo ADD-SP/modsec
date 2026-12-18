@@ -133,13 +133,18 @@ fn unrelated_missing_capability_and_syntax_errors_remain_distinct() {
         name: b"Authorization",
         value: b"Basic synthetic-placeholder",
     }];
-    let mut matching = rules.transaction(
-        Request::with_uri(b"GET", b"/").with_headers(&authorization),
+    let mut matching =
+        rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&authorization));
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Continue
     );
-    assert_eq!(matching.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(value(&matching, b"TX:auth_seen"), b"1");
     let mut nonmatching = rules.transaction(Request::with_uri(b"GET", b"/"));
-    assert_eq!(nonmatching.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        nonmatching.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert!(nonmatching.readback(b"TX:auth_seen").unwrap().is_none());
     for target in [
         "URLENCODED_ERROR:key",
