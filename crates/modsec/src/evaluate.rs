@@ -6741,10 +6741,13 @@ pub(super) fn request_headers(
                             if expanded.is_empty() {
                                 continue;
                             }
-                            pending_ip_key = Some(
-                                String::from_utf8(expanded)
-                                    .map_err(|_| StateError::InvalidCollectionKey)?,
-                            );
+                            let key = String::from_utf8(expanded)
+                                .map_err(|_| StateError::InvalidCollectionKey)?;
+                            pending_ip_key = Some(if web_app_id.is_empty() {
+                                key
+                            } else {
+                                format!("{web_app_id}:{key}")
+                            });
                         }
                         RuleAction::InitGlobal { key } => {
                             pending_global_key = Some(key.clone());
