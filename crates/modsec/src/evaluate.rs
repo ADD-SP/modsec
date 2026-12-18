@@ -984,7 +984,7 @@ pub(super) fn request_headers(
     extension_context: &mut crate::ExtensionContext,
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
-    removed_targets_by_tag: &mut Vec<(String, String)>,
+    removed_targets: &mut Vec<crate::RuntimeTargetRemoval>,
     ip_collection_key: &mut Option<String>,
     resource_collection_key: &mut Option<String>,
     global_collection_key: &mut Option<String>,
@@ -1158,6 +1158,17 @@ pub(super) fn request_headers(
             ) in members.by_ref()
             {
                 let chain_member = member_actions.is_some();
+                let member_id = member_actions.map_or(rule.id, |(_, id, _)| id);
+                let active_target_removals = removed_targets
+                    .iter()
+                    .filter(|removal| match removal {
+                        crate::RuntimeTargetRemoval::Id(id, _) => u64::from(*id) == member_id,
+                        crate::RuntimeTargetRemoval::Tag(tag, _) => {
+                            rule.tags.iter().any(|t| t == tag)
+                        }
+                    })
+                    .collect::<Vec<_>>();
+
                 let member_capture = member_actions.map_or_else(
                     || {
                         rule.actions
@@ -1350,6 +1361,7 @@ pub(super) fn request_headers(
                         msg_physical_identity_indices,
                         custom_variables,
                         custom_exclusions,
+                        geo_selectors,
                         compiled_targets,
                         operator,
                         parameter,
@@ -1418,6 +1430,9 @@ pub(super) fn request_headers(
                         let mut selector_state = has_tx_target_updates.then(|| state.clone());
                         let mut selector_original_contexts = Vec::new();
                         for (selector_index, selector) in selectors.iter().enumerate() {
+                            if target_removed(&active_target_removals, selector, None) {
+                                continue;
+                            }
                             let selector_context_start = leaf_matched_contexts.len();
                             let selector_parameter = selector_state
                                 .as_ref()
@@ -1721,12 +1736,6 @@ pub(super) fn request_headers(
                                 }
                                 continue;
                             }
-                            if removed_targets_by_tag.iter().any(|(tag, target)| {
-                                rule.tags.iter().any(|rule_tag| rule_tag == tag)
-                                    && selector.eq_ignore_ascii_case(target)
-                            }) {
-                                continue;
-                            }
                             if selector.is_empty() {
                                 continue;
                             }
@@ -1773,11 +1782,9 @@ pub(super) fn request_headers(
                             // selector keeps an owned value while its candidates execute.
                             // Freeze candidate keys as well as values: @geoLookup may update
                             // the transaction while evaluating this same collection.
-                            let geo_snapshot = (selector.eq_ignore_ascii_case("GEO")
-                                || selector
-                                    .get(..4)
-                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:")))
-                            .then(|| state.geo_values.clone());
+                            let geo_selector =
+                                geo_selectors.get(selector_index).and_then(Option::as_ref);
+                            let geo_snapshot = geo_selector.map(|_| state.geo_values.clone());
                             let candidate_values = if let Some((family, name)) =
                                 selector.split_once(':')
                                 && family.eq_ignore_ascii_case("TX")
@@ -1793,33 +1800,15 @@ pub(super) fn request_headers(
                                             bytes: std::borrow::Cow::Owned(bytes.to_vec()),
                                         }]
                                     })
-                            } else if selector.eq_ignore_ascii_case("GEO")
-                                || selector
-                                    .get(..4)
-                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:"))
+                            } else if let (Some(geo), Some(fields)) =
+                                (geo_selector, geo_snapshot.as_ref())
                             {
-                                let member = selector.get(4..);
-                                Some(
-                                    geo_snapshot
-                                        .iter()
-                                        .flat_map(|fields| fields.iter())
-                                        .filter(|(name, _)| {
-                                            member.is_none_or(|m| name.eq_ignore_ascii_case(m))
-                                                && !custom_exclusions
-                                                    .get(selector_index)
-                                                    .into_iter()
-                                                    .flatten()
-                                                    .any(|excluded| {
-                                                        name.as_bytes()
-                                                            .eq_ignore_ascii_case(excluded)
-                                                    })
-                                        })
-                                        .map(|(name, value)| crate::variables::Value {
-                                            key: Some(name.as_bytes()),
-                                            bytes: std::borrow::Cow::Owned(value.clone()),
-                                        })
-                                        .collect(),
-                                )
+                                Some(geo.select(fields).map_err(|e| match e {
+                                    crate::target_list::SelectionError::Regex(e) => {
+                                        TransactionError::Regex(e)
+                                    }
+                                    _ => TransactionError::InvalidTxSelector(e.to_string()),
+                                })?)
                             } else if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") {
                                 Some(vec![crate::variables::Value {
                                     key: None,
@@ -2284,6 +2273,10 @@ pub(super) fn request_headers(
                                     ranks
                                 });
                                 for (value_index, value) in values.into_iter().enumerate() {
+                                    if target_removed(&active_target_removals, selector, value.key)
+                                    {
+                                        continue;
+                                    }
                                     has_candidate = true;
                                     let candidates: Vec<Vec<u8>> = if multi_match {
                                         crate::transformations::prepared_transformation_rounds_with_map(
@@ -2438,6 +2431,7 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
+                                            _ if geo_selector.and_then(|g| g.count_identity()).is_some() => geo_selector.and_then(|g| g.count_identity()).unwrap_or_default().to_vec(),
                                             Some(key) if selector.eq_ignore_ascii_case("GEO") || selector.get(..4).is_some_and(|family| family.eq_ignore_ascii_case("GEO:")) => {
                                                 [b"GEO:", key].concat()
                                             }
@@ -2773,7 +2767,8 @@ pub(super) fn request_headers(
                                         if effective_match
                                             && (selectors.iter().any(|target| {
                                                 target.eq_ignore_ascii_case("&RESPONSE_HEADERS")
-                                            }) || matched_context.is_none()
+                                            }) || geo_selector.is_some()
+                                                || matched_context.is_none()
                                                 || (ordinary_keyed_request_value
                                                     && keyed_request_context_selector.is_none_or(
                                                         |prior| selector_index > prior,
@@ -3174,9 +3169,15 @@ pub(super) fn request_headers(
                             }
                             crate::state::TxValue::Missing => Vec::new(),
                         };
+                        if target_removed(&active_target_removals, &reference_text, None) {
+                            candidate_values.clear();
+                        }
                         let original_candidate_count = candidate_values.len();
                         has_target_updates = !updated_targets.is_empty();
                         for selector in updated_targets {
+                            if target_removed(&active_target_removals, selector, None) {
+                                continue;
+                            }
                             let resolved = selector
                                 .split_once(':')
                                 .filter(|(family, _)| {
@@ -3210,6 +3211,9 @@ pub(super) fn request_headers(
                                 }));
                             }
                         }
+                        candidate_values.retain(|(_, name)| {
+                            !target_removed_name(&active_target_removals, name)
+                        });
                         let rhs = state.expand_operator_operand_with_request(
                             parameter.as_bytes(),
                             Some(request.method()),
@@ -3470,6 +3474,9 @@ pub(super) fn request_headers(
                             } else {
                                 name.clone()
                             };
+                            if target_removed_name(&active_target_removals, &context_name) {
+                                continue;
+                            }
                             let selected = match regex {
                                 _ if !*is_tx || !targets.is_empty() => true,
                                 None => true,
@@ -5242,6 +5249,8 @@ pub(super) fn request_headers(
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
+                        || matches!(&rule.condition, RuleCondition::RequestVariables { geo_selectors, .. }
+                            if geo_selectors.iter().any(Option::is_some))
                         || pattern_named_argument_effects
                         || ordinary_pattern_argument_effects
                         || form_value_effects
@@ -5495,9 +5504,11 @@ pub(super) fn request_headers(
                         }
                         RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker.clone()),
                         RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
-                        RuleAction::RemoveTargetByTag { tag, target } => {
-                            removed_targets_by_tag.push((tag.clone(), target.clone()))
-                        }
+                        RuleAction::RemoveTargetByTag { tag, target } => removed_targets.push(
+                            crate::RuntimeTargetRemoval::Tag(tag.clone(), target.clone()),
+                        ),
+                        RuleAction::RemoveTargetById { id, target } => removed_targets
+                            .push(crate::RuntimeTargetRemoval::Id(*id, target.clone())),
                         RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
                         RuleAction::SetRuleEngine(new_mode) => *mode = *new_mode,
                         RuleAction::ModifyAuditPart { part, add } => {
@@ -7128,6 +7139,7 @@ mod tests {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
+                    geo_selectors: Vec::new(),
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
                     msg_physical_identity_indices: Vec::new(),
@@ -7170,6 +7182,7 @@ mod tests {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
+                    geo_selectors: Vec::new(),
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
                     msg_physical_identity_indices: Vec::new(),
@@ -7212,6 +7225,7 @@ mod tests {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
+                    geo_selectors: Vec::new(),
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
                     msg_physical_identity_indices: Vec::new(),
@@ -7391,6 +7405,7 @@ mod tests {
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
                 custom_exclusions: vec![Vec::new()],
+                geo_selectors: Vec::new(),
                 selectors: vec!["REQUEST_METHOD".into()],
                 updated_target_indices: Vec::new(),
                 msg_physical_identity_indices: Vec::new(),
@@ -7664,4 +7679,40 @@ mod bare_name_context_tests {
         assert_eq!(bare_name_context_indices(&contexts), [0, 2, 1, 3, 5, 4]);
         assert_eq!(contexts[2].1, b"ARGS_NAMES:nAsHi");
     }
+}
+
+/// Whole selectors are compared before resolving values (ID controls are
+/// caseless here); resolved member identities are compared byte-for-byte.
+fn target_removed(
+    removals: &[&crate::RuntimeTargetRemoval],
+    selector: &str,
+    key: Option<&[u8]>,
+) -> bool {
+    if removals.is_empty() {
+        return false;
+    }
+    if removals.iter().any(|removal| match removal {
+        crate::RuntimeTargetRemoval::Id(_, target) => selector.eq_ignore_ascii_case(target),
+        crate::RuntimeTargetRemoval::Tag(_, target) => selector == target,
+    }) {
+        return true;
+    }
+    let Some(key) = key else { return false };
+    let family = selector
+        .split(':')
+        .next()
+        .unwrap_or(selector)
+        .to_ascii_uppercase();
+    let name = [family.as_bytes(), b":", key].concat();
+    target_removed_name(removals, &name)
+}
+
+fn target_removed_name(removals: &[&crate::RuntimeTargetRemoval], name: &[u8]) -> bool {
+    removals.iter().any(|removal| {
+        let target = match removal {
+            crate::RuntimeTargetRemoval::Id(_, target)
+            | crate::RuntimeTargetRemoval::Tag(_, target) => target,
+        };
+        target.as_bytes() == name
+    })
 }
