@@ -23,6 +23,8 @@ cpf-repeated	@verifyCPF .*	00000000000	1	1	1	0	200
 cpf-extra	@verifyCPF ^.*$	000000001919	1	1	1	1	409
 svnr-positive	@verifySVNR .*	0006000001	1	1	1	1	409
 svnr-negative	@verifySVNR .*	0005000001	1	1	1	0	200
+svnr-repeated-eight	@verifySVNR ^.*$	8888888888	1	1	1	1	409
+svnr-repeated-nine	@verifySVNR ^.*$	9999999999	1	1	1	1	409
 svnr-repeated	@verifySVNR .*	0000000000	1	1	1	0	200
 svnr-extra	@verifySVNR ^.*$	00060000019	1	1	1	1	409
 empty	@verifyCPF .*		1	1	1	0	200

@@ -148,6 +148,8 @@ fn remaining_verification_family_suffix_group_and_reverse_search() {
         ),
         ("verifyCPF", "(00000000191)x", "00000000191x", "00000000191"),
         ("verifySVNR", ".*", "00060000019", "00060000019"),
+        ("verifySVNR", "^.*$", "8888888888", "8888888888"),
+        ("verifySVNR", "^.*$", "9999999999", "9999999999"),
         ("verifySSN", "^.*$", "123-45-67880", "23-45-67880"),
     ] {
         let source = format!(

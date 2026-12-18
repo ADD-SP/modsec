@@ -32,6 +32,8 @@ int main() {
  {"cpf-extra", "@verifyCPF ^.*$", "000000001919",409},
  {"svnr-positive", "@verifySVNR .*", "0006000001",409},
  {"svnr-negative", "@verifySVNR .*", "0005000001",200},
+ {"svnr-repeated-eight", "@verifySVNR ^.*$", "8888888888",409},
+ {"svnr-repeated-nine", "@verifySVNR ^.*$", "9999999999",409},
  {"svnr-repeated", "@verifySVNR .*", "0000000000",200},
  {"svnr-extra", "@verifySVNR ^.*$", "00060000019",409},
  {"empty", "@verifyCPF .*", "",200},

@@ -335,7 +335,7 @@ impl Verification {
             return false;
         }
         let d = &digits[..required];
-        if d.iter().all(|digit| *digit == d[0]) {
+        if d.iter().all(|digit| *digit == d[0]) && (!matches!(self, Self::Svnr) || d[0] <= 7) {
             return false;
         }
         match self {
@@ -449,6 +449,9 @@ mod tests {
         assert!(!Verification::Svnr.verify(b"0006\0000001"));
         assert!(Verification::Cpf.verify(b"000000001919"));
         assert!(Verification::Svnr.verify(b"00060000019"));
+        assert!(Verification::Svnr.verify(b"8888888888"));
+        assert!(Verification::Svnr.verify(b"9999999999"));
+        assert!(!Verification::Svnr.verify(b"7777777777"));
         let regex = Regex::new_verification(".*", Verification::Cpf).unwrap();
         assert!(regex.is_match(b"\xff00000000191").unwrap());
         let regex = Regex::new_verification("^(00000000191)x$", Verification::Cpf).unwrap();
