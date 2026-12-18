@@ -31,8 +31,18 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
             try: report=json.loads(report_path.read_text())
             except (OSError,json.JSONDecodeError) as e: error=f'invalid report: {e}'
         else: error='runner produced no report'
-        valid=report is not None and report.get('manifest',{}).get('sha256')==digest and report.get('source',{}).get('path')==path and report.get('source',{}).get('ordinal')==ordinal and report.get('stage_count')==len(tests[ordinal].get('stages',[]))
-        rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':'observed' if valid and proc.returncode==0 else 'failed','failure':error or (None if valid and proc.returncode==0 else 'runner/report validation failed')})
+        valid=(report is not None and report.get('manifest',{}).get('sha256')==digest
+               and report.get('source',{}).get('path')==path
+               and report.get('source',{}).get('ordinal')==ordinal
+               and report.get('source',{}).get('sha256')==matches[0].get('sha256')
+               and report.get('stage_count')==len(tests[ordinal].get('stages',[])))
+        # A held report is valid evidence of an attempted stage, even when the
+        # runner exits zero. Never collapse that state into a successful batch.
+        status='observed' if valid and proc.returncode==0 and report.get('fully_observed_original_stage_count')==report.get('stage_count') else 'failed'
+        failure=error or (None if status=='observed' else
+            ('child exited nonzero' if proc.returncode!=0 else
+             'report identity/completeness mismatch' if not valid else 'report contains held/incomplete stages'))
+        rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':status,'failure':failure})
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
     status='complete' if len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'

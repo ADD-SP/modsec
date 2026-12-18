@@ -12,7 +12,7 @@ class ActualBatchTests(unittest.TestCase):
  def test_positive_complete_kat_and_benign_stage(self):
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
-   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','ordinal':0},'stage_count':2}))
+   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2}))
    return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
   with patch.object(actual_batch.subprocess,'run',invoke):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('rust'),Path('native'),Path('stage'),self.profile)
@@ -23,6 +23,22 @@ class ActualBatchTests(unittest.TestCase):
   with patch.object(actual_batch.subprocess,'run',bad):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertEqual(r['rows'][0]['status'],'failed'); self.assertEqual(r['rows'][0]['stderr'],'fault')
+ def test_zero_exit_held_report_and_wrong_identity_are_not_success(self):
+  def invoke(cmd,**kw):
+   dest=Path(cmd[6]); dest.mkdir(parents=True)
+   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':1}
+   (dest/'original-stage-pair.json').write_text(json.dumps(report))
+   return type('P',(),{'returncode':0,'stdout':b'held','stderr':b''})()
+  with patch.object(actual_batch.subprocess,'run',invoke):
+   r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'held',Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(r['status'],'incomplete'); self.assertIn('held',r['rows'][0]['failure'])
+  def wrong(cmd,**kw):
+   dest=Path(cmd[6]); dest.mkdir(parents=True)
+   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'elsewhere','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2}))
+   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
+  with patch.object(actual_batch.subprocess,'run',wrong):
+   r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'wrong',Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(r['status'],'incomplete'); self.assertIn('identity',r['rows'][0]['failure'])
  def test_bound(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'o',Path('r'),Path('n'),Path('s'),self.profile,limit=0)
 if __name__=='__main__': unittest.main()
