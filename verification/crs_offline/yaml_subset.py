@@ -151,6 +151,7 @@ def loads(text: str) -> Any:
                     out[k]=("\n" if v[0]=="|" else " ").join(chunks)+("\n" if not v.endswith("-") else "")
                 elif v: out[k]=parse_scalar(v,ln)
                 elif pos<len(meaningful) and meaningful[pos][0]>indent: out[k]=block(meaningful[pos][0])
+                elif pos<len(meaningful) and meaningful[pos][0]==indent and (meaningful[pos][1]=="-" or meaningful[pos][1].startswith("- ")): out[k]=block(indent)
                 else: out[k]=None
         return out
 
