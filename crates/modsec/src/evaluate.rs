@@ -952,6 +952,19 @@ fn ordinary_bare_form_values(condition: &RuleCondition) -> bool {
             && updated_target_indices.is_empty())
 }
 
+// An ordinary bare combined dictionary shares one source-name projection for
+// singular context, captures and ordinary TX effects. Keep target updates,
+// exclusions, custom overrides and all other selector shapes on their own paths.
+fn ordinary_bare_combined_values(condition: &RuleCondition) -> bool {
+    matches!(condition, RuleCondition::RequestVariables {
+        selectors, negated: false, updated_target_indices, custom_variables,
+        custom_exclusions, ..
+    } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("ARGS")
+        && updated_target_indices.is_empty()
+        && custom_variables.iter().all(Option::is_none)
+        && custom_exclusions.iter().all(Vec::is_empty))
+}
+
 fn ordinary_query_effect_selector(selector: &str) -> bool {
     selector.split_once(':').is_some_and(|(family, key)| {
         ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
@@ -1333,6 +1346,11 @@ pub(super) fn request_headers(
                                 && key.starts_with('/') && key.ends_with('/')));
                 // Bare and pattern form values retain captures per physical hit.
                 // Source-name projection later keeps each snapshot with its field.
+                let standalone_combined_values =
+                    !is_chain && !multi_match && ordinary_bare_combined_values(condition);
+                ordinary_query_capture_replay |= standalone_combined_values && member_capture;
+                ordinary_combined_query_capture_replay |=
+                    standalone_combined_values && member_capture;
                 let standalone_form_values = !is_chain
                     && !multi_match
                     && (form_value_pattern(condition) || ordinary_bare_form_values(condition));
@@ -2384,6 +2402,7 @@ pub(super) fn request_headers(
                                                     || standalone_argument_name_pattern
                                                     || argument_value_pattern_effects
                                                     || standalone_form_values
+                                                    || standalone_combined_values
                                                     || chain_member
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
@@ -3103,6 +3122,7 @@ pub(super) fn request_headers(
                             && !multi_match
                             && selectors.len() == 1
                             && (standalone_form_values
+                                || standalone_combined_values
                                 || selectors.iter().any(|selector| {
                                     matches!(
                                         selector.to_ascii_uppercase().as_str(),
@@ -3136,7 +3156,9 @@ pub(super) fn request_headers(
                             };
                             if let Some(index) = indices.last().copied() {
                                 matched_context = Some(leaf_matched_contexts[index].clone());
-                                if (standalone_argument_name_pattern || standalone_form_values)
+                                if (standalone_argument_name_pattern
+                                    || standalone_form_values
+                                    || standalone_combined_values)
                                     && let Some((ranges, subject)) = leaf_query_captures.get(index)
                                 {
                                     captures = ranges.clone();
@@ -4956,7 +4978,7 @@ pub(super) fn request_headers(
                     // Combined query values keep physical provenance in this vector.
                     // Select the existing grouped winner without reordering it or
                     // changing the established TX action schedule.
-                    bare_query_context_indices(matched_values, request)
+                    argument_context_indices(matched_values, request, "ARGS")
                         .last()
                         .and_then(|index| query_round_captures.get(*index))
                 } else {
@@ -5243,6 +5265,9 @@ pub(super) fn request_headers(
                                 .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS")
                                     && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))
                     );
+                let combined_value_effects = !is_chain
+                    && !rule.multi_match
+                    && ordinary_bare_combined_values(&rule.condition);
                 let form_value_effects = !is_chain
                     && !rule.multi_match
                     && (form_value_pattern(&rule.condition)
@@ -5253,6 +5278,7 @@ pub(super) fn request_headers(
                         || pattern_named_argument_effects
                         || ordinary_pattern_argument_effects
                         || form_value_effects
+                        || combined_value_effects
                         || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
@@ -5330,6 +5356,12 @@ pub(super) fn request_headers(
                             } else if header.keyed {
                                 candidate_contexts.reverse();
                             }
+                        } else if combined_value_effects {
+                            candidate_contexts =
+                                argument_context_indices(matched_values, request, "ARGS")
+                                    .into_iter()
+                                    .map(|index| (index, &matched_values[index]))
+                                    .collect();
                         } else if ordinary_bare_query_rule(rule, request, phase)
                             && !has_target_updates
                         {
