@@ -171,7 +171,11 @@ pub(crate) fn apply_prepared_sequence_observed<'a>(
             )
             .into_owned(),
         };
-        let changed = native_change_status(transformation, current, &next);
+        let changed = match native_change_status(transformation, current, &next) {
+            NativeChangeStatus::Changed => true,
+            NativeChangeStatus::Unchanged => false,
+            NativeChangeStatus::Unknown => current != next,
+        };
         completed(index, transformation, current, &next, changed);
         value = Some(next);
     }
@@ -182,25 +186,46 @@ pub(crate) fn apply_prepared_sequence_observed<'a>(
 /// universally equivalent to byte inequality (notably hashes and length).
 /// Custom providers expose no such flag, so their successful invocation is
 /// reported as applied by the established extension contract.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum NativeChangeStatus {
+    Changed,
+    Unchanged,
+    Unknown,
+}
+
 fn native_change_status(
     transformation: &PreparedTransformation,
     before: &[u8],
     after: &[u8],
-) -> bool {
+) -> NativeChangeStatus {
     match transformation {
         PreparedTransformation::BuiltIn(
             Transformation::Length | Transformation::Md5 | Transformation::Sha1,
-        ) => true,
+        ) => NativeChangeStatus::Changed,
         PreparedTransformation::BuiltIn(
             Transformation::ParityEven7bit
             | Transformation::ParityOdd7bit
             | Transformation::ParityZero7bit,
-        ) => !before.is_empty(),
+        ) => {
+            if before.is_empty() {
+                NativeChangeStatus::Unchanged
+            } else {
+                NativeChangeStatus::Changed
+            }
+        }
         PreparedTransformation::BuiltIn(
             Transformation::CmdLine | Transformation::CompressWhitespace,
-        ) => before.len() != after.len(),
-        PreparedTransformation::Custom(_) => true,
-        PreparedTransformation::BuiltIn(_) => before != after,
+        ) => {
+            if before.len() != after.len() {
+                NativeChangeStatus::Changed
+            } else {
+                NativeChangeStatus::Unchanged
+            }
+        }
+        PreparedTransformation::Custom(_) => NativeChangeStatus::Changed,
+        // The generic Rust transform output is not evidence of every native
+        // transform's `ret` semantics. Keep the status explicitly unknown.
+        PreparedTransformation::BuiltIn(_) => NativeChangeStatus::Unknown,
     }
 }
 
@@ -213,14 +238,29 @@ mod prepared_extension_tests {
     #[test]
     fn native_change_status_is_not_inferred_from_output_bytes() {
         let same_length = PreparedTransformation::BuiltIn(Transformation::Length);
-        assert!(native_change_status(&same_length, b"1", b"1"));
+        assert_eq!(
+            native_change_status(&same_length, b"1", b"1"),
+            NativeChangeStatus::Changed
+        );
         let empty_parity = PreparedTransformation::BuiltIn(Transformation::ParityZero7bit);
-        assert!(!native_change_status(&empty_parity, b"", b""));
+        assert_eq!(
+            native_change_status(&empty_parity, b"", b""),
+            NativeChangeStatus::Unchanged
+        );
         let spelling = PreparedTransformation::BuiltIn(Transformation::CmdLine);
-        assert!(!native_change_status(&spelling, b"A", b"a"));
+        assert_eq!(
+            native_change_status(&spelling, b"A", b"a"),
+            NativeChangeStatus::Unchanged
+        );
         let ordinary = PreparedTransformation::BuiltIn(Transformation::Lowercase);
-        assert!(!native_change_status(&ordinary, b"abc", b"abc"));
-        assert!(native_change_status(&ordinary, b"ABC", b"abc"));
+        assert_eq!(
+            native_change_status(&ordinary, b"abc", b"abc"),
+            NativeChangeStatus::Unknown
+        );
+        assert_eq!(
+            native_change_status(&ordinary, b"ABC", b"abc"),
+            NativeChangeStatus::Unknown
+        );
     }
 
     #[test]
@@ -916,12 +956,19 @@ fn prepared_rounds(
             .into_owned(),
             PreparedTransformation::Custom(_) => apply_prepared_failure(&current, transformation)?,
         };
-        let applied = native_change_status(transformation, &current, &next);
+        let status = native_change_status(transformation, &current, &next);
         // Even an unreported application feeds its output to the next transform.
-        current = next;
+        // Preserve established round collection behavior for unknown built-ins
+        // until their native return semantics are verified transformation-wise.
+        let applied = match status {
+            NativeChangeStatus::Changed => true,
+            NativeChangeStatus::Unchanged => false,
+            NativeChangeStatus::Unknown => current != next,
+        };
         if !applications_only || applied {
-            rounds.push(current.clone());
+            rounds.push(next.clone());
         }
+        current = next;
     }
     Ok(rounds)
 }
