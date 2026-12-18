@@ -1,0 +1,468 @@
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-ARGS-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-ARGS-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-ARGS-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-ARGS_GET-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-ARGS_GET-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-ARGS_GET-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-ARGS_POST-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-ARGS_POST-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-ARGS_POST-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-REQUEST_COOKIES-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-REQUEST_COOKIES-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-REQUEST_COOKIES-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-REQUEST_HEADERS-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-REQUEST_HEADERS-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-REQUEST_HEADERS-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-RESPONSE_HEADERS-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-RESPONSE_HEADERS-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Id-RESPONSE_HEADERS-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-ARGS-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-ARGS-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-ARGS-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-ARGS_GET-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-ARGS_GET-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-ARGS_GET-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-ARGS_POST-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-ARGS_POST-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-ARGS_POST-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-REQUEST_COOKIES-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-REQUEST_COOKIES-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-REQUEST_COOKIES-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-REQUEST_HEADERS-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-REQUEST_HEADERS-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-REQUEST_HEADERS-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-RESPONSE_HEADERS-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-RESPONSE_HEADERS-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Msg-RESPONSE_HEADERS-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-ARGS-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-ARGS-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-ARGS-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-ARGS_GET-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-ARGS_GET-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-ARGS_GET-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-ARGS_POST-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-ARGS_POST-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-ARGS_POST-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-REQUEST_COOKIES-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-REQUEST_COOKIES-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-REQUEST_COOKIES-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-REQUEST_HEADERS-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-REQUEST_HEADERS-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-REQUEST_HEADERS-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-RESPONSE_HEADERS-all.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-RESPONSE_HEADERS-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/families/Tag-RESPONSE_HEADERS-none.conf
+load=ok
+fresh=0 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+fresh=1 headers=Ok(Continue) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[281641]
+readback=Ok(Some([Value { key: None, bytes: [114, 101, 100] }]))
+message=RuleMessage { rule_id: 281641, message: Some("orchard"), logdata: None, tags: ["orchard"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
