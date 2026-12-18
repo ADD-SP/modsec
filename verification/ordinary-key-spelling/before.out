@@ -1,0 +1,72 @@
+CASE ARGS:pot none /plot?POT=thyme
+outcome=Continue
+identity=ARGS:pot subject=thyme
+garden data=ARGS:pot:thyme reference=o0,5v14,5
+readback data=n=1 reference=
+CASE ARGS:pot none /plot?pot=thyme
+outcome=Continue
+identity=ARGS:pot subject=thyme
+garden data=ARGS:pot:thyme reference=o0,5v14,5
+readback data=n=1 reference=
+CASE ARGS:pot none /plot?PoT=thyme
+outcome=Continue
+identity=ARGS:pot subject=thyme
+garden data=ARGS:pot:thyme reference=o0,5v14,5
+readback data=n=1 reference=
+CASE ARGS:POT none /plot?pot=thyme
+outcome=Continue
+identity=ARGS:POT subject=thyme
+garden data=ARGS:POT:thyme reference=o0,5v14,5
+readback data=n=1 reference=
+CASE ARGS:PoT none /plot?pOt=thyme
+outcome=Continue
+identity=ARGS:PoT subject=thyme
+garden data=ARGS:PoT:thyme reference=o0,5v14,5
+readback data=n=1 reference=
+CASE ARGS:pot none /plot?POT=thyme&POT=thyme
+outcome=Continue
+identity=ARGS:pot subject=thyme
+identity=ARGS:pot subject=thyme
+garden data=ARGS:pot:thyme reference=o0,5v24,5o0,5v14,5
+readback data=n=2 reference=
+CASE ARGS:pot none /plot?POT=thyme&pot=thymebud
+outcome=Continue
+identity=ARGS:pot subject=thymebud
+identity=ARGS:pot subject=thyme
+garden data=ARGS:pot:thyme reference=o0,5v24,8o0,5v14,5
+readback data=n=2 reference=
+CASE ARGS:pot none /plot?pot=thymebud&POT=thyme
+outcome=Continue
+identity=ARGS:pot subject=thyme
+identity=ARGS:pot subject=thymebud
+garden data=ARGS:pot:thymebud reference=o0,5v27,5o0,5v14,8
+readback data=n=2 reference=
+CASE ARGS:pot none /plot?POT=plum&PoT=thyme
+outcome=Continue
+identity=ARGS:pot subject=thyme
+garden data=ARGS:pot:thyme reference=o0,5v23,5
+readback data=n=1 reference=
+CASE ARGS:pot none /plot?POT=&pot=thyme
+outcome=Continue
+identity=ARGS:pot subject=thyme
+garden data=ARGS:pot:thyme reference=o0,5v19,5
+readback data=n=1 reference=
+CASE ARGS:pot none /plot?POT=plum
+outcome=Continue
+readback data=n= reference=
+CASE ARGS:pot none /plot?POT=
+outcome=Continue
+readback data=n= reference=
+CASE ARGS:pot none /plot
+outcome=Continue
+readback data=n= reference=
+CASE ARGS:pot lowercase /plot?POT=THYME
+outcome=Continue
+identity=ARGS:pot subject=thyme
+garden data=ARGS:pot:thyme reference=o0,5v14,5t:lowercase
+readback data=n=1 reference=
+CASE ARGS:pot lowercase /plot?PoT=thyme
+outcome=Continue
+identity=ARGS:pot subject=thyme
+garden data=ARGS:pot:thyme reference=o0,5v14,5t:lowercase
+readback data=n=1 reference=
