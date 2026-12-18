@@ -22,6 +22,33 @@ errors. Production and upstream source are unchanged; there is no instrumentatio
 
 ## Measured evidence
 
+### Fresh unmodified official runner execution (T-2955)
+
+In the same offline Appendix A image, from `/opt/modsecurity-3.0.17/test`, ran
+the unmodified release-built `./unit_tests test-cases/secrules-language-tests/operators`
+(the upstream default operator path causes the runner itself to add the
+transformations directory). The runner emitted 4,336 UNIT occurrences and 11
+failed assertions. Raw stdout, including each runner-reported source filename,
+case name and all failure details, is preserved as artifact
+`1224ac1f-093a-4806-9088-c8c2246a18e0` (426,429 bytes, SHA-256
+`198c1f93bcef6560a0b8ef24f66c74f59f59f4cbcfafd59fd25667b1cd97c24c`).
+Reproduce with the command above; this is an official runner execution, not the
+public-adapter replay. The checked-in source inventory has 4,336 source
+occurrences and the runner's emitted per-file counts/case labels are the fresh
+runner registration crosswalk basis. Reconcile individual identity by category,
+relative source path and zero-based source ordinal; repeated case labels are
+distinct occurrences. The 11 runner failures are transformation output
+assertion deviations, not passes. The runner total does not authenticate the
+undocumented historical selection of 4,329: that historical number remains
+unresolved, and the seven-count difference is not assigned to specific cases.
+
+The official runner's printed `Total` is a count of parsed tests from the
+discovered files, not proof of all behavior or source registration semantics.
+The held security-language and indeterminate-conversion cases in the safe
+component campaign remain explicit non-passes; running the official UNIT suite
+does not make their Rust adapter observations reliable or within assignment
+authorization.
+
 Fixed execution revision: `9c2c5b7684b448a0501754a34494d690abd76f69`, based on
 `e004aee19701ef9de863d23c588474fc4e8ffa43` (includes #1385 and #1398).
 Job `job-0000000000005037` passed; archive artifact
