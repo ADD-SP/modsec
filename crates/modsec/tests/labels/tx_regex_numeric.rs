@@ -33,6 +33,29 @@ fn pattern_selected_tx_regex_publishes_capture_for_later_phase() {
     assert_eq!(tx.messages()[2].logdata.as_deref(), Some("TX:1|GUAVA"));
 }
 
+#[test]
+fn pattern_selected_tx_regex_publishes_capture_from_final_matching_member() {
+    let rules = Engine.load(
+        "SecRuleEngine On\n\
+         SecAction \"id:208841,phase:1,pass,nolog,setvar:TX.orchard_a=APRICOT,setvar:TX.orchard_b=GUAVA\"\n\
+         SecRule TX:/^orchard_/ \"@rx ^(APRICOT|GUAVA)$\" \"id:208842,phase:1,pass,log,capture,msg:'selected',logdata:'%{TX.1}'\"\n\
+         SecRule TX:1 \"@streq GUAVA\" \"id:208843,phase:2,pass,log,msg:'final capture'\"\n\
+         SecRule TX:1 \"@streq APRICOT\" \"id:208844,phase:2,pass,log,msg:'other capture'\n",
+    ).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let initial = tx.messages().iter().find(|m| m.rule_id == 208842).unwrap();
+    let selected = initial.logdata.as_deref().unwrap().to_owned();
+    assert!(selected == "GUAVA" || selected == "APRICOT");
+    assert_eq!(tx.tx_get("1").unwrap(), Some(selected.as_bytes()));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.rule_id == if selected == "GUAVA" { 208843 } else { 208844 })
+    );
+}
+
 fn outcome(rules: &str) -> Outcome {
     let rules = Engine.load(rules).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
