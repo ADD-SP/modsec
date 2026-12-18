@@ -126,14 +126,11 @@ def _header_text(value: Any) -> str:
     # Go bool text; this is the only decoder-independent boolean rendering.
     if isinstance(value, bool):
         return "true" if value else "false"
-    if isinstance(value, bool):
-        return "true" if value else "false"
     # yaml_subset retains the original plain decimal token. Plain int values
     # from other decoders have already lost lexical information, so fail closed.
     token = getattr(value, "yaml_token", None)
     if isinstance(value, int) and isinstance(token, str):
         return token
-    if isinstance(value, (str, int)):
-        if isinstance(value, str):
-            return value
+    if isinstance(value, str):
+        return value
     raise ValueError("header values need an exact supported YAML scalar spelling")
