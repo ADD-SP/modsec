@@ -1,5 +1,33 @@
 use modsec::{AuditSerialContext, AuditTextContext, AuditTimeProvenance, Engine, Header, Request};
 
+#[test]
+fn configured_serial_audit_prefix_precedes_generated_record() {
+    let rules = Engine
+        .load(concat!(
+            "SecAuditEngine On\nSecAuditLogType Serial\nSecAuditLog audit.log\n",
+            "SecAuditLogPrefix \"[audit.log]: \"\nSecAuditLogParts AZ\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(b"prefix-id"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let record = tx
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert!(record.starts_with(b"[audit.log]: ---fruitbnd---A--\n"));
+    assert!(record.ends_with(b"---fruitbnd---Z--\n\n"));
+    assert!(Engine.load("SecAuditLogPrefix unquoted\n").is_err());
+    assert!(Engine.load("SecAuditLogPrefix \"bad\nvalue\"\n").is_err());
+}
+
 fn serial_context() -> AuditSerialContext<'static> {
     AuditSerialContext {
         boundary: "fruitbnd",
