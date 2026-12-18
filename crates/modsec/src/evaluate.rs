@@ -1912,6 +1912,8 @@ pub(super) fn request_headers(
                                         selector.as_bytes(),
                                         crate::variables::RequestVariableContext {
                                             processor: request_body_processor,
+                                            pcre_error: state.pcre_error(),
+                                            pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
@@ -1975,6 +1977,8 @@ pub(super) fn request_headers(
                                     selector.as_bytes(),
                                     crate::variables::RequestVariableContext {
                                         processor: request_body_processor,
+                                        pcre_error: state.pcre_error(),
+                                        pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                         request_body_error: state.request_body_error(),
                                         request_body_processor_error: state
                                             .request_body_processor_error(),
@@ -3549,6 +3553,8 @@ pub(super) fn request_headers(
                                         selector.as_bytes(),
                                         crate::variables::RequestVariableContext {
                                             processor: request_body_processor,
+                                            pcre_error: state.pcre_error(),
+                                            pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
