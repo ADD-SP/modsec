@@ -5,6 +5,20 @@
 
 use crate::{Argument, CookieHeaders, Header, Request};
 use std::borrow::Cow;
+
+/// Match ENV keys like the platform's v3.0.17 implementation: byte-exact on
+/// POSIX and ASCII case-insensitive on Windows. The host still supplies values;
+/// this helper never consults the process environment.
+pub(crate) fn environment_names_match(left: &[u8], right: &[u8]) -> bool {
+    #[cfg(windows)]
+    {
+        left.eq_ignore_ascii_case(right)
+    }
+    #[cfg(not(windows))]
+    {
+        left == right
+    }
+}
 use std::{error::Error, fmt, time::SystemTime};
 
 /// Failure while resolving a time-derived request variable.
@@ -356,7 +370,7 @@ impl RequestVariables {
                 request
                     .environment()
                     .iter()
-                    .filter(|(name, _)| name.eq_ignore_ascii_case(key))
+                    .filter(|(name, _)| environment_names_match(name, key))
                     .map(|(name, value)| Value {
                         key: Some(name),
                         bytes: Cow::Borrowed(value),

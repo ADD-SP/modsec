@@ -1422,10 +1422,9 @@ impl TransactionState {
             {
                 if let Some(value) = request
                     .and_then(|request| {
-                        request
-                            .environment()
-                            .iter()
-                            .find(|(name, _)| name.eq_ignore_ascii_case(member.as_bytes()))
+                        request.environment().iter().find(|(name, _)| {
+                            crate::variables::environment_names_match(name, member.as_bytes())
+                        })
                     })
                     .map(|(_, value)| *value)
                 {

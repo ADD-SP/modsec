@@ -3318,4 +3318,26 @@ fn explicit_environment_values_are_used_without_process_environment() {
         isolated.process_request_headers().unwrap(),
         Outcome::Continue
     );
+
+    let case_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ENV:safe_synthetic \"@streq orchard\" \"id:302704,phase:1,deny,status:412\"\n",
+        ))
+        .unwrap();
+    let mut case_probe =
+        case_rules.transaction(Request::with_uri(b"GET", b"/").with_environment(&environment));
+    #[cfg(windows)]
+    assert_eq!(
+        case_probe.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 412,
+            rule_id: 302704
+        }
+    );
+    #[cfg(not(windows))]
+    assert_eq!(
+        case_probe.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
 }
