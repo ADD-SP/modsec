@@ -1,0 +1,141 @@
+[179755791258.357055] [] [4] Initializing transaction
+[179755791258.357055] [] [4] Transaction context created.
+[179755791258.357055] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179755791258.357055] [] [9] This phase consists of 0 rule(s).
+[179755791258.357055] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179755791258.357055] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179755791258.357055] [/garden] [9] This phase consists of 5 rule(s).
+[179755791258.357055] [/garden] [4] (Rule: 266501) Executing unconditional rule...
+[179755791258.357055] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755791258.357055] [/garden] [8] Saving variable: TX:flower with value: iris
+[179755791258.357055] [/garden] [9] Running action: nolog
+[179755791258.357055] [/garden] [4] Running (disruptive)     action: pass.
+[179755791258.357055] [/garden] [8] Running action pass
+[179755791258.357055] [/garden] [9] Matched vars cleaned.
+[179755791258.357055] [/garden] [4] (Rule: 266502) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755791258.357055] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755791258.357055] [/garden] [9] Matched vars updated.
+[179755791258.357055] [/garden] [4] Rule returned 1.
+[179755791258.357055] [/garden] [9] Saving msg: fern
+[179755791258.357055] [/garden] [9] Running action: log
+[179755791258.357055] [/garden] [9] Saving transaction to logs
+[179755791258.357055] [/garden] [4] Running (disruptive)     action: pass.
+[179755791258.357055] [/garden] [8] Running action pass
+[179755791258.357055] [/garden] [9] Matched vars cleaned.
+[179755791258.357055] [/garden] [4] (Rule: 266503) Executing operator "StrEq" with param "iris" against TX.
+[179755791258.357055] [/garden] [9] Target value: "iris" (Variable: TX:flower)
+[179755791258.357055] [/garden] [9] Matched vars updated.
+[179755791258.357055] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755791258.357055] [/garden] [8] Saving variable: TX:witness with value: seen
+[179755791258.357055] [/garden] [4] Rule returned 1.
+[179755791258.357055] [/garden] [9] Saving msg: lily
+[179755791258.357055] [/garden] [9] Running action: log
+[179755791258.357055] [/garden] [9] Saving transaction to logs
+[179755791258.357055] [/garden] [4] Running (disruptive)     action: pass.
+[179755791258.357055] [/garden] [8] Running action pass
+[179755791258.357055] [/garden] [9] Matched vars cleaned.
+[179755791258.357055] [/garden] [4] (Rule: 266504) Executing operator "StrEq" with param "iris" against TX:missing.
+[179755791258.357055] [/garden] [4] Rule returned 0.
+[179755791258.357055] [/garden] [9] Matched vars cleaned.
+[179755791258.357055] [/garden] [4] (Rule: 266505) Executing operator "StrEq" with param "seen" against TX:witness.
+[179755791258.357055] [/garden] [9] Target value: "seen" (Variable: TX:witness)
+[179755791258.357055] [/garden] [9] Matched vars updated.
+[179755791258.357055] [/garden] [4] Rule returned 1.
+[179755791258.357055] [/garden] [9] Saving msg: rose
+[179755791258.357055] [/garden] [9] Running action: log
+[179755791258.357055] [/garden] [9] Saving transaction to logs
+[179755791258.357055] [/garden] [4] Running (disruptive)     action: pass.
+[179755791258.357055] [/garden] [8] Running action pass
+[179755791258.357055] [/garden] [9] Matched vars cleaned.
+[179755791258.421668] [] [4] Initializing transaction
+[179755791258.421668] [] [4] Transaction context created.
+[179755791258.421668] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179755791258.421668] [] [9] This phase consists of 0 rule(s).
+[179755791258.421668] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179755791258.421668] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179755791258.421668] [/garden] [9] This phase consists of 5 rule(s).
+[179755791258.421668] [/garden] [4] (Rule: 266501) Executing unconditional rule...
+[179755791258.421668] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755791258.421668] [/garden] [8] Saving variable: TX:flower with value: iris
+[179755791258.421668] [/garden] [9] Running action: nolog
+[179755791258.421668] [/garden] [4] Running (disruptive)     action: pass.
+[179755791258.421668] [/garden] [8] Running action pass
+[179755791258.421668] [/garden] [9] Matched vars cleaned.
+[179755791258.421668] [/garden] [4] (Rule: 266502) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755791258.421668] [/garden] [9] Target value: "POST" (Variable: REQUEST_METHOD)
+[179755791258.421668] [/garden] [4] Rule returned 0.
+[179755791258.421668] [/garden] [9] Matched vars cleaned.
+[179755791258.421668] [/garden] [4] (Rule: 266503) Executing operator "StrEq" with param "iris" against TX.
+[179755791258.421668] [/garden] [9] Target value: "iris" (Variable: TX:flower)
+[179755791258.421668] [/garden] [9] Matched vars updated.
+[179755791258.421668] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755791258.421668] [/garden] [8] Saving variable: TX:witness with value: seen
+[179755791258.421668] [/garden] [4] Rule returned 1.
+[179755791258.421668] [/garden] [9] Saving msg: lily
+[179755791258.421668] [/garden] [9] Running action: log
+[179755791258.421668] [/garden] [9] Saving transaction to logs
+[179755791258.421668] [/garden] [4] Running (disruptive)     action: pass.
+[179755791258.421668] [/garden] [8] Running action pass
+[179755791258.421668] [/garden] [9] Matched vars cleaned.
+[179755791258.421668] [/garden] [4] (Rule: 266504) Executing operator "StrEq" with param "iris" against TX:missing.
+[179755791258.421668] [/garden] [4] Rule returned 0.
+[179755791258.421668] [/garden] [9] Matched vars cleaned.
+[179755791258.421668] [/garden] [4] (Rule: 266505) Executing operator "StrEq" with param "seen" against TX:witness.
+[179755791258.421668] [/garden] [9] Target value: "seen" (Variable: TX:witness)
+[179755791258.421668] [/garden] [9] Matched vars updated.
+[179755791258.421668] [/garden] [4] Rule returned 1.
+[179755791258.421668] [/garden] [9] Saving msg: rose
+[179755791258.421668] [/garden] [9] Running action: log
+[179755791258.421668] [/garden] [9] Saving transaction to logs
+[179755791258.421668] [/garden] [4] Running (disruptive)     action: pass.
+[179755791258.421668] [/garden] [8] Running action pass
+[179755791258.421668] [/garden] [9] Matched vars cleaned.
+[179755791244.713761] [] [4] Initializing transaction
+[179755791244.713761] [] [4] Transaction context created.
+[179755791244.713761] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179755791244.713761] [] [9] This phase consists of 0 rule(s).
+[179755791244.713761] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179755791244.713761] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179755791244.713761] [/garden] [9] This phase consists of 5 rule(s).
+[179755791244.713761] [/garden] [4] (Rule: 266501) Executing unconditional rule...
+[179755791244.713761] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755791244.713761] [/garden] [8] Saving variable: TX:flower with value: iris
+[179755791244.713761] [/garden] [9] Running action: nolog
+[179755791244.713761] [/garden] [4] Running (disruptive)     action: pass.
+[179755791244.713761] [/garden] [8] Running action pass
+[179755791244.713761] [/garden] [9] Matched vars cleaned.
+[179755791244.713761] [/garden] [4] (Rule: 266502) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755791244.713761] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755791244.713761] [/garden] [9] Matched vars updated.
+[179755791244.713761] [/garden] [4] Rule returned 1.
+[179755791244.713761] [/garden] [9] Saving msg: fern
+[179755791244.713761] [/garden] [9] Running action: log
+[179755791244.713761] [/garden] [9] Saving transaction to logs
+[179755791244.713761] [/garden] [4] Running (disruptive)     action: pass.
+[179755791244.713761] [/garden] [8] Running action pass
+[179755791244.713761] [/garden] [9] Matched vars cleaned.
+[179755791244.713761] [/garden] [4] (Rule: 266503) Executing operator "StrEq" with param "iris" against TX.
+[179755791244.713761] [/garden] [9] Target value: "iris" (Variable: TX:flower)
+[179755791244.713761] [/garden] [9] Matched vars updated.
+[179755791244.713761] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755791244.713761] [/garden] [8] Saving variable: TX:witness with value: seen
+[179755791244.713761] [/garden] [4] Rule returned 1.
+[179755791244.713761] [/garden] [9] Saving msg: lily
+[179755791244.713761] [/garden] [9] Running action: log
+[179755791244.713761] [/garden] [9] Saving transaction to logs
+[179755791244.713761] [/garden] [4] Running (disruptive)     action: pass.
+[179755791244.713761] [/garden] [8] Running action pass
+[179755791244.713761] [/garden] [9] Matched vars cleaned.
+[179755791244.713761] [/garden] [4] (Rule: 266504) Executing operator "StrEq" with param "iris" against TX:missing.
+[179755791244.713761] [/garden] [4] Rule returned 0.
+[179755791244.713761] [/garden] [9] Matched vars cleaned.
+[179755791244.713761] [/garden] [4] (Rule: 266505) Executing operator "StrEq" with param "seen" against TX:witness.
+[179755791244.713761] [/garden] [9] Target value: "seen" (Variable: TX:witness)
+[179755791244.713761] [/garden] [9] Matched vars updated.
+[179755791244.713761] [/garden] [4] Rule returned 1.
+[179755791244.713761] [/garden] [9] Saving msg: rose
+[179755791244.713761] [/garden] [9] Running action: log
+[179755791244.713761] [/garden] [9] Saving transaction to logs
+[179755791244.713761] [/garden] [4] Running (disruptive)     action: pass.
+[179755791244.713761] [/garden] [8] Running action pass
+[179755791244.713761] [/garden] [9] Matched vars cleaned.
