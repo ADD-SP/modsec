@@ -36,6 +36,50 @@ class HostPrepareTests(unittest.TestCase):
             self.assertIsNone(report['provable_values']['environment.BLOCKING_PARANOIA'])
             self.assertTrue(any('profile.json' in x['field'] for x in report['unresolved']))
 
+    def test_tampered_setup_topology_is_not_promoted(self):
+        source = Path('/opt/crs-reference')
+        if not source.is_dir(): self.skipTest('offline reference unavailable')
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            import shutil
+            shutil.copytree(source, root, dirs_exist_ok=True)
+            setup = root / 'host/modsecurity/setup.conf'
+            setup.write_text(setup.read_text() + '\nInclude tampered.conf\n')
+            report = host_prepare.prepare(root)
+            self.assertFalse(report['source_files']['host/modsecurity/setup.conf']['manifest_match'])
+            self.assertIsNone(report['provable_values']['setup.template_include_order'])
+            self.assertTrue(any(x['field'] == 'setup.template_include_order' for x in report['unresolved']))
+
+    def test_each_startup_source_is_gated_before_aggregate_facts(self):
+        source = Path('/opt/crs-reference')
+        if not source.is_dir(): self.skipTest('offline reference unavailable')
+        for rel in host_prepare.STARTUP_FILES:
+            with self.subTest(source=rel), tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                import shutil
+                shutil.copytree(source, root, dirs_exist_ok=True)
+                path = root / rel
+                path.write_text(path.read_text() + '\n# unverified change\n')
+                report = host_prepare.prepare(root)
+                self.assertFalse(report['source_files'][rel]['manifest_match'])
+                self.assertIsNone(report['provable_values']['startup_environment_references'])
+                self.assertIsNone(report['provable_values']['startup_references_missing_from_profile'])
+                self.assertTrue(any(x['field'] == 'startup_environment_references' for x in report['unresolved']))
+
+    def test_tampered_directive_source_is_excluded(self):
+        source = Path('/opt/crs-reference')
+        if not source.is_dir(): self.skipTest('offline reference unavailable')
+        rel = 'host/modsecurity/modsecurity.conf'
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            import shutil
+            shutil.copytree(source, root, dirs_exist_ok=True)
+            path = root / rel
+            path.write_text(path.read_text() + '\nSecRuleEngine On\n')
+            report = host_prepare.prepare(root)
+            self.assertFalse(report['source_files'][rel]['manifest_match'])
+            self.assertNotIn(rel, report['provable_values']['source_configuration_directives'])
+
     def test_missing_source_is_explicit_blocker(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); (root/'SHA256SUMS').write_text('')

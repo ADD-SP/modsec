@@ -58,7 +58,8 @@ def prepare(root):
     start = (start_path.read_text() if sources.get(
         'host/entrypoint.d/95-configure-rules.sh', {}).get('manifest_match', False) else '')
     setup = root / 'host/modsecurity/setup.conf'
-    setup_text = setup.read_text() if setup.exists() else ''
+    setup_verified = sources.get('host/modsecurity/setup.conf', {}).get('manifest_match', False)
+    setup_text = setup.read_text() if setup_verified else ''
     # This is the literal, hash-bound template topology. Keep it distinct from
     # a runtime expansion: the pinned reference has no generated container tree.
     topology = []
@@ -71,11 +72,15 @@ def prepare(root):
     # it does not prove the exact process environment at entrypoint execution.
     verified_startup = [name for name in STARTUP_FILES
                         if sources.get(name, {}).get('manifest_match', False)]
-    transform_source = '\n'.join((root / name).read_text() for name in verified_startup)
-    referenced = sorted(set(re.findall(r'\$\{([A-Z][A-Z0-9_]*)\}', transform_source)))
+    startup_complete = len(verified_startup) == len(STARTUP_FILES)
+    transform_source = ('\n'.join((root / name).read_text() for name in verified_startup)
+                        if startup_complete else '')
+    referenced = (sorted(set(re.findall(r'\$\{([A-Z][A-Z0-9_]*)\}', transform_source)))
+                  if startup_complete else None)
     # Shell locals written in uppercase are not process inputs.
-    referenced = [name for name in referenced if name not in {'CRS_VERSION'}]
-    missing_from_profile = sorted(set(referenced) - set(env))
+    if referenced is not None:
+        referenced = [name for name in referenced if name not in {'CRS_VERSION'}]
+    missing_from_profile = (sorted(set(referenced) - set(env)) if referenced is not None else None)
     config_facts = {}
     for rel in ('host/modsecurity/modsecurity.conf',
                 'host/modsecurity/modsecurity-override.conf',
@@ -92,14 +97,18 @@ def prepare(root):
     values = {'environment.MODSEC_RULE_ENGINE': env.get('MODSEC_RULE_ENGINE'),
               'environment.BLOCKING_PARANOIA': env.get('BLOCKING_PARANOIA'),
               'startup.rule_engine_is_transformed_by_95_configure_rules': 'MODSEC_RULE_ENGINE' in start,
-              'setup.template_include_order': topology,
+              'setup.template_include_order': topology if setup_verified else None,
               'startup_environment_references': referenced,
               'startup_references_missing_from_profile': missing_from_profile,
               'source_configuration_directives': config_facts,
               'engine_mode_is_not_derived_from_blocking_paranoia': True}
+    if not setup_verified:
+        unresolved.append({'field': 'setup.template_include_order', 'reason': 'setup.conf is missing or does not match SHA256SUMS; topology is not evidence-backed'})
+    if not startup_complete:
+        unresolved.append({'field': 'startup_environment_references', 'reason': 'one or more startup sources are missing or fail SHA256SUMS; aggregate transformations are not evidence-backed'})
     unresolved += [
         {'field': 'generated setup_conf_path contents', 'reason': 'startup 90-copy/20-envsubst/95-configure-rules transformations are not materialized; the source reference does not contain the container template tree or generated setup file'},
-        {'field': 'entrypoint process environment', 'reason': 'profile.json is declared image metadata, not a captured process environment; startup references absent from profile: ' + (', '.join(missing_from_profile) or 'none (provenance still absent)')},
+        {'field': 'entrypoint process environment', 'reason': 'profile.json is declared image metadata, not a captured process environment; startup references absent from profile: ' + (', '.join(missing_from_profile) if missing_from_profile is not None else 'unavailable (startup sources unverified)')},
         {'field': 'complete effective include expansion', 'reason': 'include targets, wildcard expansion, plugins and runtime filesystem ordering are not captured by the host setup template'},
         {'field': 'effective engine mode and CRS transaction settings', 'reason': 'source environment is evidence, not proof of final parsed directives or loaded rules'},
     ]
