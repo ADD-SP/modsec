@@ -12,7 +12,7 @@ fn unconditional_match_runs_for_present_collection_and_tx_targets() {
         ("REQUEST_METHOD", Request::with_uri(b"GET", b"/")),
     ] {
         let rule = format!(
-            "SecRuleEngine On\nSecRule {target} \"@unconditionalMatch ignored\" \"id:901,phase:1,deny,status:403\"\n"
+            "SecRuleEngine On\nSecRule {target} \"@unconditionalMatch\" \"id:901,phase:1,deny,status:403\"\n"
         );
         let rules = Engine.load(&rule).unwrap();
         let mut tx = rules.transaction(request);
@@ -60,7 +60,7 @@ fn negated_unconditional_match_requires_a_resolved_candidate() {
         ("TX:/^present$/", Request::with_uri(b"GET", b"/"), false),
     ] {
         let rule = format!(
-            "SecRuleEngine On\nSecRule {target} \"!@unconditionalMatch ignored\" \"id:905,phase:1,deny,status:403\"\n"
+            "SecRuleEngine On\nSecRule {target} \"!@unconditionalMatch\" \"id:905,phase:1,deny,status:403\"\n"
         );
         let rules = Engine.load(&rule).unwrap();
         let mut tx = rules.transaction(request);

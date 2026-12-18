@@ -2055,7 +2055,13 @@ pub(super) fn compile(
                 // v3.0.17's public scanner does not register noMatch: that
                 // spelling is an implicit Rx pattern. Keep this exception
                 // narrow; other unsupported operators retain their load error.
-                let (name, parameter) = if name.eq_ignore_ascii_case("@noMatch") {
+                // The parameterless unconditionalMatch scanner token requires
+                // the closing quote after optional spaces. With a real tail,
+                // the whole operand instead falls back to an implicit Rx.
+                let (name, parameter) = if name.eq_ignore_ascii_case("@noMatch")
+                    || (name.eq_ignore_ascii_case("@unconditionalMatch")
+                        && !parameter.trim_matches(' ').is_empty())
+                {
                     ("@rx", operator)
                 } else {
                     (name, parameter)
