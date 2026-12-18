@@ -342,3 +342,134 @@ fn non_static_chunks_and_transaction_move_between_scoped_threads() {
             .unwrap();
     });
 }
+
+/// Only ordinary local bytes reach native detectors/Geo; no attack signatures.
+/// Share a Geo-bearing ruleset, move both the session and completed transaction,
+/// and keep non-static caller data/storage alive through later-phase readback.
+#[test]
+fn benign_append_native_paths_across_scoped_threads() {
+    let fixture =
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/geo-city.mmdb");
+    for action in ["Reject", "ProcessPartial"] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit 13\n\
+             SecRequestBodyLimitAction {action}\nSecGeoLookupDb {}\n\
+             SecRule REQUEST_BODY \"!@detectSQLi\" \"id:288511,phase:2,pass,setvar:tx.sqli=1\"\n\
+             SecRule REQUEST_BODY \"!@detectXSS\" \"id:288512,phase:2,pass,setvar:tx.xss=1\"\n\
+             SecRule REQUEST_BODY \"@geoLookup\" \"id:288513,phase:2,pass,setvar:tx.geo=1\"\n\
+             SecRule REQUEST_BODY \"!@detectSQLi\" \"id:288514,phase:3,pass,setvar:tx.later_sqli=1\"\n\
+             SecRule REQUEST_BODY \"!@detectXSS\" \"id:288515,phase:3,pass,setvar:tx.later_xss=1\"\n\
+             SecRule GEO:CITY \"@streq Recife\" \"id:288516,phase:3,pass,setvar:tx.city=1\"\n",
+            fixture.display()
+        )).unwrap();
+        std::thread::scope(|workers| {
+            for _ in 0..4 {
+                let rules = &rules;
+                workers.spawn(move || {
+                    // Empty, binary, ordinary text and a fixture-only numeric IP.
+                    // Each backing Vec is local, never 'static.
+                    for body in [b"".as_slice(), b"a\0\xffpear", b"banana", b"200.249.12.31"] {
+                        for coalesce in [false, true] {
+                            for crossing in [false, true] {
+                                let bytes = body.to_vec();
+                                let tail = b"ordinary fruit".to_vec();
+                                let mut storage = RequestBodyBuffer::new();
+                                let headers = [Header {
+                                    name: b"Content-Type",
+                                    value: b"text/plain",
+                                }];
+                                let mut tx =
+                                    rules.transaction(Request::new("POST").with_headers(&headers));
+                                tx.process_request_headers().unwrap();
+                                let mut input = tx.begin_request_body_append(&mut storage).unwrap();
+                                let split = if coalesce {
+                                    bytes.len() / 2
+                                } else {
+                                    bytes.len()
+                                };
+                                input.append(&bytes[..split]).unwrap();
+                                let mut expected = bytes.clone();
+                                if crossing && action == "ProcessPartial" {
+                                    expected.extend_from_slice(&tail[..13 - bytes.len()]);
+                                }
+                                std::thread::scope(|scope| {
+                                    let bytes = &bytes;
+                                    let tail = &tail;
+                                    scope
+                                        .spawn(move || {
+                                            input.append(&bytes[split..]).unwrap();
+                                            if crossing {
+                                                let result = input.append(tail).unwrap();
+                                                assert_eq!(
+                                                    result.intervention_status,
+                                                    (action == "Reject").then_some(403)
+                                                );
+                                                assert_eq!(
+                                                    result.append_succeeded,
+                                                    action == "Reject"
+                                                );
+                                            }
+                                            input.finish();
+                                        })
+                                        .join()
+                                        .unwrap();
+                                });
+                                assert_eq!(tx.request_body(), Some(expected.as_slice()));
+                                if !coalesce && !crossing && !bytes.is_empty() {
+                                    assert_eq!(tx.request_body().unwrap().as_ptr(), bytes.as_ptr());
+                                }
+                                assert_eq!(tx.tx_get("sqli").unwrap(), None);
+                                let expected_geo = expected == b"200.249.12.31";
+                                std::thread::scope(|scope| {
+                                    scope
+                                        .spawn(move || {
+                                            assert_eq!(
+                                                tx.process_request_body().unwrap(),
+                                                Outcome::Continue
+                                            );
+                                            for key in ["sqli", "xss"] {
+                                                assert_eq!(
+                                                    tx.tx_get(key).unwrap(),
+                                                    Some(b"1".as_slice())
+                                                );
+                                            }
+                                            assert_eq!(
+                                                tx.tx_get("geo").unwrap().is_some(),
+                                                expected_geo
+                                            );
+                                            assert_eq!(
+                                                tx.process_response_headers().unwrap(),
+                                                Outcome::Continue
+                                            );
+                                            for key in ["later_sqli", "later_xss"] {
+                                                assert_eq!(
+                                                    tx.tx_get(key).unwrap(),
+                                                    Some(b"1".as_slice())
+                                                );
+                                            }
+                                            assert_eq!(
+                                                tx.tx_get("city").unwrap().is_some(),
+                                                expected_geo
+                                            );
+                                            assert_eq!(
+                                                tx.request_body(),
+                                                Some(expected.as_slice())
+                                            );
+                                            tx.process_logging().unwrap();
+                                            // Transaction drops on this destination thread.
+                                        })
+                                        .join()
+                                        .unwrap();
+                                });
+                                // No transaction borrows storage now: mutation/reuse is legal.
+                                storage.clear();
+                                storage.append(b"reused").unwrap();
+                                assert_eq!(storage.as_slice(), b"reused");
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    }
+}

@@ -7,14 +7,52 @@
   "paired_cases": 22,
   "reference": "pristine local ModSecurity v3.0.17; earlier unchanged native-request-body-matrix/matrix.cpp and configs",
   "reproduce": "verification/gaps/REQUEST-BODY-CHUNK-APPEND-001/t2885/run.sh",
-  "evidence": ["environment.txt", "reject.native.raw.txt", "reject.rust.raw.txt", "partial.native.raw.txt", "partial.rust.raw.txt", "check-results.txt", "checker-tests.txt"],
+  "evidence": [
+    "environment.txt",
+    "reject.native.raw.txt",
+    "reject.rust.raw.txt",
+    "partial.native.raw.txt",
+    "partial.rust.raw.txt",
+    "check-results.txt",
+    "checker-tests.txt"
+  ],
   "permanent_regression": "cargo test -p modsec --test request_body_contracts --locked append_lifecycle",
-  "remaining": ["independent review/reproduction", "incremental processor parsing", "file/disk input", "response append", "scatter/gather phase evaluation", "general processor and limit compatibility", "engine allocator-failure injection"],
+  "remaining": [
+    "independent review/reproduction",
+    "incremental processor parsing",
+    "file/disk input",
+    "response append",
+    "scatter/gather phase evaluation",
+    "general processor and limit compatibility",
+    "engine allocator-failure injection"
+  ],
   "unsafe_scope": {
     "direct": [],
-    "indirect_input_paths": ["modsec::detector::detect_sqli", "modsec::detector::detect_xss", "modsec::geo::GeoDatabase::lookup"],
-    "indirect_thread_lifetime_objects": ["unsafe impl Send for modsec::geo::GeoDatabase", "unsafe impl Sync for modsec::geo::GeoDatabase", "modsec::geo::GeoDatabase::open", "modsec::geo::GeoDatabase::drop"],
+    "indirect_input_paths": [
+      "modsec::detector::detect_sqli",
+      "modsec::detector::detect_xss",
+      "modsec::geo::GeoDatabase::lookup"
+    ],
+    "indirect_thread_lifetime_objects": [
+      "unsafe impl Send for modsec::geo::GeoDatabase",
+      "unsafe impl Sync for modsec::geo::GeoDatabase",
+      "modsec::geo::GeoDatabase::open",
+      "modsec::geo::GeoDatabase::drop"
+    ],
     "reason": "new borrowed/coalesced request-body input and scoped Send transfer can reach existing safe FFI boundaries; no FFI code or contracts changed; independent Safety must confirm per-object scope and results"
   },
-  "dependencies": "no added/upgraded direct, transitive, build or dev dependency; Cargo.lock unchanged"
+  "dependencies": "no added/upgraded direct, transitive, build or dev dependency; Cargo.lock unchanged",
+  "review_followup": {
+    "references": [
+      "PR #1395 review 6408692439",
+      "PR #1395 Safety comment 7837528301"
+    ],
+    "changes": [
+      "clarified direct staging versus transaction-bound session policy and storage lifetime",
+      "added benign append-fed detector/Geo paths across scoped session and transaction transfer, parallel ruleset sharing, later-phase readback and caller storage reuse"
+    ],
+    "regression": "cargo test -p modsec --test request_body_contracts --locked benign_append_native_paths_across_scoped_threads",
+    "scope": "empty/binary/ordinary text/local fixture IP; borrowed/coalesced, exact/crossing Reject and ProcessPartial; no attack signatures, network, new FFI, unsafe or dependencies",
+    "limits": "not independent Safety evidence; no allocator-exhaustion injection, Miri or sanitizer run"
+  }
 }

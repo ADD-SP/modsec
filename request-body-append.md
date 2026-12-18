@@ -80,3 +80,10 @@ contiguous borrowed phase API; scatter/gather rule evaluation is not implemented
 Allocator exhaustion/usize-overflow branches are checked but not fault-injected in
 the engine tests. No general processor/limit compatibility or Gap closure is claimed;
 independent review and reproduction remain required.
+
+Review follow-up: `request_body_contracts::append_lifecycle::benign_append_native_paths_across_scoped_threads`
+exercises append-fed `@detectSQLi`, `@detectXSS` and `@geoLookup` using only empty,
+binary, ordinary fruit text and the local Geo fixture IP. Borrowed and coalesced
+input, exact/crossing limits, shared rulesets, scoped session/transaction movement,
+later-phase readback and storage reuse are asserted. These ordinary negative detector
+controls are not attack-detection accuracy tests or independent Safety evidence.
