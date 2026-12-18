@@ -84,3 +84,22 @@ retained; explicit in-memory serialization remains strict. The regression
 `configured_json_uses_native_initial_response_facts_when_host_omits_them` covers
 a serial POST deny and asserts the emitted record fields/message. This extends the
 existing bounded repair; independent integrated confirmation remains outstanding.
+
+Follow-up T-3282 verification explicitly removed the facts from the earlier
+T-3255 native client's sequence (the earlier client did supply Host and
+`processResponseHeaders(200, "HTTP/1.1")`, as its source/report record). In
+v3.0.17, compiling the minimally modified client with `g++ -std=c++17` and
+`pkg-config --cflags --libs modsecurity`, then running it against the same local
+rules, still wrote both Serial JSON records. The POST record contained the
+synthetic deny message, `is_interrupted:false`, `request.hostname:"127.0.0.1"`,
+`response.http_code:200`, and empty response body/headers; GET had no messages.
+It supplied neither Host nor response headers/status/protocol. The client and
+raw output are artifacts `faef79a3-faae-4a93-bccc-058cfc30dfba` and
+`75e439ba-e582-49be-9982-c71f41f7c0ec`. Native source inspected in
+`/opt/modsecurity-3.0.17/src/transaction.cc` (`Transaction::toJSON`, part A and
+following fields): it emits transaction members directly from current state,
+not conditionally on response callbacks. On the updated Rust head, the specific
+regression above passes and its configured JSON path uses the same initial
+values only for absent facts. A client providing response status/protocol,
+Host/server name and response headers continues to serialize its supplied
+values (covered by the configured missing-facts matrix's complete-facts cases).
