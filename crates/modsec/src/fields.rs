@@ -100,6 +100,7 @@ pub struct Request<'a> {
     multipart_unmatched_boundary: Option<u8>,
     multipart_file_sizes: Option<&'a [(Vec<u8>, usize)]>,
     multipart_file_metadata: Option<&'a [UploadMetadata<'a>]>,
+    multipart_filename_parameters: Option<&'a [crate::multipart::FilenameParameter<'a>]>,
     request_body: Option<&'a [u8]>,
     full_request_published: Option<bool>,
     response_headers: Option<&'a [Header<'a>]>,
@@ -139,6 +140,7 @@ impl<'a> Request<'a> {
             multipart_unmatched_boundary: None,
             multipart_file_sizes: None,
             multipart_file_metadata: None,
+            multipart_filename_parameters: None,
             request_body: None,
             full_request_published: None,
             response_headers: None,
@@ -347,6 +349,15 @@ impl<'a> Request<'a> {
 
     pub(crate) fn multipart_file_metadata(&self) -> Option<&'a [UploadMetadata<'a>]> {
         self.multipart_file_metadata
+    }
+
+    pub(crate) fn with_multipart_filename_parameters(mut self, values: &'a [crate::multipart::FilenameParameter<'a>]) -> Self {
+        self.multipart_filename_parameters = Some(values);
+        self
+    }
+
+    pub(crate) fn multipart_filename_parameters(&self) -> Option<&'a [crate::multipart::FilenameParameter<'a>]> {
+        self.multipart_filename_parameters
     }
 
     pub(crate) fn with_multipart_file_sizes(mut self, sizes: &'a [(Vec<u8>, usize)]) -> Self {

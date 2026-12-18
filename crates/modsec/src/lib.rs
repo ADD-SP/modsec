@@ -2831,6 +2831,7 @@ impl RuleSet {
             request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
             request_body_file_metadata: None,
+            request_body_filename_parameters: None,
             query_arguments: None,
             query_origins: Vec::new(),
             collections: self.collections.clone(),
@@ -5678,6 +5679,7 @@ pub struct Transaction<'s, 'r> {
     request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
     request_body_file_metadata: Option<Vec<UploadMetadata<'r>>>,
+    request_body_filename_parameters: Option<Vec<multipart::FilenameParameter<'r>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     query_origins: Vec<fields::ArgumentOrigin>,
@@ -8960,6 +8962,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.record_multipart_no_files_limit(&parsed)?;
                 self.request_body_file_sizes = Some(parsed.data.4);
                 self.request_body_file_metadata = Some(parsed.data.6);
+                self.request_body_filename_parameters = Some(parsed.data.8);
                 if let Some(error) = parsed.error {
                     // No phase-2 rules run, but parser failure remains
                     // observable to the host and subsequent phases.
@@ -9165,6 +9168,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 unmatched_boundary,
                 file_metadata,
                 strict_error,
+                filename_parameters,
             ) = data;
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
@@ -9175,6 +9179,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
             self.request_body_file_metadata = Some(file_metadata);
+            self.request_body_filename_parameters = Some(filename_parameters);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -9293,6 +9298,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let filename_parameters = self.request_body_filename_parameters.clone();
+        let request = if let Some(values) = filename_parameters.as_deref() {
+            request.with_multipart_filename_parameters(values)
+        } else { request };
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
         let request = if let Some(sizes) = file_sizes {
@@ -9952,6 +9961,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let filename_parameters = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_filename_parameters.clone()).flatten();
+        let request = if let Some(values) = filename_parameters.as_deref() {
+            request.with_multipart_filename_parameters(values)
+        } else { request };
         let file_sizes = (phase > 2 && self.body_processed)
             .then(|| self.request_body_file_sizes.clone())
             .flatten();

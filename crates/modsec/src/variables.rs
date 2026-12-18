@@ -1041,60 +1041,12 @@ fn filename_parameter_values<'a>(
     wanted: Option<&[u8]>,
     charset: bool,
 ) -> Vec<Value<'a>> {
-    let Some(body) = request.request_body() else {
-        return Vec::new();
-    };
-    let mut out = Vec::new();
-    for line in body.split(|b| *b == b'\n') {
-        let line = line.strip_suffix(b"\r").unwrap_or(line);
-        if !line
-            .iter()
-            .position(|b| *b == b':')
-            .is_some_and(|i| line[..i].eq_ignore_ascii_case(b"content-disposition"))
-        {
-            continue;
-        }
-        let mut name = None;
-        let mut extended = None;
-        for param in line.split(|b| *b == b';').skip(1) {
-            let Some(i) = param.iter().position(|b| *b == b'=') else {
-                continue;
-            };
-            let key = param[..i].trim_ascii();
-            let value = param[i + 1..].trim_ascii();
-            if key.eq_ignore_ascii_case(b"name") {
-                name = Some(
-                    value
-                        .strip_prefix(b"\"")
-                        .and_then(|v| v.strip_suffix(b"\""))
-                        .unwrap_or(value),
-                );
-            }
-            if key.eq_ignore_ascii_case(b"filename*") {
-                extended = Some(
-                    value
-                        .strip_prefix(b"\"")
-                        .and_then(|v| v.strip_suffix(b"\""))
-                        .unwrap_or(value),
-                );
-            }
-        }
-        let (Some(name), Some(ext)) = (name, extended) else {
-            continue;
-        };
-        if wanted.is_some_and(|wanted| !wanted.eq_ignore_ascii_case(name)) {
-            continue;
-        }
-        let mut fields = ext.splitn(3, |b| *b == b'\'');
-        let Some(cs) = fields.next() else { continue };
-        let Some(lang) = fields.next() else { continue };
-        let value = if charset { cs } else { lang };
-        out.push(Value {
-            key: Some(name),
-            bytes: Cow::Owned(value.to_vec()),
-        });
-    }
-    out
+    request.multipart_filename_parameters().unwrap_or(&[]).iter()
+        .filter(|item| wanted.is_none_or(|key| key.eq_ignore_ascii_case(item.field_name)))
+        .map(|item| Value {
+            key: Some(item.field_name),
+            bytes: Cow::Borrowed(if charset { item.charset } else { item.language }),
+        }).collect()
 }
 
 fn file_size_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
