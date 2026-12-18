@@ -1,5 +1,37 @@
 # Offline CRS Regression Adaptation
 
+### Pinned host profile evidence
+
+`python3 verification/crs_offline/effective_host_profile.py` verifies the
+SHA256SUMS entries and derives host facts from `profile.json`, the captured
+ModSecurity files, entrypoint rule mapping, and oracle Nginx/load/version
+records. It expands captured setup includes in order, records missing runtime
+targets, and derives the CRS setup TX values from the captured v4 environment
+mapping. The verified maximum is `SecRuleEngine DetectionOnly` with
+`BLOCKING_PARANOIA=4`; these are distinct controls, and threshold 4 does not
+enable blocking. The receipt is not a claim of complete live host expansion:
+the startup script edits files at runtime and CRS plugin/rule files are absent
+from the pinned host directory. The receipt lists exact absent include globs
+and other unobservable runtime inputs rather than assigning invented values.
+The actual paired public clients currently accept only the fixed test profile;
+their existing paired fixed-profile invocation is not evidence of loading the
+derived host profile.
+
+Verification-only load probes can pass the captured root
+`host/modsecurity/setup.conf` to both public engines without executing host
+scripts: compile `host_profile_native_probe.cpp` with `pkg-config --cflags
+--libs modsecurity`, then invoke it with
+`/opt/crs-reference/host/modsecurity/setup.conf`; run `cargo run --quiet
+--manifest-path verification/crs_offline/host_profile_probe/Cargo.toml --
+/opt/crs-reference/host/modsecurity/setup.conf` for Rust. Both first reject
+the same external `Include /etc/modsecurity.d/modsecurity.conf` because that
+absolute runtime path is absent in this offline workspace. This is a paired
+first-rejection observation for the captured setup file, not successful loading
+of the derived profile and not a parser-compatibility discrepancy.
+
+Run `python3 -m unittest discover -s verification/crs_offline -p
+'test_effective_host_profile.py'` for positive and negative KATs.
+
 This directory defines the offline adaptation boundary for the supplied OWASP CRS regression fixtures. It does not alter the fixtures or run the upstream FTW client/server harness. The harness in `tests/regression/CRS_Tests.py` sends HTTP requests to a server, uses Docker discovery, and evaluates server logs; those mechanisms are not suitable for this project's no-network verification constraint.
 
 ## Source and inventory
