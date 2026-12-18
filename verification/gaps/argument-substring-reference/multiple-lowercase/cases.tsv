@@ -8,6 +8,7 @@ lower_same	ARGS:label	none,t:lowercase	/garden?label=guava	o0,5v18,5t:lowercase	
 lower_nonmatch	ARGS:label	none,t:lowercase	/garden?label=PLUM	-	-	-
 plain_upper_control	ARGS:label	none	/garden?label=GUAVA	-	-	-
 bare_lower	ARGS	none,t:lowercase	/garden?bed=PLUM&label=ripeGUAVA&tail=FIG	o4,5v27,9t:lowercase	ARGS:label=ripeguava	ARGS:label=ripeguava
-bare_multiple	ARGS	none	/garden?bed=guava&label=guavaguava&label=ripeguava&tail=plum	o0,5v16,5o0,5v28,10o4,5v45,9	ARGS:label=ripeguava	ARGS:bed=guava
+bare_multiple	ARGS	none	/garden?bed=guava&label=guavaguava&label=ripeguava&tail=plum	o0,5v16,5o0,5v28,10o4,5v45,9	ARGS:label=ripeguava	ARGS:label=ripeguava
 lower_multiple	ARGS_GET:label	none,t:lowercase	/garden?label=GUAVA&label=ripeGUAVA&label=PLUM	o4,5v30,9t:lowercaseo0,5v18,5t:lowercase	ARGS_GET:label=guava	ARGS_GET:label=guava
 absent	ARGS_GET:label	none,t:lowercase	/garden?bed=FIG	-	-	-
+bare_reversed_groups	ARGS	none	/garden?label=guavaguava&bed=guava&label=ripeguava&tail=plum	o0,5v18,10o4,5v45,9o0,5v33,5	ARGS:bed=guava	ARGS:bed=guava

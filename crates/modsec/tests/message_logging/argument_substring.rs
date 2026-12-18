@@ -258,8 +258,11 @@ fn ordinary_garden_multiple_and_lowercase_references() {
                 _ => None,
             };
             println!(
-                "CASE={label} TX={ordinal} REF={actual:?} MESSAGES={}",
-                tx.messages().len()
+                "CASE={label} TX={ordinal} REF={actual:?} MESSAGES={} SELECTED={:?}",
+                tx.messages().len(),
+                tx.messages()
+                    .first()
+                    .and_then(|message| message.logdata.as_deref())
             );
             if *expected == "-" {
                 assert!(tx.messages().is_empty());
@@ -270,11 +273,9 @@ fn ordinary_garden_multiple_and_lowercase_references() {
                 if actual.as_deref() != Some(*expected) {
                     differences.push(label.to_string());
                 }
-                // Bare multi-key singular selection is a separately retained pre-existing
-                // difference. This metadata increment must not change that selection.
-                if label != &"bare_multiple" {
-                    assert_eq!(native_selected, selected);
-                }
+                // #1254 aligns singular source-group selection without changing
+                // physical substring provenance. Every matched fixture agrees.
+                assert_eq!(native_selected, selected, "{label}");
                 assert_eq!(
                     tx.messages()[0].logdata.as_deref(),
                     Some(*selected),
