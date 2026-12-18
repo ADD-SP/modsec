@@ -1,0 +1,24 @@
+{
+  "id": "VERIF-AUDIT-INIT-CWD-001",
+  "category": "verification_fault",
+  "status": "open; author corrected, independent recheck pending",
+  "task": "T-2845",
+  "discovered_sha": "e0035e6de513a1bda8e0ce8feb2b445b5e95dea2",
+  "reproduced_sha": "18cdda9eef2608c349c956f50ba6fffc28e1704b",
+  "expected": "Same absolute secondary path and fixture: both engines accept rules, retain open-failure diagnostics, install no writer and write no records.",
+  "original_actual": "T-2833 reported native two records versus Rust none for directory-secondary. Archived native config uses relative second.log but creates ROOT/second.log; CWD was not bound to ROOT.",
+  "corrected_actual": "Different private CWD reproduces two native records and writes two rows to CWD/second.log. CWD=ROOT and identical absolute paths both yield no records and a secondary-open diagnostic, matching Rust. Missing/blocked StorageDir parents also rechecked with absolute paths.",
+  "artifacts": {
+    "original_conclusion": "de1cc9e2-067d-4617-9109-b375f7a89b44",
+    "original_program": "bdf65eb7-42da-41ba-8e3d-192759611c7d",
+    "original_results": "53790a51-f803-43db-b373-fbd8acc0817e",
+    "author_recheck": "49b583e7-ce68-40dc-be8f-ed18ae913ba4"
+  },
+  "report": "verification/audit-index-init-recheck/REPORT.md",
+  "related": [
+    "AUDIT-CONFIGURED-RUNTIME-RESIDUALS-001",
+    "AUDIT-STORAGE-EEXIST-001"
+  ],
+  "regression": "audit_harness::concurrent::configured_absolute_index_failures_stop_initialization_in_native_order",
+  "independent_retest": "pending; no parent Gap closed"
+}

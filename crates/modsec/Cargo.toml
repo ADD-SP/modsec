@@ -20,3 +20,7 @@ tz-rs = "=0.7.3"
 
 [build-dependencies]
 cc = "=1.2.40"
+
+[[example]]
+name = "audit_index_init_recheck"
+path = "../../verification/audit-index-init-recheck/client.rs"
