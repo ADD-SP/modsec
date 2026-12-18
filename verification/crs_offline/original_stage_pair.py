@@ -21,7 +21,6 @@ from explicit_execution import execute
 from engine_stage import assess_stage_output, encode_stage_records
 from host_response import plan_stages
 from stored_observations import ObservationError, parse_stored_snapshots
-<<<<<<< HEAD
 from source_provenance import inspect as inspect_source_provenance
 
 
