@@ -24,44 +24,46 @@ class OriginalStagePairTests(unittest.TestCase):
                         "headers": {"Z-Header": "last", "A-Header": "first"}}
         test = {"stages": [stage(0, source_input, {"log": {"no_expect_ids": [911100]}})]}
         records, details, stage_wire, bridge_case = materialize_test(test)
-        self.assertEqual(records[0]["input"]["headers"], [
-            [b"A-Header".hex(), b"first".hex()], [b"Z-Header".hex(), b"last".hex()],
-            [b"Connection".hex(), b"close".hex()]])
-        self.assertEqual(records[0]["input"]["response_status"], 200)
-        self.assertEqual(records[0]["input"]["response_body"], "")
+        self.assertEqual(records, [])
         self.assertEqual(details[0]["host_plan"]["source"], "albedo-0.3.0:server.handleDefault/non-reflection")
         self.assertIn("net_http_generated_headers_exact_values_and_order",
                       details[0]["host_plan"]["materialization_unsupported"])
         self.assertEqual(details[0]["host_plan"]["phases"], [
             "REQUEST_HEADERS", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"])
+        self.assertEqual(details[0]["dispatch"], "held")
+        self.assertIn("response_materialization_unsupported:net_http_generated_headers_exact_values_and_order",
+                      details[0]["hold_reasons"])
+        self.assertIn("response_materialization_unsupported:wire_framing_connection_and_date_timing",
+                      details[0]["hold_reasons"])
         self.assertEqual(details[0]["source_input"], source_input)
         self.assertIn("connection_local_address_is_adapter_metadata", details[0]["hold_reasons"])
-        self.assertIsNotNone(bridge_case)
-        self.assertIn(b"STAGE\t0", stage_wire)
-        self.assertIn(b"RESPONSE_STATUS\t0\t200", stage_wire)
+        self.assertIsNone(bridge_case)
+        self.assertEqual(stage_wire, b"")
 
     def test_explicit_mismatching_response_is_preserved_in_engine_record(self):
         source_input = {"method": "GET", "uri": "/ordinary", "response_status": 503,
                         "response_headers": [["X-Actual", "yes"]], "response_body": "actual"}
         test = {"stages": [stage(0, source_input, {"status": 200})]}
         records, details, _, _ = materialize_test(test)
-        self.assertEqual(records[0]["input"]["response_status"], 503)
-        self.assertEqual(records[0]["input"]["response_body"], b"actual".hex())
+        self.assertEqual(records, [])
+        self.assertEqual(details[0]["dispatch"], "held")
         self.assertEqual(details[0]["source_input"], source_input)
         self.assertEqual(details[0]["host_plan"]["status"], 503)
+        downstream = _expectation_result({"status": 200}, True, [], details[0]["host_plan"]["status"])
+        self.assertEqual(downstream[0]["result"], "held")
+        self.assertNotEqual(downstream[0]["result"], "pass")
 
     def test_materializes_standard_post_defaults_and_retains_body(self):
         source_input = {"method": "POST", "uri": "/submit", "data": "x=1",
                         "headers": {"Content-Type": "application/x-www-form-urlencoded"}}
         test = {"stages": [stage(0, source_input)]}
         records, details, stage_wire, bridge_case = materialize_test(test)
-        self.assertEqual(bytes.fromhex(records[0]["input"]["body"]), b"x=1")
-        self.assertEqual(details[0]["request_headers"], [
-            ["Content-Type", "application/x-www-form-urlencoded"],
-            ["Connection", "close"], ["Content-Length", "3"]])
-        self.assertEqual(details[0]["dispatch"], "ready")
-        self.assertEqual(bridge_case.stages[0].input["body"], "x=1")
-        self.assertIn(b"BODY\t0\t783d31", stage_wire)
+        self.assertEqual(records, [])
+        self.assertIn("wire_framing_connection_and_date_timing",
+                      details[0]["host_plan"]["materialization_unsupported"])
+        self.assertEqual(details[0]["dispatch"], "held")
+        self.assertIsNone(bridge_case)
+        self.assertEqual(stage_wire, b"")
 
     def test_unsupported_source_fields_are_held_without_execution_or_stage_drop(self):
         test = {"stages": [stage(0, {"method": "GET", "uri": "/", "oracle_hook": "no"})]}

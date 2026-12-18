@@ -200,6 +200,12 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         holds.extend(f"host_unsupported:{name}" for name in plan.unsupported)
         holds.extend(f"host_fault:{name}" for name in plan.faults)
         holds.extend(f"response_error:{name}" for name in response.errors)
+        # A locally planned upstream response is not a received host response.
+        # Generated/normalized response headers and wire framing may change the
+        # inputs observed by RESPONSE_HEADERS/RESPONSE_BODY, so they must gate
+        # paired execution rather than merely decorate the report.
+        holds.extend(f"response_materialization_unsupported:{name}"
+                     for name in response.unsupported)
         if response.status is None:
             holds.append("host_response_unavailable")
         if "encoded_request" in original or "follow_redirect" in original:
