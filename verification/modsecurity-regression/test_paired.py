@@ -20,12 +20,36 @@ class AdmissionTests(unittest.TestCase):
             bad = copy.deepcopy(case); bad.update(change)
             self.assertIsNotNone(paired.eligibility(bad))
 
+    def test_lexical_version_requires_source_evidence_and_safe_expansion(self):
+        case = fixture(['SecMarker FRUIT', 'SecRuleRemoveById 10 20-30',
+                        'SecRule TX.fruit "@streq pear" "id:\'71\',phase:1,pass"'])
+        case['request']['http_version'] = 1.1
+        self.assertIsNone(paired.eligibility(case, '1.10'))
+        for token in (None, '', '1.1\n', 'pear', '01.1'):
+            self.assertIsNotNone(paired.eligibility(case, token))
+        for rule in ('SecRuleRemoveById /tmp/fruit', 'SecMarker FRUIT exec:local',
+                     'SecAction "id:1,ctl:requestBodyProcessor=XML"'):
+            bad = copy.deepcopy(case); bad['rules'] = [rule]
+            self.assertIsNotNone(paired.eligibility(bad, '1.10'))
+
     def test_body_cstring_chunks_duplicate_headers_and_immutable_source(self):
         case = fixture(); case['request']['body']=['pear\0ignored', 'apple']; case['request']['headers']=[['Fruit','a'],['Fruit','b']]
         r = record(case); before=copy.deepcopy(r)
         frame=paired.native_frame(paired.execute.prepared_case(r))
         self.assertIn('706561726170706c65',frame)
         self.assertEqual(r,before)
+
+    def test_native_binary_diagnostics_are_lossless_pcre_subjects(self):
+        raw = b'fruit \xff pear'
+        frame = 'runtime\t' + b'ModSecurity v3.0.17'.hex() + '\nload\t-1\t\ndebug\t' + raw.hex() + '\nerror\t\n'
+        actual = paired.native_observation(frame)
+        self.assertEqual(actual['debug'].encode('utf-8', 'surrogateescape'), raw)
+        actual.update(kind='execution', http_code=200)
+        subjects=[]
+        checks=paired.assertions({'debug_log':'pear'}, actual, 'native',
+            lambda p,s: subjects.append(s) or p in s)
+        self.assertEqual(checks['debug_log']['outcome'], 'passed')
+        self.assertIn(raw,subjects)
 
     def test_partial_and_malformed_native_frames_rejected(self):
         for raw in ['', 'load\t1\t\n', 'unknown\tx\n', 'load\t1\t\ndebug\t\nerror\t\n']:
@@ -95,6 +119,18 @@ class PublicPairTests(unittest.TestCase):
         self.assertNotIn('comparison',r)
         r=self.run_case(fixture(),lambda p,s:(_ for _ in ()).throw(ValueError('invalid predicate')))
         self.assertEqual(r['sides']['native']['fault'],'harness_fault')
+
+    def test_numeric_original_and_quoted_id_really_execute(self):
+        root=Path('/opt/modsecurity-3.0.17/test/test-cases/regression')
+        _, records=paired.adapt.stage(root/'variable-REQUEST_METHOD.json',root)
+        self.assertEqual(records[0]['request_http_version_token'], '1.1')
+        r=paired.replay(records[0],BINARY,self.native,lambda p,s:True)
+        self.assertEqual(set(r['sides']), {'native','rust'})
+        self.assertTrue(all('raw' in s for s in r['sides'].values()))
+        r=self.run_case(fixture(['SecRuleEngine On',
+            'SecRule REQUEST_METHOD "@streq GET" "id:\'71\',phase:1,pass,log,msg:\'pear\'"']))
+        self.assertEqual(r['comparison']['ordinary_retained_message_phase_ids_and_payloads'], 'same')
+        self.assertTrue(r['sides']['native']['actual']['messages'])
 
     def test_original_method_record_really_runs_both_apis(self):
         root=Path('/opt/modsecurity-3.0.17/test/test-cases/regression')

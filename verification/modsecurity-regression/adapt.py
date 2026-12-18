@@ -60,6 +60,9 @@ def extract(path: Path, root: Path | None = None) -> list[dict[str, Any]]:
     """
     raw = path.read_bytes()
     fixtures = _project_json(json.loads(raw, object_pairs_hook=_ObjectPairs))
+    # YAJL_GET_NUMBER exposes the original lexical number, not a float rendering.
+    lexical = _project_json(json.loads(raw, object_pairs_hook=_ObjectPairs,
+                                       parse_int=str, parse_float=str))
     if not isinstance(fixtures, list):
         raise ValueError(f"{path}: top-level fixture must be a JSON array")
     source = path.resolve().relative_to((root or path.parent).resolve()).as_posix()
@@ -73,7 +76,12 @@ def extract(path: Path, root: Path | None = None) -> list[dict[str, Any]]:
         if "expected" not in fixture:
             failures.append((index, "case has no upstream expected assertion"))
             continue
+        request = fixture.get("request", {})
+        version = request.get("http_version") if isinstance(request, dict) else None
+        version_token = (lexical[index - 1]["request"]["http_version"]
+                         if type(version) in (int, float) else None)
         records.append({
+            "request_http_version_token": version_token,
             "case_id": f"{source}#{index}",
             "source": source,
             "source_sha256": source_hash,
