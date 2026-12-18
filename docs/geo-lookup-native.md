@@ -23,6 +23,8 @@ so the native GEO backend is currently Linux-specific. No claim of portability
 to non-Linux targets is made; such a port must provide equivalent immutable
 snapshot semantics and rerun the GEO lifecycle/concurrency tests.
 
-The checked-in legacy fixture is an unmodified 4 KiB test database from the
-ModSecurity v3.0.17 source archive. It is synthetic test data and is not a
-production GeoIP dataset.
+The legacy GEO regression uses the installed Appendix A fixture at
+`/opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat`. The database
+is not included in this repository or redistributed by this project. The test
+verifies its SHA-256 before use; it requires the Appendix A source installation
+and is not self-contained on arbitrary developer machines.

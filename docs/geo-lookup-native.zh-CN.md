@@ -19,5 +19,7 @@ GeoIP 使用 LGPL-2.1-or-later 许可证；libmaxminddb 使用 Apache-2.0。
 支持其他平台；移植时须提供等价的不可变快照语义，并重新运行 GEO 生命周期与
 并发测试。
 
-仓库中的旧版测试夹具是 ModSecurity v3.0.17 源码归档中未经修改的 4 KiB
-测试数据库。它是合成测试数据，不是生产 GeoIP 数据集。
+旧版 GEO 回归测试使用 Appendix A 安装的夹具：
+`/opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat`。本仓库不
+包含或再分发该数据库。测试使用前会校验其 SHA-256，因此需要 Appendix A
+源码安装；在任意开发环境中并非自包含测试。
