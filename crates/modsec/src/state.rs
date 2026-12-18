@@ -2036,7 +2036,7 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
 }
 
 // Rule-language TX destinations and references have a bounded extended
-// spelling: ASCII identifiers/internal hyphens and escaped-equals free text.
+// spelling: ASCII identifiers/internal hyphens, plus signs and escaped-equals free text.
 // The public host state API deliberately retains its stricter identifier set.
 fn normalize_rule_name(name: &str) -> Result<String, StateError> {
     let name = name
@@ -2058,7 +2058,7 @@ fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
     if name.is_empty()
         || !name
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'=' || b == b'\\')
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'+' | b'=' | b'\\'))
         || !crate::action_list::assignment_equals_are_escaped(name)
         || name.starts_with('-')
         || name.ends_with('-')

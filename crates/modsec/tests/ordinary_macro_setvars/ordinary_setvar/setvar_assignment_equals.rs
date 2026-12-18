@@ -339,3 +339,149 @@ fn registered_rhs_provider_uses_the_real_operation_boundary() {
     assert_eq!(entries[0].key, Some(br"trace=\=lychee".as_slice()));
     assert_eq!(entries[0].bytes.as_ref(), b"pear");
 }
+
+#[test]
+fn signed_looking_literal_destinations_preserve_state_and_action_continuation() {
+    use modsec::{Outcome, Request, state::StateError};
+
+    for suffix in ["+2", "-3"] {
+        for quoted in [false, true] {
+            for statement in ["SecAction", "SecRule REQUEST_METHOD \"@streq GET\""] {
+                let key = format!(r"sprig=\={suffix}");
+                let mut source = String::from(
+                    "SecRuleEngine On\nSecAuditEngine Off\nSecResponseBodyAccess On\n",
+                );
+                let steps: &[(u32, u8, &[String], &str)] = &[
+                    (
+                        269001,
+                        1,
+                        &[
+                            format!("TX.{key}"),
+                            "TX.counter=+2".into(),
+                            "TX.leaf=pear".into(),
+                        ],
+                        "seed",
+                    ),
+                    (269003, 2, &[format!("TX.{key}=9")], "plain"),
+                    (
+                        269005,
+                        2,
+                        &[
+                            format!("TX.{key}=+2"),
+                            "TX.counter=-3".into(),
+                            "TX.leaf=plum".into(),
+                        ],
+                        "relative",
+                    ),
+                    (269007, 3, &[format!("!TX.{key}")], "removed"),
+                    (
+                        269009,
+                        4,
+                        &[format!("TX.{key}=-3"), "TX.leaf=fig".into()],
+                        "again",
+                    ),
+                    (269011, 5, &[format!("!TX.{key}")], "done"),
+                ];
+                for (id, phase, operations, label) in steps {
+                    let actions = operations
+                        .iter()
+                        .map(|op| {
+                            if quoted {
+                                format!("setvar:'{op}'")
+                            } else {
+                                format!("setvar:{op}")
+                            }
+                        })
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    source.push_str(&format!(
+                        "{statement} \"id:{id},phase:{phase},pass,nolog,{actions}\"\n"
+                    ));
+                    source.push_str(&format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:{phase},pass,log,msg:{label},logdata:'[%{{TX.{key}}}]|[%{{TX.counter}}]|[%{{TX.leaf}}]'\"\n", id + 1));
+                }
+                let rules = Engine.load(&source).unwrap();
+                for method in [b"GET".as_slice(), b"POST", b"GET"] {
+                    let assigned = statement == "SecAction" || method == b"GET";
+                    let mut tx = rules.transaction(Request::with_uri(method, b"/garden"));
+                    for phase in 1..=5 {
+                        let result = match phase {
+                            1 => tx.process_request_headers(),
+                            2 => tx.process_request_body(),
+                            3 => tx.process_response_headers(),
+                            4 => tx.process_response_body(),
+                            _ => tx.process_logging(),
+                        };
+                        assert_eq!(result.unwrap(), Outcome::Continue, "{source}");
+                        let entries = tx.readback(b"TX").unwrap().unwrap();
+                        let expected: Option<&[u8]> = if assigned {
+                            match phase {
+                                1 => Some(b"1"),
+                                2 => Some(b"11"),
+                                4 => Some(b"-3"),
+                                _ => None,
+                            }
+                        } else {
+                            None
+                        };
+                        assert_eq!(
+                            entries
+                                .iter()
+                                .find(|entry| entry.key == Some(key.as_bytes()))
+                                .map(|v| v.bytes.as_ref()),
+                            expected,
+                            "{source}"
+                        );
+                        assert_eq!(tx.tx_get("sprig").unwrap(), None);
+                        assert_eq!(
+                            tx.tx_get("counter").unwrap(),
+                            assigned.then_some(if phase == 1 { b"2".as_slice() } else { b"-1" })
+                        );
+                        assert_eq!(
+                            tx.tx_get("leaf").unwrap(),
+                            assigned.then_some(match phase {
+                                1 => b"pear".as_slice(),
+                                2 | 3 => b"plum",
+                                _ => b"fig",
+                            })
+                        );
+                    }
+                    if method == b"GET" {
+                        let expected = [
+                            "[1]|[2]|[pear]",
+                            "[9]|[2]|[pear]",
+                            "[11]|[-1]|[plum]",
+                            "[]|[-1]|[plum]",
+                            "[-3]|[-1]|[fig]",
+                            "[]|[-1]|[fig]",
+                        ];
+                        assert_eq!(
+                            tx.messages()
+                                .iter()
+                                .map(|m| (m.rule_id, m.logdata.as_deref().unwrap()))
+                                .collect::<Vec<_>>(),
+                            expected
+                                .iter()
+                                .enumerate()
+                                .map(|(i, data)| (269002 + i as u64 * 2, *data))
+                                .collect::<Vec<_>>()
+                        );
+                    } else {
+                        assert!(tx.messages().is_empty());
+                    }
+                    // Rule-language acceptance must not relax strict host APIs.
+                    for name in [key.as_str(), "sprig+2"] {
+                        assert!(matches!(tx.tx_get(name), Err(StateError::InvalidName(_))));
+                        assert!(matches!(
+                            tx.tx_set(name, b"host"),
+                            Err(StateError::InvalidName(_))
+                        ));
+                        assert!(matches!(
+                            tx.tx_remove(name),
+                            Err(StateError::InvalidName(_))
+                        ));
+                    }
+                }
+            }
+        }
+    }
+}
