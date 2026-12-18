@@ -15,7 +15,7 @@ fn execute(fields: &[&str]) -> Result<String, &'static str> {
     let name = fields[1];
     if !matches!(
         name,
-        "rx" | "rxGlobal" | "verifyCC" | "verifyssn" | "verifycpf" | "verifysvnr"
+        "geoLookup" | "rx" | "rxGlobal" | "verifyCC" | "verifyssn" | "verifycpf" | "verifysvnr"
     ) {
         return Err("unsupported_engine_bridge");
     }
@@ -24,7 +24,7 @@ fn execute(fields: &[&str]) -> Result<String, &'static str> {
     let parameter = std::str::from_utf8(&parameter).map_err(|_| "parameter_utf8")?;
     // No expansion, embedded quotes, line breaks, or empty operands: those
     // cannot be carried unchanged through this deliberately bounded loader.
-    if parameter.is_empty()
+    if (parameter.is_empty() && name != "geoLookup")
         || parameter.contains(['"', '\n', '\r', '\0'])
         || parameter.contains("%{")
     {
@@ -75,6 +75,16 @@ mod tests {
         assert_eq!(run("verifyCC", "", ".*", "0"), "result\t1\t0\t");
         assert_eq!(run("verifyCC", "18", "(1)(8)", "1"), "result\t1\t1\t3138");
         assert_eq!(run("rx", "pear", "(pear)", "1"), "result\t1\t1\t70656172");
+    }
+
+    #[test]
+    fn unconfigured_geo_is_local_and_nonmatching() {
+        assert_eq!(run("geoLookup", "", "", "0"), "result\t1\t0\t");
+        assert_eq!(run("geoLookup", "127.0.0.1", "", "0"), "result\t1\t0\t");
+        assert_eq!(
+            run("geoLookup", "", "TestCase", "0"),
+            "error\tengine_load_rejected"
+        );
     }
 
     #[test]

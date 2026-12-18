@@ -14,7 +14,7 @@ from transformation_execution import json2bin
 ROOT = replay.ROOT
 CHECKSUMS = {'verifyCC', 'verifyssn', 'verifycpf', 'verifysvnr'}
 CONSTRUCTORS = {'pm', 'rx', 'rxGlobal', 'validateByteRange', 'pmFromFile'}
-SAFE = replay.SUPPORTED | CHECKSUMS | {'pmFromFile'}
+SAFE = replay.SUPPORTED | CHECKSUMS | {'pmFromFile', 'geoLookup'}
 # These original regex occurrences contain attack-language text rather than
 # ordinary functional data. Account for them without submitting to either side.
 NON_ORDINARY = {(f'operators/{name}.json', i) for name in ('rx', 'rxGlobal') for i in (8, 11, 12)}
@@ -133,11 +133,11 @@ def execute(meta, case, rust, native, call=invoke):
             return row
     inp, param = row['effective_input_hex'], row['effective_param_hex']
     capture = str(int(bool(case.get('capture', 0))))
-    engine = name in CHECKSUMS or capture == '1'
+    engine = name in CHECKSUMS or name == 'geoLookup' or capture == '1'
     row['initialization_scope'] = ('public_engine_load' if engine else
                                    'public_component_constructor' if name in CONSTRUCTORS or name == 'ipMatch' else
                                    'not_applicable_stateless_public_component')
-    if engine and (not case['param'] or any(x in case['param'] for x in ('"', '\n', '\r', '\0', '%{'))):
+    if engine and ((not case['param'] and name != 'geoLookup') or any(x in case['param'] for x in ('"', '\n', '\r', '\0', '%{'))):
         row['reason'] = 'held_operand_not_representable_by_engine_bridge'
         return row
     row['state'] = 'executed'
@@ -164,6 +164,8 @@ def execute(meta, case, rust, native, call=invoke):
             result['adapter_error'] = str(error)
             row.update(state='held', reason=('rust_public_constructor_rejected_no_post_error_component'
                                             if side == 'rust' and name == 'validateByteRange'
+                                            else 'rust_public_engine_rejected_original_geo_operand'
+                                            if side == 'rust' and name == 'geoLookup'
                                             else 'adapter_or_initialization_error'))
         row[side] = result
     if row['state'] == 'executed':

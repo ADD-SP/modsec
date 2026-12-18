@@ -11,7 +11,7 @@ cargo --version
 python3 --version
 g++ --version
 pkg-config --modversion modsecurity libpcre2-8
-grep -E 'WITH_(GEOIP|MAXMIND)' /opt/modsecurity-3.0.17/src/config.h || true
+grep -E '^(GEOIP|MAXMIND)_(FOUND|VERSION|CFLAGS)=' /opt/modsecurity-3.0.17/config.log
 python3 - <<'PY'
 import json, os
 # No credentials, arbitrary environment, machine identifiers, or host metadata.
@@ -66,6 +66,8 @@ sys.path.insert(0, 'verification/unit-replay')
 import paired_operators as pair
 out = pathlib.Path(sys.argv[1])
 cases = [('streq', 'pear', 'pear', 1, 0, ''), ('streq', 'plum', 'pear', 0, 0, ''),
+         ('geoLookup', '', '', 0, 0, ''),
+         ('geoLookup', '127.0.0.1', '', 0, 0, ''),
          ('ipMatch', '127.0.0.1', '127.0.0.0/8', 1, 0, ''),
          ('verifyCC', '18', '(1)(8)', 1, 1, '18'),
          ('verifyCC', '19', '[0-9]{2}', 0, 1, ''),
