@@ -150,7 +150,7 @@ def native_observation(stdout):
 
 
 # Keep the existing public test/import entry point.
-from observations import assertions, compare_messages, decode_classifications
+from observations import assertions, compare_messages, decode_classifications, compare_host_channels
 
 
 def comparison(native, rust):
@@ -234,6 +234,8 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
             entry.update(assertion='held', fault='harness_fault', diagnostic=str(error))
     if all('actual' in s and 'fault' not in s for s in result['sides'].values()):
         result['comparison'] = comparison(result['sides']['native']['actual'], result['sides']['rust']['actual'])
+        if full is not None:
+            result['comparison']['public_host_channels'] = compare_host_channels(result['sides']['native']['actual'], result['sides']['rust']['actual'])
     result['held_reasons'].append('partial_observables_not_full_compatibility')
     return result
 
@@ -254,7 +256,7 @@ def main():
     flags = subprocess.check_output(['pkg-config', '--cflags', '--libs', 'modsecurity'], text=True).split()
     command = ['g++', '-std=c++17', '-Wall', '-Wextra', '-Werror', str(Path(__file__).with_name('native.cpp')), *flags, '-o', str(args.output / 'native')]
     subprocess.run(command, check=True)
-    pcre_command = ['g++', '-std=c++17', str(execute.matcher.PCRE_HELPER), *subprocess.check_output(['pkg-config', '--cflags', '--libs', 'libpcre2-8'], text=True).split(), '-o', str(args.output / 'pcre-match')]
+    pcre_command = ['g++', '-std=c++17', '-DMODSECURITY_REG_PREDICATES', str(execute.matcher.PCRE_HELPER), *subprocess.check_output(['pkg-config', '--cflags', '--libs', 'libpcre2-8'], text=True).split(), '-o', str(args.output / 'pcre-match')]
     subprocess.run(pcre_command, check=True)
     execute.matcher._pcre_binary = (args.output / 'pcre-match').resolve()
     files, results = [], []

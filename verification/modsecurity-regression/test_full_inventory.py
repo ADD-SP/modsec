@@ -28,6 +28,17 @@ class CompletePolicyTests(unittest.TestCase):
             self.assertEqual(full_inventory.eligibility(case), 'external_resource_requires_forbidden_traffic')
         self.assertIsNone(full_inventory.eligibility(fixture(['SecRule ARGS "@rx pear" "id:1,redirect:https://example.invalid/pear"'])))
 
+    def test_reg_predicate_defaults_not_ut_defaults(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp)/'pcre'
+            flags = subprocess.check_output(['pkg-config','--cflags','--libs','libpcre2-8'],text=True).split()
+            subprocess.run(['g++','-std=c++17','-DMODSECURITY_REG_PREDICATES',str(paired.execute.matcher.PCRE_HELPER),*flags,'-o',str(binary)],check=True)
+            for pattern, subject in [(b'a.*b', b'a\nb'), (b'^b$', b'a\nb\nc')]:
+                child = subprocess.run([str(binary)],input=pattern.hex()+'\n'+subject.hex()+'\n',text=True)
+                self.assertEqual(child.returncode, 0)
+            child = subprocess.run([str(binary)],input=b'a.*z'.hex()+'\n'+b'a\nb'.hex()+'\n',text=True)
+            self.assertEqual(child.returncode, 1)
+
     def test_original_inventory_and_resources_are_archive_bound(self):
         original = Path('/opt/modsecurity-3.0.17/test/test-cases/regression')
         self.assertGreater(len(full_inventory.verify_originals(original)), 198)
@@ -108,3 +119,21 @@ int main() {
             self.assertTrue(json.loads((self.output/'effects/control.json#1/native.json').read_text()))
         finally:
             runner.close()
+
+
+class HostComparisonTests(unittest.TestCase):
+    def test_body_header_mismatch_absence_and_duplicate_multiplicity(self):
+        from observations import compare_host_channels
+        frames = [['host_body','request_body','request','70656172'],
+                  ['host_header','request_body','request','58','61'],
+                  ['host_header','request_body','request','58','62']]
+        native = dict(public_host_observations=copy.deepcopy(frames), audit='')
+        rust = dict(public_host_observations=list(reversed(copy.deepcopy(frames))), audit='')
+        result = compare_host_channels(native, rust)
+        self.assertEqual(result['body_headers']['request_body']['request'],dict(body='same',headers='same'))
+        self.assertEqual(result['body_headers']['logging']['request']['body'],'held')
+        self.assertEqual(result['audit']['outcome'],'held')
+        rust['public_host_observations'][0][3] = '63'
+        self.assertEqual(compare_host_channels(native,rust)['body_headers']['request_body']['request']['headers'],'different')
+        rust['public_host_observations'][-1][3] = '-'
+        self.assertEqual(compare_host_channels(native,rust)['body_headers']['request_body']['request']['body'],'different')
