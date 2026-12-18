@@ -1150,6 +1150,8 @@ pub(super) fn compile(
                             | "ARGS_POST"
                             | "MULTIPART_NAME"
                             | "MULTIPART_FILENAME"
+                            | "MULTIPART_FILENAME_CHARSET"
+                            | "MULTIPART_FILENAME_LANGUAGE"
                             | "ARGS_NAMES"
                             | "ARGS_COUNT"
                             | "ARGS_GET_NAMES"
@@ -2331,6 +2333,8 @@ pub(super) fn compile(
                         "MULTIPART_PART_HEADERS",
                         "MULTIPART_NAME",
                         "MULTIPART_FILENAME",
+                        "MULTIPART_FILENAME_CHARSET",
+                        "MULTIPART_FILENAME_LANGUAGE",
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
@@ -3667,6 +3671,8 @@ pub(super) fn compile(
                                     | "MULTIPART_PART_HEADERS"
                                     | "MULTIPART_NAME"
                                     | "MULTIPART_FILENAME"
+                                    | "MULTIPART_FILENAME_CHARSET"
+                                    | "MULTIPART_FILENAME_LANGUAGE"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_BOUNDARY_WHITESPACE"
@@ -3699,6 +3705,8 @@ pub(super) fn compile(
                                         | "ARGS_POST"
                                         | "MULTIPART_NAME"
                                         | "MULTIPART_FILENAME"
+                                        | "MULTIPART_FILENAME_CHARSET"
+                                        | "MULTIPART_FILENAME_LANGUAGE"
                                         | "ARGS_NAMES"
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"

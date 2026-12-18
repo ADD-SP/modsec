@@ -91,6 +91,8 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
         "MULTIPART_FILENAME",
+        "MULTIPART_FILENAME_CHARSET",
+        "MULTIPART_FILENAME_LANGUAGE",
         "REQUEST_METHOD",
         "AUTH_TYPE",
         // v3.0.17 reports the release/build identifier as a scalar.
@@ -449,6 +451,12 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"MULTIPART_FILENAME") {
                 return Some(file_values(request, Some(key)));
             }
+            if family.eq_ignore_ascii_case(b"MULTIPART_FILENAME_CHARSET") {
+                return Some(filename_parameter_values(request, Some(key), true));
+            }
+            if family.eq_ignore_ascii_case(b"MULTIPART_FILENAME_LANGUAGE") {
+                return Some(filename_parameter_values(request, Some(key), false));
+            }
             if family.eq_ignore_ascii_case(b"FILES") {
                 return Some(file_values(request, Some(key)));
             }
@@ -517,6 +525,8 @@ impl RequestVariables {
             // same borrowed, ordered view as FILES rather than inspecting or
             // opening any host filesystem path.
             b"MULTIPART_FILENAME" => Some(file_values(request, None)),
+            b"MULTIPART_FILENAME_CHARSET" => Some(filename_parameter_values(request, None, true)),
+            b"MULTIPART_FILENAME_LANGUAGE" => Some(filename_parameter_values(request, None, false)),
             b"MULTIPART_BOUNDARY_QUOTED" => request
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
@@ -1024,6 +1034,67 @@ fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value
         }
     }
     values
+}
+
+fn filename_parameter_values<'a>(
+    request: &'a Request<'_>,
+    wanted: Option<&[u8]>,
+    charset: bool,
+) -> Vec<Value<'a>> {
+    let Some(body) = request.request_body() else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for line in body.split(|b| *b == b'\n') {
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
+        if !line
+            .iter()
+            .position(|b| *b == b':')
+            .is_some_and(|i| line[..i].eq_ignore_ascii_case(b"content-disposition"))
+        {
+            continue;
+        }
+        let mut name = None;
+        let mut extended = None;
+        for param in line.split(|b| *b == b';').skip(1) {
+            let Some(i) = param.iter().position(|b| *b == b'=') else {
+                continue;
+            };
+            let key = param[..i].trim_ascii();
+            let value = param[i + 1..].trim_ascii();
+            if key.eq_ignore_ascii_case(b"name") {
+                name = Some(
+                    value
+                        .strip_prefix(b"\"")
+                        .and_then(|v| v.strip_suffix(b"\""))
+                        .unwrap_or(value),
+                );
+            }
+            if key.eq_ignore_ascii_case(b"filename*") {
+                extended = Some(
+                    value
+                        .strip_prefix(b"\"")
+                        .and_then(|v| v.strip_suffix(b"\""))
+                        .unwrap_or(value),
+                );
+            }
+        }
+        let (Some(name), Some(ext)) = (name, extended) else {
+            continue;
+        };
+        if wanted.is_some_and(|wanted| !wanted.eq_ignore_ascii_case(name)) {
+            continue;
+        }
+        let mut fields = ext.splitn(3, |b| *b == b'\'');
+        let Some(cs) = fields.next() else { continue };
+        let Some(lang) = fields.next() else { continue };
+        let value = if charset { cs } else { lang };
+        out.push(Value {
+            key: Some(name),
+            bytes: Cow::Owned(value.to_vec()),
+        });
+    }
+    out
 }
 
 fn file_size_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {

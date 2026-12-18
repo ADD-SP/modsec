@@ -43,3 +43,22 @@ fn multipart_filename_loads_and_resolves_bare_keyed_empty_and_missing() {
 
     assert!(Engine.load("SecRuleEngine On\nSecRule UNKNOWN_MULTIPART_FILENAME \"@rx .*\" \"id:304203,phase:2,pass\"\n").is_err());
 }
+
+#[test]
+fn multipart_filename_extended_charset_and_language_are_resolved_by_field() {
+    let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf-8'en'hello.txt\r\n\r\ndata\r\n--f--\r\n";
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_FILENAME_CHARSET:upload \"@streq utf-8\" \"id:304210,phase:2,pass\"\n",
+        "SecRule MULTIPART_FILENAME_LANGUAGE:upload \"@streq en\" \"id:304211,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 304211
+        }
+    );
+}
