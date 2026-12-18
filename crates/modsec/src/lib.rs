@@ -1534,6 +1534,14 @@ pub trait AuditFactsSink {
     ) -> Result<(), Self::Error>;
 }
 
+/// Effective source-member templates for RULE metadata in chain TX actions.
+/// Unlike completed-chain messages, these inherit from the nearest ancestor.
+#[derive(Debug, Clone)]
+struct ChainMemberMetadata {
+    message: Option<String>,
+    logdata: Option<String>,
+}
+
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
@@ -1547,6 +1555,7 @@ enum RuleCondition {
         multi_match: bool,
         actions: Vec<RuleAction>,
         rule_id: RuleId,
+        metadata: ChainMemberMetadata,
     },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {

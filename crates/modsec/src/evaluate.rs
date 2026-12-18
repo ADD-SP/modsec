@@ -207,7 +207,11 @@ type Condition<'a> = (
     &'a RuleCondition,
     Option<&'a [crate::transformations::PreparedTransformation]>,
     Option<bool>,
-    Option<(&'a [crate::RuleAction], crate::RuleId)>,
+    Option<(
+        &'a [crate::RuleAction],
+        crate::RuleId,
+        &'a crate::ChainMemberMetadata,
+    )>,
 );
 
 fn ordinary_tx_tail(expression: &[u8]) -> Option<&[u8]> {
@@ -286,12 +290,13 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
             actions,
             rule_id,
             multi_match,
+            metadata,
         } => Box::new(conditions(condition).map(move |(leaf, _, _, _)| {
             (
                 leaf,
                 Some(transformations.as_slice()),
                 Some(*multi_match),
-                Some((actions.as_slice(), *rule_id)),
+                Some((actions.as_slice(), *rule_id, metadata)),
             )
         })),
         leaf => Box::new(std::iter::once((leaf, None, None, None))),
@@ -1107,6 +1112,8 @@ pub(super) fn request_headers(
         loop {
             let mut starter_commit = None;
             let mut interior_commit = None;
+            let mut round_metadata = None;
+            let mut query_round_commit = false;
             let mut uri_member_commit = false;
             let mut saved_chain_matches = None;
             for (
@@ -1121,7 +1128,7 @@ pub(super) fn request_headers(
                             .iter()
                             .any(|action| matches!(action, crate::RuleAction::Capture))
                     },
-                    |(actions, _)| {
+                    |(actions, _, _)| {
                         actions
                             .iter()
                             .any(|action| matches!(action, crate::RuleAction::Capture))
@@ -1129,7 +1136,7 @@ pub(super) fn request_headers(
                 );
                 // Evaluate and diagnose each reached chain member, never invent
                 // entries for skipped members or re-run an operator for logging.
-                let diagnostic_id = member_actions.map_or(rule.id, |(_, id)| id);
+                let diagnostic_id = member_actions.map_or(rule.id, |(_, id, _)| id);
                 let diagnostic_started = !member_multi_match.unwrap_or(rule.multi_match)
                     && rule.actions.iter().all(|action| {
                         matches!(action, RuleAction::Pass | RuleAction::SetVar { .. })
@@ -1153,7 +1160,7 @@ pub(super) fn request_headers(
                     && member_position > 0
                     && multi_match
                     && (member_position + 1 < member_count
-                        || member_actions.is_some_and(|(actions, _)| {
+                        || member_actions.is_some_and(|(actions, _, _)| {
                             actions.iter().all(|action| {
                                 matches!(action, RuleAction::Capture)
                                     || matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression))
@@ -1701,7 +1708,7 @@ pub(super) fn request_headers(
                                                 observer,
                                                 transaction_id,
                                                 phase,
-                                                member_actions.map_or(rule.id, |(_, id)| id),
+                                                member_actions.map_or(rule.id, |(_, id, _)| id),
                                                 selector.as_bytes(),
                                             )
                                         })
@@ -3722,7 +3729,7 @@ pub(super) fn request_headers(
                                         observer,
                                         transaction_id,
                                         phase,
-                                        member_actions.map_or(rule.id, |(_, id)| id),
+                                        member_actions.map_or(rule.id, |(_, id, _)| id),
                                         selector.as_bytes(),
                                     )
                                 })?
@@ -4078,13 +4085,22 @@ pub(super) fn request_headers(
                     let mut starter = rule.clone();
                     starter.condition = condition.clone();
                     starter.actions =
-                        member_actions.map_or_else(Vec::new, |(actions, _)| actions.to_vec());
+                        member_actions.map_or_else(Vec::new, |(actions, _, _)| actions.to_vec());
                     starter.chain = false;
+                    query_round_commit = early_query_rounds;
+                    round_metadata = member_actions.map(|(_, _, metadata)| metadata);
+                    if let Some(metadata) = round_metadata {
+                        // Early starter records must not borrow a descendant's
+                        // completed-chain message or logdata.
+                        starter.message.clone_from(&metadata.message);
+                        starter.logdata.clone_from(&metadata.logdata);
+                    }
                     starter_commit = Some(starter);
                     break;
                 }
                 if query_member_rounds || interior_uri_rounds {
                     uri_member_commit = interior_uri_rounds;
+                    query_round_commit = query_member_rounds;
                     // Reuse round action dispatch without replaying earlier members.
                     // These native records belong to the starter but contain no
                     // completed-chain message/data. The final parent still commits
@@ -4098,11 +4114,12 @@ pub(super) fn request_headers(
                     // Query and URI interior rounds share the starter's ordered
                     // host delivery gate, even when their message/data is empty.
                     member.delivery_log = rule.delivery_log;
+                    round_metadata = member_actions.map(|(_, _, metadata)| metadata);
                     member.message = None;
                     member.action_update_message = None;
                     member.logdata = None;
                     member.action_update_logdata = None;
-                    member.actions = member_actions.map_or_else(Vec::new, |(actions, _)| {
+                    member.actions = member_actions.map_or_else(Vec::new, |(actions, _, _)| {
                         actions.iter().filter(|action| matches!(action,
                             RuleAction::Capture) || matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression))).cloned().collect()
                     });
@@ -4111,11 +4128,11 @@ pub(super) fn request_headers(
                     saved_chain_matches = Some((matched_values, query_round_captures));
                     matched_values = member_matches;
                     query_round_captures = member_captures;
-                    interior_commit = member_actions.map(|(_, id)| (member_position, id));
+                    interior_commit = member_actions.map(|(_, id, _)| (member_position, id));
                     starter_commit = Some(member);
                     break;
                 }
-                if let Some((actions, member_id)) = member_actions {
+                if let Some((actions, member_id, metadata)) = member_actions {
                     if actions
                         .iter()
                         .any(|action| matches!(action, crate::RuleAction::Capture))
@@ -4172,8 +4189,14 @@ pub(super) fn request_headers(
                                     crate::state::AssignmentMacroContext {
                                         ordinary_rule: true,
                                         allow_rule_hyphen: true,
-                                        rule_message: rule.message.as_deref().map(str::as_bytes),
-                                        rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                        rule_message: metadata
+                                            .message
+                                            .as_deref()
+                                            .map(str::as_bytes),
+                                        rule_logdata: metadata
+                                            .logdata
+                                            .as_deref()
+                                            .map(str::as_bytes),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
                                         rule_severity: rule.severity.as_ref(),
@@ -4451,14 +4474,14 @@ pub(super) fn request_headers(
                                     allow_rule_hyphen: true,
                                     rule_message: (rule.inventory_kind
                                         != Some(crate::EnrolledRuleKind::SecAction))
-                                    .then(|| rule.message.as_deref().map(str::as_bytes))
+                                    .then(|| metadata.message.as_deref().map(str::as_bytes))
                                     .flatten(),
                                     // SecAction's RULE metadata readback differs from an
                                     // ordinary SecRule: its logdata declaration is not
                                     // exposed to setvar RHS expansion.
                                     rule_logdata: (rule.inventory_kind
                                         != Some(crate::EnrolledRuleKind::SecAction))
-                                    .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                    .then(|| metadata.logdata.as_deref().map(str::as_bytes))
                                     .flatten(),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
@@ -4487,11 +4510,11 @@ pub(super) fn request_headers(
                                         allow_rule_hyphen: true,
                                         rule_message: (rule.inventory_kind
                                             != Some(crate::EnrolledRuleKind::SecAction))
-                                        .then(|| rule.message.as_deref().map(str::as_bytes))
+                                        .then(|| metadata.message.as_deref().map(str::as_bytes))
                                         .flatten(),
                                         rule_logdata: (rule.inventory_kind
                                             != Some(crate::EnrolledRuleKind::SecAction))
-                                        .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                        .then(|| metadata.logdata.as_deref().map(str::as_bytes))
                                         .flatten(),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
@@ -4567,7 +4590,7 @@ pub(super) fn request_headers(
                 completion.delivery_log = false;
                 completion.actions = conditions(&rule.condition).skip(1)
                 .filter_map(|(_, _, _, actions)| actions)
-                .flat_map(|(actions, _)| actions.iter())
+                .flat_map(|(actions, _, _)| actions.iter())
                 .filter(|action| !matches!(action, RuleAction::SetVar { expression }
                     if expression.get(..10).is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))))
                 .cloned().collect();
@@ -4575,6 +4598,12 @@ pub(super) fn request_headers(
             } else {
                 rule
             };
+            let assignment_message = round_metadata.map_or(rule.message.as_deref(), |metadata| {
+                metadata.message.as_deref()
+            });
+            let assignment_logdata = round_metadata.map_or(rule.logdata.as_deref(), |metadata| {
+                metadata.logdata.as_deref()
+            });
             let is_chain = is_chain && starter_commit.is_none();
             // Keyed RESPONSE_HEADERS unions retain the first successful candidate
             // from the final declared selector as the singular rule-event context.
@@ -4622,8 +4651,8 @@ pub(super) fn request_headers(
                 || standalone_uri_rounds
                 || uri_member_commit)
                 && !is_chain;
-            let ordinary_delivery_log =
-                rule.delivery_log || (standalone_round_delivery && execute_count_rounds);
+            let ordinary_delivery_log = rule.delivery_log
+                || ((standalone_round_delivery || query_round_commit) && execute_count_rounds);
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
             } else {
@@ -5736,11 +5765,11 @@ pub(super) fn request_headers(
                                             allow_rule_hyphen: true,
                                             rule_message: (rule.inventory_kind
                                                 != Some(crate::EnrolledRuleKind::SecAction))
-                                            .then(|| rule.message.as_deref().map(str::as_bytes))
+                                            .then(|| assignment_message.map(str::as_bytes))
                                             .flatten(),
                                             rule_logdata: (rule.inventory_kind
                                                 != Some(crate::EnrolledRuleKind::SecAction))
-                                            .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                            .then(|| assignment_logdata.map(str::as_bytes))
                                             .flatten(),
                                             rule_revision: rule
                                                 .revision
@@ -5974,11 +6003,11 @@ pub(super) fn request_headers(
                                                 allow_rule_hyphen: true,
                                                 rule_message: (rule.inventory_kind
                                                     != Some(crate::EnrolledRuleKind::SecAction))
-                                                .then(|| rule.message.as_deref().map(str::as_bytes))
+                                                .then(|| assignment_message.map(str::as_bytes))
                                                 .flatten(),
                                                 rule_logdata: (rule.inventory_kind
                                                     != Some(crate::EnrolledRuleKind::SecAction))
-                                                .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                                .then(|| assignment_logdata.map(str::as_bytes))
                                                 .flatten(),
                                                 rule_revision: rule
                                                     .revision
@@ -6007,17 +6036,13 @@ pub(super) fn request_headers(
                                                         != Some(
                                                             crate::EnrolledRuleKind::SecAction,
                                                         ))
-                                                    .then(|| {
-                                                        rule.message.as_deref().map(str::as_bytes)
-                                                    })
+                                                    .then(|| assignment_message.map(str::as_bytes))
                                                     .flatten(),
                                                     rule_logdata: (rule.inventory_kind
                                                         != Some(
                                                             crate::EnrolledRuleKind::SecAction,
                                                         ))
-                                                    .then(|| {
-                                                        rule.logdata.as_deref().map(str::as_bytes)
-                                                    })
+                                                    .then(|| assignment_logdata.map(str::as_bytes))
                                                     .flatten(),
                                                     rule_revision: rule
                                                         .revision
@@ -6734,6 +6759,11 @@ pub(super) fn request_headers(
             }
             if starter_commit.is_some() {
                 if interior_commit.is_some() {
+                    // Continue the chain from the last committed round, not the
+                    // first operator success collected before action dispatch.
+                    if query_round_commit {
+                        matched = matched_values.last().cloned().or(matched);
+                    }
                     if let Some((mut prior_matches, mut prior_captures)) = saved_chain_matches {
                         prior_matches.append(&mut matched_values);
                         prior_captures.append(&mut query_round_captures);

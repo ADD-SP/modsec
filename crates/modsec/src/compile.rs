@@ -3554,12 +3554,17 @@ pub(super) fn compile(
             let mut chain_tag_segment_lengths = vec![starter.tags.len()];
             let mut chain_message_seen = starter.message.is_some();
             let mut chain_logdata_seen = starter.logdata.is_some();
+            let mut member_metadata = crate::ChainMemberMetadata {
+                message: starter.message.clone(),
+                logdata: starter.logdata.clone(),
+            };
             let mut conditions = vec![RuleCondition::ChainMember {
                 condition: Box::new(starter.condition.clone()),
                 transformations: starter.transformations.clone(),
                 multi_match: starter.multi_match,
                 actions: starter.actions.clone(),
                 rule_id: starter.id,
+                metadata: member_metadata.clone(),
             }];
             let mut next_link = index;
             while rules
@@ -3614,12 +3619,19 @@ pub(super) fn compile(
                 }
                 chain_tag_segment_lengths.push(member.tags.len());
                 starter.tags.splice(0..0, member.tags.iter().cloned());
+                if member.message.is_some() {
+                    member_metadata.message.clone_from(&member.message);
+                }
+                if member.logdata.is_some() {
+                    member_metadata.logdata.clone_from(&member.logdata);
+                }
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
                     multi_match: member.multi_match,
                     actions: member.actions.clone(),
                     rule_id: member.id,
+                    metadata: member_metadata.clone(),
                 });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());

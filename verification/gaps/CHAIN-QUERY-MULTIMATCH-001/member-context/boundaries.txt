@@ -1,0 +1,84 @@
+case|starter-split-0-1
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "id:274801,phase:1,pass,log,msg:'starter %{MATCHED_VAR}',multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR},chain"
+SecRule REQUEST_METHOD "@streq Prune" "logdata:'interior n=%{TX.n}',setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:gate "@streq open" "setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|starter-split-1-2
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "id:274801,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR},chain"
+SecRule REQUEST_METHOD "@streq Prune" "msg:'interior %{MATCHED_VAR}',setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:gate "@streq open" "logdata:'terminal n=%{TX.n}',setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|starter-split-2-0
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "id:274801,phase:1,pass,log,logdata:'starter n=%{TX.n}',multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR},chain"
+SecRule REQUEST_METHOD "@streq Prune" "setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:gate "@streq open" "msg:'terminal %{MATCHED_VAR}',setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|starter-empty-expansion
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "id:274801,phase:1,pass,log,msg:'starter %{MATCHED_VAR}',logdata:'starter n=%{TX.n}',multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR},chain"
+SecRule REQUEST_METHOD "@streq Prune" "msg:'%{TX.absent}',logdata:'%{TX.absent}',setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:gate "@streq open" "setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|interior-split-0-1
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule REQUEST_METHOD "@streq Prune" "id:274801,phase:1,pass,log,msg:'starter %{MATCHED_VAR}',setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "logdata:'interior n=%{TX.n}',multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR},chain"
+SecRule ARGS_GET:gate "@streq open" "setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|interior-split-1-2
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule REQUEST_METHOD "@streq Prune" "id:274801,phase:1,pass,log,setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "msg:'interior %{MATCHED_VAR}',multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR},chain"
+SecRule ARGS_GET:gate "@streq open" "logdata:'terminal n=%{TX.n}',setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|interior-split-2-0
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule REQUEST_METHOD "@streq Prune" "id:274801,phase:1,pass,log,logdata:'starter n=%{TX.n}',setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR},chain"
+SecRule ARGS_GET:gate "@streq open" "msg:'terminal %{MATCHED_VAR}',setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|interior-empty-expansion
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule REQUEST_METHOD "@streq Prune" "id:274801,phase:1,pass,log,msg:'starter %{MATCHED_VAR}',logdata:'starter n=%{TX.n}',setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "msg:'%{TX.absent}',logdata:'%{TX.absent}',multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR},chain"
+SecRule ARGS_GET:gate "@streq open" "setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|terminal-split-0-1
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule REQUEST_METHOD "@streq Prune" "id:274801,phase:1,pass,log,msg:'starter %{MATCHED_VAR}',setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:gate "@streq open" "logdata:'interior n=%{TX.n}',setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata},chain"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|terminal-split-1-2
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule REQUEST_METHOD "@streq Prune" "id:274801,phase:1,pass,log,setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:gate "@streq open" "msg:'interior %{MATCHED_VAR}',setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata},chain"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "logdata:'terminal n=%{TX.n}',multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|terminal-split-2-0
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule REQUEST_METHOD "@streq Prune" "id:274801,phase:1,pass,log,logdata:'starter n=%{TX.n}',setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:gate "@streq open" "setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata},chain"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "msg:'terminal %{MATCHED_VAR}',multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
+case|terminal-empty-expansion
+SecRuleEngine On
+SecAction "id:274800,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule REQUEST_METHOD "@streq Prune" "id:274801,phase:1,pass,log,msg:'starter %{MATCHED_VAR}',logdata:'starter n=%{TX.n}',setvar:tx.method=%{MATCHED_VAR},setvar:tx.m0=%{RULE.msg},setvar:tx.d0=%{RULE.logdata},chain"
+SecRule ARGS_GET:gate "@streq open" "msg:'%{TX.absent}',logdata:'%{TX.absent}',setvar:tx.child=+1,setvar:tx.m2=%{RULE.msg},setvar:tx.d2=%{RULE.logdata},chain"
+SecRule ARGS_GET:bloom "@rx ^(Orchid|orchid|ORCHID)$" "multiMatch,capture,t:none,t:lowercase,setvar:tx.n=+1,setvar:tx.m1=%{RULE.msg},setvar:tx.d1=%{RULE.logdata},setvar:tx.path=%{TX.path}/%{MATCHED_VAR}"
+SecAction "id:274802,phase:1,pass,log,msg:readback,logdata:'n=%{TX.n};path=%{TX.path};child=%{TX.child};capture=%{TX.1};method=%{TX.method};m0=%{TX.m0};d0=%{TX.d0};m1=%{TX.m1};d1=%{TX.d1};m2=%{TX.m2};d2=%{TX.d2}'"
