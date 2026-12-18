@@ -5240,6 +5240,7 @@ pub(super) fn request_headers(
                 }
                 // A runtime message update supplies SecAction's otherwise absent
                 // message metadata, just as it does for an ordinary rule.
+                let mut pending_redirect = None;
                 let mut message_record = if (rule.log
                     || (ordinary_delivery_log && !rule.chain && !rule.continuation_member))
                     && (rule.message.is_some()
@@ -6724,13 +6725,13 @@ pub(super) fn request_headers(
                                         },
                                     ));
                                 }
-                                if let Some(key) = pending_ip_key.take() {
-                                    *ip_collection_key = Some(key);
-                                }
-                                return Ok(Outcome::Redirect {
+                                // A redirect interrupts subsequent rules, not this rule's
+                                // final message actions. Save the expanded record below
+                                // before returning the host intervention.
+                                pending_redirect = Some(Outcome::Redirect {
                                     status: *status,
                                     rule_id: rule.id,
-                                    path: path.to_owned(),
+                                    path,
                                 });
                             }
                         }
@@ -6952,7 +6953,17 @@ pub(super) fn request_headers(
                 } else {
                     None
                 };
-                if let Some(observer) = observer {
+                let redirect_status = pending_redirect.as_ref().and_then(|outcome| {
+                    if let Outcome::Redirect { status, .. } = outcome {
+                        Some(*status)
+                    } else {
+                        None
+                    }
+                });
+                let disruptive_redirect = canceled_redirect || redirect_status.is_some();
+                if pending_redirect.is_none()
+                    && let Some(observer) = observer
+                {
                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                         observer.on_rule_context(crate::RuleObservation {
                             transaction_id,
@@ -6991,7 +7002,7 @@ pub(super) fn request_headers(
                                 .push(crate::audit_message::RetainedFacts {
                                     origin: rule.message_origin.clone(),
                                     phase,
-                                    disruptive: canceled_redirect,
+                                    disruptive: disruptive_redirect,
                                     text: retained_message_bytes.clone(),
                                     tags: retained_tags_bytes.clone(),
                                     reason: retained_match_reason(
@@ -7001,7 +7012,7 @@ pub(super) fn request_headers(
                                         &argument_substring_matches,
                                     ),
                                 });
-                            state.ordinary_server_log.push(!canceled_redirect);
+                            state.ordinary_server_log.push(!disruptive_redirect);
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }
                         if !rule.log {
@@ -7009,7 +7020,7 @@ pub(super) fn request_headers(
                             // rounds, without restoring the legacy message observation.
                             // Use the retained stream's occurrence, not that legacy view.
                             if ordinary_delivery_log
-                                && !canceled_redirect
+                                && !disruptive_redirect
                                 && !rule.chain
                                 && !rule.continuation_member
                                 && let Some(observer) = observer
@@ -7064,12 +7075,14 @@ pub(super) fn request_headers(
                         message_contexts.push(crate::RuleMessageContext {
                             transaction_id,
                             phase,
-                            decision: if canceled_redirect {
+                            decision: if redirect_status.is_some() {
+                                crate::RuleMessageDecision::Redirect
+                            } else if canceled_redirect {
                                 crate::RuleMessageDecision::CanceledRedirect
                             } else {
                                 crate::RuleMessageDecision::Ordinary
                             },
-                            status: None,
+                            status: redirect_status,
                             origin: rule.message_origin.clone(),
                         });
                         if let Some(observer) = observer {
@@ -7111,7 +7124,7 @@ pub(super) fn request_headers(
                             // final save gate as native-compatible retention, independently
                             // of the legacy message view. Keep chain paths unchanged.
                             if rule.log
-                                && !canceled_redirect
+                                && !disruptive_redirect
                                 && (ordinary_delivery_log || rule.chain || rule.continuation_member)
                             {
                                 let event = crate::LogDeliveryObservation {
@@ -7164,6 +7177,9 @@ pub(super) fn request_headers(
                 }
                 if let Some(key) = pending_resource_key {
                     *resource_collection_key = Some(key);
+                }
+                if let Some(outcome) = pending_redirect {
+                    return Ok(outcome);
                 }
             }
             if let Some(key) = pending_global_key {

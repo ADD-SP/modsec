@@ -83,5 +83,14 @@
   "measured_sha": "37b3edbf049447bfb75d811bd2843946057aeb35",
   "incremental_test_sha": "b94e1d9c5e9ca0a35f4f32fa90ed9357762ead9f",
   "actual": "Four actual new pairs agree, including initialization; both sides pass four original ret assertions. Review and independent integrated confirmation pending.",
-  "evidence": "verification/unit-replay/evidence/T2861/README.md"
+  "evidence": "verification/unit-replay/evidence/T2861/README.md",
+  "T2909_cumulative_evidence": {
+    "revision": "9c2c5b7684b448a0501754a34494d690abd76f69",
+    "report": "verification/unit-replay/evidence/T2909/summary.json",
+    "artifact": "6b73eb8b-00a9-4d0f-85e4-d876d39b199b",
+    "paired": 4323,
+    "indexed": 4336,
+    "omitted": 13,
+    "interpretation": "Current adapted public-component observations; no full UNIT or section 5.3 claim; no automatic gap closure."
+  }
 }
