@@ -179,3 +179,32 @@ command are archived by those jobs; no dependency/lockfile or unsafe changes wer
 introduced by conflict resolution. Earlier reviews resolved the same-rule cutoff
 objection on `e789d918240dc39180109471e1528a2934fc14e2`; current integrated head
 still needs incremental independent review. The Gap remains open.
+
+### Completed integrated checks
+
+Both jobs have completed on source revision
+`d5b4b6e8065c46ad5c2a1508b26601d3ead3c80a`; later report-only edits
+do not change the tested code or configuration. All commands inherited Cargo
+settings and used `CARGO_NET_OFFLINE=true` and `--locked` where applicable.
+
+| Check | Command | Outcome |
+| --- | --- | --- |
+| Affected tests | `cargo test -p modsec --test target_update --locked` | 153 passed |
+| Adjacent regression | `cargo test -p modsec --test request_count --locked` | 210 passed |
+| Affected build | `cargo build -p modsec --locked` | passed |
+| Workspace / §2.1 | `cargo test --workspace --locked` | passed, including doctests |
+| Clippy | `cargo clippy -p modsec -p modsec-reference-regression-replay --all-targets --locked -- -D warnings` | passed in corrected job 5027 |
+| Formatting | `cargo +nightly fmt --all -- --check` | passed |
+| Native fixed probe | compilation and `order_controls.py` commands above | five known answers / 15 transactions / three fault controls passed |
+
+Job 5025 terminated with exit 101 **after** successful workspace tests because
+the Clippy package selector was `modsec-reference-replay` (nonexistent).
+This invocation error does not invalidate its preceding passes. Corrected job
+5027 passed with exit 0; no source change was needed. Both terminal output
+streams were drained. Raw logs (including versions, commands, revision and
+individual results): artifact `be2b920f-2c8e-4622-acee-04690b24699f`
+(job 5025) and `501ffb9a-5804-429d-9d72-c3d29c9db855` (job 5027).
+The integrated build uses the routine job environment, not a new uncached
+build; earlier clean affected-build evidence remains separately scoped above.
+Independent integrated-head review and Safety delta assessment remain pending;
+no Gap closure or broader compatibility claim is made.

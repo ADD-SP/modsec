@@ -256,7 +256,25 @@
         "merge_sha": "48c182f8c",
         "tested_sha": "d5b4b6e8065c46ad5c2a1508b26601d3ead3c80a",
         "evidence": "verification/gaps/evidence/T2886/REPORT.md#main-integration-2026-12-18",
-        "independent_retest": "pending integrated-head reassessment; remains open"
+        "independent_retest": "pending integrated-head reassessment; remains open",
+        "self_checks": {
+          "tested_sha": "d5b4b6e8065c46ad5c2a1508b26601d3ead3c80a",
+          "target_update": 153,
+          "request_count": 210,
+          "build": "passed",
+          "workspace_tests": "passed including §2.1 and doctests",
+          "clippy": "passed corrected package selector in job 5027; job 5025 selector error after workspace pass",
+          "nightly_fmt": "passed",
+          "native_controls": "five known answers, fifteen transactions, three fault controls passed",
+          "jobs": [
+            "job-0000000000005025",
+            "job-0000000000005027"
+          ],
+          "artifacts": [
+            "be2b920f-2c8e-4622-acee-04690b24699f",
+            "501ffb9a-5804-429d-9d72-c3d29c9db855"
+          ]
+        }
       }
     }
   ],
