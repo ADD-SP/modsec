@@ -14,6 +14,10 @@ class HostPrepareTests(unittest.TestCase):
         self.assertFalse(report['execution_performed'])
         self.assertEqual(report['provable_values']['environment.MODSEC_RULE_ENGINE'],'DetectionOnly')
         self.assertEqual(report['provable_values']['environment.BLOCKING_PARANOIA'],4)
+        self.assertTrue(report['provable_values']['engine_mode_is_not_derived_from_blocking_paranoia'])
+        self.assertIn('host/entrypoint.d/95-configure-rules.sh', report['source_files'])
+        self.assertIn('generated setup_conf_path contents',
+                      [item['field'] for item in report['unresolved']])
         self.assertTrue(all(x['manifest_match'] for x in report['source_files'].values()))
         self.assertTrue(report['unresolved'])
 

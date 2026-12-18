@@ -7,6 +7,7 @@ is an effective ModSecurity configuration.
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 FILES = [
@@ -16,6 +17,14 @@ FILES = [
     'host/modsecurity/crs-setup.conf', 'host/oracle-load.txt',
     'host/entrypoint.d/20-envsubst-on-templates.sh',
     'host/entrypoint.d/90-copy-modsecurity-config.sh',
+]
+
+STARTUP_FILES = [
+    'host/entrypoint.d/20-envsubst-on-templates.sh',
+    'host/entrypoint.d/90-copy-modsecurity-config.sh',
+    'host/entrypoint.d/94-activate-plugins.sh',
+    'host/entrypoint.d/95-configure-rules.sh',
+    'host/entrypoint.d/configure-rules.v4.conf',
 ]
 
 def digest(path):
@@ -29,7 +38,7 @@ def prepare(root):
             sha, name = line.split(None, 1); sums[name.lstrip('* ')] = sha
     sources = {}
     unresolved = []
-    for rel in FILES:
+    for rel in dict.fromkeys(FILES + STARTUP_FILES):
         p = root / rel
         if not p.is_file():
             unresolved.append({'field': rel, 'reason': 'required pinned source file is absent'})
@@ -42,7 +51,8 @@ def prepare(root):
     profile_path = root / 'profile.json'
     profile = json.loads(profile_path.read_text()) if profile_path.is_file() else {}
     env = profile.get('environment', {})
-    start = (root / 'host/entrypoint.d/95-configure-rules.sh').read_text() if (root / 'host/entrypoint.d/95-configure-rules.sh').exists() else ''
+    start_path = root / 'host/entrypoint.d/95-configure-rules.sh'
+    start = start_path.read_text() if start_path.exists() else ''
     setup = root / 'host/modsecurity/setup.conf'
     setup_text = setup.read_text() if setup.exists() else ''
     # This is the literal, hash-bound template topology. Keep it distinct from
@@ -52,6 +62,15 @@ def prepare(root):
         stripped = line.strip()
         if stripped.startswith('Include '):
             topology.append(stripped.removeprefix('Include ').strip())
+    # These are source-level transformation dependencies, not values silently
+    # defaulted by this reader. profile.json describes the image environment;
+    # it does not prove the exact process environment at entrypoint execution.
+    transform_source = '\n'.join(
+        (root / name).read_text() for name in STARTUP_FILES if (root / name).is_file())
+    referenced = sorted(set(re.findall(r'\$\{([A-Z][A-Z0-9_]*)\}', transform_source)))
+    # Shell locals written in uppercase are not process inputs.
+    referenced = [name for name in referenced if name not in {'CRS_VERSION'}]
+    missing_from_profile = sorted(set(referenced) - set(env))
     config_facts = {}
     for rel in ('host/modsecurity/modsecurity.conf',
                 'host/modsecurity/modsecurity-override.conf',
@@ -69,10 +88,13 @@ def prepare(root):
               'environment.BLOCKING_PARANOIA': env.get('BLOCKING_PARANOIA'),
               'startup.rule_engine_is_transformed_by_95_configure_rules': 'MODSEC_RULE_ENGINE' in start,
               'setup.template_include_order': topology,
+              'startup_environment_references': referenced,
+              'startup_references_missing_from_profile': missing_from_profile,
               'source_configuration_directives': config_facts,
               'engine_mode_is_not_derived_from_blocking_paranoia': True}
     unresolved += [
-        {'field': 'generated setup_conf_path contents', 'reason': 'startup 90-copy/20-envsubst/95-configure-rules transformations are not materialized; template substitution inputs and generated tree are not pinned here'},
+        {'field': 'generated setup_conf_path contents', 'reason': 'startup 90-copy/20-envsubst/95-configure-rules transformations are not materialized; the source reference does not contain the container template tree or generated setup file'},
+        {'field': 'entrypoint process environment', 'reason': 'profile.json is declared image metadata, not a captured process environment; startup references absent from profile: ' + (', '.join(missing_from_profile) or 'none (provenance still absent)')},
         {'field': 'complete effective include expansion', 'reason': 'include targets, wildcard expansion, plugins and runtime filesystem ordering are not captured by the host setup template'},
         {'field': 'effective engine mode and CRS transaction settings', 'reason': 'source environment is evidence, not proof of final parsed directives or loaded rules'},
     ]
