@@ -1,0 +1,65 @@
+# 追加参数选择器语义（T-2794）
+
+基线为 `18c88b7a2ca25d455ef21c3a206d0034df72f23b`（含 #1314）。
+直接与作者协调后集成 #1336 的 `b04920f270f3f729ad993e3a9cf5c8c163da42da`，
+保留第二阶段请求参数模式修复范围。生产修复为 `5cf826b22107fda98f9e21ec43ff78c44e3c20e3`；
+单元夹具修正为 `b2a0e64a4786919720aaf9db1cb5a6d3a2aa2189`，生产代码未再变化。
+
+修复普通正向、非链、非 multiMatch 的 ARGS/ARGS_GET/ARGS_POST 值目标追加：
+原始和追加字面目标保留物理字段名，每个目标分别保留遍历和动作次数。
+字面查找按出现顺序反向处理；裸集合与模式按字典分组。追加目标即使与原目标
+重叠也单独执行；非追加显式联合维持原有首选择器归属。ARGS/ARGS_POST 名称
+模式默认忽略大小写，PCRE 内联开关仍有效。未识别测试名称、数值或规则 ID。
+
+根因分别为：更新目标被物理名称投影排除、动作没有逐选择器遍历；组合/表单
+模式漏掉默认忽略大小写；ByMsg 对裸/字面原目标未建立编译选择结构，回退把
+模式当字面名称，且编译结构首目标归属会丢弃重复追加出现。
+
+仅使用镜像原版 v3.0.17 与本地合成事务，无插桩、网络或官方输入/预期修改。
+英文同目录文档保存设计、精确命令、版本及完整检查账本；provenance.txt 仅含
+允许的工具版本和 Cargo 标志。复现：
+
+```
+OUT=/tmp/t2794-after bash verification/appended-args-semantics/reproduce.sh
+python3 verification/appended-args-semantics/compare.py /tmp/t2794-after --fixed
+cargo test -p modsec --test target_update --locked appended_argument_values
+cargo test -p modsec --lib --locked appended_positions
+```
+
+before/ 为固定基线独立 worktree 结果，after/ 为生产修复结果。48 个配置输出
+各有 13 个输入：三族 × 字面/模式/裸/count × 阶段 1/2 × 查询/表单。
+完整对照基线 30 个文件不同，修复后剩余 12 个文件均为探索性 &ARGS* @rx
+加载差异，保持未关闭。声明修复范围 **36 文件、468 组成对事务，实测零差异**，
+覆盖加载、阶段继续、无干预、回调/保留消息及 logdata 顺序、严重度、标签、
+TX count/walk/last/snap 和事务归属。回归测试实际执行同样的 468 组。
+含空事务、缺失、大小写、重复等值/异值、交错、解码名、空值及独立事务。
+原始 reason/reference 保存但不比较；偏移、审计、持久化与其余宿主接口 HELD。
+这是作者确定性夹具，不是正式随机数量。
+
+minimal/ 保存三项单字段最小反例：`/?BaSkEt=one` 下，字面基线名称为
+ARGS:basket，原版/修复为 ARGS:BaSkEt；模式基线不匹配，原版/修复匹配；
+裸集合基线 TX.count=1，原版/修复为 2。count-admission.conf 移除追加后仍有
+加载差异，因此另列未关闭问题。比较器有已知答案及负控，要求完整 48 文件，
+--fixed 逐项列出 12 个 HELD，不把它们记作兼容。generate.py 仅保留初始五输入
+构造；权威夹具是已提交的 13 输入文件，复现不重新生成。
+
+修复后已有 target_update 131 测试通过；初次两项复数元数据失败已恢复并复测。
+新增 468 组回归通过。库测试首次 327 通过、新单元夹具一项失败（原始 Request
+未解析 URI）；修正为显式参数源后选定单元通过。未弱化旧断言。
+干净容器锁定离线生产构建通过，日志 artifact `634a7c7c-5653-4b2d-ab72-c0b070ce27b6`，
+归档哈希与 vendor 配置见英文账本。单元夹具修改不影响此生产构建证据。
+最终 nightly fmt、完整库/workspace（含 §2.1）、受影响全 target Clippy
+-D warnings、独立复验及 Safety 均待当前版本检查，不预记通过。
+
+没有依赖、锁文件、公开 API、unsafe 块/函数/impl 或 C 代码变化。§6.2 不触发
+新版本准入。参考 libmodsecurity 仅由验证程序链接。完整 §6.4 间接受影响清单：
+Rust detector::detect_sqli、detect_xss，unsafe extern modsec_detect_sqli、
+modsec_detect_xss，以及 detector_abi.c 中对应两个 C 桥。选择更多参数可到达
+这些入口，切片同步借用、局部资源和不保留指针的不变量不变。项目没有 unsafe
+impl。PCRE2 经原安全包装调用，第三方原生依赖不变。须由 Driver 路由第二
+独立 Reviewer 和专职 Safety，在最终完整 head 逐项验证；普通测试不替代 Safety，
+#1336 的 Safety 不因集成代码自动通过。
+
+七项隔离差异不可访问，逐项关联、原输入接收和独立复验仍为 HELD。集合 count
+正则加载另列；链、multiMatch、否定操作、TX/RESOURCE/头部更新、名称集合和
+其他显式联合不扩大兼容声明。独立验证及后续集成随机范围仍开放；不自行批准或合并。

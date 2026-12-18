@@ -1,0 +1,157 @@
+# Appended argument selector semantics (T-2794)
+
+## Design, scope and dependency
+
+Baseline: `18c88b7a2ca25d455ef21c3a206d0034df72f23b`, containing #1314.
+Dependency #1336 was discussed directly with its author and merged from exact
+published `b04920f270f3f729ad993e3a9cf5c8c163da42da`; dependency and new scopes are
+both retained. Dependency checkpoint: `37184aee019ab12a5f6e78630358bf24b87d979b`.
+Production repair: `5cf826b22107fda98f9e21ec43ff78c44e3c20e3`.
+Prepared-request unit fixture corrected at `b2a0e64a4786919720aaf9db1cb5a6d3a2aa2189`
+(no production change).
+
+Repair ordinary positive, non-chain, non-multiMatch ARGS/ARGS_GET/ARGS_POST
+value targets with appended argument selectors. Carry physical occurrence names
+through original and appended literal lookups; retain each target's traversal
+and replay its effects in selector declaration order. Literal lookups reverse
+occurrences; bare/pattern lookups group dictionary members. Appended positions
+repeat overlapping occurrences rather than losing them to original-target
+ownership. Explicit (non-update) unions keep existing first-selector ownership.
+Combined/form name regexes are caseless, as query regexes already were; inline
+PCRE modifiers remain operative. No rule IDs, input names/values or fixtures are
+recognized in production. No API or dependency changes.
+
+Root causes:
+1. Identity restoration excluded updated literals (and used selector spelling).
+   Aggregate scheduling lacked independent selector-local traversal.
+2. Compiled ARGS/ARGS_POST name patterns omitted default caseless matching.
+3. ByMsg updates of bare/literal originals did not create compiled selection IR.
+   Fallback slash-key lookup missed appended regexes. Where IR existed, its
+   first-selector ownership also erased overlapping appended occurrences.
+
+## Reproduction and measured evidence
+
+Only supplied original v3.0.17 and synthetic offline fixtures were used; no
+instrumentation, external traffic or official input/expectation changes.
+`provenance.txt` records allowlisted versions, archive hash and Cargo flags.
+The C++ client's runtime identity is retained in every `.native.err`.
+
+```
+OUT=/tmp/t2794-after bash verification/appended-args-semantics/reproduce.sh
+python3 verification/appended-args-semantics/compare.py /tmp/t2794-after --fixed
+cargo test -p modsec --test target_update --locked appended_argument_values
+cargo test -p modsec --lib --locked appended_positions
+```
+
+Baseline was rerun from an immutable worktree (not concurrently edited source):
+
+```
+git worktree add --detach /tmp/t2794-baseline 18c88b7a2ca25d455ef21c3a206d0034df72f23b
+SOURCE_ROOT=/tmp/t2794-baseline WORK=/tmp/t2794-base-client \
+ OUT=verification/appended-args-semantics/before \
+ bash verification/appended-args-semantics/reproduce.sh
+```
+
+`inputs/`: three families × literal/pattern/bare/count × phases 1/2 × query/form,
+13 inputs each. `before/` and `after/` preserve complete raw outputs, including
+rejection and excluded fields. Full comparison: 48 files, baseline 30 differing
+files; after repair 12 differing files, all exploratory `&ARGS* @rx` admission
+cases. These 12 remain open, not passed. Scoped `--fixed`: **36 files / 468 paired
+transactions, zero differences** in measured acceptance, phase continuation,
+absence of intervention, callback/retained message and logdata order, severity,
+tags, TX count/walk/last/snap and transaction ownership. The grouped Rust test
+executes the same 468 fixtures and asserts public outcomes, callbacks, retained
+messages, TX readback and transaction association. Its baseline native evidence
+is not a changed expectation. Empty/missing targets, mixed case, repeated equal
+and unequal values, interleaving, decoded names, empty values and independent
+transactions are covered. Native raw reference/reason strings are retained but
+not compared; offsets, audit/persistence and all other host APIs remain HELD.
+These are deterministic author fixtures, not formal random verification.
+
+`minimal/` preserves three one-field counterexamples and both versions' outputs.
+Run either client from the reproduction script against each `.conf` with
+`'/?BaSkEt=one'`: literal baseline reports `ARGS:basket`, native/fixed
+`ARGS:BaSkEt`; pattern baseline has no match, native/fixed match; bare baseline
+TX.count=1, native/fixed=2. Use `/tmp/t2794-base-client/target/debug/combined-probe`
+for the immutable baseline and `/tmp/t2794-probe/{native,target/debug/combined-probe}`
+for native/fixed. `count-admission.conf` independently removes append and still
+shows native acceptance/Rust rejection, proving that exploratory gap is distinct.
+
+The small comparator checks exact ordered observation/metadata streams and
+validates phases separately. Known-answer controls distinguish changed values,
+missing TX observations and failed phases. An altered copy of a native output
+must fail. Exactly 48 files are required; `--fixed` explicitly prints all 12
+HELD admission files, never treats them as compatible. `generate.py` preserves
+the initial five-input exploratory construction only; the committed expanded
+`inputs/uris.txt` is the authoritative 13-input fixture (not generated on replay).
+
+## Checks (tracked separately)
+
+- `cargo test -p modsec --test target_update --locked`: 131 passed after repair
+  before adding the grouped test; prior attempt had 2 plural-metadata regressions.
+  Restored original literal plural projection, reran, all 131 passed. No old
+  assertion or official fixture was weakened.
+- New grouped test: 1 passed / 468 paired fixtures, 131 filtered at production
+  checkpoint; all normal/empty/mixed/interleaved paths actually executed.
+- Initial `cargo test -p modsec --lib --locked`: 327 passed, 1 failed in the new
+  test because raw Request::with_uri does not parse query arguments outside a
+  transaction. Corrected fixture to with_argument_sources; targeted unit rerun
+  passed (1 test / 327 filtered). No production workaround.
+- Clean locked offline production build **passed** on `5cf826b2...`, fresh
+  `create_container(clean=true)`, no preheat/sccache. Source archive SHA256
+  `46676f4ec23ec2108e36801f94147571a5b35049a7f6a6880d743b197410c5e7`;
+  extracted to empty `/tmp/check` (scratch default revision was older, not used).
+  `cargo vendor --locked --offline /tmp/t2794-vendor` reused locked local sources.
+  Command: `cargo build -p modsec --locked --offline --config
+  'source.crates-io.replace-with="vendored"' --config
+  'source.vendored.directory="/tmp/t2794-vendor"'`.
+  Log artifact `634a7c7c-5653-4b2d-ab72-c0b070ce27b6`. Production is unchanged
+  by the subsequent unit-fixture correction; clean build evidence is reusable.
+- Nightly format check passed before unit-fixture correction; reformatted that
+  correction. Final fmt, full library/workspace tests (including §2.1), affected
+  all-target Clippy `-D warnings`: **HELD pending current-head check job**.
+- Independent counterexample/variant verification, reviewers and Safety: HELD.
+
+## §6.2 / §6.4 inventory
+
+Cargo manifests and lock unchanged. No new/upgraded direct, transitive, build or
+dev dependency; 14-day new-version admission does not trigger. Existing pinned
+sources/licenses/native ABI reused; no new dependency risk claim. Reference
+libmodsecurity is linked only by verification C++, never production Rust.
+
+No project unsafe function/block/impl, ABI or C object is added/modified.
+Direct changed safe objects: `compile::compile` ByMsg lowering,
+`target_list::NameMatch::compile`, `Compiled::select` / `select_with_appended`,
+`evaluate::request_headers` candidate identity/traversal/retained/action projection.
+Conservative complete indirectly affected project-owned unsafe/FFI inventory:
+
+| Object | Reachability/invariant |
+|---|---|
+| `modsec::detector::detect_sqli(&[u8])` | Safe wrapper containing unsafe call; additional selected argument bytes may reach it |
+| `modsec::detector::detect_xss(&[u8])` | Same |
+| `modsec::detector::modsec_detect_sqli(*const c_char, usize)` | Unsafe extern; live slice extent borrowed synchronously |
+| `modsec::detector::modsec_detect_xss(*const c_char, usize)` | Same |
+| C `modsec_detect_sqli` in `crates/modsec/detector_abi.c` | Indirect bridge; invocation-local fingerprint, no retained input |
+| C `modsec_detect_xss` in same file | Indirect bridge; no retained pointer/handle |
+
+There are no project unsafe impls. Regex wrapper uses the existing safe pcre2
+API; third-party native PCRE2 and transformation dependencies remain indirect
+foreign code, no project pointer/lifetime/Send/Sync guarantee is changed. Name
+patterns receive borrowed original keys; operators/transformations receive owned
+or borrowed valid byte slices as before. TX/message projections copy identity,
+not recover it from equal values. Dedicated Safety must independently assess
+all six inventory objects at the final exact head, including changed selection
+reachability, lifetimes, invalid returns, empty bytes and concurrency. Ordinary
+or clean-build success is not §6.4 evidence. Second reviewer and dedicated Safety
+will be routed through Driver; no self-approval or merge.
+
+## Remaining scope
+
+- The seven isolated fresh differences were not accessible: linkage, exact-input
+  ingestion and independent revalidation remain **HELD**, not asserted resolved.
+- Exploratory regex collection-count admission is separately recorded and open.
+- Chains, multiMatch, negative operators, updates involving TX/RESOURCE/headers,
+  name collections, arbitrary explicit unions and unrelated selectors retain
+  their previous scopes; no expanded compatibility claim.
+- §5.1 independent verification and any subsequent integrated random scope remain
+  open. #1336 Safety clearance is not inherited merely by merging its code.
