@@ -191,6 +191,41 @@ measured false value must not be collapsed.
 
 ### Rust Engine stage bridge (limited known-answer path)
 
+#### Executed public-API transaction input contract (T-2740)
+
+This reproducible offline control sends actual rule bytes and one explicit request
+through the existing Rust public-API stage bridge. It creates a fresh transaction,
+runs request-header and logging phases, and retains raw phase and message-association
+output. It supplies no headers, body, response, or connection metadata; none are
+defaulted. The caller stage ID and emitted observer transaction ID are both kept.
+This synthetic fruit-label control is not a CRS case or reference comparison.
+
+```sh
+cargo build --locked -p modsec-unit-replay
+python3 - <<'PY' | target/debug/modsec-unit-replay --stage --retain-v1
+from pathlib import Path
+rules = Path('verification/crs_offline/fixtures/retained-fruit/fruit.conf').read_bytes()
+print('RULES\t' + rules.hex())
+print('STAGE\tcase-1\t474554\t2f6672756974\t485454502f312e31')
+PY
+```
+
+Input contract: `RULES<TAB><hex exact rule bytes>` once, followed by
+`STAGE<TAB><stage ID><TAB><method hex><TAB><URI hex><TAB><protocol hex>`;
+optional ordered `HEADER` and `BODY` frames apply to the immediately preceding
+stage. The bridge also accepts explicitly supplied response status/header/body
+frames (response fields require status). Output includes per-phase host
+result/error, IDs and transaction ID, plus retained message context (rule ID,
+phase, message bytes and transaction association); callback logs are a distinct
+channel. Preserve stdout and stderr as raw output.
+
+This producer does not cover §5.3 exhaustively. Omitted or unestablished fields
+include complete match/capture data; variable/collection history and persistence,
+expiry or deletion; complete action/intervention parameters and ordering;
+reference-compatible load configuration/provenance; and audit/error-log
+equivalence. Do not infer missing facts. Cases requiring unsupported assertions
+or unavailable inputs remain held, not passed or compatible.
+
 `engine_stage.py` consumes the same parsed stage records as the offline adapter
 and emits a UTF-8-safe hex-framed stream to the Rust `modsec-unit-replay
 --stage` executable. Rules are sent once, stages remain ordered, and the Rust
