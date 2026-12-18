@@ -53,5 +53,11 @@
     "base": "5cf41ea36c70c20f1af4de2e80ce788845ff7aed",
     "evidence": "verification/modsecurity-regression/evidence/T2895/main1411",
     "result": "Affected build, message_logging309, default_action_groups80 (2 existing ignored), replay11, Python69 controls, workspace including section2.1, Clippy and nightly fmt pass. Clean offline locked build passes. Originals remain server native6/Rust5+1debugfailure; audit native8/Rust2+6fail. No closure."
+  },
+  "main1414_retest": {
+    "sha": "231ff460ff8160e29826efd6a106b4f4d54d2390",
+    "base": "eecb8fbc61bafca2ddfd554747dc799191f21940",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/main1414",
+    "result": "Affected build, message_logging309, default_action_groups80 (2 existing ignored), replay12, Python69 controls, workspace including section2.1, Clippy and nightly fmt pass. Clean offline locked build passes. Original server native6/Rust5+1debugfailure remains. Original audit native8/Rust8 now passes after main1414 integration; all comparisons remain partial/held. No closure."
   }
 }
