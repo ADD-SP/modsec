@@ -4511,18 +4511,18 @@ pub(super) fn request_headers(
                         // An unbound IP collection uses the native empty-key namespace.
                         let key = ip_collection_key.as_deref().unwrap_or("");
                         let selected_names = if let Some(regex) = selector {
-                            collections
-                                .ip_members(key)
-                                .map_err(StateError::from)?
-                                .into_iter()
-                                .filter_map(|candidate| {
-                                    regex
-                                        .is_match(candidate.as_bytes())
-                                        .ok()
-                                        .filter(|matched| *matched)
-                                        .map(|_| candidate)
-                                })
-                                .collect::<Vec<_>>()
+                            let mut selected = Vec::new();
+                            for candidate in
+                                collections.ip_members(key).map_err(StateError::from)?
+                            {
+                                if regex
+                                    .is_match(candidate.as_bytes())
+                                    .map_err(TransactionError::Regex)?
+                                {
+                                    selected.push(candidate);
+                                }
+                            }
+                            selected
                         } else {
                             vec![name.clone()]
                         };

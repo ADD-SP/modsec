@@ -144,12 +144,12 @@ fn ip_regex_value_selector_with_multiple_successes_uses_a_successful_value() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\nSecWebAppId citrus\n",
         "SecAction \"id:281050,phase:1,pass,nolog,initcol:ip=k\"\n",
-        "SecAction \"id:281051,phase:1,pass,nolog,setvar:IP.apple=apple,setvar:IP.apricot=apple\"\n",
-        "SecRule IP:/^ap/ \"@streq apple\" \"id:281052,phase:1,pass,log,logdata:'%{MATCHED_VAR}'\"\n",
+        "SecAction \"id:281051,phase:1,pass,nolog,setvar:IP.apple=apple,setvar:IP.apricot=apricot\"\n",
+        "SecRule IP:/^ap/ \"@rx ^ap\" \"id:281052,phase:1,pass,log,logdata:'%{MATCHED_VAR}'\"\n",
     )).unwrap();
     let matched = transaction(&rules, "GET");
     // IP member enumeration is backed by a HashMap: when multiple members match,
     // do not make an ordering guarantee about which successful value is reported.
     assert_eq!(matched.len(), 1);
-    assert_eq!(matched[0], "apple");
+    assert!(matches!(matched[0].as_str(), "apple" | "apricot"));
 }
