@@ -131,3 +131,41 @@ No official component self-test suite was run in this bounded task (**held**).
 Subsequent evidence/comment-only changes do not alter the checked Rust behavior,
 public client sources or complete rule/body inputs. See PR for final exact head.
 
+## Cumulative-main verification (merger request)
+
+Merged fresh main `41cff9b5cf085e21558c2c60fd06121aecac5431` without conflicts;
+source candidate `010b37a8eae338051068656efd45c25a3a2a625a`, tree
+`d73d6955152b4536f8c53e8fecb1c7e11d86698f`. This includes the nearby JSON argument
+projection and transaction-local processor-copy changes from main. No additional
+production changes were needed. The existing safe state/resolver change composes
+with them; dependency and unsafe inventory of this PR remains unchanged.
+
+Repeated the exact three reproduction commands above (output prefix
+`/tmp/form-cumulative-native` and Rust output `/tmp/form-cumulative.raw`). Fresh
+native results, Rust results and comparator output are in `evidence/cumulative/`.
+All commands exited 0: 438 exact messages, 12 JSON diagnostic observations still
+explicitly HELD. Comparator known-answer controls passed. Processor-specific
+macro copies remain outside this fixture's coverage, not claimed compatible.
+No environment enumeration or additional environment capture was performed.
+
+Job `job-0000000000004799` at that source candidate repeated:
+
+- `cargo test --workspace --locked`: 2,407 passed, 0 failed, 15 ignored/HELD;
+  the new form regression and exact section 2.1 GET/POST/GET regression ran.
+  Raw artifact `42b033d2-6332-499b-814c-208fdd551d29`.
+- `cargo +nightly fmt --all -- --check`: exit 0;
+  artifact `e9303daa-f819-456a-86f7-67fd8f0d0ca1`.
+- `cargo clippy --locked -p modsec --all-targets -- -D warnings`: exit 0;
+  artifact `c6b27368-bac4-49cd-ad25-0092b23e5954`.
+
+Fresh `clean=true` scratch (no preheat/shared sccache) repeated
+`cargo build --workspace --locked`: exit 0. Scratch began at the assigned PR
+revision `2a32418e9dea597d5d2f5704621083ed50c5a3ad`; applied the current-main merge
+diff with `git apply --index /tmp/cumulative-main.patch`, then checked
+`git write-tree` equals the source candidate tree above before building.
+Build artifact `a98d3435-2766-40bd-98c7-e984c8159746`, SHA-256
+`11ea478169135ca81cf9d8a95dbd9b71ffb69b767893b00c7c3c270fd2a6087e`.
+Inherited Cargo settings remained unchanged. This final evidence-only addition
+does not change checked Rust sources, rules, bodies or clients. Independent review
+of the cumulative head remains required; all earlier exclusions remain HELD and
+the parent gap is not closed.

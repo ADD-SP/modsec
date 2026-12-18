@@ -34,3 +34,16 @@
 - **Permanent regression:** `request_body_contracts::form_error_state`, all five phases, messages, scalar presence/count, argument cap, general macros and TX effects. `compare.py` preserves every held diagnostic difference instead of counting it as success.
 - **Scope/exclusions:** JSON overflow diagnostics/TX diagnostic messages remain **held/different** (12 messages); processor-specific macro-copy resolution remains a separate task and **held/not executed**. Other processor/error classes and official full-suite/random validation are **held/not executed** by this bounded comparison. No claim to resolve the missing original #678 evidence.
 - **Fix SHA/reverification:** source checkpoint and final check evidence identified in the task PR; independent reviewer and integration verification pending. Do not close this record on self-tests alone.
+
+### T-2766 cumulative-main follow-up
+
+Merger requested fresh cumulative verification with nearby merged JSON projection
+and processor-copy changes. Main `41cff9b5cf085e21558c2c60fd06121aecac5431` merged
+cleanly; source candidate `010b37a8eae338051068656efd45c25a3a2a625a` passed fresh
+bounded native comparison (438 exact messages, 12 JSON diagnostic observations
+HELD), workspace locked tests (2,407 passed; 15 ignored/HELD), clean locked build,
+nightly fmt and affected all-target Clippy. Evidence and commands:
+`verification/form-error-state/README.md` and `evidence/cumulative/` therein;
+job `job-0000000000004799`. No additional production fix needed. Parent status
+remains open/partial pending independent cumulative-head verification; JSON
+diagnostic and processor-copy exclusions remain explicit, not counted passed.
