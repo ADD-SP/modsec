@@ -1,0 +1,2 @@
+Fixture-derived benign requests: GET /match-this, Host localhost, Content-Length 0, Transfer-Encoding values deflate, identity, gzip. Based on issue-2423-msg-in-chain.json cases 1-3; method/URI/addresses remain fixture values. Variants are synthetic ordinary header values, not attacks.
+Rules reproduce fixture case 1 exactly.
