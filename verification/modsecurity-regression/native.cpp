@@ -37,6 +37,7 @@ class Debug final : public modsecurity::debug_log::DebugLog {
 };
 void server_log(void *data, const void *msg) { *static_cast<std::string *>(data) += std::string(static_cast<const char *>(msg))+"\n"; }
 int main() try {
+    auto source_name=unhex(field());
     int n=count(); std::string source; for(int i=0;i<n;++i) source+=unhex(field())+"\n";
     auto method=unhex(field()), uri=unhex(field()), version=unhex(field());
     auto client=unhex(field()); int client_port=count(); auto server=unhex(field()); int server_port=count();
@@ -46,7 +47,8 @@ int main() try {
     modsecurity::ModSecurity engine; engine.setConnectorInformation("ModSecurity-regression v0.0.1-alpha (ModSecurity regression test utility)"); engine.setServerLogCb(server_log);
     auto *debug=new Debug; modsecurity::RulesSet rules(debug);
     rules.load("SecDebugLogLevel 9");
-    int loaded=rules.load(source.c_str()); std::cout << "load\t" << loaded << "\t" << hex(rules.getParserError()) << "\n";
+    std::cout << "runtime\t" << hex(engine.whoAmI()) << "\n";
+    int loaded=rules.load(source.c_str(),source_name); std::cout << "load\t" << loaded << "\t" << hex(rules.getParserError()) << "\n";
     std::string logs;
     if(loaded>=0) {
         modsecurity::Transaction tx(&engine,&rules,&logs); int status=200;
@@ -69,7 +71,10 @@ int main() try {
         action("response_body",tx.processResponseBody());
         action("logging",tx.processLogging(),false);
         std::cout << "status\t" << status << "\n";
-        for(const auto &m:tx.m_rulesMessages) std::cout << "message\t" << m.getPhase() << ":" << m.m_rule.m_ruleId << "\n";
+        for(const auto &m:tx.m_rulesMessages) {
+            std::string tags; for(const auto &tag:m.m_tags) { if(!tags.empty()) tags += ","; tags += hex(tag); }
+            std::cout << "message\t" << m.getPhase() << ":" << m.m_rule.m_ruleId << ":" << (m.m_isDisruptive ? 1 : 0) << ":" << hex(m.m_message) << ":" << hex(m.m_data) << ":" << tags << "\n";
+        }
     }
     std::cout << "debug\t" << hex(debug->text) << "\nerror\t" << hex(logs) << "\n";
     return 0;

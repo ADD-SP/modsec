@@ -1,0 +1,99 @@
+"""Independent known-answer/error controls for the original paired adapter."""
+import copy
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+import paired
+from test_execute import fixture, record, BINARY, ROOT
+
+
+class AdmissionTests(unittest.TestCase):
+    def test_pure_local_rules_admitted_and_effects_conditions_held(self):
+        case = fixture(['SecRuleEngine On', 'SecRule ARGS_GET:fruit "@streq pear" "id:51,phase:2,pass,setvar:tx.fruit=pear"'])
+        self.assertIsNone(paired.eligibility(case))
+        for rule in ['Include local.conf', 'SecAction "id:1,exec:local"', 'SecRule ARGS "@pmFromFile words" "id:1"', 'SecAction "id:1,setvar:ip.fruit=pear"', 'SecRuleScript local.lua', 'SecAuditLog /tmp/local', 'SecRule ARGS "@inspectFile local" "id:1"', 'SecAction "id:1,ctl:requestBodyProcessor=XML"']:
+            bad = copy.deepcopy(case); bad['rules'] = [rule]
+            self.assertIsNotNone(paired.eligibility(bad), rule)
+        for change in [{'resource':'lua'}, {'enabled':0}, {'version_min':999999}, {'request':{'http_version':1.1}}, {'server':{'hostname':'fruit'}}, {'request':{'headers':[['Content-Type','multipart/form-data']]}}]:
+            bad = copy.deepcopy(case); bad.update(change)
+            self.assertIsNotNone(paired.eligibility(bad))
+
+    def test_body_cstring_chunks_duplicate_headers_and_immutable_source(self):
+        case = fixture(); case['request']['body']=['pear\0ignored', 'apple']; case['request']['headers']=[['Fruit','a'],['Fruit','b']]
+        r = record(case); before=copy.deepcopy(r)
+        frame=paired.native_frame(paired.execute.prepared_case(r))
+        self.assertIn('706561726170706c65',frame)
+        self.assertEqual(r,before)
+
+    def test_partial_and_malformed_native_frames_rejected(self):
+        for raw in ['', 'load\t1\t\n', 'unknown\tx\n', 'load\t1\t\ndebug\t\nerror\t\n']:
+            with self.assertRaises(ValueError):paired.native_observation(raw)
+
+    def test_predicates_do_not_become_engine_or_compatibility_success(self):
+        a = dict(kind='execution', http_code=200, debug='pear', error='')
+        checks = paired.assertions({'debug_log':'apple','http_code':418},a,'native',lambda p,s:p in s)
+        self.assertEqual(checks['http_code']['outcome'],'failed')
+        self.assertEqual(checks['debug_log']['outcome'],'failed')
+        checks = paired.assertions({'debug_log':'apple'},a,'rust',lambda p,s:p in s)
+        self.assertEqual(checks['debug_log']['outcome'],'held')
+        self.assertFalse(checks['debug_log']['predicate_matched'])
+        checks = paired.assertions({'parser_error':'syntax'},dict(kind='load_rejection',parser_error='syntax error'),'native',lambda p,s:p in s)
+        self.assertEqual(checks['parser_error']['outcome'],'passed')
+        self.assertEqual(checks['http_code']['outcome'],'not_reached')
+
+
+class PublicPairTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp=tempfile.TemporaryDirectory()
+        cls.native=Path(cls.tmp.name)/'native'
+        subprocess.run(['cargo','build','-p','modsec-reference-regression-replay','--locked'],cwd=ROOT,check=True,capture_output=True)
+        flags=subprocess.check_output(['pkg-config','--cflags','--libs','modsecurity'],text=True).split()
+        subprocess.run(['g++','-std=c++17','-Wall','-Wextra','-Werror',str(Path(paired.__file__).with_name('native.cpp')),*flags,'-o',str(cls.native)],check=True)
+
+    @classmethod
+    def tearDownClass(cls):cls.tmp.cleanup()
+
+    def run_case(self, case, pcre=lambda p,s:p in s):
+        original=record(case); before=copy.deepcopy(original)
+        r=paired.replay(original,BINARY,self.native,pcre)
+        self.assertEqual(original,before)
+        return r
+
+    def test_positive_and_wrong_expectation_are_scored_on_both_engines(self):
+        r=self.run_case(fixture())
+        self.assertEqual([r['sides'][s]['assertion'] for s in ('native','rust')],['passed','passed'])
+        self.assertEqual(r['comparison']['phase_interventions'],'same')
+        self.assertEqual(r['comparison']['coverage'],'partial')
+        r=self.run_case(fixture(expected={'http_code':418}))
+        self.assertEqual([r['sides'][s]['checks']['http_code']['outcome'] for s in ('native','rust')],['failed','failed'])
+
+    def test_host_feedback_and_distinct_actual_public_api_limitation(self):
+        r=self.run_case(fixture(['SecRuleEngine On','SecRule REQUEST_METHOD "@streq GET" "id:51,phase:1,deny,status:403"']))
+        self.assertEqual(r['sides']['native']['actual']['http_code'],403)
+        self.assertEqual(r['sides']['rust']['actual']['kind'],'stage_execution_error')
+        self.assertIn('host_attachment',r['sides']['rust']['actual']['failed'])
+        self.assertNotIn('fault',r['sides']['rust'])
+        self.assertEqual(r['comparison']['outcome'],'held')
+
+    def test_load_rejection_and_tool_fault_are_separate(self):
+        r=self.run_case(fixture(['SecRuleEngine On','SecRule REQUEST_METHOD "@streq GET" "id:0"']))
+        self.assertEqual(r['sides']['rust']['actual']['kind'],'load_rejection')
+        self.assertNotIn('fault',r['sides']['rust'])
+        r=paired.replay(record(fixture()),Path('/missing'),self.native,lambda p,s:p in s)
+        self.assertEqual(r['sides']['rust']['fault'],'harness_fault')
+        self.assertNotIn('comparison',r)
+        r=self.run_case(fixture(),lambda p,s:(_ for _ in ()).throw(ValueError('invalid predicate')))
+        self.assertEqual(r['sides']['native']['fault'],'harness_fault')
+
+    def test_original_method_record_really_runs_both_apis(self):
+        root=Path('/opt/modsecurity-3.0.17/test/test-cases/regression')
+        _, records=paired.adapt.stage(root/'variable-REMOTE_ADDR.json',root)
+        r=paired.replay(records[0],BINARY,self.native,lambda p,s:True)
+        self.assertEqual(set(r['sides']),{'native','rust'})
+        self.assertTrue(all('raw' in s for s in r['sides'].values()))
+        self.assertEqual(r['source_sha256'],paired.execute.digest(root/'variable-REMOTE_ADDR.json'))
+
+if __name__=='__main__':unittest.main()

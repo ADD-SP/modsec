@@ -9,11 +9,6 @@ use std::sync::{Arc, Mutex};
 struct DebugCapture(Arc<Mutex<String>>, Arc<Mutex<String>>);
 impl Observer for DebugCapture {
     fn on_phase(&self, _: PhaseEvent) {}
-    fn on_message(&self, event: modsec::MessageObservation<'_>) {
-        if let Ok(mut text) = self.1.lock() {
-            text.push_str(&format!("{}:{}\n", event.phase, event.message.rule_id));
-        }
-    }
     fn on_debug(&self, event: DebugObservation<'_>) {
         if let Ok(mut text) = self.0.lock() {
             text.push_str(&format!("[{}] {}\n", event.level, event.event));
@@ -234,6 +229,7 @@ fn process_with_options(line: &str, capture_debug: bool, regression_host: bool) 
                 Err(())
             }
         };
+        let mut ordinary_seen = 0;
         let mut host_status = status.unwrap_or(200) as u16;
         let mut failed = false;
         for name in [
@@ -280,6 +276,39 @@ fn process_with_options(line: &str, capture_debug: bool, regression_host: bool) 
                 "response_body" => tx.process_response_body(),
                 _ => tx.process_logging(),
             };
+            if regression_host {
+                let phase = match name {
+                    "request_headers" => 1,
+                    "request_body" => 2,
+                    "response_headers" => 3,
+                    "response_body" => 4,
+                    _ => 5,
+                };
+                if let Ok(mut messages) = capture.1.lock() {
+                    for message in tx.retained_messages().iter().skip(ordinary_seen) {
+                        let hex = |value: &str| {
+                            value
+                                .as_bytes()
+                                .iter()
+                                .map(|b| format!("{b:02x}"))
+                                .collect::<String>()
+                        };
+                        messages.push_str(&format!(
+                            "{phase}:{}:{}:{}:{}\n",
+                            message.rule_id,
+                            hex(message.message.as_deref().unwrap_or("")),
+                            hex(message.logdata.as_deref().unwrap_or("")),
+                            message
+                                .tags
+                                .iter()
+                                .map(|tag| hex(tag))
+                                .collect::<Vec<_>>()
+                                .join(",")
+                        ));
+                    }
+                }
+                ordinary_seen = tx.retained_messages().len();
+            }
             if let Ok(ref outcome) = result {
                 match outcome {
                     Outcome::Deny { status, .. }
