@@ -11,6 +11,7 @@ impl Observer for Trace {
     fn on_debug(&self, e: DebugObservation<'_>) {
         if e.event.starts_with("operator_execution_started:")
             || e.event.starts_with("rule_evaluated:")
+            || e.event.contains("Target value:")
         {
             self.0
                 .lock()
@@ -24,6 +25,75 @@ impl Observer for Trace {
             .unwrap()
             .push((e.transaction_id, 0, format!("log:{}", e.rule_id)));
     }
+}
+
+#[test]
+fn ordinary_method_target_values_are_rule_associated_filtered_and_ordered() {
+    for (level, expected_target) in [
+        (DebugObservationLevel::Off, false),
+        (DebugObservationLevel::Execution, false),
+        (DebugObservationLevel::RuleProcessing, true),
+    ] {
+        let trace = Trace::default();
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:266530,phase:1,pass,nolog\"\nSecRule TX \"@streq POST\" \"id:266531,phase:1,pass,nolog\"\n",
+            )
+            .unwrap()
+            .with_phase_observer(trace.clone())
+            .with_debug_observation_level(level);
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let events = trace.0.lock().unwrap();
+        let targets = events
+            .iter()
+            .filter(|(_, _, event)| event.contains("Target value:"))
+            .collect::<Vec<_>>();
+        assert_eq!(targets.len(), usize::from(expected_target));
+        if expected_target {
+            assert_eq!(targets[0].1, 9);
+            assert_eq!(
+                targets[0].2,
+                "rule:266530: Target value: \"POST\" (Variable: REQUEST_METHOD)"
+            );
+            let result = events
+                .iter()
+                .position(|(_, _, event)| event.starts_with("rule_evaluated:phase:1:rule:266530:"))
+                .unwrap();
+            let target = events
+                .iter()
+                .position(|(_, _, event)| event.contains("Target value:"))
+                .unwrap();
+            assert!(target < result);
+            assert!(
+                !events.iter().any(
+                    |(_, _, event)| event.contains("266531") && event.contains("Target value:")
+                )
+            );
+        }
+    }
+}
+
+#[test]
+fn ordinary_method_target_value_escapes_non_utf8_bytes_without_lossy_aliasing() {
+    let trace = Trace::default();
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq x\" \"id:266532,phase:1,pass,nolog\"\n")
+        .unwrap()
+        .with_phase_observer(trace.clone())
+        .with_debug_observation_level(DebugObservationLevel::RuleProcessing);
+    let method = [0xff, b'x'];
+    let mut tx = rules.transaction(Request::with_uri(&method, b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let events = trace.0.lock().unwrap();
+    let target = events
+        .iter()
+        .find(|(_, _, event)| event.contains("Target value:"))
+        .unwrap();
+    assert_eq!(
+        target.2,
+        r#"rule:266532: Target value: "\\xffx" (Variable: REQUEST_METHOD)"#
+    );
 }
 const SOURCE: &str = include_str!("../../../../verification/operator-dispatch/garden.conf");
 fn started(id: u64, target: &str, selection: &str, length: usize) -> String {
@@ -76,6 +146,16 @@ fn public_garden_reproducer_order_levels_borrowing_effects_and_isolation() {
             ] {
                 if level != DebugObservationLevel::Off {
                     expected.push((id, 4, started(rule, family, selection, len)));
+                    if level == DebugObservationLevel::RuleProcessing && rule == 266502 {
+                        let method = if matched { "GET" } else { "POST" };
+                        expected.push((
+                            id,
+                            9,
+                            format!(
+                                "rule:266502: Target value: {method:?} (Variable: REQUEST_METHOD)"
+                            ),
+                        ));
+                    }
                     expected.push((
                         id,
                         4,
