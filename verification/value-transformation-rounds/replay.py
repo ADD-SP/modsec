@@ -8,7 +8,9 @@ import subprocess
 def equivalent(native, rust, exits):
     return (all(code == 0 for code in exits.values()) and native == rust
             and native.startswith(b'LOAD\tOK\n')
-            and sum(line.startswith(b'STAGE\t') for line in native.splitlines()) == 10)
+            and [line for line in native.splitlines() if line.startswith(b'STAGE\t')]
+            == [f'STAGE\t{i}\t{p}\t1\t0\t0\t200'.encode()
+                for i in range(2) for p in range(1, 6)])
 
 
 def cases():

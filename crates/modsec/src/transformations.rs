@@ -1763,7 +1763,8 @@ mod tests {
     #[test]
     fn multimatch_rounds_follow_application_signals_not_distinct_bytes() {
         use Transformation::*;
-        let cases: &[(&[u8], &[Transformation], &[&[u8]])] = &[
+        type RoundCase<'a> = (&'a [u8], &'a [Transformation], &'a [&'a [u8]]);
+        let cases: &[RoundCase<'_>] = &[
             (b"fern", &[Lowercase, Lowercase], &[b"fern"]),
             (
                 b"fern",

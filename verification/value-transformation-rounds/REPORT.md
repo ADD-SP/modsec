@@ -113,3 +113,26 @@ chains/negation/unions/target-update compatibility beyond existing regressions;
 persistence, audit, performance, formal random counts, full official/CRS tests,
 coverage thresholds, or final acceptance. T-2910/T-2915 owners confirmed their
 edits are disjoint. No self-closure of any Gap is requested.
+
+### Check outcome ledger
+
+- **Build**, `63dd2864990c3f8f0840ed1804c9c996ce5d0a98`: clean uncached
+  `CARGO_NET_OFFLINE=true cargo build -p modsec --lib --locked`, passed; artifact
+  `74a2e0fa-8eed-40ef-acbc-a8b6cf0e9bda`.
+- **Workspace tests**, same revision, inherited config:
+  `CARGO_NET_OFFLINE=true cargo test --workspace --locked`, passed;
+  job `job-0000000000005048`, output
+  `e189ff30-553e-4018-908f-79ecced870e8`. Includes §2.1 and existing regressions.
+- **Clippy**, same job/revision: failed only on the new unit fixture tuple's
+  `type_complexity`; fixed with a local type alias, no lint suppression or
+  production change. Rerun `CARGO_NET_OFFLINE=true cargo clippy --workspace
+  --all-targets --locked -- -D warnings` passed; artifact
+  `d9767d80-eb55-4636-8905-9fd946e725c1`. Targeted `--lib multimatch_` rerun 2/2.
+  Earlier workspace/build results are reused for identical production code.
+- **Formatting**, nightly `cargo +nightly fmt --all -- --check`, passed in that
+  job; rerun after the local alias/comparator validation update also required.
+- **Comparator**, Python unittest: known-answer and five fault paths passed;
+  the final validator additionally requires exact ordered (transaction, phase,
+  result, intervention) records, not just ten arbitrary stage lines.
+- **Coverage**: no new llvm-cov measurement; no threshold claim. Full corpus,
+  formal random and independent safety validation remain outside author checks.
