@@ -235,3 +235,37 @@ coverage or exhaustive-conformance claim. Existing original evidence and open
 residual Gaps remain unchanged. Contribution dependency and affected-object
 inventories are unchanged; independently reassess baseline integration and
 per-object Safety on the newly published exact head before merging.
+
+## Integration follow-up: main 76eb179f
+
+In response to merger blocker 7834547661, fetched actual main
+`76eb179f4bd72b3ab0df65c68835918d9baace9c` and cleanly merged it at
+`5a82eed6149683536cbc3c313ab5e300b88be60a`. No manual resolution or new
+production edit was needed. This includes #1373's named-header traversal,
+regex capture snapshots and successful multiMatch round-message scheduling,
+plus the body error fields and request-body submission changes. These are
+material evaluator neighbors, so the previous integrated test results are not
+claimed as sufficient for this revision. Incremental checks are being rerun.
+
+Inspection of the main-relative diff confirms ordinary combined ARGS retains
+its `!is_chain && !multi_match` gate. #1373's broadened capture update and round
+message paths apply to multiMatch; this contribution's candidate-major ordinary
+TX path and capture snapshots remain separate. Main's chain-member count regex
+change is outside the non-chain predicate. Request-body diagnostic fields flow
+through unchanged; valid form handling remains covered by the combined fixtures.
+No target, input, expected snapshot or Gap status is changed by this integration.
+
+Contribution §6.2 inventory remains: no added/upgraded direct, transitive, build,
+development or native dependency; Cargo.lock unchanged by integration. Main's
+Cargo.toml addition registers a verification example, not a dependency. The
+opening 'production unchanged' statement refers to this contribution only, not
+the integrated main delta. §6.4 direct safe objects remain
+`modsec::evaluate::{ordinary_bare_combined_values,request_headers}` and reused
+`argument_context_indices`. Indirect changed selected TX/capture bytes may reach
+`modsec::detector::{detect_sqli,detect_xss}`, extern declarations
+`modsec_detect_sqli/modsec_detect_xss`, detector_abi.c and vendored libinjection.
+No new/modified unsafe block, fn, impl, ABI, borrowing or threading contract.
+Existing dependency PCRE2/XML/nix contracts are unchanged. GeoDatabase open,
+lookup, drop and unsafe Send/Sync remain outside this contribution's reachability
+change. Previous Safety reports remain historical evidence only; exact-head
+incremental review and per-object Safety reassessment will be requested via Driver.
