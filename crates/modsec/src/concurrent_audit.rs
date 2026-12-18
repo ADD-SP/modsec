@@ -866,6 +866,14 @@ impl Transaction<'_, '_> {
     ///
     /// Serialization, authorization, record-write and index-write errors retain
     /// their existing error-return behavior. Host-owned explicit sinks are unchanged.
+    ///
+    /// Retention is independent of `SecDebugLogLevel`. Native's corresponding
+    /// record-creation message is a level-1 debug event, not a parser error or a
+    /// failed logging return. With no debug sink (or level 0) it is not printed;
+    /// this typed host view still preserves the error. The library never prints
+    /// these errors to stdout/stderr. A regular file at StorageDir itself is
+    /// accepted during initialization and fails here, unlike a file blocking
+    /// StorageDir's parent, which produces an initialization diagnostic.
     pub fn configured_audit_runtime_diagnostics(&self) -> &[ConcurrentAuditError] {
         &self.configured_audit_runtime_diagnostics
     }
