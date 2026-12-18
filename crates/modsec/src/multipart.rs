@@ -51,7 +51,8 @@ fn parse_into<'a>(
     parsed: &mut ParsedMultipart<'a>,
 ) -> Result<(), MultipartError> {
     let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
-    let strict_error = parameter_has_leading_value_space(content_type, b"boundary");
+    let strict_error =
+        boundary.starts_with(b"\"") || parameter_has_leading_value_space(content_type, b"boundary");
     let quoted_boundary = boundary.starts_with(b"\"");
     let boundary = match boundary.strip_prefix(b"\"") {
         Some(quoted) => quoted
