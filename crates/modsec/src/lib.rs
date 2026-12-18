@@ -176,6 +176,7 @@ fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) ->
     }
 }
 pub mod clock;
+pub mod concurrent_audit;
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
