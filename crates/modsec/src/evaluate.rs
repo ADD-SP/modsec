@@ -688,6 +688,20 @@ impl<'a> RuleDebugTrace<'a> {
         );
     }
 
+    // Render the public native result wording from the completed predicate,
+    // before actions run. Keep attribution in the same record; do not infer
+    // results from retained messages or replay an operator for diagnostics.
+    fn ordinary_condition_returned(&mut self, rule_id: u64, matched: bool) {
+        self.emit(
+            4,
+            &format!(
+                "rule_result:phase:{}:rule:{rule_id}: Rule returned {}.",
+                self.phase,
+                u8::from(matched)
+            ),
+        );
+    }
+
     fn unconditional_started(&mut self, id: u64) {
         self.emit(
             4,
@@ -4431,6 +4445,11 @@ pub(super) fn request_headers(
                 };
                 if diagnostic_started && let Some(trace) = rule_outcomes.as_deref_mut() {
                     trace.condition_returned(diagnostic_id, member_position, leaf_matches);
+                }
+                if ordinary_debug_rule(rule)
+                    && let Some(trace) = rule_outcomes.as_deref_mut()
+                {
+                    trace.ordinary_condition_returned(rule.id, leaf_matches);
                 }
                 if !leaf_matches {
                     if member_capture && chain_member {

@@ -1,0 +1,127 @@
+{
+  "sha": "1626a2321fbeccfc714d5b1bdc85815c0a324939",
+  "command": [
+    "verification/modsecurity-regression/paired.py",
+    "verification/ordinary-rule-results/inputs",
+    "--execute-file",
+    "fault-control.json",
+    "--rust",
+    "target/debug/modsec-reference-regression-replay",
+    "--output",
+    "/tmp/t2910-fault-current"
+  ],
+  "files": [
+    {
+      "source": "fault-control.json",
+      "sha256": "478dc35cdf91396f2ca087321f89b553d3a626f84c1d688bcd0f9e2658fc4c9e",
+      "status": "supported",
+      "original": 1,
+      "supported": 1,
+      "failed": 0,
+      "case_failures": []
+    },
+    {
+      "source": "operator-UnconditionalMatch.json",
+      "sha256": "e6ac090e2777eb8866a7b3299b566d428bc691269f6ac96763ac8293e1010a63",
+      "status": "supported",
+      "original": 1,
+      "supported": 1,
+      "failed": 0,
+      "case_failures": []
+    },
+    {
+      "source": "operator-validate-byte-range.json",
+      "sha256": "5573bb07357f3e16dc8e2063ab771dac360e8f72db54c90f14fe01d225a90a50",
+      "status": "supported",
+      "original": 1,
+      "supported": 1,
+      "failed": 0,
+      "case_failures": []
+    },
+    {
+      "source": "synthetic-phases.json",
+      "sha256": "7c6196eb065e61f0866be7c9882ced54901a12e7a14c55773436be217123aa07",
+      "status": "supported",
+      "original": 10,
+      "supported": 10,
+      "failed": 0,
+      "case_failures": []
+    }
+  ],
+  "unknown_selected_files": [],
+  "source_archive_sha256": "f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50",
+  "cargo_lock_sha256": "3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124",
+  "rust_binary_sha256": "9cd0d51c4beead915da5ff58bd517b897319d612aa231cccac4d93bb5cb7dd97",
+  "native_binary_sha256": "f2ea71fd5b9c1e73fef303c1844739cd40d4a03f249772fb944f7d25b4f5305b",
+  "native_build": [
+    "g++",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "/workspace/verification/modsecurity-regression/native.cpp",
+    "-I/usr/local/include",
+    "-lmodsecurity",
+    "-o",
+    "/tmp/t2910-fault-current/native"
+  ],
+  "pcre_build": [
+    "g++",
+    "-std=c++17",
+    "-DMODSECURITY_REG_PREDICATES",
+    "/workspace/verification/reference-regression/pcre_match.cpp",
+    "-lpcre2-8",
+    "-o",
+    "/tmp/t2910-fault-current/pcre-match"
+  ],
+  "sources": {
+    "verification/modsecurity-regression/full_inventory.py": "c3b6bbd3e9c822f40c19c25a6434731da90673358a5f806177f721af5199986f",
+    "verification/modsecurity-regression/paired.py": "40f7d49bbbbf52268d01552c70441dcc368f21375d0406c953a3e3e6bc1c809b",
+    "verification/modsecurity-regression/native.cpp": "f2852441f8056e3b09c65c0a4e5f6bd0137ad59f74b48d7892a7c9908d21b5e9",
+    "verification/modsecurity-regression/execute.py": "e935e2a162ffcbb4968cf71e6e7d34bf651da830f5fc65762a96eeeb2bfa2675",
+    "verification/modsecurity-regression/adapt.py": "d1b2c4b500ef5c35d2164cbca499ff570901bd2e91c9a26382e72c32da9b8ec1",
+    "verification/modsecurity-regression/observations.py": "4e0ea08867151c51faff602bd60e750f1d64bb156bf0601832333bde0c0d1af8",
+    "verification/reference-regression/run_rust_batch.py": "3335a04ffb2c31d658526b4155f3adb135b23b1e1de428accec405a02f30ab9e",
+    "verification/reference-regression/run_batch.py": "fb58f0c4db7b0b9610ab24ab1a57e819af63299ed7a69f11fd5de51516b1de73",
+    "verification/reference-regression/rust-replay/src/main.rs": "b6310502579e9a2e90622e29354fe6e6bd72aaadd0180c60ec7f75a1f29e8a0a",
+    "verification/reference-regression/pcre_match.cpp": "53e4da92c60a65335c8cbb681ec62e259facf98a0055951440c80ba8a0ff05c1"
+  },
+  "environment": {},
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "native_linkage": "\tlinux-vdso.so.1 (0x00007fff5fd9a000)\n\tlibmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000071f937c24000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000071f9379ba000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000071f93798d000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000071f937799000)\n\tlibcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000071f9376a7000)\n\tlibGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000071f937669000)\n\tlibxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000071f9374b1000)\n\tliblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000071f93746d000)\n\tlibpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000071f9373be000)\n\tlibmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000071f9373b7000)\n\tlibfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000071f9373ae000)\n\tlibyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000071f9373a2000)\n\t/lib64/ld-linux-x86-64.so.2 (0x000071f937eb0000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000071f9372b2000)\n\tlibnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000071f937288000)\n\tlibnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000071f937256000)\n\tlibidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000071f937221000)\n\tlibrtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000071f937203000)\n\tlibssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000071f9371ba000)\n\tlibpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000071f9371a6000)\n\tlibssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000071f937096000)\n\tlibcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000071f936a58000)\n\tlibgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000071f936a00000)\n\tlibldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000071f93699c000)\n\tliblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000071f93698b000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000071f9368c1000)\n\tlibbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000071f9368b3000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000071f936893000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000071f936860000)\n\tlibunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000071f936678000)\n\tlibgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000071f93644f000)\n\tlibhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000071f936404000)\n\tlibnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000071f9363ae000)\n\tlibgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000071f936322000)\n\tlibkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000071f93624a000)\n\tlibk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000071f93621c000)\n\tlibcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000071f936216000)\n\tlibkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000071f936208000)\n\tlibsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000071f9361ea000)\n\tlibbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000071f9361c7000)\n\tlibp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000071f936026000)\n\tlibtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000071f936010000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000071f936009000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000071f935ff6000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000071f935fe9000)\n",
+  "native_version": "3.0.17",
+  "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.41",
+  "summary": {
+    "inventory_records": 13,
+    "paired_attempts": 1,
+    "side_assertions": {
+      "native": {
+        "failed": 1
+      },
+      "rust": {
+        "failed": 1
+      }
+    },
+    "assertion_checks": {
+      "native": {
+        "explicit:passed": 1,
+        "explicit:failed": 1,
+        "upstream_default:passed": 3
+      },
+      "rust": {
+        "explicit:passed": 1,
+        "explicit:failed": 1,
+        "upstream_default:passed": 3
+      }
+    },
+    "holds": {
+      "partial_observables_not_full_compatibility": 1,
+      "not_selected_offline_scope": 12
+    },
+    "comparisons": {
+      "{\"classified_retained_messages\": \"same\", \"coverage\": \"partial\", \"http_status\": \"same\", \"load_acceptance\": \"same\", \"native_phase_returns\": [1, 1, 1, 1, 1, 1, 1], \"ordinary_message_mapping\": \"public_effective_decision_and_full_record_phase_association\", \"ordinary_retained_message_phase_ids_and_payloads\": \"same\", \"phase_interventions\": \"same\", \"rust_phase_returns\": \"typed Outcome; no native integer equivalence assumed\", \"uncompared\": [\"complete debug/error/audit semantics\", \"captures and collections not exposed to later rules or host\", \"severity/version/revision metadata and disruptive message records\", \"connection/URI separate return values\"]}": 1
+    },
+    "completion_claim": false
+  }
+}
