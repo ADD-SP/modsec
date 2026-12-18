@@ -14,8 +14,8 @@ fn explicit_env_values_reach_sqli_and_xss_detector_callers() {
 
     for value in [&b"x"[..], &b""[..]] {
         let environment = [(b"SAFE_SYNTHETIC".as_slice(), value)];
-        let mut tx = rules
-            .transaction(Request::with_uri(b"GET", b"/").with_environment(&environment));
+        let mut tx =
+            rules.transaction(Request::with_uri(b"GET", b"/").with_environment(&environment));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     }
 
@@ -23,9 +23,8 @@ fn explicit_env_values_reach_sqli_and_xss_detector_callers() {
     std::thread::scope(|scope| {
         scope
             .spawn(|| {
-                let mut tx = rules.transaction(
-                    Request::with_uri(b"GET", b"/").with_environment(&environment),
-                );
+                let mut tx = rules
+                    .transaction(Request::with_uri(b"GET", b"/").with_environment(&environment));
                 assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
             })
             .join()
@@ -44,7 +43,6 @@ fn explicit_env_value_reaches_geo_lookup_caller() {
         ))
         .unwrap();
     let environment = [(b"SAFE_ADDRESS".as_slice(), b"192.0.2.1".as_slice())];
-    let mut tx = rules
-        .transaction(Request::with_uri(b"GET", b"/").with_environment(&environment));
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_environment(&environment));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
