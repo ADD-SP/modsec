@@ -14,6 +14,8 @@ FILES = [
     'host/entrypoint.d/configure-rules.v4.conf', 'host/modsecurity/setup.conf',
     'host/modsecurity/modsecurity.conf', 'host/modsecurity/modsecurity-override.conf',
     'host/modsecurity/crs-setup.conf', 'host/oracle-load.txt',
+    'host/entrypoint.d/20-envsubst-on-templates.sh',
+    'host/entrypoint.d/90-copy-modsecurity-config.sh',
 ]
 
 def digest(path):
@@ -43,12 +45,32 @@ def prepare(root):
     start = (root / 'host/entrypoint.d/95-configure-rules.sh').read_text() if (root / 'host/entrypoint.d/95-configure-rules.sh').exists() else ''
     setup = root / 'host/modsecurity/setup.conf'
     setup_text = setup.read_text() if setup.exists() else ''
+    # This is the literal, hash-bound template topology. Keep it distinct from
+    # a runtime expansion: the pinned reference has no generated container tree.
+    topology = []
+    for line in setup_text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith('Include '):
+            topology.append(stripped.removeprefix('Include ').strip())
+    config_facts = {}
+    for rel in ('host/modsecurity/modsecurity.conf',
+                'host/modsecurity/modsecurity-override.conf',
+                'host/modsecurity/crs-setup.conf'):
+        p = root / rel
+        if p.is_file():
+            directives = []
+            for line in p.read_text().splitlines():
+                stripped = line.strip()
+                if stripped and not stripped.startswith('#') and stripped.split(None, 1)[0].startswith('Sec'):
+                    directives.append(stripped)
+            config_facts[rel] = directives
     # Preserve facts separately from claims about the transformed runtime tree.
     values = {'environment.MODSEC_RULE_ENGINE': env.get('MODSEC_RULE_ENGINE'),
               'environment.BLOCKING_PARANOIA': env.get('BLOCKING_PARANOIA'),
               'startup.rule_engine_is_transformed_by_95_configure_rules': 'MODSEC_RULE_ENGINE' in start,
-              'setup.include_order': [line.strip()[8:] for line in setup_text.splitlines()
-                                      if line.strip().startswith('Include ')]}
+              'setup.template_include_order': topology,
+              'source_configuration_directives': config_facts,
+              'engine_mode_is_not_derived_from_blocking_paranoia': True}
     unresolved += [
         {'field': 'generated setup_conf_path contents', 'reason': 'startup 90-copy/20-envsubst/95-configure-rules transformations are not materialized; template substitution inputs and generated tree are not pinned here'},
         {'field': 'complete effective include expansion', 'reason': 'include targets, wildcard expansion, plugins and runtime filesystem ordering are not captured by the host setup template'},
