@@ -214,7 +214,7 @@ peg::parser! {
         rule recommended_directive() =
             // PEG ordered choice commits to the first successful literal. Put
             // longer keywords first so a shared prefix cannot steal a token.
-            "SecAuditLogStorageDir" / "SecAuditLogFileMode" / "SecAuditLogDirMode" / "SecAuditLog2" / "SecAuditLogRelevantStatus" / "SecDebugLogLevel" / "SecDebugLog" / "SecRequestBodyJsonDepthLimit" /
+            "SecAuditLogStorageDir" / "SecAuditLogFileMode" / "SecAuditLogDirMode" / "SecAuditLog2" / "SecAuditLogRelevantStatus" / "SecDebugLogLevel" / "SecDebugLog" / "SecUploadFileMode" / "SecRequestBodyJsonDepthLimit" /
             "SecRuleUpdateTargetByTag" / "SecRuleUpdateTargetById" / "SecRuleUpdateTargetByMsg" /
             "SecRuleRemoveByTag" / "SecRuleRemoveByMsg" /
             "SecRuleRemoveById" /
@@ -224,7 +224,7 @@ peg::parser! {
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / component_signature_keyword() /
             "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" / audit_log_format_keyword() /
-            "SecTmpSaveUploadedFiles" / "SecUploadDir" / "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
+            "SecTmpSaveUploadedFiles" / "SecUploadKeepFiles" / "SecUploadDir" / "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
             pcre_match_limit_keyword() / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
@@ -458,6 +458,8 @@ pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
         "SecAuditLogDirMode",
         "SecAuditLog2",
         "SecTmpSaveUploadedFiles",
+        "SecUploadKeepFiles",
+        "SecUploadFileMode",
         "SecUploadDir",
         "SecRequestBodyAccess",
         "SecRequestBodyLimit",
