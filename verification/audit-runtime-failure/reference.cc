@@ -7,7 +7,7 @@
 #include <iostream>
 #include <sstream>
 int main(int argc, char **argv) {
-    if (argc != 3) return 2;
+    if (argc != 4) return 2;
     std::ifstream input(argv[1]);
     std::string config((std::istreambuf_iterator<char>(input)), {});
     modsecurity::ModSecurity engine;
@@ -21,6 +21,9 @@ int main(int argc, char **argv) {
         std::cout << "TX " << id << " connection=" << tx.processConnection("192.0.2.1", 1234, "192.0.2.2", 80)
                   << " uri=" << tx.processURI("/garden", "GET", "1.1")
                   << " headers=" << tx.processRequestHeaders() << " logging=" << tx.processLogging() << "\n";
+        if (std::string(argv[3]) == "repeat" && std::string(id) == "apple") {
+            std::cout << "REPEAT " << tx.processLogging() << "\n";
+        }
     }
     for (const auto &entry : std::filesystem::recursive_directory_iterator(argv[2])) {
         std::cout << "ENTRY " << entry.path().lexically_relative(argv[2]).string()

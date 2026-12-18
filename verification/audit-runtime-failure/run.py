@@ -36,7 +36,7 @@ try:
                 elif case == "directory-record":
                     minute.mkdir(parents=True, exist_ok=True)
                     (minute / (stamp.strftime("%Y%m%d-%H%M%S") + "-apple")).mkdir()
-            result = subprocess.run([exe, str(conf), str(root)], capture_output=True, text=True, timeout=20)
+            result = subprocess.run([exe, str(conf), str(root), "single" if case == "healthy" else "repeat"], capture_output=True, text=True, timeout=20)
             if abs(time.time() - start) > 50:
                 raise RuntimeError("clock window exhausted; evidence invalid")
             (out / f"{case}-{side}.txt").write_text(f"EXIT {result.returncode}\n{result.stdout}STDERR\n{result.stderr}")
