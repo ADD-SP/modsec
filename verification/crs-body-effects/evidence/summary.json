@@ -1,0 +1,1260 @@
+{
+  "baseline": {
+    "transactions": 12,
+    "differences": [
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "json",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "json",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "json",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  },
+  "access-off": {
+    "transactions": 10,
+    "differences": [
+      {
+        "key": [
+          "SUBMIT",
+          "eight"
+        ],
+        "native": [
+          "eight",
+          "8",
+          "0"
+        ],
+        "rust": [
+          "eight",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "fresh"
+        ],
+        "native": [
+          "fresh",
+          "10",
+          "0"
+        ],
+        "rust": [
+          "fresh",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "html"
+        ],
+        "native": [
+          "html",
+          "11",
+          "0"
+        ],
+        "rust": [
+          "html",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "nine"
+        ],
+        "native": [
+          "nine",
+          "9",
+          "0"
+        ],
+        "rust": [
+          "nine",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "parameter"
+        ],
+        "native": [
+          "parameter",
+          "10",
+          "0"
+        ],
+        "rust": [
+          "parameter",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "plain"
+        ],
+        "native": [
+          "plain",
+          "10",
+          "0"
+        ],
+        "rust": [
+          "plain",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "xml"
+        ],
+        "native": [
+          "xml",
+          "19",
+          "0"
+        ],
+        "rust": [
+          "xml",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "eight",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "eight",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "eight",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "fresh",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "fresh",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "fresh",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "html",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "html",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "html",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "json",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "json",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "json",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "nine",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "nine",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "nine",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "parameter",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "parameter",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "parameter",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "plain",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "plain",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "plain",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "xml",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "xml",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "xml",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  },
+  "access-final-on": {
+    "transactions": 10,
+    "differences": [
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "json",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "json",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "json",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  },
+  "limit-partial": {
+    "transactions": 10,
+    "differences": [
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "json",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "json",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "json",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  },
+  "limit-final": {
+    "transactions": 10,
+    "differences": [
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "json",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "json",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "json",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  },
+  "mime-add-json": {
+    "transactions": 10,
+    "differences": [
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  },
+  "mime-clear": {
+    "transactions": 10,
+    "differences": [
+      {
+        "key": [
+          "SUBMIT",
+          "eight"
+        ],
+        "native": [
+          "eight",
+          "8",
+          "0"
+        ],
+        "rust": [
+          "eight",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "fresh"
+        ],
+        "native": [
+          "fresh",
+          "10",
+          "0"
+        ],
+        "rust": [
+          "fresh",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "html"
+        ],
+        "native": [
+          "html",
+          "11",
+          "0"
+        ],
+        "rust": [
+          "html",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "json"
+        ],
+        "native": [
+          "json",
+          "16",
+          "0"
+        ],
+        "rust": [
+          "json",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "missing"
+        ],
+        "native": [
+          "missing",
+          "10",
+          "0"
+        ],
+        "rust": [
+          "missing",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "nine"
+        ],
+        "native": [
+          "nine",
+          "9",
+          "0"
+        ],
+        "rust": [
+          "nine",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "parameter"
+        ],
+        "native": [
+          "parameter",
+          "10",
+          "0"
+        ],
+        "rust": [
+          "parameter",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "plain"
+        ],
+        "native": [
+          "plain",
+          "10",
+          "0"
+        ],
+        "rust": [
+          "plain",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "SUBMIT",
+          "xml"
+        ],
+        "native": [
+          "xml",
+          "19",
+          "0"
+        ],
+        "rust": [
+          "xml",
+          "0",
+          "0"
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "eight",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "eight",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "eight",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "fresh",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "fresh",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "fresh",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "html",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "html",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "html",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "json",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "json",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "json",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "nine",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "nine",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "nine",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "parameter",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "parameter",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "parameter",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "plain",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "plain",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "plain",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "xml",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "xml",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "xml",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  },
+  "mime-clear-add": {
+    "transactions": 10,
+    "differences": [
+      {
+        "key": [
+          "VALUE",
+          "eight",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "eight",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "eight",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "fresh",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "fresh",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "fresh",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "html",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "html",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "html",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "json",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "json",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "json",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "nine",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "nine",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "nine",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "parameter",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "parameter",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "parameter",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "plain",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "plain",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "plain",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "xml",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "xml",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "xml",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  },
+  "response-reject": {
+    "transactions": 10,
+    "differences": [
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "fresh",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "fresh",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "fresh",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "html",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "html",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "html",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "json",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "json",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "json",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "nine",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "nine",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "nine",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "parameter",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "parameter",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "parameter",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "plain",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "plain",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "plain",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "xml",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "xml",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "xml",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  },
+  "action-final-partial": {
+    "transactions": 10,
+    "differences": [
+      {
+        "key": [
+          "VALUE",
+          "empty",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "empty",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "empty",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "json",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "json",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "json",
+          "RESPONSE_BODY",
+          ""
+        ]
+      },
+      {
+        "key": [
+          "VALUE",
+          "missing",
+          "RESPONSE_BODY"
+        ],
+        "native": [
+          "missing",
+          "RESPONSE_BODY",
+          "-"
+        ],
+        "rust": [
+          "missing",
+          "RESPONSE_BODY",
+          ""
+        ]
+      }
+    ]
+  }
+}

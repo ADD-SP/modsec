@@ -59,13 +59,10 @@ fn shared_observer_correlates_interleaved_normal_terminal_and_error_events() {
         }
     );
 
-    let error_rules = Engine
+    let error = Engine
         .load("SecRuleEngine On\nSecAction \"id:884,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n")
-        .unwrap()
-        .with_phase_observer(observer.clone());
-    let mut error = error_rules.transaction(Request::new("GET"));
-    let eid = error.observer_transaction_id();
-    assert!(error.process_request_headers().is_err());
+        .expect_err("unknown assignment variables fail during load");
+    assert_eq!(error.line(), 2);
 
     let events = observer.0.lock().unwrap();
     for (id, method_matched) in [(aid, true), (bid, false)] {
@@ -147,30 +144,8 @@ fn shared_observer_correlates_interleaved_normal_terminal_and_error_events() {
     );
     assert!(events.iter().any(|e| matches!(e, Event::Rule(r) if r.transaction_id == tid && r.phase == 1 && r.rule.rule_id == 883 && r.rule.matched && r.rule.intervention == Some(403))));
 
-    let error_events: Vec<_> = events
-        .iter()
-        .filter_map(|e| match e {
-            Event::Phase(p) if p.transaction_id == eid => Some(p.phase),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(
-        error_events,
-        vec![
-            PhaseEvent {
-                phase: 1,
-                boundary: PhaseBoundary::Started,
-                result: None
-            },
-            PhaseEvent {
-                phase: 1,
-                boundary: PhaseBoundary::Finished,
-                result: Some(PhaseResult::Error)
-            },
-        ]
-    );
     assert!(events.iter().all(|event| match event {
-        Event::Phase(p) => [aid, bid, tid, eid].contains(&p.transaction_id),
-        Event::Rule(r) => [aid, bid, tid, eid].contains(&r.transaction_id),
+        Event::Phase(p) => [aid, bid, tid].contains(&p.transaction_id),
+        Event::Rule(r) => [aid, bid, tid].contains(&r.transaction_id),
     }));
 }

@@ -6,7 +6,7 @@
 `initial-profile-manifest.json` 声明（包括规范化声明摘要、按序 28 个文件摘要及末尾五项设置）。运行
 `python3 verification/crs_offline/fixed_declaration.py` 和
 `python3 -m unittest discover -s verification/crs_offline -p 'test_fixed_declaration.py'`。
-此工具只验证固定本地元数据；不提供可选路径加载、不读取被包含的 CRS 文件，也不证明上游来源、原生读取、实际加载或后续阶段使用。生成根与测试框架声明保持独立。本检出中没有提供 CRS 树及其来源证明，因此无法重新核验源文件字节。此元数据检查不依赖 YAML/PyYAML。
+此工具只验证固定本地元数据；不提供可选路径加载、不读取被包含的 CRS 文件，也不证明原生读取、实际加载或后续阶段使用。生成根与测试框架声明保持独立。本工作器另提供 `/opt/crs-reference` 离线材料；`profile.json` 声明 CRS 版本、归档摘要和固定提交，`SHA256SUMS` 可用 `python3 -I /opt/crs-reference/verify.py` 检查。`/opt/owasp-crs-4.31.0` 导出目录没有 `.git`，实测树指纹为 `994c0c04d75d1634eb18c9f6dbacc62d685c98a55e9ea0a26e8d4be59fdac2cc`（682 个文件）；该摘要不能单独证明与固定提交对应，故 `source_provenance.py` 仍给出 `held_provenance_unverified`。离线材料还含有哈希固定的 go-ftw 2.3.0 与 Albedo 0.3.0 源码，但其存在不等于任何阶段的引擎结果。此元数据检查不依赖 YAML/PyYAML。
 
 ## replay 源身份（仅本地合成验证）
 

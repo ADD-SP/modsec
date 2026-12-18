@@ -96,6 +96,7 @@ pub struct Request<'a> {
     multipart_arguments: Option<&'a [OwnedArgument<'a>]>,
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
     multipart_boundary_quoted: Option<bool>,
+    multipart_strict_error: Option<bool>,
     multipart_unmatched_boundary: Option<u8>,
     multipart_file_sizes: Option<&'a [(Vec<u8>, usize)]>,
     multipart_file_metadata: Option<&'a [UploadMetadata<'a>]>,
@@ -134,6 +135,7 @@ impl<'a> Request<'a> {
             multipart_arguments: None,
             multipart_part_headers: None,
             multipart_boundary_quoted: None,
+            multipart_strict_error: None,
             multipart_unmatched_boundary: None,
             multipart_file_sizes: None,
             multipart_file_metadata: None,
@@ -321,6 +323,13 @@ impl<'a> Request<'a> {
     }
     pub(crate) fn with_multipart_boundary_quoted(mut self, quoted: bool) -> Self {
         self.multipart_boundary_quoted = Some(quoted);
+        self
+    }
+    pub(crate) fn multipart_strict_error(&self) -> Option<bool> {
+        self.multipart_strict_error
+    }
+    pub(crate) fn with_multipart_strict_error(mut self, value: bool) -> Self {
+        self.multipart_strict_error = Some(value);
         self
     }
     pub(crate) fn multipart_unmatched_boundary(&self) -> Option<u8> {

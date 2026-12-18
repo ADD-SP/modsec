@@ -601,8 +601,9 @@ fn validate_retained_text(
     Ok(())
 }
 
-/// Assignment RHS preserves the engine's runtime handling of bare variable
-/// names, while dotted/colon-qualified families are admitted at load time.
+/// Assignment RHS macro names are compiled at load time, as in native
+/// ModSecurity. A recognized variable may still fail later while resolving
+/// (for example, a phase-dependent value); only an unknown name is rejected.
 fn validate_assignment_macro_families(
     value: &str,
     line: usize,
@@ -615,8 +616,8 @@ fn validate_assignment_macro_families(
         let after = &rest[start + 2..];
         let Some(end) = after.find('}') else { break };
         let selector = &after[..end];
-        if selector.contains(['.', ':']) {
-            let macro_text = &rest[start..start + end + 3];
+        let macro_text = &rest[start..start + end + 3];
+        if selector.contains(['.', ':']) || !crate::variables::supports_name(selector) {
             validate_retained_text(macro_text, line, variables, true)?;
         }
         rest = &after[end + 1..];
@@ -3627,6 +3628,7 @@ pub(super) fn compile(
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
+                                    | "AUTH_TYPE"
                                     | "XML"
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"

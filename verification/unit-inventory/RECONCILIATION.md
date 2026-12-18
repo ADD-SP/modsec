@@ -1,8 +1,12 @@
-# Fixed-SHA UNIT occurrence reconciliation (T-2844)
+# UNIT occurrence reconciliation and current-checkout provenance (T-2844/T-2955)
 
-Engine/adapters: `f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284`.
-This is a verification-only increment. No original input, expectation, engine,
-dependency or lockfile is changed. [中文](RECONCILIATION.zh-CN.md).
+The T-2844 archived adapter measurements were captured on engine/adapters
+`f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284`. Later verification-only code binds
+each newly produced receipt to the exact checkout recorded by that reproduction
+and requires it to equal current `HEAD`; it does not claim that the present
+engine is the historical fixed revision. `fixed_engine_revision` is null for
+these current-checkout results. No original input or expectation is changed.
+[中文](RECONCILIATION.zh-CN.md).
 
 ## Reproduction
 
@@ -24,10 +28,13 @@ and recomputes assertions/comparisons. It rejects duplicate/orphan identities,
 changed originals, request substitution and forged derived observations. Missing
 rows remain declared/unavailable. Its KATs cover these controls, shared failed
 assertions, immutable retained originals and indeterminate-conversion nonexecution.
-The producing checkout and current engine/adapter paths must equal the fixed
-revision; verification-only descendants are accepted, production changes are not.
+At replay time the source-producing checkout must equal current `HEAD`, as
+recorded in the reproduction log. Do not reinterpret the older T-2844 numbers as
+measurements of a newer engine. A new run on a newer checkout is separately
+identified by its own source and producing-revision receipts; no fixed historical
+engine equivalence is inferred.
 
-## Fresh fixed-version results
+## Archived T-2844 results (historical engine revision above)
 
 | Category | Declared | Paired actual agreement | Paired held | Native assertion pass / fail / held | Rust assertion pass / fail / held |
 |---|---:|---:|---:|---:|---:|

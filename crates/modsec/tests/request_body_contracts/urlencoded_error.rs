@@ -126,10 +126,26 @@ fn body_access_off_still_publishes_status_and_custom_separator_is_respected() {
 
 #[test]
 fn unrelated_missing_capability_and_syntax_errors_remain_distinct() {
-    let unsupported = Engine
-        .load("SecRule AUTH_TYPE \"@streq Basic\" \"id:281440,pass\"\n")
-        .unwrap_err();
-    assert_eq!(unsupported.kind(), LoadErrorKind::Unsupported);
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule AUTH_TYPE \"@streq Basic\" \"id:281440,phase:1,pass,nolog,setvar:tx.auth_seen=1\"\n")
+        .unwrap();
+    let authorization = [Header {
+        name: b"Authorization",
+        value: b"Basic synthetic-placeholder",
+    }];
+    let mut matching =
+        rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&authorization));
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(value(&matching, b"TX:auth_seen"), b"1");
+    let mut nonmatching = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        nonmatching.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(nonmatching.readback(b"TX:auth_seen").unwrap().is_none());
     for target in [
         "URLENCODED_ERROR:key",
         "&URLENCODED_ERROR:key",

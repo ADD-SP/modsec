@@ -640,17 +640,12 @@ mod assignment_prototype {
             assert_eq!(tx.messages()[0].logdata.as_deref(), Some("[]"));
             assert_eq!(*calls.lock().unwrap(), [b"FRUIT".to_vec()]);
         }
-        // Preserve the preexisting load/runtime boundary for unknown bare
-        // native names: they are not registered-missing values.
+        // Unknown bare names are rejected during compilation; a registered
+        // provider returning an empty value remains distinct.
         let unknown = Engine
             .load("SecAction \"id:175253,phase:1,pass,setvar:tx.fruit=%{UNKNOWN}\"")
-            .unwrap();
-        assert!(matches!(
-            unknown
-                .transaction(Request::new("GET"))
-                .process_request_headers(),
-            Err(modsec::TransactionError::State(_))
-        ));
+            .unwrap_err();
+        assert_eq!(unknown.line(), 1);
     }
 
     #[test]

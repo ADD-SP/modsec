@@ -1,0 +1,9 @@
+{
+  "revision": "f103cfbaaf369ddd2b9cf0aa242451afa7e4e74c",
+  "rust_binary_sha256": "1645b37623850adc203694c00bc5c1b308417f27f31bd8a3634402d88b5628ef",
+  "native_binary_sha256": "a3aa45cfaf360114f9684f253ad12fb6acc50400cfccdc05fb9d10eefac7e0c5",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "modsecurity_pkg_config": "3.0.17",
+  "large": true,
+  "scope": "ordinary local response bodies; no acceptance verdict"
+}

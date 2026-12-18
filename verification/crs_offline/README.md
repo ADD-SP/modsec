@@ -18,7 +18,13 @@ remain separate. The supplied CRS tree and its provenance are unavailable in
 this checkout, so source-byte revalidation is unavailable. YAML/PyYAML is not
 a prerequisite for this metadata-only check.
 
-The supplied tree is `/opt/owasp-crs-4.31.0`; the mission pins it to CRS commit `af4996c059bb1bdfc269f685b5c816d33027f242`. The supplied directory has no `.git` metadata, so its commit identity cannot be verified locally. Before treating generated inventory as pinned-source evidence, verify the fixture tree against that commit in an authorized offline provenance process. Generate a deterministic inventory (relative paths, SHA-256, test IDs and stage counts) with:
+The worker now mounts additional offline reference material at `/opt/crs-reference`, separate from this verification directory. Its `profile.json` pins the CRS archive digest and commit `af4996c059bb1bdfc269f685b5c816d33027f242`; its `SHA256SUMS` can be checked with `python3 -I /opt/crs-reference/verify.py` (the check verifies the supplied package manifest). The local CRS fixture export remains `/opt/owasp-crs-4.31.0`, without `.git` metadata. Its measured tree fingerprint is `994c0c04d75d1634eb18c9f6dbacc62d685c98a55e9ea0a26e8d4be59fdac2cc` (682 files), but neither that digest nor package metadata binds the export bytes to the pinned commit. Therefore `source_provenance.py` correctly reports `held_provenance_unverified`; inventory from this tree is structural only, not pinned-source evidence. The mount includes hash-pinned go-ftw 2.3.0 and Albedo 0.3.0 sources; their presence does not establish a per-stage engine result. Generate deterministic structural inventory (relative paths, SHA-256, test IDs and stage counts) with:
+
+```sh
+python3 verification/crs_offline/source_provenance.py /opt/owasp-crs-4.31.0
+```
+
+The command exits successfully when it reports either verified or held provenance (missing source exits nonzero); consumers must inspect `status`. Regression test that behavior with `python3 -m unittest discover -s verification/crs_offline -p 'test_source_provenance.py'`.
 
 ```sh
 python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regression/tests
