@@ -227,6 +227,9 @@ fn http_index_az_snapshot_fields_and_absent_headers() {
         let request = Request::with_uri(b"PATCH", b"/orchard?q=pear")
             .with_protocol(b"HTTP/1.1")
             .with_remote_addr(b"192.0.2.9")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
             .with_unique_id(b"fruit")
             .with_response_status(207)
             .with_headers(if present { &headers } else { &[] })
@@ -240,7 +243,11 @@ fn http_index_az_snapshot_fields_and_absent_headers() {
         let mut sink = store
             .http_sink(tx.http_audit_index().unwrap().unwrap(), index_context())
             .unwrap();
-        tx.dispatch_audit_record(b"AZ", &mut sink).unwrap().unwrap();
+        let record = tx.serialize_audit_serial(index_context()).unwrap().unwrap();
+        assert_eq!(record, b"---garden---A--\n[18/Dec/2026:12:34:56 -0330] fruit 192.0.2.9 1234 192.0.2.2 80\n\n---garden---Z--\n\n");
+        tx.dispatch_audit_record(&record, &mut sink)
+            .unwrap()
+            .unwrap();
         let row = std::fs::read_to_string(root.join("index.tsv")).unwrap();
         let expected = if present {
             "garden.test 192.0.2.9 apple [18/Dec/2026:12:34:56 -0330] \"PATCH /orchard?q=pear HTTP/1.1\" 207 4 /seed \"garden agent\" fruit /seed "
@@ -251,10 +258,10 @@ fn http_index_az_snapshot_fields_and_absent_headers() {
         let record_path = root.join("20261218/20261218-1234/20261218-123456-fruit");
         assert!(row.contains(record_path.to_str().unwrap()));
         assert!(
-            row.ends_with(" 0 2.000000 md5:546a9a80eb981c7f0aabcaeb34d9514e\n"),
+            row.ends_with(" 0 97.000000 md5:41dd920feb483737a4cae6e02e26b521\n"),
             "{row}"
         );
-        assert_eq!(std::fs::read(record_path).unwrap(), b"AZ");
+        assert_eq!(std::fs::read(record_path).unwrap(), record);
     }
 }
 
