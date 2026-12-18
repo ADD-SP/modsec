@@ -717,13 +717,17 @@ fn configured_runtime_rejects_unauthorized_or_missing_configuration_without_io()
     ));
     assert!(!scratch.0.join("index.log").exists());
     let bad = Engine.load("SecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog missing/index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n").unwrap();
-    assert!(matches!(
-        bad.with_configured_audit(&scratch.0),
-        Err(ConfiguredAuditError::Storage(ConcurrentAuditError::Io {
-            operation: "open configured index",
-            ..
-        }))
-    ));
+    let rules = bad.with_configured_audit(&scratch.0).unwrap();
+    assert_eq!(rules.configured_audit_diagnostics().len(), 1);
+    let diagnostic = &rules.configured_audit_diagnostics()[0];
+    assert_eq!(diagnostic.source.kind(), std::io::ErrorKind::NotFound);
+    assert!(diagnostic.to_string().contains("Failed to open file"));
+    let mut tx = rules.transaction(configured_request(b"missing"));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
     assert!(!scratch.0.join("records").exists());
 }
 #[test]
@@ -793,4 +797,48 @@ fn configured_runtime_storage_only_writes_records_without_an_index() {
     assert_eq!(files.len(), 1);
     assert!(std::fs::read_to_string(&files[0]).unwrap().contains("pear"));
     assert_eq!(std::fs::read_dir(&scratch.0).unwrap().count(), 1);
+}
+
+#[test]
+fn configured_missing_secondary_parent_disables_writer_but_other_io_errors_propagate() {
+    use modsec::concurrent_audit::ConfiguredAuditError;
+    let scratch = Scratch::new();
+    let rules = configured_rules(&scratch.0, "SecAuditLog2 missing/second.log\n")
+        .with_configured_audit(&scratch.0)
+        .unwrap();
+    assert_eq!(rules.configured_audit_diagnostics().len(), 1);
+    assert!(
+        rules.configured_audit_diagnostics()[0]
+            .path
+            .ends_with("missing/second.log")
+    );
+    assert!(
+        std::fs::read(scratch.0.join("index.log"))
+            .unwrap()
+            .is_empty()
+    );
+    // Creating the parent later must not silently re-enable this ruleset's writer.
+    std::fs::create_dir(scratch.0.join("missing")).unwrap();
+    let mut tx = rules.transaction(configured_request(b"secondary"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert!(!scratch.0.join("records").exists());
+    assert!(!scratch.0.join("missing/second.log").exists());
+    drop(tx);
+    let rules = rules.with_configured_audit(&scratch.0).unwrap();
+    assert!(rules.configured_audit_diagnostics().is_empty());
+    let mut tx = rules.transaction(configured_request(b"retry"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(indexed_records(&scratch.0, "missing/second.log").len(), 1);
+    // An index that is a directory is not the missing-parent compatibility case.
+    let other = Scratch::new();
+    std::fs::create_dir(other.0.join("index.log")).unwrap();
+    assert!(matches!(
+        configured_rules(&other.0, "").with_configured_audit(&other.0),
+        Err(ConfiguredAuditError::Storage(ConcurrentAuditError::Io {
+            operation: "open configured index",
+            ..
+        }))
+    ));
 }

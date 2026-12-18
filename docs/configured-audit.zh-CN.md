@@ -57,3 +57,13 @@ Rust 错误类型。
 原 `ConcurrentAuditStore::create` 默认不变：宿主独立选择全新根目录，排他创建文件，
 权限 0700/0600，安全 TSV 索引；HTTP 索引 sink 仍须另行 opt-in。参见
 [concurrent-audit.zh-CN.md](concurrent-audit.zh-CN.md)。
+
+### 索引父目录缺失的诊断
+
+显式授权后，主索引或次索引的父目录缺失属于与原生兼容的非致命初始化失败。
+授权成功；通过 `RuleSet::configured_audit_diagnostics()` 获取路径、原始
+`io::Error` 以及含 `Failed to open file` 的显示诊断。写入器保持禁用：所有阶段
+仍可执行，但不保存记录，即使后来创建父目录也不会自动恢复。再次显式授权可重试
+初始化。次索引初始化失败时，已经打开的主索引可能作为空文件保留。仅解析仍不执行
+I/O。越界或不匹配路径及其他 I/O 失败仍返回错误；运行时写入失败保留现有的结构化
+错误和失败后禁止盲重试行为。

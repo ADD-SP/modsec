@@ -556,7 +556,41 @@ fn authorized_path(parent: &Path, configured: &str) -> Result<PathBuf, Configure
     }
     Ok(result)
 }
+/// A nonfatal configured-writer initialization diagnostic.
+///
+/// Parsing alone does not perform I/O. After explicit authorization, a missing
+/// index parent disables this writer, as in native, without rejecting the rules.
+#[derive(Debug, Clone)]
+pub struct ConfiguredAuditDiagnostic {
+    /// Configured index whose parent was absent.
+    pub path: PathBuf,
+    /// Original filesystem failure, retained without string parsing.
+    pub source: std::sync::Arc<io::Error>,
+}
+impl std::fmt::Display for ConfiguredAuditDiagnostic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "Failed to open file: {}: {}",
+            self.path.display(),
+            self.source
+        )
+    }
+}
+impl std::error::Error for ConfiguredAuditDiagnostic {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(self.source.as_ref())
+    }
+}
 impl crate::RuleSet {
+    /// Read nonfatal diagnostics from the latest authorized writer initialization.
+    ///
+    /// An empty slice means no nonfatal failure was observed. Fatal configuration,
+    /// authorization and other I/O errors still return from `with_configured_audit`.
+    pub fn configured_audit_diagnostics(&self) -> &[ConfiguredAuditDiagnostic] {
+        &self.configured_audit_diagnostics
+    }
+
     /// Authorize automatic configured concurrent audit persistence in a private tree.
     ///
     /// Loading rules alone still performs no audit filesystem I/O. This consuming
@@ -572,7 +606,10 @@ impl crate::RuleSet {
     /// with no symlinks or parent components. The host must not mutate this tree
     /// while any ruleset clone or transaction uses it. Only one writer may own the
     /// tree; no cross-process coordination, rotation or crash recovery is promised.
-    /// Index parents must exist. The host owns eventual cleanup. No hooks run.
+    /// A missing index parent accepts the rules with a diagnostic accessible via
+    /// `configured_audit_diagnostics`, but disables persistence for this ruleset.
+    /// Later phases succeed without records; no implicit retry creates that parent.
+    /// Other initialization failures remain errors. The host owns cleanup. No hooks run.
     ///
     /// Native-format Concurrent output is supported; unsupported serializers fail
     /// at logging rather than silently discarding output. Supply complete connection
@@ -640,20 +677,33 @@ impl crate::RuleSet {
             .transpose()?;
         // Native initializes both indexes, but routes rows only to the secondary
         // when both were configured. Index mode comes from fopen, not FileMode.
-        let primary_file = primary
-            .map(|path| {
-                append_file(&path, 0o666)
-                    .map_err(|error| configured_io("open configured index", error))
-            })
-            .transpose()?;
+        self.configured_audit = None;
+        self.configured_audit_diagnostics.clear();
+        let mut open_index = |path: &Path, operation| match append_file(path, 0o666) {
+            Ok(file) => Ok(Some(file)),
+            Err(source) if source.kind() == io::ErrorKind::NotFound => {
+                self.configured_audit_diagnostics
+                    .push(ConfiguredAuditDiagnostic {
+                        path: path.to_path_buf(),
+                        source: std::sync::Arc::new(source),
+                    });
+                Ok(None)
+            }
+            Err(error) => Err(configured_io(operation, error)),
+        };
+        let primary_file = if let Some(path) = primary {
+            let Some(file) = open_index(&path, "open configured index")? else {
+                return Ok(self);
+            };
+            Some(file)
+        } else {
+            None
+        };
         let (file, primary_file) = if let Some(path) = secondary {
-            (
-                Some(
-                    append_file(&path, 0o666)
-                        .map_err(|error| configured_io("open configured secondary index", error))?,
-                ),
-                primary_file,
-            )
+            let Some(file) = open_index(&path, "open configured secondary index")? else {
+                return Ok(self);
+            };
+            (Some(file), primary_file)
         } else {
             (primary_file, None)
         };
