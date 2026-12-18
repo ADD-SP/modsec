@@ -2,6 +2,7 @@ import hashlib
 import json
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
 
@@ -20,6 +21,81 @@ def stage(index, source_input, expectation=None, expectation_present=True):
 
 
 class OriginalStagePairTests(unittest.TestCase):
+    def test_receipt_bound_controlled_positive_dispatch_counts_only_dispatched_stage(self):
+        """Controlled KAT: exercise run's dispatch/report path with transport doubles.
+
+        This is deliberately not a CRS/host compatibility observation. The
+        response materializer, paired clients, and stage runner are doubles;
+        the KAT only proves that one fully representable synthetic stage flows
+        through the receipt-bound interface and is counted once.
+        """
+        phases = ["CONNECTION", "REQUEST_HEADERS", "REQUEST_BODY", "RESPONSE_HEADERS",
+                  "RESPONSE_BODY", "LOGGING"]
+        identity = {"path": "fixture.yaml", "sha256": "a" * 64,
+                    "ordinal": 0, "stage_ordinal": 0}
+        source_input = {"method": "GET", "uri": "/known", "version": "HTTP/1.1",
+                        "response_status": 200, "response_headers": [], "response_body": ""}
+        selected = {"identity": {"path": "fixture.yaml", "sha256": "a" * 64,
+                                  "ordinal": 0}, "test_id": "controlled-kat",
+                    "stages": [{"identity": identity, "input": source_input,
+                                "expectation": {"log": {"no_expect_ids": [999]}},
+                                "expectation_present": True}]}
+        snapshots = [{"phase": phase, "ids": [], "count": 0} for phase in phases]
+        producer_rows = [{"phases": phases, "snapshots": snapshots}]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "fixture.yaml").write_text("controlled fixture\n")
+            manifest = root / "inventory.json"
+            manifest.write_text("{}\n")
+            profile = root / "profile.conf"
+            profile.write_text("SecRuleEngine On\n")
+            profile_digest = hashlib.sha256(profile.read_bytes()).hexdigest()
+            receipt = root / "receipt.json"
+            receipt.write_text(json.dumps({"status": "materialized",
+                "effective_profile_path": str(profile.resolve()),
+                "effective_profile_sha256": hashlib.sha256(profile.read_bytes()).hexdigest(),
+                "tree_fingerprint": "b" * 64}))
+            output = root / "out"
+
+            def fake_execute(_raw, pair_dir, _rust, _native, _profile):
+                pair_dir.mkdir()
+                report = {"records": [{"identity": identity, "dispatch": "observed"}],
+                    "clients": {"rust": {"dispatch": "observed", "stdout": {"base64": ""}},
+                                "native": {"dispatch": "observed", "stdout": {"base64": ""}}},
+                    "source_snapshot_unchanged": True, "full_crs_graph_selected": True,
+                    "rust_read_receipts": {"status": "observed"},
+                    "native_read_receipts": "observed",
+                    "host_response_evidence": {"0": {"status": "verified"}}}
+                (pair_dir / "report.json").write_text(json.dumps(report))
+
+            def fake_stage_runner(*_args, **_kwargs):
+                return SimpleNamespace(stdout=b"controlled stage\n", stderr=b"", returncode=0)
+
+            with (patch("original_stage_pair.read_inventory", return_value=({}, selected)),
+                  patch("original_stage_pair.materialize_response", return_value=SimpleNamespace(
+                      status=200, headers=(), body=b"", source="controlled-transport-double",
+                      unsupported=(), errors=())),
+                  patch("original_stage_pair.execute", side_effect=fake_execute),
+                  patch("original_stage_pair.parse_stored_snapshots", return_value=producer_rows),
+                  patch("original_stage_pair.subprocess.run", side_effect=fake_stage_runner),
+                  patch("original_stage_pair.subprocess.check_output", return_value="d" * 40),
+                  patch("original_stage_pair.assess_stage_output", return_value={
+                      "complete": True, "stored_log_ids": {0: []}, "ordered_phase_outcomes": []}),
+                  patch("original_stage_pair.inspect_source_provenance", return_value={
+                      "git_verified": True, "deterministic_tree_sha256": "c" * 64,
+                      "manifest_file_count": 1})):
+                result = run_stage_pair(manifest, root, "fixture.yaml", 0, Path("rust"),
+                    Path("native"), output, profile, Path("runner"), receipt)
+
+        self.assertEqual(result["host_receipt"]["effective_profile_sha256"],
+                         profile_digest)
+        self.assertEqual(result["stage_count"], 1)
+        self.assertEqual(result["paired_actual_stage_count"], 1)
+        self.assertEqual(result["pair_report"]["records"][0]["dispatch"], "observed")
+        self.assertEqual(result["engine_stage"]["status"], "observed")
+        self.assertNotIn("effective_host_claim", result)
+        self.assertEqual(result["observations"][0]["original_assertions"]["rust"]["outcome"], "pass")
+
     def test_receipt_binding_kats_valid_stale_unrelated_and_absent(self):
         """A receipt binds profile configuration only; it never asserts live host facts."""
         with tempfile.TemporaryDirectory() as directory:
