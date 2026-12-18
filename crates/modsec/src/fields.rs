@@ -98,6 +98,8 @@ pub struct Request<'a> {
     multipart_boundary_quoted: Option<bool>,
     multipart_strict_error: Option<bool>,
     multipart_unmatched_boundary: Option<u8>,
+    multipart_lf_line: Option<bool>,
+    multipart_crlf_lf_lines: Option<bool>,
     multipart_file_sizes: Option<&'a [(Vec<u8>, usize)]>,
     multipart_file_metadata: Option<&'a [UploadMetadata<'a>]>,
     multipart_filename_parameters: Option<&'a [crate::multipart::FilenameParameter<'a>]>,
@@ -139,6 +141,8 @@ impl<'a> Request<'a> {
             multipart_boundary_quoted: None,
             multipart_strict_error: None,
             multipart_unmatched_boundary: None,
+            multipart_lf_line: None,
+            multipart_crlf_lf_lines: None,
             multipart_file_sizes: None,
             multipart_file_metadata: None,
             multipart_filename_parameters: None,
@@ -341,6 +345,20 @@ impl<'a> Request<'a> {
     }
     pub(crate) fn with_multipart_unmatched_boundary(mut self, status: u8) -> Self {
         self.multipart_unmatched_boundary = Some(status);
+        self
+    }
+    pub(crate) fn multipart_lf_line(&self) -> Option<bool> {
+        self.multipart_lf_line
+    }
+    pub(crate) fn with_multipart_lf_line(mut self, value: bool) -> Self {
+        self.multipart_lf_line = Some(value);
+        self
+    }
+    pub(crate) fn multipart_crlf_lf_lines(&self) -> Option<bool> {
+        self.multipart_crlf_lf_lines
+    }
+    pub(crate) fn with_multipart_crlf_lf_lines(mut self, value: bool) -> Self {
+        self.multipart_crlf_lf_lines = Some(value);
         self
     }
 

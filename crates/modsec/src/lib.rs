@@ -2844,6 +2844,8 @@ impl RuleSet {
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_strict_error: None,
             request_body_multipart_unmatched_boundary: None,
+            request_body_multipart_lf_line: None,
+            request_body_multipart_crlf_lf_lines: None,
             uploaded_files: uploaded_files::UploadedFiles::default(),
             upload_extraction_attempted: false,
             request_body_file_sizes: None,
@@ -5764,6 +5766,8 @@ pub struct Transaction<'s, 'r> {
     request_body_multipart_boundary_quoted: Option<bool>,
     request_body_multipart_strict_error: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
+    request_body_multipart_lf_line: Option<bool>,
+    request_body_multipart_crlf_lf_lines: Option<bool>,
     uploaded_files: uploaded_files::UploadedFiles,
     upload_extraction_attempted: bool,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
@@ -9295,6 +9299,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .map(|h| h.value)
                 .unwrap_or_default();
             let parsed = multipart::parse_with_headers(decision.inspected_body(), content_type);
+            self.request_body_multipart_lf_line = Some(parsed.lf_line);
+            self.request_body_multipart_crlf_lf_lines = Some(parsed.crlf_lf_lines);
             self.extract_uploaded_files(&parsed)?;
             self.record_multipart_no_files_limit(&parsed)?;
             let data = match parsed.error {
@@ -9325,7 +9331,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
-            self.request_body_multipart_strict_error = Some(strict_error);
             self.request_body_multipart_strict_error = Some(strict_error);
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
@@ -9442,6 +9447,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_lf_line
+            .map(|v| request.with_multipart_lf_line(v))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_crlf_lf_lines
+            .map(|v| request.with_multipart_crlf_lf_lines(v))
             .unwrap_or(request);
         let file_metadata = self.request_body_file_metadata.clone();
         let request = if let Some(labels) = file_metadata.as_deref() {
@@ -10121,6 +10134,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_lf_line
+            .map(|v| request.with_multipart_lf_line(v))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_crlf_lf_lines
+            .map(|v| request.with_multipart_crlf_lf_lines(v))
             .unwrap_or(request);
         // Parsed metadata stays transaction-local and remains visible after phase 2.
         let file_metadata = (phase > 2 && self.body_processed)

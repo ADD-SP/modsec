@@ -550,6 +550,7 @@ fn validate_retained_text(
                 "MULTIPART_DUPLICATE_PART_HEADER",
                 "MULTIPART_HEADER_FOLDING",
                 "MULTIPART_LF_LINE",
+                "MULTIPART_CRLF_LF_LINES",
                 "MULTIPART_MISSING_SEMICOLON",
                 "MULTIPART_INVALID_QUOTING",
                 "MULTIPART_INVALID_PART",
@@ -1160,6 +1161,8 @@ pub(super) fn compile(
                             | "ARGS_POST_COUNT"
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
+                            | "MULTIPART_LF_LINE"
+                            | "MULTIPART_CRLF_LF_LINES"
                             | "MULTIPART_BOUNDARY_QUOTED"
                             | "MULTIPART_BOUNDARY_WHITESPACE"
                             | "MULTIPART_UNMATCHED_BOUNDARY"
@@ -3692,6 +3695,8 @@ pub(super) fn compile(
                                     | "MULTIPART_FILENAME_CHARSET"
                                     | "MULTIPART_FILENAME_LANGUAGE"
                                     | "MULTIPART_STRICT_ERROR"
+                                    | "MULTIPART_LF_LINE"
+                                    | "MULTIPART_CRLF_LF_LINES"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_BOUNDARY_WHITESPACE"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
