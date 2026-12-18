@@ -1,0 +1,51 @@
+{
+  "inventory_records": 780,
+  "paired_attempts": 311,
+  "side_assertions": {
+    "native": {
+      "passed": 309,
+      "held": 2
+    },
+    "rust": {
+      "held": 215,
+      "passed": 45,
+      "failed": 51
+    }
+  },
+  "assertion_checks": {
+    "native": {
+      "explicit:passed": 557,
+      "upstream_default:passed": 962,
+      "explicit:not_reached": 9,
+      "upstream_default:not_reached": 27,
+      "explicit:held": 2
+    },
+    "rust": {
+      "explicit:passed": 260,
+      "explicit:held": 215,
+      "upstream_default:passed": 833,
+      "explicit:not_reached": 82,
+      "upstream_default:not_reached": 116,
+      "explicit:failed": 11,
+      "upstream_default:failed": 40
+    }
+  },
+  "holds": {
+    "partial_observables_not_full_compatibility": 311,
+    "not_selected_offline_scope": 388,
+    "action_outside_paired_inert_subset": 23,
+    "multipart_processor_file_effects_not_admitted": 45,
+    "resource_condition_unmapped": 3,
+    "rule_outside_paired_inert_subset": 10
+  },
+  "comparisons": {
+    "{\"coverage\": \"partial\", \"http_status\": \"same\", \"load_acceptance\": \"same\", \"native_phase_returns\": [1, 1, 1, 1, 1, 1, 1], \"ordinary_message_mapping\": \"public_ordinary_retained_projection\", \"ordinary_retained_message_phase_ids_and_payloads\": \"same\", \"phase_interventions\": \"same\", \"rust_phase_returns\": \"typed Outcome; no native integer equivalence assumed\", \"uncompared\": [\"complete debug/error/audit semantics\", \"captures and collections not exposed to later rules or host\", \"severity/version/revision metadata and disruptive message records\", \"connection/URI separate return values\"]}": 212,
+    "{\"coverage\": \"partial\", \"http_status\": \"same\", \"load_acceptance\": \"same\", \"native_phase_returns\": [1, 1, 1, 1, 1, 1, 1], \"ordinary_message_mapping\": \"disruptive_record_classification_unavailable\", \"ordinary_retained_message_phase_ids_and_payloads\": \"held\", \"phase_interventions\": \"same\", \"rust_phase_returns\": \"typed Outcome; no native integer equivalence assumed\", \"uncompared\": [\"complete debug/error/audit semantics\", \"captures and collections not exposed to later rules or host\", \"severity/version/revision metadata and disruptive message records\", \"connection/URI separate return values\"]}": 42,
+    "{\"coverage\": \"load_only\", \"load_acceptance\": \"same\"}": 9,
+    "{\"coverage\": \"load_only\", \"load_acceptance\": \"different\"}": 40,
+    "{\"coverage\": \"partial\", \"http_status\": \"different\", \"load_acceptance\": \"same\", \"native_phase_returns\": [1, 1, 1, 1, 1, 1, 1], \"ordinary_message_mapping\": \"public_ordinary_retained_projection\", \"ordinary_retained_message_phase_ids_and_payloads\": \"same\", \"phase_interventions\": \"different\", \"rust_phase_returns\": \"typed Outcome; no native integer equivalence assumed\", \"uncompared\": [\"complete debug/error/audit semantics\", \"captures and collections not exposed to later rules or host\", \"severity/version/revision metadata and disruptive message records\", \"connection/URI separate return values\"]}": 1,
+    "{\"coverage\": \"partial\", \"http_status\": \"same\", \"load_acceptance\": \"same\", \"native_phase_returns\": [1, 1, 1, 1, 1, 1, 1], \"ordinary_message_mapping\": \"public_ordinary_retained_projection\", \"ordinary_retained_message_phase_ids_and_payloads\": \"different\", \"phase_interventions\": \"same\", \"rust_phase_returns\": \"typed Outcome; no native integer equivalence assumed\", \"uncompared\": [\"complete debug/error/audit semantics\", \"captures and collections not exposed to later rules or host\", \"severity/version/revision metadata and disruptive message records\", \"connection/URI separate return values\"]}": 6,
+    "{\"coverage\": \"partial\", \"http_status\": \"different\", \"load_acceptance\": \"same\", \"native_phase_returns\": [1, 1, 1, 1, 1, 1, 1], \"ordinary_message_mapping\": \"public_ordinary_retained_projection\", \"ordinary_retained_message_phase_ids_and_payloads\": \"different\", \"phase_interventions\": \"different\", \"rust_phase_returns\": \"typed Outcome; no native integer equivalence assumed\", \"uncompared\": [\"complete debug/error/audit semantics\", \"captures and collections not exposed to later rules or host\", \"severity/version/revision metadata and disruptive message records\", \"connection/URI separate return values\"]}": 1
+  },
+  "completion_claim": false
+}
