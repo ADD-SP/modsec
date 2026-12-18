@@ -240,13 +240,21 @@ sys.exit(p.returncode)
             path = Path(directory) / "fruit.yaml"
             path.write_bytes(fixture_bytes)
             wire, _ = encode(rules, path, "fruit")
-            produced = subprocess.run([str(runner), "--stage"], input=wire,
+            produced = subprocess.run([str(runner), "--stage", "--retain-v1", "--load-receipts-v1"], input=wire,
                                       capture_output=True, check=False)
         self.assertEqual(produced.returncode, 0, produced.stderr.decode())
         import engine_stage
         assessment = engine_stage.assess_stage_output(case, produced.stdout)
         identity = {"path": "fruit.yaml", "sha256": digest, "ordinal": 0}
         observations = rust_observations(identity, assessment)
+        from producer_conversion import bind_rust_receipt_bundle
+        import json
+        receipt_line = next(line for line in produced.stderr.decode().splitlines()
+                            if line.startswith("RUST_RECEIPTS_V1\t"))
+        receipt = json.loads(receipt_line.split("\t", 1)[1])
+        receipt["source_identity"] = identity
+        from producer_conversion import convert_rust
+        observations = bind_rust_receipt_bundle(convert_rust(produced.stdout.decode(), identity), receipt)
         inventory = {"files": [{"path": "fruit.yaml", "sha256": digest, "tests": [{
             "identity": {**identity}, "stages": [
                 {"ordinal": i, "identity": {**identity, "stage_ordinal": i},

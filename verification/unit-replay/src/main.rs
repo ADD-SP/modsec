@@ -214,6 +214,7 @@ fn run_stage_stream(
     let mut stages: Vec<StageFrame> = Vec::new();
     let mut framing_failed = false;
     let mut measured_load = false;
+    let mut measured_load_input: Option<Vec<u8>> = None;
     let mut measured_transactions: Vec<(usize, String)> = Vec::new();
     let mut rules_seen = profile.is_some();
     if let Some(root) = profile.as_ref() {
@@ -288,21 +289,13 @@ fn run_stage_stream(
             rules_seen = true;
             rules = match decode(fields[1]) {
                 Ok(bytes) => match std::str::from_utf8(&bytes) {
-                    Ok(_source)
-                        if load_receipts_v1
-                            && bytes.as_slice()
-                                != include_bytes!(
-                                    "../../crs_offline/fixtures/retained-fruit/fruit.conf"
-                                ) =>
-                    {
-                        println!("LOAD\terror\tmeasured_source_mismatch");
-                        framing_failed = true;
-                        None
-                    }
                     Ok(source) => match Engine.load(source) {
                         Ok(set) => {
                             println!("LOAD\tok\t1");
                             measured_load = load_receipts_v1;
+                            if load_receipts_v1 {
+                                measured_load_input = Some(bytes);
+                            }
                             Some(set)
                         }
                         Err(error) => {
@@ -487,20 +480,9 @@ fn run_stage_stream(
         }
         let mut tx = set.transaction(request);
         if load_receipts_v1 {
-            let expected_uri: &[u8] = match stage_ordinal {
-                0 => b"/fruit",
-                1 => b"/vegetable",
-                _ => b"",
-            };
             if !measured_load
-                || method != b"GET"
-                || uri != expected_uri
-                || !version.is_empty() && version != b"HTTP/1.1"
-                || !raw_headers.is_empty()
-                || body.is_some()
-                || response_status.is_some()
-                || !raw_response_headers.is_empty()
-                || response_body.is_some()
+                || method.is_empty()
+                || uri.is_empty()
             {
                 println!("FRAME\terror\tmeasured_pair_mismatch");
                 return false;
@@ -702,14 +684,11 @@ fn run_stage_stream(
         }
     }
     if load_receipts_v1 && !stage_failed && measured_transactions.len() == 2 {
-        // These identifiers describe the embedded fixture bytes consumed by Engine.load,
-        // not filesystem path provenance. The digest is the checked-in fixture SHA-256.
+        // The bytes are precisely the inline RULES payload successfully passed to Engine.load.
+        // Source identity is caller-known and is deliberately not asserted here.
         eprintln!(
-            "RUST_RECEIPTS_V1\t{{\"format\":\"modsec-rust-load-receipts-v1\",\"source_identity\":{{\"path\":\"fruit.conf\",\"sha256\":\"d39bc2389435ee5067e863266cdd395b2662c5cad4759dd27ac7619fa84373c8\",\"ordinal\":0}},\"load_inputs\":[{{\"ordinal\":0,\"input_hex\":\"{}\"}}],\"load_instances\":[{{\"ordinal\":0,\"result\":\"success\",\"instance_id\":\"0\"}}],\"transactions\":[{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}},{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}}]}}",
-            include_bytes!("../../crs_offline/fixtures/retained-fruit/fruit.conf")
-                .iter()
-                .map(|b| format!("{b:02x}"))
-                .collect::<String>(),
+            "RUST_RECEIPTS_V1\t{{\"format\":\"modsec-rust-load-receipts-v1\",\"load_inputs\":[{{\"ordinal\":0,\"input_hex\":\"{}\"}}],\"load_instances\":[{{\"ordinal\":0,\"result\":\"success\",\"instance_id\":\"0\"}}],\"transactions\":[{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}},{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}}]}}",
+            measured_load_input.as_ref().map(|bytes| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()).unwrap_or_default(),
             measured_transactions[0].0,
             measured_transactions[0].1,
             measured_transactions[1].0,

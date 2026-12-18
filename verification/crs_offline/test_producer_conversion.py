@@ -367,6 +367,7 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(receipts["load_inputs"], [{"ordinal": 0, "input_hex": rules.hex()}])
         self.assertEqual([tx["stage_ordinal"] for tx in receipts["transactions"]], [0, 1])
         self.assertEqual([tx["load_instance_id"] for tx in receipts["transactions"]], ["0", "0"])
+        receipts["source_identity"] = source
         rust_records = bind_rust_receipt_bundle(rust_records, receipts)
         retained = rust_records[0]["retained_v1_observations"]
         self.assertEqual([m["rule_id"] for m in retained], [73021, 73022])
@@ -380,10 +381,12 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual([row["rust_receipt"]["load_input_hex"] for row in rust_records],
                          [rules.hex(), rules.hex()])
         changed_input = rust_input.replace(rules.hex().encode(), (rules + b"# changed\n").hex().encode(), 1)
-        rejected = subprocess.run([str(rust_bin), "--stage", "--retain-v1", "--load-receipts-v1"],
-                                  input=changed_input, capture_output=True)
-        self.assertNotEqual(rejected.returncode, 0)
-        self.assertNotIn(b"RUST_RECEIPTS_V1", rejected.stderr)
+        changed = subprocess.run([str(rust_bin), "--stage", "--retain-v1", "--load-receipts-v1"],
+                                 input=changed_input, capture_output=True)
+        self.assertEqual(changed.returncode, 0, changed.stderr.decode())
+        changed_receipt = json.loads(next(line for line in changed.stderr.decode().splitlines()
+                                          if line.startswith("RUST_RECEIPTS_V1\t")).split("\t", 1)[1])
+        self.assertEqual(bytes.fromhex(changed_receipt["load_inputs"][0]["input_hex"]), rules + b"# changed\n")
 
         # The actual Rust producer receipts preserve consumed source bytes and
         # transaction association; they still do not establish inventory/profile provenance.
