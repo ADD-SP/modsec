@@ -97,7 +97,7 @@ fn run_case(
     })
 }
 
-fn verify_deliveries(sink: &Sink, retained: &[(u64, Vec<RuleMessage>)]) {
+fn verify_deliveries(sink: &Sink, retained: &[(u64, Vec<RuleMessage>)]) -> Vec<RuleMessage> {
     let delivered = sink.0.lock().unwrap();
     assert_eq!(
         delivered.len(),
@@ -118,6 +118,26 @@ fn verify_deliveries(sink: &Sink, retained: &[(u64, Vec<RuleMessage>)]) {
     ids.sort_unstable();
     ids.dedup();
     assert_eq!(ids.len(), retained.len());
+    delivered
+        .iter()
+        .map(|(_, _, message)| message.clone())
+        .collect()
+}
+
+fn read_owned_bytes(messages: impl Iterator<Item = RuleMessage>) {
+    for message in messages {
+        let text = message.message.unwrap();
+        let prefix = match message.rule_id {
+            281981 => "sample ",
+            281982 => "sql ",
+            281983 => "xss ",
+            other => panic!("unexpected rule {other}"),
+        };
+        assert!(text.starts_with(prefix));
+        // Force reads of the entire retained allocation, including boundary bytes.
+        let bytes = text.into_bytes();
+        assert_eq!(String::from_utf8(bytes.clone()).unwrap().as_bytes(), bytes);
+    }
 }
 
 #[test]
@@ -139,17 +159,13 @@ fn detector_round_lifetimes_sequential() {
             retained.push(result);
         }
     }
-    verify_deliveries(&sink, &retained);
+    let delivered_copies = verify_deliveries(&sink, &retained);
     drop(rules);
     drop(text);
     drop(sink);
     // Inspect owned message bytes after all source/transaction/rules/observer owners drop.
-    assert!(
-        retained
-            .iter()
-            .flat_map(|(_, messages)| messages)
-            .all(|m| m.message.is_some())
-    );
+    read_owned_bytes(retained.into_iter().flat_map(|(_, messages)| messages));
+    read_owned_bytes(delivered_copies.into_iter());
     println!("PASS: 24 sequential transactions; retained messages readable after owners drop");
 }
 
@@ -184,16 +200,12 @@ fn detector_round_lifetimes_concurrent() {
             .flat_map(|h| h.join().unwrap())
             .collect::<Vec<_>>()
     });
-    verify_deliveries(&sink, &retained);
+    let delivered_copies = verify_deliveries(&sink, &retained);
     drop(rules);
     drop(text);
     drop(sink);
-    assert!(
-        retained
-            .iter()
-            .flat_map(|(_, messages)| messages)
-            .all(|m| m.message.is_some())
-    );
+    read_owned_bytes(retained.into_iter().flat_map(|(_, messages)| messages));
+    read_owned_bytes(delivered_copies.into_iter());
     println!(
         "PASS: 48 concurrent transactions across six workers; retained messages survive owners"
     );
