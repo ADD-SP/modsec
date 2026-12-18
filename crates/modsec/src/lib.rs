@@ -6776,7 +6776,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
         native_f_protocol: bool,
-        body_parts: bool,
+        serial_parts: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
         // This initial serializer contract excludes transactions for which the
         // request-header phase already requested host intervention. Audit
@@ -6811,7 +6811,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     | AuditLogPart::F
                     | AuditLogPart::H
                     | AuditLogPart::Z
-            ) && !(body_parts && matches!(p, AuditLogPart::C | AuditLogPart::E))
+            ) && !serial_parts
         }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
@@ -6930,7 +6930,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize supported selected Native Serial sections, including nonempty
-    /// request/response body sections C/E and framing A/Z. Body bytes are emitted
+    /// request/response body sections C/E and framing A/Z. Native D/G/I/J/K
+    /// are emitted as empty framed sections, matching v3.0.17 placeholders.
+    /// Body bytes are emitted
     /// only when selected and attached; empty or absent bodies are omitted. The
     /// legacy text adapter remains separate and keeps its typed unsupported
     /// section contract. Uses this transaction's effective identity, never a
@@ -7021,24 +7023,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let facts = self
             .finalized_audit_record()
             .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::A))?;
-        let has_native_header_sections = facts
-            .sections
-            .iter()
-            .any(|section| matches!(section.part, AuditLogPart::B | AuditLogPart::F));
-        let has_nonempty_body_section = facts.sections.iter().any(|section| {
-            matches!(section.part, AuditLogPart::C | AuditLogPart::E)
-                && if section.part == AuditLogPart::C {
-                    section.request_body.is_some_and(|body| !body.is_empty())
-                } else {
-                    section.response_body.is_some_and(|body| !body.is_empty())
-                }
-        });
-        bytes.extend_from_slice(if has_native_header_sections || has_nonempty_body_section {
-            b"\n"
-        } else {
-            b"\n\n"
-        });
+        bytes.push(b'\n');
+        // Native inserts a separator after the F slot even when F is absent.
+        let mut separated = false;
         for section in &facts.sections {
+            if !separated
+                && matches!(
+                    section.part,
+                    AuditLogPart::G
+                        | AuditLogPart::H
+                        | AuditLogPart::I
+                        | AuditLogPart::J
+                        | AuditLogPart::K
+                        | AuditLogPart::Z
+                )
+            {
+                bytes.push(b'\n');
+                separated = true;
+            }
             if matches!(section.part, AuditLogPart::C | AuditLogPart::E) {
                 let body = if section.part == AuditLogPart::C {
                     section.request_body
@@ -7054,9 +7056,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let marker = match section.part {
                 AuditLogPart::B => b"B".as_slice(),
                 AuditLogPart::C => b"C".as_slice(),
+                AuditLogPart::D => b"D".as_slice(),
                 AuditLogPart::E => b"E".as_slice(),
                 AuditLogPart::F => b"F".as_slice(),
+                AuditLogPart::G => b"G".as_slice(),
                 AuditLogPart::H => b"H".as_slice(),
+                AuditLogPart::I => b"I".as_slice(),
+                AuditLogPart::J => b"J".as_slice(),
+                AuditLogPart::K => b"K".as_slice(),
                 _ => continue,
             };
             bytes.extend_from_slice(b"---");
@@ -7153,32 +7160,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                 }
                 AuditLogPart::H => bytes.extend_from_slice(&self.audit_h_text(identity)),
-                _ => {}
+                _ => {} // Native D/G/I/J/K are framed, empty placeholders.
             }
-            bytes.extend_from_slice(b"\n");
-        }
-        if facts
-            .sections
-            .iter()
-            .rev()
-            .find(|section| section.part != AuditLogPart::Z)
-            .is_some_and(|section| section.part == AuditLogPart::B)
-        {
-            bytes.push(b'\n');
-        }
-        if facts
-            .sections
-            .iter()
-            .rev()
-            .find(|section| match section.part {
-                AuditLogPart::B | AuditLogPart::F | AuditLogPart::H => true,
-                AuditLogPart::C => section.request_body.is_some_and(|body| !body.is_empty()),
-                AuditLogPart::E => section.response_body.is_some_and(|body| !body.is_empty()),
-                _ => false,
-            })
-            .is_some_and(|section| matches!(section.part, AuditLogPart::C | AuditLogPart::E))
-        {
-            bytes.push(b'\n');
+            if section.part != AuditLogPart::F {
+                bytes.push(b'\n');
+            }
         }
         bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
