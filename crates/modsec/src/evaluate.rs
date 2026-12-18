@@ -2982,9 +2982,7 @@ pub(super) fn request_headers(
                                             leaf_query_captures.get(index)
                                     {
                                         for (index, range) in ranges.iter().enumerate() {
-                                            // Standalone rounds publish at commit time, so
-                                            // a later optional group cannot leak backwards.
-                                            if !multi_match && let Some(range) = range {
+                                            if let Some(range) = range {
                                                 planning_state.set_bytes(
                                                     &index.to_string(),
                                                     subject[range.clone()].to_vec(),
