@@ -615,6 +615,7 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
         "@rxglobal" => "@rxGlobal",
+        "@verifycc" => "@verifyCC",
         "@streq" => "@streq",
         "@containsword" => "@containsWord",
         "@strmatch" => "@strmatch",
@@ -2126,6 +2127,15 @@ pub(super) fn compile(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
+                    "@verifyCC" if parameter.is_empty() => {
+                        return Err(LoadError::new(line, "verifyCC requires a regex operand"));
+                    }
+                    "@verifyCC" => MethodOperator::Regex {
+                        regex: crate::regex::Regex::new_verify_cc(parameter)
+                            .map_err(|_| LoadError::new(line, "invalid verifyCC regex pattern"))?,
+                        global: false,
+                        negated,
+                    },
                     "@rx" | "@rxGlobal" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new_with_match_limit(
                             parameter,
