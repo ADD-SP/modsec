@@ -222,7 +222,8 @@ class OriginalStagePairTests(unittest.TestCase):
         self.assertIn("response_materialization_unsupported:wire_framing_connection_and_date_timing",
                       details[0]["hold_reasons"])
         self.assertEqual(details[0]["source_input"], source_input)
-        self.assertIn("connection_local_address_is_adapter_metadata", details[0]["hold_reasons"])
+        self.assertIn("connection_local_address_is_adapter_metadata", details[0]["setup_metadata"])
+        self.assertNotIn("connection_local_address_is_adapter_metadata", details[0]["hold_reasons"])
         self.assertIsNone(bridge_case)
         self.assertEqual(stage_wire, b"")
 
