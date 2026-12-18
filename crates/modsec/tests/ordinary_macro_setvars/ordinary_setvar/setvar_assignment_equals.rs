@@ -276,3 +276,66 @@ fn leading_equals_boundary_errors_are_not_silently_accepted() {
         assert!(Engine.load(&rule(value)).is_err(), "{value}");
     }
 }
+
+#[test]
+fn destination_framing_does_not_report_a_stale_identifier_assignment() {
+    use modsec::{Observer, Request, TxAssignment};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Debug)]
+    struct Assignments(Arc<Mutex<Vec<String>>>);
+    impl Observer for Assignments {
+        fn on_phase(&self, _: modsec::PhaseEvent) {}
+        fn on_tx_assignment(&self, event: TxAssignment<'_>) {
+            self.0.lock().unwrap().push(event.name.to_owned());
+        }
+    }
+    let events = Assignments(Arc::new(Mutex::new(Vec::new())));
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:266110,phase:1,pass,nolog,setvar:TX.trace=plum\"\n",
+            "SecAction \"id:266111,phase:1,pass,nolog,setvar:TX.trace=\\=lychee\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("trace").unwrap(), Some(b"plum".as_slice()));
+    let entries = tx.readback(b"TX").unwrap().unwrap();
+    assert_eq!(entries.len(), 2);
+    assert!(
+        entries
+            .iter()
+            .any(|entry| entry.key == Some(br"trace=\=lychee".as_slice())
+                && entry.bytes.as_ref() == b"1")
+    );
+    // The observer intentionally reports only literal identifier assignments;
+    // do not manufacture a second event for the unchanged TX.trace value.
+    assert_eq!(*events.0.lock().unwrap(), ["trace"]);
+}
+
+#[test]
+fn registered_rhs_provider_uses_the_real_operation_boundary() {
+    use modsec::{EngineConfig, Request, Variable};
+    #[derive(Debug)]
+    struct Fruit;
+    impl Variable for Fruit {
+        fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
+            (selector == b"FRUIT").then(|| vec![b"pear".to_vec()])
+        }
+    }
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:266120,phase:1,pass,nolog,setvar:'TX.trace=\\=lychee=%{FRUIT}'\"\n",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("trace").unwrap(), None);
+    let entries = tx.readback(b"TX").unwrap().unwrap();
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].key, Some(br"trace=\=lychee".as_slice()));
+    assert_eq!(entries[0].bytes.as_ref(), b"pear");
+}

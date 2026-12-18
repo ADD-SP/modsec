@@ -4865,7 +4865,9 @@ pub(super) fn request_headers(
                                 .get(..10)
                                 .filter(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
                                 .map(|_| &expression[10..])
-                                && let Some(separator) = rest.iter().position(|b| *b == b'=')
+                                && let Ok(text) = std::str::from_utf8(rest)
+                                && let Ok(Some(separator)) =
+                                    crate::action_list::assignment_separator(text)
                             {
                                 let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
                                 if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
@@ -4882,7 +4884,7 @@ pub(super) fn request_headers(
                                         global_binding,
                                         global_collection_key.as_deref().unwrap_or(""),
                                     )?;
-                                    state.set_bytes(name, value)?;
+                                    state.set_resolved_rule_bytes(name, value)?;
                                     continue;
                                 }
                             }
@@ -4914,20 +4916,7 @@ pub(super) fn request_headers(
                             // Observe only literal ordinary TX assignments (no macros,
                             // arithmetic, regex candidates, chains, or other collections).
                             let observed_tx = if tx_regex_matches.is_empty() && !is_chain {
-                                expression
-                                    .get(..7)
-                                    .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
-                                    .map(|_| &expression[7..])
-                                    .filter(|tail| {
-                                        tail.get(..3)
-                                            .is_some_and(|p| p.eq_ignore_ascii_case(b"TX."))
-                                    })
-                                    .and_then(|tail| {
-                                        tail.iter()
-                                            .position(|b| *b == b'=')
-                                            .map(|sep| (&tail[..sep], &tail[sep + 1..]))
-                                    })
-                                    .filter(|(_, value)| !value.windows(2).any(|w| w == b"%{"))
+                                literal_tx_assignment(expression)
                             } else {
                                 None
                             };
@@ -6325,7 +6314,8 @@ fn apply_assignment(
         .get(..10)
         .is_some_and(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
         && !providers.is_empty()
-        && let Some(separator) = expression.iter().position(|b| *b == b'=')
+        && let Ok(text) = std::str::from_utf8(expression)
+        && let Ok(Some(separator)) = crate::action_list::assignment_separator(text)
     {
         let rhs = &expression[separator + 1..];
         if let Some(selector) = rhs.strip_prefix(b"%{").and_then(|s| s.strip_suffix(b"}"))

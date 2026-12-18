@@ -3925,9 +3925,13 @@ pub(super) fn compile(
             let Ok(text) = std::str::from_utf8(expression) else {
                 continue;
             };
-            let Some((destination, rhs)) = text.split_once('=') else {
+            let Some(separator) = crate::action_list::assignment_separator(text)
+                .ok()
+                .flatten()
+            else {
                 continue;
             };
+            let (destination, rhs) = (&text[..separator], &text[separator + 1..]);
             if !destination
                 .get(..10)
                 .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
