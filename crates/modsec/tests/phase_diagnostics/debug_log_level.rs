@@ -196,7 +196,13 @@ fn level_four_writes_measured_phase_events_for_matching_and_nonmatching_transact
             .count(),
         1
     );
-    assert_eq!(output.lines().count(), 7);
+    assert_eq!(output.lines().count(), 9);
+    assert_eq!(
+        output
+            .matches("operator_execution_started:phase:1:rule:51802:")
+            .count(),
+        2
+    );
     assert!(!output.contains("fruit"));
     assert!(output.lines().all(|line| line.starts_with("transaction:")));
     fs::remove_dir_all(directory).unwrap();
@@ -287,7 +293,19 @@ fn level_four_pairs_fruit_message_markers_with_the_matching_transaction() {
     );
     assert_ne!(evaluation_records[0].0, evaluation_records[2].0);
     assert_ne!(evaluation_records[2].0, evaluation_records[4].0);
-    assert_eq!(output.lines().count(), 14);
+    assert_eq!(output.lines().count(), 20);
+    assert_eq!(
+        output
+            .matches("operator_execution_started:phase:1:rule:731101:")
+            .count(),
+        3
+    );
+    assert_eq!(
+        output
+            .matches("operator_execution_started:phase:1:rule:731102:")
+            .count(),
+        3
+    );
     assert!(!output.contains("GET"));
     assert!(!output.contains("PUT"));
     assert!(!output.contains("PATCH"));

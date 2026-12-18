@@ -48,3 +48,21 @@ repeated phase calls, new-transaction isolation, unchanged effects, load errors,
 operator errors, no recipient and callback unwinding. This is not full stream,
 all selectors/actions, per-candidate, native wording or value-level parity.
 Independent confirmation remains pending. See the §5.5 gap entry for scope.
+
+## Author validation
+
+On production head 1079b285460f327b0e63d8152d06b06ec9ac6a8d:
+a genuinely clean container (clean=true, no preheat/shared sccache) passed
+`cargo build -p modsec --lib --locked` with inherited production warning flags.
+Job job-0000000000004709 separately passed
+`cargo test -p modsec --test phase1 --locked` (the §2.1 regressions),
+`cargo clippy -p modsec --all-targets --locked -- -D warnings`, and
+`cargo +nightly fmt --all -- --check`.
+Its message_logging run found five old exact-stream expectations missing the
+new entries (253 passed). Those expectations now explicitly include the new
+entries/counts, retaining all earlier ordering, filtering, identity and effect
+assertions; `cargo test -p modsec --test message_logging --locked` passes
+all 258 tests. The follow-up changes only tests and this validation record;
+production build and phase1 evidence remain applicable. Formatting and
+all-target Clippy are rerun for the changed test code. Independent confirmation
+is still pending.

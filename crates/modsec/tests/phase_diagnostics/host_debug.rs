@@ -39,9 +39,11 @@ fn standalone_action_has_execution_entry_diagnostic_and_later_readback() {
         [
             "phase_started:1",
             "rule_execution_started:phase:1:rule:732010:kind:unconditional",
+            "operator_execution_started:phase:1:rule:732011:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false",
             "rule_evaluated:phase:1:rule:732011:matched:true",
             "phase_finished:1",
             "phase_started:2",
+            "operator_execution_started:phase:2:rule:732012:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false",
             "rule_evaluated:phase:2:rule:732012:matched:true",
         ]
     );
@@ -100,6 +102,7 @@ fn host_debug_is_post_load_opt_in_and_preserves_clone_and_borrowed_processing() 
         events.iter().map(|e| e.2.as_str()).collect::<Vec<_>>(),
         [
             "phase_started:1",
+            "operator_execution_started:phase:1:rule:732001:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:4:negated:false",
             "rule_evaluated:phase:1:rule:732001:matched:true",
             "message_retained:phase:1:rule:732001:occurrence:0",
             "phase_finished:1",
@@ -223,6 +226,7 @@ fn request_body_entry_debug_precedes_rules_and_repeats_without_re_evaluation() {
                     events.iter().map(|e| e.2.as_str()).collect::<Vec<_>>(),
                     [
                         "phase_started:2",
+                        "operator_execution_started:phase:2:rule:250402:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false",
                         "rule_evaluated:phase:2:rule:250402:matched:true",
                         "phase_started:2",
                     ]
