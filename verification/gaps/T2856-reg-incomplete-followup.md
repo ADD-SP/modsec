@@ -85,3 +85,18 @@ predicate failure is reclassified or erased. The composition regression
 `collection_state::rule_msg_ip::expanded_tx_destination_composes_with_ip_rule_message_assignment`
 checks expanded TX punctuation readback into RULE.msg/IP with persistent readback.
 Integration tests are not new native paired evidence and do not close any Gap.
+
+## PR #1584 native-control parity correction (author change, open)
+
+At PR head `933143bc8849660c7e38696e4e0125078af0da28`, the expanded-TX
+destination validator stopped rejecting control characters, while retaining
+empty-name handling and the typed `InvalidName` for malformed UTF-8. This
+corrects the earlier assertion that newline/control rejection was intentional.
+Driver-reported paired v3.0.17 probe evidence (`168183b0` integration,
+message event 1803778) says UTF-8, DEL, TAB, SOH, US, and LF agreed 9/9; the
+prior #1584 head disagreed by rejecting controls. The permanent
+`ordinary_macro_setvars` regression now accepts the control-byte variants and
+keeps the invalid-UTF-8 typed-error control. Exact current native behavior for
+invalid UTF-8 remains unestablished and must not be inferred from that probe.
+The semantic-difference record remains open pending independent native
+revalidation; see PR #1584 and its validation/evidence limits.
