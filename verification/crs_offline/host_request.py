@@ -112,5 +112,7 @@ def map_request(source: Mapping[str, Any]) -> EffectiveRequest:
 
 
 def re_body_method(method: str) -> bool:
-    """go-ftw's methodsWithBodyRegex currently covers POST, PUT and PATCH."""
-    return method in {"POST", "PUT", "PATCH"}
+    """Mirror go-ftw 2.3.0 methodsWithBodyRegex, including its ungrouped anchors."""
+    import re
+
+    return re.search(r"^POST|PUT|PATCH|DELETE$", method) is not None

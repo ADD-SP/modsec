@@ -68,6 +68,18 @@ class EffectiveRequestTests(unittest.TestCase):
                                         ("Connection", "close"), ("Content-Length", "5")))
         self.assertEqual(body.header_sources[0], "go-ftw:BuildRequest")
 
+    def test_ftw_body_method_regex_matches_pinned_alternation_anchors(self):
+        # go-ftw 2.3.0 uses `^POST|PUT|PATCH|DELETE$`, not a grouped regex.
+        # Preserve the actual matching behavior rather than broadening/correcting it.
+        for method in ("POST", "PUT", "PATCH", "DELETE", "XPUT", "XPATCH", "XDELETE"):
+            with self.subTest(method=method):
+                request = map_request({"method": method})
+                self.assertIn(("Content-Length", "0"), request.wire_headers)
+        for method in ("GET", "XPOST", "XGETX", "XOPTIONSX", "DELETEZ"):
+            with self.subTest(method=method):
+                request = map_request({"method": method})
+                self.assertNotIn(("Content-Length", "0"), request.wire_headers)
+
     def test_ftw_autocomplete_opt_out_and_explicit_fields_are_not_overwritten(self):
         disabled = map_request({"method": "POST", "autocomplete_headers": False})
         self.assertEqual(disabled.wire_headers, ())
