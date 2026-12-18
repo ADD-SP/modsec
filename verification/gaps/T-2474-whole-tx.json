@@ -1,7 +1,7 @@
 {
   "id": "T2474-002",
   "category": "missing functionality",
-  "status": "implemented; independent verification pending",
+  "status": "implemented; independently verified at the cited tested head within the recorded scope",
   "discovered_sha": "35edd5acd79b9e51ffdb0e0553ad7c517436b43a",
   "scope": "Whole TX collection as an ordinary string-operator target",
   "source": "v3.0.17 regression/misc.json zero-based ordinal 0, line 3",
