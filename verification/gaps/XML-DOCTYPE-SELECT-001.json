@@ -1,0 +1,24 @@
+{
+  "id": "XML-DOCTYPE-SELECT-001",
+  "category": "semantic-difference",
+  "status": "fixed-awaiting-independent-replay",
+  "scope": "XML request-variable selection on documents carrying a DOCTYPE, including external-ID declarations that must not be resolved",
+  "found_at_sha": "0bc6632ffc32934363f0829d596e1c9de875615f",
+  "source": {
+    "fixture": "/opt/modsecurity-3.0.17/test/test-cases/regression/variable-XML.json#3,#7",
+    "sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+    "native_replay": "cd /opt/modsecurity-3.0.17/test && ./.libs/regression_tests test-cases/regression/variable-XML.json",
+    "native_observation": "All 15 original fixture cases passed in unmodified ModSecurity 3.0.17; cases #3 and #7 therefore completed their XML phase-2 rule and returned expected HTTP 403.",
+    "artifact": "fe4e2bf8-ab6c-4971-ad8e-6534e3734f9f"
+  },
+  "root_cause": "The fixture's XML contains an external SYSTEM entity in an internal DTD subset. The XML selector rejected all DOCTYPE documents, and evaluate.rs converted selector parse errors into State(PreviousExecutionFailed), terminating the phase. The ordinary XML parser itself is intentionally non-networked; rejecting a declaration was unnecessarily stricter than native behavior for this case.",
+  "fix": "Remove the DOCTYPE declaration with a quote- and internal-subset-aware scanner before roxmltree parsing. The declaration and external subset are never loaded or resolved; the remaining document is still parsed strictly and malformed documents remain errors.",
+  "regression": "crates/modsec/tests/request_fields.rs::official_variable_xml_cases_three_and_seven_complete_phase_two; crates/modsec/src/xml.rs unit tests",
+  "verification": {
+    "initial": "Before the fix, direct roxmltree parsing of the original DOCTYPE body returned XML with DTD detected. XML variable evaluation maps that failure to PreviousExecutionFailed.",
+    "post_fix_public_api": "PASS: both exact SecParseXmlIntoArgs On and Off variants reached phase 2 and denied with status 403 via the public Rust API.",
+    "post_fix_unit": "PASS: XML selector returns aaabbb for the original external-entity declaration without resolving it; malformed XML remains rejected.",
+    "independent_replay": "PENDING"
+  },
+  "unsafe_ffi_impact": "No FFI, unsafe code, dependencies, or native-facing APIs changed."
+}
