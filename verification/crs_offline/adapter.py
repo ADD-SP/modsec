@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator, Mapping
 
-import yaml
+from yaml_subset import YamlSubsetError, loads
 
 
 class FixtureError(ValueError):
@@ -67,8 +67,8 @@ def _bytes_fields(values: Mapping[str, Any], fields: tuple[str, ...], where: str
 def parse_fixture(raw: bytes, source: str = "<bytes>") -> tuple[Case, ...]:
     """Parse one fixture without dropping cases, stages, fields, or predicates."""
     try:
-        document = yaml.safe_load(raw)
-    except (yaml.YAMLError, UnicodeDecodeError) as error:
+        document = loads(raw.decode("utf-8"))
+    except (YamlSubsetError, UnicodeDecodeError) as error:
         raise FixtureError(f"{source}: YAML parse failed: {error}") from error
     # Comment-only YAML files occur in the supplied corpus; they contain no
     # executable case and therefore contribute zero cases rather than failing.
