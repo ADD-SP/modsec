@@ -1,0 +1,362 @@
+{
+  "sha": "fdc987ff6241012ff52e3a0ee169ae050906383a",
+  "source": "/opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json",
+  "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+  "originals": [
+    {
+      "ordinal_zero_based": 1,
+      "original": {
+        "param": "",
+        "input": "TestCase",
+        "name": "validateByteRange",
+        "ret": 1,
+        "type": "op"
+      },
+      "effective_input_hex": "5465737443617365",
+      "native": {
+        "actual": {
+          "initialized": false,
+          "component_match": true,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":true,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: Not able to convert '' into a number\nload: Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 55. syntax error, unexpected Id \n"
+      },
+      "rust": {
+        "actual": {
+          "initialized": false,
+          "component_match": null,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":null,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: invalid byte range at byte 0: EmptyItem\nload: line 2: invalid byte range: invalid byte range at byte 0: EmptyItem\n"
+      },
+      "native_original_assertion": "pass",
+      "rust_original_assertion": "not_evaluated_after_rejection",
+      "admission_compatible": true,
+      "unit_boolean_compatibility": null
+    },
+    {
+      "ordinal_zero_based": 2,
+      "original": {
+        "param": "xxx",
+        "input": "TestCase",
+        "type": "op",
+        "ret": 1,
+        "name": "validateByteRange"
+      },
+      "effective_input_hex": "5465737443617365",
+      "native": {
+        "actual": {
+          "initialized": false,
+          "component_match": true,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":true,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: Not able to convert 'xxx' into a number\nload: Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 22. Not able to convert 'xxx' into a number \n"
+      },
+      "rust": {
+        "actual": {
+          "initialized": false,
+          "component_match": null,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":null,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: invalid byte range at byte 0: InvalidInteger\nload: line 2: invalid byte range: invalid byte range at byte 0: InvalidInteger\n"
+      },
+      "native_original_assertion": "pass",
+      "rust_original_assertion": "not_evaluated_after_rejection",
+      "admission_compatible": true,
+      "unit_boolean_compatibility": null
+    },
+    {
+      "ordinal_zero_based": 3,
+      "original": {
+        "param": "xxx",
+        "input": "\u0000",
+        "type": "op",
+        "ret": 0,
+        "name": "validateByteRange"
+      },
+      "effective_input_hex": "",
+      "native": {
+        "actual": {
+          "initialized": false,
+          "component_match": false,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":false,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: Not able to convert 'xxx' into a number\nload: Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 22. Not able to convert 'xxx' into a number \n"
+      },
+      "rust": {
+        "actual": {
+          "initialized": false,
+          "component_match": null,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":null,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: invalid byte range at byte 0: InvalidInteger\nload: line 2: invalid byte range: invalid byte range at byte 0: InvalidInteger\n"
+      },
+      "native_original_assertion": "pass",
+      "rust_original_assertion": "not_evaluated_after_rejection",
+      "admission_compatible": true,
+      "unit_boolean_compatibility": null
+    }
+  ],
+  "controls": [
+    {
+      "parameter": "65-90",
+      "input": "A",
+      "native": {
+        "actual": {
+          "initialized": true,
+          "component_match": false,
+          "accepted": true,
+          "intervened": false
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":false,\"accepted\":true,\"intervened\":false}\n",
+        "stderr": ""
+      },
+      "rust": {
+        "actual": {
+          "initialized": true,
+          "component_match": false,
+          "accepted": true,
+          "intervened": false
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":false,\"accepted\":true,\"intervened\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "parameter": "65-90",
+      "input": "Z",
+      "native": {
+        "actual": {
+          "initialized": true,
+          "component_match": false,
+          "accepted": true,
+          "intervened": false
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":false,\"accepted\":true,\"intervened\":false}\n",
+        "stderr": ""
+      },
+      "rust": {
+        "actual": {
+          "initialized": true,
+          "component_match": false,
+          "accepted": true,
+          "intervened": false
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":false,\"accepted\":true,\"intervened\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "parameter": "65-90",
+      "input": "a",
+      "native": {
+        "actual": {
+          "initialized": true,
+          "component_match": true,
+          "accepted": true,
+          "intervened": true
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":true,\"accepted\":true,\"intervened\":true}\n",
+        "stderr": ""
+      },
+      "rust": {
+        "actual": {
+          "initialized": true,
+          "component_match": true,
+          "accepted": true,
+          "intervened": true
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":true,\"accepted\":true,\"intervened\":true}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "parameter": "0-255",
+      "input": "TestCase",
+      "native": {
+        "actual": {
+          "initialized": true,
+          "component_match": false,
+          "accepted": true,
+          "intervened": false
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":false,\"accepted\":true,\"intervened\":false}\n",
+        "stderr": ""
+      },
+      "rust": {
+        "actual": {
+          "initialized": true,
+          "component_match": false,
+          "accepted": true,
+          "intervened": false
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":false,\"accepted\":true,\"intervened\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "parameter": "65-90",
+      "input": "",
+      "native": {
+        "actual": {
+          "initialized": true,
+          "component_match": false,
+          "accepted": true,
+          "intervened": false
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":false,\"accepted\":true,\"intervened\":false}\n",
+        "stderr": ""
+      },
+      "rust": {
+        "actual": {
+          "initialized": true,
+          "component_match": false,
+          "accepted": true,
+          "intervened": false
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":false,\"accepted\":true,\"intervened\":false}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "parameter": "255",
+      "input": "A",
+      "native": {
+        "actual": {
+          "initialized": true,
+          "component_match": true,
+          "accepted": true,
+          "intervened": true
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":true,\"accepted\":true,\"intervened\":true}\n",
+        "stderr": ""
+      },
+      "rust": {
+        "actual": {
+          "initialized": true,
+          "component_match": true,
+          "accepted": true,
+          "intervened": true
+        },
+        "stdout": "{\"initialized\":true,\"component_match\":true,\"accepted\":true,\"intervened\":true}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "parameter": "256",
+      "input": "B",
+      "native": {
+        "actual": {
+          "initialized": false,
+          "component_match": true,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":true,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: Invalid byte value: 256\nload: Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 22. Invalid byte value: 256 \n"
+      },
+      "rust": {
+        "actual": {
+          "initialized": false,
+          "component_match": null,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":null,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: invalid byte range at byte 0: OutOfRange\nload: line 2: invalid byte range: invalid byte range at byte 0: OutOfRange\n"
+      }
+    },
+    {
+      "parameter": "90-65",
+      "input": "B",
+      "native": {
+        "actual": {
+          "initialized": false,
+          "component_match": true,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":true,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: Invalid range: 90-65\nload: Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 22. Invalid range: 90-65 \n"
+      },
+      "rust": {
+        "actual": {
+          "initialized": false,
+          "component_match": null,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":null,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: invalid byte range at byte 0: DescendingRange\nload: line 2: invalid byte range: invalid byte range at byte 0: DescendingRange\n"
+      }
+    },
+    {
+      "parameter": "65,xxx,66",
+      "input": "B",
+      "native": {
+        "actual": {
+          "initialized": false,
+          "component_match": true,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":true,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: Not able to convert 'xxx' into a number\nload: Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 22. Not able to convert 'xxx' into a number \n"
+      },
+      "rust": {
+        "actual": {
+          "initialized": false,
+          "component_match": null,
+          "accepted": false,
+          "intervened": null
+        },
+        "stdout": "{\"initialized\":false,\"component_match\":null,\"accepted\":false,\"intervened\":null}\n",
+        "stderr": "component: invalid byte range at byte 3: InvalidInteger\nload: line 2: invalid byte range: invalid byte range at byte 3: InvalidInteger\n"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "binary": "range-native",
+      "args": [],
+      "returncode": 2,
+      "stderr": ""
+    },
+    {
+      "binary": "range-native",
+      "args": [
+        "65\"",
+        "A"
+      ],
+      "returncode": 2,
+      "stderr": ""
+    },
+    {
+      "binary": "byte-range-admission",
+      "args": [],
+      "returncode": 1,
+      "stderr": "Error: \"usage: byte-range-admission PARAMETER INPUT\"\n"
+    },
+    {
+      "binary": "byte-range-admission",
+      "args": [
+        "65\"",
+        "A"
+      ],
+      "returncode": 1,
+      "stderr": "Error: \"unsupported probe parameter\"\n"
+    }
+  ]
+}
