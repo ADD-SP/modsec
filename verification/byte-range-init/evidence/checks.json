@@ -1,0 +1,86 @@
+[
+  {
+    "kind": "build",
+    "command": "cargo build --offline --locked -p modsec-unit-replay --bin byte-range-admission",
+    "outcome": "passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "native-build",
+    "command": "g++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-parameter (full command in checks.log)",
+    "outcome": "passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "test",
+    "command": "cargo test --offline --locked -p modsec-unit-replay --bin byte-range-admission",
+    "outcome": "1 passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "regression",
+    "command": "cargo test --offline --locked -p modsec-unit-replay",
+    "outcome": "1 + 25 + 3 + 14 passed; explicit-lifecycle client has no unit tests",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "engine-regression",
+    "command": "cargo test --offline --locked -p modsec --test phase1 validate_byte_range",
+    "outcome": "2 passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "engine-regression",
+    "command": "cargo test --offline --locked -p modsec --test phase1 validation_operators_execute_and_preserve_typed_parameter_errors",
+    "outcome": "1 passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "section21",
+    "command": "cargo test --offline --locked -p modsec --test phase1 section_2_1_get_post_get_ruleset_is_transaction_local",
+    "outcome": "1 passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "paired",
+    "command": "python3 verification/byte-range-init/reproduce.py NATIVE RUST OUTPUT",
+    "outcome": "3 originals with native observed assertions, strict Rust constructor rejections; 9 controls, 4 fault controls passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "official-unit",
+    "command": "/opt/modsecurity-3.0.17/test/.libs/unit_tests /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json",
+    "outcome": "8 executed, passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "clippy",
+    "command": "cargo clippy --offline --locked -p modsec-unit-replay --bin byte-range-admission -- -D warnings",
+    "outcome": "passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "format",
+    "command": "cargo +nightly fmt --all -- --check",
+    "outcome": "passed",
+    "sha": "3db88e3382e7bfc3826170cddde760656b2c9d81",
+    "configuration": "offline locked inherited Cargo flags; Linux x86_64; no production changes"
+  },
+  {
+    "kind": "coverage",
+    "command": "cargo llvm-cov --offline --locked -p modsec-unit-replay --bin byte-range-admission --summary-only",
+    "outcome": "47/55 lines (85.45%) probe only",
+    "sha": "fdc987ff6241012ff52e3a0ee169ae050906383a",
+    "configuration": "llvm-cov 0.9.2; inherited flags plus coverage instrumentation; no exclusions"
+  }
+]

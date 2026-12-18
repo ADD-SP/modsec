@@ -1137,3 +1137,6 @@ mod current_query_positions;
 
 #[path = "chained_rules/member_context.rs"]
 mod member_context;
+
+#[path = "chained_rules/member_status.rs"]
+mod member_status;

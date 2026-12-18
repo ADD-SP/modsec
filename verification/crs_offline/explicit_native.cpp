@@ -56,6 +56,14 @@ static void phase(uint32_t ordinal, modsecurity::Transaction &tx, const char *na
                   << "\t" << position++ << "\t" << m.m_rule.m_ruleId << "\t" << m.getPhase()
                   << "\t" << hex(modsecurity::RuleMessage::log(m)) << "\n";
     }
+    std::cout << "STORED\t" << ordinal << "\t" << tx.m_id << "\t" << name
+              << "\t" << position << "\t";
+    position = 0;
+    for (const auto &m : tx.m_rulesMessages) {
+        if (position++) std::cout << ",";
+        std::cout << m.m_rule.m_ruleId;
+    }
+    std::cout << "\n";
 }
 int main(int argc, char **argv) {
     try {

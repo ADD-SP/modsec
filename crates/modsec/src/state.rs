@@ -2045,7 +2045,7 @@ impl TransactionState {
         request: &crate::Request<'_>,
         macro_context: AssignmentMacroContext<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        crate::retained_text::expand(input, |token| {
+        crate::retained_text::expand_assignment(input, |token| {
             self.expand_bytes_with_rule_revision(
                 token,
                 matched,

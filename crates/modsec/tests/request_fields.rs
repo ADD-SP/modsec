@@ -543,6 +543,44 @@ fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
 }
 
 #[test]
+fn multipart_whitespace_before_boundary_sets_strict_error_not_quoted_fact() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule MULTIPART_STRICT_ERROR \"@streq 1\" \"id:209954,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary= 0000",
+    }];
+    let body = b"--0000\r\nContent-Disposition: form-data; name=\"x\"\r\n\r\ny\r\n--0000--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209954
+        }
+    );
+    let mut quoted = rules.transaction(
+        Request::new("POST")
+            .with_headers(&[Header {
+                name: b"Content-Type",
+                value: b"multipart/form-data; boundary=0000",
+            }])
+            .with_request_body(body),
+    );
+    quoted.process_request_headers().unwrap();
+    assert_eq!(quoted.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn multipart_status_is_derived_per_transaction_and_malformed_body_completes() {
     let rules = Engine
         .load(concat!(
@@ -2254,6 +2292,35 @@ fn xml_processor_ctl_enables_phase_two_xpath_selection_per_transaction() {
     assert_eq!(
         inactive.process_request_body().unwrap(),
         modsec::Outcome::Continue
+    );
+}
+
+#[test]
+fn xml_processor_applies_request_body_no_files_limit_before_phase_two_rules() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyNoFilesLimit 20\n",
+            "SecAction \"id:209940,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:209941,phase:2,deny,status:400\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_request_body(b"<root><fruit>apple</fruit><color>green</color></root>"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.request_body_processor(), "XML");
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 400,
+            rule_id: 209941
+        }
+    );
+    assert_eq!(
+        tx.request_body_error_message(),
+        Some("Request body excluding files is bigger than the maximum expected.")
     );
 }
 

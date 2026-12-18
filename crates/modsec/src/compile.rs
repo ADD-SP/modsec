@@ -961,6 +961,9 @@ pub(super) fn compile(
     let mut startup_removals = Vec::new();
     let mut action_updates = Vec::new();
     let mut declared_statuses = std::collections::HashMap::new();
+    // Continuations share their starter ID, so retain their declarations by
+    // source position instead of overwriting the starter's status by ID.
+    let mut source_statuses = std::collections::HashMap::new();
     let mut metadata_removals = Vec::new();
     let mut tag_target_updates = Vec::new();
     let mut msg_target_updates = Vec::new();
@@ -3141,7 +3144,10 @@ pub(super) fn compile(
                     continuation = Some((id, phase));
                 }
                 if let Some(status) = status {
-                    declared_statuses.insert(id, status);
+                    source_statuses.insert(rules.len(), status);
+                    if parent.is_none() {
+                        declared_statuses.insert(id, status);
+                    }
                 }
                 let status = if redirect_path.is_some() {
                     match status {
@@ -3647,6 +3653,7 @@ pub(super) fn compile(
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
+                                    | "AUTH_TYPE"
                                     | "XML"
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"
@@ -4184,11 +4191,21 @@ pub(super) fn compile(
     let mut grouped = Vec::with_capacity(rules.len());
     let mut index = 0;
     while index < rules.len() {
+        let starter_index = index;
         let mut starter = rules[index].clone();
         let starter_line = rule_lines[index];
         index += 1;
         let mut deferred_actions = Vec::new();
         if starter.chain {
+            // Native executes full-match actions while unwinding leaf to root.
+            // The nearest-to-starter explicit status wins; a runtime phase
+            // default on the starter also overwrites all descendant statuses.
+            // Only fold into Deny: status itself must not create disruption.
+            let mut chain_status = source_statuses.get(&starter_index).copied().or_else(|| {
+                phase_defaults[starter.phase as usize - 1]
+                    .as_ref()
+                    .and_then(|(_, metadata)| metadata.status)
+            });
             let mut chain_tag_segment_lengths = vec![starter.tags.len()];
             let mut chain_message_seen = starter.message.is_some();
             let mut chain_logdata_seen = starter.logdata.is_some();
@@ -4243,6 +4260,7 @@ pub(super) fn compile(
                 index += 1;
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
+                chain_status = chain_status.or_else(|| source_statuses.get(&index).copied());
                 // Native v3.0.17 retains the starter as the message owner,
                 // while each scalar message field comes from the highest
                 // ancestor that specifies it. Tags are accumulated from the
@@ -4292,6 +4310,13 @@ pub(super) fn compile(
                     expression.get(..10).is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
                 })
             });
+            if let Some(status) = chain_status {
+                for action in &mut starter.actions {
+                    if let RuleAction::Deny { status: value } = action {
+                        *value = if status == 200 { 403 } else { status };
+                    }
+                }
+            }
             starter.condition = RuleCondition::All(conditions);
             starter.chain = false;
             // Collected starter-to-leaf; the tag stream is leaf-to-starter.

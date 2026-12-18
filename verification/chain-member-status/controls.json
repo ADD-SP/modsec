@@ -1,0 +1,66 @@
+[
+  {
+    "name": "matched",
+    "expected_status": 437
+  },
+  {
+    "name": "member-miss",
+    "expected_status": 200
+  },
+  {
+    "name": "starter-miss",
+    "expected_status": 200
+  },
+  {
+    "name": "starter-wins",
+    "expected_status": 451
+  },
+  {
+    "name": "nearest-ancestor-wins",
+    "expected_status": 438
+  },
+  {
+    "name": "empty-interior",
+    "expected_status": 437
+  },
+  {
+    "name": "failed-suffix",
+    "expected_status": 200
+  },
+  {
+    "name": "pass-does-not-deny",
+    "expected_status": 200
+  },
+  {
+    "name": "no-member-status",
+    "expected_status": 403
+  },
+  {
+    "name": "status-200",
+    "expected_status": 403
+  },
+  {
+    "name": "status-100",
+    "expected_status": 100
+  },
+  {
+    "name": "status-599",
+    "expected_status": 599
+  },
+  {
+    "name": "default-without-status",
+    "expected_status": 437
+  },
+  {
+    "name": "default-status-wins",
+    "expected_status": 409
+  },
+  {
+    "name": "explicit-starter-beats-default",
+    "expected_status": 451
+  },
+  {
+    "name": "block-default-deny",
+    "expected_status": 437
+  }
+]

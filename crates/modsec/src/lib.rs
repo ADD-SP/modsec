@@ -849,12 +849,84 @@ pub struct DebugObservation<'a> {
     pub event: &'a str,
 }
 
+/// Explicit consent for sensitive trim diagnostics, independent of file debug levels.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum TrimObservationLevel {
+    /// Do not disclose values or emit trim callbacks (the default).
+    #[default]
+    Disabled,
+    /// Native level-9-style value diagnostics for the bounded ordinary path.
+    Values,
+}
+
+/// One actual successful built-in `t:trim` step, before operator evaluation.
+///
+/// Only ordinary non-chain, non-multiMatch request-variable conditions are covered.
+/// No-op trims are included; cleared transforms, removed targets, empty selections,
+/// unexecuted rules and failed or unreached steps emit nothing. These bytes can
+/// contain sensitive application data. References expire when the callback returns.
+/// This does not write debug files or promise native diagnostic wording.
+#[derive(Debug, Clone, Copy)]
+pub struct TrimObservation<'a> {
+    /// Opaque process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Actual evaluation phase.
+    pub phase: u8,
+    /// Compiled rule ID.
+    pub rule_id: u64,
+    /// Configured selector; not an expanded value.
+    pub selector: &'a str,
+    /// Resolved member key, if this is a collection value.
+    pub key: Option<&'a [u8]>,
+    /// Zero-based physical candidate position within this selector's evaluation order.
+    pub candidate_index: usize,
+    /// Zero-based position in the effective compiled transformation sequence.
+    pub transformation_index: usize,
+    /// Whether this trim changed its immediate input bytes.
+    pub changed: bool,
+    /// Actual bytes returned by this trim, not the final transformation result.
+    pub value: &'a [u8],
+}
+
 /// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Explicitly opt into sensitive trim output. Default is disabled even when
+    /// `SecDebugLogLevel` or the host debug stream is enabled. This synchronous
+    /// query is panic-contained (a panic disables the signal for that candidate).
+    fn trim_observation_level(&self) -> TrimObservationLevel {
+        TrimObservationLevel::Disabled
+    }
+
+    /// Receive an actual trim outcome after explicitly opting in with
+    /// [`Observer::trim_observation_level`]. Delivery is synchronous, in candidate
+    /// and transform execution order, before operator/rule completion callbacks.
+    /// Panics are contained; observers cannot change evaluation results.
+    ///
+    /// ```
+    /// use modsec::{Engine, Observer, PhaseEvent, Request, TrimObservation, TrimObservationLevel};
+    /// #[derive(Debug)] struct Diagnostics;
+    /// impl Observer for Diagnostics {
+    ///     fn on_phase(&self, _: PhaseEvent) {}
+    ///     fn trim_observation_level(&self) -> TrimObservationLevel {
+    ///         TrimObservationLevel::Values // explicit consent to application bytes
+    ///     }
+    ///     fn on_trim(&self, e: TrimObservation<'_>) {
+    ///         assert_eq!(e.value, b"pear");
+    ///         assert!(e.changed);
+    ///     }
+    /// }
+    /// let rules = Engine.load("SecRule ARGS \"@streq pear\" \"id:1,phase:1,pass,t:trim\"")?
+    ///     .with_phase_observer(Diagnostics);
+    /// rules.transaction(Request::with_uri(b"GET", b"/?fruit=%20pear%20"))
+    ///     .process_request_headers()?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn on_trim(&self, _event: TrimObservation<'_>) {}
+
     /// Observe the explicitly enabled host debug stream.
     ///
     /// Configure with `RuleSet::with_debug_observation_level`. Independent of
@@ -2755,6 +2827,7 @@ impl RuleSet {
             request_body_processor_error_message: Some(String::new()),
             request_body_part_headers: None,
             request_body_multipart_boundary_quoted: None,
+            request_body_multipart_strict_error: None,
             request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
             request_body_file_metadata: None,
@@ -5601,6 +5674,7 @@ pub struct Transaction<'s, 'r> {
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     request_body_multipart_boundary_quoted: Option<bool>,
+    request_body_multipart_strict_error: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
     request_body_file_metadata: Option<Vec<UploadMetadata<'r>>>,
@@ -8795,7 +8869,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         let decision = policy.inspect_with_no_files_limit(
             self.request.request_body().unwrap_or_default(),
-            self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
+            self.request_body_supports_no_files_limit
+                || matches!(self.request_body_processor.as_str(), "JSON" | "XML"),
         );
         self.request_body_decision = Some(decision);
         self.state.set_inbound_data_error(
@@ -8846,8 +8921,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .map(|header| header.value)
                     .unwrap_or_default();
                 let parsed = multipart::parse_with_headers(body, content_type);
-                self.request_body_file_sizes = Some(parsed.data.3);
-                self.request_body_file_metadata = Some(parsed.data.5);
+                self.request_body_file_sizes = Some(parsed.data.4);
+                self.request_body_file_metadata = Some(parsed.data.6);
                 if let Some(error) = parsed.error {
                     // No phase-2 rules run, but parser failure remains
                     // observable to the host and subsequent phases.
@@ -9049,14 +9124,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 arguments,
                 headers,
                 quoted_boundary,
+                _,
                 file_sizes,
                 unmatched_boundary,
                 file_metadata,
+                strict_error,
             ) = data;
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
+            self.request_body_multipart_strict_error = Some(strict_error);
+            self.request_body_multipart_strict_error = Some(strict_error);
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
             self.request_body_file_metadata = Some(file_metadata);
@@ -9163,6 +9242,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_strict_error
+            .map(|value| request.with_multipart_strict_error(value))
             .unwrap_or(request);
         let request = self
             .request_body_multipart_unmatched_boundary
@@ -9815,6 +9898,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_strict_error
+            .map(|value| request.with_multipart_strict_error(value))
             .unwrap_or(request);
         let request = self
             .request_body_multipart_unmatched_boundary
