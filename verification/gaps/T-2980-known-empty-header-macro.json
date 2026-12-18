@@ -1,0 +1,31 @@
+{
+  "id": "T-2980-KNOWN-EMPTY-HEADER-MACRO-001",
+  "category": "load acceptance semantic difference",
+  "status": "implementation fixed; independent verification pending",
+  "task": "T-2980",
+  "discovered_sha": "48f4d2d8c0cfd5fc0cf04b969faa228d3b49bb0f",
+  "reproduced_sha": "c9269e501155a01bfc81ec8ae7581ffd88f30ab0",
+  "fixed_sha": "70bb6003364fe1afe3f4ac6fb7e118c02c204fca",
+  "original_input": "SecRuleEngine On; SecAction id:295820 phase:1 pass nolog initcol:resource=orchard; SecAction id:295821 phase:1 pass nolog setvar:RESOURCE.payload=%{REQUEST_HEADERS.}",
+  "original_observation": {
+    "native": "unmodified v3.0.17 modsec-rules-check rejects line 3: Expecting an action, got: }\"",
+    "rust": "load accepted; request_headers processing returned typed State(InvalidMacro(REQUEST_HEADERS.))",
+    "scope_note": "Native checker observes load only; no native transaction or assignment side effects measured. Rejection is caused by malformed empty REQUEST_HEADERS member, not evidence that initcol/RESOURCE assignment itself is unsupported."
+  },
+  "reduced_control": {
+    "input": "SecAction id:295800 phase:1 pass nolog setvar:TX.value=%{REQUEST_HEADERS.}",
+    "native": "rejects at load with same Expecting an action, got: }\" diagnostic class",
+    "rust_before": "accepted load; typed InvalidMacro during processing",
+    "rust_after": "rejects at load on line 2"
+  },
+  "boundary_control": {
+    "input": "setvar:TX.value=%{REQUEST_HEADERS.X-Fruit}",
+    "native": "accepted load in paired evidence",
+    "rust_after": "accepted; ordinary macro regressions pass"
+  },
+  "evidence_artifact": "a20982aa-1182-4b29-af77-7419385e2bef",
+  "regression": "crates/modsec/tests/ordinary_macro_setvars.rs::setvar_macros::request_macros::malformed_known_header_macro_is_rejected_at_load_for_tx_and_resource_assignments",
+  "reproduction": "pkg-config --modversion modsecurity && /usr/local/bin/modsec-rules-check <fixture.conf>; cargo test -p modsec --test ordinary_macro_setvars --locked",
+  "related": ["#1427"],
+  "closure": "Pending independent current-head verification; not a broad macro compatibility claim."
+}

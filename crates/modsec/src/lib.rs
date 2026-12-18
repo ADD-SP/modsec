@@ -1861,6 +1861,8 @@ enum RuleAction {
         part: AuditLogPart,
         add: bool,
     },
+    /// Override request-body inspection for this transaction.
+    SetRequestBodyAccess(request_body::BodyAccess),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
     /// Select XML request-body parsing for later request-body phases.
@@ -8884,6 +8886,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // A phase-one ctl changes this transaction's policy, not the shared
         // ruleset's configured initial mode.
         let policy = request_body::BodyPolicy {
+            access: self
+                .state
+                .request_body_access
+                .unwrap_or(self.ruleset.request_body_policy.access),
             engine: match self.mode {
                 RuleEngineMode::On => request_body::EngineMode::On,
                 RuleEngineMode::Off => request_body::EngineMode::Off,
