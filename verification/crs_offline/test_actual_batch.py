@@ -97,13 +97,13 @@ class ActualBatchTests(unittest.TestCase):
   import hashlib
   receipt=self.d/'host.json'
   digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
-  receipt.write_text(json.dumps({'status':'observed','effective_profile_path':str(self.profile.resolve()),
+  receipt.write_text(json.dumps({'status':'materialized','effective_profile_path':str(self.profile.resolve()),
    'effective_profile_sha256':digest,'ordered_configuration_sources':[
    {'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}],
-   'rust_read_receipt':{'status':'observed','paths':[str(self.profile.resolve())],'errors':[]}}))
+   'materialization_receipt':{'status':'materialized','paths':[str(self.profile.resolve())],'errors':[]}}))
   with patch.object(actual_batch.subprocess,'run',side_effect=OSError('not invoked for empty selection')):
    result=actual_batch.run_batch(self.manifest,self.d,[],self.d/'receipt',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
-  self.assertTrue(result['profile']['verified_host_binding'])
+  self.assertTrue(result['profile']['receipt_validated'])
   self.assertFalse(result['profile']['effective_host_claim'])
   self.assertEqual(result['profile']['host_receipt_sha256'],hashlib.sha256(receipt.read_bytes()).hexdigest())
   self.profile.write_text('changed')
@@ -113,9 +113,9 @@ class ActualBatchTests(unittest.TestCase):
   import hashlib
   digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
   receipt=self.d/'host.json'
-  receipt.write_text(json.dumps({'status':'observed','ordered_configuration_sources':[
+  receipt.write_text(json.dumps({'status':'materialized','ordered_configuration_sources':[
    {'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}],
-   'rust_read_receipt':{'status':'observed','paths':[str(self.profile.resolve())],'errors':[]}}))
+   'materialization_receipt':{'status':'materialized','paths':[str(self.profile.resolve())],'errors':[]}}))
   with self.assertRaisesRegex(ValueError,'effective profile'):
    actual_batch.run_batch(self.manifest,self.d,[],self.d/'reject',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
  def test_malformed_source_receipt_entries_fail_as_validation_errors(self):
@@ -123,11 +123,28 @@ class ActualBatchTests(unittest.TestCase):
   digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
   receipt=self.d/'malformed.json'
   for source in [None, {'path': str(self.profile), 'size': 'bad', 'sha256': digest}]:
-   receipt.write_text(json.dumps({'status':'observed',
+   receipt.write_text(json.dumps({'status':'materialized',
     'effective_profile_path':str(self.profile.resolve()),
     'effective_profile_sha256':digest,
     'ordered_configuration_sources':[source],
-    'rust_read_receipt':{'status':'observed','paths':[],'errors':[]}}))
+    'materialization_receipt':{'status':'materialized','paths':[str(self.profile.resolve())],'errors':[]}}))
    with self.subTest(source=source), self.assertRaisesRegex(ValueError,'source entry is malformed'):
     actual_batch.run_batch(self.manifest,self.d,[],self.d/'malformed',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
+ def test_nonempty_batch_passes_receipted_profile_to_pair_runner(self):
+  import hashlib
+  digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
+  receipt=self.d/'host.json'
+  receipt.write_text(json.dumps({'status':'materialized','effective_profile_path':str(self.profile.resolve()),
+   'effective_profile_sha256':digest,'ordered_configuration_sources':[
+   {'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}],
+   'materialization_receipt':{'status':'materialized','paths':[str(self.profile.resolve())],'errors':[]}}))
+  seen=[]
+  def invoke(cmd,**kw):
+   seen.extend(cmd)
+   return type('P',(),{'returncode':1,'stdout':b'','stderr':b'synthetic harness stop'})()
+  with patch.object(actual_batch.subprocess,'run',invoke):
+   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'nonempty',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
+  self.assertEqual(result['status'],'incomplete')
+  self.assertEqual(seen[seen.index('--profile')+1],str(self.profile))
+  self.assertEqual(result['profile']['sha256'],digest)
 if __name__=='__main__': unittest.main()

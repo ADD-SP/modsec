@@ -14,8 +14,8 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         # named in a receipt is not enough unless its current bytes match.
         receipt_raw = host_receipt.read_bytes()
         receipt = json.loads(receipt_raw)
-        if not isinstance(receipt, dict) or receipt.get('status') != 'observed':
-            raise ValueError('host profile receipt is not observed')
+        if not isinstance(receipt, dict) or receipt.get('status') != 'materialized':
+            raise ValueError('host profile receipt is not successfully materialized')
         # effective_host_profile emits the materialized profile separately
         # from the ordered source files. Bind both independently: rewritten
         # Include paths in the effective profile are not themselves source
@@ -27,10 +27,11 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                 or hashlib.sha256(profile.read_bytes()).hexdigest() != effective_sha):
             raise ValueError('host profile receipt does not bind effective profile bytes')
         sources = receipt.get('ordered_configuration_sources')
-        rr = receipt.get('rust_read_receipt')
-        if (not isinstance(sources, list) or not sources or not isinstance(rr, dict)
-                or rr.get('status') != 'observed' or rr.get('errors') not in ([], None)):
-            raise ValueError('host profile receipt lacks ordered configuration/read evidence')
+        materialization = receipt.get('materialization_receipt')
+        if (not isinstance(sources, list) or not sources or not isinstance(materialization, dict)
+                or materialization.get('status') != 'materialized'
+                or materialization.get('errors') != []):
+            raise ValueError('host profile receipt lacks successful ordered materialization evidence')
         source_paths = []
         for source in sources:
             if not isinstance(source, dict):
@@ -45,9 +46,11 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
             if not p.is_file() or p.stat().st_size != source_size or hashlib.sha256(p.read_bytes()).hexdigest() != source_digest:
                 raise ValueError('host profile source bytes differ from receipt')
             source_paths.append(str(p.resolve()))
-        read_paths = rr.get('paths')
-        if not isinstance(read_paths, list) or not all(isinstance(path, str) for path in read_paths) or read_paths != source_paths:
-            raise ValueError('host profile receipt read order mismatch')
+        materialized_paths = materialization.get('paths')
+        if (not isinstance(materialized_paths, list)
+                or not all(isinstance(path, str) for path in materialized_paths)
+                or [str(Path(path).resolve()) for path in materialized_paths] != source_paths):
+            raise ValueError('host profile materialization order mismatch')
         receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     raw=manifest.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
     if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
@@ -142,7 +145,7 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
     status='complete' if expected and len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
-    return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'verified_host_binding':receipt_digest is not None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
+    return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'receipt_validated':receipt_digest is not None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
 
 
 def main():
