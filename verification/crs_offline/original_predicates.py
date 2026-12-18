@@ -84,6 +84,15 @@ def evaluate(present, original, *, log_ids=None, host_status=None):
                         ids = [integer(v) for v in value['items']]
                     else:
                         ids = [integer(value)]
+                    # go-ftw's AssertLogContains/AssertNoLogContains only call
+                    # the ID matcher when the corresponding slice is nonempty.
+                    # An empty plural list is therefore a successful no-op and
+                    # does not require observing the log channel.
+                    if name.endswith('_ids') and not ids:
+                        add(path, 'pass', 'empty ID list is ignored by go-ftw',
+                            expected=[], observed=list(log_ids) if isinstance(log_ids, list) else None,
+                            per_id=[])
+                        continue
                     if log_ids is None:
                         raise ValueError('complete associated log channel unobserved')
                     if not isinstance(log_ids, list) or any(type(v) is not int or v < 0 for v in log_ids):

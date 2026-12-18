@@ -93,7 +93,10 @@ class PredicateTests(unittest.TestCase):
         expectation = node('{log: {expect_ids: [], no_expect_ids: []}}')
         result = evaluate(True, expectation, log_ids=[])
         self.assertEqual([item['result'] for item in result], ['pass', 'pass'])
-        self.assertEqual(verdict(evaluate(True, expectation, log_ids=[42])), 'fail')
+        # go-ftw skips both checks when the configured slices are empty; the
+        # observed log content cannot turn an empty expectation into failure.
+        self.assertEqual(verdict(evaluate(True, expectation, log_ids=[42])), 'pass')
+        self.assertEqual(verdict(evaluate(True, expectation)), 'pass')
 
     def test_observed_empty_is_not_unobserved(self):
         expectation = node('{log: {no_expect_id: 41}}')
@@ -111,7 +114,7 @@ class PredicateTests(unittest.TestCase):
 
     def test_ambiguous_unknown_empty_and_malformed_are_held(self):
         for value in ('{}', 'null', '{status: [200, 403]}', '{status: 600}',
-                      '{log: {expect_ids: [41, 42]}}', '{log: {expect_ids: []}}',
+                      '{log: {expect_ids: [41, 42]}}',
                       '{log: {expect_id: true}}', '{log: {expect_id: "41"}}',
                       '{log: {expect_ids: 41}}', '{log: {no_expect_ids: [041]}}',
                       '{log: {expect_id: 41, match: "apple.*"}}', '{response_contains: apple}'):

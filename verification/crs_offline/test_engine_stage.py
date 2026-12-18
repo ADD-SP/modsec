@@ -96,7 +96,7 @@ class EngineStageTests(unittest.TestCase):
         self.assertEqual(ledger[-1]["status"], "error")
         self.assertIn("unrecognized bridge status", ledger[-1]["result"])
 
-    def test_empty_original_id_lists_are_explicitly_unsupported(self):
+    def test_empty_original_id_lists_are_ignored_by_go_ftw(self):
         from engine_stage import stage_predicate_dispositions
         assessment = {"complete": True, "stored_log_ids": {0: []}}
         for key in ("expect_ids", "no_expect_ids"):
@@ -104,7 +104,7 @@ class EngineStageTests(unittest.TestCase):
                 result = stage_predicate_dispositions(
                     {"log": {key: []}}, True, assessment, 0)
                 self.assertEqual(len(result), 1)
-                self.assertEqual(result[0]["disposition"], "unsupported")
+                self.assertEqual(result[0]["disposition"], "passed")
                 self.assertEqual(result[0]["expected"], [])
 
     def test_unsupported_fields_and_assertions_are_not_hidden(self):
