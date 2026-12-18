@@ -1,4 +1,4 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, LoadErrorKind, Outcome, Request};
 
 #[test]
 fn ordinary_tx_count_publishes_regex_captures() {
@@ -113,14 +113,39 @@ fn tx_count_capture_replays_native_original_and_single_round_variants() {
 
 #[test]
 fn tx_count_capture_rejects_invalid_regex_and_empty_assignment() {
-    for case in ["invalid-regex", "invalid-empty"] {
+    for (case, native_reason, rust_reason) in [
+        (
+            "invalid-regex",
+            "Invalid regular expression",
+            "invalid regex pattern",
+        ),
+        (
+            "invalid-empty",
+            "syntax error, unexpected end of file",
+            "empty setvar assignment value",
+        ),
+    ] {
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../verification/tx-count-capture");
         let native =
             std::fs::read_to_string(root.join(format!("before/{case}.native.out"))).unwrap();
         assert!(native.starts_with("LOAD|ERR|"));
+        assert!(native.contains(native_reason), "{case}: {native}");
+        assert!(!native.contains("TX|"), "rejected rules must not execute");
         let source = std::fs::read_to_string(root.join(format!("inputs/{case}.conf"))).unwrap();
-        assert!(Engine.load(&source).is_err());
+        let error = Engine.load(&source).unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Syntax, "{case}: {error}");
+        assert_eq!(error.line(), 1, "{case}: {error}");
+        assert!(error.to_string().contains(rust_reason), "{case}: {error}");
+        // Repair only the malformed operand: the surrounding rule is admitted.
+        let repaired = if case == "invalid-regex" {
+            source.replace("@rx (", "@rx ^([01])$")
+        } else {
+            source.replace("TX.Flower=", "TX.Flower=Rose")
+        };
+        let rules = Engine.load(&repaired).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/garden"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     }
 }
 

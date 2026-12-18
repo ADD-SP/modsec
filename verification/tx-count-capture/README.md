@@ -45,13 +45,33 @@ disruptive actions, timing, concurrency and other host APIs are not certified.
 - Separate complete replay remains **FAILED: five TX count multiMatch load
   differences** (native accepted, Rust rejected). These precede this repair.
 
-The clients preserve per-transaction stage results, callback and retained record
-order, message/logdata, severity, tags and TX readback. The comparator checks those
-fields and successful no-intervention phase outcomes; native literal diagnostic
-wording and reference strings are retained but not asserted equivalent. Observer
-transaction association is checked locally against each Rust transaction token;
-native records check ownership. No random-count, independent-verification,
+The actual task clients emit `LOAD`, `TX`, `CALL`, phase returns, `KEEP`,
+`META`, `TXREAD`, `IDENTITY`, and native-only `INTERVENTION` / `REASON`.
+They emit **no `COUNT` rows**. The task-local comparator accounts for every row
+and fails on unknown fields (including future `COUNT` rows). It compares ordered
+callback, retained-message, metadata and readback streams **per transaction**;
+metadata interleaving differs between clients and is normalized into its own
+ordered stream. Each phase must succeed, each native intervention query must be
+empty, and each local ownership check must pass. Rust Continue outcomes are
+checked; this is not a comparison of all intervention host APIs. Native-only
+`REASON` diagnostic wording/reference rows are retained but explicitly excluded;
+their semantic contents are not certified here. Observer association is checked
+locally against Rust transaction tokens; native checks record ownership.
+
+Rejected inputs are paired by specific reason: malformed regex vs incomplete
+setvar assignment, with no transaction execution. Rust regressions additionally
+assert `LoadErrorKind::Syntax`, source line 1 and the operand-specific diagnostic,
+then repair only that operand and require successful load/execution. Native's
+empty-assignment EOF location (line 2) and Rust's source line 1 are internal
+location differences, not asserted equal. No random-count, independent-verification,
 complete-compatibility or all-host-behavior claim is made.
+
+Comparator regression command:
+`python3 -m unittest discover -s verification/tx-count-capture -p test_compare.py`.
+Five tests use saved **actual client output**, mutate/remove each emitted shared
+field, reject phase/intervention/association changes and unknown rows, and check
+both corresponding rejection classes and cross-class/unrelated rejection failure.
+This supersedes the original shared-prefix comparator evidence for this task.
 
 ## Reproduction
 
@@ -70,8 +90,8 @@ build directory. For baseline evidence, an unmodified `git archive` of the fixed
 baseline was restored to `/tmp/t2851-baseline`, then the same script ran with
 `SOURCE_ROOT=/tmp/t2851-baseline WORK=/tmp/t2851-baseline-probe` and `OUT=.../before`.
 Native URIs are `/`, `/garden?petal=Rose`, `/` in separate transactions sharing
-one ruleset. Inputs are identical on both sides. Comparison reuses the existing
-ordinary count comparator, with explicit scoped/outstanding separation; it is a
+one ruleset. Inputs are identical on both sides. Comparison uses a task-local fail-closed comparator (the shared admission
+comparator is unchanged), with explicit scoped/outstanding separation. It is a
 bounded author check, not an approved formal-random tool.
 
 ## Separate check ledger
