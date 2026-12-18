@@ -1,0 +1,41 @@
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=12;all=4;herb=5;seed=3;missing=;file=sprig.txt;name=herb
+log 211 
+log 223 
+log 232 
+log 264 FILES_SIZES:herb=4
+log 265 FILES_SIZES:herb=5
+log 401 FILES_SIZES:seed=3;capture=3
+log 402 FILES_SIZES:herb=4;capture=4
+body 1
+log 300 sum=12;all=4;herb=5;seed=3;missing=;file=sprig.txt;name=herb
+log 311 
+log 323 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:herb=5
+log 403 bare=3;key=4;macro=5
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+log 403 bare=;key=;macro=
+response 1

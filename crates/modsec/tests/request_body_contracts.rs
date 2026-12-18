@@ -32,3 +32,6 @@ mod ordinary_text_projection;
 
 #[path = "request_body_contracts/full_request_order.rs"]
 mod full_request_order;
+
+#[path = "request_body_contracts/multipart_file_sizes.rs"]
+mod multipart_file_sizes;

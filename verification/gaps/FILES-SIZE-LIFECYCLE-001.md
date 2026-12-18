@@ -20,6 +20,8 @@
 - Fix: preserve empty-versus-zero distinction from the parsed snapshot, retain
   sizes alongside metadata on disabled inspection, select singular macros
   independently of all-value targets, publish sizes only for nonempty filenames.
+- Permanent regression: `request_body_contracts::multipart_file_sizes`;
+  reproduction commands and limits in the evidence README.
 - Related separate admission issue: `FILES-SIZE-COUNT-001.md`.
 - Scope: ordinary CRLF multipart names/filenames, repeated names including case
   variants, distinct names, empty file/name/filename, absent and text-only forms,
