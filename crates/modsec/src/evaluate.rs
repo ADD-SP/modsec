@@ -3043,14 +3043,16 @@ pub(super) fn request_headers(
                             // occurrence vector in traversal order: it is also
                             // the provenance for MATCHED_VARS(_NAMES) and plural
                             // metadata projection below.
-                            if let Some(index) = argument_name_context_indices(
-                                &leaf_matched_contexts,
-                                request,
-                                &selectors[0],
-                            )
-                            .last()
-                            .copied()
-                            {
+                            let indices = if is_chain {
+                                bare_name_context_indices(&leaf_matched_contexts)
+                            } else {
+                                argument_name_context_indices(
+                                    &leaf_matched_contexts,
+                                    request,
+                                    &selectors[0],
+                                )
+                            };
+                            if let Some(index) = indices.last().copied() {
                                 matched_context = Some(leaf_matched_contexts[index].clone());
                                 if (standalone_argument_name_pattern
                                     || standalone_form_value_pattern)
@@ -5200,23 +5202,25 @@ pub(super) fn request_headers(
                             || ordinary_pattern_query_effects
                             || form_value_pattern_effects
                         {
-                            let indices =
-                                if bare_named_argument_effects || pattern_named_argument_effects {
-                                    // These flags require exactly one RequestVariables selector.
-                                    if let RuleCondition::RequestVariables { selectors, .. } =
-                                        &rule.condition
-                                    {
-                                        argument_name_context_indices(
-                                            matched_values,
-                                            request,
-                                            &selectors[0],
-                                        )
-                                    } else {
-                                        bare_name_context_indices(matched_values)
-                                    }
+                            let indices = if !is_chain
+                                && !rule.multi_match
+                                && (bare_named_argument_effects || pattern_named_argument_effects)
+                            {
+                                // These flags require exactly one RequestVariables selector.
+                                if let RuleCondition::RequestVariables { selectors, .. } =
+                                    &rule.condition
+                                {
+                                    argument_name_context_indices(
+                                        matched_values,
+                                        request,
+                                        &selectors[0],
+                                    )
                                 } else {
                                     bare_name_context_indices(matched_values)
-                                };
+                                }
+                            } else {
+                                bare_name_context_indices(matched_values)
+                            };
                             candidate_contexts = indices
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
