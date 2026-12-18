@@ -487,7 +487,8 @@ impl RequestVariables {
                 .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR_ERROR_MSG" => context
                 .request_body_processor_error_message
-                .and_then(|message| one(message.as_bytes())),
+                .map(|message| one(message.as_bytes()))
+                .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR" => Some(vec![Value {
                 key: None,
                 bytes: Cow::Borrowed(context.processor.as_bytes()),
