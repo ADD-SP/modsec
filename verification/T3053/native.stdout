@@ -1,0 +1,22 @@
+version=ModSecurity v3.0.17 (Linux)
+CASE filename*=utf-8''caf%C3%A9.txt load=3 err= headers=1 append=1 phase=1 intervention=0 status=0
+ msg=charset data=utf-8
+ msg=filename data=café.txt
+CASE filename*=f-8''x.txt load=3 err= headers=1 append=1 phase=1 intervention=0 status=0
+ msg=charset data=f-8
+ msg=filename data=x.txt
+CASE filename*=bogus''x.txt load=3 err= headers=1 append=1 phase=1 intervention=0 status=0
+ msg=charset data=bogus
+ msg=filename data=x.txt
+CASE filename*=x.txt load=3 err= headers=1 append=1 phase=1 intervention=0 status=0
+CASE filename*=utf-8'en'hello.txt load=3 err= headers=1 append=1 phase=1 intervention=0 status=0
+ msg=charset data=utf-8
+ msg=language data=en
+ msg=filename data=hello.txt
+CASE filename*="utf-8''quoted.txt" load=3 err= headers=1 append=1 phase=1 intervention=0 status=0
+CASE filename* = utf-8''space.txt load=3 err= headers=1 append=1 phase=1 intervention=0 status=0
+ msg=charset data=utf-8
+ msg=filename data=space.txt
+CASE filename=bare.txt; filename*=utf-8''extended.txt load=3 err= headers=1 append=1 phase=1 intervention=0 status=0
+ msg=charset data=utf-8
+ msg=filename data=extended.txt
