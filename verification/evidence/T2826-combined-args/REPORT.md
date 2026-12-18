@@ -269,3 +269,37 @@ Existing dependency PCRE2/XML/nix contracts are unchanged. GeoDatabase open,
 lookup, drop and unsafe Send/Sync remain outside this contribution's reachability
 change. Previous Safety reports remain historical evidence only; exact-head
 incremental review and per-object Safety reassessment will be requested via Driver.
+
+## Integration follow-up: main 2fb8a503
+
+In response to merger comment 7835449175, refreshed actual main to
+`2fb8a503135376b45200cb0827a8de22cc91f89c` (including the cited
+`9385a10be2f8fd8e0063cb26f201f387f6025399`) and merged it cleanly at
+`df07babba0d26fc66729e4b17e5ce615da50600c`. No manual resolution,
+production adaptation, fixture or expectation change was required.
+
+The material evaluator delta since base 76eb179 changes the `TxCount` regex
+branch to publish member captures even when negation rejects the rule, and
+expands admitted action-update redirect macros. These changes are not assumed
+unrelated: a subsequent TX count rule can consume combined-ARGS assignments,
+and its captures can overwrite the prior capture state. The branches are
+mutually exclusive within one condition, but inter-rule state composition is
+observable. The integrated existing request_count suite covers both new count
+capture/readback modules and this PR's combined-ARGS capture/TX cases. Redirect
+updates admit only immutable request macros, not TX/capture macros; the updated
+flow lowering and ordinary setvar/action regressions are included in the
+incremental check scope. Configured audit writer changes can consume rule
+messages downstream; affected logging/audit regressions are included too.
+
+The main-relative contribution remains the same narrow safe evaluator change.
+No new direct/transitive/build/development/native dependency versions, manifest
+or lockfile changes occur in the integrated baseline delta. Contribution §6.4
+inventory remains the two safe evaluator functions and the unchanged reused
+index projection, with changed bytes potentially consumed by detector wrappers,
+extern declarations and detector_abi.c/libinjection. No project unsafe object,
+ABI, pointer, caller obligation, borrow/ownership or thread contract is changed.
+PCRE2 remains an existing regex execution dependency; its capture results now
+compose with the new main count branch. GEO objects remain unaffected, not
+certified. Exact-head incremental independent reviews and dedicated per-object
+Safety reassessment must address this integration; old reports are not silently
+relabelled. Original evidence, exclusions and open Gaps remain unchanged.
