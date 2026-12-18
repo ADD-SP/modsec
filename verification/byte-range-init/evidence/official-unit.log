@@ -1,0 +1,14 @@
+ModSecurity 3.0.17 - tests
+(options are not available -- missing GetOpt)
+
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+Total >> 8
+
+Ran a total of: 8 unit tests - [32mAll tests passed[0m
