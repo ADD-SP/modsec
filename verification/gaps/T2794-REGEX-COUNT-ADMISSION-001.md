@@ -30,3 +30,8 @@
   review, merge and Gap closure remain HELD. Status remains OPEN.
 - Preexisting separate TX-count capture difference discovered during exploration:
   `T2838-TX-COUNT-CAPTURE-001` (OPEN), explicitly not claimed fixed here.
+- Full original appended-selector replay still has 12 rejected count-update
+  configurations: the next compiler guard rejects ByMsg count target updates.
+  Separate OPEN `T2838-COUNT-TARGET-UPDATE-001` preserves this distinct root
+  cause and unchanged original evidence. The standalone admission repair does
+  not claim those original appended variants compatible.

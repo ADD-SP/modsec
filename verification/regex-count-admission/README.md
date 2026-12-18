@@ -123,3 +123,31 @@ conflicts. Updated the rejected-count-operator diagnostic to mention the newly
 supported non-global regex category. New-head checks are required; baseline
 job results do not silently substitute for them. Independent review/verification
 and both OPEN gaps remain unchanged.
+
+## Completed baseline job and secondary update limitation
+
+Job `job-0000000000004932` completed: request_count, lib, workspace, §2.1 example,
+nightly fmt, Clippy and the new paired suite all passed. Raw artifacts are
+respectively `d75e9abd-583e-4e56-92f5-a8a623345cb5`,
+`fc9d0afe-9de1-4b9c-9852-837f813a9d04`,
+`780fe03e-06c0-42a6-bc15-e1b325c45472`,
+`d7dfda9b-c1a5-4120-b579-0a53b7f1f307`,
+`fca66580-74f0-46da-a4ad-78d0cd01b3ae`,
+`b9f5950b-7020-43de-a291-1a256b729881`,
+`cfbe531e-0f7a-4c7b-8472-d33deff7f379`.
+The overall job is FAILED because the full original appended-selector replay
+has 12 count-update differences (other 36 pairs unchanged). Removing the earlier
+operator rejection exposes a separate existing ByMsg target-update rejection,
+not repaired here. Original input is unchanged, raw minimal evidence is retained
+in `exploratory/updated-count.*`, and OPEN
+`T2838-COUNT-TARGET-UPDATE-001` records the distinct root cause. Full failure log:
+`77297205-4f53-404a-bcf2-7162868639ad`. These 12 are not compatible or silently
+excluded from the full report; this PR only repairs standalone count admission.
+
+Integrated-source job `job-0000000000004934` checks source-tree
+`15130cfe6926b2e3fc9f81401ff17eb3f6bec89e` (both `aa3592a1...` and published
+`a13159fb...` before this ledger-only update), results pending. Integrated clean
+locked affected build PASS: `7ab596be-1a78-4971-9451-8e9f6895fe48`; original exact
+source archive plus crates/modsec integration patch SHA256
+`d79fcab329387d0fdcf2078a628d577f8633c4f9dce84144cf3e0543cf4cbd10`, same
+clean container, inherited settings, no new dependency or Safety impact.
