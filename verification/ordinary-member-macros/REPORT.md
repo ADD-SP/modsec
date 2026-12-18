@@ -68,3 +68,18 @@ requires the collection-order native helper used by some bare collections.
 Existing XML/PCRE/libinjection/clock FFI contracts and ownership are unchanged;
 those unrelated paths are not newly introduced by this repair. Safety scope
 must still be independently checked at the published head.
+
+`bash verification/ordinary-member-macros/reproduce.sh /tmp/t2860-replay`
+rebuilds both clients and checks 72 projected transactions against separately
+specified literal known answers, preserving raw outputs. Deliberately wrong
+selected-value and missing-frame controls must be unequal; the invalid assignment
+must be rejected by both loaders. This is a narrow temporary comparison program,
+not a general official-test adapter, random verifier or full §5.3 comparator.
+
+Local affected regressions on source revision `d4904c057537857f0fef873ec3c2b3bd391ae20b`:
+`cargo test -p modsec --test ordinary_macro_setvars --test message_logging --locked`
+passed 122 and 295 tests. The first targeted run before correcting the new test's
+error-stage assumption failed one new test; after correcting that assumption,
+`cargo test -p modsec --test ordinary_macro_setvars --locked named_member_projection`
+ran and passed both intended tests. Existing malformed/unknown typed errors are
+preserved. These commands used inherited Cargo flags and the warmed target.
