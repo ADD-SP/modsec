@@ -750,6 +750,14 @@ pub(crate) fn parse_query_with_origins(
     Ok((Some(arguments), origins))
 }
 
+pub(crate) fn query_urlencoded_error(uri: &[u8], separator: u8) -> bool {
+    // processURI removes the fragment before finding the raw query.
+    let uri = uri.split(|byte| *byte == b'#').next().unwrap_or_default();
+    uri.iter()
+        .position(|byte| *byte == b'?')
+        .is_some_and(|index| urlencoded_error(&uri[index + 1..], separator))
+}
+
 // Native extractArguments resets its invalid-encoding counter for each
 // component, then inspects it after decoding the value. Malformed names alone
 // therefore do not set URLENCODED_ERROR. Inspect raw bytes without allocating

@@ -18,6 +18,8 @@ fn query_status_is_transaction_local_and_preserves_native_value_only_validation(
         (b"/?fruit=%GG", b"1"),
         (b"/?fruit=%25", b"0"),
         (b"/?fruit=%252", b"0"),
+        (b"/?fruit=apple#fruit=%", b"0"),
+        (b"/path#?fruit=%", b"0"),
         (b"/?fruit=%00", b"0"),
         (b"/?fr%uit=apple", b"0"),
         (b"/?fr%uit", b"0"),
@@ -126,6 +128,16 @@ fn unrelated_missing_capability_and_syntax_errors_remain_distinct() {
         .load("SecRule AUTH_TYPE \"@streq Basic\" \"id:281440,pass\"\n")
         .unwrap_err();
     assert_eq!(unsupported.kind(), LoadErrorKind::Unsupported);
+    for target in [
+        "URLENCODED_ERROR:key",
+        "&URLENCODED_ERROR:key",
+        "URLENCODED_ERROR:",
+    ] {
+        let error = Engine
+            .load(&format!("SecRule {target} \"@rx .*\" \"id:281441,pass\"\n"))
+            .unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Syntax);
+    }
     let malformed = Engine.load("SecRule URLENCODED_ERROR\n").unwrap_err();
     assert_ne!(malformed.kind(), LoadErrorKind::Unsupported);
 }

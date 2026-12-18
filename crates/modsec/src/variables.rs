@@ -253,13 +253,7 @@ impl RequestVariables {
                 pcre_error: false,
                 pcre_limits_exceeded: false,
                 request_body_error: Some(false),
-                urlencoded_error: request
-                    .uri()
-                    .iter()
-                    .position(|byte| *byte == b'?')
-                    .is_some_and(|index| {
-                        crate::fields::urlencoded_error(&request.uri()[index + 1..], b'&')
-                    }),
+                urlencoded_error: crate::fields::query_urlencoded_error(request.uri(), b'&'),
                 request_body_processor_error: None,
                 request_body_error_message: None,
                 request_body_processor_error_message: Some(""),

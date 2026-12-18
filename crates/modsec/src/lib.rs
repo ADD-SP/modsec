@@ -2624,12 +2624,10 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
-        if let Some(index) = request.uri().iter().position(|byte| *byte == b'?') {
-            state.record_urlencoded_error(fields::urlencoded_error(
-                &request.uri()[index + 1..],
-                self.argument_separator,
-            ));
-        }
+        state.record_urlencoded_error(fields::query_urlencoded_error(
+            request.uri(),
+            self.argument_separator,
+        ));
         state.geo_database = self.geo_database.clone();
         let mut transaction = Transaction {
             ruleset: self,
@@ -7473,10 +7471,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_LINE`,
     /// `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_HEADERS[:name]`,
-    /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
+    /// `URLENCODED_ERROR`, `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
     /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
+    /// `URLENCODED_ERROR` is always one ASCII `0` or `1`: query decoding status
+    /// is available on transaction creation; enabled form-body inspection can
+    /// set it to `1` at phase 2. Once set, it persists for this transaction.
+    /// Keys and pattern selectors are not supported for this scalar.
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
