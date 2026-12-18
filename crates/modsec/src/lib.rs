@@ -2272,6 +2272,7 @@ pub struct RuleSet {
     audit_log_parts: Vec<AuditLogPart>,
     audit_log_format: AuditLogFormat,
     audit_log_type: AuditLogType,
+    audit_log_prefix: Vec<u8>,
     audit_destination: Option<AuditDestination>,
     audit_storage_dir: Option<String>,
     audit_secondary_path: Option<String>,
@@ -4065,6 +4066,7 @@ impl Engine {
         ];
         let mut audit_log_type = AuditLogType::Serial;
         let mut audit_log_format = AuditLogFormat::Native;
+        let mut audit_log_prefix = Vec::new();
         let mut audit_log_path: Option<String> = None;
         let mut audit_secondary_path = None;
         let mut audit_file_mode = 0o640;
@@ -4494,6 +4496,26 @@ impl Engine {
                                 ));
                             }
                         };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogPrefix") => {
+                        let operand = directive.body.trim();
+                        if operand.len() < 2 || !operand.starts_with('"') || !operand.ends_with('"')
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "SecAuditLogPrefix requires a quoted string",
+                            ));
+                        }
+                        let prefix = &operand[1..operand.len() - 1];
+                        if prefix.contains('"')
+                            || prefix.contains('\0')
+                            || prefix.contains('\n')
+                            || prefix.contains('\r')
+                        {
+                            return Err(LoadError::new(line, "invalid SecAuditLogPrefix value"));
+                        }
+                        audit_log_prefix = prefix.as_bytes().to_vec();
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditLogFormat") => {
@@ -5301,6 +5323,7 @@ impl Engine {
             audit_log_parts,
             audit_log_format,
             audit_log_type,
+            audit_log_prefix,
             audit_destination,
             audit_secondary_path,
             audit_file_mode,
@@ -7316,6 +7339,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
         bytes.extend_from_slice(b"--");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"-Z--\n");
+        if !self.ruleset.audit_log_prefix.is_empty() {
+            let mut prefixed =
+                Vec::with_capacity(self.ruleset.audit_log_prefix.len() + bytes.len());
+            prefixed.extend_from_slice(&self.ruleset.audit_log_prefix);
+            prefixed.extend_from_slice(&bytes);
+            return Ok(Some(prefixed));
+        }
         Ok(Some(bytes))
     }
 
@@ -7561,6 +7591,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
         bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"---Z--\n\n");
+        if !self.ruleset.audit_log_prefix.is_empty() {
+            let mut prefixed =
+                Vec::with_capacity(self.ruleset.audit_log_prefix.len() + bytes.len());
+            prefixed.extend_from_slice(&self.ruleset.audit_log_prefix);
+            prefixed.extend_from_slice(&bytes);
+            return Ok(Some(prefixed));
+        }
         Ok(Some(bytes))
     }
 
