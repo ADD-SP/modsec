@@ -1142,7 +1142,13 @@ pub(super) fn request_headers(
             && matches!(&rule.condition,
                 RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
                 if selectors.len() == 1
-                    && !matches!(operator, MethodOperator::Regex { negated: true, .. }));
+                    && !matches!(operator, MethodOperator::Regex { negated: true, .. }))
+            || (!is_chain
+                && rule.multi_match
+                && matches!(
+                    &rule.condition,
+                    RuleCondition::TxCount { negated: false, .. }
+                ));
         let member_count = conditions(&rule.condition).count();
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
@@ -2976,7 +2982,9 @@ pub(super) fn request_headers(
                                             leaf_query_captures.get(index)
                                     {
                                         for (index, range) in ranges.iter().enumerate() {
-                                            if let Some(range) = range {
+                                            // Standalone rounds publish at commit time, so
+                                            // a later optional group cannot leak backwards.
+                                            if !multi_match && let Some(range) = range {
                                                 planning_state.set_bytes(
                                                     &index.to_string(),
                                                     subject[range.clone()].to_vec(),
@@ -3713,10 +3721,25 @@ pub(super) fn request_headers(
                         let reference_text = format!("&TX:{name}");
                         let reference = crate::state::TxReference::parse_rule(&reference_text)?;
                         let count = state.lookup(reference)?.count.to_string();
-                        let transformed =
-                            apply_rule_transformations(count.as_bytes(), transformations, None)?;
-                        let tx_match =
-                            (transformed.into_owned(), format!("TX:{name}").into_bytes());
+                        let rounds = if multi_match {
+                            crate::transformations::prepared_transformation_rounds_with_map(
+                                count.as_bytes(),
+                                transformations,
+                                unicode_map,
+                            )
+                            .map_err(
+                                crate::extension::TransformationFailure::into_transaction_error,
+                            )?
+                        } else {
+                            vec![
+                                apply_rule_transformations(
+                                    count.as_bytes(),
+                                    transformations,
+                                    None,
+                                )?
+                                .into_owned(),
+                            ]
+                        };
                         let rhs = state.expand_operator_operand_with_request(
                             parameter.as_bytes(),
                             Some(request.method()),
@@ -3724,39 +3747,55 @@ pub(super) fn request_headers(
                             None,
                             false,
                         )?;
-                        let matched_result = match operator {
-                            MethodOperator::GeoLookup => state.lookup_geo(&tx_match.0)?,
-                            MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
-                            MethodOperator::String(op) => op.evaluate(&tx_match.0, &rhs),
-                            MethodOperator::Regex { regex, .. } => {
-                                let found = match_regex_operand(
-                                    operator,
-                                    regex,
-                                    parameter.as_bytes(),
-                                    &rhs,
-                                    &tx_match.0,
-                                    member_capture.then_some(&mut *state),
-                                )?;
-                                // Native publishes captures when the underlying regex
-                                // succeeds, even if condition negation rejects the rule.
-                                if member_capture && let Some(ranges) = &found {
-                                    for (index, range) in ranges.iter().enumerate() {
-                                        if let Some(range) = range {
-                                            state.set_bytes(
-                                                &index.to_string(),
-                                                tx_match.0[range.clone()].to_vec(),
-                                            )?;
+                        let mut matched_result = false;
+                        let mut tx_match = None;
+                        for transformed in rounds {
+                            let context = (transformed, format!("TX:{name}").into_bytes());
+                            let current = match operator {
+                                MethodOperator::GeoLookup => state.lookup_geo(&context.0)?,
+                                MethodOperator::Numeric(op) => op.evaluate(&context.0, &rhs),
+                                MethodOperator::String(op) => op.evaluate(&context.0, &rhs),
+                                MethodOperator::Regex { regex, .. } => {
+                                    let found = match_regex_operand(
+                                        operator,
+                                        regex,
+                                        parameter.as_bytes(),
+                                        &rhs,
+                                        &context.0,
+                                        member_capture.then_some(&mut *state),
+                                    )?;
+                                    // Native publishes captures when the underlying regex
+                                    // succeeds, even if condition negation rejects the rule.
+                                    if member_capture && let Some(ranges) = &found {
+                                        for (index, range) in ranges.iter().enumerate() {
+                                            // Standalone rounds publish at commit time, so
+                                            // a later optional group cannot leak backwards.
+                                            if !multi_match && let Some(range) = range {
+                                                state.set_bytes(
+                                                    &index.to_string(),
+                                                    context.0[range.clone()].to_vec(),
+                                                )?;
+                                            }
                                         }
+                                        captures = found.clone();
+                                        capture_subject = Some(context.0.clone());
                                     }
-                                    captures = found.clone();
-                                    capture_subject = Some(tx_match.0.clone());
+                                    found.is_some()
                                 }
-                                found.is_some()
+                                _ => false,
+                            };
+                            matched_result |= current;
+                            if current || !multi_match {
+                                tx_match = Some(context.clone());
                             }
-                            _ => false,
-                        };
+                            if current && multi_match {
+                                leaf_matched_contexts.push(context);
+                                leaf_query_captures
+                                    .push((captures.clone(), capture_subject.clone()));
+                            }
+                        }
                         let yes = crate::operators::negate(matched_result, *negated);
-                        (yes, Some(tx_match))
+                        (yes, tx_match)
                     }
                     RuleCondition::RequestCount {
                         selector,
