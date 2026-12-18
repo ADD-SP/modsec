@@ -82,3 +82,29 @@ callback interfaces, RAII and explicit intervention free, no Rust FFI.
 No changed production unsafe object identified. This is a scope assessment,
 not independent Safety evidence/proof; route Safety if review identifies one.
 No exhaustive live advisory claim; no dependency added or upgraded.
+
+## Separate engineering checks
+
+At 7141a6c22ae1e3f219b564deb880d02144273cc8, background job
+job-0000000000004809:
+- cargo test --workspace --locked: PASS, 37 result blocks, raw log artifact
+  eba5beee-2014-403b-a328-605d76414c4e.
+- cargo +nightly fmt --all -- --check: PASS (empty log).
+- cargo run -p modsec --example three_transactions --locked: PASS;
+  artifact dc7bd0bf-3449-4403-8f45-d55c174a6d92.
+- cargo clippy -p modsec --all-targets --locked -- -D warnings:
+  initially failed single_element_loop in new test only, artifact
+  4999901f-2574-42e2-9b68-f72cd49a53d6.
+  Fixed without assertion removal at 1c2c2abef7c1c6e4aa0285fa8020294e160b44c4;
+  affected all-target Clippy then PASS. Focused 7 tests and nightly fmt rechecked.
+
+Clean container (clean=true, preheated_from=null, no shared sccache):
+cargo build -p modsec --lib --locked PASS, 33.53s. Exact source patch against
+base has SHA256 433c2b6abf68c32bc8839e34e9d8ff3eaf6ef1318015f0f69b0d06a4024b437e,
+identical staged clean-container diff to 7141a6c2. No production changes since.
+Raw artifact 23f2fc5d-6057-4aaf-ba33-cd3b153b2c40.
+An earlier clean all-target build exceeded the 120-second container command
+limit and its container was released; not passed. Narrow clean lib build
+replaced that attempt; all targets separately compiled by workspace tests and
+Clippy. Inherited Cargo flags retained throughout; no target deletion.
+Coverage percentages not measured. Source/archive comparison in pristine-check.txt.
