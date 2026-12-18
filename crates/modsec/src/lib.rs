@@ -4479,7 +4479,9 @@ impl Engine {
                     name if name.eq_ignore_ascii_case("SecAuditLogType") => {
                         audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "serial" => AuditLogType::Serial,
-                            "concurrent" => AuditLogType::Concurrent,
+                            // v3.0.17 accepts both spellings for the same
+                            // parallel audit writer (scanner rule: Parallel|Concurrent).
+                            "concurrent" | "parallel" => AuditLogType::Concurrent,
                             _ => {
                                 return Err(LoadError::unsupported(
                                     line,
