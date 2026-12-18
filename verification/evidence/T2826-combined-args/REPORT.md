@@ -333,3 +333,28 @@ its existing collection binding and does not modify this contribution's index
 projection. GEO wrappers and unsafe Send/Sync remain outside this contribution.
 Prior independent reports are historical only; incremental exact-head review
 and Safety reassessment are required after this executable integration.
+
+## Incremental integration: main 4e0e1dbd
+
+Following the stale-base merge-executor rejection, verified the complete-history
+bundle SHA-256 `7b37aa4ef0dd311fe00e17d34215dbcf090511831fbb4d7c1476a4aec7b1bda0`
+and merged actual main `4e0e1dbd0e5932818f38956d6496db51ea15131a`
+without conflicts. No manual source, input or expectation changes were needed.
+Main adds the explicit omitted request-body limit action state and adjusts
+submission intervention and concurrent-audit response action exhaustiveness.
+This can affect which body bytes become combined ARGS, so the request-body
+contracts and combined-ARGS regressions are included in incremental checks.
+The evaluator and the prior count-capture conflict resolution are unchanged.
+
+The main-relative contribution, exclusions and open Gaps remain unchanged.
+Section 6.2: no added/upgraded direct, transitive, build, development or native
+dependencies, manifests or lockfile changes. Section 6.4: direct safe contribution
+objects remain `modsec::evaluate::{ordinary_bare_combined_values,request_headers}`
+and unchanged reused `argument_context_indices`. No unsafe object, contract,
+ABI, ownership or thread guarantee is changed. Indirect TX/capture bytes can
+still reach `modsec::detector::{detect_sqli,detect_xss}`, their extern declarations
+`modsec_detect_sqli/modsec_detect_xss`, detector_abi.c and libinjection. Existing
+PCRE2/XML/nix boundary contracts are unchanged. GEO objects remain out of scope.
+Main's body-policy changes are safe Rust; the changed body visibility requires
+incremental functional and dedicated Safety reassessment, not relabelling old
+exact-head evidence. Check outcomes are retained in the exact-head PR comment.
