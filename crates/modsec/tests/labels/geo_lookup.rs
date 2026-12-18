@@ -75,13 +75,17 @@ fn scalar_tx_chain_and_later_phase_use_the_real_candidate_path() {
 }
 
 #[test]
-fn database_configuration_is_explicitly_unsupported_not_ignored() {
+fn invalid_database_configuration_is_rejected_not_ignored() {
     for keyword in ["SecGeoLookupDb", "sEcGeOlOoKuPdB"] {
         let error = Engine
             .load(&format!("{keyword} /inert/not-a-database\n"))
             .unwrap_err();
-        assert_eq!(error.kind(), LoadErrorKind::Unsupported);
-        assert!(error.to_string().contains("database-backed"));
+        assert_eq!(error.kind(), LoadErrorKind::Configuration);
+        assert!(
+            std::error::Error::source(&error)
+                .unwrap()
+                .is::<modsec::GeoError>()
+        );
     }
     assert!(Engine.load("SecGeoLookupDb\n").is_err());
     // Native accepts some tail spellings with scanner-dependent behavior. Do
@@ -90,4 +94,181 @@ fn database_configuration_is_explicitly_unsupported_not_ignored() {
         .load("SecRule REQUEST_METHOD \"@geoLookup cloth\" \"id:277806,phase:1,pass\"\n")
         .unwrap_err();
     assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+}
+
+fn fixture() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/geo-city.mmdb")
+}
+
+#[test]
+fn configured_maxmind_lookup_populates_real_fields_and_drives_geo_rules() {
+    let rules = Engine.load(&format!(
+        "SecRuleEngine On\nSecGeoLookupDb {}\n         SecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:279301,phase:1,pass,setvar:tx.hit=1\"\n         SecRule GEO:COUNTRY_CODE \"@streq BR\" \"id:279302,phase:1,deny,status:409,msg:'%{{GEO.CITY}}'\"\n", fixture().display()
+    )).unwrap();
+    for (address, found) in [
+        (b"200.249.12.31".as_slice(), true),
+        (b"192.0.2.1", false),
+        (b"::1", false),
+        (b"", false),
+        (b"not-an-address", false),
+        (b"\xff\0", false),
+        (b"200.249.12.31", true),
+    ] {
+        let headers = [Header {
+            name: b"X-Address",
+            value: address,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        let result = tx.process_request_headers().unwrap();
+        if found {
+            assert_eq!(
+                result,
+                Outcome::Deny {
+                    status: 409,
+                    rule_id: 279302
+                }
+            );
+            for (name, expected) in [
+                ("COUNTRY_CODE", "BR"),
+                ("COUNTRY_NAME", "Brazil"),
+                ("COUNTRY_CONTINENT", "South America"),
+                ("CITY", "Recife"),
+                ("POSTAL_CODE", "50040090"),
+                ("LATITUDE", "-8.051502"),
+                ("LONGITUDE", "-34.874919"),
+            ] {
+                assert_eq!(tx.geo_value(name), Some(expected.as_bytes()), "{name}");
+            }
+            assert_eq!(
+                tx.messages().last().unwrap().message.as_deref(),
+                Some("Recife")
+            );
+        } else {
+            assert_eq!(result, Outcome::Continue);
+            assert_eq!(tx.geo_value("COUNTRY_CODE"), None);
+        }
+    }
+}
+
+#[test]
+fn numeric_backend_boundary_errors_and_private_snapshot_lifetime() {
+    use modsec::GeoDatabase;
+    let source = fixture();
+    let path =
+        std::env::temp_dir().join(format!("modsec-geo-snapshot-{}.mmdb", std::process::id()));
+    std::fs::copy(&source, &path).unwrap();
+    let db = GeoDatabase::open(&path).unwrap();
+    std::fs::write(&path, b"ordinary non-database text").unwrap();
+    assert!(GeoDatabase::open(&path).is_err());
+    std::fs::remove_file(&path).unwrap();
+    for ip in [
+        b"200.249.12.31".as_slice(),
+        b"::200.249.12.31",
+        b"200.249.12.255",
+    ] {
+        assert_eq!(db.lookup(ip).unwrap().unwrap()["COUNTRY_CODE"], b"BR");
+    }
+    for ip in [
+        b"200.249.13.0".as_slice(),
+        b"::1",
+        b"192.0.2.1",
+        b"localhost",
+        b"200.249.12.31\0",
+        b"\xff",
+    ] {
+        assert!(db.lookup(ip).unwrap().is_none());
+    }
+    assert!(GeoDatabase::open(std::path::Path::new("missing-local-geo-db")).is_err());
+    assert_eq!(
+        GeoDatabase::open(std::path::Path::new("nul\0path")).unwrap_err(),
+        modsec::GeoError::InvalidPath
+    );
+}
+
+#[test]
+fn configured_geo_survives_miss_and_phases_but_not_transactions() {
+    let rules = Engine.load(&format!(
+        "SecRuleEngine On\nSecGeoLookupDb {}\n         SecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:279311,phase:1,pass\"\n         SecRule REQUEST_METHOD \"@geoLookup\" \"id:279312,phase:1,pass\"\n         SecRule GEO:CITY \"@streq Recife\" \"id:279313,phase:2,deny,status:410\"\n", fixture().display()
+    )).unwrap();
+    let headers = [Header {
+        name: b"X-Address",
+        value: b"200.249.12.31",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.geo_value("city"), Some(b"Recife".as_slice()));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 410,
+            rule_id: 279313
+        }
+    );
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn configured_database_and_rules_are_shareable_without_global_reload_state() {
+    fn send_sync<T: Send + Sync>() {}
+    send_sync::<modsec::GeoDatabase>();
+    send_sync::<modsec::RuleSet>();
+    let rules = Engine.load(&format!(
+        "SecRuleEngine On\nSecGeoLookupDb {}\n         SecRule REQUEST_METHOD \"@geoLookup\" \"id:279321,phase:1,deny,status:411\"\n", fixture().display()
+    )).unwrap();
+    std::thread::scope(|scope| {
+        for _ in 0..8 {
+            let rules = &rules;
+            scope.spawn(move || {
+                for _ in 0..16 {
+                    let mut tx = rules.transaction(Request::new("200.249.12.31"));
+                    assert_eq!(
+                        tx.process_request_headers().unwrap(),
+                        Outcome::Deny {
+                            status: 411,
+                            rule_id: 279321
+                        }
+                    );
+                }
+            });
+        }
+    });
+    assert!(Engine.load("SecGeoLookupDb missing-db\n").is_err());
+    let mut tx = rules.transaction(Request::new("200.249.12.31"));
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny { .. }
+    ));
+}
+
+#[test]
+fn held_geo_collection_selectors_are_explicit_not_silent() {
+    for target in ["GEO", "GEO:/CITY/"] {
+        let error = Engine
+            .load(&format!(
+                "SecRule {target} \"@streq x\" \"id:279331,phase:1,pass\"\n"
+            ))
+            .unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{target}");
+    }
+    assert!(Engine.load("SecGeoLookupDb \"missing\"\n").is_err());
+}
+
+#[test]
+fn configured_transaction_can_move_across_scoped_threads() {
+    let rules = Engine.load(&format!(
+        "SecRuleEngine On\nSecGeoLookupDb {}\n         SecRule REQUEST_METHOD \"@geoLookup\" \"id:279341,phase:1,pass\"\n", fixture().display()
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("200.249.12.31"));
+    let tx = std::thread::scope(|scope| {
+        scope
+            .spawn(move || {
+                assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                tx
+            })
+            .join()
+            .unwrap()
+    });
+    assert_eq!(tx.geo_value("CITY"), Some(b"Recife".as_slice()));
 }

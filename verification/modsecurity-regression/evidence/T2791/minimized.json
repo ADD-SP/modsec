@@ -1,0 +1,84 @@
+[
+  {
+    "enabled": 1,
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "title": "SecRule control dispatch: ruleEngine Off",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:71,phase:1,pass,ctl:ruleEngine=Off\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "title": "SecRule control dispatch: target by ID",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:71,phase:1,pass,ctl:ruleRemoveTargetById=72;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:72,phase:3,deny,status:403\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "title": "Target by tag effect",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:71,phase:2,pass,ctl:ruleRemoveTargetByTag=FRUIT;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:72,phase:3,pass,deny,status:403,tag:FRUIT\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "title": "Macro terminal percent message",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:71,phase:1,pass,log,msg:'fruit %{REQUEST_METHOD}%'\""
+    ]
+  }
+]

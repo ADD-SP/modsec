@@ -12,6 +12,20 @@
     "action-allow.json#3"
   ],
   "evidence": "verification/modsecurity-regression/evidence/T2774/paired-evidence.tar.gz",
-  "regression": "Immutable original input bytes and per-case records archived; selected by local-functional-files.json",
-  "independent_retest": "pending"
+  "regression": "cargo test -p modsec --test default_action_groups executable_block_allow --locked",
+  "independent_retest": "pending",
+  "task": "T-2785",
+  "implementation": "c3d0a71e3d85b38738275eea1f0a6b737b9853e0",
+  "follow_up_evidence": "verification/gaps/evidence/T2785/REPORT.md",
+  "root_cause": "No typed runtime allow flow state; standalone compiler lacked deny needed by original control.",
+  "author_retest": "Ordinary public-API loading/phase/message projections agree; independent retest pending, no closure.",
+  "held": [
+    "Unchanged-original transaction/predicate adapter rerun",
+    "debug/error/audit streams",
+    "allow defaults and action updates",
+    "ctl ruleEngine On/Off",
+    "multiple disruptive defaults",
+    "full CRS and random compatibility"
+  ],
+  "original_regression_evidence": "Immutable original input bytes and per-case records archived; selected by local-functional-files.json"
 }

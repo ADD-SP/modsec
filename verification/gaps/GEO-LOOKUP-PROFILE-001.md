@@ -80,3 +80,30 @@ configuration is rejected. Existing regex/detector/XML/audit wrappers and their
 contracts remain unchanged and no additional calls reach them via this branch.
 The separate C++ evidence clients call public native APIs and are not linked
 into Rust. This does not clear existing project unsafe objects or future DB work.
+
+## T-2793 partial configured-backend extension (still OPEN)
+
+Task T-2793 builds on published T-2778 SHA
+3f9fc89caaaa7349be41f100e784c448d04382c5. Production implementation:
+2de1bb17d580646a1876d7b576c5c9597b9ca3f7. Earlier statements above about all
+configuration being unsupported and empty unsafe inventory describe T-2778 only;
+they are superseded for this extension by verification/geo-configured/README.md.
+
+Root cause: there was no native database owner/lookup path or GEO field storage.
+A bounded libmaxminddb shim now opens a real snapshotted local database and
+resolves numeric addresses into transaction-private fields. No fake database or
+fixture-specific production logic. Literal GEO members and message macros are
+wired through ordinary evaluation. Permanent regression module now has ten
+tests, including private snapshot lifetime and concurrent/scoped-thread use.
+
+New minimal distinguishing input: SecGeoLookupDb with the supplied unmodified
+GeoIP2-City-Test.mmdb, followed by @geoLookup on REQUEST_HEADERS:X-Address.
+Header 200.249.12.31 produces BR/Recife and subsequent GEO:COUNTRY_CODE denial
+409 on native and current Rust. Baseline T-2778 rejects at configuration.
+Full input, six transaction outcomes, seven fields, versions/hashes, raw stderr,
+commands and positive/negative controls: verification/geo-configured/.
+Native legacy GeoIP and even ordinary text fallback can load while Rust
+rejects; these remain explicit backend/fallback gaps, not compatibility.
+Independent functional/safety confirmation and full acceptance job are HELD
+until attached results. Remaining scope from the extension README stays OPEN;
+author tests do not close this record.

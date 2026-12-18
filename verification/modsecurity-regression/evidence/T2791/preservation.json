@@ -1,0 +1,15 @@
+{
+  "previous_archive": "T2774/paired-evidence.tar.gz",
+  "previous_records": 780,
+  "current_records": 780,
+  "unchanged_fields": [
+    "case_id",
+    "source_sha256",
+    "expected",
+    "metadata",
+    "input"
+  ],
+  "previous_attempts_preserved": 117,
+  "additional_attempts": 126,
+  "original_expectations_unchanged": true
+}

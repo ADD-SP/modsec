@@ -612,7 +612,7 @@ impl<'a> RuleDebugTrace<'a> {
             MethodOperator::Custom(_) => "custom".to_owned(),
             MethodOperator::UnconditionalMatch => "unconditional".to_owned(),
             MethodOperator::NoMatch => "no_match".to_owned(),
-            MethodOperator::GeoLookup => "geo_lookup_unconfigured".to_owned(),
+            MethodOperator::GeoLookup => "geo_lookup".to_owned(),
             MethodOperator::Phrase(_) => "phrase".to_owned(),
             MethodOperator::ValidateByteRange(_) => "byte_range".to_owned(),
             MethodOperator::ValidateUrlEncoding => "url_encoding".to_owned(),
@@ -994,6 +994,14 @@ pub(super) fn request_headers(
     if *mode == RuleEngineMode::Off {
         return Ok(Outcome::Continue);
     }
+    // Allow is a transaction flow decision, not an intervention or engine-mode
+    // override. Logging always resumes; request allow expires at response phases.
+    if matches!(state.allow_scope, Some(crate::AllowScope::All)) && phase != 5
+        || matches!(state.allow_scope, Some(crate::AllowScope::Request)) && phase <= 2
+    {
+        return Ok(Outcome::Continue);
+    }
+    state.allow_scope = None;
     let mut skip_remaining = state.skip_remaining();
     let mut skip_to_marker: Option<String> = None;
     'rules: for (index, rule) in rules.iter().enumerate().filter(|(_, rule)| {
@@ -1020,6 +1028,9 @@ pub(super) fn request_headers(
         if skip_remaining > 0 {
             skip_remaining -= 1;
             state.set_skip_remaining(skip_remaining);
+            continue;
+        }
+        if state.allow_scope.is_some() {
             continue;
         }
         if rule
@@ -1435,7 +1446,7 @@ pub(super) fn request_headers(
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
-                            MethodOperator::GeoLookup => false,
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1545,7 +1556,7 @@ pub(super) fn request_headers(
                                     let matched = match operator {
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
-                            MethodOperator::GeoLookup => false,
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1636,7 +1647,7 @@ pub(super) fn request_headers(
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
-                            MethodOperator::GeoLookup => false,
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1754,6 +1765,25 @@ pub(super) fn request_headers(
                                             bytes: std::borrow::Cow::Owned(bytes.to_vec()),
                                         }]
                                     })
+                            } else if selector.eq_ignore_ascii_case("GEO")
+                                || selector
+                                    .get(..4)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:"))
+                            {
+                                let member = selector.get(4..);
+                                Some(
+                                    state
+                                        .geo_values
+                                        .iter()
+                                        .filter(|(name, _)| {
+                                            member.is_none_or(|m| name.eq_ignore_ascii_case(m))
+                                        })
+                                        .map(|(_, value)| crate::variables::Value {
+                                            key: None,
+                                            bytes: std::borrow::Cow::Owned(value.clone()),
+                                        })
+                                        .collect(),
+                                )
                             } else if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") {
                                 Some(vec![crate::variables::Value {
                                     key: None,
@@ -2270,7 +2300,7 @@ pub(super) fn request_headers(
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
-                            MethodOperator::GeoLookup => false,
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
                                         }
@@ -3209,7 +3239,7 @@ pub(super) fn request_headers(
                                     )?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                                     MethodOperator::NoMatch => crate::operators::no_match(),
-                            MethodOperator::GeoLookup => false,
+                            MethodOperator::GeoLookup => state.lookup_geo(subject)?,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -3441,7 +3471,7 @@ pub(super) fn request_headers(
                                         crate::operators::unconditional_match()
                                     }
                                     MethodOperator::NoMatch => crate::operators::no_match(),
-                                    MethodOperator::GeoLookup => false,
+                                    MethodOperator::GeoLookup => state.lookup_geo(subject)?,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -3943,9 +3973,7 @@ pub(super) fn request_headers(
                                     crate::operators::unconditional_match()
                                 }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
-                                // No database can enter a compiled ruleset: SecGeoLookupDb
-                                // is rejected at load time, not silently ignored.
-                                MethodOperator::GeoLookup => false,
+                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -4025,9 +4053,7 @@ pub(super) fn request_headers(
                                     crate::operators::unconditional_match()
                                 }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
-                                // No database can enter a compiled ruleset: SecGeoLookupDb
-                                // is rejected at load time, not silently ignored.
-                                MethodOperator::GeoLookup => false,
+                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -5353,6 +5379,11 @@ pub(super) fn request_headers(
                     }
                     match action {
                         RuleAction::Pass => {}
+                        RuleAction::Allow(scope) => {
+                            if *mode == RuleEngineMode::On {
+                                state.allow_scope = Some(*scope);
+                            }
+                        }
                         RuleAction::Custom { action, argument } => {
                             let phase = match phase {
                                 1 => crate::defaults::Phase::RequestHeaders,
