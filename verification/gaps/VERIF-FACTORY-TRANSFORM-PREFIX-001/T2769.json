@@ -1,0 +1,18 @@
+{
+  "id": "VERIF-FACTORY-TRANSFORM-PREFIX-001",
+  "category": "verification_fault",
+  "status": "fixed_pending_independent_integrated_verification",
+  "task": "T-2769",
+  "discovered_sha": "58df8578be9d04e5203055ee8bf0db462bc88a54",
+  "introduced_sha": "82c20f99b55730f0b5eba0238e83aacaf9164ffe",
+  "scope": "verification-only factory-transform-* command decoding",
+  "expected": "lowercase ApricoT -> apricot; uppercase -> APRICOT; trim padded Pear -> Pear; hexEncode Pear -> 50656172",
+  "actual_before": "all requested factory transforms returned original input",
+  "root_cause": "numeric prefix slice retained a leading hyphen, causing generic identity fallback",
+  "repair": "strip the complete literal prefix; retain unmodified factory binding resolution",
+  "permanent_regression": "verification/unit-replay/tests/factory_dispatch.rs",
+  "evidence": "verification/unit-replay/FACTORY-DISPATCH.md",
+  "historical_disposition": "pre-fix factory-command observations invalid as named-component execution evidence; direct transform-* observations unaffected; missing authenticated receipts held",
+  "remaining_held": ["full official and CRS replay", "unlocated historical factory executions", "independent integrated verification"],
+  "stage_2_2": "not_met"
+}
