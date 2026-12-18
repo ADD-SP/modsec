@@ -2,6 +2,9 @@
 
 ## English
 
+Actual partial-observable two-engine runs are now available via [PAIRED.md](PAIRED.md)
+([Chinese](PAIRED.zh-CN.md)); the Rust-only path below remains available.
+
 A working opt-in public Engine executor now consumes these staged records; see
 [EXECUTION.md](EXECUTION.md) for reproduction, real assertion outcomes and holds.
 The staging-only statements below describe `adapt.py`, not that executor.
