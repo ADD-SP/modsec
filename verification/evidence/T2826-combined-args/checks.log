@@ -1,0 +1,244 @@
+c626326b7daf2e5a2f7cefc0b0dc07e931526bd7
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 6.08s
+     Running tests/request_count.rs (target/debug/build/modsec/0767e17ddeb8cbf4/out/request_count-0767e17ddeb8cbf4)
+
+running 188 tests
+test added_word_string_operators_run_on_both_decimal_count_kinds ... ok
+test anchored_response_name_counts_project_matching_occurrences_only ... ok
+test arguments::aggregate_args_retained::invalid_aggregate_regex_is_rejected_and_fresh_rules_still_load ... ok
+test arguments::args_names_json_probe::json_argument_name_selector_and_prefix_observation ... ok
+test arguments::args_names_text_macro::empty_form_body_does_not_create_names ... ok
+test arguments::args_names_text_macro::retained_macro_tracks_first_name_for_empty_ordered_and_duplicate_queries ... ok
+test arguments::args_names_text_macro::retained_macro_with_form_names_and_query_precedence ... ok
+test arguments::args_names_text_macro::whole_collection_macro_assignment_is_visible_to_later_rule_and_reused_ruleset_isolated ... ok
+test arguments::aggregate_args_retained::aggregate_args_retained_text_uses_final_successful_source_group ... ok
+test arguments::bare_argument_context::bare_argument_context_uses_physical_family_and_source_group ... ok
+test arguments::bare_argument_context::invalid_bare_argument_regex_is_rejected_and_fresh_rules_still_load ... ok
+test arguments::json_args_membership::explicit_json_arguments_are_combined_but_not_post_form_arguments ... ok
+test arguments::json_args_membership::scalar_json_roots_project_as_json_and_preserve_actions_and_errors ... ok
+test arguments::json_args_membership::selected_json_paths_distinguish_names_values_and_container_leaves ... ok
+test arguments::json_argument_limit::json_count_caps_combined_arguments_and_preserves_processor_error ... ok
+test arguments::json_argument_limit::json_no_files_cap_sets_body_error_without_failing_the_processor ... ok
+test arguments::json_argument_limit::non_json_body_processor_status_stays_empty ... ok
+test arguments::bare_argument_context::bare_combined_argument_context_and_tx_replay_share_source_groups ... ok
+test arguments::json_argument_limit::plain_unknown_format_status_is_zero_through_phase_three ... ok
+test arguments::json_argument_limit::original_t1318_common_fixture_loads_without_running_phases ... ok
+test arguments::json_argument_limit::retained_logdata_expands_request_processor_state_and_preserves_unset ... ok
+test arguments::json_argument_limit::processor_error_message_is_distinct_from_body_policy_diagnostic ... ok
+test arguments::keyword_case::mixed_case_identifier_and_phase_are_recognized_without_rewriting_payloads ... ok
+test arguments::keyword_case::lowercase_controls_have_the_same_retained_effect ... ok
+test arguments::keyword_case::mixed_case_keywords_work_in_ordered_labeled_sources ... ok
+test arguments::keyword_case::unknown_action_names_remain_rejected ... ok
+test arguments::keyword_case::mixed_case_keywords_work_through_file_loader ... ok
+test arguments::method_units::composed_default_does_not_change_rules_before_its_declaration ... ok
+test arguments::method_units::composed_default_message_origins_follow_each_source_unit_not_synthetic_order ... ok
+test arguments::method_units::composed_defaults_do_not_shift_rule_message_origin_lines ... ok
+test arguments::method_units::composed_defaults_apply_hex_encode_in_unit_order_and_keep_t_none_reset ... ok
+test arguments::method_units::composed_phase_defaults_preserve_unit_transform_order_and_t_none ... ok
+test arguments::method_units::composed_defaults_preserve_noncommuting_and_repeated_transform_order ... ok
+test arguments::method_units::continuation_stops_at_each_unit_boundary_and_failed_candidate_is_atomic ... ok
+test arguments::method_units::duplicate_ids_across_units_are_rejected ... ok
+test arguments::method_units::empty_first_unit_and_second_unit_rule_origin_are_preserved ... ok
+test arguments::method_units::escaped_quotes_cannot_confuse_split_chain_detection ... ok
+test arguments::method_units::first_and_second_unit_rules_retain_source_order_and_origin ... ok
+test arguments::method_units::first_explicit_mode_controls_distinct_method_unit ... ok
+test arguments::method_units::literal_chain_in_message_is_not_chain_action ... ok
+test arguments::method_units::first_matching_unit_rule_wins_before_later_deny ... ok
+test arguments::method_units::one_phase_one_default_transforms_matching_methods_across_units ... ok
+test arguments::method_units::named_query_text_units_match_trimmed_lowercase_values_in_order ... ok
+test arguments::method_units::ordinary_sources_still_reject_duplicate_defaults_and_composed_units_are_reusable ... ok
+test arguments::method_units::ordered_three_unit_sources_preserve_order_and_skip_nonmatching_middle ... ok
+test arguments::method_units::rejects_out_of_scope_directives_and_preserves_origin_diagnostic ... ok
+test arguments::method_units::reordering_and_repeated_labels_keep_input_order ... ok
+test arguments::method_units::repeated_unit_names_do_not_hide_duplicate_id_diagnostic ... ok
+test arguments::method_units::unsupported_or_duplicate_candidate_defaults_keep_source_typed_diagnostics ... ok
+test arguments::name_pattern_effects::ordinary_name_pattern_tx_effects_match_native_order_and_retained_readback ... ok
+test arguments::name_pattern_effects::published_reduction_replays_two_name_effects ... ok
+test arguments::name_pattern_integration::form_patterns_preserve_header_and_terminal_query_capture_contexts ... ok
+test arguments::name_pattern_integration::minimal_form_pattern_capture_uses_selected_name_group ... ok
+test arguments::name_pattern_effects::ordinary_name_pattern_capture_rhs_keeps_per_hit_pairs ... ok
+test arguments::name_pattern_integration::multipart_patterns_preserve_bare_label_projection_and_capture_contexts ... ok
+test arguments::name_patterns::invalid_name_pattern_is_a_load_error_not_a_selection_miss ... ok
+test arguments::name_patterns::combined_name_group_retains_first_seen_grouping_across_sources ... ok
+test arguments::name_patterns::missing_pattern_and_fresh_transaction ... ok
+test arguments::name_patterns::query_pattern_and_literal_bare_controls ... ok
+test arguments::name_patterns::reversed_names_and_case_reset ... ok
+test arguments::name_patterns::text_multipart_patterns_counts_case_and_order ... ok
+test combined_args_pattern_count_selects_matching_query_members ... ok
+test combined_args_single_pattern_count_retains_public_metadata ... ok
+test count_addition_prototype::dependent_actions_are_candidate_major_and_keyed_duplicates_reverse_locally ... ok
+test arguments::name_patterns::urlencoded_patterns_counts_case_and_order ... ok
+test count_addition_prototype::fresh_empty_and_alias_errors ... ok
+test count_addition_prototype::independent_match_and_miss ... ok
+test count_addition_prototype::ordered_duplicates_and_retained_last_context ... ok
+test get_name_pattern_count_and_values_follow_original_name_candidates ... ok
+test headers::ordinary_header_chain_does_not_leak_into_bare_argument_names ... ok
+test decimal_count_string_operator_family_admission_and_hits ... ok
+test headers::ordinary_header_chain_mixed_tx_label_and_adjacent_capture_remain_independent ... ok
+test headers::ordinary_header_chain_tx_readback_preserves_candidate_pairs ... ok
+test headers::plural_header_match_metadata_survives_tx_assignment_for_later_rule ... ok
+test headers::ordinary_request_header_pattern_counts_physical_occurrences_and_metadata ... ok
+test host_selectors::host_supplied_scalars_drive_rules_and_missing_values_stay_missing ... ok
+test keyed_collection_counts_preserve_duplicate_matches_and_empty_keys ... ok
+test interleaved_repeated_pattern_name_retains_native_selected_candidate ... ok
+test mixed_case_query_pattern_count_and_value_selection_preserve_source_names ... ok
+test named_argument_count_exclusions_reject_mixed_or_empty_targets ... ok
+test named_count_multimatch_logdata_retains_each_successful_round ... ok
+test named_count_multimatch_retains_each_transformed_candidate ... ok
+test named_count_round_observations_cover_partial_miss_fresh_and_disabled_controls ... ok
+test named_post_count_round_messages_follow_phase_two_tx_state ... ok
+test named_argument_exclusions_count_raw_members_but_still_filter_values ... ok
+test negated_count_regex_inverts_matches_once_for_request_and_tx_counts ... ok
+test ordinary_current_rule_logdata_counts_presence_not_value_length ... ok
+test ordinary_current_rule_metadata_counts_presence_not_value_length ... ok
+test native_v3_count_string_matrix_matches_phase_one_rule_records ... ok
+test ordinary_string_operators_match_decimal_request_and_tx_counts ... ok
+test positive_argument_name_pattern_count_tracks_selected_members ... ok
+test readback::body_configuration::effective_body_access_setting_drives_downstream_fruit_label_rule ... ok
+test readback::body_configuration::explicit_values_equal_to_defaults_retain_declaration_provenance ... ok
+test readback::body_configuration::omitted_and_explicit_body_settings_are_read_back_as_effective_values ... ok
+test readback::body_configuration::ordered_sources_last_setting_wins_and_repeated_declarations_are_not_reparsed ... ok
+test readback::content_type::absent_headers_differ_from_attached_headers_without_content_type ... ok
+test readback::content_type::non_static_borrowed_response_headers_can_move_with_transaction_to_scoped_thread ... ok
+test readback::content_type::response_content_type_preserves_value_whitespace_and_empty_field ... ok
+test readback::content_type::response_content_type_readback_borrows_effective_last_header_token ... ok
+test readback::header_count::typed_count_distinguishes_absent_empty_and_counts_duplicates_and_empty_values ... ok
+test readback::setrsc_measured::deferred_binding_writes_old_record_before_switch ... ok
+test readback::setrsc_measured::changed_key_isolates_records_and_rebinding_restores_each_value ... ok
+test readback::setrsc_measured::freshly_bound_transaction_reads_persisted_record_not_previous_binding ... ok
+test readback::setrsc_measured::ordinary_message_expands_explicitly_selected_resource_member ... ok
+test readback::setrsc_measured::ordinary_message_and_logdata_distinguish_unbound_from_selected_empty_key ... ok
+test readback::setrsc_measured::setrsc_binding_is_shared_only_for_same_key_across_rule_generations ... ok
+test readback::transaction::aggregate_readback_composes_explicit_query_and_empty_form_once ... ok
+test readback::setrsc_measured::unbound_fresh_transaction_does_not_inherit_post_binding ... ok
+test readback::transaction::argument_name_readback_projects_effective_sources_without_parsing_or_losing_duplicates ... ok
+test readback::transaction::args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_limits ... ok
+test readback::transaction::argument_name_readback_tracks_retained_rule_state_and_explicit_form_source ... ok
+test readback::transaction::bare_query_readback_groups_repeated_keys_at_first_occurrence ... ok
+test readback::transaction::keyed_query_readback_reverses_only_selected_members ... ok
+test readback::transaction::form_value_matches_increment_tx_once_per_matching_argument ... ok
+test readback::transaction::logging_projection_counts_repeated_query_names_without_changing_args_count ... ok
+test readback::transaction::logging_projection_preserves_explicit_host_argument_source_precedence ... ok
+test readback::transaction::named_form_candidate_capture_drives_ordered_tx_effects_once_per_match ... ok
+test readback::transaction::public_readback_observes_processed_form_and_header_labels_without_processing ... ok
+test readback::transaction::public_readback_preserves_repeated_query_bytes_and_tx_compatibility ... ok
+test readback::transaction::public_response_header_readback_is_typed_and_tracks_availability ... ok
+test readback::transaction::named_form_capture_replays_each_success_across_empty_member_before_count ... ok
+test readback::transaction::readback_exposes_phase_one_parsed_query_source_without_parsing_implicitly ... ok
+test readback::transaction::readback_keeps_explicit_query_source_precedence_after_phase_one ... ok
+test readback::transaction::request_scalar_readback_preserves_absent_and_empty_field_semantics ... ok
+test readback::transaction::request_scalar_readback_matches_rule_visible_values_and_stays_transaction_local ... ok
+test readback::transaction::request_scalar_readback_uses_rule_projections_before_and_after_phase_one ... ok
+test readback::transaction::whole_tx_readback_projects_all_assigned_labels_as_normalized_keyed_bytes ... ok
+test readback::transaction::shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs ... ok
+test regex_matches_decimal_request_and_tx_counts_after_transformations ... ok
+test request_header_name_count_is_transformed_before_numeric_matching ... ok
+test request_header_count_string_equality_uses_decimal_bytes_and_transformations ... ok
+test request_variable_rules::aggregate_args_readback_includes_authoritative_host_form_even_when_empty ... ok
+test request_protocol_count_is_a_single_scalar_across_phases_and_transactions ... ok
+test request_variable_rules::args_combined_size_decoded_bytes_and_malformed_target_classification ... ok
+test request_variable_rules::args_combined_size_is_a_numeric_public_rule_variable ... ok
+test request_variable_rules::args_combined_size_empty_absent_and_transactions_are_isolated ... ok
+test request_variable_rules::borrowed_header_collection_and_keyed_selector_match_duplicates_and_bytes ... ok
+test request_variable_rules::compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_back ... ok
+test request_variable_rules::args_combined_size_matches_native_v317_uri_probe_with_host_decoded_arguments ... ok
+test request_variable_rules::cookie_collections_named_duplicates_empty_values_and_absence_execute ... ok
+test request_variable_rules::decoded_path_labels_exclude_query_and_keep_raw_uri_path_distinct ... ok
+test request_variable_rules::excluded_scalar_is_not_reintroduced_as_a_positive_mixed_target ... ok
+test request_variable_rules::generated_json_members_flow_through_phase_two_tx_and_later_phase_five_readers ... ok
+test request_variable_rules::ipmatch_compiles_and_executes_request_tx_negative_and_cidr_rules ... ok
+test request_variable_rules::keyed_response_header_numeric_predicate_is_response_phase_only ... ok
+test request_variable_rules::ipmatch_named_header_selector_uses_compiled_matcher_for_each_value ... ok
+test request_variable_rules::missing_key_declines_and_method_remains_supported ... ok
+test request_variable_rules::modsec_build_is_a_case_insensitive_read_only_scalar ... ok
+test request_variable_rules::modsec_build_value_is_available_to_runtime_logdata_macro ... ok
+test request_variable_rules::numeric_request_header_collection_compares_each_candidate_in_order ... ok
+test request_variable_rules::negated_collection_operators_match_any_nonmatching_candidate ... ok
+test request_variable_rules::phrase_operator_matches_selected_headers_and_applies_negation ... ok
+test request_variable_rules::public_engine_applies_compiled_collection_exclusions ... ok
+test request_variable_rules::public_engine_exclusion_only_never_selects_and_mixed_names_preserve_inclusions ... ok
+test request_variable_rules::request_basename_handles_empty_root_extension_and_trailing_separator ... ok
+test request_variable_rules::request_basename_matches_path_component_without_query_and_is_transaction_local ... ok
+test request_variable_rules::query_string_scalar_is_initialized_without_delimiter_and_keeps_boundaries ... ok
+test request_variable_rules::source_specific_argument_targets_with_named_exclusion_select_values ... ok
+test request_variable_rules::request_uri_is_decoded_and_retains_query_while_raw_is_borrowed ... ok
+test request_variable_rules::target_lists_match_either_target_and_reject_unsupported_members ... ok
+test request_variable_rules::unsupported_variable_and_operator_are_errors ... ok
+test request_variable_rules::uri_fragment_is_only_in_raw_caller_fields_not_semantic_scalars ... ok
+test request_variable_rules::uri_fragment_projection_is_fresh_across_matching_transactions_and_later_phase ... ok
+test request_variable_rules::uri_query_and_cookie_selectors_execute_via_engine ... ok
+test scalar_inputs::argument_numeric::malformed_argument_selector_is_rejected ... ok
+test request_variable_rules::validation_operator_runs_over_collection_candidates_and_negation ... ok
+test scalar_inputs::argument_numeric::numeric_candidates_preserve_duplicates_sources_and_empty_values ... ok
+test scalar_inputs::argument_numeric::numeric_comparison_operates_on_each_argument_value_and_name ... ok
+test scalar_inputs::argument_numeric::numeric_comparison_reuses_transformations_and_collection_union ... ok
+test scalar_inputs::argument_numeric::numeric_operator_is_not_enabled_for_other_collection_families ... ok
+test scalar_inputs::request_protocol_line::query_string_macro_is_empty_when_uri_has_no_query_delimiter ... ok
+test scalar_inputs::request_protocol_line::protocol_and_line_are_resolved_through_compiled_rules ... ok
+test scalar_inputs::request_protocol_line::request_protocol_and_line_are_missing_without_protocol_and_explicit_line_is_borrowed ... ok
+test scalar_inputs::response_header_numeric::literal_selected_response_header_compares_as_number_in_phase_three ... ok
+test scalar_inputs::response_header_numeric::numeric_zero_and_missing_selected_response_headers_differ_in_phase_three ... ok
+test scalar_inputs::request_protocol_line::request_scalar_macros_expand_in_tx_assignments_and_feed_later_rules ... ok
+test scalar_request_counts_are_single_values_across_phases_and_transactions ... ok
+test slash_query_plural_setvar_copies_keep_physical_match_context ... ok
+test t1558_native_physical_configs_and_transactions_replay_on_rust ... ok
+test t1579_native_minimal_distinguishing_counts_and_decimal_text_replay ... ok
+test tx_count_streq_distinguishes_absent_and_present_empty ... ok
+test tx_count_streq_transforms_decimal_count_and_preserves_other_behavior ... ok
+test variables::argument_name_resolution_preserves_multibyte_and_non_utf8_labels ... ok
+test variables::collection_selectors_count_occurrences_and_distinguish_absence ... ok
+test variables::public_resolution_keeps_order_duplicates_and_borrowed_bytes ... ok
+test variables::response_header_key_lookup_is_case_insensitive_and_borrowed ... ok
+test whole_request_collection_count_is_numeric_and_preserves_multiplicity ... ok
+test t1579_native_five_operator_physical_matrix_replays_on_rust ... ok
+
+test result: ok. 188 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.73s
+
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 18.43s
+     Running unittests src/lib.rs (target/debug/build/modsec/a04d5d26f32c1a73/out/modsec-a04d5d26f32c1a73)
+
+running 2 tests
+test evaluate::bare_name_context_tests::grouping_preserves_every_physical_index_and_byte_spelling ... ok
+test evaluate::bare_name_context_tests::source_ranks_include_nonmatches_and_keep_equal_rank_indices_stable ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 327 filtered out; finished in 0.00s
+
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.67s
+     Running `target/debug/examples/three_transactions`
+GET: Continue
+POST: Deny { status: 403, rule_id: 1001 }
+GET: Continue
+    Checking typenum v1.20.1
+    Checking libc v0.2.191
+    Checking hybrid-array v0.4.15
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking cfg-if v1.0.5
+    Checking digest v0.11.3
+    Checking pcre2-sys v0.2.10
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Checking log v0.4.35
+    Checking cpufeatures v0.3.1
+    Checking peg-runtime v0.8.3
+    Checking bitflags v2.13.2
+    Checking nix v0.29.0
+    Checking peg v0.8.4
+    Checking sha1 v0.11.0
+    Checking pcre2 v0.2.11
+    Checking logos v0.14.4
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Checking md-5 v0.11.0
+    Checking tz-rs v0.7.3
+    Checking json-event-parser v0.3.0
+    Checking roxmltree v0.20.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.63s

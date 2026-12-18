@@ -68,3 +68,23 @@ No Gap is closed by these author results. Negative selectors, chains, multiMatch
 unions/updates/exclusions and broad plural behavior are excluded from the new claim.
 Selected JSON/query collisions, combined-ARGS TX ordering and multiMatch delivery
 above remain OPEN and unchanged; #1345 appended targets are a separate scope.
+
+## T2826 combined ARGS author follow-up (OPEN)
+
+Discovery/current-main baseline: 805fc99e3aa21e535d4261e0041a30a066767040.
+T2782-ARGS-TX-GROUP-001 reproduces on the merged T2804 revision, including the
+query+form collision minimized in `T2826-combined-args/inputs/combined.body` and
+`phase2.conf` with `/grove?Apple=pear&berry=plum&apple=lime`. Native final TX is
+ARGS:citrus/orange/6; baseline Rust ARGS:apple/grape/6 while singular text already
+selects citrus/orange. Complete input, both raw results, original fixture replay,
+commands and limitations are in `../evidence/T2826-combined-args/REPORT.md`.
+
+The author fix uses the complete combined source-name index projection for
+ordinary positive, single, unmodified bare ARGS TX replay, singular context and
+regex captures. Expanded paired fixtures improve 93/182 to 182/182; the original
+336-case T2782 replay improves 278 to 313 equal with no previously equal case
+regressing. These are deterministic author observations, not independent closure.
+The 23 original unequal observations remain recorded and OPEN, including selected
+JSON/query collision, negation and multiMatch. No JSON parser, appended-target or
+removal semantics are claimed repaired. Independent confirmation/closure remains
+required; this update does not close any Gap.

@@ -1,0 +1,25 @@
+    Checking typenum v1.20.1
+    Checking libc v0.2.191
+    Checking hybrid-array v0.4.15
+    Checking block-buffer v0.12.1
+    Checking crypto-common v0.2.2
+    Checking cfg-if v1.0.5
+    Checking digest v0.11.3
+    Checking pcre2-sys v0.2.10
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Checking bitflags v2.13.2
+    Checking log v0.4.35
+    Checking cpufeatures v0.3.1
+    Checking peg-runtime v0.8.3
+    Checking peg v0.8.4
+    Checking sha1 v0.11.0
+    Checking pcre2 v0.2.11
+    Checking nix v0.29.0
+    Checking logos v0.14.4
+    Checking md-5 v0.11.0
+    Checking tz-rs v0.7.3
+    Checking json-event-parser v0.3.0
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Checking roxmltree v0.20.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.33s

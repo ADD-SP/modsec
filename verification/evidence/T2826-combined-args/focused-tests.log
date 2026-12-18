@@ -1,0 +1,14 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.20s
+     Running tests/request_count.rs (target/debug/build/modsec/0767e17ddeb8cbf4/out/request_count-0767e17ddeb8cbf4)
+
+running 4 tests
+test arguments::bare_argument_context::bare_combined_argument_context_and_tx_replay_share_source_groups ... ok
+test arguments::bare_argument_context::invalid_bare_argument_regex_is_rejected_and_fresh_rules_still_load ... ok
+test headers::ordinary_header_chain_does_not_leak_into_bare_argument_names ... ok
+test arguments::bare_argument_context::bare_argument_context_uses_physical_family_and_source_group ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.25s
+
