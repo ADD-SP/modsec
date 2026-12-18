@@ -9,6 +9,7 @@ import hashlib
 import pathlib
 import os
 import selectors
+import re
 import subprocess
 import sys
 
@@ -463,11 +464,31 @@ def parse_stage_error(diagnostic):
         return unknown()
     if skipped_names != order[len(completed_names) + 1:]:
         return unknown()
-    return {"kind": "stage_execution_error", "attempted": attempted,
-            "completed": parsed_completed["stages"][:len(completed.split("|"))] if completed else [],
-            "failed": failed,
-            "skipped": skipped_names,
-            "diagnostic": diagnostic}
+    result = {"kind": "stage_execution_error", "attempted": attempted,
+              "completed": parsed_completed["stages"][:len(completed.split("|"))] if completed else [],
+              "failed": failed,
+              "skipped": skipped_names,
+              "diagnostic": diagnostic}
+    # Additive evidence only: archived Display-only errors remain untyped. Never
+    # derive a Rust variant from wording or call skipped phases completed.
+    origin = fields.get("failure_origin")
+    if origin == "engine_phase" and re.fullmatch(r"TransactionError::[A-Za-z]+", fields.get("error_type", "")):
+        try:
+            debug = bytes.fromhex(fields["error_debug_hex"]).decode("utf-8")
+        except (KeyError, ValueError, UnicodeError):
+            pass
+        else:
+            if debug:
+                result["error_observation"] = dict(origin=origin, type=fields["error_type"], debug=debug)
+    elif origin == "host_attachment":
+        try:
+            display = bytes.fromhex(fields["error_display_hex"]).decode("utf-8")
+        except (KeyError, ValueError, UnicodeError):
+            pass
+        else:
+            if display:
+                result["error_observation"] = dict(origin=origin, display=display)
+    return result
 
 
 def parse_load_error(diagnostic):

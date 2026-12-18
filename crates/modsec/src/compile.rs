@@ -5,6 +5,86 @@ use crate::{
     StringOperator,
 };
 
+/// Keep a count as its own decimal candidate when appending ordinary targets.
+/// Value selection must not turn the original cardinality into its members.
+fn lower_updated_argument_count(
+    rule: &mut Rule,
+    addition: &str,
+    line: usize,
+) -> Result<(), LoadError> {
+    let count_update = matches!(&rule.condition, RuleCondition::RequestCount { .. })
+        || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. } if selectors.first().is_some_and(|target| target.strip_prefix('&').is_some_and(|plain| ["ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| plain.split(':').next().is_some_and(|name| name.eq_ignore_ascii_case(family))))));
+    if !count_update {
+        return Ok(());
+    }
+    let targets = crate::target_list::parse(addition)
+        .map_err(|error| LoadError::new(line, error.to_string()))?;
+    if targets.iter().any(|target| {
+        target.excluded
+            || target.selector.is_none()
+            || !["ARGS", "ARGS_GET", "ARGS_POST"]
+                .iter()
+                .any(|family| target.variable.eq_ignore_ascii_case(family))
+    }) {
+        return Err(LoadError::unsupported(
+            line,
+            "argument count updates support positive named argument additions only",
+        ));
+    }
+    let RuleCondition::RequestCount {
+        selector,
+        custom_provider,
+        operator,
+        parameter,
+        negated,
+        ..
+    } = &rule.condition
+    else {
+        return Ok(());
+    };
+    let family = selector.split(':').next().unwrap_or("");
+    if custom_provider.is_some()
+        || !["ARGS", "ARGS_GET", "ARGS_POST"]
+            .iter()
+            .any(|name| family.eq_ignore_ascii_case(name))
+        || rule.multi_match
+        || *negated
+        || rule.chain
+        || rule.continuation_member
+        || !rule.assignment_variables.is_empty()
+        || rule.actions.iter().any(|action| match action {
+            RuleAction::Custom { .. } => true,
+            RuleAction::SetVar { expression } => {
+                !expression
+                    .get(..10)
+                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
+                    && !expression
+                        .get(..11)
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:!TX."))
+            }
+            _ => false,
+        })
+    {
+        return Err(LoadError::unsupported(
+            line,
+            "target updates on this count condition are unsupported",
+        ));
+    }
+    rule.condition = RuleCondition::RequestVariables {
+        selectors: vec![format!("&{selector}")],
+        updated_target_indices: Vec::new(),
+        msg_physical_identity_indices: Vec::new(),
+        custom_variables: Vec::new(),
+        custom_exclusions: Vec::new(),
+        geo_selectors: Vec::new(),
+        compiled_targets: Some(crate::target_list::Compiled::empty()),
+        operator: operator.clone(),
+        parameter: parameter.clone(),
+        negated: *negated,
+    };
+    Ok(())
+}
+
 fn parse_severity(value: &str, line: usize) -> Result<crate::Severity, LoadError> {
     let severity = match value.to_ascii_lowercase().as_str() {
         "emergency" => crate::Severity::Emergency,
@@ -980,6 +1060,7 @@ pub(super) fn compile(
                     ));
                 }
                 if let Some(index) = index {
+                    lower_updated_argument_count(&mut rules[index], &additions.join("|"), line)?;
                     match &mut rules[index].condition {
                         RuleCondition::RequestVariables {
                             selectors,
@@ -2085,6 +2166,7 @@ pub(super) fn compile(
                         "FILES_SIZES",
                         "FILES_COMBINED_SIZE",
                         "GLOBAL",
+                        "SESSION",
                         "RESOURCE",
                         "REQUEST_METHOD",
                         "MODSEC_BUILD",
@@ -2257,14 +2339,8 @@ pub(super) fn compile(
                 } else {
                     (name, parameter)
                 };
-                if name.eq_ignore_ascii_case("@geoLookup")
-                    && !parameter.trim_matches(' ').is_empty()
-                {
-                    return Err(LoadError::unsupported(
-                        line,
-                        "@geoLookup with a nonempty tail is not implemented",
-                    ));
-                }
+                // v3.0.17 GeoLookup inherits the default successful init and
+                // ignores the operand; lookup uses only the selected value.
                 if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
                     return Err(LoadError::new(
                         line,
@@ -3303,7 +3379,7 @@ pub(super) fn compile(
                         );
                         let family = target.variable.to_ascii_uppercase();
                         let supported = crate::geo_selector::is_geo(&family)
-                            || (family == "GLOBAL"
+                            || ((family == "GLOBAL" || family == "SESSION")
                                 && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
                                 !name.is_empty()
@@ -4082,6 +4158,7 @@ pub(super) fn compile(
             if !rule.tags.iter().any(|rule_tag| rule_tag == &tag) {
                 continue;
             }
+            lower_updated_argument_count(rule, &addition, line)?;
             match &mut rule.condition {
                 RuleCondition::RequestVariables {
                     selectors,
@@ -4089,9 +4166,20 @@ pub(super) fn compile(
                     compiled_targets,
                     ..
                 } => {
+                    if selectors
+                        .first()
+                        .is_some_and(|target| target.starts_with('&'))
+                    {
+                        if let Some(compiled) = compiled_targets {
+                            compiled
+                                .append_positioned(&addition, &[selectors.len()])
+                                .map_err(|error| LoadError::new(line, error.to_string()))?;
+                        }
+                    } else {
+                        *compiled_targets = None;
+                    }
                     updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
-                    *compiled_targets = None;
                 }
                 _ => {
                     return Err(LoadError::unsupported(
@@ -4148,6 +4236,7 @@ pub(super) fn compile(
                     "multiMatch with scalar TX target updates is unsupported",
                 ));
             }
+            lower_updated_argument_count(rule, &addition, line)?;
             match &mut rule.condition {
                 RuleCondition::RequestVariables {
                     selectors,
