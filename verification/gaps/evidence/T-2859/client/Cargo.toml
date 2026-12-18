@@ -1,0 +1,7 @@
+[package]
+name = "t2859-paired"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+modsec = { path = "../../../../../crates/modsec" }
+[workspace]

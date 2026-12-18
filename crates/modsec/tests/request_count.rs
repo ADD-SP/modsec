@@ -2183,6 +2183,8 @@ fn combined_args_single_pattern_count_retains_public_metadata() {
     );
 }
 
+#[path = "request_count/target_updates.rs"]
+mod target_updates;
 #[path = "request_count/tx_capture.rs"]
 mod tx_capture;
 

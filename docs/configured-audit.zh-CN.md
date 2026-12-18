@@ -104,3 +104,17 @@ SecAuditLog audit.jsonl
 有限成对证据、规范化规则、保留差异和复现命令见
 `verification/audit-configured-writers/REPORT.md`。不据此声称完整配置输出或
 JSON 兼容性。
+
+### 存储路径文件的诊断可见性
+
+`SecAuditLogStorageDir` **自身**为普通文件时，写入器初始化接受该路径
+（原版接受 mkdir EEXIST）。随后每个符合审计条件的事务无法创建日期目录：
+日志阶段成功，不写入记录或索引行，Rust 在
+`configured_audit_runtime_diagnostics()` 中保留强类型 I/O 原因。
+若普通文件阻挡该路径的**父目录**，则改为产生初始化诊断，写入器保持禁用。
+
+原版仅通过级别 1 调试事件报告记录创建失败。没有调试目标或级别为 0 时，
+原版不打印运行时诊断，解析错误仍为空。Rust 的调试投影采用相同开关，
+但无论调试设置如何，结构化宿主错误视图始终可读（§6.1）。
+验证客户端打印该视图不等于原版日志输出。不得为让不同通道表面一致而丢弃错误。
+配对排除证据见 `verification/audit-storage-visibility/REPORT.md`。

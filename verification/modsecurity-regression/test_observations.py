@@ -49,3 +49,58 @@ class ObservationContractTests(unittest.TestCase):
                 self.assertEqual(c['outcome'], 'not_asserted')
                 self.assertEqual(c['observed'], '/pear/apple')
                 self.assertEqual(c['supplemental_exact_outcome'], supplemental)
+
+
+class ExecutionEvidenceTests(unittest.TestCase):
+    def test_typed_error_is_observed_but_continuation_is_not(self):
+        error = dict(kind='stage_execution_error', attempted='request_body',
+                     completed=[dict(stage='request_headers', result='continue')],
+                     skipped=['response_headers', 'response_body', 'logging'],
+                     error_observation=dict(origin='engine_phase', type='TransactionError::State', debug='State(MissingVariable("pear"))'))
+        evidence = observations.execution_evidence(error)
+        self.assertEqual(evidence['termination'], 'typed_engine_error_observed')
+        self.assertEqual(evidence['continuation'], 'unobserved')
+        self.assertEqual(len(evidence['completed']), 1)
+        checks = observations.assertions({'http_code': 200}, error, 'rust', lambda p,s:p in s)
+        self.assertEqual(checks['http_code']['outcome'], 'held')
+        # Display text alone must never be used to infer a Rust variant.
+        del error['error_observation']
+        error['failed'] = 'request_body:State(MissingVariable("pear"))'
+        self.assertEqual(observations.execution_evidence(error)['termination'], 'untyped_error_recorded')
+        self.assertEqual(observations.execution_evidence({})['termination'], 'unobserved')
+
+    def test_host_error_is_not_engine_rejection(self):
+        actual = dict(kind='stage_execution_error', error_observation=dict(origin='host_attachment', display='already attached'))
+        self.assertEqual(observations.execution_evidence(actual)['termination'], 'host_attachment_error_observed')
+        self.assertEqual(observations.execution_evidence(dict(kind='load_rejection'))['termination'], 'load_rejection_observed')
+        self.assertEqual(observations.execution_evidence(dict(kind='acceptance'))['termination'], 'all_phases_observed')
+
+class BenignSelectionTests(unittest.TestCase):
+    def test_followup_selection_is_fixed_and_excludes_other_incomplete_inputs(self):
+        import paired
+        self.assertEqual(len(paired.BENIGN_INCOMPLETE_CASES), 16)
+        self.assertIn('variable-TIME_SEC.json#1', paired.BENIGN_INCOMPLETE_CASES)
+        self.assertIn('collection-resource.json#2', paired.BENIGN_INCOMPLETE_CASES)
+        self.assertTrue(all(not case.startswith(('operator-', 'rule-', 'issue-960',
+                                                'variable-XML', 'variable-MULTIPART',
+                                                'config-'))
+                            for case in paired.BENIGN_INCOMPLETE_CASES))
+
+class MetadataSnapshotTests(unittest.TestCase):
+    def test_empty_missing_and_mutated_metadata_are_not_conflated(self):
+        import copy
+        n = dict(public_host_observations=[['metadata_snapshot', 'logging']], audit=None)
+        r = copy.deepcopy(n)
+        self.assertEqual(observations.compare_host_channels(n,r)['message_metadata']['logging'], 'same')
+        self.assertIsNone(observations.compare_host_channels(n,r)['audit']['raw_equal'])
+        r['public_host_observations'] = []
+        self.assertEqual(observations.compare_host_channels(n,r)['message_metadata']['logging'], 'held')
+        row = ['message_metadata','logging','856','5',b'pear'.hex(),b'2'.hex(),'3','4']
+        n['public_host_observations'].append(row)
+        r = copy.deepcopy(n)
+        self.assertEqual(observations.compare_host_channels(n,r)['message_metadata']['logging'], 'same')
+        r['public_host_observations'][1][3] = '4'
+        self.assertEqual(observations.compare_host_channels(n,r)['message_metadata']['logging'], 'different')
+        r['public_host_observations'][1].pop()
+        with self.assertRaises(ValueError):
+            observations.compare_host_channels(n,r)

@@ -53,6 +53,29 @@ impl ByteRange {
         Ok(range)
     }
 
+    /// Initialize a component, retaining its state and initialization result separately.
+    ///
+    /// This verification-only API models v3.0.17 UNIT evaluation after a failed
+    /// initialization. Completed items before the first error remain allowed;
+    /// the failing item and subsequent items do not alter the table. An empty
+    /// table rejects every nonempty input, while empty input never matches.
+    /// Production rule compilation must use [`Self::parse`], which rejects errors.
+    ///
+    /// ```
+    /// # #[cfg(feature = "verification-components")] {
+    /// use modsec::validation::ByteRange;
+    /// let (range, initialized) = ByteRange::initialize_component(b"65,invalid,66");
+    /// assert!(initialized.is_err());
+    /// assert!(!range.matches(b"A"));
+    /// assert!(range.matches(b"B"));
+    /// assert!(ByteRange::parse(b"65,invalid,66").is_err());
+    /// # }
+    /// ```
+    #[cfg(feature = "verification-components")]
+    pub fn initialize_component(parameter: &[u8]) -> (Self, Result<(), ByteRangeError>) {
+        Self::compile_component(parameter)
+    }
+
     // The native component constructs a zeroed table, then initializes it in
     // place. Retain both actual results internally: public rule admission must
     // discard the component on error, while UNIT can observe initialization
@@ -317,5 +340,34 @@ mod tests {
         ] {
             assert!(invalid_utf8_encoding(bad));
         }
+    }
+}
+
+#[cfg(all(test, feature = "verification-components"))]
+mod component_api_tests {
+    use super::{ByteRange, ByteRangeErrorKind};
+
+    #[test]
+    fn initialization_preserves_only_completed_items() {
+        for (parameter, kind) in [
+            (b"".as_slice(), ByteRangeErrorKind::EmptyItem),
+            (b"xxx", ByteRangeErrorKind::InvalidInteger),
+            (b"256", ByteRangeErrorKind::OutOfRange),
+            (b"90-65", ByteRangeErrorKind::DescendingRange),
+        ] {
+            let (range, status) = ByteRange::initialize_component(parameter);
+            assert_eq!(status.unwrap_err().kind, kind);
+            assert!(range.matches(b"TestCase"));
+            assert!(range.matches(&[0, 255]));
+            assert!(!range.matches(b""));
+            assert!(ByteRange::parse(parameter).is_err());
+        }
+        let (range, status) = ByteRange::initialize_component(b"0,65-90,xxx,255");
+        assert_eq!(status.unwrap_err().offset, 8);
+        assert!(!range.matches(b"AZ\0"));
+        assert!(range.matches(&[255]));
+        let (range, status) = ByteRange::initialize_component(b"0-255");
+        assert_eq!(status, Ok(()));
+        assert!(!range.matches(&[0, 255]));
     }
 }
