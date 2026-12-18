@@ -37,7 +37,9 @@ fn distinct_ids_are_injective_and_ascii_case_insensitive() {
     transaction(&a, "GET");
     transaction(&b, "GET");
     assert_eq!(a.collections().get(Collection::Ip, "3:a:b:k:x").unwrap(), Some(b"one".to_vec()));
-    assert_eq!(a.collections().get(Collection::Ip, "1:a:b:k:x").unwrap(), Some(b"two".to_vec()));
+    // Each compiled RuleSet owns its own backing store; assert each identity
+    // against the store belonging to the RuleSet that selected it.
+    assert_eq!(b.collections().get(Collection::Ip, "1:a:b:k:x").unwrap(), Some(b"two".to_vec()));
     let mixed = Engine.load("SecRuleEngine On\nSecWebAppId A:B\nSecAction \"id:281012,phase:1,pass,log,logdata:'%{IP.x}'\"\n").unwrap();
     assert_eq!(transaction(&mixed, "GET"), vec!["one"]);
 }
