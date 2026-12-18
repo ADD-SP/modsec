@@ -951,23 +951,6 @@ impl TransactionState {
                 if let Some(value) = self.values.get(&key) {
                     output.extend_from_slice(value);
                 }
-            } else if family.eq_ignore_ascii_case("TX")
-                && reference.as_bytes()[separator] == b':'
-                && member.starts_with('/')
-                && member.ends_with('/')
-            {
-                // TX slash selectors in text macros select every matching key,
-                // using the same case-insensitive key matching as TX variables.
-                let pattern = &member[1..member.len() - 1];
-                let regex = pcre2::bytes::RegexBuilder::new()
-                    .caseless(true)
-                    .build(pattern)
-                    .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?;
-                for (key, value) in &self.values {
-                    if regex.is_match(key.as_bytes()).unwrap_or(false) {
-                        output.extend_from_slice(value);
-                    }
-                }
             } else if family.eq_ignore_ascii_case("REQUEST_HEADERS") {
                 let request =
                     request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
@@ -1296,6 +1279,27 @@ impl TransactionState {
                 .iter()
                 .position(|b| matches!(b, b':' | b'.'));
             let family = separator.map_or(reference, |index| &reference[..index]);
+            if family.eq_ignore_ascii_case("TX")
+                && separator.is_some_and(|index| reference.as_bytes()[index] == b':')
+                && reference
+                    .get(separator.unwrap_or_default() + 1..)
+                    .is_some_and(|member| member.starts_with('/') && member.ends_with('/'))
+            {
+                let index = separator.unwrap_or_default();
+                let member = &reference[index + 1..];
+                let pattern = &member[1..member.len() - 1];
+                let regex = pcre2::bytes::RegexBuilder::new()
+                    .caseless(true)
+                    .build(pattern)
+                    .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?;
+                for (key, value) in &self.values {
+                    if regex.is_match(key.as_bytes()).unwrap_or(false) {
+                        output.extend_from_slice(value);
+                    }
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             if [
                 "ARGS",
                 "ARGS_GET",
