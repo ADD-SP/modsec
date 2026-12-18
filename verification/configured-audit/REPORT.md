@@ -120,3 +120,41 @@ The local clock projects through the already-locked tz-rs safe API. No project-o
 unsafe object is directly or indirectly affected under this impact analysis.
 Existing FFI-backed rule evaluation still executes unchanged before persistence;
 this inventory is not an independent safety proof or clearance.
+
+## Author validation ledger
+
+Inherited Cargo target flags and shared warmed target were retained. All commands
+below use the image's stable Rust unless explicitly nightly, local inert fixtures,
+and no reference instrumentation. No dependency/lockfile changes.
+
+- `a2ee3ed281f50411853a8ad944f17ef61321c71f`: targeted audit harness
+  configured-runtime tests (8) and configured storage unit tests (3) passed.
+- Same revision: `cargo test --workspace --locked --offline` passed all recorded
+  test targets; `cargo run -p modsec --example three_transactions --locked --offline`
+  passed GET/POST/GET with 403 only for POST; fresh nine-case native/Rust pair and
+  checker passed. Nightly formatting passed. Background job
+  `job-0000000000004779`, full raw log artifact
+  `1cf4ab2d-0b76-4cc9-877e-d0b0640947a6`; fresh native receipt artifact
+  `bcc0fdd6-dfd5-4dea-af58-2bbe5bfc04e0`, Rust receipt
+  `d6789916-3af2-43a2-8a7d-540bd78de66a`.
+- That job overall failed solely on Clippy's items-after-test-module lint.
+  `ec607e9e154a281af5bbcb4fe946e8ffb7d12258` moves audit_stamp_at before the
+  clock test module without semantic edits. `cargo clippy -p modsec --all-targets
+  --locked --offline -- -D warnings` then passed, artifact
+  `2ea9e673-4884-40c4-ad0e-0e3a342f6566`. `cargo test -p modsec --lib clock::
+  --locked --offline` passed (8 parent tests, plus their child-process checks),
+  and `cargo +nightly fmt --all -- --check` passed. These results are reused
+  for subsequent report-only edits.
+- Clean affected build: separate `clean=true` container, exact a2ee3ed checkout
+  imported from a local Git bundle, `cargo build -p modsec --locked --offline`
+  in a fresh isolated build directory passed. Log artifact
+  `90d6c968-0734-46bc-9d90-0eefd082ce39`. The later code relocation is build-equivalent.
+  **Environment incident:** the first clean `cargo build --locked` attempt
+  unexpectedly contacted the package registry for missing cached crates. It is
+  excluded from offline validation, disclosed to Driver, and followed by the
+  explicit offline fresh-directory build above. No external target traffic,
+  probes, credentials or official data changes were involved.
+
+Independent reviews/merger and their chosen native cases remain pending at author
+publication; author tests are not substitutes. Held compatibility scope remains
+as registered above, not passed by the broad regression run.
