@@ -122,6 +122,20 @@ fn malformed_action_reports_load_error() {
 }
 
 #[test]
+fn multimatch_setenv_remains_rejected_until_round_scheduling_is_supported() {
+    let error = Engine
+        .load(
+            "SecRuleEngine On\nSecRule ARGS_GET:PROTO_VALUE \"@streq set\" \"id:83156,phase:1,pass,multiMatch,setenv:PROTO_RESULT=written\"\n",
+        )
+        .expect_err("multiMatch setenv scheduling is not implemented");
+    assert!(
+        error
+            .to_string()
+            .contains("multiMatch with setenv is unsupported")
+    );
+}
+
+#[test]
 fn binary_host_value_is_c_string_truncated_only_when_written() {
     let rules = Engine
         .load(
@@ -144,13 +158,24 @@ SecRule ENV:PROTO_OUT "@streq raw" "id:83162,phase:1,deny,status:423"
 }
 
 #[test]
-fn unsupported_scheduling_is_rejected_instead_of_silently_misapplied() {
-    for actions in [
-        "multiMatch,setenv:PROTO_SCOPE=value",
-        "chain,setenv:PROTO_SCOPE=value",
-    ] {
-        let source =
-            format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:83171,phase:1,pass,{actions}\"\n");
-        assert!(Engine.load(&source).is_err());
-    }
+fn chained_setenv_runs_only_after_full_chain_success() {
+    let rules = Engine
+        .load(
+            r#"
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:83171,phase:1,pass,setenv:PROTO_CHAIN=written,chain"
+SecRule REQUEST_URI "@streq /ok" "setenv:PROTO_MEMBER=member"
+SecRule ENV:PROTO_CHAIN "@streq written" "id:83172,phase:1,pass,setvar:TX.root_seen=1"
+SecRule ENV:PROTO_MEMBER "@streq member" "id:83173,phase:1,pass,setvar:TX.member_seen=1"
+"#,
+        )
+        .unwrap();
+    let mut ok = rules.transaction(Request::with_uri(b"GET", b"/ok"));
+    assert_eq!(ok.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(ok.tx_get("root_seen").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(ok.tx_get("member_seen").unwrap(), Some(b"1".as_slice()));
+    let mut failed = rules.transaction(Request::with_uri(b"GET", b"/no"));
+    assert_eq!(failed.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(failed.tx_get("root_seen").unwrap(), None);
+    assert_eq!(failed.tx_get("member_seen").unwrap(), None);
 }

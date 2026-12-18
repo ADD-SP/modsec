@@ -4232,9 +4232,11 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    // Prototype scope is explicit: member/round commit scheduling is separate work.
+    // SetEnv actions are scheduled once after the entire chain succeeds. Their
+    // per-match multiMatch scheduling is not implemented, so keep rejecting
+    // that combination while allowing ordinary chained SetEnv actions.
     for (rule, line) in rules.iter().zip(&rule_lines) {
-        if (rule.chain || rule.continuation_member || rule.multi_match)
+        if rule.multi_match
             && rule
                 .actions
                 .iter()
@@ -4242,7 +4244,7 @@ pub(super) fn compile(
         {
             return Err(LoadError::unsupported(
                 line.unwrap_or(1),
-                "prototype setenv does not support chains or multiMatch",
+                "multiMatch with setenv is unsupported",
             ));
         }
     }
