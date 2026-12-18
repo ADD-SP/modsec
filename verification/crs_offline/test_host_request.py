@@ -53,10 +53,18 @@ class EffectiveRequestTests(unittest.TestCase):
 
     def test_invalid_shape_is_not_silently_normalized(self):
         for source in ({"port": True}, {"port": "80"}, {"port": -1},
-                       {"port": 65536}, {"headers": {"X": 1}},
+                       {"port": 65536}, {"headers": {"X": []}},
                        {"ordered_headers": [["X"]]}, {"method": 7}):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 map_request(source)
+
+    def test_yaml_header_scalars_match_ftw_string_schema(self):
+        request = map_request({"headers": {"Content-Length": 0, "X-Enabled": True}})
+        self.assertEqual(request.headers, (("Content-Length", "0"),
+                                            ("X-Enabled", "true")))
+        for value in (None, [], {}, ("x",), 1.5):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "YAML scalars"):
+                map_request({"headers": {"X": value}})
 
     def test_ftw_generated_headers_are_separate_and_source_attributed(self):
         post = map_request({"method": "POST"})

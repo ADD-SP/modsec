@@ -69,11 +69,13 @@ def map_request(source: Mapping[str, Any]) -> EffectiveRequest:
         raw_headers = source.get("headers")
         if raw_headers is None:
             raw_headers = {}
-        if not isinstance(raw_headers, Mapping) or any(
-            not isinstance(k, str) or not isinstance(v, str) for k, v in raw_headers.items()
-        ):
-            raise ValueError("headers must be a text mapping")
-        headers = [(key, raw_headers[key]) for key in sorted(raw_headers)]
+        if not isinstance(raw_headers, Mapping) or any(not isinstance(k, str) for k in raw_headers):
+            raise ValueError("headers must be a text-keyed mapping")
+        # The pinned FTW schema decodes headers as map[string]string. YAML
+        # scalar nodes (notably unquoted Content-Length values) are converted
+        # to their scalar text by the Go YAML decoder; rejecting Python's
+        # decoded int/bool here incorrectly excludes those original fixtures.
+        headers = [(key, _header_text(raw_headers[key])) for key in sorted(raw_headers)]
     body_key = "data" if "data" in source else "body"
     body_value = source.get(body_key, "")
     if not isinstance(body_value, str):
@@ -116,3 +118,12 @@ def re_body_method(method: str) -> bool:
     import re
 
     return re.search(r"^POST|PUT|PATCH|DELETE$", method) is not None
+
+
+def _header_text(value: Any) -> str:
+    """Mirror scalar-to-string decoding for FTW ``map[string]string``."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (str, int)):
+        return str(value)
+    raise ValueError("header values must be YAML scalars")
