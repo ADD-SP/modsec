@@ -1,2 +1,5 @@
-# Verification-only YAML parser; not a production/runtime dependency.
+# Verification-only dependencies; never production/runtime dependencies.
+# Keep in sync with verification/crs-source-reader/requirements.lock.
 PyYAML==6.0.2
+# Install the source-reader lock separately with --no-deps --require-hashes.
+# unittest is from the Python standard library; pytest is not required.
