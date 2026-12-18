@@ -26,6 +26,8 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
     """
     root, destination = Path(root).resolve(), Path(destination).resolve()
     crs_root = Path(crs_root).resolve() if crs_root else None
+    if (root / 'SHA256SUMS').is_file():
+        verify_sums(root)
     if destination == root or root in destination.parents:
         raise MaterializationError('destination must be outside reference source')
     virtual_base = '/etc/modsecurity.d/'
