@@ -1,0 +1,22 @@
+error: no test target named `phase_diagnostics` in `modsec` package
+help: available test targets:
+    audit_harness
+    chained_rules
+    collection_state
+    cwd_isolation
+    default_action_groups
+    early_response_headers
+    extension_regressions
+    label_semantics
+    load_selector_compat
+    message_logging
+    opt_in_upstream_syntax
+    ordinary_macro_setvars
+    ordinary_query_literal_context
+    phase1
+    request_body_contracts
+    request_count
+    request_fields
+    rule_origin
+    target_update
+    time_epoch
