@@ -110,3 +110,49 @@ restoring that unrelated path byte-for-byte. All ledger checks and paired replay
 were rerun after this correction; the final-source ledger above supersedes the
 earlier a6279c4 results. Coverage archive:
 `d4894969-9fa9-4bee-936b-fdfd20c379ce` (same scoped line percentage).
+
+## Incremental review reproduction (ad9dafa2)
+
+Review #1389 at `a44b8bc818cbd87096906df3705f0603c70de84c` raised possible
+cross-round capture leakage. Author reproduction did **not** confirm it. The
+existing TxCount arm already appends `(captures, capture_subject)` to
+`leaf_query_captures` for each successful context; the common path transfers
+these to `query_round_captures`, and `execute_count_rounds` selects the indexed
+pair before metadata/actions. The cited `planning_state` publication belongs to
+RequestVariables with target updates, not standalone TxCount. No production
+change was made, preserving legacy non-multiMatch planning byte-for-byte.
+
+A stronger permanent witness, `inputs/distinct-rounds.conf`, uses
+`^(0|3)(0)?$` with `t:hexEncode,t:hexDecode`: subjects `0 → 30 → 0` yield
+TX.1 `0 → 3 → 0`. TX.2 starts as `seedtwo`, is populated only in round two,
+and then retains `0` when absent in round three. Native and Rust both retain:
+
+```text
+0|TX:Bloom|0|0|seedtwo|1
+30|TX:Bloom|30|3|0|2
+0|TX:Bloom|0|0|0|3
+```
+
+The grouped regression asserts all three retained records, accumulated action
+readback, final TX.2, phase-two readback and three fresh transactions; saved
+native replay separately exercises `/`, `/garden?petal=Rose`, `/`. The unchanged
+public native client uses local unmodified ModSecurity 3.0.17 (pkg-config),
+g++ 14.2.0; original archive SHA-256 remains
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
+Rust is 1.100.1. Saved outputs are `after/distinct-rounds.*`.
+`reproduce.sh` now enforces 24 original + 3 additional file pairs, all equal.
+No external traffic or instrumentation. This is author evidence, not independent
+review, Gap closure, or proof for state-dependent operands/custom effects.
+
+Incremental ledger on `ad9dafa2ff221a0dbc6631b209a70283f4c623eb` (inherited
+settings, locked/offline): focused `cargo test -p modsec --test request_count
+--locked --offline tx_multimatch::` PASS 6 tests; `cargo test -p modsec --lib
+--test request_count --test phase1 --locked --offline` PASS 336 + 201 + 131;
+`cargo clippy -p modsec --lib --test request_count --test phase1 --locked
+--offline -- -D warnings` PASS; `cargo +nightly fmt --all -- --check` PASS.
+Public paired replay PASS (24 + 3 pairs). Reused clean affected production build
+and scoped coverage above: production/dependencies unchanged; new test code was
+compiled/run and linted, coverage was not recomputed. Artifacts: regressions
+`a20aa795-a2e5-4d1e-b131-aed0bf2ddff1`, Clippy
+`8f19057f-267b-4031-8655-e75abcc077bb`, replay
+`5ce3ebf5-da3d-44c8-b09c-c5461d972edd`. Later changes are documentation only.

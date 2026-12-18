@@ -95,3 +95,44 @@ Clippy：`a601d5d3-13ed-4bd9-9c74-1901bd39f04b`。
 逐字节恢复。修正后重跑全部账本检查及配对回放；以上最终源码账本取代
 先前 a6279c4 结果。覆盖率归档：
 `d4894969-9fa9-4bee-936b-fdfd20c379ce`（范围内行覆盖率不变）。
+
+## 增量审查复现（ad9dafa2）
+
+#1389 对 `a44b8bc818cbd87096906df3705f0603c70de84c` 的审查提出跨轮捕获
+泄漏疑虑。作者复现**未确认**该问题。TxCount 已逐成功上下文向
+`leaf_query_captures` 保存 `(captures, capture_subject)`，通用路径转入
+`query_round_captures`；`execute_count_rounds` 在元数据和动作前选择对应
+下标。被引用的 `planning_state` 发布属于带目标更新的 RequestVariables，
+独立 TxCount 不经过该处。本次未改生产代码，原非 multiMatch 规划逐字不变。
+
+新增永久反例探针 `inputs/distinct-rounds.conf` 使用 `^(0|3)(0)?$` 和
+`t:hexEncode,t:hexDecode`，输入 `0 → 30 → 0` 使 TX.1 为 `0 → 3 → 0`。
+TX.2 初值 `seedtwo`，仅第二轮填充，第三轮未参与时保留 `0`。两端保留记录均为：
+
+```text
+0|TX:Bloom|0|0|seedtwo|1
+30|TX:Bloom|30|3|0|2
+0|TX:Bloom|0|0|0|3
+```
+
+分组回归断言三轮保留消息、累积动作回读、最终 TX.2、第二阶段回读和三个
+独立事务；保存的原生回放另覆盖 `/`、`/garden?petal=Rose`、`/`。
+沿用公开原生客户端，调用本地未修改的 ModSecurity 3.0.17（pkg-config），
+g++ 14.2.0；原始归档 SHA-256 仍为
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`。
+Rust 为 1.100.1。输出保存于 `after/distinct-rounds.*`。
+`reproduce.sh` 现强制比较原有 24 对和新增 3 对文件，全部一致。
+未使用外部流量或插桩。这是作者证据，不替代独立审查、不关闭 Gap，
+也不证明状态相关操作数或自定义副作用的行为。
+
+增量检查基于 `ad9dafa2ff221a0dbc6631b209a70283f4c623eb`（继承设置，
+锁定/离线）：`cargo test -p modsec --test request_count --locked --offline
+tx_multimatch::` 通过 6 项；`cargo test -p modsec --lib --test request_count
+--test phase1 --locked --offline` 通过 336 + 201 + 131 项；
+`cargo clippy -p modsec --lib --test request_count --test phase1 --locked
+--offline -- -D warnings` 通过；`cargo +nightly fmt --all -- --check` 通过。
+公开成对回放通过（24 + 3 对）。复用上文干净环境生产构建和范围覆盖率：
+生产代码和依赖未变；新增测试已编译、运行和 lint，未重新统计覆盖率。
+产物：回归 `a20aa795-a2e5-4d1e-b131-aed0bf2ddff1`，Clippy
+`8f19057f-267b-4031-8655-e75abcc077bb`，回放
+`5ce3ebf5-da3d-44c8-b09c-c5461d972edd`。后续仅改文档。
