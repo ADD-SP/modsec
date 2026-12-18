@@ -598,6 +598,53 @@ fn multipart_status_is_derived_per_transaction_and_malformed_body_completes() {
 }
 
 #[test]
+fn multipart_field_limit_keeps_first_field_and_completes_phase_two() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS:first \"@streq yes\" \"id:220031,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    for boundary in [
+        b"multipart/form-data; boundary=b".as_slice(),
+        b"multipart/form-data; boundary=\"b\"",
+    ] {
+        let headers = [Header {
+            name: b"Content-Type",
+            value: boundary,
+        }];
+        for count in [1, 10_000, 10_001] {
+            let mut body = String::from(
+                "--b\r\nContent-Disposition: form-data; name=\"first\"\r\n\r\nyes\r\n",
+            );
+            for _ in 1..count {
+                body.push_str(
+                    "--b\r\nContent-Disposition: form-data; name=\"other\"\r\n\r\nordinary\r\n",
+                );
+            }
+            body.push_str("--b--\r\n");
+            let mut tx = rules.transaction(
+                Request::new("POST")
+                    .with_headers(&headers)
+                    .with_request_body(body.as_bytes()),
+            );
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.process_request_body().unwrap(),
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 220031
+                },
+                "count={count}, boundary={boundary:?}"
+            );
+            let fields = tx.readback(b"ARGS:first").unwrap().unwrap();
+            assert_eq!(fields.len(), 1);
+            assert_eq!(fields[0].bytes.as_ref(), b"yes");
+        }
+    }
+}
+
+#[test]
 fn unmatched_boundary_defaults_to_zero_for_ordinary_requests_and_isolation_holds() {
     let rules = Engine
         .load(concat!(
