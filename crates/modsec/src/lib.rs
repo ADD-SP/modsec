@@ -1788,6 +1788,10 @@ impl AllowScope {
 /// Ordered executable action attached to a compiled rule.
 #[derive(Debug, Clone)]
 enum RuleAction {
+    /// Update the synthetic transaction-local environment.
+    SetEnv {
+        expression: Vec<u8>,
+    },
     Allow(AllowScope),
     /// Continue to the next action and rule.
     Pass,
