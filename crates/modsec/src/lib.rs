@@ -2579,6 +2579,7 @@ impl RuleSet {
             request_headers_intervened: false,
             body_processed: false,
             request_body_decision: None,
+            request_body_submission_error: false,
             response_headers_processed: false,
             response_headers_call_count: 0,
             request_headers_call_count: 0,
@@ -5323,6 +5324,7 @@ pub struct Transaction<'s, 'r> {
     request_headers_intervened: bool,
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
+    request_body_submission_error: bool,
     response_headers_processed: bool,
     response_headers_call_count: u64,
     request_headers_call_count: u64,
@@ -5431,6 +5433,18 @@ impl Error for ResponseSegmentError {
             Self::Buffer(error) => Some(error),
         }
     }
+}
+
+/// Result of submitting one complete request-body chunk before phase two.
+/// A rejection is a host decision, not a request to run subsequent phases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RequestBodySubmission {
+    /// Native append success: false for an overflowing ProcessPartial chunk.
+    pub append_succeeded: bool,
+    /// Independent host intervention requested at submission.
+    pub intervention_status: Option<u16>,
+    /// Bytes retained from this complete chunk for subsequent processing.
+    pub retained_len: usize,
 }
 
 /// Result of synchronously submitting one complete borrowed response body.
@@ -7115,6 +7129,63 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(())
     }
 
+    /// Submit one complete borrowed request-body chunk, separating append policy
+    /// from phase-two evaluation. Unlike [`Self::set_request_body`], this applies
+    /// the ordinary size limit immediately. Reject discards the entire chunk;
+    /// ProcessPartial retains the bounded prefix. No rules execute here.
+    ///
+    /// The host must honor `intervention_status`. If it explicitly elects to
+    /// continue, [`Self::process_request_body`] processes the retained bytes and
+    /// preserves INBOUND_DATA_ERROR independently of processor errors. This API
+    /// accepts exactly one chunk, not a streaming sequence. Off mode still applies
+    /// append retention policy but requests no intervention and executes no rules.
+    ///
+    /// # Errors
+    /// Returns a typed attachment error if a body is already present, headers have
+    /// not run, or processing has failed or advanced beyond body attachment.
+    pub fn submit_request_body(
+        &mut self,
+        body: &'r [u8],
+    ) -> Result<RequestBodySubmission, TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.processing_failed || self.request_headers_intervened
+            || self.body_processed || self.response_headers_processed
+            || self.response_body_phase_entered || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        let policy = self.ruleset.request_body_policy;
+        let exceeds = policy.limit > 0 && body.len() > policy.limit;
+        let partial = policy.action == request_body::BodyLimitAction::ProcessPartial;
+        let retained_len = if exceeds {
+            if partial { policy.limit } else { 0 }
+        } else {
+            body.len()
+        };
+        self.request = self.request.with_request_body(&body[..retained_len]);
+        self.request_body_submission_error = exceeds;
+        self.state.set_inbound_data_error(exceeds);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: retained_len,
+        });
+        Ok(RequestBodySubmission {
+            append_succeeded: !exceeds || !partial,
+            intervention_status: (exceeds && !partial && self.mode == RuleEngineMode::On)
+                .then_some(403),
+            retained_len,
+        })
+    }
+
     /// Complete borrowed segments into caller-owned storage and attach them in this
     /// transaction. Call after successful header processing and before phase two.
     /// Storage is borrowed for the transaction lifetime and must remain immutable
@@ -8098,7 +8169,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             );
         self.request_body_decision = Some(decision);
         self.state
-            .set_inbound_data_error(decision.inbound_data_error());
+            .set_inbound_data_error(
+                decision.inbound_data_error() || self.request_body_submission_error,
+            );
         self.state
             .set_request_body_error(decision.inbound_data_error());
         if decision.inbound_data_error() {
