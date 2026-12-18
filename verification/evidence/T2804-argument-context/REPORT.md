@@ -113,3 +113,22 @@ PCRE2 wrappers/regex execution, XML parser and nix clock paths likewise retain
 contracts, lifetimes and call mechanisms; downstream operands can change through
 TX but remain ordinary owned/borrowed byte slices. No unsafe operation consumes
 source indices. No ordinary test is claimed as independent Safety certification.
+
+### Clean locked affected build
+
+Passed in clean=true container (no preheat or shared sccache), using a full source
+archive of 3cef216599bfa2a481761661802df45ce41e4df2 extracted into a NEW empty
+directory and locked offline `cargo vendor` transport. No warmed target was deleted
+or redirected. Command, from the extracted source:
+
+```
+cargo --config 'source.crates-io.replace-with="vendored-sources"' --config 'source.vendored-sources.directory="/tmp/t2804-vendor"' build -p modsec --locked --offline
+```
+
+Build passed in 29.38s. Source archive SHA-256:
+923c4dd771819b14f23b0f970d6974084509003b5962ac33976238cec03fb0f5;
+vendor archive SHA-256:
+a7582e2703220a6447ff218e1d41573b7d78ae161b8839729bf37b5380b5d462.
+Raw build artifact: 3e3e6cfc-61b6-410d-86db-4fa319ccf5c0, SHA-256
+23acb09613d41f49fde4f486b3b5469ef8401fd857265574544b4f60dc1b0eaa.
+Subsequent report-only commits do not change checked production/dependencies.
