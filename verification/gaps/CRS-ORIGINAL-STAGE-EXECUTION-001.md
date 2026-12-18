@@ -4,7 +4,7 @@
 
 ## Bound source and revision
 
-- Engine source SHA: `cc9784c969540e17646664f597cb9b00452de015`.
+- Engine source SHA: `419e8228bd43821c6ea980a1f99113eec7f5e09b`.
 - CRS fixture: `/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml`.
 - Original fixture SHA-256: `b12c087709d7d64b6dbab1ababf71db1ad9693f9b099fdc9f2ec60d3fd0e89cf` (exact source bytes are stored in this directory).
 - Parsed inventory artifact `89b04272-d1e1-4cf5-8110-c27626cff70a`, SHA-256 `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391`.
@@ -17,7 +17,7 @@ The original test file was parsed from the inventory, then its selected source b
 
 For each case, both actual local clients loaded the fixed full-CRS profile and executed all six declared host-policy phases. Rust's transaction-owned stored message view and the reference library's stored ordered `m_rulesMessages` were snapshotted after each phase. Callback records were excluded from assertion evaluation. Both sides had identical final ordered rule IDs for every case; IDs were empty for ordinals 0–3 and `[911100, 949110]` for ordinal 4. The original log predicate outcome evaluated against each side's stored channel was **pass in all five cases** (five Rust, five native). The official go-ftw/server test result itself remains held; these are the source predicates evaluated on the recorded in-process executions.
 
-The five complete per-case reports, raw producer transcripts, original inputs, phase observations, and predicate outcomes are in `report.json`. The two clients reported successful load and full phase completion; Rust's source-read receipts matched the configured profile graph. Native source-read receipts are not exposed by the unmodified public loader. These are five actual stage executions but **zero fully reliable paired original stages** under the completeness gate. Cumulative credited coverage is `0/5334`, not five.
+The five complete per-case reports, raw producer transcripts, original inputs, phase observations, and predicate outcomes are in `report.json`. The explicit Rust/native clients and the separate Rust `engine_stage --file-profile --ftw-host` path all reported complete executions; each case's final ordered stored IDs agree across all three. All five original log predicates passed on each producer. Rust's explicit-client source-read receipts matched the configured profile graph. Native source-read receipts are not exposed by the unmodified public loader. The FTW host mode calls request-body processing for empty bodies, following pinned `ngx_http_modsecurity_pre_access.c`. These are five actual stage executions but **zero fully reliable paired original stages** under the completeness gate. Cumulative credited coverage is `0/5334`, not five.
 
 ## Explicit remaining holds
 

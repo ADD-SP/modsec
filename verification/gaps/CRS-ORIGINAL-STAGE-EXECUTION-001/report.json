@@ -3,8 +3,8 @@
   "category": "verification-limitation",
   "status": "held",
   "task": "T-2957",
-  "discovery_sha": "cc9784c969540e17646664f597cb9b00452de015",
-  "engine_sha": "cc9784c969540e17646664f597cb9b00452de015",
+  "discovery_sha": "419e8228bd43821c6ea980a1f99113eec7f5e09b",
+  "engine_sha": "419e8228bd43821c6ea980a1f99113eec7f5e09b",
   "source": {
     "path": "REQUEST-911-METHOD-ENFORCEMENT/911100.yaml",
     "sha256": "b12c087709d7d64b6dbab1ababf71db1ad9693f9b099fdc9f2ec60d3fd0e89cf",
@@ -23,21 +23,55 @@
   "environment": {
     "reference_runtime": "ModSecurity v3.0.17",
     "pkg_config": "3.0.17",
-    "rust_binary_sha256": "21c20de2d0f4c787b4d6ed499670ad5ffbf6f20836c56baf6d7d1f70bab29d8e",
+    "rust_explicit_binary_sha256": "21c20de2d0f4c787b4d6ed499670ad5ffbf6f20836c56baf6d7d1f70bab29d8e",
+    "rust_stage_binary_sha256": "a613c9c6b95775df43cbd4985c6058bd82a53d8b6bc89dff517e09d0c6e2eb86",
     "native_binary_sha256": "3996b0cb7de288abd4b3d780091dd54227a42448fa7392383466cb302fef5442",
-    "native_client": "verification/crs_offline/explicit_native.cpp",
-    "rust_client": "verification/unit-replay/src/bin/modsec-explicit-execution.rs"
+    "client_sources": [
+      "verification/crs_offline/explicit_native.cpp",
+      "verification/unit-replay/src/bin/modsec-explicit-execution.rs",
+      "verification/unit-replay/src/main.rs"
+    ]
   },
+  "host_reference_sources": [
+    {
+      "path": "/opt/crs-reference/src/go-ftw-2.3.0/test/defaults.go",
+      "sha256": "8c98fb1fb9d7cf93a1ae796da4953540c52d463b9cb3594567d82c106838beb9"
+    },
+    {
+      "path": "/opt/crs-reference/src/go-ftw-2.3.0/test/types.go",
+      "sha256": "2ab301e4da818ce1e6f5b4eaf0fcbee9c633b9817a53d5e49a63ea69c80f1e7a"
+    },
+    {
+      "path": "/opt/crs-reference/src/go-ftw-2.3.0/ftwhttp/request.go",
+      "sha256": "c779c439b190daecdbbf1632bc5456873a53bc0ebdb853dc61957f31f19539cf"
+    },
+    {
+      "path": "/opt/crs-reference/src/albedo-0.3.0/server/server.go",
+      "sha256": "391b146c315526b7c959e183be5f1e79afa5c8bc758ec604531db368f68090e4"
+    },
+    {
+      "path": "/opt/crs-reference/src/connector/src/ngx_http_modsecurity_pre_access.c",
+      "sha256": "52490c5a709285bae824d545acb7475f8f64a2b837c8c46321e62641f171555f"
+    },
+    {
+      "path": "/opt/crs-reference/src/connector/src/ngx_http_modsecurity_header_filter.c",
+      "sha256": "7e5c22a2b45cdab59ebbf97ed808f42d22fde3c7f6e40a5fe72c59d6984156bc"
+    },
+    {
+      "path": "/opt/crs-reference/src/connector/src/ngx_http_modsecurity_body_filter.c",
+      "sha256": "4ae90c1cb297de05730bb7041da54d483d2161fd1a4c0f60879e36dfd0c848f2"
+    }
+  ],
   "source_provenance": {
     "declared_crs_commit": "af4996c059bb1bdfc269f685b5c816d33027f242",
     "profile_json_sha256": "2ce9a35bb6dd7a184010df8d3c8113c324f0239307245b5479b20de28c3c7823",
     "checksum_manifest_sha256": "e61dcc37d1616f3262c17d0f6129e233d1fb78a20e252ada0a640558a332adeb",
-    "verification": "/opt/crs-reference/verify.py: verified 1426 files against local SHA256SUMS",
+    "verification": "/opt/crs-reference/verify.py: verified 1426 local files against local SHA256SUMS",
     "status": "held",
-    "reason": "CRS export has no .git metadata and pinned CRS archive is absent; profile/checksums corroborate but do not cryptographically bind this tree to the declared commit"
+    "reason": "CRS export has no .git metadata and pinned CRS archive is absent; profile and checksums corroborate but do not cryptographically bind this tree to the declared commit"
   },
   "execution": {
-    "method": "offline explicit public-API clients; no HTTP connection/server; one original test per run; entire test stages preserved in source order",
+    "method": "offline explicit public-API clients; source-bound parsed manifest; one original test per run; all stages executed in order; no HTTP request or server",
     "cases": [
       {
         "test_identity": {
@@ -160,6 +194,55 @@
                 "phase": "LOGGING",
                 "ids": [],
                 "count": 0
+              }
+            ]
+          },
+          "engine_stage_file_profile": {
+            "status": "observed",
+            "stored_log_ids": [],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tBODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
               }
             ]
           },
@@ -294,7 +377,7 @@
             "native": {
               "dispatch": "observed",
               "argv": [
-                "/tmp/explicit-native-cc9784c",
+                "/tmp/explicit-native-419e8228",
                 "/workspace/verification/crs_offline/fixed-startup-profile.conf"
               ],
               "returncode": 0,
@@ -1049,7 +1132,7 @@
           "upstream_semantics": "held: no HTTP server, reflect mapping or status feedback inferred",
           "comparison": "held: raw observation is not compatibility",
           "audit_sink": "held: callback and retained messages only, no audit sink equivalence",
-          "source_sha": "cc9784c969540e17646664f597cb9b00452de015",
+          "source_sha": "419e8228bd43821c6ea980a1f99113eec7f5e09b",
           "client_sources": [
             {
               "path": "verification/crs_offline/explicit_native.cpp",
@@ -1065,7 +1148,138 @@
             }
           ]
         },
-        "runner_report_sha256": "bf5baba79806cdb04f4b1b9a6d665c38c0dc0c09774545bd07ec6f29c8b503a9"
+        "engine_stage_file_profile": {
+          "runner": "target/debug/modsec-unit-replay",
+          "returncode": 0,
+          "status": "observed",
+          "stdout_base64": "TE9BRAlvawkxClRYCTAJcnVzdC5vYnNlcnZlcl90cmFuc2FjdGlvbl9pZAkxCTJmNjc2NTc0CkJJTkQJMAlpbml0aWFsCXJ1c3QucnVsZV9lbmdpbmVfbW9kZV9zZXR0aW5nCTEJRXhwbGljaXQoT24pCkJJTkQJMAlpbml0aWFsCXJ1c3QucnVsZV9lbmdpbmVfbW9kZQkxCU9uCkVOR0lORV9TVEFURQkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlX3NldHRpbmcJRXhwbGljaXQoT24pCkVOR0lORV9TVEFURQkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlCU9uCkJPVU5ECTAJSEVBREVSUwlydXN0Lm9ic2VydmVyX3RyYW5zYWN0aW9uX2lkCTEJT2soQ29udGludWUpCQpTVEFHRQkwCUhFQURFUlMJQ29udGludWUJClNUQUdFCTAJQk9EWQlDb250aW51ZQkKU1RBR0UJMAlSRVNQT05TRV9IRUFERVJTCUNvbnRpbnVlCQpTVEFHRQkwCVJFU1BPTlNFX0JPRFkJQ29udGludWUJCkJPVU5ECTAJTE9HR0lORwlydXN0Lm9ic2VydmVyX3RyYW5zYWN0aW9uX2lkCTEJT2soQ29udGludWUpCWF1ZGl0PWZhbHNlCQpTVEFHRQkwCUxPR0dJTkcJQ29udGludWUJYXVkaXQ9ZmFsc2UJCg==",
+          "stderr_base64": "ZmlsZV9wcm9maWxlCS93b3Jrc3BhY2UvdmVyaWZpY2F0aW9uL2Nyc19vZmZsaW5lL2ZpeGVkLXN0YXJ0dXAtcHJvZmlsZS5jb25mCg==",
+          "stage_wire_sha256": "913cef835f8758b28d3329d85cf4f77408279153cd99e876e876a33f75297166",
+          "assessment": {
+            "complete": true,
+            "problems": [],
+            "stored_log_ids": {
+              "0": []
+            },
+            "stage_records": [
+              {
+                "logging_completed": true,
+                "stage_boundary": true,
+                "stored_channel_observed": true,
+                "actual_ordered_ids": [],
+                "ordered_phase_outcomes": [
+                  {
+                    "stage_index": 0,
+                    "phase": "HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "BODY",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tBODY\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_BODY",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "LOGGING",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                    "audit_decisions": [
+                      {
+                        "stage_index": 0,
+                        "channel": "rust_terminal_audit_decision",
+                        "result": "false",
+                        "raw_field": "audit=false"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tBODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
+              }
+            ],
+            "raw_output": "LOAD\tok\t1\nTX\t0\trust.observer_transaction_id\t1\t2f676574\nBIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)\nBIND\t0\tinitial\trust.rule_engine_mode\t1\tOn\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn\nBOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t\nSTAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tBODY\tContinue\t\nSTAGE\t0\tRESPONSE_HEADERS\tContinue\t\nSTAGE\t0\tRESPONSE_BODY\tContinue\t\nBOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n",
+            "expected_stage_records": 5,
+            "observed_stage_records": 5,
+            "diagnostic_records": [
+              "LOAD\tok\t1",
+              "TX\t0\trust.observer_transaction_id\t1\t2f676574",
+              "BIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)",
+              "BIND\t0\tinitial\trust.rule_engine_mode\t1\tOn",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn",
+              "BOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t",
+              "BOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t"
+            ]
+          },
+          "unsupported": [
+            [
+              "stage_0:assertions_not_evaluated"
+            ]
+          ]
+        },
+        "runner_report_sha256": "19e93b895d9bbbeffec6d235a36274f0942581d4f3dcd0bb2e5c419282ae9536"
       },
       {
         "test_identity": {
@@ -1188,6 +1402,55 @@
                 "phase": "LOGGING",
                 "ids": [],
                 "count": 0
+              }
+            ]
+          },
+          "engine_stage_file_profile": {
+            "status": "observed",
+            "stored_log_ids": [],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tBODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
               }
             ]
           },
@@ -1322,7 +1585,7 @@
             "native": {
               "dispatch": "observed",
               "argv": [
-                "/tmp/explicit-native-cc9784c",
+                "/tmp/explicit-native-419e8228",
                 "/workspace/verification/crs_offline/fixed-startup-profile.conf"
               ],
               "returncode": 0,
@@ -2077,7 +2340,7 @@
           "upstream_semantics": "held: no HTTP server, reflect mapping or status feedback inferred",
           "comparison": "held: raw observation is not compatibility",
           "audit_sink": "held: callback and retained messages only, no audit sink equivalence",
-          "source_sha": "cc9784c969540e17646664f597cb9b00452de015",
+          "source_sha": "419e8228bd43821c6ea980a1f99113eec7f5e09b",
           "client_sources": [
             {
               "path": "verification/crs_offline/explicit_native.cpp",
@@ -2093,7 +2356,138 @@
             }
           ]
         },
-        "runner_report_sha256": "6338b8293de99b1925a84bcc33a31de122c71dd2f4150cc6d750e5b39b37da8d"
+        "engine_stage_file_profile": {
+          "runner": "target/debug/modsec-unit-replay",
+          "returncode": 0,
+          "status": "observed",
+          "stdout_base64": "TE9BRAlvawkxClRYCTAJcnVzdC5vYnNlcnZlcl90cmFuc2FjdGlvbl9pZAkxCTJmNmY3MDc0Njk2ZjZlNzMKQklORAkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlX3NldHRpbmcJMQlFeHBsaWNpdChPbikKQklORAkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlCTEJT24KRU5HSU5FX1NUQVRFCTAJaW5pdGlhbAlydXN0LnJ1bGVfZW5naW5lX21vZGVfc2V0dGluZwlFeHBsaWNpdChPbikKRU5HSU5FX1NUQVRFCTAJaW5pdGlhbAlydXN0LnJ1bGVfZW5naW5lX21vZGUJT24KQk9VTkQJMAlIRUFERVJTCXJ1c3Qub2JzZXJ2ZXJfdHJhbnNhY3Rpb25faWQJMQlPayhDb250aW51ZSkJClNUQUdFCTAJSEVBREVSUwlDb250aW51ZQkKU1RBR0UJMAlCT0RZCUNvbnRpbnVlCQpTVEFHRQkwCVJFU1BPTlNFX0hFQURFUlMJQ29udGludWUJClNUQUdFCTAJUkVTUE9OU0VfQk9EWQlDb250aW51ZQkKQk9VTkQJMAlMT0dHSU5HCXJ1c3Qub2JzZXJ2ZXJfdHJhbnNhY3Rpb25faWQJMQlPayhDb250aW51ZSkJYXVkaXQ9ZmFsc2UJClNUQUdFCTAJTE9HR0lORwlDb250aW51ZQlhdWRpdD1mYWxzZQkK",
+          "stderr_base64": "ZmlsZV9wcm9maWxlCS93b3Jrc3BhY2UvdmVyaWZpY2F0aW9uL2Nyc19vZmZsaW5lL2ZpeGVkLXN0YXJ0dXAtcHJvZmlsZS5jb25mCg==",
+          "stage_wire_sha256": "43ee1cd8e901d9f3007decbf0b0e61eab242dfeacfd1065356457fab28a45688",
+          "assessment": {
+            "complete": true,
+            "problems": [],
+            "stored_log_ids": {
+              "0": []
+            },
+            "stage_records": [
+              {
+                "logging_completed": true,
+                "stage_boundary": true,
+                "stored_channel_observed": true,
+                "actual_ordered_ids": [],
+                "ordered_phase_outcomes": [
+                  {
+                    "stage_index": 0,
+                    "phase": "HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "BODY",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tBODY\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_BODY",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "LOGGING",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                    "audit_decisions": [
+                      {
+                        "stage_index": 0,
+                        "channel": "rust_terminal_audit_decision",
+                        "result": "false",
+                        "raw_field": "audit=false"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tBODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
+              }
+            ],
+            "raw_output": "LOAD\tok\t1\nTX\t0\trust.observer_transaction_id\t1\t2f6f7074696f6e73\nBIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)\nBIND\t0\tinitial\trust.rule_engine_mode\t1\tOn\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn\nBOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t\nSTAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tBODY\tContinue\t\nSTAGE\t0\tRESPONSE_HEADERS\tContinue\t\nSTAGE\t0\tRESPONSE_BODY\tContinue\t\nBOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n",
+            "expected_stage_records": 5,
+            "observed_stage_records": 5,
+            "diagnostic_records": [
+              "LOAD\tok\t1",
+              "TX\t0\trust.observer_transaction_id\t1\t2f6f7074696f6e73",
+              "BIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)",
+              "BIND\t0\tinitial\trust.rule_engine_mode\t1\tOn",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn",
+              "BOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t",
+              "BOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t"
+            ]
+          },
+          "unsupported": [
+            [
+              "stage_0:assertions_not_evaluated"
+            ]
+          ]
+        },
+        "runner_report_sha256": "a82062f2df8dd4e9d7ed77df1b27b768848791caa2a5313fb474baeb66364e44"
       },
       {
         "test_identity": {
@@ -2216,6 +2610,55 @@
                 "phase": "LOGGING",
                 "ids": [],
                 "count": 0
+              }
+            ]
+          },
+          "engine_stage_file_profile": {
+            "status": "observed",
+            "stored_log_ids": [],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tBODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
               }
             ]
           },
@@ -2350,7 +2793,7 @@
             "native": {
               "dispatch": "observed",
               "argv": [
-                "/tmp/explicit-native-cc9784c",
+                "/tmp/explicit-native-419e8228",
                 "/workspace/verification/crs_offline/fixed-startup-profile.conf"
               ],
               "returncode": 0,
@@ -3105,7 +3548,7 @@
           "upstream_semantics": "held: no HTTP server, reflect mapping or status feedback inferred",
           "comparison": "held: raw observation is not compatibility",
           "audit_sink": "held: callback and retained messages only, no audit sink equivalence",
-          "source_sha": "cc9784c969540e17646664f597cb9b00452de015",
+          "source_sha": "419e8228bd43821c6ea980a1f99113eec7f5e09b",
           "client_sources": [
             {
               "path": "verification/crs_offline/explicit_native.cpp",
@@ -3121,7 +3564,138 @@
             }
           ]
         },
-        "runner_report_sha256": "0f9e0455c371bd77a56a7a62aab1c0dd1b3fc1bbe9f308eb311bccc1ed02bcf0"
+        "engine_stage_file_profile": {
+          "runner": "target/debug/modsec-unit-replay",
+          "returncode": 0,
+          "status": "observed",
+          "stdout_base64": "TE9BRAlvawkxClRYCTAJcnVzdC5vYnNlcnZlcl90cmFuc2FjdGlvbl9pZAkxCTJmNjg2NTYxNjQKQklORAkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlX3NldHRpbmcJMQlFeHBsaWNpdChPbikKQklORAkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlCTEJT24KRU5HSU5FX1NUQVRFCTAJaW5pdGlhbAlydXN0LnJ1bGVfZW5naW5lX21vZGVfc2V0dGluZwlFeHBsaWNpdChPbikKRU5HSU5FX1NUQVRFCTAJaW5pdGlhbAlydXN0LnJ1bGVfZW5naW5lX21vZGUJT24KQk9VTkQJMAlIRUFERVJTCXJ1c3Qub2JzZXJ2ZXJfdHJhbnNhY3Rpb25faWQJMQlPayhDb250aW51ZSkJClNUQUdFCTAJSEVBREVSUwlDb250aW51ZQkKU1RBR0UJMAlCT0RZCUNvbnRpbnVlCQpTVEFHRQkwCVJFU1BPTlNFX0hFQURFUlMJQ29udGludWUJClNUQUdFCTAJUkVTUE9OU0VfQk9EWQlDb250aW51ZQkKQk9VTkQJMAlMT0dHSU5HCXJ1c3Qub2JzZXJ2ZXJfdHJhbnNhY3Rpb25faWQJMQlPayhDb250aW51ZSkJYXVkaXQ9ZmFsc2UJClNUQUdFCTAJTE9HR0lORwlDb250aW51ZQlhdWRpdD1mYWxzZQkK",
+          "stderr_base64": "ZmlsZV9wcm9maWxlCS93b3Jrc3BhY2UvdmVyaWZpY2F0aW9uL2Nyc19vZmZsaW5lL2ZpeGVkLXN0YXJ0dXAtcHJvZmlsZS5jb25mCg==",
+          "stage_wire_sha256": "f958f0002419feea319881dd47e656a39ec081c14a095aea5d05dfd8647688f6",
+          "assessment": {
+            "complete": true,
+            "problems": [],
+            "stored_log_ids": {
+              "0": []
+            },
+            "stage_records": [
+              {
+                "logging_completed": true,
+                "stage_boundary": true,
+                "stored_channel_observed": true,
+                "actual_ordered_ids": [],
+                "ordered_phase_outcomes": [
+                  {
+                    "stage_index": 0,
+                    "phase": "HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "BODY",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tBODY\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_BODY",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "LOGGING",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                    "audit_decisions": [
+                      {
+                        "stage_index": 0,
+                        "channel": "rust_terminal_audit_decision",
+                        "result": "false",
+                        "raw_field": "audit=false"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tBODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
+              }
+            ],
+            "raw_output": "LOAD\tok\t1\nTX\t0\trust.observer_transaction_id\t1\t2f68656164\nBIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)\nBIND\t0\tinitial\trust.rule_engine_mode\t1\tOn\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn\nBOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t\nSTAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tBODY\tContinue\t\nSTAGE\t0\tRESPONSE_HEADERS\tContinue\t\nSTAGE\t0\tRESPONSE_BODY\tContinue\t\nBOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n",
+            "expected_stage_records": 5,
+            "observed_stage_records": 5,
+            "diagnostic_records": [
+              "LOAD\tok\t1",
+              "TX\t0\trust.observer_transaction_id\t1\t2f68656164",
+              "BIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)",
+              "BIND\t0\tinitial\trust.rule_engine_mode\t1\tOn",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn",
+              "BOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t",
+              "BOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t"
+            ]
+          },
+          "unsupported": [
+            [
+              "stage_0:assertions_not_evaluated"
+            ]
+          ]
+        },
+        "runner_report_sha256": "d98524605bdf6af7d4c3be015859936dd26464dbd7dad680cf57582f9bf24be5"
       },
       {
         "test_identity": {
@@ -3247,6 +3821,55 @@
                 "phase": "LOGGING",
                 "ids": [],
                 "count": 0
+              }
+            ]
+          },
+          "engine_stage_file_profile": {
+            "status": "observed",
+            "stored_log_ids": [],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tBODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
               }
             ]
           },
@@ -3381,7 +4004,7 @@
             "native": {
               "dispatch": "observed",
               "argv": [
-                "/tmp/explicit-native-cc9784c",
+                "/tmp/explicit-native-419e8228",
                 "/workspace/verification/crs_offline/fixed-startup-profile.conf"
               ],
               "returncode": 0,
@@ -4136,7 +4759,7 @@
           "upstream_semantics": "held: no HTTP server, reflect mapping or status feedback inferred",
           "comparison": "held: raw observation is not compatibility",
           "audit_sink": "held: callback and retained messages only, no audit sink equivalence",
-          "source_sha": "cc9784c969540e17646664f597cb9b00452de015",
+          "source_sha": "419e8228bd43821c6ea980a1f99113eec7f5e09b",
           "client_sources": [
             {
               "path": "verification/crs_offline/explicit_native.cpp",
@@ -4152,7 +4775,138 @@
             }
           ]
         },
-        "runner_report_sha256": "5018ff1ac3dd961d9daec939598a2948b6d56dcb1c4ed0ec8b8bb51869a07515"
+        "engine_stage_file_profile": {
+          "runner": "target/debug/modsec-unit-replay",
+          "returncode": 0,
+          "status": "observed",
+          "stdout_base64": "TE9BRAlvawkxClRYCTAJcnVzdC5vYnNlcnZlcl90cmFuc2FjdGlvbl9pZAkxCTJmNzA2ZjczNzQKQklORAkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlX3NldHRpbmcJMQlFeHBsaWNpdChPbikKQklORAkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlCTEJT24KRU5HSU5FX1NUQVRFCTAJaW5pdGlhbAlydXN0LnJ1bGVfZW5naW5lX21vZGVfc2V0dGluZwlFeHBsaWNpdChPbikKRU5HSU5FX1NUQVRFCTAJaW5pdGlhbAlydXN0LnJ1bGVfZW5naW5lX21vZGUJT24KQk9VTkQJMAlIRUFERVJTCXJ1c3Qub2JzZXJ2ZXJfdHJhbnNhY3Rpb25faWQJMQlPayhDb250aW51ZSkJClNUQUdFCTAJSEVBREVSUwlDb250aW51ZQkKU1RBR0UJMAlCT0RZCUNvbnRpbnVlCQpTVEFHRQkwCVJFU1BPTlNFX0hFQURFUlMJQ29udGludWUJClNUQUdFCTAJUkVTUE9OU0VfQk9EWQlDb250aW51ZQkKQk9VTkQJMAlMT0dHSU5HCXJ1c3Qub2JzZXJ2ZXJfdHJhbnNhY3Rpb25faWQJMQlPayhDb250aW51ZSkJYXVkaXQ9ZmFsc2UJClNUQUdFCTAJTE9HR0lORwlDb250aW51ZQlhdWRpdD1mYWxzZQkK",
+          "stderr_base64": "ZmlsZV9wcm9maWxlCS93b3Jrc3BhY2UvdmVyaWZpY2F0aW9uL2Nyc19vZmZsaW5lL2ZpeGVkLXN0YXJ0dXAtcHJvZmlsZS5jb25mCg==",
+          "stage_wire_sha256": "179565ec847a08904b4320159983b743cf7f79194ef4df2e5e36ce78490f00d0",
+          "assessment": {
+            "complete": true,
+            "problems": [],
+            "stored_log_ids": {
+              "0": []
+            },
+            "stage_records": [
+              {
+                "logging_completed": true,
+                "stage_boundary": true,
+                "stored_channel_observed": true,
+                "actual_ordered_ids": [],
+                "ordered_phase_outcomes": [
+                  {
+                    "stage_index": 0,
+                    "phase": "HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "BODY",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tBODY\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_BODY",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "LOGGING",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                    "audit_decisions": [
+                      {
+                        "stage_index": 0,
+                        "channel": "rust_terminal_audit_decision",
+                        "result": "false",
+                        "raw_field": "audit=false"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tBODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
+              }
+            ],
+            "raw_output": "LOAD\tok\t1\nTX\t0\trust.observer_transaction_id\t1\t2f706f7374\nBIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)\nBIND\t0\tinitial\trust.rule_engine_mode\t1\tOn\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn\nBOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t\nSTAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tBODY\tContinue\t\nSTAGE\t0\tRESPONSE_HEADERS\tContinue\t\nSTAGE\t0\tRESPONSE_BODY\tContinue\t\nBOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n",
+            "expected_stage_records": 5,
+            "observed_stage_records": 5,
+            "diagnostic_records": [
+              "LOAD\tok\t1",
+              "TX\t0\trust.observer_transaction_id\t1\t2f706f7374",
+              "BIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)",
+              "BIND\t0\tinitial\trust.rule_engine_mode\t1\tOn",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn",
+              "BOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t",
+              "BOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t"
+            ]
+          },
+          "unsupported": [
+            [
+              "stage_0:assertions_not_evaluated"
+            ]
+          ]
+        },
+        "runner_report_sha256": "a4fe1b4162c1f0deeaab5085fd2d212f2bebfcccdad0621ed8e783f78acdbe65"
       },
       {
         "test_identity": {
@@ -4306,6 +5060,58 @@
               }
             ]
           },
+          "engine_stage_file_profile": {
+            "status": "observed",
+            "stored_log_ids": [
+              911100,
+              949110
+            ],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t911100"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Deny { status: 403, rule_id: 949110 }",
+                "raw_record": "STAGE\t0\tBODY\tDeny { status: 403, rule_id: 949110 }\t911100,949110"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t911100,949110"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t911100,949110"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t911100,949110",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
+              }
+            ]
+          },
           "original_assertions": {
             "rust": {
               "predicates": [
@@ -4443,7 +5249,7 @@
             "native": {
               "dispatch": "observed",
               "argv": [
-                "/tmp/explicit-native-cc9784c",
+                "/tmp/explicit-native-419e8228",
                 "/workspace/verification/crs_offline/fixed-startup-profile.conf"
               ],
               "returncode": 0,
@@ -5198,7 +6004,7 @@
           "upstream_semantics": "held: no HTTP server, reflect mapping or status feedback inferred",
           "comparison": "held: raw observation is not compatibility",
           "audit_sink": "held: callback and retained messages only, no audit sink equivalence",
-          "source_sha": "cc9784c969540e17646664f597cb9b00452de015",
+          "source_sha": "419e8228bd43821c6ea980a1f99113eec7f5e09b",
           "client_sources": [
             {
               "path": "verification/crs_offline/explicit_native.cpp",
@@ -5214,10 +6020,151 @@
             }
           ]
         },
-        "runner_report_sha256": "dc4ba34fab0ae8f00995bd070fb0f6e1f45ed8bf357c4f2da5c8716038f3c215"
+        "engine_stage_file_profile": {
+          "runner": "target/debug/modsec-unit-replay",
+          "returncode": 0,
+          "status": "observed",
+          "stdout_base64": "TE9BRAlvawkxClRYCTAJcnVzdC5vYnNlcnZlcl90cmFuc2FjdGlvbl9pZAkxCTJmNzQ2NTczNzQKQklORAkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlX3NldHRpbmcJMQlFeHBsaWNpdChPbikKQklORAkwCWluaXRpYWwJcnVzdC5ydWxlX2VuZ2luZV9tb2RlCTEJT24KRU5HSU5FX1NUQVRFCTAJaW5pdGlhbAlydXN0LnJ1bGVfZW5naW5lX21vZGVfc2V0dGluZwlFeHBsaWNpdChPbikKRU5HSU5FX1NUQVRFCTAJaW5pdGlhbAlydXN0LnJ1bGVfZW5naW5lX21vZGUJT24KQk9VTkQJMAlIRUFERVJTCXJ1c3Qub2JzZXJ2ZXJfdHJhbnNhY3Rpb25faWQJMQlPayhDb250aW51ZSkJOTExMTAwClNUQUdFCTAJSEVBREVSUwlDb250aW51ZQk5MTExMDAKU1RBR0UJMAlCT0RZCURlbnkgeyBzdGF0dXM6IDQwMywgcnVsZV9pZDogOTQ5MTEwIH0JOTExMTAwLDk0OTExMApTVEFHRQkwCVJFU1BPTlNFX0hFQURFUlMJQ29udGludWUJOTExMTAwLDk0OTExMApTVEFHRQkwCVJFU1BPTlNFX0JPRFkJQ29udGludWUJOTExMTAwLDk0OTExMApCT1VORAkwCUxPR0dJTkcJcnVzdC5vYnNlcnZlcl90cmFuc2FjdGlvbl9pZAkxCU9rKENvbnRpbnVlKQlhdWRpdD1mYWxzZQk5MTExMDAsOTQ5MTEwClNUQUdFCTAJTE9HR0lORwlDb250aW51ZQlhdWRpdD1mYWxzZQk5MTExMDAsOTQ5MTEwClJFVEFJTgkwCUxPR0dJTkcJcnVzdC5tZXNzYWdlX2NvbnRleHRzLnRyYW5zYWN0aW9uX2lkCTEJOTExMTAwCTEJNGQ2NTc0Njg2ZjY0MjA2OTczMjA2ZTZmNzQyMDYxNmM2YzZmNzc2NTY0MjA2Mjc5MjA3MDZmNmM2OTYzNzkKUkVUQUlOCTAJTE9HR0lORwlydXN0Lm1lc3NhZ2VfY29udGV4dHMudHJhbnNhY3Rpb25faWQJMQk5NDkxMTAJMgk0OTZlNjI2Zjc1NmU2NDIwNDE2ZTZmNmQ2MTZjNzkyMDUzNjM2ZjcyNjUyMDQ1Nzg2MzY1NjU2NDY1NjQyMDI4NTQ2Zjc0NjE2YzIwNTM2MzZmNzI2NTNhMjAzNTI5Cg==",
+          "stderr_base64": "ZmlsZV9wcm9maWxlCS93b3Jrc3BhY2UvdmVyaWZpY2F0aW9uL2Nyc19vZmZsaW5lL2ZpeGVkLXN0YXJ0dXAtcHJvZmlsZS5jb25mCg==",
+          "stage_wire_sha256": "8e8d7398ffea19e84cfecb0865930602231ffc81900566d0255edfe9783db1a2",
+          "assessment": {
+            "complete": true,
+            "problems": [],
+            "stored_log_ids": {
+              "0": [
+                911100,
+                949110
+              ]
+            },
+            "stage_records": [
+              {
+                "logging_completed": true,
+                "stage_boundary": true,
+                "stored_channel_observed": true,
+                "actual_ordered_ids": [
+                  911100,
+                  949110
+                ],
+                "ordered_phase_outcomes": [
+                  {
+                    "stage_index": 0,
+                    "phase": "HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tHEADERS\tContinue\t911100"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "BODY",
+                    "channel": "rust_process_result",
+                    "result": "Deny { status: 403, rule_id: 949110 }",
+                    "raw_record": "STAGE\t0\tBODY\tDeny { status: 403, rule_id: 949110 }\t911100,949110"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_HEADERS",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t911100,949110"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "RESPONSE_BODY",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t911100,949110"
+                  },
+                  {
+                    "stage_index": 0,
+                    "phase": "LOGGING",
+                    "channel": "rust_process_result",
+                    "result": "Continue",
+                    "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t911100,949110",
+                    "audit_decisions": [
+                      {
+                        "stage_index": 0,
+                        "channel": "rust_terminal_audit_decision",
+                        "result": "false",
+                        "raw_field": "audit=false"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "ordered_phase_outcomes": [
+              {
+                "stage_index": 0,
+                "phase": "HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tHEADERS\tContinue\t911100"
+              },
+              {
+                "stage_index": 0,
+                "phase": "BODY",
+                "channel": "rust_process_result",
+                "result": "Deny { status: 403, rule_id: 949110 }",
+                "raw_record": "STAGE\t0\tBODY\tDeny { status: 403, rule_id: 949110 }\t911100,949110"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_HEADERS",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_HEADERS\tContinue\t911100,949110"
+              },
+              {
+                "stage_index": 0,
+                "phase": "RESPONSE_BODY",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tRESPONSE_BODY\tContinue\t911100,949110"
+              },
+              {
+                "stage_index": 0,
+                "phase": "LOGGING",
+                "channel": "rust_process_result",
+                "result": "Continue",
+                "raw_record": "STAGE\t0\tLOGGING\tContinue\taudit=false\t911100,949110",
+                "audit_decisions": [
+                  {
+                    "stage_index": 0,
+                    "channel": "rust_terminal_audit_decision",
+                    "result": "false",
+                    "raw_field": "audit=false"
+                  }
+                ]
+              }
+            ],
+            "raw_output": "LOAD\tok\t1\nTX\t0\trust.observer_transaction_id\t1\t2f74657374\nBIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)\nBIND\t0\tinitial\trust.rule_engine_mode\t1\tOn\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)\nENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn\nBOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t911100\nSTAGE\t0\tHEADERS\tContinue\t911100\nSTAGE\t0\tBODY\tDeny { status: 403, rule_id: 949110 }\t911100,949110\nSTAGE\t0\tRESPONSE_HEADERS\tContinue\t911100,949110\nSTAGE\t0\tRESPONSE_BODY\tContinue\t911100,949110\nBOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t911100,949110\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t911100,949110\nRETAIN\t0\tLOGGING\trust.message_contexts.transaction_id\t1\t911100\t1\t4d6574686f64206973206e6f7420616c6c6f77656420627920706f6c696379\nRETAIN\t0\tLOGGING\trust.message_contexts.transaction_id\t1\t949110\t2\t496e626f756e6420416e6f6d616c792053636f72652045786365656465642028546f74616c2053636f72653a203529\n",
+            "expected_stage_records": 5,
+            "observed_stage_records": 5,
+            "diagnostic_records": [
+              "LOAD\tok\t1",
+              "TX\t0\trust.observer_transaction_id\t1\t2f74657374",
+              "BIND\t0\tinitial\trust.rule_engine_mode_setting\t1\tExplicit(On)",
+              "BIND\t0\tinitial\trust.rule_engine_mode\t1\tOn",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode_setting\tExplicit(On)",
+              "ENGINE_STATE\t0\tinitial\trust.rule_engine_mode\tOn",
+              "BOUND\t0\tHEADERS\trust.observer_transaction_id\t1\tOk(Continue)\t911100",
+              "BOUND\t0\tLOGGING\trust.observer_transaction_id\t1\tOk(Continue)\taudit=false\t911100,949110",
+              "RETAIN\t0\tLOGGING\trust.message_contexts.transaction_id\t1\t911100\t1\t4d6574686f64206973206e6f7420616c6c6f77656420627920706f6c696379",
+              "RETAIN\t0\tLOGGING\trust.message_contexts.transaction_id\t1\t949110\t2\t496e626f756e6420416e6f6d616c792053636f72652045786365656465642028546f74616c2053636f72653a203529"
+            ]
+          },
+          "unsupported": [
+            [
+              "stage_0:assertions_not_evaluated"
+            ]
+          ]
+        },
+        "runner_report_sha256": "cf5368a2515398670f581bc18fdf543d84aec7b92c982ef3deda48a873abccdf"
       }
     ],
     "actual_paired_stage_executions": 5,
+    "engine_stage_file_profile_executions": 5,
+    "final_ordered_stored_ids_equal_rust_native_engine_stage": 5,
     "original_predicate_outcomes": {
       "rust": {
         "pass": 5,
@@ -5228,22 +6175,26 @@
         "pass": 5,
         "fail": 0,
         "held": 0
+      },
+      "engine_stage_file_profile": {
+        "pass": 5,
+        "fail": 0,
+        "held": 0
       }
     },
-    "paired_final_stored_message_ids_equal": 5,
     "fully_reliable_paired_original_stages": 0,
     "cumulative_fully_reliable_stages_out_of_5334": "0/5334"
   },
   "holds": [
     "connection source address and ephemeral port are adapter metadata (127.0.0.1:12345), not observed go-ftw peer defaults",
     "native loader exposes no independently validated source read receipts",
-    "actual net/http-generated response headers and exact connector response lifecycle are not materialized",
-    "CRS commit provenance not cryptographically bound to installed tree",
-    "other §5.3 observables beyond phase returns and ordered stored rule-message IDs are not compared"
+    "actual net/http-generated response headers and exact connector response/feedback lifecycle are not materialized",
+    "CRS tree-to-commit provenance remains unbound",
+    "§5.3 comparison is limited to complete phase-return order and ordered stored rule-message IDs; other observable channels are held"
   ],
   "reproduction": {
     "source_hash_command": "sha256sum /opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml",
-    "runner": "python3 verification/crs_offline/original_stage_pair.py <inventory.json> /opt/owasp-crs-4.31.0/tests/regression/tests REQUEST-911-METHOD-ENFORCEMENT/911100.yaml <ordinal> <fresh-output-dir> --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native",
+    "runner": "python3 verification/crs_offline/original_stage_pair.py <inventory.json> /opt/owasp-crs-4.31.0/tests/regression/tests REQUEST-911-METHOD-ENFORCEMENT/911100.yaml <ordinal> <fresh-output-dir> --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native --stage-runner target/debug/modsec-unit-replay",
     "ordinals": [
       0,
       1,
@@ -5253,8 +6204,9 @@
     ],
     "inventory_sha256": "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391",
     "native_build": "c++ -std=c++17 -Wall -Wextra -Werror verification/crs_offline/explicit_native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/explicit-native",
-    "rust_build": "cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution",
-    "stored_channel": "STORED snapshots after every phase; callback channel excluded"
+    "rust_build": "cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution --bin modsec-unit-replay",
+    "host_body_policy": "--ftw-host follows verified pinned connector pre-access call, including empty body",
+    "stored_channel": "per-phase ordered stored snapshots; callback channel excluded"
   },
-  "assertion_semantics": "The five source tests contain original log ID predicates. Reported pass is the actual predicate outcome against each engine stored-message snapshot; it is not the upstream FTW/server test result or a compatibility pass."
+  "assertion_semantics": "All five original decoded source log-ID predicates pass against each engine actual stored-message snapshots. The third Rust stage stream also matches both explicit clients. This does not report an upstream FTW/server test result or a compatibility pass."
 }
