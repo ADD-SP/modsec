@@ -70,6 +70,14 @@ class PublicPairTests(unittest.TestCase):
         r=self.run_case(fixture(expected={'http_code':418}))
         self.assertEqual([r['sides'][s]['checks']['http_code']['outcome'] for s in ('native','rust')],['failed','failed'])
 
+    def test_ordinary_message_payload_and_tags_are_actually_compared(self):
+        r=self.run_case(fixture(['SecRuleEngine On', 'SecRule REQUEST_METHOD "@streq GET" "id:52,phase:1,pass,log,msg:\'pear\',logdata:\'apple\',tag:\'apple\',tag:\'fruit\'"']))
+        self.assertEqual(r['comparison']['ordinary_retained_message_phase_ids_and_payloads'],'same',r)
+        self.assertTrue(r['sides']['native']['actual']['messages'])
+        self.assertIn('70656172',r['sides']['native']['actual']['messages'][0])
+        wrong=copy.deepcopy(r['sides']['rust']['actual']);wrong['messages']=[]
+        self.assertEqual(paired.comparison(r['sides']['native']['actual'],wrong)['ordinary_retained_message_phase_ids_and_payloads'],'different')
+
     def test_host_feedback_and_distinct_actual_public_api_limitation(self):
         r=self.run_case(fixture(['SecRuleEngine On','SecRule REQUEST_METHOD "@streq GET" "id:51,phase:1,deny,status:403"']))
         self.assertEqual(r['sides']['native']['actual']['http_code'],403)

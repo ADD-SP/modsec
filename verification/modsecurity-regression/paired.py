@@ -159,9 +159,14 @@ def comparison(native, rust):
         return {'coverage': 'incomplete_execution', 'outcome': 'held'}
     ns = [(s['stage'], s.get('status', 0), s.get('url', '')) for s in native['stages'][2:]]
     rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_hex', '')).decode()) for s in rust['stages']]
+    # The Rust retained-message API currently mixes disruptive records into its
+    # documented ordinary view. Do not turn that contract boundary into a false
+    # ordinary-message engine mismatch. Keep all raw records for investigation.
+    disruptive = any(m.split(':')[2] == '1' for m in native.get('all_retained_messages', []))
+    messages = 'held' if disruptive else 'same' if native['messages'] == rust['messages'] else 'different'
     return {'load_acceptance': 'same', 'phase_interventions': 'same' if ns == rs else 'different',
             'http_status': 'same' if native['http_code'] == rust['http_code'] else 'different',
-            'ordinary_retained_message_phase_ids_and_payloads': 'same' if native['messages'] == rust['messages'] else 'different',
+            'ordinary_retained_message_phase_ids_and_payloads': messages, 'ordinary_message_mapping': 'disruptive_record_classification_unavailable' if disruptive else 'public_ordinary_retained_projection',
             'native_phase_returns': [s['return'] for s in native['stages']],
             'rust_phase_returns': 'typed Outcome; no native integer equivalence assumed',
             'coverage': 'partial', 'uncompared': ['complete debug/error/audit semantics', 'captures and collections not exposed to later rules or host', 'severity/version/revision metadata and disruptive message records', 'connection/URI separate return values']}
@@ -169,7 +174,7 @@ def comparison(native, rust):
 
 def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search):
     result = copy.deepcopy(record)
-    result.update(assertion='held', held_reasons=[], sides={})
+    result.update(actual={'status': 'held'}, assertion='held', held_reasons=[], sides={})
     reason = eligibility(record['metadata'])
     if reason:
         result['held_reasons'].append(reason)
@@ -181,6 +186,7 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
         result.update(fault='harness_fault', diagnostic=str(error))
         result['held_reasons'].append('input_projection_fault')
         return result
+    result['actual'] = {'status': 'paired_partial'}
     result['execution'] = dict(frames=frames, rules_source=execute.bridge.engine_rule_source(case['rules']), prelude=execute.PRELUDE)
     for side, command in [('native', [str(native_binary)]), ('rust', [str(rust_binary), '--regression-host-feedback'])]:
         entry = {'command': command}
@@ -263,7 +269,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(source.read_bytes())
     executed = [r for r in results if r.get('sides')]
-    manifest = dict(sha=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(), command=sys.argv, files=files, unknown_selected_files=sorted(selected-seen), source_archive_sha256=execute.digest('/opt/modsecurity-v3.0.17.tar.gz'), cargo_lock_sha256=execute.digest(repo/'Cargo.lock'), rust_binary_sha256=execute.digest(args.rust), native_binary_sha256=execute.digest(args.output/'native'), native_build=command, pcre_build=pcre_command, sources={str(s.relative_to(repo)):execute.digest(s) for s in sources}, environment={k:v for k,v in execute.os.environ.items() if k in ('RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','CARGO_BUILD_TARGET','CC','CXX')}, rustc=subprocess.check_output(['rustc','-Vv'],text=True), python=sys.version, native_linkage=subprocess.check_output(['ldd', str(args.output/'native')],text=True), native_version=subprocess.check_output(['pkg-config','--modversion','modsecurity'],text=True).strip(), platform=execute.platform.platform(), summary=dict(inventory_records=len(results), paired_attempts=len(executed), side_assertions={side:dict(collections.Counter(r['sides'][side]['assertion'] for r in executed)) for side in ('native','rust')}, holds=dict(collections.Counter(reason for r in results for reason in r.get('held_reasons',[]))), comparisons=dict(collections.Counter(json.dumps(r.get('comparison',{}),sort_keys=True) for r in executed)), completion_claim=False))
+    manifest = dict(sha=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(), command=sys.argv, files=files, unknown_selected_files=sorted(selected-seen), source_archive_sha256=execute.digest('/opt/modsecurity-v3.0.17.tar.gz'), cargo_lock_sha256=execute.digest(repo/'Cargo.lock'), rust_binary_sha256=execute.digest(args.rust), native_binary_sha256=execute.digest(args.output/'native'), native_build=command, pcre_build=pcre_command, sources={str(s.relative_to(repo)):execute.digest(s) for s in sources}, environment={k:v for k,v in execute.os.environ.items() if k in ('RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','CARGO_BUILD_TARGET','CC','CXX')}, rustc=subprocess.check_output(['rustc','-Vv'],text=True), python=sys.version, native_linkage=subprocess.check_output(['ldd', str(args.output/'native')],text=True), native_version=subprocess.check_output(['pkg-config','--modversion','modsecurity'],text=True).strip(), platform=execute.platform.platform(), summary=dict(inventory_records=len(results), paired_attempts=len(executed), side_assertions={side:dict(collections.Counter(r['sides'][side]['assertion'] for r in executed)) for side in ('native','rust')}, assertion_checks={side:dict(collections.Counter(('explicit:' if c['explicit'] else 'upstream_default:') + c['outcome'] for r in executed for c in r['sides'][side].get('checks', {}).values())) for side in ('native','rust')}, holds=dict(collections.Counter(reason for r in results for reason in r.get('held_reasons',[]))), comparisons=dict(collections.Counter(json.dumps(r.get('comparison',{}),sort_keys=True) for r in executed)), completion_claim=False))
     (args.output/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     (args.output/'results.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=True)+'\n' for r in results))
     if selected-seen or not files or any(r.get('fault') for r in results) or any(s.get('fault') for r in executed for s in r['sides'].values()):

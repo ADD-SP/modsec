@@ -72,7 +72,7 @@ int main() try {
         action("logging",tx.processLogging(),false);
         std::cout << "status\t" << status << "\n";
         for(const auto &m:tx.m_rulesMessages) {
-            std::string tags; for(const auto &tag:m.m_tags) { if(!tags.empty()) tags += ","; tags += hex(tag); }
+            std::string tags; bool first=true; for(const auto &tag:m.m_tags) { if(!first) tags += ","; first=false; tags += hex(tag); }
             std::cout << "message\t" << m.getPhase() << ":" << m.m_rule.m_ruleId << ":" << (m.m_isDisruptive ? 1 : 0) << ":" << hex(m.m_message) << ":" << hex(m.m_data) << ":" << tags << "\n";
         }
     }

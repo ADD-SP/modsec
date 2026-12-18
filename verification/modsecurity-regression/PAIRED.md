@@ -73,7 +73,9 @@ final host status and ordered **ordinary native-retained** message phase/ID,
 message/logdata strings and tags. The Rust projection uses `retained_messages()`,
 not the differently gated legacy `messages()` observer. String absence normalizes
 to the native empty string, with original expectations preserved. Native disruptive
-records remain raw but are not equated to ordinary Rust records. Native integer
+records remain raw but are not equated to ordinary Rust records. When disruptive
+records occur, ordinary-message comparison is held: the current Rust ordinary
+retained view may include disruptive records without a classification field. Native integer
 phase returns are retained separately from typed Rust Outcomes; no false integer
 mapping is invented. Full debug/error/audit semantics, severity/version/revision,
 disruptive messages, unexposed captures/collections and separate Rust connection/URI
