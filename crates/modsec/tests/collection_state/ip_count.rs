@@ -133,6 +133,47 @@ fn regex_ip_count_selects_live_members_in_bound_namespace() {
 }
 
 #[test]
+fn regex_ip_count_observes_empty_and_expired_members_and_rejects_bad_regex() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:291898,phase:1,pass,nolog,initcol:ip=orchard\"\n",
+            "SecAction \"id:291897,phase:1,pass,nolog,setvar:IP.fruit='',setvar:IP.plum=ripe\"\n",
+            "SecRule &IP:/fruit|plum/ \"@eq 2\" \"id:291899,phase:1,pass,log,msg:two\"\n",
+        ))
+        .unwrap();
+    rules.collections().set_expiry_at(
+        Collection::Ip,
+        "orchard:plum",
+        std::time::UNIX_EPOCH,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+
+    let malformed = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:291896,phase:1,pass,nolog,initcol:ip=orchard\"\n",
+        "SecRule &IP:/(/ \"@eq 0\" \"id:291895,phase:1,pass\"\n",
+    )).unwrap();
+    let mut tx = malformed.transaction(Request::new("GET"));
+    let error = tx.process_request_headers().unwrap_err();
+    assert!(matches!(error, modsec::TransactionError::Regex(_)), "{error:?}");
+}
+
+#[test]
+fn ip_count_does_not_leak_across_get_post_get_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:291890,phase:1,deny,status:403\"\n",
+    )).unwrap();
+    for (method, expected) in [("GET", Outcome::Continue), ("POST", Outcome::Deny { status: 403, rule_id: 291890 }), ("GET", Outcome::Continue)] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), expected);
+    }
+}
+
+#[test]
 fn counts_follow_rebinding_and_later_phase_readback() {
     assert_eq!(
         observed(concat!(
