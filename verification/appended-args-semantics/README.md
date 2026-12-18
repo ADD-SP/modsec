@@ -288,3 +288,34 @@ commit does not change tested source/configuration):
 
 These are author validation results, not independent review or Safety approval.
 Prior isolated-case linkage, open gaps and excluded scopes remain HELD/OPEN.
+
+## Integration with actual main 805fc99e (2026-12-18)
+
+Merged `805fc99e3aa21e535d4261e0041a30a066767040`; source checkpoint
+`e445ee80dccb0f8421d764870eae0aae48c25646`. The sole conflict was retained
+metadata selection in evaluate.rs. Resolution preserves mainline's ordinary
+bare ARGS_POST dictionary context and appended-selector context precedence.
+No unsafe/FFI contract, dependency or lockfile changed; the preceding complete
+indirect detector/GEO/Send/Sync inventory still applies and needs incremental
+independent assessment. No blanket Safety closure is claimed.
+
+Clean container, no preheat/shared sccache: `cargo build -p modsec --locked
+--offline --config /tmp/vendor-config.toml` passed. Exact source Git archive
+was extracted into an empty directory; Cargo sources came from locked offline
+`cargo vendor`, not a network or dependency update. Source archive SHA-256:
+`68959469480f5c54f4fa5b2fc20732debb97e9833e87d899c66db6c1f81a4ab4`.
+Build/version log: artifact `61816189-d907-464d-a507-e18bf767aed1`.
+
+Job `job-0000000000004870`: target_update passed; workspace failed two inherited
+message_logging assertions that ctl:ruleEngine On/Off and SecRule use must be
+rejected. Actual main has the same stale tests and now supports those modes.
+Raw target log `5477b4c4-9c00-4d2d-8e50-0019d9fe21d5`; workspace failure
+`8bf863c8-2f75-4f03-9d69-38c035f4e4e6`. Reconcile only these project-authored
+capability assertions: keep invalid values rejected and assert supported
+SecRule DetectionOnly prevents deny while retaining its message. No official
+input or expectation changed. Targeted `cargo test -p modsec --test
+message_logging --locked --offline ctl_rule_engine`: four passed after test
+reconciliation (initial scratch Request constructor byte/string type error
+corrected before this run). Workspace remainder, example, fmt and Clippy are
+pending the next job; not passed by inheritance. All prior OPEN/HELD scopes,
+including exact isolated-case linkage and independent new-head review, remain.

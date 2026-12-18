@@ -150,3 +150,28 @@ sccache，锁定依赖离线构建通过，证据 `ad607bcc-e92a-4b9a-a8e7-6a1b2
 保留继承的 Cargo 设置。逐项原始日志、命令、版本及三方合并冲突证据的不可变
 artifact ID 列于英文版本节，适用于相同范围。以上仅为实现者验证，不能替代独立
 审查或 Safety 结论。此前隔离用例关联、未关闭 Gap 和排除范围继续为 HELD/OPEN。
+
+## 与实际主线 805fc99e 集成（2026-12-18）
+
+合入 `805fc99e3aa21e535d4261e0041a30a066767040`，源码检查点为
+`e445ee80dccb0f8421d764870eae0aae48c25646`。唯一冲突是 evaluate.rs
+保留元数据选择；同时保留主线普通 ARGS_POST 字典上下文及追加选择器优先级。
+未修改 unsafe/FFI 契约、依赖或锁文件；前述 detector/GEO/Send/Sync 间接清单
+仍适用，需独立增量审查，不声称 Safety 完成。
+
+无预热、无共享 sccache 的干净容器执行 `cargo build -p modsec --locked
+--offline --config /tmp/vendor-config.toml` 成功。源码 Git 归档解压到空目录，
+依赖由锁定的离线 cargo vendor 提供，无网络或版本更新。源码归档 SHA-256：
+`68959469480f5c54f4fa5b2fc20732debb97e9833e87d899c66db6c1f81a4ab4`。
+构建及版本日志工件 `61816189-d907-464d-a507-e18bf767aed1`。
+
+作业 `job-0000000000004870` 的 target_update 成功；workspace 因两个遗留
+message_logging 断言失败：测试仍要求拒绝主线已支持的 ctl:ruleEngine On/Off
+及 SecRule 用法。实际主线也包含相同旧断言。日志工件分别为
+`5477b4c4-9c00-4d2d-8e50-0019d9fe21d5`、
+`8bf863c8-2f75-4f03-9d69-38c035f4e4e6`。仅协调项目自有测试：保留非法值
+拒绝断言，验证 SecRule DetectionOnly 不阻断但保留消息；未改官方输入或预期。
+修正诊断中 Request 构造器字节串/字符串类型错误后，执行 `cargo test -p modsec
+--test message_logging --locked --offline ctl_rule_engine`，四项通过。
+workspace 剩余、示例、fmt、Clippy 等待下一作业，不能继承为通过。全部既有
+OPEN/HELD 范围（含隔离用例精确关联及新 head 独立审查）保持不变。
