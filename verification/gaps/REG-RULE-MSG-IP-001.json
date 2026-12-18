@@ -14,6 +14,12 @@
   "fix_sha": "fac0bb132",
   "author_verification": "127 affected tests pass; original and derivative readback paired, all phases observed and targeted messages equal",
   "independent_reverification": "pending; do not close until merged and independently reverified",
+  "current_main_independent_retest": {
+    "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "repro_command": "CARGO_NET_OFFLINE=true cargo test -p modsec --test collection_state --locked --offline",
+    "result": "142 collection_state tests passed, including rule_msg_ip regressions. Native paired evidence remains the preserved author artifact 719ef917-a286-4cb3-8a13-b7fe931310af; this rerun confirms integrated regressions, not fresh native execution.",
+    "status": "implemented; independent integrated regression passed; original paired evidence preserved; gap remains open pending independent native paired run and merge"
+  },
   "limits": [
     "IP operands only; other persistent families not claimed verified",
     "Original debug assertions separate; no debug equivalence claim"
