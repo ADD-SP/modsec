@@ -930,7 +930,7 @@ pub trait Observer: Send + Sync + fmt::Debug {
     ///     }
     ///     fn on_trim(&self, e: TrimObservation<'_>) {
     ///         assert_eq!(e.value, b"pear");
-    ///         assert!(e.changed);
+    ///         assert_eq!(e.changed, Some(true));
     ///     }
     /// }
     /// let rules = Engine.load("SecRule ARGS \"@streq pear\" \"id:1,phase:1,pass,t:trim\"")?
