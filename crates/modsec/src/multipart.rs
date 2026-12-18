@@ -268,7 +268,14 @@ fn extended_prefix(value: &[u8]) -> Option<(&[u8], &[u8])> {
     let charset = pieces.next()?;
     let language = pieces.next()?;
     pieces.next()?;
-    (!charset.is_empty()).then_some((charset, language))
+    // Match v3.0.17's MIME charset token scan: alphanumeric bytes and
+    // `!#$%&+-^_`{}~` are accepted, but other punctuation ends the token
+    // before the required apostrophe and invalidates the parameter.
+    (!charset.is_empty()
+        && charset
+            .iter()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"!#$%&+-^_`{}~".contains(byte)))
+    .then_some((charset, language))
 }
 
 fn parameter_has_leading_value_space(header: &[u8], wanted: &[u8]) -> bool {

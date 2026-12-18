@@ -930,7 +930,7 @@ pub trait Observer: Send + Sync + fmt::Debug {
     ///     }
     ///     fn on_trim(&self, e: TrimObservation<'_>) {
     ///         assert_eq!(e.value, b"pear");
-    ///         assert!(e.changed);
+    ///         assert_eq!(e.changed, Some(true));
     ///     }
     /// }
     /// let rules = Engine.load("SecRule ARGS \"@streq pear\" \"id:1,phase:1,pass,t:trim\"")?
@@ -1902,6 +1902,8 @@ pub(crate) type RuleIdRemoval = (Vec<u32>, Vec<(u32, u32)>);
 /// One immutable executable rule, retaining metadata and ordered semantics.
 #[derive(Debug, Clone)]
 struct Rule {
+    /// Namespace bindings declared by this rule's `xmlns` actions.
+    xml_namespaces: std::collections::BTreeMap<String, String>,
     /// Phase-default actions run once after candidate-local declared assignments.
     phase_default_actions: std::ops::Range<usize>,
     condition: RuleCondition,
