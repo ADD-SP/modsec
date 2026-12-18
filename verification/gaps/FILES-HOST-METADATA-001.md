@@ -147,3 +147,34 @@ upload tools, or traffic were used.
   a paired Rust/native runtime comparison of all these cases.
 - **Limitations:** native fixture is one ordinary synthetic multipart case
   (1 passed); no regex, host metadata pairing, disk paths, file I/O, or traffic.
+
+## T-2659: populated public-API reproduction and bounded fix
+
+- **Status:** implemented locally; independent verification pending (not closed).
+- **Base:** `7d6a600250497289671bb560874c830789ce7d1f`.
+- **Evidence:** `verification/files-host-metadata/` contains the native C++
+  public-API runner, fixture generator, exact rules/bodies, raw before/after
+  output, reproduction commands and scope note. The Rust counterpart is
+  `crates/modsec/examples/files_metadata_probe.rs`.
+- **Confirmed:** native multipart FILES is absent at phase 1, populated at body
+  finalization, retained at response headers, and isolated across transactions.
+  Duplicate fields retain both filename occurrences; keyed readback chooses
+  the newest occurrence (ASCII-insensitive names), while bare readback in the
+  observed GNU environment chooses the first for the supplied fixtures.
+  Host labels previously leaked at phase 1 and were concatenated with parsed
+  labels at phase 2, changing counts, matches and macro readback.
+- **Fix scope:** raw multipart requests ignore explicit host labels, including
+  absent/disabled/failed processing; only parsed metadata becomes rule-visible.
+  Parsed metadata is authoritative rather than additive; keyed duplicate
+  resolution uses newest-first, while bare resolution uses the existing GNU
+  collection-order model. Empty field-name parts are ignored, as native does.
+  Caller data remains borrowed; no new unsafe or production dependency.
+- **Preserved integration contract:** non-multipart host-only labels remain an
+  explicit integration facility, immediately available as before. Native has
+  no equivalent metadata injection API; this is not a native parity claim.
+- **Related limits:** incomplete-body typed-error/continuation differences are
+  independently tracked in `MULTIPART-TYPED-ERROR-001` (PR #1275). Extended
+  `filename*` precedence is a separate parser capability; the public probe
+  preserves the observed difference, not a claim this fix implements it.
+  No CRS execution, filesystem-backed upload behavior, detectors, external
+  traffic, or full multipart grammar coverage is claimed.

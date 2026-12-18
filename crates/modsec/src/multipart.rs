@@ -92,7 +92,9 @@ pub(crate) fn parse_with_headers<'a>(
             + value_start;
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
-        if headers.lines_contains(b"filename=") {
+        if name.is_empty() {
+            // Native finalization ignores parts with an empty field name.
+        } else if headers.lines_contains(b"filename=") {
             file_sizes.push((name.to_vec(), end - value_start));
             if let Some(file_name) = disposition_filename(headers) {
                 file_metadata.push(UploadMetadata {
@@ -165,7 +167,7 @@ fn disposition_name(headers: &[u8]) -> Option<&[u8]> {
                 let v = trim(v);
                 if k.trim_ascii().eq_ignore_ascii_case(b"name") {
                     let unquoted = v.strip_prefix(b"\"")?.strip_suffix(b"\"")?;
-                    return (!unquoted.is_empty()).then_some(unquoted);
+                    return Some(unquoted);
                 }
             }
         }

@@ -184,8 +184,11 @@ impl<'a> Request<'a> {
     /// This is an explicit host integration input, not multipart parsing. Since
     /// it is attached to the request, rules can observe it from the first
     /// processing phase. This host-defined availability is not equivalent to
-    /// ModSecurity's multipart processor phase timing; native populated-data
-    /// phase parity has not been established.
+    /// ModSecurity's multipart processor phase timing. For multipart requests,
+    /// these labels are ignored by rule evaluation: only processor-produced
+    /// metadata is published, starting with request-body processing. This also
+    /// applies when body inspection is disabled or multipart parsing fails.
+    /// The original borrowed labels remain accessible through `upload_metadata`.
     pub fn with_upload_metadata(mut self, uploads: &'a [UploadMetadata<'a>]) -> Self {
         self.upload_metadata = Some(uploads);
         self
