@@ -46,3 +46,13 @@ under §5.5 (verification/adapter fault candidate); no quarantine is removed.
 Per-case evidence must bind each row by all four identity components and show
 the affected field-level before/after values before any generic parser fix is
 admitted.
+
+The evidence-only comparator is `compare_disputed_inventory.py`; it refuses
+field extraction for a source whose bytes do not match the requested SHA-256.
+In that case both nested inventory rows are explicitly
+`held_source_hash_mismatch` and contain no field comparisons, even when their
+embedded identities otherwise match. The regression
+`test_source_hash_mismatch_holds_every_inventory_without_field_comparison`
+exercises this condition. This guards evidence provenance only: all 170
+identities remain held, with no admission change or claim that the historical
+inventory matches the source.

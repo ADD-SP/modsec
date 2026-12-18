@@ -52,6 +52,37 @@ class FieldClassificationTests(unittest.TestCase):
             self.assertEqual(case["evidence"]["inventory_2"]["disposition"], "held_inventory_identity_mismatch")
             self.assertFalse(case["evidence"]["inventory_2"]["identity_checks"]["test"])
 
+    def test_source_hash_mismatch_holds_every_inventory_without_field_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "fixture.yaml"
+            source.write_text("rule_id: 1\ntests:\n  - test_id: sample\n    stages:\n      - input: {method: GET}\n")
+            import hashlib
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            identity = {"path": "fixture.yaml", "ordinal": 0, "sha256": digest, "stage_ordinal": 0}
+            (root / "ids.json").write_text(json.dumps({"identities": [identity]}))
+            test_identity = {"path": "fixture.yaml", "ordinal": 0, "sha256": digest}
+            stage_identity = {**test_identity, "stage_ordinal": 0}
+            valid = {"files": [{"path": "fixture.yaml", "sha256": digest,
+                "identity": {"path": "fixture.yaml", "sha256": digest}, "tests": [{
+                    "ordinal": 0, "identity": test_identity, "source_sha256": digest,
+                    "rule_id": 1, "test_id": "sample", "stages": [{
+                        "ordinal": 0, "identity": stage_identity, "source_sha256": digest,
+                        "input": {"method": "GET"}, "expectation_present": False,
+                    }]}]}]}
+            (root / "left.json").write_text(json.dumps(valid))
+            (root / "right.json").write_text(json.dumps(valid))
+            source.write_text(source.read_text() + "# changed source\n")
+
+            case = compare(root / "ids.json", [root / "left.json", root / "right.json"], root)["cases"][0]
+            self.assertFalse(case["source_hash_matches_identity"])
+            self.assertEqual(case["disposition"], "held_source_hash_mismatch")
+            self.assertEqual(set(case["evidence"]), {"inventory_1", "inventory_2"})
+            for evidence in case["evidence"].values():
+                self.assertEqual(evidence["disposition"], "held_source_hash_mismatch")
+                self.assertFalse(evidence["identity_checks"]["source_hash"])
+                self.assertNotIn("fields", evidence)
+
 
 if __name__ == "__main__":
     unittest.main()

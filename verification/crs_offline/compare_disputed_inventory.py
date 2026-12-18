@@ -61,6 +61,19 @@ def compare(identity_file: Path, inventory_paths: list[Path], root: Path) -> dic
         source_path = root / name
         raw = source_path.read_bytes()
         source_hash = hashlib.sha256(raw).hexdigest()
+        if source_hash != digest:
+            evidence = {
+                f"inventory_{idx+1}": {
+                    "identity_checks": {"source_hash": False},
+                    "disposition": "held_source_hash_mismatch",
+                }
+                for idx, _ in enumerate(loaded)
+            }
+            rows.append({"identity": ident, "source_sha256": source_hash,
+                         "source_hash_matches_identity": False,
+                         "evidence": evidence,
+                         "disposition": "held_source_hash_mismatch"})
+            continue
         try:
             doc = yaml.safe_load(raw)
             test = doc["tests"][ordinal]
