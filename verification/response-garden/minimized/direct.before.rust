@@ -1,0 +1,4 @@
+LOAD
+T|0
+D|direct-3|RESPONSE_HEADERS:X-Plant:mint
+R|direct-3|RESPONSE_HEADERS:X-Plant:mint
