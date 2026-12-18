@@ -54,3 +54,12 @@ This change validates the unquoted message content after the existing generated 
 ### Additional native placement probe
 
 Using the same installed v3.0.17 `modsec-rules-check` public rules checker and local file configs, trailing empty `msg:''` (`id:993221,phase:1,pass,log,msg:''`) was rejected with exit 255, `Loaded -1 rules`, unexpected EOF. Nonfinal empty `msg:''` (`id:993222,phase:1,pass,msg:'',log`) was rejected with exit 255 and unexpected comma. The control nonfinal ordinary message (`msg:'ripe fruit',log`) loaded one rule, exit 0. Commands: `modsec-rules-check /tmp/msg-trailing.conf`, `modsec-rules-check /tmp/msg-nonfinal.conf`, `modsec-rules-check /tmp/msg-nonfinal-ordinary.conf`; files contain the shown rule lines under `SecRuleEngine On`. The command/checker is file-backed; no memory-source native API probe or SecAction execution probe was performed. The admission fix concerns parsed empty message metadata; this evidence does not assert placement-independent parser behavior.
+
+## Current ordinary-control reconciliation (T-2674)
+
+Fresh author pairing at baseline `dd33f44312c7eb75878142b81898e922a3695c55`
+confirms literal-empty SecAction/SecRule rejection for final/nonfinal placements
+through both memory and file APIs, alongside accepted controls and retained/callback
+message delivery. See [the exact bounded report](ACT-MESSAGE-VISIBILITY-001/reconcile/REPORT.md).
+This supplements, not replaces, historical evidence. Independent confirmation
+remains pending; no general syntax or rendered-log parity is inferred.

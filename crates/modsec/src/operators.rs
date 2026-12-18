@@ -161,6 +161,8 @@ pub enum StringOperator {
     BeginsWith,
     /// Test whether `input` ends with `parameter` (`@endsWith`).
     EndsWith,
+    /// Always match, independent of the supplied byte strings (`@unconditionalMatch`).
+    UnconditionalMatch,
     /// Never match, independent of the supplied byte strings (`@noMatch`).
     NoMatch,
     /// Search for `input` as a byte subsequence of `parameter` (`@within`).
@@ -178,6 +180,7 @@ impl StringOperator {
     /// # use modsec::operators::StringOperator;
     /// assert!(StringOperator::Streq.evaluate(b"\xff", b"\xff"));
     /// assert!(StringOperator::Within.evaluate(b"POST", b"GET POST"));
+    /// assert!(StringOperator::UnconditionalMatch.evaluate(b"marigold", b"ignored"));
     /// assert!(!StringOperator::NoMatch.evaluate(b"anything", b""));
     /// ```
     pub fn evaluate(self, input: &[u8], parameter: &[u8]) -> bool {
@@ -192,12 +195,21 @@ impl StringOperator {
             }
             Self::BeginsWith => input.starts_with(parameter),
             Self::EndsWith => input.ends_with(parameter),
+            Self::UnconditionalMatch => unconditional_match(),
             Self::NoMatch => no_match(),
             Self::Within => {
                 input.is_empty() || parameter.windows(input.len()).any(|part| part == input)
             }
         }
     }
+}
+
+/// The shared predicate for the constant-true `@unconditionalMatch` operator.
+///
+/// Both direct byte evaluation and rule evaluation use this primitive.
+#[inline]
+pub(crate) const fn unconditional_match() -> bool {
+    true
 }
 
 /// The shared predicate for the constant-false `@noMatch` operator.

@@ -1,0 +1,5 @@
+SecRuleEngine On
+SecRequestBodyAccess On
+SecAction "id:901,phase:1,pass,log,msg:'snap',logdata:'phase1=%{FILES.garden}'"
+SecAction "id:902,phase:2,pass,log,msg:'snap',logdata:'phase2=%{FILES.garden};names=%{FILES_NAMES}'"
+SecAction "id:903,phase:3,pass,log,msg:'snap',logdata:'phase3=%{FILES.garden};names=%{FILES_NAMES}'"
