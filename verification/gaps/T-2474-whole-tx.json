@@ -14,17 +14,30 @@
     "stale_record_reason": "The gap was captured at discovered_sha. Ordinary whole-TX evaluation was implemented in a5280cd113fd19f55c58252f0736733122541042 (Evaluate ordinary whole TX collection targets through selected values; 2026-12-17 18:07:42 UTC). Its public regressions and native evidence are in that commit. Documentation/evidence was recorded in 30adf90c604fca58d3ea6cb2a55ffc27403f6887. Later semantic correction retained whole-TX bucket-group identity for actions in c090f0a22; final matched-candidate logdata in 9cd40edf84d73127ba0b09805ca42daabec6a778. Current checkout ce2ace480e65aad1dc8fee13a05b2c7f72cf98b9 contains these changes. The original stale rejection output remains preserved at ../ordinary-directive/rust-load-after.out."
   },
   "verification": {
-    "independent": false,
-    "sha": "ce2ace480e65aad1dc8fee13a05b2c7f72cf98b9",
+    "independent": true,
+    "sha": "577cdd71b5388ad27ef7e197c57e89f444b88001",
     "commands": [
       "bash verification/ordinary-directive/reproduce.sh",
+      "cargo test -p modsec --locked --test label_semantics whole_tx -- --nocapture",
+      "cargo test -p modsec --locked --test label_semantics whole_tx::whole_tx_values_actions_later_reads_and_transaction_isolation -- --exact --nocapture",
       "g++ -std=c++17 verification/whole-tx/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/whole-tx-native",
       "/tmp/whole-tx-native text verification/whole-tx/fruit.conf",
       "/tmp/whole-tx-native text verification/whole-tx/boundary.conf",
-      "cargo test -p modsec --test label_semantics --locked"
+      "cargo build -p modsec --locked (fresh clean container; no preheat/shared sccache)",
+      "python3 -m json.tool verification/gaps/T-2474-whole-tx.json"
     ],
-    "results": "Original reproduction exited 0: native v3.0.17 and Rust accepted record-rules.conf; native fruit accepted all four configurations and matched expected fruit; Rust public API reported expected POST fruit matches, GET no fruit matches, POST matches again. Native fruit fixture loaded (8 directives) and yielded IDs [248002,248003,248005,248006,248007], [248008], then same POST IDs; matched data for pear and guava was TX:apple|pear and TX:plum|guava. Boundary fixture loaded (4 directives), POST yielded [248010,248011,248012], GET none, POST same IDs. Rust label_semantics ran 134 tests, 134 passed, including all five whole_tx tests for values/actions/later reads/isolation, empty and transformed values, invalid selectors/actions, multiple match/logdata, and bucket-group ordering. No full compatibility claim; broader action/capture/chain semantics are covered only to extent of existing focused test target, not independently compared here.",
-    "independent_verification_pending": "These are implementer-side reproductions; an independent reviewer/verification agent has not yet reviewed this updated evidence."
+    "results": "Independent agent 6323 verified exact PR head 577cdd71b5388ad27ef7e197c57e89f444b88001 (comment 7826579865). Five whole_tx tests passed (129 filtered); the exact original regression passed, with POST/GET/POST Rust IDs 248002,248003,248005,248006,248007 / 248008 / same POST set. Independent native probe using pkg-config ModSecurity 3.0.17 passed fruit and boundary configurations; native POST/GET/POST messages and IDs/order matched Rust, including TX:apple|pear and TX:plum|guava; boundary POST [248010,248011,248012], GET empty; no intervention. Earlier implementer reproduction `bash verification/ordinary-directive/reproduce.sh` exited 0; native fruit fixture loaded 8 directives and Rust/native public behavior matched. Fresh isolated clean-container `cargo build -p modsec --locked` at this updated evidence revision exited 0 (22.18s); only two existing build-script provenance warnings were emitted, no compilation failure. JSON syntax validation passed.",
+    "independent_verification_pending": null,
+    "independent_evidence": {
+      "reviewer": "agent-6323",
+      "pr_comment": 7826579865,
+      "exact_head": "577cdd71b5388ad27ef7e197c57e89f444b88001"
+    },
+    "clean_build": {
+      "command": "cargo build -p modsec --locked",
+      "environment": "fresh clean container; no preheat/shared sccache",
+      "exit_code": 0
+    }
   },
-  "limits": "Confirmed stale rejection. Reproduction is limited to these isolated fixtures, public APIs, transaction sequence and focused tests; no official regression driver, CRS, detector/security suite, or broad compatibility claim."
+  "limits": "Confirmed stale rejection and independently verified the listed isolated fixtures, Rust public API cases and native ModSecurity v3.0.17 comparisons only. Focused whole-TX test target and clean locked crate build passed. No full official regression driver, CRS, detector/security suite, or broad compatibility claim. Independent reviewer could not compare base diff locally because base commit object was absent; exact PR metadata confirmed declared base/head."
 }
