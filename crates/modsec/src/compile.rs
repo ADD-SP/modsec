@@ -610,6 +610,7 @@ pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
 fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     Some(match name.to_ascii_lowercase().as_str() {
         "@unconditionalmatch" => "@unconditionalMatch",
+        "@geolookup" => "@geoLookup",
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
@@ -2069,6 +2070,14 @@ pub(super) fn compile(
                 } else {
                     (name, parameter)
                 };
+                if name.eq_ignore_ascii_case("@geoLookup")
+                    && !parameter.trim_matches(' ').is_empty()
+                {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "@geoLookup with a nonempty tail is not implemented",
+                    ));
+                }
                 if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
                     return Err(LoadError::new(
                         line,
@@ -2106,6 +2115,7 @@ pub(super) fn compile(
                 let operator = match name {
                     "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
                     "@noMatch" => MethodOperator::NoMatch,
+                    "@geoLookup" => MethodOperator::GeoLookup,
                     "@pm" => MethodOperator::Phrase(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
@@ -2968,6 +2978,7 @@ pub(super) fn compile(
                                 | MethodOperator::DetectXss
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
                                 | MethodOperator::Custom(_)
