@@ -3875,7 +3875,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut declared_request_body_limit = None;
         let mut declared_request_body_no_files_limit = None;
-        let mut request_body_action = request_body::BodyLimitAction::Reject;
+        let mut request_body_action = request_body::BodyLimitAction::Unspecified;
         let mut request_body_json_depth_limit = 512usize;
         let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
         let mut pcre_match_limit = 1000u32;
