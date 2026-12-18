@@ -6572,7 +6572,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
         self.serialize_audit_json_inner(
             context,
-            self.protocol().map(|p| p.strip_prefix(b"HTTP/").unwrap_or(p)),
+            self.protocol()
+                .map(|p| p.strip_prefix(b"HTTP/").unwrap_or(p)),
             true,
         )
     }

@@ -36,7 +36,20 @@ client_port/host_port. Native absent response headers yields an empty F headers
 object, not missing F. Other recorded fields and selection remain intact.
 
 Native archive SHA256 matches Appendix A; installed pkg-config and runtime report
-3.0.17. Before running, all 487 release src/headers C/C++/header/lexer/parser files
+3.0.17. Before running, all 483 release src/headers C/C++/header/lexer/parser files
 were compared bytewise with the archive; no differences. No oracle instrumentation.
 Runtime defaults are observations, not fabricated connection facts. The structured
 Gap remains open pending independent integrated closure.
+
+AFTER: configured-only projection yields **54/54 matching groups**, including
+identical selected IDs and entire normalized ordered records. Defaults are only
+used for absent members; present malformed data still errors. Strict public
+`serialize_audit_json` calls retain their existing incomplete-fact error contract.
+The permanent suite additionally tests combined absences and partial individual
+connection members, which cannot be independently omitted via native's atomic
+processConnection API. Remaining absent protocol/Host/status facts, interrupted
+JSON records, arbitrary bytes and broader audit parity are outside this repair.
+
+The source checks above cover 483 archive code files with extensions
+`.cc/.h/.c/.ll/.yy`; they are not an assertion about build products or every archive
+member. Native runtime linkage is `/usr/local/lib/libmodsecurity.so.3`.
