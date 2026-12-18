@@ -42,11 +42,11 @@ cargo run -p modsec --example configured_audit_garden --locked
 ## 限制与错误
 
 本集成刻意不让规则加载本身授权文件系统访问。支持现有有限普通 Native 序列化器
-（A/B/C/E/F/Z），不覆盖任意 native 部分或 JSON/Serial 配置 writer。须提供完整连接
+（A/B/C/E/F/H/Z），不覆盖任意 native 部分或 JSON/Serial 配置 writer。须提供完整连接
 和请求协议信息。未支持的选中部分、不完整信息、时钟投影及存储错误返回结构化
 `ConfiguredAuditError`，在 logging 中包装为 `TransactionError::ConfiguredAudit`，
-而非静默丢弃记录；保留底层原因。不把 native 的成功整数或仅诊断持久化失败模拟为
-Rust 错误类型。
+而非静默丢弃记录；保留底层原因。不把 native 的成功整数或大多数仅诊断持久化失败
+模拟为 Rust 错误类型；初始化诊断见下文。
 
 沿用现有时区查找限制，不声称支持 native 任意 TZ 路径和本地化月份名。已干预/失败
 检查、重放导致的重复 logging、非常规 ID、其他权限语法、多独立 writer、轮转、崩溃
@@ -57,3 +57,19 @@ Rust 错误类型。
 原 `ConcurrentAuditStore::create` 默认不变：宿主独立选择全新根目录，排他创建文件，
 权限 0700/0600，安全 TSV 索引；HTTP 索引 sink 仍须另行 opt-in。参见
 [concurrent-audit.zh-CN.md](concurrent-audit.zh-CN.md)。
+
+### 非致命写入器初始化诊断
+
+显式授权后，打开索引和创建存储目录失败属于与原生兼容的非致命初始化失败，
+包括索引或存储父目录缺失、索引目标为目录、存储父路径为普通文件。
+授权成功；通过 `RuleSet::configured_audit_diagnostics()` 获取路径、操作和原始
+`io::Error`。显示诊断区分 `Failed to open file` 和 `Not able to create directory`。
+初始化不会递归创建缺失的父目录。
+
+写入器保持禁用：所有阶段仍可执行，但不保存记录，即使后来目标可用也不会自动恢复。
+再次显式授权可重试初始化。次索引或存储初始化失败时，已经打开的索引可能作为空文件
+保留。仅解析仍不执行 I/O。配置、路径授权和路径检查失败仍为致命错误；授权子路径
+被普通文件阻挡属于初始化失败，不属于越界。运行时写入失败保留现有结构化错误和
+失败后禁止盲重试行为；原生仅诊断的运行时报告仍不在本次实现范围内。
+
+H 节支持与限制见 [audit-section-h.zh-CN.md](audit-section-h.zh-CN.md)。

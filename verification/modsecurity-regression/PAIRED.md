@@ -64,9 +64,12 @@ empty audit predicates are upstream no-ops. Native debug uses the original
 CustomDebugLog formatting through public virtual methods; error bytes combine
 original server callback and intervention messages. PCRE2 searches use the
 existing source-pinned helper, compiled into the evidence directory. Original
-nonempty Rust debug predicates are actually evaluated, but remain held because
-the public debug stream is bounded. Nonempty Rust error and audit predicates
-remain held. Unknown assertion families stay held. Diagnostic predicates are
+Rust debug predicates are scored against the actual bounded public stream with
+`subject_contract=public_bounded_debug` and `compatibility_claim=false`. Missing
+original text fails that predicate, not automatically full logging compatibility.
+Nonempty Rust error and audit predicates remain held. Native audit is explicitly
+empty only after checking that the actual audit destination is empty, matching
+upstream getAuditLogContent(""). No audit destination is admitted. Unknown assertion families stay held. Diagnostic predicates are
 separate from host predicates; no diagnostic failure is automatically called an
 internal-only engine defect. No admitted assertion has been proven purely
 internal-only, so none is silently waived on that basis.
@@ -75,13 +78,14 @@ Comparison includes load acceptance, every phase intervention/status/redirect,
 final host status and ordered **ordinary native-retained** message phase/ID,
 message/logdata strings and tags. The Rust projection uses `retained_messages()`,
 not the differently gated legacy `messages()` observer. String absence normalizes
-to the native empty string, with original expectations preserved. Native disruptive
-records remain raw but are not equated to ordinary Rust records. When disruptive
-records occur, ordinary-message comparison is held: the current Rust ordinary
-retained view may include disruptive records without a classification field. Native integer
+to the native empty string, with original expectations preserved. The opt-in observation contract associates each retained record by complete public
+message plus phase with legacy message contexts and actual ordinary delivery.
+Consistent effective decisions classify ordinary/disruptive; missing or conflicting
+association stays held. Ordinary and all classified projections are compared
+separately, without inference from rule syntax or ID alone. Native integer
 phase returns are retained separately from typed Rust Outcomes; no false integer
 mapping is invented. Full debug/error/audit semantics, severity/version/revision,
-disruptive messages, unexposed captures/collections and separate Rust connection/URI
+complete disruptive-message metadata, unexposed captures/collections and separate Rust connection/URI
 returns remain explicit blockers. Equal measured channels **never mean full
 compatibility**. Engine rejections, original-reference assertion deviations,
 API/projection blockers and tool faults are reported separately.
@@ -103,5 +107,18 @@ engine FFI contracts and dependencies are unchanged.
 The measured 243-original-pair follow-up, preservation audit, lossless numeric
 HTTP-version/diagnostic-byte mapping, distinct open roots and checks are in
 [evidence/T2791/REPORT.md](evidence/T2791/REPORT.md). The committed selection now
-contains 79 functional files; only admitted records execute. Nonempty incomplete
-Rust logging predicates and all unexecuted originals remain HELD.
+contains 79 functional files; only admitted records execute. At the T2791 revision, nonempty incomplete
+Rust logging predicates and all unexecuted originals remained HELD.
+
+## T2812 extension
+
+Original predicate scoring, public decision association, 243 actual pairs, the
+780-record preservation audit and remaining observables are documented in
+[evidence/T2812/REPORT.md](evidence/T2812/REPORT.md). No full suite or compatibility
+completion is claimed.
+
+The known `redirect_url` expected field is parsed but not asserted by pristine
+v3.0.17's regression harness: record `not_asserted` with the actual concatenated
+intervention URLs and separately labeled supplemental exact comparison. Do not
+count that metadata as an original passed assertion. Actual phase URL comparison
+remains required. Legacy parser path restrictions remain unchanged by T2812.

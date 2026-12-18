@@ -52,3 +52,19 @@ round's own actions. Full ordered records are preserved, not reduced to a single
 final line. Related broad multiMatch scheduling work is known, but equivalence of
 root cause is not inferred. Chains, generalized transforms and further reduction
 are HELD; no such production path is changed here.
+
+## T2804 author follow-up (OPEN pending independent confirmation)
+
+At baseline 44ccd12406e7d321eedbd58e27714ca4a108b81d both bare GET/POST
+name residuals still reproduce. Production 6fec1df5b8ff8dc7f10c6294ad1a84b363508e79
+corrects ordinary positive, non-chain/non-multiMatch, unmodified single-collection
+physical labels and POST source-group singular/capture/TX projection. Original
+`get--query`, `post--form`, anchored/interleaved variants and 500 expanded paired
+fixtures are preserved in `verification/evidence/T2804-argument-context/` with
+native-only permanent snapshots in the grouped request_count test target.
+Author observations: all 500 expanded callback/retained row projections agree;
+original 336-label replay improves 268 to 278 equal with no equal-case regression.
+No Gap is closed by these author results. Negative selectors, chains, multiMatch,
+unions/updates/exclusions and broad plural behavior are excluded from the new claim.
+Selected JSON/query collisions, combined-ARGS TX ordering and multiMatch delivery
+above remain OPEN and unchanged; #1345 appended targets are a separate scope.
