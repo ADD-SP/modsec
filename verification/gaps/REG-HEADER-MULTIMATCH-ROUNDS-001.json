@@ -12,5 +12,14 @@
   "regression": "cargo test -p modsec --locked --test default_action_groups multimatch_spelling",
   "implementation": "37dac568b84d6b44856558288e883b44bcf9e783",
   "independent_retest": "pending; no self-closure",
-  "remaining": "Native retains one message per matching round while Rust still collapses header rule messages; source original and raw observations retained. Name collections, other target families, and broad chain compatibility excluded."
+  "remaining": "Native retains one message per matching round while Rust still collapses header rule messages; source original and raw observations retained. Name collections, other target families, and broad chain compatibility excluded.",
+  "independent_reverification": {
+    "status": "passed_on_current_main; gap remains open pending required downstream review/closure",
+    "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "evidence": "verification/gaps/T3002-ordinary-multimatch-rerun/REPORT.md",
+    "command": "c++ -std=c++17 -Wall -Wextra -Werror verification/ordinary-multimatch/evidence/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t3002-header && /tmp/t3002-header verification/ordinary-multimatch/evidence/minimized.conf {Pear,PEAR,\"P e a r\",Plum}; cargo test -p modsec --locked --offline --test default_action_groups multimatch",
+    "native_results": "v3.0.17 reports 412, 411, 411, 410 respectively (two changed rounds for Pear; unchanged adjacent results do not execute); Rust focused permanent regression passes (5 tests).",
+    "root_cause_confirmed": "Per report: adjacent transformed-result suppression was absent for REQUEST_HEADERS values; fixed behavior scopes adjacent comparison to each physical candidate and preserves equal distinct physical headers.",
+    "limits": "This rerun verifies the recorded reduced input and regression family only; no full target-family/chain compatibility claim."
+  }
 }
