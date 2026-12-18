@@ -19,3 +19,9 @@ for f in "$root"/inputs/*.conf; do
   "$work/target/debug/combined-probe" "$f" "${uris[@]}" > "$out/$n.$mode.rust.out"
  done
 done
+for f in "$root"/controls/*.conf; do
+ n=$(basename "$f" .conf)
+ unset FORM
+ "$work/native" "$f" /f > "$out/$n.control.native.out" 2> "$out/$n.control.native.err"
+ "$work/target/debug/combined-probe" "$f" /f > "$out/$n.control.rust.out"
+done

@@ -189,3 +189,13 @@ fn phase_two_argument_pattern_physical_identity() {
 fn phase_two_argument_pattern_captures_and_effects() {
     compare_phase_two(true);
 }
+
+#[test]
+fn phase_two_argument_pattern_invalid_update_is_rejected() {
+    for family in ["ARGS", "ARGS_GET", "ARGS_POST"] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule {family}:/^birch_/ \"@rx bronze\" \"id:879201,phase:2,pass,msg:'Birch'\"\nSecRuleUpdateTargetByMsg Birch\n"
+        );
+        assert!(Engine.load(&source).is_err(), "{family}");
+    }
+}

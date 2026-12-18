@@ -4640,7 +4640,7 @@ pub(super) fn request_headers(
                     if !updated_target_indices.is_empty()
                         && selectors.iter().enumerate()
                             .filter(|(index, _)| !updated_target_indices.contains(index))
-                            .all(|(_, selector)| (selector.eq_ignore_ascii_case("ARGS")
+                            .all(|(_, selector)| (phase == 1 && selector.eq_ignore_ascii_case("ARGS")
                                 && request.form_arguments().is_none())
                                 || selector.split_once(':').is_some_and(|(family, key)|
                                 (family.eq_ignore_ascii_case("ARGS_GET")
