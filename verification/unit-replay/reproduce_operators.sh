@@ -26,7 +26,7 @@ cargo test --locked -p modsec-unit-replay
 cargo clippy --locked -p modsec-unit-replay --all-targets -- -D warnings
 cargo +nightly fmt --all -- --check
 g++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-parameter \
-  -I/opt/modsecurity-3.0.17 -I/opt/modsecurity-3.0.17/test/common -I/usr/local/include \
+  -isystem /opt/modsecurity-3.0.17 -isystem /opt/modsecurity-3.0.17/test/common -isystem /usr/local/include \
   verification/unit-replay/paired_operators_native.cpp \
   /opt/modsecurity-3.0.17/test/common/custom_debug_log.cc \
   -L/usr/local/lib -lmodsecurity -Wl,-rpath,/usr/local/lib -o "$out/native"

@@ -4,17 +4,20 @@
 #include <iostream>
 #include <memory>
 #include <string>
-#include <sstream>
+#include <set>
+#include <vector>
 #include <stdexcept>
 
 static std::string unhex(const std::string& s) {
     if (s.size() % 2) throw std::runtime_error("odd hex field");
     std::string out;
     for (size_t i = 0; i < s.size(); i += 2) {
-        unsigned int byte = 0;
-        std::istringstream in(s.substr(i, 2)); in >> std::hex >> byte;
-        if (!in || byte > 255) throw std::runtime_error("invalid hex field");
-        out.push_back(static_cast<char>(byte));
+        auto digit = [](char c) -> unsigned int {
+            if (c >= '0' && c <= '9') return c - '0';
+            if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+            throw std::runtime_error("invalid hex field");
+        };
+        out.push_back(static_cast<char>((digit(s[i]) << 4) | digit(s[i + 1])));
     }
     return out;
 }
@@ -25,7 +28,6 @@ static std::string hex(const std::string& s) {
     return out;
 }
 #include "src/operators/operator.h"
-#include "src/actions/transformations/transformation.h"
 #include "modsecurity/actions/action.h"
 #include "src/actions/capture.h"
 #include "modsecurity/rule_with_actions.h"
@@ -35,39 +37,32 @@ int main() {
     std::string line;
     while (std::getline(std::cin, line)) {
         if (line.size() > 1024 * 1024) { std::cerr << "input row too large\n"; return 2; }
-        size_t separators[6] = {}, from = 0;
-        for (auto& separator : separators) {
-            separator = line.find('\t', from);
+        std::vector<std::string> fields;
+        size_t from = 0;
+        for (;;) {
+            const auto separator = line.find('\t', from);
+            fields.push_back(line.substr(from, separator == std::string::npos ? separator : separator - from));
             if (separator == std::string::npos) break;
             from = separator + 1;
         }
-        if (separators[5] == std::string::npos) {
-            std::cerr << "invalid input row\n"; return 2;
-        }
-        auto field = [&](size_t index) {
-            const size_t begin = index == 0 ? 0 : separators[index - 1] + 1;
-            const size_t end = index == 6 ? line.size() : separators[index];
-            return unhex(line.substr(begin, end - begin));
-        };
+        if (fields.size() != 7) { std::cerr << "invalid input row\n"; return 2; }
+        auto field = [&](size_t index) { return unhex(fields[index]); };
         std::string id, kind, name, arg, value, capture, input;
         try { id=field(0); kind=field(1); name=field(2); arg=field(3);
               value=field(4); capture=field(5); input=field(6); }
         catch (const std::exception&) { std::cerr << "invalid hex input row\n"; return 2; }
-        if (id.empty() || input != value) { std::cerr << "invalid correlation fields\n"; return 2; }
+        if (id.empty() || input != value || (capture != "0" && capture != "1")) { std::cerr << "invalid correlation fields\n"; return 2; }
         const auto prefix = id + "\t" + hex(input) + "\t";
         // Match the upstream unit harness: each individual case gets its own
         // context and a real transaction, never a null transaction pointer.
         modsecurity_test::ModSecurityTestContext context("ModSecurity-unit reference runner");
         auto transaction = context.create_transaction();
-        if (kind == "tfn") {
-            std::unique_ptr<modsecurity::actions::transformations::Transformation> t(
-                modsecurity::actions::transformations::Transformation::instantiate("t:" + name));
-            if (!t) { std::cout << prefix << "ERROR\tunknown transformation\n"; continue; }
-            // Match upstream unit.cc: transform's return value is not the
-            // test result; the transformed value is the observable output.
-            t->transform(value, &transaction);
-            std::cout << prefix << "OK\t" << hex(value) << '\n';
-        } else if (kind == "op") {
+        const std::set<std::string> supported = {
+            "beginsWith", "contains", "containsWord", "endsWith", "streq", "strmatch", "within",
+            "eq", "ge", "gt", "le", "lt", "ipMatch", "pm", "noMatch", "unconditionalMatch",
+            "rx", "rxGlobal", "verifyCC", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding"
+        };
+        if (kind == "op" && supported.count(name)) {
             std::unique_ptr<modsecurity::Actions> actions;
             if (capture == "1") {
                 actions = std::make_unique<modsecurity::Actions>();
