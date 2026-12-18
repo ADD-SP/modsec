@@ -720,7 +720,7 @@ pub enum Outcome {
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: RuleId },
-    /// A matched `redirect` rule requests that the host use this literal relative path.
+    /// A matched `redirect` rule requests that the host use this destination.
     /// The engine does not construct a response or contact/follow the destination.
     ///
     /// ```
@@ -1444,7 +1444,7 @@ pub struct RedirectObservation<'a> {
     pub rule_id: RuleId,
     /// Selected HTTP status (302 when no status action is specified).
     pub status: u16,
-    /// Literal origin-relative path, borrowed only during the callback.
+    /// Destination returned as inert host data, borrowed only during the callback.
     pub path: &'a str,
 }
 
@@ -1722,7 +1722,7 @@ enum RuleAction {
     Deny {
         status: u16,
     },
-    /// Request a host-side redirect to a validated literal relative path.
+    /// Request a host-side redirect to an inert destination.
     Redirect {
         path: String,
         status: u16,

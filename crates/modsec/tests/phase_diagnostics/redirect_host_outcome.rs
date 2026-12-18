@@ -74,7 +74,7 @@ fn redirect_status_selection_matches_v3_fallback_and_default_inheritance() {
 }
 
 #[test]
-fn redirect_rejects_absolute_and_scheme_relative_destinations() {
+fn redirect_accepts_inert_absolute_and_scheme_relative_destinations() {
     for destination in [
         "https://example.invalid/fruit",
         "//example.invalid/fruit",
@@ -83,7 +83,16 @@ fn redirect_rejects_absolute_and_scheme_relative_destinations() {
         let source = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:83003,phase:1,redirect:{destination}\"\n"
         );
-        assert!(Engine.load(&source).is_err(), "accepted {destination}");
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Redirect {
+                status: 302,
+                rule_id: 83003,
+                path: destination.to_owned()
+            }
+        );
     }
 }
 
