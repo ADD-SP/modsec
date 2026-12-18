@@ -6277,6 +6277,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Unlike `messages()`, these include audit-only records and exclude records
     /// whose commit-time delivery gate disables saving. Positive standalone
     /// multiMatch request rounds may be saved before final log actions run.
+    /// Non-disruptive unchained multiMatch records retain each successful round
+    /// separately, including its local match/capture context and TX effects.
     pub fn retained_messages(&self) -> &[RuleMessage] {
         &self.state.ordinary_retained
     }
