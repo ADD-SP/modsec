@@ -150,3 +150,13 @@ per-case index, immutable raw evidence, failed assertions and outstanding limits
 For the manually admitted incomplete-execution subset and typed error evidence,
 see [bounded follow-up](INCOMPLETE.md). Do not use complete inventory mode where
 current operator constraints exclude originals.
+
+## T2888 ordinary actual-audit mode
+
+`--ordinary-audit` executes eight screened unchanged ordinary originals using
+isolated actual configured audit files on both engines. Missing versus empty
+files, capture availability, predicate inequality and engine failures are kept
+separate. Synthetic serializer candidates are not assertion subjects. Seven Rust
+audit predicates fail; one passes. Server-error rendering and semantic full audit
+comparison remain incomplete. See [report](evidence/T2888/REPORT.md) for exact
+commands, versions, evidence, controls and exclusions; no Gap closure is claimed.
