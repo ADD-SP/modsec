@@ -6091,6 +6091,13 @@ pub struct RequestHeaderMatchCandidate {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Opt this transaction into an explicit host-owned environment scope.
+    /// Cloned handles may be attached to other transactions to share setenv state.
+    pub fn with_shared_environment(mut self, environment: state::SharedEnvironment) -> Self {
+        self.state.shared_environment = Some(environment);
+        self
+    }
+
     /// Read a transaction-local GEO field populated by successful lookup.
     ///
     /// Field names are ASCII-case-insensitive. A lookup miss retains earlier

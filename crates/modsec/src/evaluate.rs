@@ -1160,7 +1160,7 @@ pub(super) fn request_headers(
     'rules: for (index, rule) in rules.iter().enumerate().filter(|(_, rule)| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
     }) {
-        let environment_snapshot = state.environment_snapshot(request);
+        let environment_snapshot = state.environment_snapshot(request)?;
         let environment_refs: Vec<_> = environment_snapshot
             .iter()
             .map(|(name, value)| (name.as_slice(), value.as_slice()))

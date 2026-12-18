@@ -12,6 +12,12 @@ pub struct SharedEnvironment {
 }
 
 impl SharedEnvironment {
+    pub(crate) fn snapshot(&self) -> Result<Vec<(Vec<u8>, Vec<u8>)>, StateError> {
+        self.values
+            .read()
+            .map(|values| values.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
+            .map_err(|_| StateError::EnvironmentPoisoned)
+    }
     /// Set a byte-valued variable. Names are matched case-insensitively, like ENV.
     pub fn set(&self, name: &[u8], value: &[u8]) -> Result<(), StateError> {
         if name.is_empty() || name.contains(&0) || name.contains(&b'=') || value.contains(&0) {
@@ -108,8 +114,9 @@ fn is_rule_logdata_selector(selector: &[u8]) -> bool {
 
 /// Mutable transaction-local byte variables. Create one per request; values
 /// never share storage with another transaction. Names remain ASCII identifiers.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct TransactionState {
+    pub(crate) shared_environment: Option<SharedEnvironment>,
     pub(crate) request_body_access: Option<crate::request_body::BodyAccess>,
     pub(crate) allow_scope: Option<crate::AllowScope>,
     pub(crate) ordinary_retained: Vec<crate::RuleMessage>,
@@ -143,6 +150,7 @@ impl Default for TransactionState {
     fn default() -> Self {
         Self {
             request_body_access: None,
+            shared_environment: None,
             allow_scope: None,
             ordinary_retained: Vec::new(),
             audit_message_facts: Vec::new(),
@@ -177,7 +185,7 @@ impl TransactionState {
     pub(crate) fn environment_snapshot(
         &self,
         request: &crate::Request<'_>,
-    ) -> Vec<(Vec<u8>, Vec<u8>)> {
+    ) -> Result<Vec<(Vec<u8>, Vec<u8>)>, StateError> {
         let mut values: Vec<_> = request
             .environment()
             .iter()
@@ -189,8 +197,16 @@ impl TransactionState {
             })
             .map(|(name, value)| (name.to_vec(), value.to_vec()))
             .collect();
+        if let Some(environment) = &self.shared_environment {
+            for (name, value) in environment.snapshot()? {
+                values.retain(|(existing, _)| {
+                    !crate::variables::environment_names_match(existing, &name)
+                });
+                values.push((name, value));
+            }
+        }
         values.extend(self.environment_updates.iter().cloned());
-        values
+        Ok(values)
     }
 
     pub(crate) fn apply_setenv(
@@ -224,6 +240,9 @@ impl TransactionState {
         } else {
             self.environment_updates
                 .push((name.to_vec(), value.to_vec()));
+        }
+        if let Some(environment) = &self.shared_environment {
+            environment.set(name, value)?;
         }
         Ok(())
     }
