@@ -1741,7 +1741,7 @@ enum RuleCondition {
         /// None selects the whole collection without invoking a key matcher.
         regex: Option<Result<regex::Regex, String>>,
         /// Literal names removed before operator evaluation and action replay.
-        exclusions: Vec<String>,
+        exclusions: Vec<TxExclusion>,
         /// Explicit ordered whole, literal, pattern, or query projections.
         /// Duplicates are retained; an empty list selects nothing.
         targets: Vec<TxProjection>,
@@ -1750,6 +1750,12 @@ enum RuleCondition {
         negated: bool,
     },
 }
+#[derive(Debug, Clone)]
+pub(crate) enum TxExclusion {
+    Literal(String),
+    Pattern(Result<regex::Regex, String>),
+}
+
 /// Ordered TX or query projection, preserving literal query spelling.
 #[derive(Debug, Clone)]
 enum TxProjection {

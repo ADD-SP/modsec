@@ -2494,8 +2494,23 @@ pub(super) fn compile(
                             target.excluded && target.variable.eq_ignore_ascii_case("TX")
                         })
                         .filter_map(|target| target.selector)
-                        // Native keeps quote bytes in literal TX exclusion keys.
-                        .map(str::to_owned)
+                        .map(|selector| {
+                            if let Some(pattern) = selector
+                                .strip_prefix('/')
+                                .and_then(|body| body.strip_suffix('/'))
+                            {
+                                crate::TxExclusion::Pattern(
+                                    crate::regex::Regex::new_with_match_limit(
+                                        &format!("(?i){pattern}"),
+                                        pcre_match_limit,
+                                    )
+                                    .map_err(|error| error.to_string()),
+                                )
+                            } else {
+                                // Preserve native quote bytes in literal TX exclusions.
+                                crate::TxExclusion::Literal(selector.to_owned())
+                            }
+                        })
                         .collect()
                 });
                 // ModSecurity's quoted SecRule operand is an implicit @rx pattern
