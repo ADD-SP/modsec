@@ -1,12 +1,15 @@
 """Ordinary local mapping KATs and fail-closed controls; no upstream traffic."""
 import copy
 import json
+import subprocess
+import tempfile
+import sys
 from pathlib import Path
 import unittest
 
 from reader import ingest
 from wire_adapter import bind, project
-from explicit_execution import encode
+from explicit_execution import encode, execute, HERE, ROOT
 
 SOURCE = b'''rule_id: 42
 tests:
@@ -136,6 +139,59 @@ class MappingTests(unittest.TestCase):
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0]['identity'], stage['identity'])
         self.assertEqual(report['official_execution'], 'held')
+
+
+class PairedMappingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(prefix='source-wire-kat-')
+        cls.native = Path(cls.tmp.name) / 'native'
+        flags = subprocess.check_output(['pkg-config', '--cflags', '--libs', 'modsecurity'], text=True).split()
+        subprocess.run(['c++', '-std=c++17', '-Wall', '-Wextra', '-Werror', str(HERE / 'explicit_native.cpp'),
+                        *flags, '-o', str(cls.native)], check=True, capture_output=True)
+        subprocess.run(['cargo', 'build', '--locked', '-p', 'modsec-unit-replay', '--bin',
+                        'modsec-explicit-execution'], cwd=ROOT, check=True, capture_output=True)
+        cls.rust = ROOT / 'target/debug/modsec-explicit-execution'
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_original_post_maps_to_actual_complete_crs_transactions(self):
+        path = Path('/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml')
+        raw = path.read_bytes()
+        original = ingest(raw, 'REQUEST-911-METHOD-ENFORCEMENT/911100.yaml')
+        stage = original['tests'][3]['stages'][0]
+        mapping, records = bind(original, [host(stage)], encode)
+        out = Path(self.tmp.name) / 'original-post'
+        result = execute(json.dumps(records).encode(), out, self.rust, self.native)
+        self.assertEqual(result['records'][0]['dispatch'], 'observed')
+        self.assertTrue(result['full_crs_graph_selected'])
+        self.assertTrue(result['source_snapshot_unchanged'])
+        self.assertEqual(result['rust_read_receipts']['status'], 'observed')
+        for client in result['clients'].values():
+            self.assertEqual(client['returncode'], 0)
+            self.assertTrue(client['transactions'][0]['raw_lifecycle_complete'])
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertEqual(mapping['official_execution'], 'held')
+        self.assertEqual(result['records'][0]['expectations'], 'held')
+
+    def test_cli_failure_archives_original_and_exact_bad_bindings(self):
+        source = Path(self.tmp.name) / 'ordinary.yaml'
+        bindings = Path(self.tmp.name) / 'bad.json'
+        out = Path(self.tmp.name) / 'bad-output'
+        source.write_bytes(SOURCE)
+        bad = b'[ {"identity": 1, "identity": 2} ]'
+        bindings.write_bytes(bad)
+        subprocess.run([sys.executable, str(Path(__file__).with_name('wire_adapter.py')),
+                        str(source), str(bindings), str(out), '--source-path', 'ordinary.yaml'],
+                       check=True, capture_output=True)
+        self.assertEqual((out / 'source.yaml').read_bytes(), SOURCE)
+        self.assertEqual((out / 'bindings.json').read_bytes(), bad)
+        report = json.loads((out / 'mapping.json').read_bytes())
+        self.assertIn('duplicate', report['reason'])
+        self.assertEqual(report['local_ready_count'], 0)
+        self.assertEqual(json.loads((out / 'records.json').read_bytes()), [])
 
 
 if __name__ == '__main__':
