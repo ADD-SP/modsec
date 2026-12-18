@@ -18,3 +18,6 @@ mod section_h;
 mod serial_parts;
 #[path = "audit_harness/text.rs"]
 mod text;
+
+#[path = "audit_harness/intervened.rs"]
+mod intervened;

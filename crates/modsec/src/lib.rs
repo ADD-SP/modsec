@@ -6879,10 +6879,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         native_f_protocol: bool,
         serial_parts: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        // This initial serializer contract excludes transactions for which the
-        // request-header phase already requested host intervention. Audit
-        // selection alone does not make an intervened transaction eligible.
-        if self.request_headers_intervened || self.processing_failed {
+        // The legacy text view retains its ordinary-only contract. Native
+        // Serial logging also records intervened transactions once the host has
+        // supplied the selected section facts; intervention is not a failure.
+        if (self.request_headers_intervened && !serial_parts) || self.processing_failed {
             return Ok(None);
         }
         let Some(facts) = self.finalized_audit_record() else {
@@ -6990,7 +6990,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
-                        section.response_protocol,
+                        if native_f_protocol {
+                            self.protocol()
+                        } else {
+                            section.response_protocol
+                        },
                         section.response_status,
                         section.response_headers,
                     ) else {
@@ -7039,6 +7043,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// section contract. Uses this transaction's effective identity, never a
     /// separately supplied mutable ID. An explicitly supplied unique ID takes
     /// precedence; otherwise use `transaction_with_correlation`.
+    /// Finalized selected records remain available after a header intervention;
+    /// the host must still supply every required selected section fact. F uses
+    /// the request protocol bytes, matching Native v3, not response protocol.
+    /// This does not resume rules or alter the intervention. Legacy text and
+    /// JSON serializer eligibility remain unchanged.
     /// The timestamp and offset remain explicit host facts. No clock is sampled
     /// and no timezone is guessed. Native-shaped delimiters and blank lines
     /// follow the bounded native observation; the boundary is caller supplied.
@@ -7063,10 +7072,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditSerialContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        if self.request_headers_intervened
-            || self.processing_failed
-            || self.finalized_audit_record().is_none()
-        {
+        if self.processing_failed || self.finalized_audit_record().is_none() {
             return Ok(None);
         }
         let Some(identity) = self.correlation_id() else {
@@ -7084,7 +7090,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 boundary: context.boundary,
                 timestamp: &iso_timestamp,
             },
-            false,
+            true,
             true,
         )?;
         let Some(_validated_legacy_projection) = base else {
@@ -7243,7 +7249,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
-                        section.response_protocol,
+                        self.protocol(),
                         section.response_status,
                         section.response_headers,
                     ) else {

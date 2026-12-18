@@ -148,6 +148,14 @@ enum ReplayError {
     Execution(String),
 }
 
+fn request_protocol_bytes(version: Vec<u8>, regression_host: bool) -> Vec<u8> {
+    if regression_host {
+        [b"HTTP/".as_slice(), version.as_slice()].concat()
+    } else {
+        version
+    }
+}
+
 fn process(line: &str) -> String {
     process_with_debug(line, false)
 }
@@ -228,6 +236,12 @@ fn process_with_full_observations(
         let server_addr = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
         let server_port = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
         let http_version = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        // REG passes a version token to processURI; native exposes HTTP/<token>
+        // as REQUEST_PROTOCOL and uses it for Native audit B/F. An absent token
+        // stays absent here; a supplied empty token becomes the known HTTP/.
+        // Other bridge modes already supply complete protocol bytes.
+        let http_version =
+            http_version.map(|version| request_protocol_bytes(version, regression_host));
         let body_present = match it.next() {
             Some("0") => false,
             Some("1") => true,
@@ -767,6 +781,36 @@ mod tests {
                 .collect::<String>(),
             "2f"
         )
+    }
+    #[test]
+    fn regression_version_tokens_are_delivered_as_native_request_protocol_facts() {
+        for (token, protocol) in [("1.0", "HTTP/1.0"), ("", "HTTP/")] {
+            let rules = format!(
+                "SecRuleEngine On\nSecRule REQUEST_PROTOCOL \"@streq {protocol}\" \"id:897,phase:1,deny,status:418\""
+            );
+            let input = frame(&rules, "GET");
+            let mut fields: Vec<_> = input.split('\t').map(str::to_owned).collect();
+            fields[9] = format!("+{}", super::encode(token.as_bytes()));
+            let input = fields.join("\t");
+            assert!(
+                super::process_with_options(&input, false, true)
+                    .contains("deny(status=418;rule_id=897)")
+            );
+            assert_eq!(
+                super::request_protocol_bytes(token.as_bytes().to_vec(), true),
+                protocol.as_bytes()
+            );
+            assert_eq!(
+                super::request_protocol_bytes(token.as_bytes().to_vec(), false),
+                token.as_bytes()
+            );
+        }
+        let rules = "SecRuleEngine On\nSecRule REQUEST_PROTOCOL \"@streq HTTP/\" \"id:898,phase:1,deny,status:418\"";
+        // Missing is not silently replaced with a host default.
+        assert!(
+            super::process_with_options(&frame(rules, "GET"), false, true)
+                .contains("request_headers=continue")
+        );
     }
     #[test]
     fn observation_contract_preserves_legacy_and_unknown_markers() {
