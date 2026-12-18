@@ -24,3 +24,7 @@ cc = "=1.2.40"
 [[example]]
 name = "audit_index_init_recheck"
 path = "../../verification/audit-index-init-recheck/client.rs"
+
+[[example]]
+name = "tx_destination_replay"
+path = "../../verification/tx-expanded-destination/client.rs"
