@@ -14,10 +14,11 @@ class ConnectionFactsKAT(unittest.TestCase):
             "dest_addr": "127.0.0.1", "port": 80,
             "headers": {"Host": "localhost"}, "method": "POST",
             "version": "HTTP/1.1", "uri": "/reflect",
-        }, server_port=8080).as_mapping()
+        }).as_mapping()
         self.assertEqual(facts["request_host"].value, "localhost")
         self.assertEqual(facts["request_host"].certainty, "fixture")
-        self.assertEqual(facts["server_port"].value, 8080)
+        self.assertIsNone(facts["server_port"].value)
+        self.assertEqual(facts["server_port"].certainty, "unbound")
         self.assertEqual(facts["server_name"].certainty, "dynamic")
         self.assertEqual(facts["remote_addr"].value, None)
 
@@ -26,14 +27,14 @@ class ConnectionFactsKAT(unittest.TestCase):
             {"dest_addr": "localhost", "port": 80,
              "headers": {"Host": "example.test:9443"},
              "protocol": "https", "version": "HTTP/1.0"},
-            server_port=8443,
         ).as_mapping()
         self.assertEqual(facts["request_host"].value, "example.test:9443")
         self.assertEqual(facts["request_host"].certainty, "fixture")
         self.assertIsNone(facts["server_name"].value)
         self.assertEqual(facts["server_name"].certainty, "dynamic")
         self.assertEqual(facts["configured_server_name"].value, "localhost")
-        self.assertEqual(facts["server_port"].value, 8443)
+        self.assertIsNone(facts["server_port"].value)
+        self.assertEqual(facts["server_port"].certainty, "unbound")
         self.assertEqual(facts["request_scheme"].value, "https")
         self.assertEqual(facts["request_protocol"].value, "HTTP/1.0")
         self.assertEqual(facts["remote_addr"].certainty, "unbound")
@@ -42,7 +43,7 @@ class ConnectionFactsKAT(unittest.TestCase):
         self.assertIsNone(facts["server_addr"].value)
 
     def test_absent_host_uses_configured_server_name_not_a_fabricated_header(self):
-        facts = connection_facts({}, server_port=8080).as_mapping()
+        facts = connection_facts({}).as_mapping()
         self.assertIsNone(facts["request_host"].value)
         self.assertEqual(facts["request_host"].certainty, "fixture")
         self.assertEqual(facts["server_name"].value, "localhost")
@@ -51,8 +52,7 @@ class ConnectionFactsKAT(unittest.TestCase):
 
     def test_ordered_host_header_is_exact_and_duplicates_hold(self):
         facts = connection_facts({"ordered_headers": [
-            ["X-Test", "ignored"], ["host", "first.test"]]},
-            server_port=8080).as_mapping()
+            ["X-Test", "ignored"], ["host", "first.test"]]}).as_mapping()
         self.assertEqual(facts["request_host"].value, "first.test")
         self.assertEqual(facts["request_host"].certainty, "fixture")
         self.assertIsNone(facts["server_name"].value)
@@ -61,7 +61,7 @@ class ConnectionFactsKAT(unittest.TestCase):
                 ["Host", "a"], ["Host", "b"]]})
 
     def test_bad_config_and_fixture_types_fail_closed(self):
-        for kwargs in ({"server_port": 0}, {"server_name": ""}):
+        for kwargs in ({"server_name": ""},):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 connection_facts({}, **kwargs)
         with self.assertRaises(ValueError):

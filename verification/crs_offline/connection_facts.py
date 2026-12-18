@@ -67,12 +67,13 @@ def _header(input_data: Mapping[str, object], name: str) -> str | None:
 
 
 def connection_facts(input_data: Mapping[str, object], *,
-                     server_port: int | None = None,
                      server_name: str = "localhost") -> ConnectionFacts:
     """Describe request and peer facts established by a local FTW fixture.
 
-    `server_port` and the fallback `server_name` come from the pinned nginx
-    declaration, not the FTW destination port. The connector selects a
+    The configured fallback `server_name` comes from pinned nginx, not the
+    FTW destination. nginx obtains ModSecurity's runtime `server_port` from
+    the accepted connection's local sockaddr; the listen directive cannot
+    establish that runtime value. The connector selects a
     non-empty request Host as ModSecurity's request hostname; that effective
     `server_name` is kept separate from the configured fallback. The connector gets
     remote/local socket addresses and ports from accepted connection state;
@@ -80,10 +81,6 @@ def connection_facts(input_data: Mapping[str, object], *,
     """
     if not isinstance(input_data, Mapping):
         raise ValueError("input must be a mapping")
-    if server_port is not None and (isinstance(server_port, bool) or
-                                    not isinstance(server_port, int) or
-                                    not 1 <= server_port <= 65535):
-        raise ValueError("server_port must be a valid TCP port")
     if not isinstance(server_name, str) or not server_name:
         raise ValueError("server_name must be non-empty text")
     host = _header(input_data, "Host")
@@ -101,7 +98,7 @@ def connection_facts(input_data: Mapping[str, object], *,
         remote_addr=Fact(None, "nginx accepted connection peer address", "unbound"),
         remote_port=Fact(None, "nginx accepted connection peer port", "unbound"),
         server_addr=Fact(None, "nginx local socket address", "unbound"),
-        server_port=Fact(server_port, "nginx listen socket configuration", "configured"),
+        server_port=Fact(None, "nginx accepted connection local socket port", "unbound"),
         server_name=Fact(None if host is not None else server_name,
                          "nginx-parsed Host selected by connector; parser projection unmodeled; otherwise nginx server_name",
                          "dynamic" if host is not None else "configured"),

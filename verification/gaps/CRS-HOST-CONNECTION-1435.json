@@ -1,0 +1,21 @@
+{
+  "id": "CRS-HOST-CONNECTION-1435",
+  "category": "verification capability",
+  "status": "open",
+  "scope": "server_port attribution in the pinned CRS local nginx connector model",
+  "discovered_sha": "e9682eb850927974c0421ae6d8906ea2fe70e645",
+  "expected": "Report the value established by the host connection, not infer runtime connection facts from nginx listen configuration.",
+  "observed": "Prior connection facts labeled configured nginx listener ports 8080/8443 as server_port. Pinned connector source computes server_port from connection->local_sockaddr and passes that value to msc_process_connection; runtime local socket facts are not established by source fixture declarations.",
+  "evidence": {
+    "profile": "/opt/crs-reference/profile.json",
+    "profile_sha256": "2ce9a35bb6dd7a184010df8d3c8113c324f0239307245b5479b20de28c3c7823",
+    "source": "/opt/crs-reference/src/connector/src/ngx_http_modsecurity_rewrite.c",
+    "source_lines": "82, 132-144",
+    "source_sha256": "7980aaebf10ffe4311b120ec14afc2dc89a88f2608a633be96e2f0ebc5d30072"
+  },
+  "reproduction": "Inspect pinned connector lines 82 and 132-144; run PYTHONPATH=verification/crs_offline python3 -m unittest discover -s verification/crs_offline -p test_connection_facts.py -v",
+  "related": ["T-2985", "CRS-HOST-MATERIALIZATION-001"],
+  "resolution": "The model reports server_port as null/unbound and no longer accepts listener-port configuration as runtime evidence.",
+  "fix_sha": null,
+  "verification": "Pending checks and independent review; this record does not establish original suite compatibility."
+}
