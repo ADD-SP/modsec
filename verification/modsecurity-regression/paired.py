@@ -302,7 +302,7 @@ def main():
                     or ('not_selected_benign_followup' if args.benign_incomplete else 'not_selected_offline_scope')])
                 results.append(record)
     if full is not None:
-        (args.output/'isolation.json').write_text(json.dumps(dict(commands=full.commands, capabilities=full.capabilities, resources=resources), indent=2)+'\n')
+        (args.output/'isolation.json').write_text(json.dumps(dict(commands=full.commands, capabilities=full.capabilities, resources=resources, environment_files=full.environment_files), indent=2)+'\n')
         full.close()
     sources = [Path(full_inventory.__file__), Path(__file__), Path(__file__).with_name('native.cpp'), Path(execute.__file__), Path(adapt.__file__), Path(__file__).with_name('observations.py'), execute.SHARED / 'run_rust_batch.py', execute.SHARED / 'run_batch.py', execute.SHARED / 'rust-replay/src/main.rs', execute.matcher.PCRE_HELPER]
     for source in sources:
@@ -315,7 +315,8 @@ def main():
     (args.output/'results.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=True)+'\n' for r in results))
     if selected-seen or not files or any(r.get('fault') for r in results) or any(s.get('fault') for r in executed for s in r['sides'].values()):
         return 2
-    return int(any(s['assertion']=='failed' for r in executed for s in r['sides'].values()))
+    return int(any(s['assertion'] != 'passed' for r in executed for s in r['sides'].values())
+               or any(r.get('comparison', {}).get('coverage') == 'incomplete_execution' for r in executed))
 
 if __name__ == '__main__':
     raise SystemExit(main())

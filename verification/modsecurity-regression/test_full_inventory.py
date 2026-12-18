@@ -93,6 +93,28 @@ int main() {
         finally:
             runner.close()
 
+    def test_named_timezone_present_and_missing_are_distinct_real_results(self):
+        runner = full_inventory.IsolatedRunner(self.output, [BINARY.resolve(), self.native])
+        try:
+            case = fixture(['SecRuleEngine On',
+                            'SecRule TIME_HOUR "@contains test" "id:856,phase:3,pass"'])
+            original = record(case)
+            good = paired.replay(original, BINARY.resolve(), self.native, pcre=lambda p,s:p in s, full=runner)
+            self.assertEqual(good['sides']['rust']['actual']['kind'], 'acceptance')
+            utc = runner.template / 'usr/share/zoneinfo/UTC'
+            self.assertEqual(full_inventory.digest(utc.read_bytes()),
+                             runner.environment_files['/usr/share/zoneinfo/UTC']['sha256'])
+            utc.unlink()
+            bad = paired.replay(original, BINARY.resolve(), self.native, pcre=lambda p,s:p in s, full=runner)
+            actual = bad['sides']['rust']['actual']
+            self.assertEqual(actual['kind'], 'stage_execution_error')
+            self.assertEqual(actual['error_observation']['type'], 'TransactionError::VariableResolution')
+            self.assertIn('InvalidTimeZone("UTC")', actual['error_observation']['debug'])
+            self.assertEqual(bad['comparison']['rust_execution_evidence']['termination'], 'typed_engine_error_observed')
+            self.assertEqual(bad['sides']['rust']['checks']['http_code']['outcome'], 'held')
+        finally:
+            runner.close()
+
     def test_actual_bodies_headers_audit_and_wrong_status_not_fabricated(self):
         runner=full_inventory.IsolatedRunner(self.output,[BINARY.resolve(),self.native])
         try:
