@@ -12,3 +12,16 @@
 - Permanent regressions: four tests in shared `message_logging::deny_capture_expansion`, covering deny/pass, match/miss/fresh, earlier/later phases, retained ordinary/callback views, missing-prior/capture-disabled boundaries, legitimate capture-copy writes, and invalid-regex load errors.
 - Dependencies/unsafe inventory: no dependency, lockfile, FFI, unsafe function/block/impl or contract changes. Existing regex backend calls and inputs are unchanged; only safe TX publication versus metadata expansion moves. No direct or indirect unsafe object is affected by this change. This inventory is not safety clearance.
 - Scope/limits: ordinary single regex capture metadata expansion; no global-index collection, security rules, stress, chains or arbitrary capture ordering parity claim. Independent confirmation remains pending; do not close from author evidence.
+
+## Author verification
+
+Checked production/test revision `d64244ab76432c6c0c6e0a77da728fc4c84f4f23`, inherited Linux GNU Cargo settings (`-D warnings`); no custom Rust flags.
+
+- Clean locked production build: `cargo build --locked -p modsec --lib`, fresh `clean=true` container with no preheating/shared sccache, passed. Container revision verified at the SHA above.
+- Regression: `cargo test --locked -p modsec --test message_logging deny_capture_expansion`, 4 passed; `cargo test --locked -p modsec --test phase1 three_independent_transactions`, 1 passed (§2.1).
+- Existing capture coverage: `cargo test --locked -p modsec --test label_semantics capture::capture_ -- --nocapture`, 4 passed, 135 filtered out.
+- Formatting: `cargo +nightly fmt --all -- --check`, passed.
+- Clippy: `cargo clippy --locked -p modsec --all-targets -- -D warnings`, passed.
+- Background job `job-0000000000004735` archives regression, §2.1, formatting and Clippy outputs separately. Earlier job `job-0000000000004730` at `9d6b820384b0c36719008eba27a229900e3083da` passed all 268 `message_logging` tests; reused because the subsequent Rust change is a test-only type alias. That job also ran phase1: 112 passed, `regex_runtime_errors_are_typed_and_sticky` failed. The latter is outside ordinary bounded scope and was reported to Driver, not rerun or weakened. Its incorrect `--test labels` command failed before execution; the correct bounded capture selection above supersedes it. Earlier Clippy type-complexity failure was fixed by the test-only alias and the current command passes. No workspace-wide test claim is made.
+
+These are author results, not independent confirmation. Documentation-only follow-up commits do not change the checked production or test sources.
