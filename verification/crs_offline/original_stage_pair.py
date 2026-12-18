@@ -25,6 +25,7 @@ from source_provenance import inspect as inspect_source_provenance
 
 
 INVENTORY_SHA256 = "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391"
+DISPUTED_IDENTITIES_SHA256 = "1f8190db0591643c517f72b937c6315f916510a0c72d1a6da231b176b68703da"
 HOST_REFERENCE_FILES = (
     "/opt/crs-reference/src/go-ftw-2.3.0/test/defaults.go",
     "/opt/crs-reference/src/go-ftw-2.3.0/test/types.go",
@@ -129,6 +130,17 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
                 stage_identity.get("ordinal") != ordinal or
                 stage_identity.get("stage_ordinal") != index or stage.get("ordinal") != index):
             raise SourceError("stage identity/order mismatch")
+        quarantine_path = Path(__file__).with_name("disputed_inventory_identities.json")
+        quarantine_bytes = quarantine_path.read_bytes()
+        if hashlib.sha256(quarantine_bytes).hexdigest() != DISPUTED_IDENTITIES_SHA256:
+            raise SourceError("disputed identity quarantine manifest digest mismatch")
+        quarantine = json.loads(quarantine_bytes)
+        quarantined = {
+            (item["path"], item["ordinal"], item["sha256"], item["stage_ordinal"])
+            for item in quarantine["identities"]
+        }
+        if (source_path, ordinal, actual_source_sha, index) in quarantined:
+            raise SourceError(f"historically disputed input remains quarantined: {source_path} test {ordinal} stage {index}")
         fresh_stage = current_rows[source_path]["tests"][ordinal]["stages"][index]
         if stage.get("input") != fresh_stage.get("input"):
             raise SourceError(f"stage input differs from current parser output; quarantined: {source_path} test {ordinal} stage {index}")
