@@ -408,9 +408,11 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
             provenance = pair.get("source_provenance", {})
             if provenance.get("status") != "verified" or provenance.get("source_sha256") != detail["identity"].get("sha256"):
                 holds.append("crs_commit_provenance_not_cryptographically_bound")
-            if not rust_row["snapshots"][-1]["ids"] == native_row["snapshots"][-1]["ids"]:
-                holds.append("stored_rule_message_id_sequences_differ")
-            comparisons = ["ordered_stored_rule_message_ids"]
+            comparisons = ["engine_stage_vs_explicit_rust_ordered_ids",
+                           "all_six_phase_returns", "ordered_stored_rule_message_snapshots"]
+            observable_equal = (stage_bridge_ids == rust_ids
+                                and rust_row["phases"] == native_row["phases"]
+                                and rust_row["snapshots"] == native_row["snapshots"])
             assertion_rows = [item for side in predicates.values() for item in side]
             assertion_complete = bool(assertion_rows) and all(item.get("result") in {"pass", "fail"} for item in assertion_rows)
             identity_complete = (detail["identity"].get("path") == pair["records"][index].get("source_path", detail["identity"].get("path"))
@@ -422,7 +424,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                                  and pair["records"][index].get("dispatch") == "observed")
             same = rust_ids == native_ids
             compatibility = ("held" if holds or not evidence_complete else
-                             "compatible" if same else "disagreement")
+                             "compatible" if observable_equal else "disagreement")
             observations.append({"identity": detail["identity"], "stage_index": index,
                 "source_input": detail["source_input"], "host_plan": detail["host_plan"],
                 "rust": {"phase_returns": rust_row["phases"], "stored_messages": rust_row["snapshots"]},
@@ -434,6 +436,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                 "original_assertions": {name: {"predicates": result,
                     "outcome": _summary(result)} for name, result in predicates.items()},
                 "paired_stored_ids_equal": same,
+                "observable_results_equal": observable_equal,
                 "assertions_complete": assertion_complete,
                 "evidence_complete": evidence_complete,
                 "comparison_scope": comparisons,

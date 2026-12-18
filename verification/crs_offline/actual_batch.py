@@ -44,6 +44,8 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
             ident=row.get('identity', {})
             if (ident.get('path') != path or ident.get('sha256') != matches[0].get('sha256')
                     or ident.get('ordinal') != ordinal or ident.get('stage_ordinal') != index): return False
+            expected_identity = tests[ordinal].get('stages', [])[index].get('identity')
+            if expected_identity is not None and ident != expected_identity: return False
             sides=row.get('original_assertions')
             if not isinstance(sides, dict) or set(sides) != {'rust','native'}: return False
             for side in sides.values():
@@ -52,6 +54,9 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                         or any(not isinstance(p,dict) or p.get('result') not in {'pass','fail'}
                                for p in predicates)):
                     return False
+                outcome = side.get('outcome')
+                expected_outcome = 'fail' if any(p['result'] == 'fail' for p in predicates) else 'pass'
+                if outcome != expected_outcome: return False
             # `evidence_complete` and `compatibility` are summaries, not source
             # evidence. Require both observable result channels and verify the
             # reported comparison against their final ordered stored snapshots.
@@ -59,11 +64,28 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
             if not isinstance(rust, dict) or not isinstance(native, dict): return False
             rust_rows, native_rows = rust.get('stored_messages'), native.get('stored_messages')
             if not isinstance(rust_rows, list) or not rust_rows or not isinstance(native_rows, list) or not native_rows: return False
+            for channel in (rust, native):
+                phases = channel.get('phase_returns')
+                snapshots = channel.get('stored_messages')
+                if (not isinstance(phases, list) or len(phases) != 6
+                        or not isinstance(snapshots, list) or len(snapshots) != 6): return False
+                if any(not isinstance(item, dict) or not isinstance(item.get('ids'), list)
+                       for item in snapshots): return False
             rust_ids, native_ids = rust_rows[-1].get('ids'), native_rows[-1].get('ids')
             if not isinstance(rust_ids, list) or not isinstance(native_ids, list): return False
+            engine = row.get('engine_stage_file_profile')
+            if not isinstance(engine, dict) or engine.get('status') != 'observed': return False
+            engine_ids = engine.get('stored_log_ids')
+            stage_engine_ids = (engine_ids.get(index, engine_ids.get(str(index)))
+                                if isinstance(engine_ids, dict) else None)
+            if not isinstance(stage_engine_ids, list): return False
+            same = (stage_engine_ids == rust_ids
+                    and rust.get('phase_returns') == native.get('phase_returns')
+                    and rust_rows == native_rows)
             equal = rust_ids == native_ids
             return (row.get('paired_stored_ids_equal') is equal
-                    and row.get('compatibility') == ('compatible' if equal else 'disagreement')
+                    and row.get('observable_results_equal') is same
+                    and row.get('compatibility') == ('compatible' if same else 'disagreement')
                     and not row.get('holds'))
         stages_complete=(isinstance(stage_rows,list) and len(stage_rows)==(report.get('stage_count') if isinstance(report,dict) else -1)
                          and all(isinstance(row,dict) and row.get('evidence_complete') is True
