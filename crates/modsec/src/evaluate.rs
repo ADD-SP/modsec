@@ -4232,7 +4232,8 @@ pub(super) fn request_headers(
                                     || family.eq_ignore_ascii_case("REQUEST_HEADERS")
                                     || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
                                     || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
-                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
+                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+                                    || family.eq_ignore_ascii_case("IP"))
                                     && name.starts_with('/')
                                     && name.ends_with('/'))
                                 .then(|| {
