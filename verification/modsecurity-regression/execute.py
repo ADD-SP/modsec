@@ -191,6 +191,8 @@ def replay(record, executable, pcre=matcher.pcre_search):
             result["held_reasons"].append("intervention_response_status_feedback_unmapped")
             for check in result["checks"].values():
                 check["outcome"] = "held"
+        result["held_reasons"].extend(f"{key}: {check.get('reason', 'mapping_unavailable')}"
+                                      for key, check in result["checks"].items() if check["outcome"] == "held")
         outcomes = [c["outcome"] for c in result["checks"].values()]
         result["assertion"] = "failed" if "failed" in outcomes else "held" if "held" in outcomes else "passed"
         if actual.get("kind") not in ("acceptance", "rejection"):
@@ -210,6 +212,8 @@ def main():
     args = parser.parse_args()
     if not args.root.is_dir():
         parser.error("root must be an existing fixture directory")
+    if args.output.resolve().is_relative_to(args.root.resolve()):
+        parser.error("evidence output must be outside the official fixture root")
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "inputs").mkdir()
     # Build the unchanged, source-pinned PCRE2 helper locally, never reuse a
@@ -245,11 +249,12 @@ def main():
                 "environment": {k: v for k, v in os.environ.items() if k.startswith(("CARGO", "RUST", "CC", "CXX"))},
                 "platform": platform.platform(), "source_archive_sha256": digest("/opt/modsecurity-v3.0.17.tar.gz"),
                 "cargo_lock_sha256": digest(Path(__file__).resolve().parents[2] / "Cargo.lock"),
+                "g++": subprocess.check_output(["g++", "--version"], text=True),
                 "pcre2_version": subprocess.check_output(["pkg-config", "--modversion", "libpcre2-8"], text=True).strip(),
                 "rustc": subprocess.check_output(["rustc", "-Vv"], text=True), "python": sys.version,
                 "bridge_sha256": digest(args.bridge), "matcher_command": command,
                 "client_sources": {str(p.relative_to(Path(__file__).resolve().parents[2])): digest(p)
-                                   for p in [Path(__file__).resolve(), Path(adapt.__file__).resolve(), SHARED / "run_rust_batch.py", SHARED / "rust-replay/src/main.rs", matcher.PCRE_HELPER]},
+                                   for p in [Path(__file__).resolve(), Path(adapt.__file__).resolve(), SHARED / "run_rust_batch.py", SHARED / "run_batch.py", SHARED / "rust-replay/src/main.rs", matcher.PCRE_HELPER]},
                 "limitations": LIMITATIONS, "unknown_selected_ids": sorted(selected - seen), "files": files}
     manifest["summary"] = {"file_count": len(files), "executed_case_ids": [r["case_id"] for r in results if "raw" in r],
                            "assertions": {status: sum(r["assertion"] == status for r in results) for status in ("passed", "failed", "held")},

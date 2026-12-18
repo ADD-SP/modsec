@@ -56,7 +56,7 @@ also needs the pinned offline image and repository at the recorded SHA.
   not separate return observations. The original bridge preattaches response
   status; request-stage interventions need upstream host status feedback, so
   those cases are held and checks invalidated rather than silently accepted.
-* Original debug/error/audit predicates use the unchanged local PCRE2 helper,
+* Scored debug predicates use the unchanged local PCRE2 helper,
   built into the evidence directory (not an unknown cached `/tmp` executable).
   Debug events come from the public bounded Observer API. Both exact subject
   and `predicate_outcome` (passed/failed) survive. **Any nonempty debug predicate
