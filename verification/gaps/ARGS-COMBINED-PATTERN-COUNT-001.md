@@ -9,9 +9,9 @@
 - **Reproduction commands from repository root:**
   - `c++ -std=c++17 verification/gaps/ARGS-COMBINED-PATTERN-COUNT-001/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/args_pattern_count_native`
   - `/tmp/args_pattern_count_native verification/gaps/ARGS-COMBINED-PATTERN-COUNT-001/rules.conf`
-  - `cargo run --quiet --manifest-path /tmp/args-pattern-rust/Cargo.toml` (temporary manifest depends by path on `crates/modsec`; its executed `src/main.rs` is preserved here as `rust-client.rs`)
+  - `cargo run --locked --quiet --manifest-path verification/gaps/ARGS-COMBINED-PATTERN-COUNT-001/Cargo.toml`
   - `cargo test --locked -p modsec --test request_count combined_args_single_pattern_count_retains_public_metadata -- --exact`
   - `cargo test --locked -p modsec --test request_count combined_args_pattern_count_selects_matching_query_members -- --exact`
   - `cargo test --locked -p modsec --test phase1 section_2_1_get_post_get_ruleset_is_transaction_local -- --exact`
-- **Allowlisted provenance:** project checkout before this increment `b539bf56808b8e873d207672742fe0678e6ff423`; native library queried via `pkg-config --modversion modsecurity` is `3.0.17`. Both clients used the same rule bytes and request URI; no external traffic. Commands are local and reproducible with the installed public library and checked-out Rust crate.
+- **Allowlisted provenance:** project checkout before this increment `b539bf56808b8e873d207672742fe0678e6ff423`; current implementation revision recorded with this change. `pkg-config --modversion modsecurity` reports native `3.0.17`; Rust/Cargo are `1.100.1`. Both clients used the same rule bytes and request URI; no external traffic. Commands are local and reproducible with the installed public library and checked-out Rust crate.
 - **Limits:** this is a finite participating-author reproduction, not independent verification. It validates one positive single-match case and metadata. Existing sibling regression covers repeated matches, empty/no-match input, earlier unrelated keys, and transaction-local value readback. It does not establish all selector forms, error semantics, multi-phase behavior, or broad compatibility. No broad/workspace tests, detector/security tests, instrumentation, or unsafe/FFI changes were used by the Rust increment.

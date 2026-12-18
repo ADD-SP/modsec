@@ -2,5 +2,12 @@
 name = "args-pattern-count-client"
 version = "0.1.0"
 edition = "2024"
+
+[workspace]
+
+[[bin]]
+name = "args-pattern-count-client"
+path = "rust-client.rs"
+
 [dependencies]
 modsec = { path = "../../../crates/modsec" }
