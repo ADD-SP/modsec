@@ -68,7 +68,11 @@ def _predicate_states(value: object, path: str = "output") -> list[dict[str, str
             state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
             states.append({"path": child_path, "state": state})
         elif key in {"expect_ids", "no_expect_ids"}:
-            valid = isinstance(child, list) and all(isinstance(item, int) and not isinstance(item, bool) for item in child)
+            # An empty list is not a predicate with any asserted member.  Keep
+            # it explicitly held instead of accidentally emitting zero verdicts
+            # (which downstream code could mistake for a vacuous pass).
+            valid = (isinstance(child, list) and bool(child) and
+                     all(isinstance(item, int) and not isinstance(item, bool) for item in child))
             states.append({"path": child_path, "state": "supported" if valid else "invalid"})
         elif isinstance(child, dict):
             if not child:
@@ -113,6 +117,11 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
         for component in path.split(".")[1:]:
             value = value[component] if isinstance(value, dict) and component in value else None
         values = value if predicate.endswith("_ids") and isinstance(value, list) else [value]
+        if state == "invalid" and predicate.endswith("_ids") and value == []:
+            records.append({"stage_index": stage_index, "path": path, "element_index": None,
+                            "expected": value, "disposition": "unsupported",
+                            "reason": "empty ID predicate has no evaluable members"})
+            continue
         for ordinal, expected in enumerate(values):
             if state == "invalid":
                 disposition, reason = "malformed", "predicate value has invalid type"
