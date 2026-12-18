@@ -83,3 +83,12 @@ The On-equivalent AZ rows explicitly show method/URI/version/status metadata,
 inventory above without depending solely on historical receipts. No Rust-index
 parity is claimed. The scanner and transaction source files compared byte-equal
 to their entries in the Appendix A archive via tar -xOf | cmp.
+
+
+### T-2710 follow-up
+
+The historical blocker above is addressed by an explicit opt-in finalized HTTP
+snapshot and index formatter. Default TSV and host-owned storage are preserved.
+See `verification/audit-http-index/REPORT.md` and AUDIT-HTTP-INDEX-001 for fresh
+public-API receipts, selectable regressions, tested range and pending independent
+re-verification. This does not close automatic storage persistence gaps.
