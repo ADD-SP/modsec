@@ -55,6 +55,9 @@ ID-predicate evaluation. Other expectation families remain held. Run a bounded
 source-bound case with the already parsed inventory artifact:
 
 ```sh
+cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution --bin modsec-unit-replay
+c++ -std=c++17 -Wall -Wextra -Werror verification/crs_offline/explicit_native.cpp \
+  $(pkg-config --cflags --libs modsecurity) -o /tmp/explicit-native
 python3 verification/crs_offline/original_stage_pair.py \
   /path/to/crs-4.31-local-inventory.json \
   /opt/owasp-crs-4.31.0/tests/regression/tests \
@@ -63,6 +66,8 @@ python3 verification/crs_offline/original_stage_pair.py \
 ```
 
 The inventory SHA-256 must be the pinned `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391` unless the caller deliberately updates the source-binding contract. Reports include actual per-engine stage results and original assertion outcomes, but compatibility remains held for missing native read receipts, local connection metadata, generated host response headers/connector details, or unbound CRS commit provenance. Only a row with no explicit holds counts as a fully reliable paired original stage.
+
+The runner also consumes these pre-parsed inputs through `engine_stage.encode_stage_records` and launches `modsec-unit-replay --stage --file-profile … --ftw-host`. This host mode follows the pinned connector's request-body processing call after reading a request even when its body chain is empty (`ngx_http_modsecurity_pre_access.c`). The legacy generic stage policy is unchanged by default. The report keeps this file-profile result separate from the six-phase explicit paired-client observations; any disagreement remains visible and held.
 
 ### Rust public-API lifecycle control (partial)
 

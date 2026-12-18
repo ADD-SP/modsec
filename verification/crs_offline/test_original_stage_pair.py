@@ -21,7 +21,7 @@ class OriginalStagePairTests(unittest.TestCase):
         source_input = {"method": "GET", "uri": "/ordinary", "version": "HTTP/1.1",
                         "headers": {"Z-Header": "last", "A-Header": "first"}}
         test = {"stages": [stage(0, source_input, {"log": {"no_expect_ids": [911100]}})]}
-        records, details = materialize_test(test)
+        records, details, stage_wire, bridge_case = materialize_test(test)
         self.assertEqual(records[0]["input"]["headers"], [
             [b"A-Header".hex(), b"first".hex()], [b"Z-Header".hex(), b"last".hex()],
             [b"Connection".hex(), b"close".hex()]])
@@ -32,25 +32,32 @@ class OriginalStagePairTests(unittest.TestCase):
             "REQUEST_HEADERS", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"])
         self.assertEqual(details[0]["source_input"], source_input)
         self.assertIn("connection_local_address_is_adapter_metadata", details[0]["hold_reasons"])
+        self.assertIsNotNone(bridge_case)
+        self.assertIn(b"STAGE\t0", stage_wire)
+        self.assertIn(b"RESPONSE_STATUS\t0\t200", stage_wire)
 
     def test_materializes_standard_post_defaults_and_retains_body(self):
         source_input = {"method": "POST", "uri": "/submit", "data": "x=1",
                         "headers": {"Content-Type": "application/x-www-form-urlencoded"}}
         test = {"stages": [stage(0, source_input)]}
-        records, details = materialize_test(test)
+        records, details, stage_wire, bridge_case = materialize_test(test)
         self.assertEqual(bytes.fromhex(records[0]["input"]["body"]), b"x=1")
         self.assertEqual(details[0]["request_headers"], [
             ["Content-Type", "application/x-www-form-urlencoded"],
             ["Connection", "close"], ["Content-Length", "3"]])
         self.assertEqual(details[0]["dispatch"], "ready")
+        self.assertEqual(bridge_case.stages[0].input["body"], "x=1")
+        self.assertIn(b"BODY\t0\t783d31", stage_wire)
 
     def test_unsupported_source_fields_are_held_without_execution_or_stage_drop(self):
         test = {"stages": [stage(0, {"method": "GET", "uri": "/", "oracle_hook": "no"})]}
-        records, details = materialize_test(test)
+        records, details, stage_wire, bridge_case = materialize_test(test)
         self.assertEqual(records, [])
         self.assertEqual(len(details), 1)
         self.assertEqual(details[0]["dispatch"], "held")
         self.assertIn("unsupported_input:oracle_hook", details[0]["hold_reasons"])
+        self.assertIsNone(bridge_case)
+        self.assertEqual(stage_wire, b"")
 
     def test_empty_expectations_and_unsupported_families_do_not_become_pass(self):
         self.assertEqual(_expectation_result({"log": {"no_expect_ids": []}}, True, [], 200)[0]["result"], "pass")

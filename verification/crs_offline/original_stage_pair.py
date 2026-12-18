@@ -13,15 +13,26 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import unquote_plus
 
 from explicit_execution import execute
+from engine_stage import assess_stage_output, encode_stage_records
 from host_response import plan_stages
 from stored_observations import ObservationError, parse_stored_snapshots
 
 
 INVENTORY_SHA256 = "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391"
+HOST_REFERENCE_FILES = (
+    "/opt/crs-reference/src/go-ftw-2.3.0/test/defaults.go",
+    "/opt/crs-reference/src/go-ftw-2.3.0/test/types.go",
+    "/opt/crs-reference/src/go-ftw-2.3.0/ftwhttp/request.go",
+    "/opt/crs-reference/src/albedo-0.3.0/server/server.go",
+    "/opt/crs-reference/src/connector/src/ngx_http_modsecurity_pre_access.c",
+    "/opt/crs-reference/src/connector/src/ngx_http_modsecurity_header_filter.c",
+    "/opt/crs-reference/src/connector/src/ngx_http_modsecurity_body_filter.c",
+)
 ALLOWED_INPUTS = {
     "method", "uri", "version", "protocol", "dest_addr", "port", "headers",
     "ordered_headers", "data", "body", "response_status", "response_headers",
@@ -123,12 +134,13 @@ def _byte_text(value: Any, field: str) -> bytes:
     return value.encode("utf-8")
 
 
-def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], bytes, Any]:
     """Preserve original inputs and produce explicit engine records plus holds."""
     stages = test["stages"]
     plans = plan_stages([stage.get("input", {}) for stage in stages])
     records: list[dict[str, Any]] = []
     detail: list[dict[str, Any]] = []
+    bridge_stages = []
     for stage, plan in zip(stages, plans):
         original = stage.get("input")
         if not isinstance(original, dict):
@@ -219,6 +231,17 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
                           for a, b in value] if key in {"headers", "response_headers"}
                    else value if key == "response_status" else value.hex()
                    for key, value in fields.items()}
+        bridge_input = {
+            "method": method.decode("utf-8"), "uri": uri.decode("utf-8"),
+            "version": version.decode("utf-8"),
+            "headers": [[key, value] for key, value in pairs],
+            "body": body.decode("utf-8"), "response_status": plan.response.status,
+            "response_headers": [list(pair) for pair in plan.response.headers],
+            "response_body": plan.response.body.decode("utf-8"),
+        }
+        bridge_stages.append(SimpleNamespace(index=len(bridge_stages), input=bridge_input,
+            predictions=stage.get("expectation"),
+            predictions_present=stage.get("expectation_present", False)))
         records.append({"identity": stage["identity"], "input": encoded,
                         "expectations": stage.get("expectation")})
         detail.append({"identity": stage["identity"], "source_input": original,
@@ -231,7 +254,18 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
                            for key, value in fields.items() if key not in {"headers", "response_headers"}},
                        "request_headers": [[key, value] for key, value in pairs],
                        "response_headers": [list(pair) for pair in plan.response.headers]})
-    return records, detail
+    if len(bridge_stages) != len(stages):
+        bridge_case = None
+        stage_wire = b""
+    else:
+        bridge_case = SimpleNamespace(stages=bridge_stages)
+        bridge_wire, unsupported = encode_stage_records(b"", bridge_case)
+        for index, row in enumerate(detail):
+            row["engine_stage_unsupported"] = [value for value in unsupported
+                                               if value.startswith(f"stage_{index}:")]
+        stage_wire = b"\n".join(line for line in bridge_wire.splitlines()
+                                  if not line.startswith(b"RULES\t")) + b"\n"
+    return records, detail, stage_wire, bridge_case
 
 
 def _expectation_result(expected: Any, present: bool, ids: list[int], host_status: int) -> list[dict[str, Any]]:
@@ -281,14 +315,15 @@ def _summary(outcomes: list[dict[str, Any]]) -> str:
 
 
 def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
-        rust: Path, native: Path, output: Path, profile: Path) -> dict[str, Any]:
+        rust: Path, native: Path, output: Path, profile: Path,
+        stage_runner: Path) -> dict[str, Any]:
     inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal)
     output.mkdir(parents=True, exist_ok=False)
     manifest_bytes = manifest_path.read_bytes()
     source_bytes = (source_root.resolve(strict=True) / source_path).read_bytes()
     (output / "source-inventory.json").write_bytes(manifest_bytes)
     (output / "original-source.yaml").write_bytes(source_bytes)
-    records, details = materialize_test(test)
+    records, details, stage_wire, bridge_case = materialize_test(test)
     if len(records) != len(details) or not records:
         held = {"schema": "crs-original-stage-pair/1",
             "manifest": {"path": str(manifest_path),
@@ -313,6 +348,19 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
     pair_dir = output / "pair"
     execute(raw, pair_dir, rust, native, profile)
     pair = json.loads((pair_dir / "report.json").read_text())
+    try:
+        stage_process = subprocess.run([str(stage_runner.resolve()), "--stage", "--file-profile",
+                                        str(profile.resolve()), "--ftw-host"], input=stage_wire,
+                                       capture_output=True, timeout=180, check=False)
+        stage_stdout, stage_stderr, stage_code = stage_process.stdout, stage_process.stderr, stage_process.returncode
+        stage_assessment = assess_stage_output(bridge_case, stage_stdout, ftw_host=True)
+        stage_state = "observed" if stage_code == 0 and stage_assessment.get("complete") else "held_incomplete"
+    except (OSError, subprocess.TimeoutExpired) as error:
+        stage_stdout, stage_stderr, stage_code = b"", str(error).encode(), None
+        stage_assessment = {"complete": False, "problems": [str(error)], "stored_log_ids": {}}
+        stage_state = "held_launch_or_timeout"
+    (pair_dir / "rust-stage.stdout").write_bytes(stage_stdout)
+    (pair_dir / "rust-stage.stderr").write_bytes(stage_stderr)
     host_status = next((row["host_plan"]["status"] for row in details
                         if row["dispatch"] == "ready"), None)
     producers: dict[str, list[dict[str, Any]]] = {}
@@ -347,6 +395,11 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                 holds.append("rust_crs_read_receipts_unavailable")
             if pair.get("native_read_receipts", "").startswith("held"):
                 holds.append("native_crs_read_receipts_unavailable")
+            stage_bridge_ids = stage_assessment.get("stored_log_ids", {}).get(index)
+            if stage_state != "observed" or stage_bridge_ids is None:
+                holds.append("engine_stage_file_profile_observation_unavailable")
+            elif stage_bridge_ids != rust_ids:
+                holds.append("engine_stage_and_explicit_rust_stored_ids_differ")
             holds.append("host_connector_response_header_materialization_unverified")
             holds.append("crs_commit_provenance_not_cryptographically_bound")
             if not rust_row["snapshots"][-1]["ids"] == native_row["snapshots"][-1]["ids"]:
@@ -356,6 +409,10 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                 "source_input": detail["source_input"], "host_plan": detail["host_plan"],
                 "rust": {"phase_returns": rust_row["phases"], "stored_messages": rust_row["snapshots"]},
                 "native": {"phase_returns": native_row["phases"], "stored_messages": native_row["snapshots"]},
+                "engine_stage_file_profile": {"status": stage_state,
+                    "stored_log_ids": stage_bridge_ids,
+                    "ordered_phase_outcomes": [row for row in stage_assessment.get("ordered_phase_outcomes", [])
+                                                if row.get("stage_index") == index]},
                 "original_assertions": {name: {"predicates": result,
                     "outcome": _summary(result)} for name, result in predicates.items()},
                 "paired_stored_ids_equal": rust_ids == native_ids,
@@ -375,9 +432,17 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                    "test_id": test.get("test_id")},
         "engine_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "profile": {"path": str(profile), "sha256": hashlib.sha256(profile.read_bytes()).hexdigest()},
+        "host_reference_sources": [{"path": path,
+            "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()} for path in HOST_REFERENCE_FILES],
         "pair_report_path": str(pair_dir / "report.json"),
-        "phase_policy": "explicit_execution host client; six phases per transaction",
+        "phase_policy": "explicit_execution host client; six phases per transaction; separate engine_stage --ftw-host path follows pinned nginx request-body call for empty bodies",
         "expectation_policy": "original decoded predicates; stored ordered message snapshots only; callbacks excluded",
+        "engine_stage": {"runner": str(stage_runner), "returncode": stage_code,
+            "status": stage_state, "stdout_base64": base64.b64encode(stage_stdout).decode("ascii"),
+            "stderr_base64": base64.b64encode(stage_stderr).decode("ascii"),
+            "stage_wire_sha256": hashlib.sha256(stage_wire).hexdigest(),
+            "assessment": stage_assessment,
+            "unsupported": [row.get("engine_stage_unsupported", []) for row in details]},
         "observations": observations,
         "stage_count": len(test["stages"]),
         "paired_actual_stage_count": sum(row.get("rust") is not None and row.get("native") is not None
@@ -401,10 +466,12 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--rust", required=True, type=Path)
     parser.add_argument("--native", required=True, type=Path)
+    parser.add_argument("--stage-runner", type=Path, default=Path("target/debug/modsec-unit-replay"),
+                        help="built modsec-unit-replay binary for --file-profile stage execution")
     parser.add_argument("--profile", type=Path, default=Path("verification/crs_offline/fixed-startup-profile.conf"))
     args = parser.parse_args()
     result = run(args.manifest, args.source_root, args.source_path, args.ordinal,
-                 args.rust, args.native, args.output, args.profile)
+                 args.rust, args.native, args.output, args.profile, args.stage_runner)
     print(json.dumps({"output": str(args.output / "original-stage-pair.json"),
                       "source": result["source"],
                       "stage_count": result["stage_count"],
