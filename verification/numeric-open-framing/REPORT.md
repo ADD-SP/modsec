@@ -58,8 +58,8 @@ No global RUSTFLAGS override, target deletion or routine clean was used.
 
 At tested source `e90239181bbcf26587f30616b2f0eb0e53074089`:
 
-- All 38 inputs executed on both clients: 26 accepted one-rule apple cases and
-  12 rejected cases. LF, CRLF and terminal EOF, accuracy 7 / INT_MAX / overflow,
+- All 38 inputs executed on both clients: 20 accepted one-rule apple cases and
+  18 rejected cases. LF, CRLF and terminal EOF, accuracy 7 / INT_MAX / overflow,
   maturity INT_MIN, terminal comments, apostrophes and bare rule tails covered.
 - All accepted cases: HEAD/GET/HEAD continue without intervention, fruit apple,
   only ID 252101 logs apple, with the corresponding accuracy/maturity metadata.
