@@ -140,14 +140,14 @@ fn parse_into<'a>(
             *no_files_length += end - value_start;
         }
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
-        if let Some(extended) = disposition_parameter(headers, b"filename*") {
-            if let Some((charset, language)) = extended_prefix(extended) {
-                parsed.8.push(FilenameParameter {
-                    field_name: name,
-                    charset,
-                    language,
-                });
-            }
+        if let Some(extended) = disposition_parameter(headers, b"filename*")
+            && let Some((charset, language)) = extended_prefix(extended)
+        {
+            parsed.8.push(FilenameParameter {
+                field_name: name,
+                charset,
+                language,
+            });
         }
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
         if name.is_empty() {
