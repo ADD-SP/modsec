@@ -1,0 +1,35 @@
+LOAD|OK
+TX|0|/grove?fern_a=pear&fern_b=plum&fern_a=pear
+CALL|869802|ReedRecord|sing=ARGS_GET:fern_b~plum;plural=ARGS_GET:fern_a~pear
+CALL|869803|read-one|3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+P1RET|1
+CALL|869804|read-two|3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|869802|ReedRecord|sing=ARGS_GET:fern_b~plum;plural=ARGS_GET:fern_a~pear
+META|1|869802|4|independent-local,
+REASON|Matched "Operator `Rx' with parameter `^(pear|plum)$' against variable `ARGS_GET:fern_b' (Value: `plum' )|o0,4o0,4v18,4o0,4o0,4v42,4o0,4o0,4v30,4
+KEEP|1|869803|read-one|3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+META|1|869803|0|
+REASON||
+KEEP|2|869804|read-two|3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+META|2|869804|0|
+REASON|Matched "Operator `Gt' with parameter `0' against variable `TX:count' (Value: `3' )|
+TXREAD|count|3
+TXREAD|last|ARGS_GET:fern_b
+TXREAD|walk|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+TXREAD|snap|3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+IDENTITY|OWNED
+TX|1|/grove
+CALL|869803|read-one|0||seed
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|869803|read-one|0||seed
+META|1|869803|0|
+REASON||
+TXREAD|count|0
+TXREAD|last|
+TXREAD|walk|seed
+TXREAD|snap|0||seed
+IDENTITY|OWNED

@@ -1,0 +1,15 @@
+LOAD|OK
+TX|0|/grove?fern_a=pear&fern_b=plum&fern_a=pear
+CALL|869821|minimal-order|ARGS_GET:fern_b
+CALL|869822|later|ARGS_GET:fern_a
+P1|Ok(Continue)
+P2|Ok(Continue)
+KEEP|1|869821|minimal-order|ARGS_GET:fern_b
+KEEP|1|869822|later|ARGS_GET:fern_a
+META|1|869821|0|
+META|1|869822|0|
+TXREAD|count|
+TXREAD|last|ARGS_GET:fern_a
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED

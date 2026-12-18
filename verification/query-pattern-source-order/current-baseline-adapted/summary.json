@@ -1,0 +1,42 @@
+[
+  {
+    "conf": "none",
+    "total": 16,
+    "equal": 14,
+    "mismatches": [
+      "TX|3|/field?reed_b=skip&reed_a=silver&reed_b=copper",
+      "TX|9|/field?parcel=amber&reed_a=copper&reed_b=silver"
+    ]
+  },
+  {
+    "conf": "literal",
+    "total": 16,
+    "equal": 14,
+    "mismatches": [
+      "TX|3|/field?reed_b=skip&reed_a=silver&reed_b=copper",
+      "TX|9|/field?parcel=amber&reed_a=copper&reed_b=silver"
+    ]
+  },
+  {
+    "conf": "pattern",
+    "total": 16,
+    "equal": 13,
+    "mismatches": [
+      "TX|3|/field?reed_b=skip&reed_a=silver&reed_b=copper",
+      "TX|5|/field?reed_b=copper&reed_a=silver&reed_b=amber",
+      "TX|9|/field?parcel=amber&reed_a=copper&reed_b=silver"
+    ]
+  },
+  {
+    "conf": "recorded",
+    "total": 3,
+    "equal": 3,
+    "mismatches": []
+  },
+  {
+    "conf": "residual",
+    "total": 2,
+    "equal": 2,
+    "mismatches": []
+  }
+]
