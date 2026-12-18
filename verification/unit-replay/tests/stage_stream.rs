@@ -724,5 +724,7 @@ fn explicit_file_profile_loads_in_include_order_and_reports_missing_include() {
     fs::remove_dir_all(root).unwrap();
 }
 
+#[path = "stage_stream/file_profile_lifecycle.rs"]
+mod file_profile_lifecycle;
 #[path = "stage_stream/rx_global.rs"]
 mod rx_global;
