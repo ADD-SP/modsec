@@ -2082,6 +2082,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
+                                            urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
                                             request_body_error_message,
@@ -2147,6 +2148,7 @@ pub(super) fn request_headers(
                                         pcre_error: state.pcre_error(),
                                         pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                         request_body_error: state.request_body_error(),
+                                        urlencoded_error: state.urlencoded_error(),
                                         request_body_processor_error: state
                                             .request_body_processor_error(),
                                         request_body_error_message,
@@ -2234,9 +2236,9 @@ pub(super) fn request_headers(
                                     } else {
                                         values
                                     };
-                                // The native named-query lookup traverses the selected
+                                // Native named-query and request-header lookups traverse the selected
                                 // physical occurrences in reverse order. Keep this local
-                                // to one ordinary named ARGS_GET selector in non-chain
+                                // to one ordinary named selector in non-chain
                                 // multiMatch rules and the starter of an ordinary
                                 // named-query chain; transformation rounds still run
                                 // forward within each occurrence. In particular, don't
@@ -2247,7 +2249,8 @@ pub(super) fn request_headers(
                                         || query_member_rounds)
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
-                                        family.eq_ignore_ascii_case("ARGS_GET")
+                                        (family.eq_ignore_ascii_case("ARGS_GET")
+                                            || family.eq_ignore_ascii_case("REQUEST_HEADERS"))
                                             && !key.is_empty()
                                             && !key.starts_with('/')
                                             && !key.ends_with('/')
@@ -2399,17 +2402,7 @@ pub(super) fn request_headers(
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
                                                     || standalone_uri_rounds
-                                                    || (multi_match
-                                                        && selectors.iter().all(|selector| {
-                                                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                                                || selector.eq_ignore_ascii_case("ARGS_GET")
-                                                                || selector
-                                                                    .split_once(':')
-                                                                    .is_some_and(|(family, key)| {
-                                                                        (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
-                                                                            && !key.is_empty()
-                                                                    })
-                                                        })))
+                                                    || multi_match)
                                             {
                                                 captures = found;
                                                 capture_subject = Some(candidate.to_vec());
@@ -3922,6 +3915,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
+                                            urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
                                             request_body_error_message,
@@ -4768,7 +4762,7 @@ pub(super) fn request_headers(
             {
                 matched = Some(context.clone());
             }
-            let execute_count_rounds = matches!(
+            let existing_count_rounds = matches!(
                 &rule.condition,
                 RuleCondition::RequestCount { selector, .. }
                     if rule.multi_match
@@ -4787,7 +4781,20 @@ pub(super) fn request_headers(
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                         })
                 })));
-            let execute_count_rounds = (execute_count_rounds
+            // Ordinary multiMatch logs are successful-round events, not one
+            // aggregate rule event. Commit each context with its TX actions so
+            // message expansion observes the state at that round, including
+            // repeated physical candidates with equal values.
+            let execute_count_rounds = rule.multi_match
+                && !is_chain
+                && !rule.actions.iter().any(|action| {
+                    matches!(
+                        action,
+                        RuleAction::Deny { .. } | RuleAction::Redirect { .. }
+                    )
+                });
+            let execute_count_rounds = (existing_count_rounds
+                || execute_count_rounds
                 || (early_uri_rounds && starter_commit.is_some())
                 || standalone_uri_rounds
                 || uri_member_commit)
@@ -4988,18 +4995,6 @@ pub(super) fn request_headers(
                 // This preserves the capture values and action replay schedule; only
                 // expansion now observes the current operator result.
                 if execute_count_rounds
-                    && (early_uri_rounds && starter_commit.is_some()
-                        || standalone_uri_rounds
-                        || uri_member_commit
-                        || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
-                        if selectors.iter().all(|selector| {
-                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                ||
-                            selector.eq_ignore_ascii_case("ARGS_GET")
-                                || selector.split_once(':').is_some_and(|(family, key)| {
-                                    family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                                })
-                        })))
                     && let Some((round_captures, round_subject)) =
                         query_round_captures.get(round_index)
                 {

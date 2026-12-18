@@ -1,0 +1,85 @@
+LOAD 1
+TX 0 GET
+CALLBACK 281907 1 Some("fruit  PEAR ") None
+CALLBACK 281907 1 Some("fruit PEAR") None
+CALLBACK 281907 1 Some("fruit pear") None
+CALLBACK 281907 1 Some("fruit  APPLE ") None
+CALLBACK 281907 1 Some("fruit APPLE") None
+CALLBACK 281907 1 Some("fruit apple") None
+PHASE 1 RESULT Continue CALLBACKS 6 MESSAGES 0 RETAINED 6
+RETAIN 281907 Some("fruit  PEAR ") None
+RETAIN 281907 Some("fruit PEAR") None
+RETAIN 281907 Some("fruit pear") None
+RETAIN 281907 Some("fruit  APPLE ") None
+RETAIN 281907 Some("fruit APPLE") None
+RETAIN 281907 Some("fruit apple") None
+PHASE 2 RESULT Continue CALLBACKS 6 MESSAGES 0 RETAINED 6
+RETAIN 281907 Some("fruit  PEAR ") None
+RETAIN 281907 Some("fruit PEAR") None
+RETAIN 281907 Some("fruit pear") None
+RETAIN 281907 Some("fruit  APPLE ") None
+RETAIN 281907 Some("fruit APPLE") None
+RETAIN 281907 Some("fruit apple") None
+TX 1 OPTIONS
+CALLBACK 281907 1 Some("fruit  PEAR ") None
+CALLBACK 281907 1 Some("fruit PEAR") None
+CALLBACK 281907 1 Some("fruit pear") None
+CALLBACK 281907 1 Some("fruit  APPLE ") None
+CALLBACK 281907 1 Some("fruit APPLE") None
+CALLBACK 281907 1 Some("fruit apple") None
+PHASE 1 RESULT Continue CALLBACKS 6 MESSAGES 0 RETAINED 6
+RETAIN 281907 Some("fruit  PEAR ") None
+RETAIN 281907 Some("fruit PEAR") None
+RETAIN 281907 Some("fruit pear") None
+RETAIN 281907 Some("fruit  APPLE ") None
+RETAIN 281907 Some("fruit APPLE") None
+RETAIN 281907 Some("fruit apple") None
+PHASE 2 RESULT Continue CALLBACKS 6 MESSAGES 0 RETAINED 6
+RETAIN 281907 Some("fruit  PEAR ") None
+RETAIN 281907 Some("fruit PEAR") None
+RETAIN 281907 Some("fruit pear") None
+RETAIN 281907 Some("fruit  APPLE ") None
+RETAIN 281907 Some("fruit APPLE") None
+RETAIN 281907 Some("fruit apple") None
+TX 2 OPTIONS
+CALLBACK 281907 1 Some("fruit  PEAR ") None
+CALLBACK 281907 1 Some("fruit PEAR") None
+CALLBACK 281907 1 Some("fruit pear") None
+CALLBACK 281907 1 Some("fruit  APPLE ") None
+CALLBACK 281907 1 Some("fruit APPLE") None
+CALLBACK 281907 1 Some("fruit apple") None
+PHASE 1 RESULT Continue CALLBACKS 6 MESSAGES 0 RETAINED 6
+RETAIN 281907 Some("fruit  PEAR ") None
+RETAIN 281907 Some("fruit PEAR") None
+RETAIN 281907 Some("fruit pear") None
+RETAIN 281907 Some("fruit  APPLE ") None
+RETAIN 281907 Some("fruit APPLE") None
+RETAIN 281907 Some("fruit apple") None
+PHASE 2 RESULT Continue CALLBACKS 6 MESSAGES 0 RETAINED 6
+RETAIN 281907 Some("fruit  PEAR ") None
+RETAIN 281907 Some("fruit PEAR") None
+RETAIN 281907 Some("fruit pear") None
+RETAIN 281907 Some("fruit  APPLE ") None
+RETAIN 281907 Some("fruit APPLE") None
+RETAIN 281907 Some("fruit apple") None
+TX 3 GET
+CALLBACK 281907 1 Some("fruit  PEAR ") None
+CALLBACK 281907 1 Some("fruit PEAR") None
+CALLBACK 281907 1 Some("fruit pear") None
+CALLBACK 281907 1 Some("fruit  APPLE ") None
+CALLBACK 281907 1 Some("fruit APPLE") None
+CALLBACK 281907 1 Some("fruit apple") None
+PHASE 1 RESULT Continue CALLBACKS 6 MESSAGES 0 RETAINED 6
+RETAIN 281907 Some("fruit  PEAR ") None
+RETAIN 281907 Some("fruit PEAR") None
+RETAIN 281907 Some("fruit pear") None
+RETAIN 281907 Some("fruit  APPLE ") None
+RETAIN 281907 Some("fruit APPLE") None
+RETAIN 281907 Some("fruit apple") None
+PHASE 2 RESULT Continue CALLBACKS 6 MESSAGES 0 RETAINED 6
+RETAIN 281907 Some("fruit  PEAR ") None
+RETAIN 281907 Some("fruit PEAR") None
+RETAIN 281907 Some("fruit pear") None
+RETAIN 281907 Some("fruit  APPLE ") None
+RETAIN 281907 Some("fruit APPLE") None
+RETAIN 281907 Some("fruit apple") None
