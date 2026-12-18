@@ -12,3 +12,21 @@
 - Root cause: count operator admission restriction, reproducible without update.
 - Task: T-2794 discovered; explicitly excluded from delivered repair, left open.
 - Independent verification and implementation/regression: HELD.
+
+## T-2838 author repair (not independent closure)
+
+- Source/test checkpoint: `67448a131d21fb960dfb8f6996001227701e7f84`, on
+  fixed main `f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284`.
+- Ordinary non-global regex now admitted across already supported RequestCount
+  selectors. Other operator/selector guards are retained. Existing decimal
+  count evaluation now uses the common runtime-regex/capture dispatcher.
+- Permanent regression: `request_count::regex_admission`, 496 deterministic
+  author paired transactions, including the original unchanged minimized rule,
+  adjacent selectors, positive/negative operators, captures, macro/transform
+  variants, numeric/string controls and two invalid-regex load comparisons.
+- Raw input, native/Rust outputs, commands, environment, limitations and clean
+  locked build evidence: `verification/regex-count-admission/README.md`.
+- Author paired result: zero scoped differences; independent verification,
+  review, merge and Gap closure remain HELD. Status remains OPEN.
+- Preexisting separate TX-count capture difference discovered during exploration:
+  `T2838-TX-COUNT-CAPTURE-001` (OPEN), explicitly not claimed fixed here.
