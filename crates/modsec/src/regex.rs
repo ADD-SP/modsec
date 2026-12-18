@@ -35,7 +35,7 @@ impl StdError for RegexError {
 /// An immutable compiled PCRE2 expression that can be reused on byte subjects.
 #[derive(Debug, Clone)]
 pub struct Regex {
-    inner: pcre2::bytes::Regex,
+    inner: Result<pcre2::bytes::Regex, pcre2::Error>,
     match_limit: Option<u32>,
     verification: Option<Verification>,
 }
@@ -57,7 +57,7 @@ impl Regex {
     pub fn new(pattern: &str) -> Result<Self, RegexError> {
         pcre2::bytes::Regex::new(pattern)
             .map(|inner| Self {
-                inner,
+                inner: Ok(inner),
                 match_limit: None,
                 verification: None,
             })
@@ -86,7 +86,7 @@ impl Regex {
             .jit_if_available(true)
             .build(&budgeted)
             .map(|inner| Self {
-                inner,
+                inner: Ok(inner),
                 match_limit: Some(limit),
                 verification: None,
             })
@@ -105,16 +105,33 @@ impl Regex {
             .build(pattern)
             .map_err(RegexError)?;
         Ok(Self {
-            inner,
+            inner: Ok(inner),
             match_limit: None,
             verification: Some(Verification::Cc),
         })
     }
 
-    pub(super) fn new_verification(pattern: &str, kind: Verification) -> Result<Self, RegexError> {
-        let mut regex = Self::new_verify_cc(pattern)?;
-        regex.verification = Some(kind);
-        Ok(regex)
+    pub(super) fn new_verification(pattern: &str, kind: Verification) -> Self {
+        // Unlike verifyCC::init, the native SSN/CPF/SVNR constructors do not
+        // reject a failed Utils::Regex compilation. Preserve that load result
+        // without fabricating a substitute pattern or invoking invalid FFI.
+        // Evaluation of an invalid operand returns its retained structured
+        // error; native execution parity for such operands remains unverified.
+        let pattern = pattern.split('\0').next().unwrap_or("");
+        let inner = pcre2::bytes::RegexBuilder::new()
+            .dotall(true)
+            .multi_line(true)
+            .jit_if_available(true)
+            .build(pattern);
+        Self {
+            inner,
+            match_limit: None,
+            verification: Some(kind),
+        }
+    }
+
+    fn compiled(&self) -> Result<&pcre2::bytes::Regex, pcre2::Error> {
+        self.inner.as_ref().map_err(Clone::clone)
     }
 
     pub(super) fn is_verification(&self) -> bool {
@@ -128,19 +145,19 @@ impl Regex {
         if matches!(kind, Verification::Cc) {
             return self.cc_capture(subject);
         }
+        let inner = self.compiled()?;
         // Unlike CC, these operators search each suffix as a fresh subject.
         // Native searchAll prepends every full match and participating group,
         // then validates that reversed list. Its next offset is the end of
         // the last group, not necessarily the end of the full match.
         for suffix in 0..subject.len().saturating_sub(1) {
             let bytes = &subject[suffix..];
-            let mut locations = self.inner.capture_locations();
+            let mut locations = inner.capture_locations();
             let mut candidates = Vec::new();
             let mut offset = 0;
             'search: loop {
                 let previous_offset = offset;
-                if self
-                    .inner
+                if inner
                     .captures_read_at(&mut locations, bytes, offset)?
                     .is_none()
                 {
@@ -178,13 +195,13 @@ impl Regex {
     }
 
     fn cc_capture(&self, subject: &[u8]) -> Result<Option<Range<usize>>, pcre2::Error> {
-        let mut locations = self.inner.capture_locations();
+        let mut locations = self.compiled()?.capture_locations();
         // This is intentionally not global non-overlapping matching. Native
         // retries at every byte offset, preserving anchors/lookbehind against
         // the full subject, even when the previous candidate was invalid.
         for offset in 0..subject.len() {
             let Some(found) = self
-                .inner
+                .compiled()?
                 .captures_read_at(&mut locations, subject, offset)?
             else {
                 break;
@@ -220,7 +237,7 @@ impl Regex {
         if self.verification.is_some() {
             return Ok(self.verification_capture(subject)?.is_some());
         }
-        self.inner.is_match(subject)
+        self.compiled()?.is_match(subject)
     }
 
     /// Return capture byte ranges into `subject`, or `None` if there is no match.
@@ -239,7 +256,8 @@ impl Regex {
                 .map(|range| vec![Some(range)]));
         }
         Ok(self
-            .inner
+            .compiled()
+            .map_err(RegexError)?
             .captures(subject)
             .map_err(RegexError)?
             .map(|captures| {
@@ -262,7 +280,7 @@ impl Regex {
     ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
         let mut slots = Vec::new();
         let mut stored = 0;
-        for result in self.inner.captures_iter(subject) {
+        for result in self.compiled().map_err(RegexError)?.captures_iter(subject) {
             let captures = result.map_err(RegexError)?;
             // Native global numbering starts each match at the number of
             // participating captures already stored, not the group count.
@@ -293,7 +311,8 @@ impl Regex {
         &self,
         subject: &[u8],
     ) -> Result<Vec<Vec<Option<Range<usize>>>>, RegexError> {
-        self.inner
+        self.compiled()
+            .map_err(RegexError)?
             .captures_iter(subject)
             .map(|result| {
                 let captures = result.map_err(RegexError)?;
@@ -431,12 +450,16 @@ mod tests {
             assert!(!kind.verify(b""));
             assert!(!kind.verify(b"garden"));
             assert!(!kind.verify(b"00000000000"));
-            let regex = Regex::new_verification(".*", kind).unwrap();
+            let regex = Regex::new_verification(".*", kind);
             assert!(regex.is_match(valid).unwrap());
             assert!(!regex.is_match(b"\xff").unwrap());
             assert!(!regex.is_match(b"").unwrap());
             assert!(regex.with_pattern("(").unwrap().is_match(valid).unwrap());
-            assert!(Regex::new_verification("(", kind).is_err());
+            assert!(
+                Regex::new_verification("(", kind)
+                    .is_match(b"garden")
+                    .is_err()
+            );
         }
         assert!(!Verification::Ssn.verify(b"1234567880"));
         for invalid in [
@@ -456,14 +479,14 @@ mod tests {
         assert!(Verification::Svnr.verify(b"8888888888"));
         assert!(Verification::Svnr.verify(b"9999999999"));
         assert!(!Verification::Svnr.verify(b"7777777777"));
-        let regex = Regex::new_verification(".*", Verification::Cpf).unwrap();
+        let regex = Regex::new_verification(".*", Verification::Cpf);
         assert!(regex.is_match(b"\xff00000000191").unwrap());
-        let regex = Regex::new_verification("^(00000000191)x$", Verification::Cpf).unwrap();
+        let regex = Regex::new_verification("^(00000000191)x$", Verification::Cpf);
         assert_eq!(
             regex.captures(b"00000000191x").unwrap(),
             Some(vec![Some(0..11)])
         );
-        let regex = Regex::new_verification(".*?", Verification::Cpf).unwrap();
+        let regex = Regex::new_verification(".*?", Verification::Cpf);
         assert!(!regex.is_match(b"00000000191").unwrap());
     }
 

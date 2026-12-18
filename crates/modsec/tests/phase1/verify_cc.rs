@@ -120,11 +120,7 @@ fn remaining_verification_family_normal_boundary_and_controls() {
                 }
             );
         }
-        for operand in [
-            format!("@{operator}"),
-            format!("@{operator} "),
-            format!("@{operator} ("),
-        ] {
+        for operand in [format!("@{operator}"), format!("@{operator} ")] {
             assert!(
                 Engine
                     .load(&format!(
@@ -208,6 +204,36 @@ fn negated_checksums_publish_capture_before_rule_negation() {
                     b"keep"
                 );
             }
+        }
+    }
+}
+
+#[test]
+fn remaining_checksums_admit_invalid_patterns_without_substitution() {
+    for operator in ["verifySSN", "verifyCPF", "verifySVNR"] {
+        for pattern in ["(", "[", "(?", "*"] {
+            let source = format!(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@{operator} {pattern}\" \"id:278609,phase:1,pass,capture\""
+            );
+            let rules = Engine.load(&source).unwrap();
+            // Rust-only protective check, NOT a claim about native execution
+            // of an invalid compiled pattern. Do not silently use a replacement
+            // regex or turn this into an ordinary successful non-match.
+            for method in [b"garden".as_slice(), b"", b"x"] {
+                let mut tx = rules.transaction(Request::with_uri(method, b"/example"));
+                assert!(matches!(
+                    tx.process_request_headers(),
+                    Err(modsec::TransactionError::Regex(_))
+                ));
+            }
+        }
+    }
+    for operator in ["rx", "verifyCC"] {
+        for pattern in ["(", "[", "(?", "*"] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \"@{operator} {pattern}\" \"id:278610,phase:1,pass\""
+            );
+            assert!(Engine.load(&source).is_err(), "{source}");
         }
     }
 }

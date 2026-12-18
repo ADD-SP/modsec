@@ -2154,9 +2154,7 @@ pub(super) fn compile(
                             _ => crate::regex::Verification::Svnr,
                         };
                         MethodOperator::Regex {
-                            regex: crate::regex::Regex::new_verification(parameter, kind).map_err(
-                                |_| LoadError::new(line, "invalid verification regex pattern"),
-                            )?,
+                            regex: crate::regex::Regex::new_verification(parameter, kind),
                             global: false,
                             negated,
                         }
