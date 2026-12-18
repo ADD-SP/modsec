@@ -380,6 +380,19 @@ def _summary(outcomes: list[dict[str, Any]]) -> str:
 def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         rust: Path, native: Path, output: Path, profile: Path,
         stage_runner: Path, host_receipt: Path | None = None) -> dict[str, Any]:
+    receipt_evidence = None
+    if host_receipt is not None:
+        # Bind the stage-pair evidence to the same validated effective profile
+        # used by actual_batch. A path alone is not a host receipt.
+        raw_receipt = host_receipt.read_bytes()
+        receipt = json.loads(raw_receipt)
+        if (not isinstance(receipt, dict) or receipt.get("status") != "materialized"
+                or receipt.get("effective_profile_path") != str(profile.resolve())
+                or receipt.get("effective_profile_sha256") != hashlib.sha256(profile.read_bytes()).hexdigest()):
+            raise SourceError("host receipt is stale or unrelated to the effective profile")
+        receipt_evidence = {"sha256": hashlib.sha256(raw_receipt).hexdigest(),
+                            "effective_profile_sha256": receipt["effective_profile_sha256"],
+                            "tree_fingerprint": receipt.get("tree_fingerprint")}
     inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal)
     output.mkdir(parents=True, exist_ok=False)
     manifest_bytes = manifest_path.read_bytes()
@@ -571,6 +584,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         "fully_observed_original_stage_count": sum(row.get("evidence_complete") is True
                                                    for row in observations),
         "source_provenance": source_provenance,
+        "host_receipt": receipt_evidence,
         "source_identity": {"path": source_path, "sha256": test["identity"]["sha256"],
                             "ordinal": ordinal, "stage_count": len(test["stages"])},
         "pair_report": pair}
