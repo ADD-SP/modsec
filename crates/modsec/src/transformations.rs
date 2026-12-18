@@ -778,6 +778,25 @@ pub(crate) fn prepared_transformation_rounds_with_map(
     transformations: &[PreparedTransformation],
     map: Option<&UnicodeMap>,
 ) -> Result<Vec<Vec<u8>>, crate::extension::TransformationFailure> {
+    prepared_rounds(input, transformations, map, false)
+}
+
+/// Native multiMatch retains the original subject and transformation applications,
+/// not every intermediate result and not a set of distinct byte strings.
+pub(crate) fn prepared_multimatch_rounds_with_map(
+    input: &[u8],
+    transformations: &[PreparedTransformation],
+    map: Option<&UnicodeMap>,
+) -> Result<Vec<Vec<u8>>, crate::extension::TransformationFailure> {
+    prepared_rounds(input, transformations, map, true)
+}
+
+fn prepared_rounds(
+    input: &[u8],
+    transformations: &[PreparedTransformation],
+    map: Option<&UnicodeMap>,
+    applications_only: bool,
+) -> Result<Vec<Vec<u8>>, crate::extension::TransformationFailure> {
     let mut rounds = Vec::with_capacity(transformations.len() + 1);
     rounds.push(input.to_vec());
     let mut current = input.to_vec();
@@ -786,7 +805,7 @@ pub(crate) fn prepared_transformation_rounds_with_map(
         .rposition(|item| matches!(item, PreparedTransformation::BuiltIn(Transformation::None)))
         .map_or(0, |index| index + 1);
     for transformation in &transformations[start..] {
-        current = match transformation {
+        let next = match transformation {
             PreparedTransformation::BuiltIn(t) => apply_transformations_with_unicode_map(
                 &current,
                 std::slice::from_ref(t),
@@ -795,7 +814,31 @@ pub(crate) fn prepared_transformation_rounds_with_map(
             .into_owned(),
             PreparedTransformation::Custom(_) => apply_prepared_failure(&current, transformation)?,
         };
-        rounds.push(current.clone());
+        let applied = match transformation {
+            // These native transformations report application even when the
+            // resulting bytes equal the input (e.g. length("1") == "1").
+            PreparedTransformation::BuiltIn(
+                Transformation::Length | Transformation::Md5 | Transformation::Sha1,
+            ) => true,
+            PreparedTransformation::BuiltIn(
+                Transformation::ParityEven7bit
+                | Transformation::ParityOdd7bit
+                | Transformation::ParityZero7bit,
+            ) => !current.is_empty(),
+            // Native reports only length changes here, even if spelling changes.
+            PreparedTransformation::BuiltIn(
+                Transformation::CmdLine | Transformation::CompressWhitespace,
+            ) => current.len() != next.len(),
+            // Extensions expose bytes, not the native application flag. Preserve
+            // their existing one-round-per-successful-call contract.
+            PreparedTransformation::Custom(_) => true,
+            PreparedTransformation::BuiltIn(_) => current != next,
+        };
+        // Even an unreported application feeds its output to the next transform.
+        current = next;
+        if !applications_only || applied {
+            rounds.push(current.clone());
+        }
     }
     Ok(rounds)
 }
@@ -1716,6 +1759,63 @@ fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn multimatch_rounds_follow_application_signals_not_distinct_bytes() {
+        use Transformation::*;
+        let cases: &[(&[u8], &[Transformation], &[&[u8]])] = &[
+            (b"fern", &[Lowercase, Lowercase], &[b"fern"]),
+            (
+                b"fern",
+                &[Uppercase, Lowercase],
+                &[b"fern", b"FERN", b"fern"],
+            ),
+            (b" fern ", &[Trim, Trim], &[b" fern ", b"fern"]),
+            (b"fern", &[Uppercase, None, Lowercase], &[b"fern"]),
+            (b"1", &[Length], &[b"1", b"1"]),
+            (b"fern", &[ParityZero7bit], &[b"fern", b"fern"]),
+            (b"FERN", &[CmdLine, Uppercase], &[b"FERN", b"FERN"]),
+            (b"fern\tleaf", &[CompressWhitespace], &[b"fern\tleaf"]),
+            (b"", &[Lowercase, Trim, ParityZero7bit], &[b""]),
+            (b"\xffA", &[Lowercase], &[b"\xffA", b"\xffa"]),
+        ];
+        for &(input, transforms, expected) in cases {
+            let prepared: Vec<_> = transforms
+                .iter()
+                .copied()
+                .map(PreparedTransformation::BuiltIn)
+                .collect();
+            let actual =
+                prepared_multimatch_rounds_with_map(input, &prepared, Option::None).unwrap();
+            assert_eq!(
+                actual.iter().map(Vec::as_slice).collect::<Vec<_>>(),
+                expected,
+                "{input:?} {transforms:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn multimatch_custom_transformation_failure_is_not_silently_skipped() {
+        #[derive(Debug)]
+        struct Failure;
+        impl crate::extension::Transformation for Failure {
+            fn transform(
+                &self,
+                _: &[u8],
+            ) -> Result<Vec<u8>, crate::extension::TransformationError> {
+                Err(crate::extension::TransformationError(
+                    "round failure".into(),
+                ))
+            }
+        }
+        let transforms = [
+            PreparedTransformation::BuiltIn(Transformation::Lowercase),
+            PreparedTransformation::Custom(Arc::new(Failure)),
+        ];
+        let error = prepared_multimatch_rounds_with_map(b"fern", &transforms, None).unwrap_err();
+        assert!(error.to_string().contains("round failure"));
+    }
 
     #[test]
     fn seven_bit_parity_transforms_cover_every_byte_and_borrow_unchanged_inputs() {
