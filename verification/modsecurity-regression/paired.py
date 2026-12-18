@@ -132,7 +132,7 @@ def native_observation(stdout):
             result.setdefault('all_retained_messages', []).append(f[1])
             if parts[2] == '0':
                 result['messages'].append(':'.join(parts[:2] + parts[3:]))
-        elif f[0] in ('host_body', 'host_header', 'intervention'):
+        elif f[0] in ('host_body', 'host_header', 'intervention', 'metadata_snapshot', 'message_metadata'):
             result.setdefault('public_host_observations', []).append(f)
         elif f[0] == 'runtime':
             result['runtime'] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')

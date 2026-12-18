@@ -8,6 +8,21 @@ use std::sync::{Arc, Mutex};
 
 // Match public variants rather than interpreting Display text. Nested typed causes
 // remain intact in the separately hex-framed Debug observation.
+fn severity_number(severity: modsec::Severity) -> i32 {
+    use modsec::Severity;
+    match severity {
+        Severity::Emergency => 0,
+        Severity::Alert => 1,
+        Severity::Critical => 2,
+        Severity::Error => 3,
+        Severity::Warning => 4,
+        Severity::Notice => 5,
+        Severity::Info => 6,
+        Severity::Debug => 7,
+        Severity::Numeric(number) => number,
+    }
+}
+
 fn transaction_error_type(error: &modsec::TransactionError) -> &'static str {
     use modsec::TransactionError;
     match error {
@@ -482,7 +497,17 @@ fn process_with_full_observations(
                         }
                     }
                 }
+                host.push_str(&format!("metadata_snapshot\t{name}\n"));
                 for message in tx.retained_messages() {
+                    host.push_str(&format!(
+                        "message_metadata\t{name}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                        message.rule_id,
+                        severity_number(message.message_severity()),
+                        encode(message.version.as_deref().unwrap_or("").as_bytes()),
+                        encode(message.revision.as_deref().unwrap_or("").as_bytes()),
+                        message.accuracy.unwrap_or(0),
+                        message.maturity.unwrap_or(0),
+                    ));
                     host.push_str(&format!(
                         "retained_metadata\t{name}\t{}\n",
                         encode(format!("{message:?}").as_bytes())

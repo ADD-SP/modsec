@@ -85,3 +85,22 @@ class BenignSelectionTests(unittest.TestCase):
                                                 'variable-XML', 'variable-MULTIPART',
                                                 'config-'))
                             for case in paired.BENIGN_INCOMPLETE_CASES))
+
+class MetadataSnapshotTests(unittest.TestCase):
+    def test_empty_missing_and_mutated_metadata_are_not_conflated(self):
+        import copy
+        n = dict(public_host_observations=[['metadata_snapshot', 'logging']], audit=None)
+        r = copy.deepcopy(n)
+        self.assertEqual(observations.compare_host_channels(n,r)['message_metadata']['logging'], 'same')
+        self.assertIsNone(observations.compare_host_channels(n,r)['audit']['raw_equal'])
+        r['public_host_observations'] = []
+        self.assertEqual(observations.compare_host_channels(n,r)['message_metadata']['logging'], 'held')
+        row = ['message_metadata','logging','856','5',b'pear'.hex(),b'2'.hex(),'3','4']
+        n['public_host_observations'].append(row)
+        r = copy.deepcopy(n)
+        self.assertEqual(observations.compare_host_channels(n,r)['message_metadata']['logging'], 'same')
+        r['public_host_observations'][1][3] = '4'
+        self.assertEqual(observations.compare_host_channels(n,r)['message_metadata']['logging'], 'different')
+        r['public_host_observations'][1].pop()
+        with self.assertRaises(ValueError):
+            observations.compare_host_channels(n,r)
