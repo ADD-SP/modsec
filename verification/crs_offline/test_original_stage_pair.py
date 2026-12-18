@@ -7,6 +7,7 @@ from pathlib import Path
 from original_stage_pair import (SourceError, _expectation_result, materialize_test,
                                  read_inventory)
 from paired_report import _assertions
+from inventory import inventory as generate_inventory
 
 
 def stage(index, source_input, expectation=None, expectation_present=True):
@@ -75,23 +76,48 @@ class OriginalStagePairTests(unittest.TestCase):
     def test_source_binding_checks_manifest_hash_original_bytes_and_stage_identity(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            original = b"tests:\n- test_id: 1\n  stages: []\n"
+            original = b"tests:\n  - test_id: 1\n    stages:\n      - input:\n          method: GET\n          uri: /\n"
             digest = hashlib.sha256(original).hexdigest()
             (root / "fixture.yaml").write_bytes(original)
-            identity = {"path": "fixture.yaml", "sha256": digest, "ordinal": 0}
-            stage_identity = {**identity, "stage_ordinal": 0}
-            inventory = {"root": str(root), "files": [{"path": "fixture.yaml", "sha256": digest,
-                "status": "parsed", "tests": [{"identity": identity, "test_id": 1,
-                "stages": [{"identity": stage_identity, "ordinal": 0}]}]}]}
+            inventory = generate_inventory(root)
             manifest = root / "inventory.json"
-            manifest.write_text(json.dumps(inventory))
+            manifest.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + "\n")
             loaded, selected = read_inventory(manifest, root, "fixture.yaml", 0,
                                                hashlib.sha256(manifest.read_bytes()).hexdigest())
             self.assertEqual(loaded, inventory)
-            self.assertEqual(selected["identity"], identity)
+            self.assertEqual(selected["identity"]["ordinal"], 0)
             manifest.write_text(json.dumps({**inventory, "files": []}))
             with self.assertRaisesRegex(SourceError, "inventory SHA-256 mismatch"):
                 read_inventory(manifest, root, "fixture.yaml", 0, "0" * 64)
+            changed = json.dumps({**inventory, "files": []})
+            manifest.write_text(changed)
+            with self.assertRaisesRegex(SourceError, "file set differs"):
+                read_inventory(manifest, root, "fixture.yaml", 0,
+                               hashlib.sha256(changed.encode()).hexdigest())
+            tampered = json.loads(json.dumps(inventory))
+            tampered["files"][0]["tests"][0]["stages"][0]["input"]["uri"] = "/tampered"
+            encoded = json.dumps(tampered, ensure_ascii=False, indent=2).encode() + b"\n"
+            manifest.write_bytes(encoded)
+            with self.assertRaisesRegex(SourceError, "input differs.*quarantined"):
+                read_inventory(manifest, root, "fixture.yaml", 0,
+                               hashlib.sha256(encoded).hexdigest())
+
+    def test_yaml_literal_block_semantics_bind_without_normalization(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "fixture.yaml").write_text(
+                "tests:\n  - test_id: 1\n    stages:\n      - input:\n          method: POST\n          uri: /\n          data: |\n            first\n\n            second\n")
+            original_semantics = generate_inventory(root)
+            original_semantics["files"][0]["tests"][0]["stages"][0]["input"]["data"] = "first\n\nsecond\n"
+            encoded = json.dumps(original_semantics, ensure_ascii=False, indent=2).encode() + b"\n"
+            manifest = root / "inventory.json"
+            manifest.write_bytes(encoded)
+            loaded, selected = read_inventory(
+                manifest, root, "fixture.yaml", 0,
+                hashlib.sha256(encoded).hexdigest())
+            self.assertEqual(loaded, original_semantics)
+            self.assertEqual(selected["stages"][0]["input"]["data"],
+                             "first\n\nsecond\n")
 
 
 if __name__ == "__main__":

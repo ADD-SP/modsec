@@ -25,6 +25,7 @@ from source_provenance import inspect as inspect_source_provenance
 
 
 INVENTORY_SHA256 = "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391"
+DISPUTED_IDENTITIES_SHA256 = "1f8190db0591643c517f72b937c6315f916510a0c72d1a6da231b176b68703da"
 HOST_REFERENCE_FILES = (
     "/opt/crs-reference/src/go-ftw-2.3.0/test/defaults.go",
     "/opt/crs-reference/src/go-ftw-2.3.0/test/types.go",
@@ -67,6 +68,38 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
         raise SourceError("invalid inventory JSON") from error
     if not isinstance(inventory, dict) or inventory.get("root") != str(source_root):
         raise SourceError("inventory root does not match selected source root")
+    # Bind the historical inventory to the current official fixture tree. The
+    # parser's current output may differ from the pinned original inventory;
+    # compare identities and expectations globally, but allow execution only
+    # for selected stages whose original input is byte-for-byte unchanged.
+    try:
+        from inventory import inventory as generate_inventory
+        current = generate_inventory(source_root)
+    except (OSError, ValueError) as error:
+        raise SourceError("could not regenerate complete source inventory") from error
+    historical_rows = {row.get("path"): row for row in inventory.get("files", [])
+                       if isinstance(row, dict)}
+    current_rows = {row.get("path"): row for row in current.get("files", [])
+                    if isinstance(row, dict)}
+    if len(historical_rows) != len(inventory.get("files", [])) or historical_rows.keys() != current_rows.keys():
+        raise SourceError("historical inventory file set differs from current official fixture tree")
+    for name, old_row in historical_rows.items():
+        fresh = current_rows[name]
+        if old_row.get("sha256") != fresh.get("sha256"):
+            raise SourceError(f"official fixture bytes changed since pinned inventory: {name}")
+        old_tests, fresh_tests = old_row.get("tests"), fresh.get("tests")
+        if not isinstance(old_tests, list) or not isinstance(fresh_tests, list) or len(old_tests) != len(fresh_tests):
+            raise SourceError(f"test identity count changed since pinned inventory: {name}")
+        for old_test, fresh_test in zip(old_tests, fresh_tests):
+            if (old_test.get("identity") != fresh_test.get("identity") or
+                    old_test.get("test_id") != fresh_test.get("test_id") or
+                    len(old_test.get("stages", [])) != len(fresh_test.get("stages", []))):
+                raise SourceError(f"test/stage identities changed since pinned inventory: {name}")
+            for old_stage, fresh_stage in zip(old_test["stages"], fresh_test["stages"]):
+                if (old_stage.get("identity") != fresh_stage.get("identity") or
+                        old_stage.get("expectation_present") != fresh_stage.get("expectation_present") or
+                        old_stage.get("expectation") != fresh_stage.get("expectation")):
+                    raise SourceError(f"stage identity/expectation changed since pinned inventory: {name}")
     matches = [row for row in inventory.get("files", [])
                if isinstance(row, dict) and row.get("path") == source_path]
     if len(matches) != 1 or matches[0].get("status") != "parsed":
@@ -97,6 +130,20 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
                 stage_identity.get("ordinal") != ordinal or
                 stage_identity.get("stage_ordinal") != index or stage.get("ordinal") != index):
             raise SourceError("stage identity/order mismatch")
+        quarantine_path = Path(__file__).with_name("disputed_inventory_identities.json")
+        quarantine_bytes = quarantine_path.read_bytes()
+        if hashlib.sha256(quarantine_bytes).hexdigest() != DISPUTED_IDENTITIES_SHA256:
+            raise SourceError("disputed identity quarantine manifest digest mismatch")
+        quarantine = json.loads(quarantine_bytes)
+        quarantined = {
+            (item["path"], item["ordinal"], item["sha256"], item["stage_ordinal"])
+            for item in quarantine["identities"]
+        }
+        if (source_path, ordinal, actual_source_sha, index) in quarantined:
+            raise SourceError(f"historically disputed input remains quarantined: {source_path} test {ordinal} stage {index}")
+        fresh_stage = current_rows[source_path]["tests"][ordinal]["stages"][index]
+        if stage.get("input") != fresh_stage.get("input"):
+            raise SourceError(f"stage input differs from current parser output; quarantined: {source_path} test {ordinal} stage {index}")
     return inventory, test
 
 
@@ -424,8 +471,14 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                 and source_provenance.get("manifest_file_count", 0) > 0)
             if not provenance_verified:
                 holds.append("crs_source_tree_provenance_unverified")
-            if (detail["identity"].get("sha256") != pair["source"].get("sha256")
-                    or detail["identity"].get("path") != pair["source"].get("path")):
+            # The paired runner reports source identity per execution record;
+            # there is no top-level ``source`` object. Bind the materialized
+            # stage to that record rather than consulting a nonexistent field.
+            pair_identity = pair["records"][index].get("identity", {})
+            if (detail["identity"].get("sha256") != pair_identity.get("sha256")
+                    or detail["identity"].get("path") != pair_identity.get("path")
+                    or detail["identity"].get("ordinal") != pair_identity.get("ordinal")
+                    or detail["identity"].get("stage_ordinal") != pair_identity.get("stage_ordinal")):
                 holds.append("selected_original_file_identity_not_bound_to_pair")
             comparisons = ["engine_stage_vs_explicit_rust_ordered_ids",
                            "all_six_phase_returns", "ordered_stored_rule_message_snapshots"]
@@ -472,6 +525,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                          "dispatch": "executed_but_observation_unavailable",
                          "holds": detail["hold_reasons"] + ["complete stored-channel trace unavailable"]}
                         for detail in details]
+    crs_root = source_root.parents[2] if source_root.parts[-3:] == ("tests", "regression", "tests") else source_root
     result = {"schema": "crs-original-stage-pair/1",
         "manifest": {"path": str(manifest_path), "sha256": hashlib.sha256(manifest_bytes).hexdigest(),
                      "expected_sha256": INVENTORY_SHA256},
