@@ -8,3 +8,7 @@ The regression uses only synthetic fruit labels and local `Request` arguments. R
 
 Parser behavior: the generated parser recognizes one statement with a non-empty static tag literal and one ordinary additional target, accepting single- or double-quoted operands and normal whitespace. Parsing does not imply execution; unsupported forms fail explicitly.
 
+
+## Positive selector lists
+
+For ordinary non-`TX` request rules, a ByTag target list may contain multiple positive named selectors from `ARGS`, `ARGS_GET`, and `ARGS_POST`. Each item is appended in source order, so existing targets remain active and candidate ordering follows the declared list. Lists containing a whole collection, exclusions mixed with additions, other variable families, or rules with unsupported target representations remain rejected. This bounded implementation does not infer support for ByMsg lists or scalar/TX targets.
