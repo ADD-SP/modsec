@@ -16,13 +16,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     println!("load\t1");
     let headers = [
-        Header::new(b"Content-Type", b"application/x-www-form-urlencoded"),
-        Header::new(b"X-Apple", b"red"),
-        Header::new(b"X-Pear", b"green"),
-        Header::new(b"apple", b"red"),
-        Header::new(b"Cookie", b"apple=red; pear=green"),
+        Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        Header {
+            name: b"X-Apple",
+            value: b"red",
+        },
+        Header {
+            name: b"X-Pear",
+            value: b"green",
+        },
+        Header {
+            name: b"apple",
+            value: b"red",
+        },
+        Header {
+            name: b"Cookie",
+            value: b"apple=red; pear=green",
+        },
     ];
-    let response = [Header::new(b"Content-Type", b"text/plain")];
+    let response = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
     for fresh in 0..2 {
         println!("transaction\t{fresh}");
         let mut tx = rules.transaction(

@@ -1,0 +1,442 @@
+[
+  {
+    "name": "original",
+    "input": "00.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/00.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t403\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t403\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\n",
+      "stderr": ""
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/00.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 403, rule_id: 289302 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 403, rule_id: 289302 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "pass_redirect__local-safe_drop",
+    "input": "01.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/01.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t403\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t403\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\n",
+      "stderr": ""
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/01.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 403, rule_id: 289302 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 403, rule_id: 289302 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "drop_redirect__local-safe",
+    "input": "02.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/02.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t302\t1\t2f6c6f63616c2d73616665\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t302\t1\t2f6c6f63616c2d73616665\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\n",
+      "stderr": ""
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/02.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tRedirect { status: 302, rule_id: 289302, path: \"/local-safe\" }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tRedirect { status: 302, rule_id: 289302, path: \"/local-safe\" }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "redirect__local-safe_pass",
+    "input": "03.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/03.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\n",
+      "stderr": ""
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/03.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "drop_pass",
+    "input": "04.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/04.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\n",
+      "stderr": ""
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/04.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "pass_drop",
+    "input": "05.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/05.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t403\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t403\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\n",
+      "stderr": ""
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/05.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 403, rule_id: 289302 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 403, rule_id: 289302 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tNone\ncount\tNone\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-6",
+    "input": "06.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/06.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t418\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t418\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/06.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980610.748315\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980610.748315\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/06.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980665.499577\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980665.499577\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/06.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 418, rule_id: 83100 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 418, rule_id: 83100 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-7",
+    "input": "07.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/07.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t418\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t418\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/07.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980678.490762\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980678.490762\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/07.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980636.717654\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980636.717654\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/07.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 418, rule_id: 83100 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 418, rule_id: 83100 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-8",
+    "input": "08.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/08.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t409\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t409\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/08.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980654.113126\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980654.113126\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/08.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"17975898060.859478\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"17975898060.859478\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/08.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 409, rule_id: 83100 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 409, rule_id: 83100 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-9",
+    "input": "09.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/09.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t409\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t409\t1\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/09.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980668.141182\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980668.141182\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/09.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"17975898069.504432\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"17975898069.504432\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/09.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 409, rule_id: 83100 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tDeny { status: 409, rule_id: 83100 }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-10",
+    "input": "10.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/10.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t307\t1\t2f6c6f63616c2d73616665\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t307\t1\t2f6c6f63616c2d73616665\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/10.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980619.625666\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980619.625666\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/10.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980675.674910\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980675.674910\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/10.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tRedirect { status: 307, rule_id: 83100, path: \"/local-safe\" }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tRedirect { status: 307, rule_id: 83100, path: \"/local-safe\" }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-11",
+    "input": "11.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/11.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t307\t1\t2f6c6f63616c2d73616665\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t1\t307\t1\t2f6c6f63616c2d73616665\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/11.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980684.894298\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980684.894298\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/11.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980617.819687\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980617.819687\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/11.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tRedirect { status: 307, rule_id: 83100, path: \"/local-safe\" }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tRedirect { status: 307, rule_id: 83100, path: \"/local-safe\" }\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-12",
+    "input": "12.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/12.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/12.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980698.552555\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980698.552555\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/12.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980640.653573\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980640.653573\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/12.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-13",
+    "input": "13.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/13.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/13.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980616.884523\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980616.884523\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/13.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980612.402780\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980612.402780\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/13.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-14",
+    "input": "14.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/14.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/14.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980692.057686\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980692.057686\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/14.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980678.121623\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980678.121623\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/14.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-15",
+    "input": "15.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/15.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/15.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980687.672663\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980687.672663\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/15.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980676.613731\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980676.613731\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/15.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-16",
+    "input": "16.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/16.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/16.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980664.424521\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980664.424521\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/16.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980688.716457\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980688.716457\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/16.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-17",
+    "input": "17.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/17.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/17.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980651.700061\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980651.700061\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/17.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980610.850777\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980610.850777\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/17.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-18",
+    "input": "18.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/18.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/18.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980716.354183\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980716.354183\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/18.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980722.720912\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980722.720912\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/18.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "default-19",
+    "input": "19.rules",
+    "native": {
+      "command": [
+        "/tmp/secaction-native",
+        "/tmp/secaction-pairs/19.rules"
+      ],
+      "exit": 0,
+      "stdout": "version\tModSecurity v3.0.17 (Linux)\nload\t1\ntransaction\t0\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\ntransaction\t1\nstage\tconnection\t1\t0\t200\t0\t\nstage\turi\t1\t0\t200\t0\t\nstage\trequest_headers\t1\t0\t200\t0\t\nstage\trequest_body\t1\t0\t200\t0\t\nstage\tresponse_headers\t1\t0\t200\t0\t\nstage\tresponse_body\t1\t0\t200\t0\t\nstage\tlogging\t1\t0\t200\t0\t\nmessage\t83101\tfruit=pear;count=1\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/19.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980731.976448\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980731.976448\"]\nServer log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file \"/tmp/secaction-pairs/19.rules\"] [line \"4\"] [id \"83101\"] [rev \"\"] [msg \"fruit=pear;count=1\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980743.910988\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179758980743.910988\"]\n"
+    },
+    "rust": {
+      "command": [
+        "/workspace/target/debug/examples/secaction_order",
+        "/tmp/secaction-pairs/19.rules"
+      ],
+      "exit": 0,
+      "stdout": "load\t1\ntransaction\t0\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\ntransaction\t1\nstage\tconnection\tContinue\nstage\trequest_headers\tContinue\nstage\trequest_body\tContinue\nstage\tresponse_headers\tContinue\nstage\tresponse_body\tContinue\nstage\tlogging\tContinue\nfruit\tSome([112, 101, 97, 114])\ncount\tSome([49])\nmessage\t83101\tSome(\"fruit=pear;count=1\")\n",
+      "stderr": ""
+    }
+  }
+]

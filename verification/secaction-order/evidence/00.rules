@@ -1,0 +1,6 @@
+SecRuleEngine On
+SecRule ARGS "@streq red" "id:289301,phase:1,pass,log,msg:Orchard,tag:Orchard,setvar:TX.hit=red"
+SecRuleUpdateTargetById 289301 "!ARGS:/^ApP/"
+SecRuleUpdateTargetByMsg "Orchard" "!ARGS:pear"
+SecRuleUpdateTargetByTag "Orchard" "!ARGS_GET:apple"
+SecAction "id:289302,phase:1,pass,log,redirect:/local-safe,drop"

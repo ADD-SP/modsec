@@ -1,0 +1,19 @@
+load	1
+transaction	0
+stage	connection	Continue
+stage	request_headers	Deny { status: 403, rule_id: 289302 }
+stage	request_body	Continue
+stage	response_headers	Continue
+stage	response_body	Continue
+stage	logging	Continue
+fruit	None
+count	None
+transaction	1
+stage	connection	Continue
+stage	request_headers	Deny { status: 403, rule_id: 289302 }
+stage	request_body	Continue
+stage	response_headers	Continue
+stage	response_body	Continue
+stage	logging	Continue
+fruit	None
+count	None
