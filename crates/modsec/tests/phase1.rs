@@ -2446,16 +2446,10 @@ fn malformed_expanded_regex_does_not_abort_phase_execution() {
             .unwrap();
         let mut tx = rules.transaction(Request::new("GET"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert_eq!(
-            tx.tx_get("after").unwrap().as_deref(),
-            Some(b"yes".as_slice())
-        );
+        assert_eq!(tx.tx_get("after").unwrap(), Some(b"yes".to_vec()));
         let mut next = rules.transaction(Request::new("POST"));
         assert_eq!(next.process_request_headers().unwrap(), Outcome::Continue);
-        assert_eq!(
-            next.tx_get("after").unwrap().as_deref(),
-            Some(b"yes".as_slice())
-        );
+        assert_eq!(next.tx_get("after").unwrap(), Some(b"yes".to_vec()));
     }
 }
 
