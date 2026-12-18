@@ -1,0 +1,64 @@
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-all.conf
+load=ok
+fresh=0 headers=Ok(Continue)
+messages=[]
+fresh=1 headers=Ok(Continue)
+messages=[]
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-exact.conf
+load=ok
+fresh=0 headers=Ok(Continue)
+messages=[]
+fresh=1 headers=Ok(Continue)
+messages=[]
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-list.conf
+load=ok
+fresh=0 headers=Ok(Continue)
+messages=[]
+fresh=1 headers=Ok(Continue)
+messages=[]
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-malformed.conf
+load=error kind=Syntax error=line 3: invalid target name regex: PCRE2: error compiling pattern at offset 1: missing terminating ] for character class
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-none.conf
+load=ok
+fresh=0 headers=Ok(Continue)
+messages=[281601]
+fresh=1 headers=Ok(Continue)
+messages=[281601]
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Id-pattern.conf
+load=ok
+fresh=0 headers=Ok(Continue)
+messages=[]
+fresh=1 headers=Ok(Continue)
+messages=[]
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-all.conf
+load=error kind=Unsupported error=line 3: only one positive named argument, REQUEST_HEADERS, RESOURCE or literal TX selector is supported for SecRuleUpdateTargetByMsg
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-exact.conf
+load=error kind=Unsupported error=line 3: only one positive named argument, REQUEST_HEADERS, RESOURCE or literal TX selector is supported for SecRuleUpdateTargetByMsg
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-list.conf
+load=error kind=Unsupported error=line 3: only one positive named argument, REQUEST_HEADERS, RESOURCE or literal TX selector is supported for SecRuleUpdateTargetByMsg
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-malformed.conf
+load=error kind=Unsupported error=line 3: only one positive named argument, REQUEST_HEADERS, RESOURCE or literal TX selector is supported for SecRuleUpdateTargetByMsg
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-none.conf
+load=ok
+fresh=0 headers=Ok(Continue)
+messages=[281601]
+fresh=1 headers=Ok(Continue)
+messages=[281601]
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Msg-pattern.conf
+load=error kind=Unsupported error=line 3: only one positive named argument, REQUEST_HEADERS, RESOURCE or literal TX selector is supported for SecRuleUpdateTargetByMsg
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-all.conf
+load=error kind=Unsupported error=line 3: only one positive argument selector is supported for SecRuleUpdateTargetByTag
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-exact.conf
+load=error kind=Unsupported error=line 3: only one positive argument selector is supported for SecRuleUpdateTargetByTag
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-list.conf
+load=error kind=Unsupported error=line 3: only one positive argument selector is supported for SecRuleUpdateTargetByTag
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-malformed.conf
+load=error kind=Unsupported error=line 3: only one positive argument selector is supported for SecRuleUpdateTargetByTag
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-none.conf
+load=ok
+fresh=0 headers=Ok(Continue)
+messages=[281601]
+fresh=1 headers=Ok(Continue)
+messages=[281601]
+CASE verification/gaps/LOAD-TARGET-EXCLUSION-001/Tag-pattern.conf
+load=error kind=Unsupported error=line 3: only one positive argument selector is supported for SecRuleUpdateTargetByTag
