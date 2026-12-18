@@ -1,5 +1,9 @@
 """Known-answer/fault controls on inert synthetic data; no client execution."""
 import copy
+import contextlib
+import io
+import tempfile
+from unittest.mock import patch
 import json
 from pathlib import Path
 import struct
@@ -179,6 +183,34 @@ class AssociationTests(unittest.TestCase):
         self.assertEqual(first['producers']['native']['result'], 'pass')
         self.assertEqual(first['producers']['rust']['result'], 'fail')
         self.assertEqual(first['local_callback_agreement'], 'different')
+
+    def test_malformed_envelopes_remain_held(self):
+        bindings, report = evidence()
+        for value in ([], None, {'schema': 'other'}):
+            self.assertIsNotNone(score(SOURCE, 'synthetic.yaml', bindings, value)['association_fault'])
+        for field, value in (('clients', []), ('clients', {'native': []}), ('records', [None, None])):
+            bad = copy.deepcopy(report)
+            bad[field] = value
+            self.assertIsNotNone(score(SOURCE, 'synthetic.yaml', bindings, bad)['association_fault'])
+
+    def test_cli_archives_scores_and_reports_bad_json_without_execution(self):
+        from original_predicates import main
+        bindings, report = evidence()
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = [Path(tmp) / name for name in ('source.yaml', 'bindings.json', 'execution.json')]
+            paths[0].write_bytes(SOURCE)
+            paths[1].write_text(json.dumps(bindings))
+            paths[2].write_text(json.dumps(report))
+            argv = ['original_predicates.py', *map(str, paths), '--source-path', 'synthetic.yaml']
+            output = io.StringIO()
+            with patch.object(sys, 'argv', argv), contextlib.redirect_stdout(output):
+                main()
+            self.assertEqual(json.loads(output.getvalue())['rows'][0]['producers']['native']['result'], 'pass')
+            paths[2].write_text('{"input": 1, "input": 2}')
+            output = io.StringIO()
+            with patch.object(sys, 'argv', argv), contextlib.redirect_stdout(output):
+                main()
+            self.assertIn('duplicate JSON key', json.loads(output.getvalue())['input_fault'])
 
     def test_duplicate_json_keys_rejected(self):
         from original_predicates import unique

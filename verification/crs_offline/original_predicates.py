@@ -26,7 +26,7 @@ def mapping(node):
         raise ValueError('expected tagged mapping')
     result = {}
     for key, value in node['entries']:
-        if key.get('tag') != PREFIX + 'str' or key.get('kind') != 'scalar' or key['value'] in result:
+        if not isinstance(key, dict) or key.get('tag') != PREFIX + 'str' or key.get('kind') != 'scalar' or key['value'] in result:
             raise ValueError('invalid/duplicate mapping key')
         result[key['value']] = value
     return result
@@ -78,7 +78,7 @@ def evaluate(present, original, *, log_ids=None, host_status=None):
                     continue
                 try:
                     if name.endswith('_ids'):
-                        if value.get('kind') != 'sequence' or value.get('tag') != PREFIX + 'seq':
+                        if not isinstance(value, dict) or value.get('kind') != 'sequence' or value.get('tag') != PREFIX + 'seq':
                             raise ValueError('plural predicate requires a sequence')
                         ids = [integer(v) for v in value['items']]
                     else:
@@ -128,6 +128,8 @@ def verdict(assertions):
 
 def unpack(blob):
     """Verify stored blob length and digest before using any decoded bytes."""
+    if not isinstance(blob, dict):
+        raise ValueError('stored blob must be a mapping')
     raw = base64.b64decode(blob['base64'], validate=True)
     if type(blob.get('size')) is not int or blob['size'] != len(raw) or blob.get('sha256') != hashlib.sha256(raw).hexdigest():
         raise ValueError('stored blob size/hash mismatch')
@@ -268,7 +270,7 @@ def score(source, source_path, bindings, execution):
     fault = None
     observed = {}
     try:
-        if execution.get('schema') != 'explicit-execution-v1':
+        if not isinstance(execution, dict) or execution.get('schema') != 'explicit-execution-v1':
             raise ValueError('unsupported stored execution schema')
         inputs = json.loads(unpack(execution['input']), object_pairs_hook=unique)
         if canonical(inputs) != canonical(records) or not records:
@@ -285,13 +287,17 @@ def score(source, source_path, bindings, execution):
         if not isinstance(receipts, list) or len(receipts) != len(records):
             raise ValueError('source-to-execution mapping missing/extra')
         for i, (receipt, record) in enumerate(zip(receipts, records)):
-            if (type(receipt.get('source_ordinal')) is not int or receipt['source_ordinal'] != i or
+            if (not isinstance(receipt, dict) or type(receipt.get('source_ordinal')) is not int or receipt['source_ordinal'] != i or
                     type(receipt.get('execution_ordinal')) is not int or receipt['execution_ordinal'] != i or
                     canonical(receipt.get('identity')) != canonical(record['identity']) or
                     receipt.get('dispatch') != 'observed'):
                 raise ValueError('source-to-execution association incomplete/reordered')
         for producer in ('native', 'rust'):
+            if not isinstance(execution.get('clients'), dict):
+                raise ValueError('stored clients must be a mapping')
             client = execution['clients'][producer]
+            if not isinstance(client, dict):
+                raise ValueError('stored client must be a mapping')
             if type(client.get('returncode')) is not int or client['returncode'] != 0 or client.get('dispatch') != 'observed':
                 raise ValueError(producer + ' process incomplete/failed')
             unpack(client['stderr'])
