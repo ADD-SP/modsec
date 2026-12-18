@@ -1775,7 +1775,8 @@ impl TransactionState {
             if let Some(separator) = reference_bytes
                 .iter()
                 .position(|byte| *byte == b':' || *byte == b'.')
-                && reference_bytes[..separator].eq_ignore_ascii_case(b"REQUEST_COOKIES")
+                && (reference_bytes[..separator].eq_ignore_ascii_case(b"REQUEST_COOKIES")
+                    || reference_bytes[..separator].eq_ignore_ascii_case(b"MULTIPART_FILENAME"))
             {
                 let key = &reference_bytes[separator + 1..];
                 if key.is_empty() || request.is_none() {
@@ -1783,7 +1784,8 @@ impl TransactionState {
                 }
                 let request =
                     request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
-                let mut selector = b"REQUEST_COOKIES:".to_vec();
+                let mut selector = reference_bytes[..separator].to_ascii_uppercase();
+                selector.push(b':');
                 selector.extend_from_slice(key);
                 let values = crate::RequestVariables::try_resolve(request, &selector)
                     .map_err(|source| StateError::VariableResolution {
