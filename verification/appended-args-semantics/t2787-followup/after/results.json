@@ -1,0 +1,362 @@
+[
+  {
+    "name": "reduced-name-multi-two",
+    "uri": "/grove?aster=pear&birch=fig",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-name-multi-two.conf",
+        "/grove?aster=pear&birch=fig",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-name-multi-two.conf",
+        "/grove?aster=pear&birch=fig",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": false
+  },
+  {
+    "name": "reduced-name-multi-one",
+    "uri": "/grove?aster=pear",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-name-multi-one.conf",
+        "/grove?aster=pear",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-name-multi-one.conf",
+        "/grove?aster=pear",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": false
+  },
+  {
+    "name": "reduced-name-multi-case",
+    "uri": "/grove?Aster=pear&aster=plum&birch=fig",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-name-multi-case.conf",
+        "/grove?Aster=pear&aster=plum&birch=fig",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-name-multi-case.conf",
+        "/grove?Aster=pear&aster=plum&birch=fig",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": false
+  },
+  {
+    "name": "reduced-name-multi-negative",
+    "uri": "/grove?fern=plain",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-name-multi-negative.conf",
+        "/grove?fern=plain",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-name-multi-negative.conf",
+        "/grove?fern=plain",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "reduced-value-append-overlap",
+    "uri": "/grove?bed_a=pear",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-value-append-overlap.conf",
+        "/grove?bed_a=pear",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-value-append-overlap.conf",
+        "/grove?bed_a=pear",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "reduced-value-append-absent",
+    "uri": "/grove?bed_a=pear",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-value-append-absent.conf",
+        "/grove?bed_a=pear",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-value-append-absent.conf",
+        "/grove?bed_a=pear",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "reduced-value-append-disjoint",
+    "uri": "/grove?bed_a=pear&extra=fig",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-value-append-disjoint.conf",
+        "/grove?bed_a=pear&extra=fig",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-value-append-disjoint.conf",
+        "/grove?bed_a=pear&extra=fig",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "reduced-value-append-negative",
+    "uri": "/grove?other=plain",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-value-append-negative.conf",
+        "/grove?other=plain",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-value-append-negative.conf",
+        "/grove?other=plain",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "reduced-identity-case-order",
+    "uri": "/grove?EXTRA=Fig&extra=Plum",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-case-order.conf",
+        "/grove?EXTRA=Fig&extra=Plum",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-case-order.conf",
+        "/grove?EXTRA=Fig&extra=Plum",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "reduced-identity-id-spelling",
+    "uri": "/grove?EXTRA=Fig",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-id-spelling.conf",
+        "/grove?EXTRA=Fig",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-id-spelling.conf",
+        "/grove?EXTRA=Fig",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "reduced-identity-msg-spelling-control",
+    "uri": "/grove?EXTRA=Fig",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-msg-spelling-control.conf",
+        "/grove?EXTRA=Fig",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-msg-spelling-control.conf",
+        "/grove?EXTRA=Fig",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "reduced-identity-negative",
+    "uri": "/grove?other=plain",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-negative.conf",
+        "/grove?other=plain",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-negative.conf",
+        "/grove?other=plain",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "own-literal-order",
+    "uri": "/grove?extra=Plum&EXTRA=Fig&extra=Pear",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-case-order.conf",
+        "/grove?extra=Plum&EXTRA=Fig&extra=Pear",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-case-order.conf",
+        "/grove?extra=Plum&EXTRA=Fig&extra=Pear",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "own-literal-interleaved",
+    "uri": "/grove?extra=Plum&bed_a=Pear&EXTRA=Fig&extra=Quince",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-case-order.conf",
+        "/grove?extra=Plum&bed_a=Pear&EXTRA=Fig&extra=Quince",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-case-order.conf",
+        "/grove?extra=Plum&bed_a=Pear&EXTRA=Fig&extra=Quince",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  },
+  {
+    "name": "own-literal-empty",
+    "uri": "/grove?EXTRA=&extra=Plum",
+    "body": "",
+    "commands": [
+      [
+        "/tmp/t2787-evidence/native",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-case-order.conf",
+        "/grove?EXTRA=&extra=Plum",
+        ""
+      ],
+      [
+        "/tmp/t2787-evidence/rust-current",
+        "/workspace/verification/appended-args-semantics/t2787-followup/reduced-identity-case-order.conf",
+        "/grove?EXTRA=&extra=Plum",
+        ""
+      ]
+    ],
+    "exits": {
+      "native": 0,
+      "rust": 0
+    },
+    "equal": true
+  }
+]

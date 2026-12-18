@@ -1,0 +1,197 @@
+[
+  {
+    "enabled": 1,
+    "title": "host continuation after intervention",
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,deny,status:403\""
+    ],
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "update whole-argument regex exclusion on ARGS_NAMES",
+    "request": {
+      "method": "GET",
+      "uri": "/?xxxyyy=value",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateTargetById 1 \"!ARGS:/xxx/\"",
+      "SecRule ARGS_NAMES \"@contains yyy\" \"id:1,phase:2,deny,status:403\""
+    ],
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "update action missing allow",
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 81 \"allow\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,deny\""
+    ],
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "update action missing pass",
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 81 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,deny\""
+    ],
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "update action missing redirect",
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 81 \"redirect:'https://fruit.invalid/'\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,deny\""
+    ],
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "absolute redirect load contract",
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:81,phase:1,redirect:'https://fruit.invalid/'\""
+    ],
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "drop load contract",
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:81,phase:1,drop\""
+    ],
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "update message exclusion collection",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateTargetByMsg fruit !ARGS",
+      "SecRule ARGS \"@streq pear\" \"id:81,phase:1,pass,msg:'fruit'\""
+    ],
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "update tag exclusion collection",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateTargetByTag fruit !ARGS",
+      "SecRule ARGS \"@streq pear\" \"id:81,phase:1,pass,tag:'fruit'\""
+    ],
+    "expected": {
+      "http_code": 200
+    }
+  }
+]
