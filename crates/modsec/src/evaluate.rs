@@ -2071,6 +2071,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
+                                            urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
                                             request_body_error_message,
@@ -2136,6 +2137,7 @@ pub(super) fn request_headers(
                                         pcre_error: state.pcre_error(),
                                         pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                         request_body_error: state.request_body_error(),
+                                        urlencoded_error: state.urlencoded_error(),
                                         request_body_processor_error: state
                                             .request_body_processor_error(),
                                         request_body_error_message,
@@ -3857,6 +3859,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
+                                            urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
                                             request_body_error_message,

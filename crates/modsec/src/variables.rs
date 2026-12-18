@@ -83,6 +83,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "MSC_PCRE_ERROR",
         "MSC_PCRE_LIMITS_EXCEEDED",
         "REQBODY_ERROR",
+        "URLENCODED_ERROR",
         "REQBODY_PROCESSOR_ERROR",
         "REQBODY_ERROR_MSG",
         "REQBODY_PROCESSOR_ERROR_MSG",
@@ -188,6 +189,7 @@ pub(crate) struct RequestVariableContext<'a> {
     pub(crate) pcre_error: bool,
     pub(crate) pcre_limits_exceeded: bool,
     pub(crate) request_body_error: Option<bool>,
+    pub(crate) urlencoded_error: bool,
     pub(crate) request_body_processor_error: Option<bool>,
     pub(crate) request_body_error_message: Option<&'a str>,
     pub(crate) request_body_processor_error_message: Option<&'a str>,
@@ -251,6 +253,13 @@ impl RequestVariables {
                 pcre_error: false,
                 pcre_limits_exceeded: false,
                 request_body_error: Some(false),
+                urlencoded_error: request
+                    .uri()
+                    .iter()
+                    .position(|byte| *byte == b'?')
+                    .is_some_and(|index| {
+                        crate::fields::urlencoded_error(&request.uri()[index + 1..], b'&')
+                    }),
                 request_body_processor_error: None,
                 request_body_error_message: None,
                 request_body_processor_error_message: Some(""),
@@ -461,6 +470,7 @@ impl RequestVariables {
             } else {
                 b"0"
             }),
+            b"URLENCODED_ERROR" => one(if context.urlencoded_error { b"1" } else { b"0" }),
             b"REQBODY_ERROR" => one(match context.request_body_error {
                 Some(true) => b"1",
                 Some(false) => b"0",

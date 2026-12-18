@@ -2624,6 +2624,12 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
+        if let Some(index) = request.uri().iter().position(|byte| *byte == b'?') {
+            state.record_urlencoded_error(fields::urlencoded_error(
+                &request.uri()[index + 1..],
+                self.argument_separator,
+            ));
+        }
         state.geo_database = self.geo_database.clone();
         let mut transaction = Transaction {
             ruleset: self,
@@ -7578,6 +7584,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // typed field accessors: None is unavailable, while an empty protocol
         // is a present value. Status is exposed as decimal ASCII for the
         // ordinary SecLang scalar representation; protocol remains raw bytes.
+        if upper == b"URLENCODED_ERROR" {
+            return Ok(Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(if self.state.urlencoded_error() {
+                    b"1"
+                } else {
+                    b"0"
+                }),
+            }]));
+        }
         if upper == b"RESPONSE_STATUS" {
             return Ok(self.request.response_status().map(|status| {
                 vec![VariableValue {
@@ -8376,6 +8392,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
+            self.state.record_urlencoded_error(fields::urlencoded_error(
+                decision.inspected_body(),
+                self.ruleset.argument_separator,
+            ));
             match crate::fields::parse_form_with_separator(
                 decision.inspected_body(),
                 FormLimits {

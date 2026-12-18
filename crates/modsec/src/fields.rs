@@ -750,6 +750,37 @@ pub(crate) fn parse_query_with_origins(
     Ok((Some(arguments), origins))
 }
 
+// Native extractArguments resets its invalid-encoding counter for each
+// component, then inspects it after decoding the value. Malformed names alone
+// therefore do not set URLENCODED_ERROR. Inspect raw bytes without allocating
+// or changing the existing non-strict decoder's output.
+pub(crate) fn urlencoded_error(input: &[u8], separator: u8) -> bool {
+    input.split(|byte| *byte == separator).any(|field| {
+        let Some(equal) = field.iter().position(|byte| *byte == b'=') else {
+            return false;
+        };
+        let value = &field[equal + 1..];
+        let mut index = 0;
+        while index < value.len() {
+            if value[index] == b'%' {
+                if value
+                    .get(index + 1)
+                    .is_none_or(|byte| !byte.is_ascii_hexdigit())
+                    || value
+                        .get(index + 2)
+                        .is_none_or(|byte| !byte.is_ascii_hexdigit())
+                {
+                    return true;
+                }
+                index += 3;
+            } else {
+                index += 1;
+            }
+        }
+        false
+    })
+}
+
 fn parse_form_with_origins(
     body: &[u8],
     limits: FormLimits,

@@ -1937,6 +1937,7 @@ pub(super) fn compile(
                         "MSC_PCRE_ERROR",
                         "MSC_PCRE_LIMITS_EXCEEDED",
                         "REQBODY_ERROR",
+                        "URLENCODED_ERROR",
                         "REQBODY_PROCESSOR",
                         "REQBODY_PROCESSOR_ERROR",
                         "REQBODY_ERROR_MSG",
@@ -3165,6 +3166,7 @@ pub(super) fn compile(
                                     | "MSC_PCRE_ERROR"
                                     | "MSC_PCRE_LIMITS_EXCEEDED"
                                     | "REQBODY_ERROR"
+                                    | "URLENCODED_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
                                     | "INBOUND_DATA_ERROR"
                                     | "REQBODY_ERROR_MSG"

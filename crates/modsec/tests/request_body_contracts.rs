@@ -38,3 +38,6 @@ mod multipart_file_sizes;
 
 #[path = "request_body_contracts/form_error_state.rs"]
 mod form_error_state;
+
+#[path = "request_body_contracts/urlencoded_error.rs"]
+mod urlencoded_error;
