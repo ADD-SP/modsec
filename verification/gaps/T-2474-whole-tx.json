@@ -1,14 +1,30 @@
 {
   "id": "T2474-002",
   "category": "missing functionality",
-  "status": "open",
+  "status": "implemented; independent verification pending",
   "discovered_sha": "35edd5acd79b9e51ffdb0e0553ad7c517436b43a",
   "scope": "Whole TX collection as an ordinary string-operator target",
   "source": "v3.0.17 regression/misc.json zero-based ordinal 0, line 3",
   "input": "../ordinary-directive/record-rules.conf",
   "expected": "Native public loader accepts both original rules",
-  "actual": "Rust rejects line 3 with LoadErrorKind::Unsupported: unsupported variable",
+  "actual": "Current Rust public API accepts the original rules; independent reproduction also accepts and executes the ordinary whole-TX target cases below. The captured rejection predates the fix and is stale.",
   "evidence": "../ordinary-directive/rust-load-after.out",
   "related": "T2474-001",
-  "limits": "Load-only original. No original transactions or official test driver executed. Whole-TX evaluation is not implemented or claimed by this change."
+  "history": {
+    "stale_record_reason": "The gap was captured at discovered_sha. Ordinary whole-TX evaluation was implemented in a5280cd113fd19f55c58252f0736733122541042 (Evaluate ordinary whole TX collection targets through selected values; 2026-12-17 18:07:42 UTC). Its public regressions and native evidence are in that commit. Documentation/evidence was recorded in 30adf90c604fca58d3ea6cb2a55ffc27403f6887. Later semantic correction retained whole-TX bucket-group identity for actions in c090f0a22; final matched-candidate logdata in 9cd40edf84d73127ba0b09805ca42daabec6a778. Current checkout ce2ace480e65aad1dc8fee13a05b2c7f72cf98b9 contains these changes. The original stale rejection output remains preserved at ../ordinary-directive/rust-load-after.out."
+  },
+  "verification": {
+    "independent": false,
+    "sha": "ce2ace480e65aad1dc8fee13a05b2c7f72cf98b9",
+    "commands": [
+      "bash verification/ordinary-directive/reproduce.sh",
+      "g++ -std=c++17 verification/whole-tx/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/whole-tx-native",
+      "/tmp/whole-tx-native text verification/whole-tx/fruit.conf",
+      "/tmp/whole-tx-native text verification/whole-tx/boundary.conf",
+      "cargo test -p modsec --test label_semantics --locked"
+    ],
+    "results": "Original reproduction exited 0: native v3.0.17 and Rust accepted record-rules.conf; native fruit accepted all four configurations and matched expected fruit; Rust public API reported expected POST fruit matches, GET no fruit matches, POST matches again. Native fruit fixture loaded (8 directives) and yielded IDs [248002,248003,248005,248006,248007], [248008], then same POST IDs; matched data for pear and guava was TX:apple|pear and TX:plum|guava. Boundary fixture loaded (4 directives), POST yielded [248010,248011,248012], GET none, POST same IDs. Rust label_semantics ran 134 tests, 134 passed, including all five whole_tx tests for values/actions/later reads/isolation, empty and transformed values, invalid selectors/actions, multiple match/logdata, and bucket-group ordering. No full compatibility claim; broader action/capture/chain semantics are covered only to extent of existing focused test target, not independently compared here.",
+    "independent_verification_pending": "These are implementer-side reproductions; an independent reviewer/verification agent has not yet reviewed this updated evidence."
+  },
+  "limits": "Confirmed stale rejection. Reproduction is limited to these isolated fixtures, public APIs, transaction sequence and focused tests; no official regression driver, CRS, detector/security suite, or broad compatibility claim."
 }
