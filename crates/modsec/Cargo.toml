@@ -32,3 +32,7 @@ path = "../../verification/gaps/REQUEST-BODY-CHUNK-APPEND-001/t2885/rust-client.
 [[example]]
 name = "crs_body_effects"
 path = "../../verification/crs-body-effects/rust.rs"
+
+[[example]]
+name = "audit_missing_facts"
+path = "../../verification/audit-missing-facts/client.rs"
