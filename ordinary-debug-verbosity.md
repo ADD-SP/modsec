@@ -23,3 +23,19 @@ Acceptance and retention of all representable digit-only levels are implemented;
 Use `Engine.load("SecDebugLogLevel 9\n...")` with a line break before following directives, or `Engine.load_sources` with an ordered prelude source and rule source. The latter inserts a missing source-boundary LF. Both compile one immutable ruleset. Separate `Engine.load` calls are independent, not incremental mutation: loading the prelude and then loading rules separately does not carry its setting forward. `EngineConfig` registries and post-load host debug thresholds do not authorize or disable directive parsing. Explicit `SecDebugLog` still requests filesystem access and its errors are not suppressed. See `verification/gaps/DEBUG-PRELUDE-LOAD-001.md` for the release runner binding and bounded evidence.
 
 可使用 `Engine.load("SecDebugLogLevel 9\n...")`，在后续指令前保留换行；也可使用 `Engine.load_sources` 按顺序传入前置配置源和规则源，后者会在源边界补上缺失的 LF。两者均编译为一个不可变规则集。单独的 `Engine.load` 调用相互独立，并非增量修改：先加载前置配置，再单独加载规则，不会继承级别。`EngineConfig` 注册表与加载后的宿主调试阈值不是启用或禁用指令解析的权限。显式 `SecDebugLog` 仍请求文件系统访问，其错误不会被吞掉。发布版 runner 的绑定及有限证据见上述 Gap 记录。
+
+## Operator-bearing extension / 操作符信息扩展
+
+The category-only projection described above is now supplemented by live
+level-4 `operator_call`/`operator_result` records for reached non-multiMatch
+request-variable streq/pm/eq pass/SetVar conditions, including chains.
+Configured operand/selector text is Debug-escaped; input values and expanded
+labels remain excluded. Results come from the existing evaluation, not a replay.
+See [the host guide](docs/host-debug-observation.md#operator-bearing-condition-diagnostics)
+and `verification/operator-rendering/`. This does not claim the full native stream.
+
+上述仅含类别的投影现新增实际级别 4 `operator_call`/`operator_result`，
+覆盖到达的非 multiMatch 请求变量 streq/pm/eq pass/SetVar 条件，包括链。
+配置操作数/选择器文本经 Debug 转义；仍不包含输入值及展开标签。结果来自既有
+求值而非重放。详见[宿主指南](docs/host-debug-observation.zh-CN.md)
+及 `verification/operator-rendering/`；不声称覆盖原生完整事件流。

@@ -1,0 +1,13 @@
+load=1
+method=GET
+phase=1 rc=1 intervention=0
+phase=2 rc=1 intervention=0
+message=269602:initial
+method=POST
+phase=1 rc=1 intervention=0
+phase=2 rc=1 intervention=0
+message=269602:initial
+method=GET
+phase=1 rc=1 intervention=0
+phase=2 rc=1 intervention=0
+message=269602:initial

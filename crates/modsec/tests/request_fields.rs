@@ -543,7 +543,7 @@ fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
 }
 
 #[test]
-fn multipart_status_is_derived_per_transaction_and_parse_failures_stay_errors() {
+fn multipart_status_is_derived_per_transaction_and_malformed_body_completes() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -588,10 +588,60 @@ fn multipart_status_is_derived_per_transaction_and_parse_failures_stay_errors() 
             .with_request_body(b"not multipart"),
     );
     malformed.process_request_headers().unwrap();
-    assert!(matches!(
-        malformed.process_request_body(),
-        Err(modsec::TransactionError::RequestBodyProcessing(_))
-    ));
+    assert_eq!(
+        malformed.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209952
+        }
+    );
+}
+
+#[test]
+fn multipart_field_limit_keeps_first_field_and_completes_phase_two() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS:first \"@streq yes\" \"id:220031,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    for boundary in [
+        b"multipart/form-data; boundary=b".as_slice(),
+        b"multipart/form-data; boundary=\"b\"",
+    ] {
+        let headers = [Header {
+            name: b"Content-Type",
+            value: boundary,
+        }];
+        for count in [1, 10_000, 10_001] {
+            let mut body = String::from(
+                "--b\r\nContent-Disposition: form-data; name=\"first\"\r\n\r\nyes\r\n",
+            );
+            for _ in 1..count {
+                body.push_str(
+                    "--b\r\nContent-Disposition: form-data; name=\"other\"\r\n\r\nordinary\r\n",
+                );
+            }
+            body.push_str("--b--\r\n");
+            let mut tx = rules.transaction(
+                Request::new("POST")
+                    .with_headers(&headers)
+                    .with_request_body(body.as_bytes()),
+            );
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.process_request_body().unwrap(),
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 220031
+                },
+                "count={count}, boundary={boundary:?}"
+            );
+            let fields = tx.readback(b"ARGS:first").unwrap().unwrap();
+            assert_eq!(fields.len(), 1);
+            assert_eq!(fields[0].bytes.as_ref(), b"yes");
+        }
+    }
 }
 
 #[test]
@@ -726,7 +776,10 @@ fn files_combined_size_counts_only_uploaded_file_payload_bytes_per_transaction()
             .with_request_body(b"not multipart"),
     );
     malformed.process_request_headers().unwrap();
-    assert!(malformed.process_request_body().is_err());
+    assert_eq!(
+        malformed.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
 }
 
 #[test]
@@ -935,7 +988,10 @@ fn multipart_rejects_malformed_quoted_boundary() {
             .with_request_body(b"--fruit-boundary--\r\n"),
     );
     tx.process_request_headers().unwrap();
-    assert!(tx.process_request_body().is_err());
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
 }
 
 #[test]

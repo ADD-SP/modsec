@@ -1,0 +1,49 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.92s
+     Running tests/ordinary_macro_setvars.rs (target/debug/build/modsec/8643a22f456f8a72/out/ordinary_macro_setvars-8643a22f456f8a72)
+
+running 1 test
+plain
+/garden?plot_a=pear&plot_b=plum&plot_a=lime
+68902|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_a|ARGS_GET:plot_b|plum
+68903|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_b|ARGS_GET:plot_b
+/garden?plot_a=pear&plot_a=lime&plot_b=plum
+68902|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_a|ARGS_GET:plot_b|plum
+68903|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_b|ARGS_GET:plot_b
+/garden?plot_b=plum&plot_a=pear&plot_a=lime
+68902|seed/ARGS_GET:plot_b:plum/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime|ARGS_GET:plot_b|ARGS_GET:plot_a|lime
+68903|seed/ARGS_GET:plot_b:plum/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime|ARGS_GET:plot_a|ARGS_GET:plot_a
+/garden?plot_a=pear
+68902|seed/ARGS_GET:plot_a:pear|ARGS_GET:plot_a|ARGS_GET:plot_a|pear
+68903|seed/ARGS_GET:plot_a:pear|ARGS_GET:plot_a|ARGS_GET:plot_a
+/garden?other=pear
+68903|seed||
+/garden
+68903|seed||
+
+DIFFERENCE plain
+appended
+/garden?plot_a=pear&plot_b=plum&plot_a=lime
+68902|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_b:plum/ARGS_GET:plot_a:lime|ARGS_GET:plot_a|ARGS_GET:plot_a|pear
+68903|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_b:plum/ARGS_GET:plot_a:lime|ARGS_GET:plot_a|ARGS_GET:plot_a
+/garden?plot_a=pear&plot_a=lime&plot_b=plum
+68902|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_a|ARGS_GET:plot_a|pear
+68903|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_a|ARGS_GET:plot_b
+/garden?plot_b=plum&plot_a=pear&plot_a=lime
+68902|seed/ARGS_GET:plot_b:plum/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime|ARGS_GET:plot_b|ARGS_GET:plot_b|plum
+68903|seed/ARGS_GET:plot_b:plum/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime|ARGS_GET:plot_b|ARGS_GET:plot_a
+/garden?plot_a=pear
+68902|seed/ARGS_GET:plot_a:pear|ARGS_GET:plot_a|ARGS_GET:plot_a|pear
+68903|seed/ARGS_GET:plot_a:pear|ARGS_GET:plot_a|ARGS_GET:plot_a
+/garden?other=pear
+68903|seed||
+/garden
+68903|seed||
+
+DIFFERENCE appended
+test query_pattern_grouping::grouped_pattern_actions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 111 filtered out; finished in 0.01s
+

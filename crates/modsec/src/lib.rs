@@ -799,7 +799,14 @@ pub enum DebugObservationLevel {
 /// in rule order relative to actual log delivery, not replayed after the phase.
 /// Retention summaries remain phase-end diagnostics, not additional log deliveries.
 /// Bounded ordinary operator-entry records include operator/target categories,
-/// configured operand length/kind and negation, never operand text or input values.
+/// configured operand length/kind and negation. Additional `operator_call` records
+/// for non-multiMatch request-variable `streq`, `pm` and `eq` conditions carry
+/// the configured operand and selector text (Debug-escaped), including reached
+/// chain members. They never carry subject values or expanded labels.
+/// Matching `operator_result` records carry the actual completed condition result;
+/// an evaluation error produces no fabricated result. Chain members use their own
+/// compiled rule association and a zero-based member position (an unnumbered
+/// native child is associated with its starter ID here).
 /// Entry precedes resolution, including empty selection; it is not a per-value call trace.
 #[derive(Debug, Clone, Copy)]
 pub struct DebugObservation<'a> {
@@ -8068,21 +8075,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
                     .map(|header| header.value)
                     .unwrap_or_default();
-                match multipart::parse_with_headers(body, content_type) {
-                    Ok((_, _, _, _, _, metadata)) => {
-                        self.request_body_file_metadata = Some(metadata);
-                        self.state.set_request_body_processor_error(false);
-                    }
-                    Err(error) => {
-                        // No phase-2 rules run, but parser failure remains
-                        // observable to the host and subsequent phases.
-                        self.request_body_error = true;
-                        let message = format!("multipart: {error:?}");
-                        self.request_body_processor_error_message = Some(message.clone());
-                        self.request_body_error_message = Some(message);
-                        self.state.set_request_body_error(true);
-                        self.state.set_request_body_processor_error(true);
-                    }
+                let parsed = multipart::parse_with_headers(body, content_type);
+                self.request_body_file_metadata = Some(parsed.data.5);
+                if let Some(error) = parsed.error {
+                    // No phase-2 rules run, but parser failure remains
+                    // observable to the host and subsequent phases.
+                    self.request_body_error = true;
+                    let message = format!("multipart: {error:?}");
+                    self.request_body_processor_error_message = Some(message.clone());
+                    self.request_body_error_message = Some(message);
+                    self.state.set_request_body_error(true);
+                    self.state.set_request_body_processor_error(true);
+                } else {
+                    self.state.set_request_body_processor_error(false);
                 }
             }
             self.body_processed = true;
@@ -8251,6 +8256,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
+            let parsed = multipart::parse_with_headers(decision.inspected_body(), content_type);
+            let data = match parsed.error {
+                // A local extraction bound is not malformed syntax. Native
+                // v3.0.17 completes body processing and exposes earlier fields
+                // at and beyond this bound, so retain all completed parts.
+                None | Some(multipart::MultipartError::TooManyFields) => parsed.data,
+                // Preserve the measured malformed-body completion behavior;
+                // syntax failures do not abort phase-two evaluation.
+                Some(
+                    multipart::MultipartError::MissingBoundary
+                    | multipart::MultipartError::InvalidBoundary
+                    | multipart::MultipartError::MalformedPart,
+                ) => Default::default(),
+            };
             let (
                 arguments,
                 headers,
@@ -8258,9 +8277,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 file_sizes,
                 unmatched_boundary,
                 file_metadata,
-            ) = multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
-                |error| TransactionError::RequestBodyProcessing(format!("multipart: {error:?}")),
-            )?;
+            ) = data;
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
@@ -10820,11 +10837,7 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 .with_headers(&headers)
                 .with_request_body(b"not a multipart body"),
         );
-        let error = malformed.process_request_body().unwrap_err();
-        assert!(matches!(
-            error,
-            super::TransactionError::RequestBodyProcessing(_)
-        ));
+        assert_eq!(malformed.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(
             observer.0.lock().unwrap().as_slice(),
             &[
@@ -10836,7 +10849,7 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 PhaseEvent {
                     phase: 2,
                     boundary: PhaseBoundary::Finished,
-                    result: Some(PhaseResult::Error)
+                    result: Some(PhaseResult::Continue)
                 },
             ]
         );
