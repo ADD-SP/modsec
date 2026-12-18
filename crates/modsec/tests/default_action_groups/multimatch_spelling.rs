@@ -144,7 +144,17 @@ fn multimatch_rounds_compose_with_mode_controls_and_retained_audit_facts() {
         // A mode change to Off starts suppressing evaluation next phase;
         // it must not erase transformed rounds in the current phase.
         for _ in 0..2 {
-            let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+            let mut tx = rules.transaction(
+                Request::with_uri(b"GET", b"/fruit")
+                    .with_protocol(b"HTTP/1.1")
+                    .with_unique_id(b"round-audit")
+                    .with_remote_addr(b"192.0.2.1")
+                    .with_remote_port(b"1234")
+                    .with_server_addr(b"192.0.2.2")
+                    .with_server_port(b"80")
+                    .with_response_status(200)
+                    .with_headers(&headers),
+            );
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
             assert_eq!(tx.tx_get("rounds").unwrap(), Some(b"2".as_slice()));
             assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
