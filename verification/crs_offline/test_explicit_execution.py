@@ -159,6 +159,8 @@ class ExecutionTests(unittest.TestCase):
             self.assertEqual(recognition['classification'], 'full_original_host_profile')
             self.assertTrue(recognition['full_original_profile_candidate'])
             self.assertTrue(recognition['provenance_only'])
+            self.assertEqual(receipt['ordered_configuration_sources'][0]['path'],
+                             '/opt/crs-reference/host/modsecurity/setup.conf')
             # Actual clients must produce their own observations. Provenance
             # recognition above is independent of this runtime receipt.
             self.assertEqual(result['rust_read_receipts']['status'], 'held')

@@ -241,16 +241,13 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
                         'provenance_only': True}
         # Recognize only the actual complete original CRS graph, with identity
         # matching the receipt. This does not assert those bytes were read.
+        # A host profile is identified by the pinned producer's actual entry
+        # point, not by a suggestive Include basename in arbitrary input.
+        # The receipt's ordered source identities are verified below.
         try:
-            profile_lines = profile.read_text().splitlines()
-            candidate = (profile_lines ==
-                         [f'Include {RECOMMENDED}', f'Include {CRS}/crs-setup.conf.example'] +
-                         [f'Include {CRS}/rules/{name}' for name in __import__('profile').RULES] +
-                         list(__import__('identity_manifest').DIRECTIVES)
-                         or (len(profile_lines) > 1 and
-                             any(line.startswith('Include ') and line.endswith('/modsecurity.conf')
-                                 for line in profile_lines)))
-        except (OSError, UnicodeError):
+            candidate = (sources_in_receipt[0].get('path') ==
+                         '/opt/crs-reference/host/modsecurity/setup.conf')
+        except (AttributeError, IndexError):
             candidate = False
         if candidate:
             source_paths = []
@@ -286,7 +283,8 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
             # materialization graph: all CRS rules, exactly in canonical order.
             materialized_rule_paths = [path for path in source_paths
                                        if path.parent == (CRS / 'rules').resolve()]
-            host_graph = (source_paths and source_paths[0] != profile.resolve()
+            host_graph = (source_paths and source_paths[0] ==
+                          Path('/opt/crs-reference/host/modsecurity/setup.conf').resolve()
                           and materialized_rule_paths == expected_rules)
             if identities_match and (source_paths == expected_sources or host_graph):
                 host_profile['full_original_profile_candidate'] = True
