@@ -24,7 +24,9 @@ def eligibility(case, http_version_token=None):
     probe = copy.deepcopy(case)
     probe['rules'] = []
     if 'http_version' in probe.get('request', {}):
-        if http_version_token is None or not re.fullmatch(r'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?', http_version_token):
+        # Only versions represented by the checked-in REG corpus' lexical
+        # sidecars are admitted. Never reconstruct a token from its JSON float.
+        if http_version_token not in ('1.0', '1.1'):
             return 'http_version_lexical_token_not_staged'
         del probe['request']['http_version']
     reason = execute.eligibility(probe)
