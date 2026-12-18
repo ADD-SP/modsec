@@ -15,6 +15,55 @@ from pathlib import Path
 
 from adapter import evaluate_log_ids, evaluate_status, parse_fixture
 
+
+def parse_native_transaction_associations(output: str, expected_stages: int) -> dict:
+    """Bind native engine-state observations to the transaction IDs in raw output.
+
+    Positional stage labels alone are not proof of association: BIND must name
+    the same transaction as TX and repeat the actual ENGINE_STATE observation.
+    """
+    stages = {}
+    problems = []
+    for number in range(1, expected_stages + 1):
+        stages[number] = {"stage": number, "status": "missing", "transaction_id": None,
+                          "engine_state": None, "binding": None}
+    for line in output.splitlines():
+        p = line.split("\t")
+        if not p or p[0] not in ("TX", "ENGINE_STATE", "BIND"):
+            continue
+        try:
+            n = int(p[1])
+            if n not in stages:
+                raise ValueError("stage out of range")
+            row = stages[n]
+            if p[0] == "TX":
+                if len(p) != 5 or p[2] != "native.m_id" or not p[3]:
+                    raise ValueError("malformed TX")
+                if row["transaction_id"] is not None: raise ValueError("duplicate TX")
+                row["transaction_id"] = p[3]
+            elif p[0] == "ENGINE_STATE":
+                if len(p) != 6 or p[2:4] != ["initial", "native.getRuleEngineState"]:
+                    raise ValueError("malformed ENGINE_STATE")
+                if row["engine_state"] is not None: raise ValueError("duplicate ENGINE_STATE")
+                row["engine_state"] = {"value": p[4], "name": p[5]}
+            else:
+                if len(p) != 7 or p[2:4] != ["initial", "native.getRuleEngineState"]:
+                    raise ValueError("malformed BIND")
+                if row["binding"] is not None: raise ValueError("duplicate BIND")
+                row["binding"] = {"transaction_id": p[4], "value": p[5], "name": p[6]}
+        except (ValueError, IndexError) as exc:
+            problems.append(f"{line}: {exc}")
+    for n, row in stages.items():
+        tx, state, bind = row["transaction_id"], row["engine_state"], row["binding"]
+        if tx is None or state is None or bind is None:
+            row["status"] = "missing"
+        elif bind["transaction_id"] != tx or (bind["value"], bind["name"]) != (state["value"], state["name"]):
+            row["status"] = "crosswired"
+        else:
+            row["status"] = "observed"
+    return {"stages": list(stages.values()), "problems": problems,
+            "status": "observed" if all(r["status"] == "observed" for r in stages.values()) and not problems else "invalid"}
+
 def api_version_for_evidence(token: str) -> str:
     import re
     match = re.fullmatch(r"HTTP/([0-9]+\.[0-9]+)", token)
@@ -348,6 +397,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             "native_stderr": getattr(result, "stderr", b"").decode("utf-8", errors="replace"),
             "native_failure": getattr(result, "stderr", b"").decode("utf-8", errors="replace") if getattr(result, "returncode", 0) else None,
             "native_output": stdout,
+            "native_transaction_association": parse_native_transaction_associations(stdout, len(case.stages)),
             "native_call_problems": native_call_problems}
 
 

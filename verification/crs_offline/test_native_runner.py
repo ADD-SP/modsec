@@ -12,6 +12,21 @@ ROOT = Path(__file__).parent
 
 
 class NativeRunnerTests(unittest.TestCase):
+    def test_native_transaction_association_requires_matching_tx_bind_and_state(self):
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from replay import parse_native_transaction_associations
+        good = "\n".join(("TX\t1\tnative.m_id\tactual-id\t2f",
+            "ENGINE_STATE\t1\tinitial\tnative.getRuleEngineState\t1\tEnabled",
+            "BIND\t1\tinitial\tnative.getRuleEngineState\tactual-id\t1\tEnabled"))
+        result = parse_native_transaction_associations(good, 1)
+        self.assertEqual(result["status"], "observed")
+        self.assertEqual(result["stages"][0]["transaction_id"], "actual-id")
+        self.assertEqual(parse_native_transaction_associations(good.replace("actual-id\t1", "other-id\t1"), 1)["status"], "invalid")
+        self.assertEqual(parse_native_transaction_associations(good.rsplit("\n", 1)[0], 1)["stages"][0]["status"], "missing")
+        crosswired = good.replace("\tactual-id\t1\tEnabled", "\tother-id\t1\tEnabled")
+        self.assertEqual(parse_native_transaction_associations(crosswired, 1)["stages"][0]["status"], "crosswired")
+
     @staticmethod
     def frame(method: bytes = b"GET", uri: bytes = b"/", headers=(), body: bytes = b"") -> bytes:
         def item(value: bytes) -> bytes:
