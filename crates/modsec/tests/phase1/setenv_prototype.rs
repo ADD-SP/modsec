@@ -122,6 +122,20 @@ fn malformed_action_reports_load_error() {
 }
 
 #[test]
+fn multimatch_setenv_remains_rejected_until_round_scheduling_is_supported() {
+    let error = Engine
+        .load(
+            "SecRuleEngine On\nSecRule ARGS_GET:PROTO_VALUE \"@streq set\" \"id:83156,phase:1,pass,multiMatch,setenv:PROTO_RESULT=written\"\n",
+        )
+        .expect_err("multiMatch setenv scheduling is not implemented");
+    assert!(
+        error
+            .to_string()
+            .contains("multiMatch with setenv is unsupported")
+    );
+}
+
+#[test]
 fn binary_host_value_is_c_string_truncated_only_when_written() {
     let rules = Engine
         .load(

@@ -298,10 +298,21 @@ fn match_regex_operand(
     original: &[u8],
     expanded: &[u8],
     subject: &[u8],
-    capture_state: Option<&mut TransactionState>,
+    state: &mut TransactionState,
+    publish_capture: bool,
 ) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
     let found = if original == expanded {
-        match_regex_operator(operator, compiled, subject)?
+        match match_regex_operator(operator, compiled, subject) {
+            Ok(found) => found,
+            Err(TransactionError::Regex(error)) => {
+                if let Some(class) = error.failure_class() {
+                    state.record_pcre_failure(class);
+                    return Ok(None);
+                }
+                return Err(TransactionError::Regex(error));
+            }
+            Err(error) => return Err(error),
+        }
     } else {
         let pattern = String::from_utf8_lossy(expanded);
         let regex = match compiled.with_pattern(&pattern) {
@@ -311,13 +322,23 @@ fn match_regex_operand(
             Err(error) if error.is_compile_error() => return Ok(None),
             Err(error) => return Err(error.into()),
         };
-        match_regex_operator(operator, &regex, subject)?
+        match match_regex_operator(operator, &regex, subject) {
+            Ok(found) => found,
+            Err(TransactionError::Regex(error)) => {
+                if let Some(class) = error.failure_class() {
+                    state.record_pcre_failure(class);
+                    return Ok(None);
+                }
+                return Err(TransactionError::Regex(error));
+            }
+            Err(error) => return Err(error),
+        }
     };
     // Native verification operators publish TX.0 during successful checksum
     // evaluation, before SecRule negation or chain success is considered.
     // Ordinary @rx keeps its existing rule-level capture policy.
     if compiled.is_verification()
-        && let Some(state) = capture_state
+        && publish_capture
         && let Some(ranges) = &found
         && let Some(Some(range)) = ranges.first()
     {
@@ -1674,7 +1695,8 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
-                                            member_capture.then_some(&mut *state),
+                                            &mut *state,
+                                            member_capture,
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture && yes && (chain_member || captures.is_none())
@@ -1788,7 +1810,8 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
-                                            member_capture.then_some(&mut *state),
+                                            &mut *state,
+                                            member_capture,
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture
@@ -1882,7 +1905,8 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
-                                            member_capture.then_some(&mut *state),
+                                            &mut *state,
+                                            member_capture,
                                         )?;
                                         let matched = found.is_some();
                                         if member_capture
@@ -2619,7 +2643,8 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 operator_parameter,
                                                 candidate,
-                                                member_capture.then_some(&mut *state),
+                                                &mut *state,
+                                            member_capture,
                                             )?;
                                             let matched = found.is_some();
                                             if member_capture && header_projection.is_some() {
@@ -3583,7 +3608,8 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 &rhs,
                                                 subject,
-                                                member_capture.then_some(&mut *state),
+                                                &mut *state,
+                                            member_capture,
                                             )?;
                                             let found_matches = found.is_some();
                                             if member_capture
@@ -3602,7 +3628,8 @@ pub(super) fn request_headers(
                                                     parameter.as_bytes(),
                                                     &rhs,
                                                     subject,
-                                                    member_capture.then_some(&mut *state),
+                                                    &mut *state,
+                                            member_capture,
                                                 )?
                                                 .is_some(),
                                                 *op_negated,
@@ -3819,7 +3846,8 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             &rhs,
                                             subject,
-                                            member_capture.then_some(&mut *state),
+                                            &mut *state,
+                                            member_capture,
                                         )?;
                                         regex_captures.is_some()
                                     }
@@ -3833,7 +3861,8 @@ pub(super) fn request_headers(
                                         parameter.as_bytes(),
                                         &rhs,
                                         subject,
-                                        member_capture.then_some(&mut *state),
+                                        &mut *state,
+                                        member_capture,
                                     )?
                                     .is_some(),
                                 };
@@ -3993,7 +4022,8 @@ pub(super) fn request_headers(
                                         parameter.as_bytes(),
                                         &rhs,
                                         &context.0,
-                                        member_capture.then_some(&mut *state),
+                                        &mut *state,
+                                        member_capture,
                                     )?;
                                     // Native publishes captures when the underlying regex
                                     // succeeds, even if condition negation rejects the rule.
@@ -4070,10 +4100,9 @@ pub(super) fn request_headers(
                                     collections
                                         .get(
                                             Collection::Ip,
-                                            &format!(
-                                                "{}:{}",
+                                            &crate::collections::ip_storage_key(
                                                 ip_collection_key.as_deref().unwrap_or(""),
-                                                member.to_ascii_lowercase()
+                                                member,
                                             ),
                                         )
                                         .map_err(StateError::from)?
@@ -4360,7 +4389,8 @@ pub(super) fn request_headers(
                                         parameter.as_bytes(),
                                         &rhs,
                                         transformed,
-                                        member_capture.then_some(&mut *state),
+                                        &mut *state,
+                                        member_capture,
                                     )?;
                                     let current = found.is_some();
                                     if member_capture && current {
@@ -4425,7 +4455,7 @@ pub(super) fn request_headers(
                         let value = collections
                             .get(
                                 Collection::Ip,
-                                &format!("{key}:{}", name.to_ascii_lowercase()),
+                                &crate::collections::ip_storage_key(key, name),
                             )
                             .map_err(StateError::from)?;
                         let matched = match value.as_deref() {
@@ -4458,7 +4488,8 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     parameter.as_bytes(),
                                     value,
-                                    member_capture.then_some(&mut *state),
+                                    &mut *state,
+                                    member_capture,
                                 )?
                                 .is_some(),
                             },
@@ -4539,7 +4570,8 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     &rhs,
                                     value,
-                                    member_capture.then_some(&mut *state),
+                                    &mut *state,
+                                    member_capture,
                                 )?
                                 .is_some(),
                             },
@@ -6278,7 +6310,7 @@ pub(super) fn request_headers(
                                         collections
                                             .store_or_update(
                                                 Collection::Ip,
-                                                format!("{key}:{}", name.to_ascii_lowercase()),
+                                                crate::collections::ip_storage_key(key, name),
                                                 expanded,
                                             )
                                             .map_err(StateError::from)?;
@@ -6373,7 +6405,7 @@ pub(super) fn request_headers(
                                     collections
                                         .store_or_update(
                                             Collection::Ip,
-                                            format!("{key}:{}", name.to_ascii_lowercase()),
+                                            crate::collections::ip_storage_key(key, name),
                                             expanded,
                                         )
                                         .map_err(StateError::from)?;
@@ -6701,9 +6733,9 @@ pub(super) fn request_headers(
                                     collections
                                         .set_expiry_after(
                                             Collection::Ip,
-                                            format!(
-                                                "{}:{member}",
-                                                ip_collection_key.as_deref().unwrap_or("")
+                                            crate::collections::ip_storage_key(
+                                                ip_collection_key.as_deref().unwrap_or(""),
+                                                &member,
                                             ),
                                             now,
                                             ttl,

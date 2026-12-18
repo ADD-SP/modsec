@@ -111,3 +111,55 @@ fn extended_filename_percent_decodes_and_omits_absent_language() {
         }
     );
 }
+
+#[test]
+fn spaced_ordinary_filename_is_visible_through_public_transaction_api() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule FILES:upload \"@streq leaf.txt\" \"id:304230,phase:2,deny,status:403\"\n")
+        .unwrap();
+    for (parameter, is_file) in [
+        (b"filename=\"leaf.txt\"".as_slice(), true),
+        (b"filename= \"leaf.txt\"", true),
+        (b"filename=\t\"leaf.txt\"", true),
+        (b"filename = \"leaf.txt\"", true),
+        (b"filename=leaf.txt", false),
+        (b"filename=\"", false),
+        (b"filename", false),
+    ] {
+        let mut body = b"--b\r\nContent-Disposition: form-data; name=\"upload\"; ".to_vec();
+        body.extend_from_slice(parameter);
+        body.extend_from_slice(b"\r\n\r\npayload\r\n--b--\r\n");
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&[Header {
+                    name: b"Content-Type",
+                    value: b"multipart/form-data; boundary=b",
+                }])
+                .with_request_body(&body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            if is_file {
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 304230,
+                }
+            } else {
+                Outcome::Continue
+            },
+            "parameter {parameter:?}"
+        );
+    }
+}
+
+#[test]
+fn ordinary_and_extended_filename_coexistence_preserves_existing_extended_behavior() {
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf-8''extended.txt; filename=\"leaf.txt\"\r\n\r\npayload\r\n--b--\r\n";
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule FILES:upload \"@streq leaf.txt\" \"id:304231,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+}

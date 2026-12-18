@@ -6,6 +6,15 @@ use std::collections::BTreeMap;
 
 type MatchedContext<'a> = Option<(&'a [u8], &'a [u8])>;
 
+/// Classification of a PCRE execution failure for transaction marker state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PcreFailure {
+    /// An execution failure unrelated to configured PCRE resource limits.
+    Error,
+    /// PCRE reported a match/depth limit failure.
+    Limit,
+}
+
 // Native normalizes the dictionary family, but not the member bytes.
 fn rule_metadata_member(selector: &[u8]) -> Option<&[u8]> {
     let family = selector.get(..5)?;
@@ -162,9 +171,7 @@ impl TransactionState {
 
     /// Returns the transaction's PCRE error marker.
     ///
-    /// Ordinary matches and misses leave this initially clear marker unchanged.
-    /// Backend execution errors still return a structured transaction error;
-    /// native error-marker classification is not implemented yet.
+    /// Ordinary matches and misses leave this marker unchanged.
     pub fn pcre_error(&self) -> bool {
         self.pcre_error
     }
@@ -172,9 +179,19 @@ impl TransactionState {
     /// Returns the transaction's PCRE limit-exceeded marker.
     ///
     /// This is separate from the user-writable `TX.MSC_PCRE_LIMITS_EXCEEDED`
-    /// member. Error-path classification is not implemented yet.
+    /// member.
     pub fn pcre_limits_exceeded(&self) -> bool {
         self.pcre_limits_exceeded
+    }
+
+    /// Record a classified PCRE execution failure. Failure markers are sticky
+    /// for the remainder of this transaction; setting one does not clear the
+    /// other, matching the stateful native marker model.
+    pub(crate) fn record_pcre_failure(&mut self, failure: PcreFailure) {
+        match failure {
+            PcreFailure::Error => self.pcre_error = true,
+            PcreFailure::Limit => self.pcre_limits_exceeded = true,
+        }
     }
 
     pub(crate) fn skip_remaining(&self) -> usize {
@@ -792,7 +809,7 @@ impl TransactionState {
                 }
                 let member = std::str::from_utf8(member)
                     .map_err(|_| StateError::InvalidMacro("non-UTF-8 IP member".to_owned()))?;
-                let key = format!("{}:{}", ip_key.unwrap_or(""), member.to_ascii_lowercase());
+                let key = crate::collections::ip_storage_key(ip_key.unwrap_or(""), member);
                 // The caller supplies one original runtime-string token. Its
                 // collection value is data, not another expansion template.
                 // In particular, stored `%{...}` bytes must survive readback.
@@ -1279,6 +1296,33 @@ impl TransactionState {
                 .iter()
                 .position(|b| matches!(b, b':' | b'.'));
             let family = separator.map_or(reference, |index| &reference[..index]);
+            if family.eq_ignore_ascii_case("TX")
+                && separator.is_some_and(|index| reference.as_bytes()[index] == b':')
+                && reference
+                    .get(separator.unwrap_or_default() + 1..)
+                    .is_some_and(|member| member.starts_with('/') && member.ends_with('/'))
+            {
+                let index = separator.unwrap_or_default();
+                let member = &reference[index + 1..];
+                let pattern = &member[1..member.len() - 1];
+                let regex = pcre2::bytes::RegexBuilder::new()
+                    .caseless(true)
+                    .build(pattern)
+                    .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?;
+                for (key, value) in &self.values {
+                    // Expansion is fallible: PCRE2 execution failures (for
+                    // example a match/depth limit) must not silently erase a
+                    // TX member by treating the failure as a nonmatch.
+                    if regex
+                        .is_match(key.as_bytes())
+                        .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?
+                    {
+                        output.extend_from_slice(value);
+                    }
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             if [
                 "ARGS",
                 "ARGS_GET",
@@ -2425,6 +2469,22 @@ pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateErr
 #[cfg(test)]
 mod tests {
     #[test]
+    fn pcre_failure_markers_are_sticky_and_transaction_local() {
+        let mut first = super::TransactionState::default();
+        let second = super::TransactionState::default();
+        assert!(!first.pcre_error());
+        assert!(!first.pcre_limits_exceeded());
+        first.record_pcre_failure(super::PcreFailure::Limit);
+        assert!(first.pcre_limits_exceeded());
+        assert!(!first.pcre_error());
+        first.record_pcre_failure(super::PcreFailure::Error);
+        assert!(first.pcre_limits_exceeded());
+        assert!(first.pcre_error());
+        assert!(!second.pcre_limits_exceeded());
+        assert!(!second.pcre_error());
+    }
+
+    #[test]
     fn processor_error_state_is_independent_and_transaction_local() {
         let mut first = super::TransactionState::default();
         let second = super::TransactionState::default();
@@ -2615,6 +2675,27 @@ mod tests {
             state.get("detection_paranoia_level").unwrap(),
             Some(b"1".as_slice())
         );
+    }
+
+    #[test]
+    fn regex_selected_tx_macros_expand_case_insensitively_and_reject_bad_patterns() {
+        let mut state = TransactionState::default();
+        state.set("TX.header_name_1", "name1").unwrap();
+        state.set("TX.HEADER_NAME_2", "restricted").unwrap();
+        state.set("TX.other", "ignored").unwrap();
+        assert_eq!(
+            state.expand("%{TX:/^header_name_/}").unwrap(),
+            "name1restricted"
+        );
+        assert_eq!(
+            state.expand("%{tx:/^HEADER_NAME_/}").unwrap(),
+            "name1restricted"
+        );
+        assert_eq!(state.expand("%{TX:/not_present/}").unwrap(), "");
+        assert!(matches!(
+            state.expand("%{TX:/[/}"),
+            Err(StateError::InvalidMacro(_))
+        ));
     }
 
     #[test]

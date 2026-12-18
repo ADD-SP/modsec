@@ -4232,6 +4232,22 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
+    // SetEnv actions are scheduled once after the entire chain succeeds. Their
+    // per-match multiMatch scheduling is not implemented, so keep rejecting
+    // that combination while allowing ordinary chained SetEnv actions.
+    for (rule, line) in rules.iter().zip(&rule_lines) {
+        if rule.multi_match
+            && rule
+                .actions
+                .iter()
+                .any(|action| matches!(action, RuleAction::SetEnv { .. }))
+        {
+            return Err(LoadError::unsupported(
+                line.unwrap_or(1),
+                "multiMatch with setenv is unsupported",
+            ));
+        }
+    }
     // Lower source chain members into one executable rule so predicates gate
     // all starter and continuation actions together.
     let mut grouped = Vec::with_capacity(rules.len());
@@ -4420,49 +4436,47 @@ pub(super) fn compile(
             metadata_target_exclusions.push((tag, true, target, line));
             continue;
         }
-        if parsed.len() != 1
-            || parsed[0].excluded
-            || parsed[0].selector.is_none()
-            || !matches!(
-                parsed[0].variable.to_ascii_uppercase().as_str(),
-                "ARGS" | "ARGS_GET" | "ARGS_POST"
-            )
-        {
+        if parsed.iter().any(|target| {
+            target.excluded
+                || target.selector.is_none()
+                || !matches!(
+                    target.variable.to_ascii_uppercase().as_str(),
+                    "ARGS" | "ARGS_GET" | "ARGS_POST"
+                )
+        }) {
             return Err(LoadError::unsupported(
                 line,
-                "only one positive argument selector is supported for SecRuleUpdateTargetByTag",
+                "only positive named argument selectors are supported for SecRuleUpdateTargetByTag",
             ));
         }
-        let addition = format!(
-            "{}:{}",
-            parsed[0].variable,
-            parsed[0].selector.map_or("", |selector| selector)
-        );
-        for rule in &mut grouped {
-            if !rule.tags.iter().any(|rule_tag| rule_tag == &tag) {
-                continue;
-            }
-            lower_updated_argument_count(rule, &addition, line)?;
-            match &mut rule.condition {
-                RuleCondition::RequestVariables {
-                    selectors,
-                    updated_target_indices,
-                    compiled_targets,
-                    ..
-                } => {
-                    if let Some(compiled) = compiled_targets {
-                        compiled
-                            .append_positioned(&addition, &[selectors.len()])
-                            .map_err(|error| LoadError::new(line, error.to_string()))?;
-                    }
-                    updated_target_indices.push(selectors.len());
-                    selectors.push(addition.clone());
+        for target in parsed {
+            let addition = format!("{}:{}", target.variable, target.selector.unwrap_or(""));
+            for rule in &mut grouped {
+                if !rule.tags.iter().any(|rule_tag| rule_tag == &tag) {
+                    continue;
                 }
-                _ => {
-                    return Err(LoadError::unsupported(
-                        line,
-                        "tag target update matched a rule with unsupported target form",
-                    ));
+                lower_updated_argument_count(rule, &addition, line)?;
+                match &mut rule.condition {
+                    RuleCondition::RequestVariables {
+                        selectors,
+                        updated_target_indices,
+                        compiled_targets,
+                        ..
+                    } => {
+                        if let Some(compiled) = compiled_targets {
+                            compiled
+                                .append_positioned(&addition, &[selectors.len()])
+                                .map_err(|error| LoadError::new(line, error.to_string()))?;
+                        }
+                        updated_target_indices.push(selectors.len());
+                        selectors.push(addition.clone());
+                    }
+                    _ => {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "tag target update matched a rule with unsupported target form",
+                        ));
+                    }
                 }
             }
         }
