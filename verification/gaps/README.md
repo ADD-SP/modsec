@@ -11,6 +11,8 @@
 
 This directory records reproducible behavior differences by stable identifier.
 
+- [ENV-CROSS-TRANSACTION-SETENV-001](ENV-CROSS-TRANSACTION-SETENV-001.md) — confirmed T-3199 setenv-to-ENV cross-transaction persistence difference; open, phase-2 scope recorded.
+
 - [CHAIN-QUERY-MULTIMATCH-001](CHAIN-QUERY-MULTIMATCH-001.md) — ordinary per-member metadata/TX and query-round correction pending independent review; existing bounded interior scope preserved, broader held exclusions remain open.
 
 - [T-1727-early-response-content-type](T-1727-early-response-content-type.md) — early preloaded `RESPONSE_CONTENT_TYPE` scalar visibility; paired replay evidence pending.
