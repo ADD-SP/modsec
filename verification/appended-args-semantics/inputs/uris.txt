@@ -1,0 +1,5 @@
+/?birch=one&BiRcH=two&basket=three&BaSkEt=four
+/?BiRcH=one&BaSkEt=two
+/?birch=one&basket=two
+/?else=none
+/
