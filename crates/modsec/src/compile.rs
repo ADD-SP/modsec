@@ -51,6 +51,19 @@ fn lower_updated_argument_count(
         || *negated
         || rule.chain
         || rule.continuation_member
+        || !rule.assignment_variables.is_empty()
+        || rule.actions.iter().any(|action| match action {
+            RuleAction::Custom { .. } => true,
+            RuleAction::SetVar { expression } => {
+                !expression
+                    .get(..10)
+                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
+                    && !expression
+                        .get(..11)
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:!TX."))
+            }
+            _ => false,
+        })
     {
         return Err(LoadError::unsupported(
             line,

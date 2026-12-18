@@ -1103,6 +1103,7 @@ pub(super) fn request_headers(
         let mut tx_selector_effect_order = Vec::new();
         let mut tx_selector_plural_contexts = Vec::new();
         let mut ordinary_query_capture_replay = false;
+        let mut argument_count_update_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_pattern_argument_effects = false;
         let mut updated_argument_context_indices = Vec::new();
@@ -1289,6 +1290,10 @@ pub(super) fn request_headers(
                         let (family, _) = plain.split_once(':').unwrap_or((plain, ""));
                         ["ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|name| family.eq_ignore_ascii_case(name))
                     }));
+                let updated_argument_count = updated_argument_values
+                    && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.first().is_some_and(|selector| selector.starts_with('&')));
+                argument_count_update_capture_replay |= updated_argument_count && member_capture;
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -2430,6 +2435,7 @@ pub(super) fn request_headers(
                                                 && matched
                                                 && (ordinary_query_effects
                                                     || has_tx_target_updates
+                                                    || updated_argument_count
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
                                                     || argument_value_pattern_effects
@@ -5058,7 +5064,11 @@ pub(super) fn request_headers(
                 }
                 // Retain the final replay-order capture even when no TX assignment
                 // needs replay. Keyed and bare selectors keep their own order.
-                let final_query_capture = if ordinary_combined_query_capture_replay {
+                let final_query_capture = if argument_count_update_capture_replay {
+                    updated_argument_context_indices
+                        .last()
+                        .and_then(|index| query_round_captures.get(*index))
+                } else if ordinary_combined_query_capture_replay {
                     // Combined query values keep physical provenance in this vector.
                     // Select the existing grouped winner without reordering it or
                     // changing the established TX action schedule.
@@ -5068,7 +5078,7 @@ pub(super) fn request_headers(
                 } else {
                     query_round_captures.last()
                 };
-                if ordinary_query_capture_replay
+                if (ordinary_query_capture_replay || argument_count_update_capture_replay)
                     && let Some((final_captures, final_subject)) = final_query_capture
                 {
                     captures = final_captures.clone();
@@ -5523,6 +5533,7 @@ pub(super) fn request_headers(
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.
                     if (ordinary_query_capture_replay
+                        || argument_count_update_capture_replay
                         || ordinary_post_capture_replay
                         || header_projection.is_some()
                         || (pattern_named_argument_effects
