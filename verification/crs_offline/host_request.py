@@ -20,6 +20,8 @@ class EffectiveRequest:
     headers: tuple[tuple[str, str], ...]
     body: bytes
     present: frozenset[str]
+    header_sources: tuple[str, ...]
+    wire_headers: tuple[tuple[str, str], ...]
 
 
 def map_request(source: Mapping[str, Any]) -> EffectiveRequest:
@@ -76,10 +78,39 @@ def map_request(source: Mapping[str, Any]) -> EffectiveRequest:
     body_value = source.get(body_key, "")
     if not isinstance(body_value, str):
         raise ValueError("request body must be decoded text")
+    # go-ftw 2.3.0 defaults AutocompleteHeaders to true (unless StopMagic
+    # disables it). BuildRequest adds these fields before writing the request;
+    # they are source-reconstructed wire headers, not nginx observations.
+    autocomplete = source.get("autocomplete_headers")
+    stop_magic = source.get("stop_magic")
+    if autocomplete is not None and not isinstance(autocomplete, bool):
+        raise ValueError("autocomplete_headers must be boolean or null")
+    if stop_magic is not None and not isinstance(stop_magic, bool):
+        raise ValueError("stop_magic must be boolean or null")
+    if autocomplete is None:
+        autocomplete = not stop_magic if stop_magic is not None else True
+    sources = ["fixture"] * len(headers)
+    source_headers = list(headers)
+    if autocomplete:
+        has = lambda name: any(key.casefold() == name.casefold() for key, _ in headers)
+        if body_value and not has("Content-Type"):
+            headers.append(("Content-Type", "application/x-www-form-urlencoded"))
+            sources.append("go-ftw:BuildRequest")
+        if not has("Connection"):
+            headers.append(("Connection", "close"))
+            sources.append("go-ftw:AddStandardHeaders")
+        if not has("Content-Length") and (body_value or re_body_method(text("method", "GET"))):
+            headers.append(("Content-Length", str(len(body_value.encode("utf-8")))))
+            sources.append("go-ftw:AddStandardHeaders")
     return EffectiveRequest(
         method=text("method", "GET"), uri=text("uri", "/"),
         version=text("version", "HTTP/1.1"), protocol=text("protocol", "http"),
         dest_addr=text("dest_addr", "localhost"), port=port,
-        headers=tuple(headers), body=body_value.encode("utf-8"),
-        present=frozenset(source),
+        headers=tuple(source_headers), body=body_value.encode("utf-8"),
+        present=frozenset(source), header_sources=tuple(sources), wire_headers=tuple(headers),
     )
+
+
+def re_body_method(method: str) -> bool:
+    """go-ftw's methodsWithBodyRegex currently covers POST, PUT and PATCH."""
+    return method in {"POST", "PUT", "PATCH"}
