@@ -1,0 +1,9 @@
+24d73d9730f3d96bb6293a319bbc9e3005220505
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  Cargo.lock
+5bdd84403e885707eb20233bc2f8bebb167035e28d9b14380248c36364fcf8bf  verification/ordinary-member-macros/native.cpp
+03612505b902f98be5ed51831caf69ca4982a22f825d98fb1a8adc66fb78c96c  crates/modsec/examples/ordinary_member_macros.rs
