@@ -126,7 +126,10 @@ fn regex_ip_count_selects_live_members_in_bound_namespace() {
         "SecAction \"id:291897,phase:1,pass,nolog,setvar:IP.fruit=pear,setvar:IP.plum=plum\"\n",
         "SecRule &IP:/fruit|plum/ \"@eq 2\" \"id:291899,phase:1,pass,log,msg:regex-count\"\n",
     );
-    assert_eq!(observed(source).iter().map(|m| m.0).collect::<Vec<_>>(), vec![291899]);
+    assert_eq!(
+        observed(source).iter().map(|m| m.0).collect::<Vec<_>>(),
+        vec![291899]
+    );
 }
 
 #[test]
