@@ -135,6 +135,17 @@ fn main() {
                 false,
                 false,
             ),
+            [_, flag, root, receipt]
+                if flag == "--file-profile" && receipt == "--load-receipts-v1" =>
+            {
+                (
+                    Some(std::path::PathBuf::from(root)),
+                    true,
+                    false,
+                    true,
+                    false,
+                )
+            }
             [_, flag, root] if flag == "--file-evidence" => (
                 Some(std::path::PathBuf::from(root)),
                 true,
@@ -219,6 +230,7 @@ fn run_stage_stream(
     let mut measured_load_input: Option<Vec<u8>> = None;
     let mut measured_transactions: Vec<(usize, String)> = Vec::new();
     let mut measured_startup: Option<(String, String)> = None;
+    let mut measured_file_reads: Vec<(String, String)> = Vec::new();
     let mut rules_seen = profile.is_some();
     if let Some(root) = profile.as_ref() {
         eprintln!("file_profile\t{}", root.display());
@@ -237,6 +249,10 @@ fn run_stage_stream(
                     // cryptographic integrity claim. It is computed from the
                     // exact successful read retained by the loader.
                     let digest = file_profile::fnv1a64(&read.bytes);
+                    measured_file_reads.push((
+                        requested.clone(),
+                        read.bytes.iter().map(|b| format!("{b:02x}")).collect(),
+                    ));
                     println!(
                         "SOURCE\t{index}\t{requested}\t{path}\t{ancestry}\t{}\t{digest:016x}",
                         read.bytes.len()
@@ -250,6 +266,9 @@ fn run_stage_stream(
         match loaded {
             Ok(set) => {
                 println!("LOAD\tok\t1");
+                if load_receipts_v1 && evidence {
+                    measured_load = true;
+                }
                 rules = Some(set);
             }
             Err(error) => {
@@ -692,6 +711,25 @@ fn run_stage_stream(
         let (setting, effective) = measured_startup
             .as_ref()
             .expect("successful measured transactions capture startup settings");
+        if profile.is_some() {
+            let reads = measured_file_reads
+                .iter()
+                .map(|(path, bytes)| {
+                    format!("{{\"requested_path_hex\":\"{path}\",\"bytes_hex\":\"{bytes}\"}}")
+                })
+                .collect::<Vec<_>>()
+                .join(",");
+            eprintln!(
+                "RUST_RECEIPTS_V1\t{{\"format\":\"modsec-rust-load-receipts-v1\",\"load_kind\":\"file\",\"load_instance_id\":\"0\",\"reads\":[{reads}],\"startup_observations\":[\"rule_engine_mode_setting={}\",\"rule_engine_mode={}\"],\"transactions\":[{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}},{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}}]}}",
+                setting,
+                effective,
+                measured_transactions[0].0,
+                measured_transactions[0].1,
+                measured_transactions[1].0,
+                measured_transactions[1].1
+            );
+            return !stage_failed;
+        }
         eprintln!(
             "RUST_RECEIPTS_V1\t{{\"format\":\"modsec-rust-load-receipts-v1\",\"load_inputs\":[{{\"ordinal\":0,\"input_hex\":\"{}\"}}],\"load_instances\":[{{\"ordinal\":0,\"result\":\"success\",\"instance_id\":\"0\",\"profile_identity\":{{\"kind\":\"inline_rules\",\"input_hex\":\"{}\"}},\"startup_observations\":[\"rule_engine_mode_setting={}\",\"rule_engine_mode={}\"]}}],\"transactions\":[{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}},{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}}]}}",
             input_hex,
