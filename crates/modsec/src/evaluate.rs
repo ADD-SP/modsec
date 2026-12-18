@@ -3775,11 +3775,27 @@ pub(super) fn request_headers(
                             }
                         }
                         for (name, value, is_tx) in &candidates {
-                            if *is_tx
-                                && exclusions
-                                    .iter()
-                                    .any(|excluded| excluded.as_bytes().eq_ignore_ascii_case(name))
-                            {
+                            let excluded = if *is_tx {
+                                exclusions.iter().try_fold(false, |excluded, selector| {
+                                    if excluded {
+                                        return Ok(true);
+                                    }
+                                    match selector {
+                                        crate::TxExclusion::Literal(key) => {
+                                            Ok(key.as_bytes().eq_ignore_ascii_case(name))
+                                        }
+                                        crate::TxExclusion::Pattern(pattern) => {
+                                            let regex = pattern.as_ref().map_err(|error| {
+                                                TransactionError::InvalidTxSelector(error.clone())
+                                            })?;
+                                            regex.is_match(name).map_err(TransactionError::Regex)
+                                        }
+                                    }
+                                })?
+                            } else {
+                                false
+                            };
+                            if excluded {
                                 continue;
                             }
                             let context_name = if *is_tx {
