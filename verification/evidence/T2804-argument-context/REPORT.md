@@ -99,7 +99,11 @@ Changed safe production objects in modsec::evaluate: argument_context_indices,
 new private ordinary_bare_form_values, and request_headers (candidate labels,
 POST capture/singular projection, retained metadata/tag context and action replay).
 No public API, unsafe fn/block/impl, ABI, pointer, resource lifetime or Send/Sync
-contract is added or modified. The project has no unsafe impl at this revision.
+contract is added or modified. No unsafe impl is added or affected by this change.
+Existing `modsec::geo::GeoDatabase` unsafe Send/Sync impls and GEO FFI are outside
+the changed argument-metadata path: GEO lookup remains selected by its separate
+operator/collection path, and this patch changes neither database ownership nor
+lookup inputs, resource lifetime or thread-sharing contracts.
 
 Conservative indirect inventory: corrected POST TX values may be consumed by a
 later rule invoking modsec::detector::detect_sqli or detect_xss, each a safe byte
