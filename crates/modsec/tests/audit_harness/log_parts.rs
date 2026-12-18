@@ -150,6 +150,7 @@ fn audit_parts_reject_unknown_and_empty_values_and_distinguish_default_from_reco
         [
             AuditLogPart::A,
             AuditLogPart::B,
+            AuditLogPart::C,
             AuditLogPart::F,
             AuditLogPart::H,
             AuditLogPart::Z

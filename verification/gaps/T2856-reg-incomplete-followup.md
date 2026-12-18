@@ -38,6 +38,23 @@ new typed results or independently confirmed current engine roots. The first
 causal XML failure remains pending investigation; the marker is not a substitute
 for that observation. See REPORT.md for exact IDs and evidence boundaries.
 
+## T2884 bounded cumulative-main reexecution (author evidence)
+
+Base `960803a7f41c46230d80b8ed88a07e58c821bc21` includes #1383/#1384.
+The same 16 admitted originals were actually paired with identical UTC TZif bytes.
+Five still returned State errors: three RESOURCE keys, expanded TX destination,
+IP RULE.msg. SESSION (#1/#3) and bare GLOBAL now complete; this does not prove
+all collection values or original debug predicates compatible.
+
+T2884 repairs only `T2856-REG-RESOURCE-KEY-MACRO`, adding named request-argument
+and cookie key expansion and single-pass value handling. On the measured repair,
+14 originals complete all phases and two retain the above TX/IP errors. The 14
+complete originals fail original Rust debug predicates, not phase execution.
+Native original assertions pass 16/16. Full collection, audit and rendering
+observations remain limited by the existing adapter. All roots stay open pending
+independent revalidation; no other held original was executed. Exact ID-indexed
+checks and observations: `../modsecurity-regression/evidence/T2884/originals.jsonl`.
+
 ## T2897 implementation update (not closure)
 
 `T2856-REG-EXPANDED-TX-NAME` remains open. The candidate at
@@ -47,3 +64,12 @@ original now completes all phases; its original Rust debug predicate still
 fails and is not counted as passed. Independent confirmation is pending.
 See [structured entry](T2856-reg-expanded-tx-name.json) and
 [paired author evidence](../tx-expanded-destination/README.md).
+
+## T2897 integration of public main (not new paired evidence)
+
+Merged public main `2c9d05ee4215b1c9bcaa5d5fa764843924c5e774` from
+T2905 into the candidate branch. Both historical sections above are retained:
+T2884 measures its RESOURCE repair and T2897 measures the later TX repair;
+the observations refer to different revisions and must not be conflated.
+The merge itself does not close any Gap or turn a debug-predicate omission
+into a typed State failure. See PR #1405 comment 7838342512 for the conflict.

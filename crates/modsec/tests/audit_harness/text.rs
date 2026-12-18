@@ -1209,7 +1209,7 @@ fn json_audit_is_a_z_only_transaction_bound_and_escaped() {
             timestamp: "20261217-120000"
         })
         .unwrap_err(),
-        modsec::AuditTextError::UnsupportedSection(modsec::AuditLogPart::B)
+        modsec::AuditTextError::MissingSectionFacts(modsec::AuditLogPart::A)
     );
 }
 
@@ -1266,7 +1266,7 @@ fn json_audit_serializes_selected_ordinary_bodies_only() {
     empty.process_logging().unwrap();
     let json = String::from_utf8(empty.serialize_audit_json(ctx).unwrap().unwrap()).unwrap();
     assert!(json.contains("\"body\":\"\""));
-    assert!(json.contains("\"response\":{\"http_code\":200,\"body\":\"\""));
+    assert!(json.contains("\"response\":{\"body\":\"\",\"http_code\":200"));
 }
 
 #[test]
@@ -1323,7 +1323,7 @@ fn json_audit_omits_response_bytes_when_response_mime_is_unselected() {
     assert!(
         String::from_utf8(json)
             .unwrap()
-            .contains("\"response\":{\"http_code\":203,\"body\":\"\"}")
+            .contains("\"response\":{\"body\":\"\",\"http_code\":203}")
     );
 }
 

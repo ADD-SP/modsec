@@ -145,3 +145,21 @@
   `verification/audit-index-init-recheck/REPORT.md`, artifact
   `49b583e7-ce68-40dc-be8f-ed18ae913ba4`. Independent recheck pending.
   No parent Gap or existing exclusion is closed or claimed passed by this change.
+
+## T-2883: ordinary default/recommended JSON sections (Open)
+
+- Discovery baseline 960803a7f41c46230d80b8ed88a07e58c821bc21 includes #1377/#1387.
+- Implemented B/F JSON headers with duplicate/order/case retention and correct
+  request printable-octet projection; D/G/I/J/K select no native JSON fields.
+  Existing E body now precedes response http_code, matching observed native order.
+- The paired configured-default run also exposed a distinct default-selection
+  error: native omitted parts are ABCFHZ, not Rust's former ABFHZ. Shared selection
+  now includes C; explicit recommended parts are unchanged.
+- Stable children AUDIT-JSON-ORDINARY-SECTIONS-001 and AUDIT-IMPLICIT-PARTS-C-001
+  preserve roots, evidence and regression references. Source implementation
+  4ad5cafaf16aac581306e1db61a98595cd4b0e76; actual paired evidence and commands:
+  verification/audit-json-sections/REPORT.md.
+- Historical unsupported-default JSON exclusions above are narrowed only for the
+  ordinary complete, explicitly supplied-facts scope. Interrupted/failed inspection,
+  absent F facts, machine identity, default hostname and unrelated writer/recovery
+  limitations remain. Author verified; independent confirmation pending, not closed.

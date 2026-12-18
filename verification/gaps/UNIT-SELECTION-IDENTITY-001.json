@@ -1,0 +1,42 @@
+{
+  "id": "UNIT-SELECTION-IDENTITY-001",
+  "category": "verification_fault",
+  "status": "open_partial_evidence_pending_independent_review",
+  "discovery_revision": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+  "measured_revision": "1ac8010a51adc7c06b4277f2f9688ce651f62b04",
+  "task": "T-2890",
+  "related_gaps": [
+    "UNIT-RESIDUAL-ADAPTATION-001"
+  ],
+  "expected": "Trace each authenticated original occurrence to faithful selection/assertion and actual observations; distinguish original expectations from compatibility.",
+  "observed": {
+    "static_pristine_selected": 4336,
+    "operators": 3955,
+    "transformations": 381,
+    "original_harness_unique_receipts": 13,
+    "paired_actual_agreements": 13,
+    "original_assertions_pass": 2,
+    "shared_original_assertions_fail": 11,
+    "historical_4329_identity_mapping": null
+  },
+  "root_causes": [
+    "Original headline lacks authenticated per-occurrence selection evidence",
+    "UNIT parses :N/countall without using them to filter or suppress execution",
+    "phpArgsNames generic factory fallback preserves bytes on both sides while eleven original expectations request changes"
+  ],
+  "evidence": [
+    "verification/unit-inventory/evidence/T2890/checks.json",
+    "verification/unit-inventory/evidence/T2890/paired.jsonl",
+    "verification/unit-inventory/evidence/T2890/harness-processes.json",
+    "verification/unit-inventory/SELECTION.md",
+    "e8233d40-5bae-4493-9e89-3d2c3fcf139e"
+  ],
+  "original_inputs": "verification/unit-inventory/evidence/T2890/source.json; unchanged archive bytes",
+  "reproduction": "bash verification/unit-inventory/reproduce_selection.sh /tmp/unit-selection",
+  "remaining": [
+    "Historical 4329 identity/command/source manifest unavailable",
+    "Restricted and indeterminate rows remain unexecuted; no suite completion claim",
+    "Independent review and confirmation pending"
+  ],
+  "interpretation": "Missing original receipts alone do not block faithful adapted tests under section 5.2. No instrumentation requirement; no automatic Gap closure."
+}

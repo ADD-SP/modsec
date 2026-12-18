@@ -1,0 +1,25 @@
+{
+  "id": "REG-ACTUAL-AUDIT-CTL-005",
+  "category": "semantic_difference",
+  "status": "implemented; independent recheck pending",
+  "task": "T-2899",
+  "discovered_sha": "7b6ba7a2add39858cdfabdbfc9ed5231641d6b51",
+  "origin_pr": 1397,
+  "case_ids": [
+    "action-ctl_audit_engine.json#1"
+  ],
+  "expected": "Pristine v3.0.17 prepares an initially Off configured writer when loaded on/relevantonly controls can enable auditing; original --A-- predicate passes on actual nonempty file.",
+  "actual": "Baseline completes all phases but actual file absent and original predicate fails. Supplemental serializer UnsupportedSection(C) is separate, not a configured logging error.",
+  "root_cause": "Configured writer initialization returned early for initial Off without tracking enabling ctl actions loaded before grouping/removal.",
+  "fix_sha": "2e00a44ec05bbde5db26f72458230e77f51b2c71",
+  "fixed_actual": "Original actual file now present/nonempty; native and Rust original audit predicates pass. No typed configured logging error. Full audit semantics remain HELD, not equivalent raw bytes.",
+  "evidence": "verification/audit-runtime-control/REPORT.md",
+  "baseline_evidence": "verification/audit-runtime-control/baseline-evidence.tar.gz",
+  "counterexamples": "verification/audit-runtime-control/paired-evidence.tar.gz",
+  "regression": "concurrent_audit::configured_tests::{off_writer_is_prepared_for_loaded_enabling_controls,off_control_alone_does_not_activate_writer_and_on_does_not_leak,enabling_control_keeps_authorization_and_missing_facts_typed}",
+  "independent_retest": "pending; author comparison only; no Gap closure",
+  "remaining_scope": [
+    "Six original UnavailableRecord typed logging errors are unchanged and tracked separately as REG-ACTUAL-AUDIT-LOGGING-004 in #1397.",
+    "No full audit normalization or compatibility claim; JSON header/default work remains #1399."
+  ]
+}

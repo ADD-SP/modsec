@@ -134,6 +134,29 @@ int main() {
         finally:
             runner.close()
 
+    def test_configured_audit_captures_actual_file_and_not_serializer_context(self):
+        runner=full_inventory.IsolatedRunner(self.output,[BINARY.resolve(),self.native])
+        runner.configured_audit = True
+        try:
+            case=fixture(['SecRuleEngine On', 'SecAuditEngine On', 'SecAuditLog /tmp/actual-audit',
+                          'SecAuditLogParts AZ', 'SecAction "id:92,phase:1,pass"'])
+            case['client']={'ip':'192.0.2.1','port':1234}
+            case['server']={'ip':'192.0.2.2','port':80}
+            case['expected']={'audit_log':'-Z--'}
+            result=paired.replay(record(case),BINARY.resolve(),self.native,pcre=lambda p,s:p in s,full=runner)
+            for side in ('native', 'rust'):
+                self.assertNotIn('fault', result['sides'][side], result)
+                self.assertEqual(result['sides'][side]['checks']['audit_log']['outcome'], 'passed')
+            actual=result['sides']['rust']['actual']
+            self.assertTrue(actual['audit_capture']['file_present'])
+            self.assertNotIn('regboundary', actual['audit'])
+            self.assertIn('regboundary', actual['audit_serializer_candidate'])
+            effects=json.loads((self.output/'effects/control.json#1/rust.json').read_text())
+            output=next(e for e in effects if e['path']=='/tmp/actual-audit')
+            self.assertEqual(output['bytes_hex'], actual['audit_capture']['bytes_hex'])
+        finally:
+            runner.close()
+
     def test_actual_bodies_headers_audit_and_wrong_status_not_fabricated(self):
         runner=full_inventory.IsolatedRunner(self.output,[BINARY.resolve(),self.native])
         try:
