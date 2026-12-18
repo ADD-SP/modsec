@@ -1,0 +1,7 @@
+{
+  "json_input": "VGVzdENhc2U=\\u0000VGVzdENhc2U=",
+  "converted_hex": "5647567a64454e686332553d005647567a64454e686332553d",
+  "converted_len": 25,
+  "expected_hex": "5465737443617365",
+  "expected_len": 8
+}
