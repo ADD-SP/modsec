@@ -104,3 +104,35 @@ class MetadataSnapshotTests(unittest.TestCase):
         r['public_host_observations'][1].pop()
         with self.assertRaises(ValueError):
             observations.compare_host_channels(n,r)
+
+
+class ConfiguredAuditTests(unittest.TestCase):
+    def actual(self):
+        return dict(kind='execution', http_code=200, audit='synthetic candidate',
+                    public_host_observations=[['audit_destination', b'/tmp/fruit'.hex()], ['audit_candidate', b'synthetic candidate'.hex()]])
+
+    def test_real_file_lossless_empty_absent_and_predicate_inequality(self):
+        for effects, present, subject in [([], False, b''),
+                ([dict(path='/tmp/fruit', bytes_hex='')], True, b''),
+                ([dict(path='/tmp/fruit', bytes_hex=b'pear\xff'.hex())], True, b'pear\xff')]:
+            actual = self.actual()
+            observations.configured_audit_observation(actual, effects)
+            self.assertEqual(actual['audit_serializer_candidate'], 'synthetic candidate')
+            self.assertEqual(actual['audit'].encode('utf-8', 'surrogateescape'), subject)
+            self.assertEqual(actual['audit_capture']['file_present'], present)
+            check = observations.assertions({'audit_log':'apple'}, actual, 'rust', lambda p,s:p in s)['audit_log']
+            self.assertTrue(check['available'])
+            self.assertEqual(check['outcome'], 'failed')
+            self.assertEqual(check['capture']['source'], 'isolated_configured_file')
+
+    def test_missing_duplicate_and_corrupt_capture_fail_closed(self):
+        for frames, effects in [([], []),
+                ([['audit_destination', 'zz']], []),
+                (self.actual()['public_host_observations'] * 2, []),
+                (self.actual()['public_host_observations'], [dict(path='/tmp/fruit', bytes_hex='zz')]),
+                (self.actual()['public_host_observations'], [dict(path='/tmp/fruit', bytes_hex='')] * 2)]:
+            actual = self.actual()
+            actual['public_host_observations'] = frames
+            with self.assertRaises(ValueError):
+                observations.configured_audit_observation(actual, effects)
+            self.assertIsNone(actual['audit'])

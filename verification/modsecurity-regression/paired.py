@@ -132,7 +132,7 @@ def native_observation(stdout):
             result.setdefault('all_retained_messages', []).append(f[1])
             if parts[2] == '0':
                 result['messages'].append(':'.join(parts[:2] + parts[3:]))
-        elif f[0] in ('host_body', 'host_header', 'intervention', 'metadata_snapshot', 'message_metadata'):
+        elif f[0] in ('host_body', 'host_header', 'intervention', 'metadata_snapshot', 'message_metadata', 'audit_destination'):
             result.setdefault('public_host_observations', []).append(f)
         elif f[0] == 'runtime':
             result['runtime'] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
@@ -150,7 +150,7 @@ def native_observation(stdout):
 
 
 # Keep the existing public test/import entry point.
-from observations import assertions, compare_messages, decode_classifications, compare_host_channels, execution_evidence
+from observations import configured_audit_observation, assertions, compare_messages, decode_classifications, compare_host_channels, execution_evidence
 
 
 def comparison(native, rust):
@@ -192,6 +192,8 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
     for side, command in [('native', [str(native_binary)]), ('rust', [str(rust_binary), '--regression-observation-contract'])]:
         if full is not None:
             command.append('--full-observations' if side == 'native' else '--regression-full-observations')
+            if side == 'rust' and getattr(full, 'configured_audit', False):
+                command.append('--regression-configured-audit')
         entry = {'command': command}
         result['sides'][side] = entry
         try:
@@ -224,6 +226,9 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
                 actual['message_classifications'] = decode_classifications(classes_hex, len(actual['messages']))
                 if actual['kind'] in ('acceptance', 'rejection'):
                     actual['http_code'] = next((s['status'] for s in reversed(actual['stages']) if 'status' in s), 200)
+            if full is not None and getattr(full, 'configured_audit', False):
+                effects = json.loads((full.output / 'effects' / record['case_id'] / (side + '.json')).read_text())
+                configured_audit_observation(actual, effects)
             entry['actual'] = actual
             entry['execution_evidence'] = execution_evidence(actual)
             if full is not None:
@@ -244,6 +249,11 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
 
 # Manually inspected ordinary local fixtures only. No regex-limit, malformed body,
 # XML, CRS attack/protocol or external-resource originals are admitted here.
+ORDINARY_AUDIT_CASES = frozenset({
+    *('auditlog.json#' + str(n) for n in range(5, 10)),
+    'issue-2000.json#1', 'issue-2196.json#1', 'action-ctl_audit_engine.json#1',
+})
+
 BENIGN_INCOMPLETE_CASES = frozenset({
     'action-setrsc.json#1', 'action-skip.json#1', 'action-skip.json#3',
     'collection-resource.json#1', 'collection-resource.json#2',
@@ -257,13 +267,14 @@ def main():
     parser.add_argument('root', type=Path)
     parser.add_argument('--execute-file', action='append', default=[], help='Explicit local functional file names; all other records held')
     parser.add_argument('--complete-inventory', action='store_true', help='Exact pinned inventory; isolated local resources, no external fetches')
+    parser.add_argument('--ordinary-audit', action='store_true', help='Screened unchanged ordinary audit originals; actual configured files in disposable roots')
     parser.add_argument('--benign-incomplete', action='store_true', help='Pinned, manually inspected local subset of T2843 incomplete originals; all other cases held')
     parser.add_argument('--selection', type=Path, help='JSON list of explicit local functional file names')
     parser.add_argument('--rust', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    if args.benign_incomplete and (args.complete_inventory or args.selection or args.execute_file):
-        parser.error('--benign-incomplete is exclusive with other selections')
+    if (args.benign_incomplete or args.ordinary_audit) and (args.complete_inventory or args.selection or args.execute_file or args.benign_incomplete and args.ordinary_audit):
+        parser.error('bounded selections are exclusive with other selections')
     if args.output.resolve().is_relative_to(args.root.resolve()):
         parser.error('output must be outside original root')
     args.output.mkdir(parents=True, exist_ok=False)
@@ -275,8 +286,10 @@ def main():
     subprocess.run(pcre_command, check=True)
     execute.matcher._pcre_binary = (args.output / 'pcre-match').resolve()
     files, results = [], []
-    resources = full_inventory.verify_originals(args.root) if args.complete_inventory or args.benign_incomplete else None
-    full = full_inventory.IsolatedRunner(args.output, [args.rust.resolve(), (args.output / 'native').resolve()]) if args.complete_inventory or args.benign_incomplete else None
+    resources = full_inventory.verify_originals(args.root) if args.complete_inventory or args.benign_incomplete or args.ordinary_audit else None
+    full = full_inventory.IsolatedRunner(args.output, [args.rust.resolve(), (args.output / 'native').resolve()]) if args.complete_inventory or args.benign_incomplete or args.ordinary_audit else None
+    if full is not None:
+        full.configured_audit = args.ordinary_audit
     selected, seen = set(args.execute_file), set()
     if args.selection:
         names = json.loads(args.selection.read_text())
@@ -286,7 +299,7 @@ def main():
     for path in sorted(args.root.rglob('*.json')):
         entry, records = adapt.stage(path, args.root)
         files.append(entry)
-        if args.complete_inventory or args.benign_incomplete or entry['source'] in selected:
+        if args.complete_inventory or args.benign_incomplete or args.ordinary_audit or entry['source'] in selected:
             seen.add(entry['source'])
             destination = args.output / 'inputs' / entry['source']
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -294,12 +307,12 @@ def main():
         for failure in entry.get('case_failures', []):
             results.append(dict(case_id=f"{entry['source']}#{failure['ordinal']}", source=entry['source'], source_sha256=entry['sha256'], assertion='held', held_reasons=['staging_failure: '+failure['error']]))
         for record in records:
-            if args.complete_inventory or record['case_id'] in BENIGN_INCOMPLETE_CASES and args.benign_incomplete or entry['source'] in selected:
+            if args.complete_inventory or record['case_id'] in BENIGN_INCOMPLETE_CASES and args.benign_incomplete or record['case_id'] in ORDINARY_AUDIT_CASES and args.ordinary_audit or entry['source'] in selected:
                 results.append(replay(record, args.rust.resolve(), (args.output / 'native').resolve(), full=full))
             else:
                 record.update(assertion='held', held_reasons=[
                     full_inventory.eligibility(record['metadata'], record.get('request_http_version_token'))
-                    or ('not_selected_benign_followup' if args.benign_incomplete else 'not_selected_offline_scope')])
+                    or ('not_selected_ordinary_audit' if args.ordinary_audit else 'not_selected_benign_followup' if args.benign_incomplete else 'not_selected_offline_scope')])
                 results.append(record)
     if full is not None:
         (args.output/'isolation.json').write_text(json.dumps(dict(commands=full.commands, capabilities=full.capabilities, resources=resources, environment_files=full.environment_files), indent=2)+'\n')

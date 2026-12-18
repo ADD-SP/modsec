@@ -172,6 +172,7 @@ fn process_with_contract(
         regression_host,
         observation_contract,
         false,
+        false,
     )
 }
 
@@ -181,6 +182,7 @@ fn process_with_full_observations(
     regression_host: bool,
     observation_contract: bool,
     full: bool,
+    configured_audit: bool,
 ) -> String {
     let capture = DebugCapture {
         5: full,
@@ -273,6 +275,39 @@ fn process_with_full_observations(
                 "attempted=load;completed=;skipped=request_headers,request_body,response_headers,response_body,logging;reason={e}"
             ))
         })?;
+        // Only the explicit isolated REG mode authorizes filesystem output.
+        // The host supplies a disposable /tmp tree; no production defaults change.
+        let ruleset = if configured_audit {
+            if !full {
+                return Err(ReplayError::Frame(
+                    "configured_audit_requires_full".to_owned(),
+                ));
+            }
+            if let Some(destination) = ruleset.audit_destination() {
+                if let Ok(mut host) = capture.4.lock() {
+                    host.push_str(&format!(
+                        "audit_destination\t{}\n",
+                        encode(destination.path.as_bytes())
+                    ));
+                }
+                let ruleset = ruleset.with_configured_audit("/tmp").map_err(|error| {
+                    ReplayError::Frame(format!("configured_audit_authorization:{error}"))
+                })?;
+                if let Ok(mut host) = capture.4.lock() {
+                    for diagnostic in ruleset.configured_audit_diagnostics() {
+                        host.push_str(&format!(
+                            "audit_init_diagnostic\t{}\n",
+                            encode(format!("{diagnostic:?}").as_bytes())
+                        ));
+                    }
+                }
+                ruleset
+            } else {
+                ruleset
+            }
+        } else {
+            ruleset
+        };
         let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
         if let Some(value) = remote_addr.as_deref() {
             request = request.with_remote_addr(value);
@@ -518,6 +553,14 @@ fn process_with_full_observations(
             }
         }
         if full && let Ok(mut host) = capture.4.lock() {
+            if configured_audit {
+                for diagnostic in tx.configured_audit_runtime_diagnostics() {
+                    host.push_str(&format!(
+                        "audit_runtime_diagnostic\t{}\n",
+                        encode(format!("{diagnostic:?}").as_bytes())
+                    ));
+                }
+            }
             let context = modsec::AuditTextContext {
                 transaction_id: "reg-observed-1",
                 boundary: "regboundary",
@@ -676,6 +719,11 @@ fn parse_optional_hex(value: Option<&str>, field: &str) -> Result<Option<Vec<u8>
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
     let full = std::env::args().any(|arg| arg == "--regression-full-observations");
+    let configured_audit = std::env::args().any(|arg| arg == "--regression-configured-audit");
+    if configured_audit && !full {
+        eprintln!("configured audit requires isolated full observations");
+        std::process::exit(2);
+    }
     let observation_contract =
         full || std::env::args().any(|arg| arg == "--regression-observation-contract");
     let regression_host =
@@ -693,6 +741,7 @@ fn main() {
                         regression_host,
                         observation_contract,
                         full,
+                        configured_audit,
                     )
                 } else {
                     process(&s)
