@@ -501,7 +501,10 @@ fn validate_retained_text(
                 .split_once(['.', ':'])
                 .is_some_and(|(_, member)| member.is_empty())
         {
-            return Err(LoadError::new(line, "macro selector member cannot be empty"));
+            return Err(LoadError::new(
+                line,
+                "macro selector member cannot be empty",
+            ));
         }
         let known_builtin = crate::variables::supports_name(family)
             || [
