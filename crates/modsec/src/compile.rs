@@ -1158,6 +1158,7 @@ pub(super) fn compile(
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
                             | "MULTIPART_BOUNDARY_QUOTED"
+                            | "MULTIPART_BOUNDARY_WHITESPACE"
                             | "MULTIPART_UNMATCHED_BOUNDARY"
                             | "FILES_COMBINED_SIZE"
                     );
@@ -3665,6 +3666,7 @@ pub(super) fn compile(
                                     | "MULTIPART_NAME"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
+                                    | "MULTIPART_BOUNDARY_WHITESPACE"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "AUTH_TYPE"
                                     | "XML"

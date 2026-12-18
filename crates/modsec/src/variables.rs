@@ -513,6 +513,17 @@ impl RequestVariables {
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
                 .unwrap_or(None),
+            // v3.0.17 exposes whether the parsed boundary parameter's value
+            // began with whitespace. The parser's strict-error fact is set
+            // by either quoting or this whitespace; don't invent a value
+            // until multipart processing has actually populated these facts.
+            b"MULTIPART_BOUNDARY_WHITESPACE" => request
+                .multipart_strict_error()
+                .zip(request.multipart_boundary_quoted())
+                .map(|(strict_error, quoted)| {
+                    one(if strict_error && !quoted { b"1" } else { b"0" })
+                })
+                .unwrap_or(None),
             b"MULTIPART_UNMATCHED_BOUNDARY" => request
                 .multipart_unmatched_boundary()
                 .or(Some(0))
