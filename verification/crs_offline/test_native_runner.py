@@ -304,13 +304,13 @@ SecRule RESPONSE_BODY "@contains apple-body" "id:912004,phase:4,pass,log,msg:'ap
         from paired_report import native_observations, paired_report
         stages = [
             {"input":{"method":"GET","uri":"/apple","headers":{"X-Fruit":"apple"}},
-             "output":{"log":{"expect_ids":[912101,912101],"no_expect_id":912102}}},
+             "output":{"log":{"expect_ids":[74601,74601],"no_expect_id":74602}}},
             {"input":{"method":"GET","uri":"/pear","headers":{"X-Fruit":"pear"}},
-             "output":{"log":{"expect_id":912102,"no_expect_id":912101}}},
+             "output":{"log":{"expect_id":74602,"no_expect_id":74601}}},
         ]
         rules = '''SecRuleEngine On
-SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:912101,phase:1,pass,log"
-SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
+SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:74601,phase:1,pass,log"
+SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:74602,phase:1,pass,log"
 '''
         def fixture_inventory(path, digest):
             return {"files":[{"path":path,"sha256":digest,"tests":[{"identity":{"path":path,"sha256":digest,"ordinal":0},"ordinal":0,"stages":[
@@ -329,9 +329,9 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
                 return observation, report
         good, report=run()
         rows=report['rows']
-        self.assertEqual([x['native'][0]['actual_ordered_ids'] for x in rows],[[912101],[912102]])
+        self.assertEqual([x['native'][0]['actual_ordered_ids'] for x in rows],[[74601],[74602]])
         self.assertEqual(good['stage_observations'][0]['logging_outcome'],1)
-        self.assertEqual(good['stage_observations'][0]['observed_log_ids'],[912101])
+        self.assertEqual(good['stage_observations'][0]['observed_log_ids'],[74601])
         self.assertEqual(rows[0]['native'][0]['assertions'][0]['disposition'],'passed')
         self.assertEqual(rows[0]['native'][0]['raw']['callback_observation'],'registered')
         # Mutate actual native producer bytes, then traverse every adapter/join.
@@ -360,7 +360,7 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
         changed_stages=yaml.safe_load(yaml.safe_dump(stages))
         changed_stages[0]['input']['headers']['X-Fruit']='pear'
         changed, changed_report=run(fixture_stages=changed_stages)
-        self.assertEqual(changed['stage_observations'][0]['observed_log_ids'],[912102])
+        self.assertEqual(changed['stage_observations'][0]['observed_log_ids'],[74602])
         self.assertEqual(changed_report['rows'][0]['native'][0]['assertions'][0]['disposition'],'failed')
 
         # Exercise the actual Rust --stage producer through identity joining.
