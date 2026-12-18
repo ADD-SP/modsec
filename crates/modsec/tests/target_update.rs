@@ -1655,16 +1655,38 @@ fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
 
 #[test]
 fn tag_target_update_rejects_bad_targets_and_unsupported_matched_rules() {
-    for target in [
-        "ARGS",
-        "ARGS:pear|ARGS:plum",
-        "REQUEST_METHOD",
-        "BOGUS:pear",
-    ] {
+    for target in ["ARGS", "REQUEST_METHOD", "BOGUS:pear"] {
         let config = format!(
             "SecRuleEngine On\nSecRule ARGS:apple \"@streq red\" \"id:30121,phase:1,pass,tag:fruit\"\nSecRuleUpdateTargetByTag \"fruit\" \"{target}\"\n"
         );
         assert!(Engine.load(&config).is_err(), "{target}");
+    }
+}
+
+#[test]
+fn tag_target_update_appends_multiple_positive_argument_selectors_in_order() {
+    let engine = Engine.load(
+        "SecRuleEngine On\nSecRule ARGS:apple \"@streq red\" \"id:30122,phase:1,deny,status:403,tag:fruit\"\nSecRuleUpdateTargetByTag fruit \"ARGS:pear|ARGS:plum\"\n"
+    ).expect("multiple ordinary request argument additions load");
+    for name in [b"pear".as_slice(), b"plum".as_slice()] {
+        let args = [
+            Argument {
+                name: b"apple",
+                value: b"blue",
+            },
+            Argument {
+                name,
+                value: b"red",
+            },
+        ];
+        let mut tx = engine.transaction(Request::new("GET").with_arguments(&args));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 30122
+            }
+        );
     }
 }
 
