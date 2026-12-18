@@ -2639,6 +2639,27 @@ mod tests {
     }
 
     #[test]
+    fn regex_selected_tx_macros_expand_case_insensitively_and_reject_bad_patterns() {
+        let mut state = TransactionState::default();
+        state.set("TX.header_name_1", "name1").unwrap();
+        state.set("TX.HEADER_NAME_2", "restricted").unwrap();
+        state.set("TX.other", "ignored").unwrap();
+        assert_eq!(
+            state.expand("%{TX:/^header_name_/}").unwrap(),
+            "name1restricted"
+        );
+        assert_eq!(
+            state.expand("%{tx:/^HEADER_NAME_/}").unwrap(),
+            "name1restricted"
+        );
+        assert_eq!(state.expand("%{TX:/not_present/}").unwrap(), "");
+        assert!(matches!(
+            state.expand("%{TX:/[/}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+    }
+
+    #[test]
     fn assignment_macro_and_removal_are_transaction_local() {
         let mut first = TransactionState::default();
         let second = TransactionState::default();
