@@ -343,3 +343,26 @@ ledger-only update does not change code, tests or configuration. Actual main
 refresh still reports `805fc99e3aa21e535d4261e0041a30a066767040`.
 Independent exact-head review, original-case linkage and applicable Safety
 closure remain HELD; no earlier independent conclusion is overwritten.
+
+### Actual main 078f0ec reconciliation
+
+Merge commit `8d497f2c15c075825c152561573e1f6cf5785ecb` integrates actual
+main `078f0ec1494956c34b8e8c3a90bbc59bb585ef80` (#1355 GEO selectors and
+#1350 ctl filtering). One evaluate.rs conflict: preserve physical appended
+argument identity alongside GEO count identity, and OR both GEO replay and
+appended-selector replay predicates. compile.rs merged automatically.
+No dependency or unsafe-contract changes. The complete indirect native
+inventory in the earlier GEO reconciliation section still applies.
+
+Affected `cargo test -p modsec --test target_update --locked --offline`
+passed all 133 tests with inherited Cargo settings; artifact
+`dc762195-4968-44f5-921d-0175a942319f`. Nightly fmt check passed. New integrated
+workspace/Clippy and exact-head native composed fixture checks remain pending.
+
+Earlier native composition job `job-0000000000004886` failed compiling
+the supplemental test: E0382 moved snapshot PathBuf. No native tests ran.
+Raw failure archive `bba92004-c8e3-48da-9ff1-b5809591a75f`. Correct the
+fixture to borrow its path at unlink and recreate the copied snapshot before
+each new ruleset load; no engine change or ordinary input/expectation change.
+Exact-head rerun pending. Independent review/Safety and prior isolated-case
+linkage remain HELD; open gaps remain open.
