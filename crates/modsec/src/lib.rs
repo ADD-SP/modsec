@@ -798,7 +798,13 @@ pub enum DebugObservationLevel {
 /// in rule order relative to actual log delivery, not replayed after the phase.
 /// Retention summaries remain phase-end diagnostics, not additional log deliveries.
 /// Bounded ordinary operator-entry records include operator/target categories,
-/// configured operand length/kind and negation, never operand text or input values.
+/// configured operand length/kind and negation. Additional `operator_call` records
+/// for non-multiMatch request-variable `streq`, `pm` and `eq` conditions carry
+/// the configured operand and selector text (Debug-escaped), including reached
+/// chain members. They never carry subject values or expanded labels.
+/// Matching `operator_result` records carry the actual completed condition result;
+/// an evaluation error produces no fabricated result. Chain members use their own
+/// rule ID (zero when absent) and a zero-based member position.
 /// Entry precedes resolution, including empty selection; it is not a per-value call trace.
 #[derive(Debug, Clone, Copy)]
 pub struct DebugObservation<'a> {
