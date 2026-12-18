@@ -38,7 +38,13 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                and report.get('stage_count')==len(tests[ordinal].get('stages',[])))
         # A held report is valid evidence of an attempted stage, even when the
         # runner exits zero. Never collapse that state into a successful batch.
-        status='observed' if valid and proc.returncode==0 and report.get('fully_observed_original_stage_count')==report.get('stage_count') else 'failed'
+        stage_rows=report.get('observations',[]) if isinstance(report,dict) else []
+        stages_complete=(isinstance(stage_rows,list) and len(stage_rows)==(report.get('stage_count') if isinstance(report,dict) else -1)
+                         and all(isinstance(row,dict) and row.get('evidence_complete') is True
+                                 and row.get('compatibility') in {'compatible','disagreement'}
+                                 for row in stage_rows)
+                         and report.get('fully_observed_original_stage_count')==len(stage_rows))
+        status='observed' if valid and proc.returncode==0 and stages_complete else 'failed'
         failure=error or (None if status=='observed' else
             ('child exited nonzero' if proc.returncode!=0 else
              'report identity/completeness mismatch' if not valid else 'report contains held/incomplete stages'))
