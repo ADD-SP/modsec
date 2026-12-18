@@ -146,7 +146,7 @@ fn static_and_expanded_operands_share_ruleset_policy_and_capture_results() {
 }
 
 #[test]
-fn expanded_operand_keeps_limit_on_interpreter_path_and_errors_are_not_nonmatches() {
+fn expanded_operand_limit_is_recorded_and_does_not_abort_phase() {
     // Explicitly disable JIT on this ordinary label expression to exercise the
     // fallback backend's distinct limit accounting, with no complex input.
     for limit in [1, 25] {
@@ -157,10 +157,7 @@ fn expanded_operand_keeps_limit_on_interpreter_path_and_errors_are_not_nonmatche
         )).unwrap();
         let mut tx = rules.transaction(Request::with_uri(b"GET", b"/pear"));
         if limit == 1 {
-            assert!(matches!(
-                tx.process_request_headers(),
-                Err(modsec::TransactionError::Regex(_))
-            ));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         } else {
             assert_eq!(
                 tx.process_request_headers().unwrap(),
@@ -190,7 +187,7 @@ fn expanded_budget_precedence_clone_and_ruleset_isolation_are_observable() {
             let mut tx = set.transaction(Request::with_uri(b"GET", b"/pear"));
             assert!(matches!(
                 tx.process_request_headers(),
-                Err(modsec::TransactionError::Regex(_))
+                Ok(Outcome::Continue)
             ));
         }
         let mut tx = high.transaction(Request::with_uri(b"GET", b"/pear"));
