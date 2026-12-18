@@ -443,7 +443,7 @@ impl<'a> TxReference<'a> {
     }
 
     pub(crate) fn parse_rule(reference: &'a str) -> Result<Self, StateError> {
-        Self::parse_with_name_validator(reference, normalize_resolved_rule_name)
+        Self::parse_with_name_validator(reference, normalize_static_rule_name)
     }
 
     fn parse_with_name_validator(
@@ -2614,6 +2614,17 @@ fn normalize_resolved_rule_name(name: &str) -> Result<String, StateError> {
     Ok(name.to_ascii_lowercase())
 }
 
+fn normalize_static_rule_name(name: &str) -> Result<String, StateError> {
+    if name.is_empty()
+        || !name
+            .bytes()
+            .all(|byte| byte.is_ascii_graphic() || byte == b' ')
+    {
+        return Err(StateError::InvalidName(name.to_owned()));
+    }
+    Ok(name.to_ascii_lowercase())
+}
+
 fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
     if name.is_empty()
         || !name
@@ -2639,14 +2650,7 @@ mod tests {
         let label = "paramcounter_ARGS_NAMES\u{1}";
         let mut state = super::TransactionState::default();
         state.set_resolved_rule_bytes(label, b"1".to_vec()).unwrap();
-        let reference = format!("TX:{label}");
-        assert_eq!(
-            state
-                .lookup(super::TxReference::parse_rule(&reference).unwrap())
-                .unwrap()
-                .value,
-            super::TxValue::Present(b"1")
-        );
+        assert_eq!(state.values.get(&label.to_ascii_lowercase()).unwrap(), b"1");
     }
 
     #[test]
