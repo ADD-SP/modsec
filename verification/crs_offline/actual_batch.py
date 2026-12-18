@@ -120,8 +120,14 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
             engine = row.get('engine_stage_file_profile')
             if not isinstance(engine, dict) or engine.get('status') != 'observed': return False
             engine_ids = engine.get('stored_log_ids')
-            stage_engine_ids = (engine_ids.get(index, engine_ids.get(str(index)))
-                                if isinstance(engine_ids, dict) else None)
+            if isinstance(engine_ids, list):
+                # Producer reports are stage-local: one ordered ID list per
+                # observation. Validate association via the stage identity.
+                stage_engine_ids = engine_ids
+            elif isinstance(engine_ids, dict):
+                stage_engine_ids = engine_ids.get(index, engine_ids.get(str(index)))
+            else:
+                stage_engine_ids = None
             if not isinstance(stage_engine_ids, list): return False
             same = (stage_engine_ids == rust_ids
                     and rust.get('phase_returns') == native.get('phase_returns')
