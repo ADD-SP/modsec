@@ -192,7 +192,19 @@ fn parse_into<'a>(
         if name.is_empty() {
             // Native finalization ignores parts with an empty field name.
         } else if ordinary_filename.is_some() || extended_filename.is_some() {
-            if let Some(file_name) = disposition_filename(headers) {
+            // A present filename* is not a license to fall back to filename
+            // when its RFC 5987 framing is malformed.  ModSecurity 3.0.17
+            // rejects that metadata pair (while still parsing the part).
+            let extended_is_well_formed = extended_filename.is_none_or(|value| {
+                extended_prefix(value).is_some_and(|(_, _)| {
+                    let encoded = value
+                        .rsplit(|byte| *byte == b'\'')
+                        .next()
+                        .unwrap_or_default();
+                    percent_decode(encoded).is_some()
+                })
+            });
+            if extended_is_well_formed && let Some(file_name) = disposition_filename(headers) {
                 file_payloads.push(&data[value_start..end]);
                 file_sizes.push((name.to_vec(), end - value_start));
                 file_metadata.push(UploadMetadata {

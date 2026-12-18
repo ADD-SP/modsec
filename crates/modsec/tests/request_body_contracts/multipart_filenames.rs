@@ -178,3 +178,38 @@ fn ordinary_and_extended_filename_coexistence_preserves_existing_extended_behavi
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
 }
+
+#[test]
+fn malformed_extended_filename_does_not_fall_back_to_ordinary_filename_metadata() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &FILES:upload \"@eq 1\" \"id:304232,phase:2,deny,status:403\"\n",
+            "SecRule FILES:upload \"@streq bad.txt\" \"id:304233,phase:2,deny,status:404\"\n",
+        ))
+        .unwrap();
+    for extended in [
+        b"UTF-8:caf%C3%A9.txt".as_slice(), // missing the charset/language delimiter
+        b"UTF-8''caf%C3%A9%Q1.txt",        // malformed percent escape
+    ] {
+        let mut body =
+            b"--f\r\nContent-Disposition: form-data; name=\"upload\"; filename=bad.txt; filename*="
+                .to_vec();
+        body.extend_from_slice(extended);
+        body.extend_from_slice(b"\r\n\r\npayload\r\n--f--\r\n");
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&[Header {
+                    name: b"Content-Type",
+                    value: b"multipart/form-data; boundary=f",
+                }])
+                .with_request_body(&body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Continue,
+            "{extended:?}"
+        );
+    }
+}
