@@ -578,7 +578,13 @@ fn request_header_name_pattern_indices(
     matched_values: &[(Vec<u8>, Vec<u8>)],
     request: &Request<'_>,
 ) -> Vec<usize> {
-    let headers = request.headers();
+    header_pattern_indices(matched_values, request.headers())
+}
+
+fn header_pattern_indices(
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+    headers: &[crate::Header<'_>],
+) -> Vec<usize> {
     let names = headers.iter().map(|header| header.name).collect::<Vec<_>>();
     let Some(order) = crate::variables::collection_indices(&names) else {
         return native_order_indices(matched_values);
@@ -649,6 +655,7 @@ struct OrdinaryHeader {
     pattern: bool,
     keyed: bool,
     request_names: bool,
+    response: bool,
 }
 
 fn ordinary_header(rule: &Rule) -> Option<OrdinaryHeader> {
@@ -688,6 +695,8 @@ fn ordinary_header(rule: &Rule) -> Option<OrdinaryHeader> {
     Some(OrdinaryHeader {
         names,
         request_names: family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"),
+        response: family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+            || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"),
         keyed: key.is_some(),
         pattern: key.is_some_and(|key| key.starts_with('/') && key.ends_with('/')),
     })
@@ -871,6 +880,7 @@ pub(super) fn request_headers(
         let mut has_target_updates = false;
         let mut query_round_captures = Vec::new();
         let mut ordinary_query_capture_replay = false;
+        let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_pattern_query_effects = false;
         let mut ordinary_post_capture_replay = false;
         let mut ordinary_mixed_effects = false;
@@ -1043,8 +1053,11 @@ pub(super) fn request_headers(
                     && matches!(condition,
                         RuleCondition::RequestVariables { selectors, operator: MethodOperator::Regex { negated: false, .. }, negated: false, updated_target_indices, .. }
                         if selectors.len() == 1
-                            && selectors[0].eq_ignore_ascii_case("ARGS_GET")
+                            && (selectors[0].eq_ignore_ascii_case("ARGS_GET")
+                                || ordinary_bare_query_rule(rule, request, phase))
                             && updated_target_indices.is_empty());
+                ordinary_combined_query_capture_replay |=
+                    ordinary_bare_query_capture && ordinary_bare_query_rule(rule, request, phase);
                 ordinary_query_capture_replay |= (ordinary_query_effects
                     || ordinary_bare_query_capture
                     || standalone_query_value_pattern)
@@ -2130,6 +2143,29 @@ pub(super) fn request_headers(
                                                 [b"ARGS:".as_slice(), key].concat()
                                             }
                                             Some(key)
+                                                if phase == 1
+                                                    && !chain_member
+                                                    && !multi_match
+                                                    && !*negated
+                                                    && !has_target_updates
+                                                    && selectors.len() == 1
+                                                    && selector.split_once(':').is_some_and(
+                                                        |(family, selected_key)| {
+                                                            family.eq_ignore_ascii_case("ARGS_GET")
+                                                                && !selected_key.is_empty()
+                                                                && !selected_key.starts_with('/')
+                                                                && !selected_key.ends_with('/')
+                                                        },
+                                                    ) =>
+                                            {
+                                                let family = selector
+                                                    .split_once(':')
+                                                    .map_or(selector.as_str(), |(family, _)| {
+                                                        family
+                                                    });
+                                                [family.as_bytes(), b":", key].concat()
+                                            }
+                                            Some(key)
                                                 if standalone_query_value_pattern
                                                     || standalone_form_value_pattern =>
                                             {
@@ -2493,6 +2529,11 @@ pub(super) fn request_headers(
                             // projection. Keep range/subject and physical name/value paired.
                             if let Some(index) = (if header.request_names {
                                 request_header_name_pattern_indices(&leaf_matched_contexts, request)
+                            } else if header.response {
+                                header_pattern_indices(
+                                    &leaf_matched_contexts,
+                                    request.response_headers().unwrap_or_default(),
+                                )
                             } else {
                                 native_order_indices(&leaf_matched_contexts)
                             })
@@ -3234,7 +3275,8 @@ pub(super) fn request_headers(
                                     .is_some(),
                             )
                         } else if selector.split_once(':').is_some_and(|(family, name)| {
-                            (family.eq_ignore_ascii_case("ARGS_GET")
+                            (family.eq_ignore_ascii_case("ARGS")
+                                || family.eq_ignore_ascii_case("ARGS_GET")
                                 || family.eq_ignore_ascii_case("ARGS_POST")
                                 || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                 || family.eq_ignore_ascii_case("ARGS_NAMES")
@@ -3401,11 +3443,14 @@ pub(super) fn request_headers(
                         let matched_name = selector
                             .split_once(':')
                             .and_then(|(family, name)| {
-                                ((family.eq_ignore_ascii_case("ARGS_GET")
+                                ((family.eq_ignore_ascii_case("ARGS")
+                                    || family.eq_ignore_ascii_case("ARGS_GET")
                                     || family.eq_ignore_ascii_case("ARGS_POST")
                                     || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                     || family.eq_ignore_ascii_case("REQUEST_HEADERS")
-                                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
+                                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
                                     && name.starts_with('/')
                                     && name.ends_with('/'))
                                 .then(|| {
@@ -3895,10 +3940,19 @@ pub(super) fn request_headers(
                                     && (response_header_pattern_selector(rule)
                                         || header_projection.is_some_and(|header| header.pattern))
                                 {
-                                    native_order_indices(&leaf_matched_contexts)
-                                        .into_iter()
-                                        .map(|index| &leaf_matched_contexts[index])
-                                        .collect()
+                                    (if header_projection
+                                        .is_some_and(|header| header.response && header.pattern)
+                                    {
+                                        header_pattern_indices(
+                                            &leaf_matched_contexts,
+                                            request.response_headers().unwrap_or_default(),
+                                        )
+                                    } else {
+                                        native_order_indices(&leaf_matched_contexts)
+                                    })
+                                    .into_iter()
+                                    .map(|index| &leaf_matched_contexts[index])
+                                    .collect()
                                 } else {
                                     leaf_matched_contexts.iter().collect::<Vec<_>>()
                                 };
@@ -4464,8 +4518,18 @@ pub(super) fn request_headers(
                 }
                 // Retain the final replay-order capture even when no TX assignment
                 // needs replay. Keyed and bare selectors keep their own order.
+                let final_query_capture = if ordinary_combined_query_capture_replay {
+                    // Combined query values keep physical provenance in this vector.
+                    // Select the existing grouped winner without reordering it or
+                    // changing the established TX action schedule.
+                    bare_query_context_indices(matched_values, request)
+                        .last()
+                        .and_then(|index| query_round_captures.get(*index))
+                } else {
+                    query_round_captures.last()
+                };
                 if ordinary_query_capture_replay
-                    && let Some((final_captures, final_subject)) = query_round_captures.last()
+                    && let Some((final_captures, final_subject)) = final_query_capture
                 {
                     captures = final_captures.clone();
                     capture_subject = final_subject.clone();
@@ -4631,6 +4695,11 @@ pub(super) fn request_headers(
                             if header.pattern {
                                 candidate_contexts = (if header.request_names {
                                     request_header_name_pattern_indices(matched_values, request)
+                                } else if header.response {
+                                    header_pattern_indices(
+                                        matched_values,
+                                        request.response_headers().unwrap_or_default(),
+                                    )
                                 } else {
                                     native_order_indices(matched_values)
                                 })
@@ -5274,7 +5343,18 @@ pub(super) fn request_headers(
                                                     || header_projection
                                                         .is_some_and(|header| header.pattern)
                                                 {
-                                                    native_order_indices(matched_values)
+                                                    if header_projection.is_some_and(|header| {
+                                                        header.response && header.pattern
+                                                    }) {
+                                                        header_pattern_indices(
+                                                            matched_values,
+                                                            request
+                                                                .response_headers()
+                                                                .unwrap_or_default(),
+                                                        )
+                                                    } else {
+                                                        native_order_indices(matched_values)
+                                                    }
                                                 } else {
                                                     (0..matched_values.len()).collect()
                                                 };
@@ -5865,7 +5945,19 @@ pub(super) fn request_headers(
                                     // plural metadata projection have separate ordering.
                                     // Native retained logdata and TX replay follow
                                     // the same patterned response-header order.
-                                    native_ordered_values.last().or(matched.as_ref())
+                                    if header_projection
+                                        .is_some_and(|header| header.response && header.pattern)
+                                    {
+                                        header_pattern_indices(
+                                            matched_values,
+                                            request.response_headers().unwrap_or_default(),
+                                        )
+                                        .last()
+                                        .and_then(|index| matched_values.get(*index))
+                                        .or(matched.as_ref())
+                                    } else {
+                                        native_ordered_values.last().or(matched.as_ref())
+                                    }
                                 } else if !rule.chain
                                     && matches!(
                                         &rule.condition,
