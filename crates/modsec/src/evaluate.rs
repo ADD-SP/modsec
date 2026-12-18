@@ -6746,7 +6746,7 @@ pub(super) fn request_headers(
                             pending_ip_key = Some(if web_app_id.is_empty() {
                                 key
                             } else {
-                                format!("{web_app_id}:{key}")
+                                format!("{}:{key}", crate::collections::scoped_ip_namespace(web_app_id))
                             });
                         }
                         RuleAction::InitGlobal { key } => {

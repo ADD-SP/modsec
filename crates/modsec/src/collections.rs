@@ -36,6 +36,11 @@ fn legacy_storage_key(collection: Collection, key: &str) -> StorageKey {
     StorageKey::Legacy(collection, key)
 }
 
+/// Encode a non-empty application namespace injectively before the legacy member delimiter.
+pub(crate) fn scoped_ip_namespace(app_id: &str) -> String {
+    format!("{}:{app_id}", app_id.len())
+}
+
 /// Construct the legacy IP storage identity. Native IP collection names fold
 /// the complete namespace/member spelling as ASCII, not only the member.
 pub(crate) fn ip_storage_key(namespace: &str, member: &str) -> String {
