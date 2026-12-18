@@ -1015,6 +1015,7 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "invalid SecMarker name"));
                 }
                 rules.push(Rule {
+                    phase_default_actions: 0..0,
                     condition: RuleCondition::Marker { name },
                     actions: Vec::new(),
                     chain: false,
@@ -2045,6 +2046,7 @@ pub(super) fn compile(
                     explicit_logdata_ids.insert(id);
                 }
                 rules.push(Rule {
+                    phase_default_actions: 0..0,
                     condition: RuleCondition::Always,
                     actions: compiled,
                     chain: false,
@@ -3926,6 +3928,7 @@ pub(super) fn compile(
                 // so a later declaration also affects earlier rules in phase.
                 let effective_tags = tags;
                 rules.push(Rule {
+                    phase_default_actions: 0..0,
                     condition,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
@@ -4566,6 +4569,8 @@ pub(super) fn compile(
                     )
                 })
                 .unwrap_or(rule.actions.len());
+            let assignments: Vec<_> = assignments.collect();
+            rule.phase_default_actions = position..position + assignments.len();
             rule.actions.splice(position..position, assignments);
         }
         if let Some((_, metadata)) = phase_defaults
