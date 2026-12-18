@@ -3912,10 +3912,11 @@ impl Engine {
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
         // ModSecurity's implicit default differs from its recommended config.
-        // The latter explicitly declares ABIJDEFHZ; omission defaults to ABFHZ.
+        // The latter explicitly declares ABIJDEFHZ; omission defaults to ABCFHZ.
         let mut audit_log_parts = vec![
             AuditLogPart::A,
             AuditLogPart::B,
+            AuditLogPart::C,
             AuditLogPart::F,
             AuditLogPart::H,
             AuditLogPart::Z,

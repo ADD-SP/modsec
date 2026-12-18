@@ -121,17 +121,13 @@ fn json_h_has_native_schema_producer_and_messages_with_escaped_fields() {
 }
 #[test]
 fn unselected_h_stays_absent_and_other_sections_still_error() {
-    for (format, part) in [("Native", "G")] {
+    {
+        let (format, part) = ("Native", "G");
         let rules = Engine.load(&format!("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat {format}\nSecAuditLogParts A{part}HZ\n")).unwrap();
         let mut tx = rules.transaction(request(b"h-pear"));
         tx.process_request_headers().unwrap();
         tx.process_logging().unwrap();
-        let error = if format == "Native" {
-            tx.serialize_audit_text(text_context())
-        } else {
-            tx.serialize_audit_json(text_context())
-        }
-        .unwrap_err();
+        let error = tx.serialize_audit_text(text_context()).unwrap_err();
         assert!(matches!(
             error,
             modsec::AuditTextError::UnsupportedSection(_)

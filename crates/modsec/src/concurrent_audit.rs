@@ -1371,7 +1371,8 @@ mod configured_tests {
                             .with_unique_id(id)
                             .with_headers(&headers)
                             .with_response_headers(&response)
-                            .with_response_status(200),
+                            .with_response_status(200)
+                            .with_request_body(b"apple"),
                     );
                     tx.process_request_headers().unwrap();
                     tx.process_logging().unwrap();
@@ -1379,6 +1380,7 @@ mod configured_tests {
                     let text = std::str::from_utf8(&record).unwrap();
                     assert!(text.contains("\"headers\":{\"Host\":\"basket.invalid\"}"));
                     assert!(text.contains("\"headers\":{\"X-Fruit\":\"pear\"}"));
+                    assert_eq!(text.contains("\"body\":\"apple\""), selection.is_empty());
                     assert!(text.contains("\"producer\":{"));
                     assert!(text.contains("\"messages\":[]"));
                     assert!(text.contains(&format!(
