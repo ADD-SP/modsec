@@ -1,0 +1,38 @@
+{"case":"whole","stage":"append-0","result":1,"body_length":6,"intervention":0,"status":200,"logs":0}
+{"case":"whole","stage":"phase2","id":82791,"msg":"body phase inbound=0 error=0"}
+{"case":"whole","stage":"phase2","result":1,"body_length":6,"intervention":0,"status":200,"logs":1}
+{"case":"whole","stage":"phase3","id":82793,"msg":"later body=fruit empty= inbound=0 error=0"}
+{"case":"whole","stage":"phase3","result":1,"body_length":6,"intervention":0,"status":200,"logs":2}
+{"case":"whole","stage":"logging","id":82794,"msg":"logging body=fruit"}
+{"case":"whole","stage":"logging","result":1,"body_length":6,"intervention":0,"status":200,"logs":3}
+{"case":"empty-only","stage":"append-0","result":1,"body_length":0,"intervention":0,"status":200,"logs":0}
+{"case":"empty-only","stage":"phase2","id":82791,"msg":"body phase inbound=0 error=0"}
+{"case":"empty-only","stage":"phase2","id":82792,"msg":"empty body"}
+{"case":"empty-only","stage":"phase2","result":1,"body_length":0,"intervention":0,"status":200,"logs":2}
+{"case":"empty-only","stage":"phase3","id":82793,"msg":"later body=fruit empty=fruit inbound=0 error=0"}
+{"case":"empty-only","stage":"phase3","result":1,"body_length":0,"intervention":0,"status":200,"logs":3}
+{"case":"empty-only","stage":"logging","id":82794,"msg":"logging body=fruit"}
+{"case":"empty-only","stage":"logging","result":1,"body_length":0,"intervention":0,"status":200,"logs":4}
+{"case":"boundary-whole","stage":"append-0","result":1,"body_length":8,"intervention":0,"status":200,"logs":0}
+{"case":"boundary-whole","stage":"phase2","id":82791,"msg":"body phase inbound=0 error=0"}
+{"case":"boundary-whole","stage":"phase2","result":1,"body_length":8,"intervention":0,"status":200,"logs":1}
+{"case":"boundary-whole","stage":"phase3","id":82793,"msg":"later body=fruit empty= inbound=0 error=0"}
+{"case":"boundary-whole","stage":"phase3","result":1,"body_length":8,"intervention":0,"status":200,"logs":2}
+{"case":"boundary-whole","stage":"logging","id":82794,"msg":"logging body=fruit"}
+{"case":"boundary-whole","stage":"logging","result":1,"body_length":8,"intervention":0,"status":200,"logs":3}
+{"case":"beyond-whole","stage":"append-0","result":1,"body_length":0,"intervention":1,"status":403,"logs":0}
+{"case":"beyond-whole","stage":"phase2","id":82791,"msg":"body phase inbound=1 error=0"}
+{"case":"beyond-whole","stage":"phase2","id":82792,"msg":"empty body"}
+{"case":"beyond-whole","stage":"phase2","id":82795,"msg":""}
+{"case":"beyond-whole","stage":"phase2","result":1,"body_length":0,"intervention":1,"status":418,"logs":3}
+{"case":"beyond-whole","stage":"phase3","id":82793,"msg":"later body=fruit empty=fruit inbound=1 error=0"}
+{"case":"beyond-whole","stage":"phase3","result":1,"body_length":0,"intervention":0,"status":200,"logs":4}
+{"case":"beyond-whole","stage":"logging","id":82794,"msg":"logging body=fruit"}
+{"case":"beyond-whole","stage":"logging","result":1,"body_length":0,"intervention":0,"status":200,"logs":5}
+{"case":"fresh-whole","stage":"append-0","result":1,"body_length":6,"intervention":0,"status":200,"logs":0}
+{"case":"fresh-whole","stage":"phase2","id":82791,"msg":"body phase inbound=0 error=0"}
+{"case":"fresh-whole","stage":"phase2","result":1,"body_length":6,"intervention":0,"status":200,"logs":1}
+{"case":"fresh-whole","stage":"phase3","id":82793,"msg":"later body=fruit empty= inbound=0 error=0"}
+{"case":"fresh-whole","stage":"phase3","result":1,"body_length":6,"intervention":0,"status":200,"logs":2}
+{"case":"fresh-whole","stage":"logging","id":82794,"msg":"logging body=fruit"}
+{"case":"fresh-whole","stage":"logging","result":1,"body_length":6,"intervention":0,"status":200,"logs":3}
