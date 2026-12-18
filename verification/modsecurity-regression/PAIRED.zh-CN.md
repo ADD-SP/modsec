@@ -93,3 +93,11 @@ multipart 和审计执行，按发布归档校验原件，禁止创建网络连�
 
 人工准入的未完成执行子集和类型化错误证据参见[有界复验](INCOMPLETE.zh-CN.md)。
 当前操作限制排除部分原例时，不得使用完整清单执行模式。
+
+## T2895 普通服务器文本
+
+有限公共渲染器及 `--ordinary-server-logs` 原始安全子集模式见
+[ordinary-server-text.zh-CN.md](../../ordinary-server-text.zh-CN.md)。可用的普通流
+现在执行原始 error 谓词；不支持或执行不完整时整个流保持 held，保留实际不可用
+记录。这取代此前所有非空 Rust error 谓词均 held 的描述。配置审计文件以及完整
+runtime/intervention 日志仍属单独工作。

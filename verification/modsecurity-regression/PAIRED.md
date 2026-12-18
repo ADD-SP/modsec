@@ -150,3 +150,12 @@ per-case index, immutable raw evidence, failed assertions and outstanding limits
 For the manually admitted incomplete-execution subset and typed error evidence,
 see [bounded follow-up](INCOMPLETE.md). Do not use complete inventory mode where
 current operator constraints exclude originals.
+
+## T2895 ordinary server text
+
+See [ordinary-server-text.md](../../ordinary-server-text.md) for the bounded public
+renderer and `--ordinary-server-logs` screened-original mode. Available ordinary
+streams now score original error predicates; unsupported or incomplete streams
+remain held in full, with raw unavailability retained. This supersedes the earlier
+blanket statement that all nonempty Rust error predicates are held. Configured
+audit files and complete runtime/intervention logs remain separate work.

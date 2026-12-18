@@ -282,12 +282,14 @@ fn process_with_full_observations(
                     "unexpected_regression_prelude".to_owned(),
                 ));
             }
-            Engine.load_sources(&[
-                modsec::ConfigSource::new("<regression-prelude>", prelude),
-                modsec::ConfigSource::new(source_name, original),
-            ])
+            Engine
+                .load_sources(&[
+                    modsec::ConfigSource::new("<regression-prelude>", prelude),
+                    modsec::ConfigSource::new(source_name, original),
+                ])
+                .map_err(|error| error.to_string())
         } else {
-            Engine.load(&rules)
+            Engine.load(&rules).map_err(|error| error.to_string())
         };
         let ruleset = loaded.map_err(|e| {
             ReplayError::Load(format!(

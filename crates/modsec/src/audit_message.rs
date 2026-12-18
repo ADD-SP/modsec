@@ -74,6 +74,10 @@ fn explanation(reason: Option<&MatchReason>) -> (String, String) {
         )
     }
     match reason {
+        Some(MatchReason::RequestMethodUnconditional { method }) => (
+            matched("UnconditionalMatch", b"", b"REQUEST_METHOD", method),
+            format!("v0,{}", method.len()),
+        ),
         Some(MatchReason::RequestMethodEquals { method, expected }) => (
             matched("StrEq", expected, b"REQUEST_METHOD", method),
             format!("v0,{}", method.len()),
@@ -233,6 +237,10 @@ impl Transaction<'_, '_> {
     /// Unsupported provenance or disruptive records reject the entire projection;
     /// callers must not treat an error as an empty log or a complete error stream.
     /// Runtime diagnostics and intervention logs are not part of this projection.
+    /// Supported explanations are untransformed positive method `streq` and
+    /// `unconditionalMatch`, and the query substring forms documented by
+    /// [`crate::ArgumentSubstringMatch`]. Standalone `SecAction` has a genuinely
+    /// empty match explanation; other absent explanations are errors.
     ///
     /// ```
     /// use modsec::{Engine, Request};
@@ -254,13 +262,13 @@ impl Transaction<'_, '_> {
             if facts.disruptive {
                 return Err(ServerLogTextError::Disruptive { occurrence: index });
             }
-            if !self
+            let delivered = self
                 .state
                 .ordinary_server_log
                 .get(index)
                 .copied()
-                .unwrap_or(false)
-            {
+                .ok_or(ServerLogTextError::MissingFacts { occurrence: index })?;
+            if !delivered {
                 continue;
             }
             if facts.origin.is_none() {
@@ -270,7 +278,9 @@ impl Transaction<'_, '_> {
                 && !matches!(
                     facts.reason,
                     Some(
-                        MatchReason::RequestMethodEquals { .. } | MatchReason::ArgumentSubstring(_)
+                        MatchReason::RequestMethodEquals { .. }
+                            | MatchReason::RequestMethodUnconditional { .. }
+                            | MatchReason::ArgumentSubstring(_)
                     )
                 )
             {

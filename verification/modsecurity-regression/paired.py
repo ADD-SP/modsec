@@ -224,7 +224,11 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
                     server = [f for f in actual['public_host_observations'] if f[0] == 'server_error']
                     if len(server) > 1 or any(len(f) != 2 for f in server):
                         raise ValueError('rust_server_error_frame')
+                    unavailable = [f for f in actual['public_host_observations'] if f[0] == 'server_error_unavailable']
+                    if len(unavailable) > 1 or server and unavailable or any(len(f) != 2 for f in unavailable):
+                        raise ValueError('rust_server_error_availability_frame')
                     actual['error'] = bytes.fromhex(server[0][1]).decode('utf-8', 'surrogateescape') if server else None
+                    actual['error_unavailable'] = unavailable[0][1] if unavailable else None
                     audit = [f for f in actual['public_host_observations'] if f[0] == 'audit']
                     actual['audit'] = bytes.fromhex(audit[0][1]).decode('utf-8', 'surrogateescape') if audit else None
                 actual['message_classifications'] = decode_classifications(classes_hex, len(actual['messages']))
@@ -258,16 +262,26 @@ BENIGN_INCOMPLETE_CASES = frozenset({
       ('TIME', 'TIME_DAY', 'TIME_HOUR', 'TIME_MIN', 'TIME_MON', 'TIME_SEC', 'TIME_WDAY', 'TIME_YEAR')),
 })
 
+# Manually screened originals: only local method comparisons and message macros;
+# no uploads, credentials, hooks, persistence, resource files, or remote traffic.
+ORDINARY_SERVER_CASES = frozenset({
+    *(f'misc-escaped-quote-after-macro-expansion.json#{i}' for i in range(1, 6)),
+    'variable-REQUEST_METHOD.json#1',
+})
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
     parser.add_argument('--execute-file', action='append', default=[], help='Explicit local functional file names; all other records held')
     parser.add_argument('--complete-inventory', action='store_true', help='Exact pinned inventory; isolated local resources, no external fetches')
+    parser.add_argument('--ordinary-server-logs', action='store_true', help='Pinned screened ordinary original server-log subset; all others held')
     parser.add_argument('--benign-incomplete', action='store_true', help='Pinned, manually inspected local subset of T2843 incomplete originals; all other cases held')
     parser.add_argument('--selection', type=Path, help='JSON list of explicit local functional file names')
     parser.add_argument('--rust', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    if args.ordinary_server_logs and (args.benign_incomplete or args.complete_inventory or args.selection or args.execute_file):
+        parser.error('--ordinary-server-logs is exclusive with other selections')
     if args.benign_incomplete and (args.complete_inventory or args.selection or args.execute_file):
         parser.error('--benign-incomplete is exclusive with other selections')
     if args.output.resolve().is_relative_to(args.root.resolve()):
@@ -281,8 +295,8 @@ def main():
     subprocess.run(pcre_command, check=True)
     execute.matcher._pcre_binary = (args.output / 'pcre-match').resolve()
     files, results = [], []
-    resources = full_inventory.verify_originals(args.root) if args.complete_inventory or args.benign_incomplete else None
-    full = full_inventory.IsolatedRunner(args.output, [args.rust.resolve(), (args.output / 'native').resolve()]) if args.complete_inventory or args.benign_incomplete else None
+    resources = full_inventory.verify_originals(args.root) if args.complete_inventory or args.benign_incomplete or args.ordinary_server_logs else None
+    full = full_inventory.IsolatedRunner(args.output, [args.rust.resolve(), (args.output / 'native').resolve()]) if args.complete_inventory or args.benign_incomplete or args.ordinary_server_logs else None
     selected, seen = set(args.execute_file), set()
     if args.selection:
         names = json.loads(args.selection.read_text())
@@ -292,7 +306,7 @@ def main():
     for path in sorted(args.root.rglob('*.json')):
         entry, records = adapt.stage(path, args.root)
         files.append(entry)
-        if args.complete_inventory or args.benign_incomplete or entry['source'] in selected:
+        if args.complete_inventory or args.benign_incomplete or args.ordinary_server_logs or entry['source'] in selected:
             seen.add(entry['source'])
             destination = args.output / 'inputs' / entry['source']
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -300,7 +314,7 @@ def main():
         for failure in entry.get('case_failures', []):
             results.append(dict(case_id=f"{entry['source']}#{failure['ordinal']}", source=entry['source'], source_sha256=entry['sha256'], assertion='held', held_reasons=['staging_failure: '+failure['error']]))
         for record in records:
-            if args.complete_inventory or record['case_id'] in BENIGN_INCOMPLETE_CASES and args.benign_incomplete or entry['source'] in selected:
+            if args.complete_inventory or record['case_id'] in ORDINARY_SERVER_CASES and args.ordinary_server_logs or record['case_id'] in BENIGN_INCOMPLETE_CASES and args.benign_incomplete or entry['source'] in selected:
                 results.append(replay(record, args.rust.resolve(), (args.output / 'native').resolve(), full=full))
             else:
                 record.update(assertion='held', held_reasons=[

@@ -5753,6 +5753,9 @@ pub struct RuleMessageContext {
 /// A supported, byte-preserving explanation of a successful rule match.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatchReason {
+    /// A single positive `REQUEST_METHOD @unconditionalMatch` leaf without
+    /// transformations. The method is the evaluator's actual operator subject.
+    RequestMethodUnconditional { method: Vec<u8> },
     /// An evaluated ordinary positive literal `@contains` on an automatically
     /// parsed query value. Offsets are byte counts in the operator subject and
     /// native request-line coordinate space, respectively. No reconstructed

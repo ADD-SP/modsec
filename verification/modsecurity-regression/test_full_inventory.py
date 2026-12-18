@@ -134,6 +134,42 @@ int main() {
         finally:
             runner.close()
 
+    def test_ordinary_server_text_actual_pair_and_negative_controls(self):
+        import re
+        runner = full_inventory.IsolatedRunner(self.output, [BINARY.resolve(), self.native])
+        try:
+            for rule in (
+                'SecRule REQUEST_METHOD "@unconditionalMatch" "id:8739,phase:1,pass,log,msg:\'pear\'"',
+                'SecRule REQUEST_METHOD "@streq GET" "id:8735,phase:1,pass,log,msg:\'pear\',logdata:\'apple\',tag:\'fruit\'"',
+                'SecAction "id:8736,phase:1,pass,log,msg:\'pear\'"',
+                'SecRule ARGS_GET:fruit "@contains pear" "id:8737,phase:1,pass,log,msg:\'pear\'"',
+            ):
+                case = fixture(['SecRuleEngine On', rule], expected={'error_log': '[msg "pear"]'})
+                case['request']['uri'] = '/basket?fruit=ripepear'
+                original = record(case); before = copy.deepcopy(original)
+                result = paired.replay(original, BINARY.resolve(), self.native, pcre=lambda p,s:p in s, full=runner)
+                self.assertEqual(original, before)
+                subjects = []
+                for side in ('native', 'rust'):
+                    entry = result['sides'][side]
+                    self.assertNotIn('fault', entry, entry)
+                    self.assertEqual(entry['checks']['error_log']['outcome'], 'passed', entry)
+                    subject = entry['actual']['error']
+                    self.assertTrue(subject.startswith('ModSecurity: Warning. '), subject)
+                    self.assertIn('[file "control.json"] [line "2"]', subject)
+                    subjects.append(re.sub(r'\[unique_id "[^"\n]*"\]', '[unique_id "NORMALIZED"]', subject))
+                    negative = paired.assertions({'error_log': 'ABSENT_GARDEN_CONTROL'}, entry['actual'], side, lambda p,s:p in s)
+                    self.assertEqual(negative['error_log']['outcome'], 'failed')
+                self.assertEqual(subjects[0], subjects[1])
+            for action in ('pass', 'deny,status:403'):
+                case = fixture(['SecRuleEngine On', f'SecRule REQUEST_METHOD "@rx GET" "id:8738,phase:1,{action},log,msg:\'pear\'"'], expected={'error_log': 'pear'})
+                result = paired.replay(record(case), BINARY.resolve(), self.native, pcre=lambda p,s:p in s, full=runner)
+                self.assertEqual(result['sides']['native']['checks']['error_log']['outcome'], 'passed')
+                self.assertIsNone(result['sides']['rust']['actual']['error'])
+                self.assertEqual(result['sides']['rust']['checks']['error_log']['outcome'], 'held')
+        finally:
+            runner.close()
+
     def test_actual_bodies_headers_audit_and_wrong_status_not_fabricated(self):
         runner=full_inventory.IsolatedRunner(self.output,[BINARY.resolve(),self.native])
         try:

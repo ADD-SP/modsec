@@ -122,7 +122,7 @@ def compare_host_channels(native, rust):
                 'headers': 'held' if not n[0] or not r[0] else 'same' if n[1] == r[1] else 'different',
             }
     result['audit'] = {'outcome': 'held', 'reason': 'native actual file versus Rust public serializer with synthetic context; no semantic normalization implemented', 'raw_equal': None if native.get('audit') is None or rust.get('audit') is None else native['audit'] == rust['audit']}
-    result['server_error'] = {'outcome': 'held', 'reason': 'native rendered callbacks/intervention logs retained; Rust structured deliveries retained, no equivalent server renderer'}
+    result['server_error'] = {'outcome': 'held', 'reason': 'native callbacks/intervention logs versus bounded ordinary Rust renderer; complete runtime/intervention log semantics not compared'}
     # Presence is distinct from an empty stream. Preserve real serializer errors
     # and host deliveries without manufacturing reference-rendered log bytes.
     result['audit']['available'] = {side: actual.get('audit') is not None
@@ -130,6 +130,7 @@ def compare_host_channels(native, rust):
     result['audit']['rust_serializer_errors'] = [f[1:] for f in rust['public_host_observations'] if f[:1] == ['audit_error']]
     result['server_error']['available'] = {side: actual.get('error') is not None
                                            for side, actual in (('native', native), ('rust', rust))}
+    result['server_error']['rust_unavailable'] = rust.get('error_unavailable')
     result['server_error']['rust_structured_deliveries'] = [f[1:] for f in rust['public_host_observations'] if f[:1] == ['log_delivery']]
 
     result['message_metadata'] = {}
