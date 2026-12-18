@@ -296,7 +296,7 @@ def main():
                 "effective_input_sha256": (hashlib.sha256(bytes.fromhex(upstream_input(case.get("input", "")))).hexdigest()
                     if upstream_input(case.get("input", "")) is not None else None),
                 "effective_param_hex": encode(case.get("param")),
-                "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
+                "conversion_evidence": "unit_test_upstream_input_cstr_v2+utf8_param_cstr_v2",
                 "expected_raw": expected_raw,
                 "expected_state": expected_state,
                 "expected": expected, "observation": observation, "assertion": verdict,

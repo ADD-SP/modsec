@@ -30,6 +30,8 @@ PARAMETER_ERRORS = {"invalid_ipmatch_parameter", "invalid_byte_range_parameter"}
 
 
 def disposition(name, identity):
+    if identity == ("operators/ipMatch.json", 16):
+        return "component_api_available_initialization_separate_from_evaluation"
     if identity in PARAMETER_ROWS:
         return "strict_public_parameter_error_unit_post_init_evaluation_held"
     if name in NEW_OPERATORS:
@@ -41,6 +43,22 @@ def disposition(name, identity):
     if name in {"detectSQLi", "detectXSS"}:
         return "held_harness_no_component_api_engine_transaction_available"
     return "held_unclassified"
+
+
+def parse_outputs(raw, count, returncode=0):
+    # Validate full batch framing before associating any observations by position.
+    if returncode or not raw.endswith(b"\n") or raw.count(b"\n") != count or b"\r" in raw:
+        raise RuntimeError("adapter failed or batch framing mismatch")
+    outputs = []
+    for record in raw[:-1].split(b"\n"):
+        fields = record.split(b"\t")
+        if (len(fields) == 4 and fields[0] == b"initialized" and fields[1] in (b"0", b"1")
+                and fields[2] == b"observed" and fields[3] in (b"0", b"1")):
+            outputs.append(dict(observation=fields[3] == b"1", adapter_error=None,
+                                component_initialization=fields[1] == b"1"))
+        else:
+            outputs.append(replay.parse_stream_response(record + b"\n"))
+    return outputs
 
 
 def collect(snapshot, execute=False):
@@ -55,7 +73,7 @@ def collect(snapshot, execute=False):
                "effective_param_hex": replay.encode(case.get("param")),
                "conversion_evidence": "unit_test.cc:json2bin(input_only);param=YAJL_GET_STRING",
                "disposition": disposition(case.get("name"), identity),
-               "execution": "held", "observation": None,
+               "execution": "held", "observation": None, "component_initialization": None,
                "boolean_assertion": "not_asserted", "supplemental_assertions": "held" if
                any(k in case for k in ("re_groups", "capture")) else "not_declared",
                "adapter_error": unavailable, "adapter_stdout_base64": None,
@@ -67,14 +85,15 @@ def collect(snapshot, execute=False):
             if inp is None or param is None:
                 row["adapter_error"] = "invalid_data_non_string_input_or_parameter"
             else:
-                requests.append((len(rows), f'{case["name"]}\t{inp}\t{param}\n'))
+                name = "component-ipMatch" if identity == ("operators/ipMatch.json", 16) else case["name"]
+                requests.append((len(rows), f'{name}\t{inp}\t{param}\n'))
         rows.append(row)
     if requests:
         proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"],
                               cwd=replay.ROOT, input="".join(r for _, r in requests).encode(),
                               capture_output=True, check=False)
         try:
-            outputs = replay.parse_batch_response(proc.stdout, len(requests), proc.returncode)
+            outputs = parse_outputs(proc.stdout, len(requests), proc.returncode)
         except RuntimeError:
             outputs = [{"observation": None, "adapter_error": "adapter_process_or_framing_error"}
                        for _ in requests]
@@ -85,7 +104,8 @@ def collect(snapshot, execute=False):
                        adapter_stderr=proc.stderr.decode(errors="replace"),
                        adapter_returncode=proc.returncode)
             if output["observation"] is not None and output["adapter_error"] is None:
-                row["execution"] = "boolean_observed"
+                row["execution"] = ("component_evaluated_after_initialization_rejection" if
+                                    output.get("component_initialization") is False else "boolean_observed")
                 expected, error = replay.decode_expectation(row["case"].get("ret"))
                 row["boolean_assertion"] = ("invalid_expectation" if error else
                     "pass" if output["observation"] == expected else "fail")

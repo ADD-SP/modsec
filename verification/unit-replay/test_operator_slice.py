@@ -46,7 +46,7 @@ class SliceTests(unittest.TestCase):
                          'held_engine_operator_not_implemented')
         self.assertIn('resource', slice.disposition('pmFromFile', ('operators/pmFromFile.json', 0)))
         self.assertIn('transaction_available', slice.disposition('detectSQLi', ('operators/detectSQLi.json', 0)))
-        self.assertIn('post_init', slice.disposition('ipMatch', ('operators/ipMatch.json', 16)))
+        self.assertIn('component_api_available', slice.disposition('ipMatch', ('operators/ipMatch.json', 16)))
 
     def test_held_is_default_and_keeps_exact_case(self):
         case = {'name': 'rxGlobal', 'input': 'pear', 'param': 'pear', 'ret': 0,
@@ -75,6 +75,25 @@ class SliceTests(unittest.TestCase):
         self.assertEqual([r['observation'] for r in rows], [True, False, None])
         self.assertEqual(rows[2]['execution'], 'strict_public_initialization_rejected_unit_evaluation_held')
         self.assertEqual(rows[2]['adapter_error'], 'invalid_byte_range_parameter')
+
+    def test_real_ipmatch_component_keeps_failed_initialization_and_false_evaluation(self):
+        meta = dict(source='operators/ipMatch.json', original_ordinal_zero_based=16)
+        case = dict(name='ipMatch', input='10.10.10.11', param='10.0.0.0/100', ret=0)
+        with patch.object(slice.replay, 'snapshot_rows', return_value=[(meta, case, None)]):
+            rows = slice.collect(Path('unused'), True)
+        self.assertIs(rows[0]['component_initialization'], False)
+        self.assertIs(rows[0]['observation'], False)
+        self.assertEqual(rows[0]['boolean_assertion'], 'pass')
+        self.assertEqual(rows[0]['execution'], 'component_evaluated_after_initialization_rejection')
+
+    def test_component_protocol_requires_exact_records(self):
+        self.assertEqual(slice.parse_outputs(b'initialized\t0\tobserved\t0\n', 1),
+                         [dict(component_initialization=False, observation=False, adapter_error=None)])
+        for raw in [b'initialized\t0\tobserved\t0', b'initialized\t0\tobserved\t0\n\n']:
+            with self.assertRaises(RuntimeError):
+                slice.parse_outputs(raw, 1)
+        for raw in [b'initialized\t2\tobserved\t0\n', b'initialized\t0\tobserved\t2\n']:
+            self.assertEqual(slice.parse_outputs(raw, 1)[0]['adapter_error'], 'malformed_adapter_output')
 
     def test_source_binding_failure_never_executes(self):
         meta = {'source': 'operators/noMatch.json', 'original_ordinal_zero_based': 0}
