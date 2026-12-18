@@ -1,5 +1,34 @@
 use modsec::{Engine, Outcome, Request};
 
+#[test]
+fn outbound_data_error_tracks_limits_and_is_transaction_local() {
+    let rules = Engine.load("SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 3\nSecResponseBodyLimitAction ProcessPartial\nSecRule OUTBOUND_DATA_ERROR \"@streq 1\" \"id:99003,phase:4,pass,msg:'OVER'\"\nSecRule OUTBOUND_DATA_ERROR \"@streq 0\" \"id:99004,phase:4,pass,msg:'OK'\"\n").unwrap();
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    for (body, expected) in [(b"abc".as_slice(), b"0".as_slice()), (b"abcd", b"1")] {
+        let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+        tx.process_response_headers().unwrap();
+        tx.submit_response_body(body).unwrap();
+        tx.process_response_body().unwrap();
+        assert_eq!(
+            tx.readback(b"OUTBOUND_DATA_ERROR").unwrap().unwrap()[0].bytes,
+            expected
+        );
+    }
+    let mut fresh = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    fresh.process_response_headers().unwrap();
+    fresh.submit_response_body(b"abc").unwrap();
+    fresh.process_response_body().unwrap();
+    assert_eq!(
+        fresh.readback(b"OUTBOUND_DATA_ERROR").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"0"
+    );
+}
+
 fn rules(action: &str) -> modsec::RuleSet {
     Engine.load(&format!("SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 3\nSecResponseBodyLimitAction {action}\nSecRule RESPONSE_BODY \"@contains d\" \"id:99001,phase:4,deny,status:418\"\n")).unwrap()
 }

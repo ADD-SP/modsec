@@ -2240,6 +2240,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             inbound_data_error: state.inbound_data_error(),
+                                            outbound_data_error: state.outbound_data_error(),
                                             request_body_error: state.request_body_error(),
                                             urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
@@ -2307,6 +2308,7 @@ pub(super) fn request_headers(
                                         pcre_error: state.pcre_error(),
                                         pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                         inbound_data_error: state.inbound_data_error(),
+                                        outbound_data_error: state.outbound_data_error(),
                                         request_body_error: state.request_body_error(),
                                         urlencoded_error: state.urlencoded_error(),
                                         request_body_processor_error: state
@@ -4169,6 +4171,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             inbound_data_error: state.inbound_data_error(),
+                                            outbound_data_error: state.outbound_data_error(),
                                             request_body_error: state.request_body_error(),
                                             urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state

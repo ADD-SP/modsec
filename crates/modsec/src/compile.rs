@@ -384,6 +384,7 @@ fn validate_global_assignment_rhs(
                 "WEBAPPID",
                 "HIGHEST_SEVERITY",
                 "INBOUND_DATA_ERROR",
+                "OUTBOUND_DATA_ERROR",
                 "REQBODY_ERROR",
             ]
             .iter()
@@ -538,6 +539,7 @@ fn validate_retained_text(
                 "DURATION",
                 "HIGHEST_SEVERITY",
                 "INBOUND_DATA_ERROR",
+                "OUTBOUND_DATA_ERROR",
                 "REQBODY_ERROR",
                 "WEBAPPID",
                 "UNIQUE_ID",
@@ -2316,6 +2318,7 @@ pub(super) fn compile(
                         "MSC_PCRE_ERROR",
                         "MSC_PCRE_LIMITS_EXCEEDED",
                         "INBOUND_DATA_ERROR",
+                        "OUTBOUND_DATA_ERROR",
                         "REQBODY_ERROR",
                         "URLENCODED_ERROR",
                         "REQBODY_PROCESSOR",
@@ -3615,6 +3618,7 @@ pub(super) fn compile(
                                     | "URLENCODED_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
                                     | "INBOUND_DATA_ERROR"
+                                    | "OUTBOUND_DATA_ERROR"
                                     | "REQBODY_ERROR_MSG"
                                     | "REQBODY_PROCESSOR_ERROR_MSG"
                                     | "RESPONSE_STATUS"
