@@ -192,6 +192,8 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
     for side, command in [('native', [str(native_binary)]), ('rust', [str(rust_binary), '--regression-observation-contract'])]:
         if full is not None:
             command.append('--full-observations' if side == 'native' else '--regression-full-observations')
+            if side == 'rust':
+                command.extend(['--regression-source-name', Path(record['source']).name])
         entry = {'command': command}
         result['sides'][side] = entry
         try:
@@ -219,6 +221,10 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
                 actual.update(debug=bytes.fromhex(debug_hex).decode('utf-8', 'surrogateescape'), error=None, messages=bytes.fromhex(messages_hex).decode('utf-8', 'surrogateescape').splitlines())
                 if full is not None:
                     actual['public_host_observations'] = [line.split('\t') for line in host_observation.splitlines()]
+                    server = [f for f in actual['public_host_observations'] if f[0] == 'server_error']
+                    if len(server) > 1 or any(len(f) != 2 for f in server):
+                        raise ValueError('rust_server_error_frame')
+                    actual['error'] = bytes.fromhex(server[0][1]).decode('utf-8', 'surrogateescape') if server else None
                     audit = [f for f in actual['public_host_observations'] if f[0] == 'audit']
                     actual['audit'] = bytes.fromhex(audit[0][1]).decode('utf-8', 'surrogateescape') if audit else None
                 actual['message_classifications'] = decode_classifications(classes_hex, len(actual['messages']))

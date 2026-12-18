@@ -50,6 +50,8 @@ def assertions(expected, actual, side, pcre):
                 check.update(subject_contract='public_bounded_debug', compatibility_claim=False)
                 if value and not matched:
                     check['reason'] = 'original_predicate_absent_from_public_debug_stream'
+            elif side == 'rust' and key == 'error_log':
+                check.update(subject_contract='public_complete_ordinary_server_text', compatibility_claim=False)
             else:
                 check['subject_contract'] = 'upstream_CustomDebugLog' if key == 'debug_log' else 'upstream_server_callback_and_interventions' if key == 'error_log' else 'actual_audit_file_or_public_serializer' 
         elif key == 'audit_log' and not value:

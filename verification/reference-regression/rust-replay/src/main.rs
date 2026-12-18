@@ -268,7 +268,28 @@ fn process_with_full_observations(
             .map(|(name, value)| Header { name, value })
             .collect();
         let response_body: Vec<u8> = response_chunks.into_iter().flatten().collect();
-        let ruleset = Engine.load(&rules).map_err(|e| {
+        let source_name = std::env::args()
+            .skip_while(|arg| arg != "--regression-source-name")
+            .nth(1);
+        let loaded = if let Some(source_name) = source_name {
+            // The upstream harness loads the debug prelude separately. Preserve
+            // its actual unit boundary and the original rule source line numbers.
+            let (prelude, original) = rules
+                .split_once('\n')
+                .ok_or_else(|| ReplayError::Frame("missing_regression_prelude".to_owned()))?;
+            if prelude != "SecDebugLogLevel 9" {
+                return Err(ReplayError::Frame(
+                    "unexpected_regression_prelude".to_owned(),
+                ));
+            }
+            Engine.load_sources(&[
+                modsec::ConfigSource::new("<regression-prelude>", prelude),
+                modsec::ConfigSource::new(source_name, original),
+            ])
+        } else {
+            Engine.load(&rules)
+        };
+        let ruleset = loaded.map_err(|e| {
             ReplayError::Load(format!(
                 "attempted=load;completed=;skipped=request_headers,request_body,response_headers,response_body,logging;reason={e}"
             ))
@@ -518,6 +539,17 @@ fn process_with_full_observations(
             }
         }
         if full && let Ok(mut host) = capture.4.lock() {
+            if failed {
+                host.push_str("server_error_unavailable\tincomplete_execution\n");
+            } else {
+                match tx.ordinary_server_log_text() {
+                    Ok(bytes) => host.push_str(&format!("server_error\t{}\n", encode(&bytes))),
+                    Err(error) => host.push_str(&format!(
+                        "server_error_unavailable\t{}\n",
+                        encode(error.to_string().as_bytes())
+                    )),
+                }
+            }
             let context = modsec::AuditTextContext {
                 transaction_id: "reg-observed-1",
                 boundary: "regboundary",
