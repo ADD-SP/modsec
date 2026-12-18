@@ -7,10 +7,90 @@ from typing import Any
 
 
 def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]], output: Path,
-              rust: Path, native: Path, stage_runner: Path, profile: Path, *, limit: int=100) -> dict[str,Any]:
+              rust: Path, native: Path, stage_runner: Path, profile: Path, *, host_receipt: Path | None=None, limit: int=100) -> dict[str,Any]:
+    receipt_digest = None
+    if host_receipt is not None:
+        # Receipt acceptance is deliberately byte-bound: a profile merely
+        # named in a receipt is not enough unless its current bytes match.
+        receipt_raw = host_receipt.read_bytes()
+        receipt = json.loads(receipt_raw)
+        if not isinstance(receipt, dict) or receipt.get('status') != 'materialized':
+            raise ValueError('host profile receipt is not successfully materialized')
+        # effective_host_profile emits the materialized profile separately
+        # from the ordered source files. Bind both independently: rewritten
+        # Include paths in the effective profile are not themselves source
+        # read receipts.
+        effective_path = receipt.get('effective_profile_path')
+        effective_sha = receipt.get('effective_profile_sha256')
+        if (not isinstance(effective_path, str) or not isinstance(effective_sha, str)
+                or len(effective_sha) != 64 or Path(effective_path).resolve() != profile.resolve()
+                or hashlib.sha256(profile.read_bytes()).hexdigest() != effective_sha):
+            raise ValueError('host profile receipt does not bind effective profile bytes')
+        sources = receipt.get('ordered_configuration_sources')
+        materialization = receipt.get('materialization_receipt')
+        if (not isinstance(sources, list) or not sources or not isinstance(materialization, dict)
+                or materialization.get('status') != 'materialized'
+                or materialization.get('errors') != []):
+            raise ValueError('host profile receipt lacks successful ordered materialization evidence')
+        source_paths = []
+        for source in sources:
+            if not isinstance(source, dict):
+                raise ValueError('host profile source entry is malformed')
+            source_name, source_size, source_digest = source.get('path'), source.get('size'), source.get('sha256')
+            if (not isinstance(source_name, str) or not isinstance(source_size, int)
+                    or isinstance(source_size, bool) or not isinstance(source_digest, str)
+                    or len(source_digest) != 64
+                    or any(ch not in '0123456789abcdef' for ch in source_digest)):
+                raise ValueError('host profile source entry is malformed')
+            p = Path(source_name)
+            if not p.is_file() or p.stat().st_size != source_size or hashlib.sha256(p.read_bytes()).hexdigest() != source_digest:
+                raise ValueError('host profile source bytes differ from receipt')
+            source_paths.append(str(p.resolve()))
+        materialized_paths = materialization.get('paths')
+        if (not isinstance(materialized_paths, list)
+                or not all(isinstance(path, str) for path in materialized_paths)
+                or [str(Path(path).resolve()) for path in materialized_paths] != source_paths):
+            raise ValueError('host profile materialization order mismatch')
+        resources = receipt.get('ordered_data_resources')
+        if not isinstance(resources, list):
+            raise ValueError('host profile receipt lacks ordered data-resource evidence')
+        for resource in resources:
+            if not isinstance(resource, dict):
+                raise ValueError('host profile data-resource entry is malformed')
+            resource_path, resource_size, resource_digest = (resource.get('path'), resource.get('size'), resource.get('sha256'))
+            if (not isinstance(resource_path, str) or not isinstance(resource_size, int)
+                    or isinstance(resource_size, bool) or not isinstance(resource_digest, str)
+                    or len(resource_digest) != 64
+                    or any(ch not in '0123456789abcdef' for ch in resource_digest)):
+                raise ValueError('host profile data-resource entry is malformed')
+            resource_file = Path(resource_path)
+            if (not resource_file.is_file() or resource_file.stat().st_size != resource_size
+                    or hashlib.sha256(resource_file.read_bytes()).hexdigest() != resource_digest):
+                raise ValueError('host profile data-resource bytes differ from receipt')
+        tree_fingerprint = receipt.get('tree_fingerprint')
+        fingerprint_payload = {'sources': sources, 'resources': resources,
+                               'effective_profile_sha256': effective_sha}
+        computed_fingerprint = hashlib.sha256(json.dumps(
+            fingerprint_payload, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        if tree_fingerprint != computed_fingerprint:
+            raise ValueError('host profile tree fingerprint mismatch')
+        receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     raw=manifest.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
     if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
     inventory=json.loads(raw)
+    # Provenance and exact source identity are separate facts: the former
+    # identifies the mounted tree, the latter binds each selected fixture.
+    crs_root = next((candidate for candidate in (source_root, *source_root.parents)
+                     if (candidate / "rules").is_dir()), None)
+    if crs_root is not None:
+        try:
+            from source_provenance import inspect as inspect_source
+            source_provenance = inspect_source(crs_root)
+        except (OSError, ValueError) as error:
+            source_provenance = {"status": "held_provenance_unverified", "root": str(crs_root), "error": str(error)}
+    else:
+        source_provenance = {"status": "not_crs_tree", "fixture_root": str(source_root),
+                             "note": "fixture identity is checked per selected source file"}
     if len(set(selections)) != len(selections): raise ValueError('duplicate source selection')
     rows=[]
     for path, ordinal in selections:
@@ -23,6 +103,20 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         ident=tests[ordinal].get('identity',{})
         if ident.get('path')!=path or ident.get('ordinal')!=ordinal or ident.get('sha256')!=matches[0].get('sha256'):
             rows.append({'source_path':path,'ordinal':ordinal,'status':'failed','failure':'identity mismatch'}); continue
+        source_file=source_root/path
+        try:
+            source_bytes=source_file.read_bytes()
+        except OSError as error:
+            rows.append({'source_path':path,'ordinal':ordinal,'status':'failed',
+                         'failure':f'source unavailable: {error}',
+                         'source_identity':{'path':path,'expected_sha256':matches[0].get('sha256'),
+                                            'status':'unavailable'}}); continue
+        source_sha=hashlib.sha256(source_bytes).hexdigest()
+        if source_sha != matches[0].get('sha256'):
+            rows.append({'source_path':path,'ordinal':ordinal,'status':'failed',
+                         'failure':'source bytes do not match pinned inventory identity',
+                         'source_identity':{'path':path,'expected_sha256':matches[0].get('sha256'),
+                                            'observed_sha256':source_sha,'status':'mismatch'}}); continue
         dest=output/f'{hashlib.sha256((path+"#"+str(ordinal)).encode()).hexdigest()[:16]}'
         cmd=['python3',str(Path(__file__).with_name('original_stage_pair.py')),str(manifest),str(source_root),path,str(ordinal),str(dest),'--rust',str(rust),'--native',str(native),'--stage-runner',str(stage_runner),'--profile',str(profile)]
         proc=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
@@ -43,7 +137,8 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
             if not isinstance(row, dict): return False
             ident=row.get('identity', {})
             if (ident.get('path') != path or ident.get('sha256') != matches[0].get('sha256')
-                    or ident.get('ordinal') != ordinal or ident.get('stage_ordinal') != index): return False
+                    or ident.get('ordinal') != ordinal or ident.get('stage_ordinal') != index
+                    or index >= len(tests[ordinal].get('stages', []))): return False
             expected_identity = tests[ordinal].get('stages', [])[index].get('identity')
             if expected_identity is not None and ident != expected_identity: return False
             sides=row.get('original_assertions')
@@ -76,8 +171,14 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
             engine = row.get('engine_stage_file_profile')
             if not isinstance(engine, dict) or engine.get('status') != 'observed': return False
             engine_ids = engine.get('stored_log_ids')
-            stage_engine_ids = (engine_ids.get(index, engine_ids.get(str(index)))
-                                if isinstance(engine_ids, dict) else None)
+            if isinstance(engine_ids, list):
+                # Producer reports are stage-local: one ordered ID list per
+                # observation. Validate association via the stage identity.
+                stage_engine_ids = engine_ids
+            elif isinstance(engine_ids, dict):
+                stage_engine_ids = engine_ids.get(index, engine_ids.get(str(index)))
+            else:
+                stage_engine_ids = None
             if not isinstance(stage_engine_ids, list): return False
             same = (stage_engine_ids == rust_ids
                     and rust.get('phase_returns') == native.get('phase_returns')
@@ -97,17 +198,87 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         failure=error or (None if status=='observed' else
             ('child exited nonzero' if proc.returncode!=0 else
              'report identity/completeness mismatch' if not valid else 'report contains held/incomplete stages'))
-        rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':status,'failure':failure})
+        rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'source_identity':
+                     {'path':path,'sha256':source_sha,'status':'verified_exact_file_bytes'},
+                     'source_provenance':source_provenance,
+                     'producer_source_provenance':(report.get('source_provenance')
+                         if isinstance(report,dict) else None),
+                     'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':status,'failure':failure})
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
     status='complete' if expected and len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
-    return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'effective_host_claim':False},'completeness':completeness,'rows':rows}
+    # Accounting consumes only rows attributable to the selected inventory
+    # identity and a report bound to this manifest/source. Raw child output is
+    # retained above, but malformed/duplicate identities cannot inflate totals.
+    attributed=[]
+    for batch_row in rows:
+        report=batch_row.get('report')
+        # A report left behind by a failing child is useful raw diagnostic
+        # output, but its claimed observations are not execution evidence.
+        if (batch_row.get('returncode') != 0 or not isinstance(report,dict)
+                or report.get('manifest',{}).get('sha256') != digest
+                or report.get('source',{}).get('path') != batch_row['source_path']
+                or report.get('source',{}).get('ordinal') != batch_row['ordinal']
+                or report.get('source',{}).get('sha256') != batch_row.get('source_sha256')):
+            continue
+        source_entry=next((f for f in inventory.get('files',[]) if f.get('path')==batch_row['source_path']),None)
+        if not source_entry: continue
+        tests=source_entry.get('tests',[])
+        ordinal=batch_row['ordinal']
+        if ordinal < 0 or ordinal >= len(tests): continue
+        expected_stages=tests[ordinal].get('stages',[])
+        observations=report.get('observations',[])
+        if not isinstance(observations,list): continue
+        seen_stage_indices=set()
+        for stage in observations:
+            ident=stage.get('identity') if isinstance(stage,dict) else None
+            if not isinstance(ident,dict): continue
+            index=ident.get('stage_ordinal')
+            if (not isinstance(index,int) or isinstance(index,bool) or index < 0
+                    or index >= len(expected_stages) or index in seen_stage_indices): continue
+            expected_identity=expected_stages[index].get('identity')
+            if (ident.get('path') != batch_row['source_path']
+                    or ident.get('sha256') != batch_row.get('source_sha256')
+                    or ident.get('ordinal') != ordinal
+                    or (expected_identity is not None and ident != expected_identity)):
+                continue
+            seen_stage_indices.add(index)
+            attributed.append(stage)
+    stage_rows=attributed
+    paired_actual=sum(isinstance(s.get('rust'),dict) and isinstance(s.get('native'),dict)
+                      for s in stage_rows)
+    actual_by_side={side:sum(isinstance(s.get(side),dict) for s in stage_rows)
+                    for side in ('rust','native')}
+    side_assertions={side:{'pass':0,'fail':0,'missing':0} for side in ('rust','native')}
+    for stage in stage_rows:
+        assertions=stage.get('original_assertions',{}) if isinstance(stage,dict) else {}
+        for side in side_assertions:
+            predicates=assertions.get(side,{}).get('predicates',[]) if isinstance(assertions,dict) else []
+            if not predicates:
+                side_assertions[side]['missing']+=1
+            else:
+                for predicate in predicates:
+                    value=predicate.get('result') if isinstance(predicate,dict) else None
+                    if value in {'pass','fail'}: side_assertions[side][value]+=1
+                    else: side_assertions[side]['missing']+=1
+    accounting={'distinct_actual_executions_by_side':actual_by_side,
+        'distinct_actual_paired_executions':paired_actual,
+        'evidence_complete_stages':sum(isinstance(s,dict) and s.get('evidence_complete') is True
+                                       and attributable_assertions(s,s['identity']['stage_ordinal'])
+                                       for s in stage_rows),
+        'original_assertions_by_side':side_assertions,
+        'behavioral_agreements':sum(isinstance(s,dict) and s.get('observable_results_equal') is True for s in stage_rows),
+        'behavioral_disagreements':sum(isinstance(s,dict) and s.get('observable_results_equal') is False
+                                       and isinstance(s.get('rust'),dict) and isinstance(s.get('native'),dict)
+                                       for s in stage_rows),
+        'held_or_incomplete_stages':sum(isinstance(s,dict) and s.get('compatibility')=='held' for s in stage_rows)}
+    return {'schema':'crs-actual-batch/2','status':status,'inventory_sha256':digest,'source_provenance':source_provenance,'accounting':accounting,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'receipt_validated':receipt_digest is not None,'host_tree_fingerprint':tree_fingerprint if receipt_digest is not None else None,'ordered_data_resource_count':len(resources) if receipt_digest is not None else None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
 
 
 def main():
- p=argparse.ArgumentParser(description=__doc__); p.add_argument('--manifest',type=Path,required=True); p.add_argument('--source-root',type=Path,required=True); p.add_argument('--selection',type=Path,required=True,help='JSON array of {source_path,ordinal}'); p.add_argument('--output',type=Path,required=True); p.add_argument('--rust',type=Path,required=True); p.add_argument('--native',type=Path,required=True); p.add_argument('--stage-runner',type=Path,required=True); p.add_argument('--profile',type=Path,required=True); p.add_argument('--limit',type=int,default=100); a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__); p.add_argument('--manifest',type=Path,required=True); p.add_argument('--source-root',type=Path,required=True); p.add_argument('--selection',type=Path,required=True,help='JSON array of {source_path,ordinal}'); p.add_argument('--output',type=Path,required=True); p.add_argument('--rust',type=Path,required=True); p.add_argument('--native',type=Path,required=True); p.add_argument('--stage-runner',type=Path,required=True); p.add_argument('--profile',type=Path,required=True); p.add_argument('--host-receipt',type=Path); p.add_argument('--limit',type=int,default=100); a=p.parse_args()
  selection=json.loads(a.selection.read_text()); pairs=[(x['source_path'],x['ordinal']) for x in selection]
- result=run_batch(a.manifest,a.source_root,pairs,a.output,a.rust,a.native,a.stage_runner,a.profile,limit=a.limit)
+ result=run_batch(a.manifest,a.source_root,pairs,a.output,a.rust,a.native,a.stage_runner,a.profile,host_receipt=a.host_receipt,limit=a.limit)
  a.output.mkdir(parents=True,exist_ok=True); (a.output/'batch-report.json').write_text(json.dumps(result,indent=2)+'\n')
  print(json.dumps({'status':result['status'],'rows':len(result['rows']),'report':str(a.output/'batch-report.json')}))
  if result['status']!='complete': raise SystemExit(1)
