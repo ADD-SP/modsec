@@ -1,0 +1,9 @@
+AHZ equal normalized bytes 89
+ADZ equal normalized bytes 89
+AGZ equal normalized bytes 89
+AIZ equal normalized bytes 89
+AJZ equal normalized bytes 89
+AKZ equal normalized bytes 89
+ABIJDEFHZ equal normalized bytes 202
+AKJIHGFEDCBZ equal normalized bytes 234
+known-answer and changed-section fault controls passed

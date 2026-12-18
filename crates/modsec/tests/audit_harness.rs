@@ -10,5 +10,7 @@ mod finalized_record;
 mod log_parts;
 #[path = "audit_harness/section_h.rs"]
 mod section_h;
+#[path = "audit_harness/serial_parts.rs"]
+mod serial_parts;
 #[path = "audit_harness/text.rs"]
 mod text;
