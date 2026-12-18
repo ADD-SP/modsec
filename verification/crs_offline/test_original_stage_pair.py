@@ -91,9 +91,16 @@ class OriginalStagePairTests(unittest.TestCase):
                 read_inventory(manifest, root, "fixture.yaml", 0, "0" * 64)
             changed = json.dumps({**inventory, "files": []})
             manifest.write_text(changed)
-            with self.assertRaisesRegex(SourceError, "complete current generated inventory"):
+            with self.assertRaisesRegex(SourceError, "file set differs"):
                 read_inventory(manifest, root, "fixture.yaml", 0,
                                hashlib.sha256(changed.encode()).hexdigest())
+            tampered = json.loads(json.dumps(inventory))
+            tampered["files"][0]["tests"][0]["stages"][0]["input"]["uri"] = "/tampered"
+            encoded = json.dumps(tampered, ensure_ascii=False, indent=2).encode() + b"\n"
+            manifest.write_bytes(encoded)
+            with self.assertRaisesRegex(SourceError, "input differs.*quarantined"):
+                read_inventory(manifest, root, "fixture.yaml", 0,
+                               hashlib.sha256(encoded).hexdigest())
 
 
 if __name__ == "__main__":

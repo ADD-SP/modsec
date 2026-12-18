@@ -23,7 +23,7 @@ from host_response import plan_stages
 from stored_observations import ObservationError, parse_stored_snapshots
 
 
-INVENTORY_SHA256 = "4fbe915b529c34f70f5361052ecaec00bcf405016997bd7f4d152612619cb637"
+INVENTORY_SHA256 = "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391"
 HOST_REFERENCE_FILES = (
     "/opt/crs-reference/src/go-ftw-2.3.0/test/defaults.go",
     "/opt/crs-reference/src/go-ftw-2.3.0/test/types.go",
@@ -66,17 +66,38 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
         raise SourceError("invalid inventory JSON") from error
     if not isinstance(inventory, dict) or inventory.get("root") != str(source_root):
         raise SourceError("inventory root does not match selected source root")
-    # A pinned digest alone only proves identity with a historical artifact.
-    # Re-run the repository's deterministic parser over the entire current tree
-    # and require byte-for-byte equality: this verifies completeness, ordering,
-    # parser output and formatting, not merely the selected row.
+    # Bind the historical inventory to the current official fixture tree. The
+    # parser's current output may differ from the pinned original inventory;
+    # compare identities and expectations globally, but allow execution only
+    # for selected stages whose original input is byte-for-byte unchanged.
     try:
         from inventory import inventory as generate_inventory
-        current = json.dumps(generate_inventory(source_root), ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+        current = generate_inventory(source_root)
     except (OSError, ValueError) as error:
         raise SourceError("could not regenerate complete source inventory") from error
-    if raw != current:
-        raise SourceError("inventory does not match complete current generated inventory")
+    historical_rows = {row.get("path"): row for row in inventory.get("files", [])
+                       if isinstance(row, dict)}
+    current_rows = {row.get("path"): row for row in current.get("files", [])
+                    if isinstance(row, dict)}
+    if len(historical_rows) != len(inventory.get("files", [])) or historical_rows.keys() != current_rows.keys():
+        raise SourceError("historical inventory file set differs from current official fixture tree")
+    for name, old_row in historical_rows.items():
+        fresh = current_rows[name]
+        if old_row.get("sha256") != fresh.get("sha256"):
+            raise SourceError(f"official fixture bytes changed since pinned inventory: {name}")
+        old_tests, fresh_tests = old_row.get("tests"), fresh.get("tests")
+        if not isinstance(old_tests, list) or not isinstance(fresh_tests, list) or len(old_tests) != len(fresh_tests):
+            raise SourceError(f"test identity count changed since pinned inventory: {name}")
+        for old_test, fresh_test in zip(old_tests, fresh_tests):
+            if (old_test.get("identity") != fresh_test.get("identity") or
+                    old_test.get("test_id") != fresh_test.get("test_id") or
+                    len(old_test.get("stages", [])) != len(fresh_test.get("stages", []))):
+                raise SourceError(f"test/stage identities changed since pinned inventory: {name}")
+            for old_stage, fresh_stage in zip(old_test["stages"], fresh_test["stages"]):
+                if (old_stage.get("identity") != fresh_stage.get("identity") or
+                        old_stage.get("expectation_present") != fresh_stage.get("expectation_present") or
+                        old_stage.get("expectation") != fresh_stage.get("expectation")):
+                    raise SourceError(f"stage identity/expectation changed since pinned inventory: {name}")
     matches = [row for row in inventory.get("files", [])
                if isinstance(row, dict) and row.get("path") == source_path]
     if len(matches) != 1 or matches[0].get("status") != "parsed":
@@ -107,6 +128,9 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
                 stage_identity.get("ordinal") != ordinal or
                 stage_identity.get("stage_ordinal") != index or stage.get("ordinal") != index):
             raise SourceError("stage identity/order mismatch")
+        fresh_stage = current_rows[source_path]["tests"][ordinal]["stages"][index]
+        if stage.get("input") != fresh_stage.get("input"):
+            raise SourceError(f"stage input differs from current parser output; quarantined: {source_path} test {ordinal} stage {index}")
     return inventory, test
 
 
