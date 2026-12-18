@@ -58,3 +58,28 @@ Scope is these fixtures and observer bookkeeping, not full multipart parsing,
 all malformed bodies, upload lifecycle, or independent closure of
 `MULTIPART-TYPED-ERROR-001`. Native cannot implement Rust custom extensions;
 their typed-error checks are API regressions, not native parity claims.
+
+## Historical targeted runs
+
+All runs use the command above, unchanged source at each detached checkout,
+and inherited Cargo settings (including shared caches). They are not clean-build
+claims.
+
+| Revision | Result |
+| --- | --- |
+| `52db6128e^` | 13 passed |
+| `52db6128e53bae5a330e0e2dcb632883b262b65b` | 11 passed, same 2 failures |
+| `3e669376d` | 11 passed, same 2 failures |
+| `5a2ab31ee` | 11 passed, same 2 failures |
+| `4b2983b6a` | 11 passed, same 2 failures |
+| `789a3bab1fcbd8ccd76cfa7d60cbcd0eb8f50596` | 11 passed, same 2 failures |
+
+## Section 6.4 impact inventory
+
+No executable production code, unsafe block, unsafe function, unsafe impl,
+FFI boundary, safety contract, generic bound or dependency changes. The only
+production edit clarifies the existing error variant's Rustdoc. Added test
+operators use the existing safe extension API and contain no unsafe code.
+Consequently there are no newly or indirectly affected section 6.4 objects;
+this is an inventory for independent review, not a replacement for safety
+evidence if a reviewer identifies an affected object.

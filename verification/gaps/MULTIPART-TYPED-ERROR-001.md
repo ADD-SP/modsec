@@ -19,3 +19,22 @@
 - **Commands:** `cargo test -p modsec --lib multipart --locked`; `cargo test -p modsec --test request_fields multipart --locked`; `cargo test -p modsec --test phase1 section_2_1_get_post_get_ruleset_is_transaction_local --locked`.
 - **Independent verification:** pending at the published exact head. Native evidence above is implementer evidence, not independent closure. Malformed controls and field-boundary variants require independent paired reproduction. Retention beyond the first field, terminal boundary facts at the local bound, and broader malformed-part behavior are not native parity claims.
 - **FILES-HOST-METADATA-001:** independently owned by T-2659. No host metadata projection, selector behavior or FILES timing change is made here; existing in-memory parser output is merely retained on the local bound. Do not infer host metadata parity from these regressions.
+
+## Observer fixture reconciliation (T-2712)
+
+- The two `observer_tx_assignment` tests still expected the pre-fix typed
+  multipart abort. Exact historical runs isolate the change to
+  `52db6128e53bae5a330e0e2dcb632883b262b65b`; both tests pass at its parent
+  and fail there and on mains `3e669376d`, `5a2ab31ee`, `4b2983b6a`, and
+  `789a3bab1fcbd8ccd76cfa7d60cbcd0eb8f50596`.
+- Fresh unmodified native public-API probes of the exact fixtures confirm
+  body rc=1, strict-error 0, retained phase-2 message 631, and query-chain
+  TX.picked=plum. Source, observations, commands and limits are in
+  `verification/malformed-multipart-observers/`. This is author evidence,
+  not independent closure.
+- Preserve typed-error message/write retention coverage using a genuinely
+  fallible public operator and assert its structured cause. Separate permanent
+  malformed-multipart regressions assert completion and all expected messages
+  and earlier writes. No production parser policy is changed.
+- Status remains independent verification pending; this bounded reconciliation
+  does not close broader multipart compatibility or field-boundary scope.

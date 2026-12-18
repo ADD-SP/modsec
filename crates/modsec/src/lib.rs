@@ -577,7 +577,11 @@ pub enum TransactionError {
     InvalidTxSelector(String),
     /// A malformed audit-status pattern was accepted at load time and failed when used.
     InvalidAuditRelevantStatus(String),
-    /// A supported request-body processor could not parse the supplied body.
+    /// Legacy request-body processor failure, retained for source compatibility.
+    ///
+    /// Current built-in processors expose parse status through request-body
+    /// variables and complete inspection rather than constructing this error.
+    /// In particular, malformed multipart input does not by itself abort phase 2.
     RequestBodyProcessing(String),
     /// A registered custom operator failed while evaluating a request value.
     Operator(extension::OperatorError),
