@@ -27,6 +27,25 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'include_invalid_name'):
             expand(['Include ../secret.conf'], {'allowed': ['../secret.conf'], 'sources': {'../secret.conf': 'x'}})
 
+    def test_malformed_include_like_directives_fail_closed(self):
+        expand = paired.expand_include_source_map
+        mapping = {'allowed': [], 'sources': {}}
+        for directive in ('Include /etc/passwd', 'Include a//b',
+                          r'Include a\\b',
+                          'Include a.conf extra', 'Include'):
+            with self.subTest(directive=directive):
+                with self.assertRaisesRegex(ValueError, 'include_invalid_directive'):
+                    expand([directive], mapping)
+        # Directives outside this bounded subset are not accidentally
+        # rejected when they are ordinary comments/rules, while valid names
+        # retain their expansion and encounter-order receipts.
+        rules, receipts = expand(['# Include /etc/passwd',
+                                  'Include dir/a.conf'],
+                                 {'allowed': ['dir/a.conf'],
+                                  'sources': {'dir/a.conf': 'SecMarker PEAR'}})
+        self.assertEqual(rules, ['# Include /etc/passwd', 'SecMarker PEAR'])
+        self.assertEqual(receipts, ['dir/a.conf'])
+
     def test_pure_local_rules_admitted_and_effects_conditions_held(self):
         case = fixture(['SecRuleEngine On', 'SecRule ARGS_GET:fruit "@streq pear" "id:51,phase:2,pass,setvar:tx.fruit=pear"'])
         self.assertIsNone(paired.eligibility(case))

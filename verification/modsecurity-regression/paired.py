@@ -172,6 +172,11 @@ def expand_include_source_map(rules, source_map):
         for line in lines:
             match = re.fullmatch(r'Include ([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*)', line)
             if not match:
+                # A directive-shaped line must never fall through to the
+                # ordinary rule admission path. In particular, malformed
+                # paths must fail before either engine can open them.
+                if re.match(r'(?i)^Include(?:\s|$)', line):
+                    raise ValueError('include_invalid_directive:' + line)
                 expanded.append(line)
                 continue
             name = match[1]
