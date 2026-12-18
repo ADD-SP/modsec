@@ -78,3 +78,58 @@ backend Safety and review remain required; exploratory tests do not replace them
    complete host records, ordinary GET without known absent-body semantics,
    all other official cases and compatibility remain HELD. Corpus-wide indexing
    in #1319 is not execution. This slice does not satisfy §2.2.
+
+### Second measured local profile (still OPEN)
+
+Adapter `d7df9e850b25a081f9d56ee18341b1b474e24c56`, same authorized
+backend `9637f80e555ad6b5784f041b09c22884faa859a2`: the checked-in
+`fixtures/local-original-bindings.json` now makes the local conditions
+reproducible without a test helper. Original test ordinals 0 and 3 both reached
+actual full-CRS loading and all six phases on both implementations, with two
+distinct transaction IDs per client and exit codes 0. Source-silent GET body is
+explicitly configured empty, not claimed as an upstream default. All specified
+fields/ordered headers agree with the unchanged original. Both original
+expectations and compatibility are HELD. No other test was dispatched.
+
+Updated raw CLI inputs/results, separate mapping of every original test/stage,
+19 passing KAT methods and exact commands are in artifact
+`a65a4290-0c49-4065-a065-bded246247a8`, SHA-256
+`5de1ac8b9ab285d623095a9c946849d8d4b2a77080c2ef2b3dc07cc7f0f17754`.
+This remains dual-checkout evidence, not an integrated or independent check.
+
+## Check separation and §6 inventory
+
+- Build: backend `cargo build --locked -p modsec-unit-replay --bin
+  modsec-explicit-execution` and C++17 `-Wall -Wextra -Werror` passed on the
+  recorded T-2767 revision. Adapter Python import/compile and tests passed on
+  the recorded adapter revision. No flag overrides or Cargo clean.
+- Tests: 19 Python methods include 9 existing reader regressions, 8 mapping
+  tests and 2 paired/CLI tests. Both actual producers run only ordinary local
+  requests; the original source file is immutable data. §2.1/control regressions
+  on integrated head remain pending, not claimed by the above trace check.
+- Clean locked environment, nightly fmt and affected all-target Clippy: pending
+  the concrete backend integration dependency. No claim of current-head passes.
+- §6.2: no added/upgraded dependency or lockfile. Existing hash-locked pure
+  ruamel.yaml 0.18.6, MIT, release 2024-02-07 (>336h), Python 3.13.5, stdlib;
+  optional native clib absent. No external advisory DB query; no exhaustive
+  vulnerability claim. Existing backend dependencies are unchanged.
+- Direct §6.4: no new/modified unsafe fn/method/block/impl or FFI declaration;
+  Python adapter does not itself dereference native pointers. Existing reader
+  still uses only the pinned pure Python composer, no constructors/hooks.
+- Indirect project-owned §6.4 objects reached through the execution backend:
+  `modsec::detector::detect_sqli`, `modsec::detector::detect_xss`, and their
+  `modsec_detect_sqli`/`modsec_detect_xss` C declarations/bridge call boundaries.
+  Empty and nonempty slices use unchanged call-duration ownership contracts.
+  There are no project-owned unsafe impls in the affected engine source.
+- Indirect dependency/native paths: `modsec::regex::Regex::{new,
+  new_with_match_limit,new_verify_cc,with_pattern,is_match,is_match_raw,captures,
+  captures_global}` and private `cc_capture` use the existing safe pcre2 API;
+  dependency-internal PCRE2 allocation/matching/drop remains unchanged.
+  `verification/crs_offline/explicit_native.cpp::{main,callback,phase}` retain
+  engine/rules until transactions drop, retain byte vectors through API calls,
+  borrow callback messages synchronously, iterate retained message associations,
+  initialize/clean/interrogate/free each intervention buffer exactly once.
+  Framing helpers `number`, `bytes`, `headers`, `hex` are also unchanged.
+  No new safety obligations or native lifetime changes. Independent dedicated
+  Safety on the final affected paths is requested via Driver; ordinary KATs
+  do not establish absence of UB or reuse Safety automatically.
