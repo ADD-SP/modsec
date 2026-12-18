@@ -12,6 +12,7 @@ int main(int argc, char **argv) {
   std::cout << engine.whoAmI() << '\n';
   for(int i=1;i<argc;++i) {
     std::ifstream file(argv[i], std::ios::binary);
+    if (!file) { std::cerr << "cannot open fixture: " << argv[i] << '\n'; return 2; }
     std::string source((std::istreambuf_iterator<char>(file)), {});
     modsecurity::RulesSet rules;
     int loaded=rules.load(source.c_str(), "revision.conf");

@@ -8,14 +8,18 @@ fn main() {
                 println!("{path} accepted");
                 if let RuleLabelLookup::Rule(label) = rules.rule_label(293901) {
                     print!("label rev=");
-                    for byte in label.revision.unwrap_or("").bytes() { print!("{byte:02x}"); }
+                    for byte in label.revision.unwrap_or("").bytes() {
+                        print!("{byte:02x}");
+                    }
                     println!();
                 }
                 let mut tx = rules.transaction(Request::new("GET"));
                 println!("headers={:?}", tx.process_request_headers());
                 for message in tx.messages() {
                     print!("id={} rev=", message.rule_id);
-                    for byte in message.revision.as_deref().unwrap_or("").bytes() { print!("{byte:02x}"); }
+                    for byte in message.revision.as_deref().unwrap_or("").bytes() {
+                        print!("{byte:02x}");
+                    }
                     println!();
                 }
             }

@@ -1,0 +1,39 @@
+{
+  "enabled": 1,
+  "title": "direct-rev",
+  "rules": [
+    "SecRuleEngine On",
+    "SecRule RULE:rev \"@streq orchard-r8\" \"id:291412,phase:1,pass,log,msg:direct-rev,rev:orchard-r8\""
+  ],
+  "request": {
+    "method": "PUT",
+    "uri": "/orchard/receipt?q=apricot",
+    "headers": [
+      [
+        "Host",
+        "localhost"
+      ],
+      [
+        "X-Orchard",
+        "nectarine"
+      ]
+    ],
+    "body": [
+      ""
+    ]
+  },
+  "response": {
+    "headers": [
+      [
+        "Content-Type",
+        "text/plain"
+      ]
+    ],
+    "body": [
+      "receipt"
+    ]
+  },
+  "expected": {
+    "http_code": 200
+  }
+}
