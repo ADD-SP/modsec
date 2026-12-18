@@ -3269,3 +3269,58 @@ SecRule REQUEST_METHOD "@streq POST" "id:704,phase:1,pass,log,msg:sibling"
 }
 #[path = "phase1/ctl_targets.rs"]
 mod ctl_targets;
+#[path = "phase1/env_native_callers.rs"]
+mod env_native_callers;
+
+#[test]
+fn explicit_environment_values_are_used_without_process_environment() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:302702,phase:1,pass,nolog,setvar:TX.copy=%{ENV.SAFE_SYNTHETIC}\"\n",
+            "SecRule TX:copy \"@streq orchard\" \"id:302703,phase:1,pass,nolog\"\n",
+            "SecRule ENV:SAFE_SYNTHETIC \"@streq orchard\" \"id:302701,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let environment = [(b"SAFE_SYNTHETIC".as_slice(), b"orchard".as_slice())];
+    let request = Request::with_uri(b"GET", b"/").with_environment(&environment);
+    let mut named = rules.transaction(request);
+    assert_eq!(
+        named.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 302701
+        }
+    );
+
+    let mut absent = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    let other = [(b"SAFE_SYNTHETIC".as_slice(), b"different".as_slice())];
+    let mut isolated = rules.transaction(Request::with_uri(b"GET", b"/").with_environment(&other));
+    assert_eq!(
+        isolated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let case_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ENV:safe_synthetic \"@streq orchard\" \"id:302704,phase:1,deny,status:412\"\n",
+        ))
+        .unwrap();
+    let mut case_probe =
+        case_rules.transaction(Request::with_uri(b"GET", b"/").with_environment(&environment));
+    #[cfg(windows)]
+    assert_eq!(
+        case_probe.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 412,
+            rule_id: 302704
+        }
+    );
+    #[cfg(not(windows))]
+    assert_eq!(
+        case_probe.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+}

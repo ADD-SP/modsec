@@ -1423,6 +1423,26 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            // ENV is resolved only from the request's explicit host snapshot;
+            // the engine never consults the process environment. Both native
+            // macro spellings (`ENV.NAME` and `ENV:NAME`) are accepted here.
+            if let Some((_, member)) = reference
+                .split_once([':', '.'])
+                .filter(|(family, member)| family.eq_ignore_ascii_case("ENV") && !member.is_empty())
+            {
+                if let Some(value) = request
+                    .and_then(|request| {
+                        request.environment().iter().find(|(name, _)| {
+                            crate::variables::environment_names_match(name, member.as_bytes())
+                        })
+                    })
+                    .map(|(_, value)| *value)
+                {
+                    output.extend_from_slice(value);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             // Retained metadata may interpolate a concrete response-header
             // member. Values are copied as bytes; no UTF-8 conversion occurs
             // until the public, string-valued RuleMessage projection.

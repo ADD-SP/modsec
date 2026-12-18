@@ -5,6 +5,20 @@
 
 use crate::{Argument, CookieHeaders, Header, Request};
 use std::borrow::Cow;
+
+/// Match ENV keys like the platform's v3.0.17 implementation: byte-exact on
+/// POSIX and ASCII case-insensitive on Windows. The host still supplies values;
+/// this helper never consults the process environment.
+pub(crate) fn environment_names_match(left: &[u8], right: &[u8]) -> bool {
+    #[cfg(windows)]
+    {
+        left.eq_ignore_ascii_case(right)
+    }
+    #[cfg(not(windows))]
+    {
+        left == right
+    }
+}
 use std::{error::Error, fmt, time::SystemTime};
 
 /// Failure while resolving a time-derived request variable.
@@ -350,6 +364,24 @@ impl RequestVariables {
         selector: &[u8],
         context: RequestVariableContext<'a>,
     ) -> Option<Vec<Value<'a>>> {
+        if let Some(key) = selector.strip_prefix(b"ENV:").or_else(|| {
+            selector
+                .get(..4)
+                .filter(|family| family.eq_ignore_ascii_case(b"ENV:"))
+                .map(|_| &selector[4..])
+        }) {
+            return Some(
+                request
+                    .environment()
+                    .iter()
+                    .filter(|(name, _)| environment_names_match(name, key))
+                    .map(|(name, value)| Value {
+                        key: Some(name),
+                        bytes: Cow::Borrowed(value),
+                    })
+                    .collect(),
+            );
+        }
         // ModSecurity dictionary variables accept a key after `:`. Keep the
         // key bytes untouched: only the variable family is case-insensitive.
         if let Some(colon) = selector.iter().position(|byte| *byte == b':') {

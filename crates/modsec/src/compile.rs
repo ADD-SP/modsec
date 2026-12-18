@@ -527,6 +527,7 @@ fn validate_retained_text(
                 "MATCHED_VAR",
                 "MATCHED_VAR_NAME",
                 "TX",
+                "ENV",
                 "RULE",
                 "GLOBAL",
                 "IP",
@@ -3699,6 +3700,7 @@ pub(super) fn compile(
                                         | "RESPONSE_HEADERS"
                                         | "RESPONSE_HEADERS_NAMES"
                                         | "REQUEST_COOKIES"
+                                        | "ENV"
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
