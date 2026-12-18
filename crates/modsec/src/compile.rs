@@ -2888,7 +2888,13 @@ pub(super) fn compile(
                         negated,
                         transformations: transformations.clone(),
                     }
-                } else if variable.starts_with('&') && tx_count.is_none() {
+                } else if variable.starts_with('&')
+                    && tx_count.is_none()
+                    && !variable
+                        .split([':', '|', ','])
+                        .next()
+                        .is_some_and(crate::geo_selector::is_geo)
+                {
                     return Err(LoadError::unsupported(line, "unsupported count target"));
                 } else if let Some(name) = ip_value {
                     if name.is_empty()
@@ -3085,16 +3091,18 @@ pub(super) fn compile(
                         }
                     }
                     for target in &targets {
-                        if target.variable.eq_ignore_ascii_case("GEO")
-                            && target.selector.is_some_and(|name| {
-                                name.is_empty()
-                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                            })
+                        if crate::geo_selector::is_geo(target.variable)
+                            && target
+                                .selector
+                                .is_some_and(|s| s.starts_with('/') && s.contains('|'))
                         {
-                            return Err(LoadError::unsupported(
+                            return Err(LoadError::new(
                                 line,
-                                "GEO currently supports whole or ordinary literal members only",
+                                "GEO name patterns containing a pipe must be quoted",
                             ));
+                        }
+                        if target.excluded && target.variable.eq_ignore_ascii_case("&GEO") {
+                            return Err(LoadError::new(line, "a GEO count cannot be an exclusion"));
                         }
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
@@ -3183,7 +3191,7 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = family == "GEO"
+                        let supported = crate::geo_selector::is_geo(&family)
                             || (family == "GLOBAL"
                                 && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
@@ -3318,6 +3326,13 @@ pub(super) fn compile(
                             .iter()
                             .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
                             .collect(),
+                        geo_selectors: targets
+                            .iter()
+                            .map(|t| {
+                                crate::geo_selector::GeoSelector::compile(t, &targets)
+                                    .map_err(|e| LoadError::new(line, e.to_string()))
+                            })
+                            .collect::<Result<_, _>>()?,
                         custom_exclusions: targets
                             .iter()
                             .map(|target| {
@@ -3347,7 +3362,16 @@ pub(super) fn compile(
                                 // not be treated as positive legacy selectors.
                                 // Keep an empty slot so compiled candidate positions
                                 // continue to correspond to the original target order.
-                                if !matches!(
+                                if crate::geo_selector::is_geo(t.variable) {
+                                    if t.excluded {
+                                        String::new()
+                                    } else {
+                                        t.selector.map_or_else(
+                                            || t.variable.to_owned(),
+                                            |s| format!("{}:{s}", t.variable),
+                                        )
+                                    }
+                                } else if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
                                     "REQUEST_HEADERS"
                                         | "REQUEST_HEADERS_NAMES"
