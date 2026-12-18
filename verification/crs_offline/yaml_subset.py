@@ -25,6 +25,10 @@ class YamlInteger(int):
         return value
 
 
+class YamlPlainScalar(str):
+    """Unquoted non-numeric scalar, retaining its lexical provenance."""
+
+
 def loads(text: str) -> Any:
     # YAML flow collections may span physical lines. Fold their physical
     # line breaks to whitespace before the indentation parser sees them.
@@ -131,7 +135,7 @@ def loads(text: str) -> Any:
         if re.fullmatch(r"[-+]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?", s): return float(s)
         if s.startswith(("&", "*", "|", ">")):
             raise YamlSubsetError(f"line {line}: anchors, aliases, and block indicators must be mapping values")
-        return s
+        return YamlPlainScalar(s)
 
     def split_flow(s: str, line: int) -> list[str]:
         pieces=[]; start=0; quote=None; depth=0; escaped=False

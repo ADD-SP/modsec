@@ -60,9 +60,9 @@ class EffectiveRequestTests(unittest.TestCase):
 
     def test_yaml_header_scalars_match_ftw_string_schema(self):
         from yaml_subset import loads
-        request = map_request(loads("headers: {Content-Length: 0, X-Enabled: true}"))
+        request = map_request(loads("headers: {Content-Length: 0, X-Name: plain, X-Quoted: 'true'}"))
         self.assertEqual(request.headers, (("Content-Length", "0"),
-                                            ("X-Enabled", "true")))
+                                            ("X-Name", "plain"), ("X-Quoted", "true")))
         for value in (None, [], {}, ("x",), 1.5):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "exact supported"):
                 map_request({"headers": {"X": value}})
@@ -76,17 +76,27 @@ class EffectiveRequestTests(unittest.TestCase):
                 value = parsed["headers"]["X"]
                 self.assertIsInstance(value, YamlInteger)
                 self.assertEqual(map_request(parsed).headers, (("X", spelling),))
-        for spelling in ("00", "01", "0x10", "1_000", "null", "~"):
+        for spelling in ("00", "01", "0x10", "1_000", "null", "~", "true", "false"):
             with self.subTest(spelling=spelling):
                 parsed = loads("headers: {X: " + spelling + "}")
                 # Unsupported/non-decimal spellings are plain text (or null)
                 # under this bounded YAML subset; no numeric normalization.
                 value = parsed["headers"]["X"]
                 if isinstance(value, str):
+                    if spelling in ("null", "~", "true", "false", "00", "01", "0x10", "1_000"):
+                        with self.assertRaises(ValueError):
+                            map_request(parsed)
+                        continue
                     self.assertEqual(map_request(parsed).headers, (("X", spelling),))
                 else:
                     with self.assertRaises(ValueError):
                         map_request(parsed)
+
+    def test_quoted_ambiguous_scalars_are_literal_text(self):
+        from yaml_subset import loads
+        for spelling in ("00", "01", "0x10", "1_000", "true", "false", "null", "~"):
+            parsed = loads("headers: {X: '" + spelling + "'}")
+            self.assertEqual(map_request(parsed).headers, (("X", spelling),))
         with self.assertRaisesRegex(ValueError, "exact supported"):
             map_request({"headers": {"X": int("7")}})
 

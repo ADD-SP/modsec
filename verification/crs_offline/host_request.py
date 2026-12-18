@@ -6,6 +6,7 @@ Defaults and ordered-header construction are pinned to go-ftw 2.3.0's
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Any, Mapping
 
 
@@ -71,10 +72,8 @@ def map_request(source: Mapping[str, Any]) -> EffectiveRequest:
             raw_headers = {}
         if not isinstance(raw_headers, Mapping) or any(not isinstance(k, str) for k in raw_headers):
             raise ValueError("headers must be a text-keyed mapping")
-        # The pinned FTW schema decodes headers as map[string]string. YAML
-        # scalar nodes (notably unquoted Content-Length values) are converted
-        # to their scalar text by the Go YAML decoder; rejecting Python's
-        # decoded int/bool here incorrectly excludes those original fixtures.
+        # The pinned schema is map[string]string, but we do not assert Go's
+        # coercion for ambiguous YAML scalar spellings without a local probe.
         headers = [(key, _header_text(raw_headers[key])) for key in sorted(raw_headers)]
     body_key = "data" if "data" in source else "body"
     body_value = source.get(body_key, "")
@@ -122,10 +121,18 @@ def re_body_method(method: str) -> bool:
 
 def _header_text(value: Any) -> str:
     """Convert only scalars whose spelling survives YAML decoding exactly."""
-    # The pinned FTW decoder normalizes YAML booleans to canonical lowercase
-    # Go bool text; this is the only decoder-independent boolean rendering.
+    # The bounded parser retains lexical provenance for unquoted strings.
+    # Hold YAML-resolved bool/null/non-decimal numeric forms pending a pinned
+    # go-yaml schema probe; quoted counterparts remain ordinary strings.
+    from yaml_subset import YamlPlainScalar
+    if isinstance(value, YamlPlainScalar):
+        spelling = str(value)
+        if (spelling.lower() in {"true", "false", "null"} or spelling == "~"
+                or re.fullmatch(r"[+-]?(?:0[0-9]+|0[xX][0-9a-fA-F_]+|0[oO][0-7_]+|[0-9][0-9_]*_[0-9_]*|[0-9]+\.[0-9]*|[0-9]+[eE][+-]?[0-9]+)", spelling)):
+            raise ValueError("ambiguous unquoted YAML header scalar is held")
+        return spelling
     if isinstance(value, bool):
-        return "true" if value else "false"
+        raise ValueError("unquoted YAML boolean header scalar is held")
     # yaml_subset retains the original plain decimal token. Plain int values
     # from other decoders have already lost lexical information, so fail closed.
     token = getattr(value, "yaml_token", None)
