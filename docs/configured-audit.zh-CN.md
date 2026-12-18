@@ -56,7 +56,7 @@ Host 请求头和响应状态。配置 JSON 去除协议的 HTTP/ 前缀，以 C
 输出事务创建时间，并使用有效事务标识。显式宿主上下文序列化 API 不变。
 JSON server_id 是稳定的进程内标签，而非原生机器指纹；重启/机器标识兼容性仍为
 held。Hostname 沿用 Rust 宿主提供的 Host 投影；成对原生探针显式设置相同请求 hostname。
-原生默认 hostname 的独立投影仍为 held。未支持的选中部分、不完整信息、时钟投影及记录/索引写入错误返回结构化
+原生默认 hostname 的独立投影仍为 held。其它序列化错误、不完整信息、时钟投影及记录/索引写入错误返回结构化
 `ConfiguredAuditError`，在 logging 中包装为 `TransactionError::ConfiguredAudit`，
 而非静默丢弃记录；保留底层原因。记录创建失败改为保留操作名和原始强类型 I/O
 原因的事务本地非致命诊断，与原生阶段成功返回一致。调试消息关联到事务，但不保证
