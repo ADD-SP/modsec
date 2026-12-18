@@ -1233,3 +1233,6 @@ mod continued_terminal_tag;
 
 #[path = "configuration_loading/ordinary_action_diagnostics.rs"]
 mod ordinary_action_diagnostics;
+
+#[path = "configuration_loading/numeric_open_framing.rs"]
+mod numeric_open_framing;

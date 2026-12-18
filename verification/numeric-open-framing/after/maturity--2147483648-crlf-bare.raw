@@ -1,0 +1,10 @@
+load=1
+method=HEAD headers=Continue fruit=Some("apple")
+retained=RuleMessage { rule_id: 252101, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(-2147483648), audit_logging: None }
+record=252101 msg=Some("apple") data=None accuracy=Some(0) maturity=Some(-2147483648)
+method=GET headers=Continue fruit=Some("apple")
+retained=RuleMessage { rule_id: 252101, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(-2147483648), audit_logging: None }
+record=252101 msg=Some("apple") data=None accuracy=Some(0) maturity=Some(-2147483648)
+method=HEAD headers=Continue fruit=Some("apple")
+retained=RuleMessage { rule_id: 252101, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(-2147483648), audit_logging: None }
+record=252101 msg=Some("apple") data=None accuracy=Some(0) maturity=Some(-2147483648)
