@@ -27,15 +27,24 @@ STARTUP_FILES = [
     'host/entrypoint.d/configure-rules.v4.conf',
 ]
 
+# SHA-256 of the Appendix A image's SHA256SUMS. The colocated manifest is not
+# an independent trust anchor; its entries are usable only when this digest
+# matches. This binds file hashes without claiming direct Git provenance.
+PINNED_MANIFEST_SHA256 = 'e61dcc37d1616f3262c17d0f6129e233d1fb78a20e252ada0a640558a332adeb'
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def prepare(root):
     root = Path(root)
     sums = {}
-    for line in (root / 'SHA256SUMS').read_text().splitlines():
-        if line.strip():
-            sha, name = line.split(None, 1); sums[name.lstrip('* ')] = sha
+    manifest = root / 'SHA256SUMS'
+    manifest_hash = digest(manifest) if manifest.is_file() else None
+    manifest_verified = manifest_hash == PINNED_MANIFEST_SHA256
+    if manifest_verified:
+        for line in manifest.read_text().splitlines():
+            if line.strip():
+                sha, name = line.split(None, 1); sums[name.lstrip('* ')] = sha
     sources = {}
     unresolved = []
     for rel in dict.fromkeys(FILES + STARTUP_FILES):
@@ -43,11 +52,14 @@ def prepare(root):
         if not p.is_file():
             unresolved.append({'field': rel, 'reason': 'required pinned source file is absent'})
             continue
-        actual = digest(p); expected = sums.get('/opt/crs-reference/' + rel)
+        actual = digest(p); expected = sums.get('/opt/crs-reference/' + rel) if manifest_verified else None
         sources[rel] = {'sha256': actual, 'manifest_sha256': expected,
-                        'manifest_match': expected == actual}
+                        'manifest_match': manifest_verified and expected == actual}
         if expected != actual:
             unresolved.append({'field': rel, 'reason': 'source hash absent from or differs from SHA256SUMS'})
+    if not manifest_verified:
+        unresolved.append({'field': 'SHA256SUMS', 'reason':
+                           'manifest is absent or differs from the independently pinned SHA-256'})
     profile_path = root / 'profile.json'
     # Unverified metadata must never be promoted as evidence-backed values.
     profile_verified = sources.get('profile.json', {}).get('manifest_match', False)
@@ -113,7 +125,9 @@ def prepare(root):
         {'field': 'effective engine mode and CRS transaction settings', 'reason': 'source environment is evidence, not proof of final parsed directives or loaded rules'},
     ]
     return {'schema': 'crs-offline-host-preparation/v1', 'status': 'partial_not_effective',
-            'reference': str(root), 'source_files': sources, 'provable_values': values,
+            'reference': str(root), 'manifest': {'sha256': manifest_hash,
+                'pinned_sha256': PINNED_MANIFEST_SHA256, 'verified': manifest_verified},
+            'source_files': sources, 'provable_values': values,
             'unresolved': unresolved, 'execution_performed': False}
 
 def main():

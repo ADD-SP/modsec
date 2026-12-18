@@ -19,7 +19,30 @@ class HostPrepareTests(unittest.TestCase):
         self.assertIn('generated setup_conf_path contents',
                       [item['field'] for item in report['unresolved']])
         self.assertTrue(all(x['manifest_match'] for x in report['source_files'].values()))
+        self.assertTrue(report['manifest']['verified'])
         self.assertTrue(report['unresolved'])
+
+    def test_source_and_manifest_substitution_are_both_rejected(self):
+        source = Path('/opt/crs-reference')
+        if not source.is_dir(): self.skipTest('offline reference unavailable')
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            import shutil
+            shutil.copytree(source, root, dirs_exist_ok=True)
+            profile = root / 'profile.json'
+            profile.write_text(profile.read_text().replace('DetectionOnly', 'On'))
+            sums = root / 'SHA256SUMS'
+            lines = sums.read_text().splitlines()
+            rel = '/opt/crs-reference/profile.json'
+            changed = host_prepare.digest(profile)
+            sums.write_text('\n'.join((changed + '  ' + rel) if line.split(None, 1)[-1] == rel
+                                       else line for line in lines) + '\n')
+            report = host_prepare.prepare(root)
+            self.assertFalse(report['manifest']['verified'])
+            self.assertFalse(report['source_files']['profile.json']['manifest_match'])
+            self.assertIsNone(report['provable_values']['environment.MODSEC_RULE_ENGINE'])
+            self.assertIsNone(report['provable_values']['environment.BLOCKING_PARANOIA'])
+            self.assertTrue(any(x['field'] == 'SHA256SUMS' for x in report['unresolved']))
 
     def test_tampered_profile_is_not_promoted_as_provable(self):
         source = Path('/opt/crs-reference')
