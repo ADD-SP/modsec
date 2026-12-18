@@ -1,6 +1,49 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn web_app_id_scopes_ip_persistence_without_changing_public_key() {
+    use modsec::collections::Collection;
+
+    let make_rules = |app: &str, marker: &str| {
+        Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecWebAppId {app}\nSecAction \"id:990001,phase:1,initcol:ip=198.51.100.7,pass,nolog\"\nSecAction \"id:990002,phase:1,setvar:IP.marker={marker},pass,nolog\"\n"
+            ))
+            .unwrap()
+    };
+    let apple = make_rules("Apple", "fruit");
+    let pear = make_rules("Pear", "orchard");
+
+    let mut apple_tx = apple.transaction(Request::new("GET"));
+    apple_tx.process_request_headers().unwrap();
+    assert_eq!(apple_tx.ip_collection_key(), Some("Apple:198.51.100.7"));
+    assert_eq!(
+        apple
+            .collections()
+            .get(Collection::Ip, "5:apple:198.51.100.7:marker")
+            .unwrap(),
+        Some(b"fruit".to_vec())
+    );
+
+    let mut pear_tx = pear.transaction(Request::new("GET"));
+    pear_tx.process_request_headers().unwrap();
+    assert_eq!(pear_tx.ip_collection_key(), Some("Pear:198.51.100.7"));
+    assert_eq!(
+        pear.collections()
+            .get(Collection::Ip, "4:pear:198.51.100.7:marker")
+            .unwrap(),
+        Some(b"orchard".to_vec())
+    );
+    assert_eq!(
+        apple
+            .collections()
+            .get(Collection::Ip, "5:apple:198.51.100.7:marker")
+            .unwrap(),
+        Some(b"fruit".to_vec())
+    );
+}
+
+#[test]
 fn rejected_webappid_operands_have_typed_causes_and_physical_ranges() {
     use modsec::WebAppIdError;
     use std::error::Error;
