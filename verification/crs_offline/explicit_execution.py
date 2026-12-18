@@ -252,11 +252,30 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
                                 (CRS / 'crs-setup.conf.example').resolve()]
             expected_sources += [(CRS / 'rules' / name).resolve()
                                  for name in __import__('profile').RULES]
-            source_paths = [Path(row.get('path', '')).resolve()
-                            for row in sources_in_receipt if isinstance(row, dict)]
+            source_paths = []
+            identities_match = True
+            for row in sources_in_receipt:
+                if not isinstance(row, dict):
+                    identities_match = False
+                    break
+                name, size, sha = row.get('path'), row.get('size'), row.get('sha256')
+                if (not isinstance(name, str) or not isinstance(size, int) or isinstance(size, bool)
+                        or not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{64}', sha)):
+                    identities_match = False
+                    break
+                source = Path(name)
+                try:
+                    content = source.read_bytes()
+                except OSError:
+                    identities_match = False
+                    break
+                if len(content) != size or digest(content) != sha:
+                    identities_match = False
+                    break
+                source_paths.append(source.resolve())
             # Materialization provenance must identify the actual full graph;
             # it remains distinct from the runtime loader's SOURCE receipts.
-            if source_paths == expected_sources:
+            if identities_match and source_paths == expected_sources:
                 host_profile['full_original_profile_candidate'] = True
                 host_profile['classification'] = 'full_original_host_profile'
                 full_crs = True
