@@ -6163,6 +6163,11 @@ pub(super) fn request_headers(
                                         &argument_substring_matches,
                                     ));
                                     messages.push(message);
+                                    state
+                                        .ordinary_retained
+                                        .push(messages[messages.len() - 1].clone());
+                                    state.ordinary_server_log.push(false);
+                                    state.ordinary_logdata.push(None);
                                     message_logdata_bytes.push(None);
                                     message_text_bytes.push(None);
                                     message_tag_bytes.push(None);
@@ -6173,46 +6178,6 @@ pub(super) fn request_headers(
                                         status: Some(*status),
                                         origin: rule.message_origin.clone(),
                                     });
-                                    if let Some(observer) = observer {
-                                        let occurrence = messages.len() - 1;
-                                        let _ = std::panic::catch_unwind(
-                                            std::panic::AssertUnwindSafe(|| {
-                                                let event = crate::MessageObservation {
-                                                    transaction_id,
-                                                    phase,
-                                                    occurrence,
-                                                    decision: message_contexts[occurrence].decision,
-                                                    status: message_contexts[occurrence].status,
-                                                    message: &messages[occurrence],
-                                                };
-                                                observer.on_message_with_metadata(
-                                                    event,
-                                                    crate::MessageByteMetadata {
-                                                        message: message_text_bytes
-                                                            .get(occurrence)
-                                                            .and_then(Option::as_deref),
-                                                        logdata: message_logdata_bytes
-                                                            .get(occurrence)
-                                                            .and_then(Option::as_deref)
-                                                            .map(|bytes| {
-                                                                if bytes.is_empty() {
-                                                                    messages[occurrence]
-                                                                        .logdata
-                                                                        .as_deref()
-                                                                        .unwrap_or("")
-                                                                        .as_bytes()
-                                                                } else {
-                                                                    bytes
-                                                                }
-                                                            }),
-                                                        tags: message_tag_bytes
-                                                            .get(occurrence)
-                                                            .and_then(Option::as_deref),
-                                                    },
-                                                )
-                                            }),
-                                        );
-                                    }
                                 }
                                 if let Some(key) = pending_ip_key.take() {
                                     *ip_collection_key = Some(key);
@@ -6514,6 +6479,7 @@ pub(super) fn request_headers(
                         {
                             state.ordinary_relevant |= message.audit_logging != Some(false);
                             state.ordinary_retained.push(message.clone());
+                            state.ordinary_server_log.push(true);
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }
                         if !rule.log {
