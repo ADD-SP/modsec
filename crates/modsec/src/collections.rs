@@ -24,6 +24,8 @@ pub(crate) enum StorageKey {
     ScopedResource(String, String),
     UnboundResource(String),
     UnboundSession(String),
+    /// SESSION value selected by a synthetic setsid label.
+    ScopedSession(String, String),
 }
 type CollectionValues = HashMap<StorageKey, Entry>;
 
@@ -402,6 +404,29 @@ fn global_storage_key(scope: &str, name: &str) -> StorageKey {
 }
 
 impl GlobalBinding {
+    /// Read a SESSION member in a selected synthetic label scope.
+    pub(crate) fn get_session_for(
+        &self,
+        scope: &str,
+        name: &str,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store
+            .get_global_key(StorageKey::ScopedSession(scope.to_owned(), name.to_owned()))
+    }
+
+    /// Write a SESSION member in a selected synthetic label scope.
+    pub(crate) fn set_session_for(
+        &self,
+        scope: &str,
+        name: &str,
+        value: Vec<u8>,
+    ) -> Result<(), CollectionError> {
+        self.store.store_or_update_global_key(
+            StorageKey::ScopedSession(scope.to_owned(), name.to_owned()),
+            value,
+        )
+    }
+
     pub(crate) fn get_session(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
         self.store
             .get_global_key(StorageKey::UnboundSession(name.to_owned()))
@@ -1051,6 +1076,32 @@ impl CollectionStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn synthetic_session_scopes_are_typed_and_isolated_from_unbound_route() {
+        let store = CollectionStore::default();
+        let binding = GlobalBinding { store };
+        binding.set_session("color", b"legacy".to_vec()).unwrap();
+        binding
+            .set_session_for("label-a", "color", b"red".to_vec())
+            .unwrap();
+        binding
+            .set_session_for("label-b", "color", b"blue".to_vec())
+            .unwrap();
+        assert_eq!(
+            binding.get_session("color").unwrap(),
+            Some(b"legacy".to_vec())
+        );
+        assert_eq!(
+            binding.get_session_for("label-a", "color").unwrap(),
+            Some(b"red".to_vec())
+        );
+        assert_eq!(
+            binding.get_session_for("label-b", "color").unwrap(),
+            Some(b"blue".to_vec())
+        );
+        assert_eq!(binding.get_session_for("missing", "color").unwrap(), None);
+    }
 
     #[test]
     fn ip_storage_identity_ascii_folds_the_complete_key() {

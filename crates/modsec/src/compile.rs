@@ -378,6 +378,7 @@ fn validate_global_assignment_rhs(
                 "REQUEST_METHOD",
                 "MODSEC_BUILD",
                 "UNIQUE_ID",
+                "SESSIONID",
                 "WEBAPPID",
                 "HIGHEST_SEVERITY",
                 "INBOUND_DATA_ERROR",
@@ -557,6 +558,7 @@ fn validate_retained_text(
                 "MULTIPART_INVALID_HEADER_FOLDING",
                 "MULTIPART_FILE_LIMIT_EXCEEDED",
                 "MULTIPART_UNMATCHED_BOUNDARY",
+                "SESSIONID",
             ]
             .iter()
             .any(|name| family.eq_ignore_ascii_case(name));
@@ -1110,6 +1112,7 @@ pub(super) fn compile(
                         family.as_str(),
                         "&RESPONSE_HEADERS"
                             | "WEBAPPID"
+                            | "SESSIONID"
                             | "MATCHED_VAR"
                             | "MATCHED_VARS_NAMES"
                             | "MATCHED_VAR_NAME"
@@ -1980,6 +1983,17 @@ pub(super) fn compile(
                         }
                         compiled.push(RuleAction::SetResourceKey {
                             key: key.as_bytes().to_vec(),
+                        });
+                    } else if action == "setsid" {
+                        let id = argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if id.is_empty() {
+                            return Err(LoadError::new(
+                                line,
+                                "setsid requires a nonempty session id",
+                            ));
+                        }
+                        compiled.push(RuleAction::SetSessionId {
+                            id: id.as_bytes().to_vec(),
                         });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
@@ -3112,6 +3126,17 @@ pub(super) fn compile(
                         }
                         compiled_actions.push(RuleAction::SetResourceKey {
                             key: key.as_bytes().to_vec(),
+                        });
+                    } else if action == "setsid" {
+                        let id = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if id.is_empty() {
+                            return Err(LoadError::new(
+                                line,
+                                "setsid requires a nonempty session id",
+                            ));
+                        }
+                        compiled_actions.push(RuleAction::SetSessionId {
+                            id: id.as_bytes().to_vec(),
                         });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
