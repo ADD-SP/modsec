@@ -629,6 +629,10 @@ pub enum TransactionError {
 pub enum RequestBodyAttachError {
     /// The request already supplied a body, including a present empty body.
     AlreadyPresent,
+    /// No body is attached for explicit submission.
+    NotPresent,
+    /// Append policy has already been applied to the attached body.
+    AlreadySubmitted,
     /// Header processing has not completed successfully.
     HeadersNotProcessed,
     /// Phase two or a later phase has started, or the transaction is terminal.
@@ -2668,6 +2672,7 @@ impl RuleSet {
             body_processed: false,
             request_body_decision: None,
             request_body_submission_error: false,
+            request_body_submitted: false,
             response_headers_processed: false,
             response_headers_call_count: 0,
             request_headers_call_count: 0,
@@ -5514,6 +5519,7 @@ pub struct Transaction<'s, 'r> {
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     request_body_submission_error: bool,
+    request_body_submitted: bool,
     response_headers_processed: bool,
     response_headers_call_count: u64,
     request_headers_call_count: u64,
@@ -7586,6 +7592,75 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if let Some(error) = error {
             return Err(TransactionError::RequestBodyUnavailable(error));
         }
+        Ok(self.apply_request_body_submission(body))
+    }
+
+    /// Apply append policy to a complete body already borrowed by this transaction.
+    ///
+    /// Bodies supplied at construction or through attachment APIs remain untouched
+    /// until this explicit call (or the legacy combined phase call). This method
+    /// separates host submission from phase two without copying or reattaching the
+    /// bytes. Reject discards the oversized chunk and returns its typed intervention;
+    /// no rules or processors run. A host that intentionally continues may then call
+    /// [`Self::process_request_body`] on the retained bytes. Omitting this method
+    /// preserves the legacy combined rejection behavior.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRequestBodyLimit 3\nSecRequestBodyLimitAction Reject\n")?;
+    /// let bytes = Vec::from(&b"pear"[..]);
+    /// let mut tx = rules.transaction(Request::new("POST").with_request_body(&bytes));
+    /// tx.process_request_headers()?;
+    /// let submission = tx.submit_attached_request_body()?;
+    /// assert_eq!(submission.intervention_status, Some(403));
+    /// assert_eq!(tx.request_body(), Some(b"".as_slice()));
+    /// // Stop here unless the host explicitly chooses to continue into phase two.
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// # Errors
+    /// Returns [`RequestBodyAttachError::NotPresent`] for an absent body,
+    /// [`RequestBodyAttachError::HeadersNotProcessed`] before header processing,
+    /// [`RequestBodyAttachError::AlreadySubmitted`] after append policy was applied,
+    /// or [`RequestBodyAttachError::TooLate`] after an intervention, failure, or any
+    /// body/later phase call. Errors leave the body and policy state unchanged.
+    /// Engine Off is allowed; no intervention is requested in that mode.
+    pub fn submit_attached_request_body(
+        &mut self,
+    ) -> Result<RequestBodySubmission, TransactionError> {
+        let body = self
+            .request
+            .request_body()
+            .ok_or(TransactionError::RequestBodyUnavailable(
+                RequestBodyAttachError::NotPresent,
+            ))?;
+        let error = if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
+            || self.request_headers_intervened
+            || self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if self.request_body_submitted {
+            Some(RequestBodyAttachError::AlreadySubmitted)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        Ok(self.apply_request_body_submission(body))
+    }
+
+    fn apply_request_body_submission(&mut self, body: &'r [u8]) -> RequestBodySubmission {
         let policy = self.ruleset.request_body_policy;
         let exceeds = policy.limit > 0 && body.len() > policy.limit;
         let partial = policy.action == request_body::BodyLimitAction::ProcessPartial;
@@ -7595,20 +7670,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
             body.len()
         };
         self.request = self.request.with_request_body(&body[..retained_len]);
+        self.request_body_submitted = true;
         self.request_body_submission_error = exceeds;
         self.state.set_inbound_data_error(exceeds);
         self.observe_host_state(HostStateChange::RequestBody {
             present: true,
             byte_len: retained_len,
         });
-        Ok(RequestBodySubmission {
+        RequestBodySubmission {
             append_succeeded: !exceeds || !partial,
             intervention_status: (exceeds
                 && policy.action == request_body::BodyLimitAction::Reject
                 && self.mode == RuleEngineMode::On)
                 .then_some(403),
             retained_len,
-        })
+        }
     }
 
     /// Complete borrowed segments into caller-owned storage and attach them in this
