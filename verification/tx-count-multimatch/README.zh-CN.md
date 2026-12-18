@@ -63,14 +63,14 @@ cargo +nightly fmt --all -- --check
 计时、并发、审计/存储及全部干预 API。原单轮动态参数仍由已有捕获回归
 保护。
 
-## 检查账本（源码版本 a6279c4）
+## 检查账本（源码版本 614aed2）
 
 所有检查保留继承的 Cargo 设置，锁定依赖并离线执行。后续仅修改文档和
 保存证据，复用源码等价的结果，不重复未受影响的检查。
 
 | 检查 | 命令/配置 | 结果 |
 | --- | --- | --- |
-| 干净受影响构建 | `cargo build -p modsec --locked --offline`，私有 `clean=true` 容器，无预热/sccache | 通过（39.46 秒）；初次缺离线缓存，仅复制依赖 registry，未复制构建产物后通过 |
+| 干净受影响构建 | `cargo build -p modsec --locked --offline`，私有 `clean=true` 容器，无预热/sccache | 通过（23.44 秒）；仅复制依赖 registry，未复制构建产物 |
 | 正常/边界/错误 | `cargo test -p modsec --test request_count --locked --offline tx_multimatch::` | 通过，5 个测试 |
 | 受影响回归 / §2.1 / KAT | `cargo test -p modsec --lib --test request_count --test phase1 --locked --offline` | 通过，336 个库测试 + 200 个计数测试 + 131 个 phase1 测试，含转换已知答案测试 |
 | Clippy | `cargo clippy -p modsec --lib --test request_count --test phase1 --locked --offline -- -D warnings` | 通过 |
@@ -78,9 +78,9 @@ cargo +nightly fmt --all -- --check
 | 公开 API 配对夹具 | `bash verification/tx-count-multimatch/reproduce.sh` | 通过，原 24 对 + 新增两对 |
 | 比较器回归 | `python3 -m unittest discover -s verification/tx-count-capture -p test_compare.py` | 通过，5 个测试 |
 
-构建日志归档：`3307de6f-4cd0-4883-aa4a-254c9c25ab5b`；
-回归：`62adc11b-bebe-4261-b8ef-5c23f0371c32`；
-Clippy：`0194c075-3daa-411b-80a7-c24511b916ee`。
+构建日志归档：`cafd2639-09f1-4149-8798-8fdba6dd37ad`；
+回归：`adb1c36b-744f-42e3-b8a0-3d189d0e910d`；
+Clippy：`a601d5d3-13ed-4bd9-9c74-1901bd39f04b`。
 整个 workspace 的集成测试留给集成版本；本 PR 不主张完成全部官方/CRS
 测试或达到最终覆盖率门槛。
 
@@ -89,3 +89,9 @@ Clippy：`0194c075-3daa-411b-80a7-c24511b916ee`。
 本次受影响测试选择的行覆盖率为 **74.53%**（23,621 / 31,694 行），未新增
 排除项。这不是整个 workspace 的覆盖率；未选择的正文、响应、扩展及其他
 集成路径存在未覆盖代码，也不主张已测量新增加载/调度的每个分支。
+
+最终源码版本：`614aed292ac94acc2b6d2f2608a433f8bc2313bb`。
+最终差异核查删除了 TxCount 之外意外增加的捕获规划条件，将无关路径
+逐字节恢复。修正后重跑全部账本检查及配对回放；以上最终源码账本取代
+先前 a6279c4 结果。覆盖率归档：
+`d4894969-9fa9-4bee-936b-fdfd20c379ce`（范围内行覆盖率不变）。

@@ -75,7 +75,7 @@ transformation/action side effects, disruptive/chain/negated multiMatch, timing,
 concurrency, audit/storage and all intervention APIs are not certified. Legacy
 single-count dynamic operands remain covered by the existing capture regressions.
 
-## Check ledger (source revision a6279c4)
+## Check ledger (source revision 614aed2)
 
 All checks retain inherited Cargo settings; dependencies locked/offline. Later
 changes only add documentation and saved evidence, so source-equivalent results
@@ -83,7 +83,7 @@ are reused rather than repeating unaffected checks.
 
 | Check | Command/configuration | Outcome |
 | --- | --- | --- |
-| Clean affected build | `cargo build -p modsec --locked --offline`, private `clean=true` container, no preheat/sccache | PASS (39.46s); initial offline cache miss repaired by copying dependency registry only, not build artifacts |
+| Clean affected build | `cargo build -p modsec --locked --offline`, private `clean=true` container, no preheat/sccache | PASS (23.44s); dependency registry copied, no build artifacts |
 | Normal/boundary/error | `cargo test -p modsec --test request_count --locked --offline tx_multimatch::` | PASS, 5 tests |
 | Affected regressions / §2.1 / KAT | `cargo test -p modsec --lib --test request_count --test phase1 --locked --offline` | PASS, 336 library + 200 count + 131 phase1 tests; library includes transformation known-answer tests |
 | Clippy | `cargo clippy -p modsec --lib --test request_count --test phase1 --locked --offline -- -D warnings` | PASS |
@@ -91,9 +91,9 @@ are reused rather than repeating unaffected checks.
 | Public-API paired fixtures | `bash verification/tx-count-multimatch/reproduce.sh` | PASS, 24 original + 2 additional pairs |
 | Comparator regressions | `python3 -m unittest discover -s verification/tx-count-capture -p test_compare.py` | PASS, 5 tests |
 
-Archived build log: `3307de6f-4cd0-4883-aa4a-254c9c25ab5b`;
-regressions: `62adc11b-bebe-4261-b8ef-5c23f0371c32`;
-Clippy: `0194c075-3daa-411b-80a7-c24511b916ee`.
+Archived build log: `cafd2639-09f1-4149-8798-8fdba6dd37ad`;
+regressions: `adb1c36b-744f-42e3-b8a0-3d189d0e910d`;
+Clippy: `a601d5d3-13ed-4bd9-9c74-1901bd39f04b`.
 Workspace-wide integrated testing is reserved for the integrated revision; this
 PR does not claim official full-suite/CRS completion or final coverage thresholds.
 
@@ -103,3 +103,10 @@ Line coverage **74.53%** (23,621 / 31,694 lines) for this affected-test selectio
 no exclusions were added. This is not whole-workspace coverage. Unselected body,
 response, extension and other integration paths account for uncovered code; no
 claim is made that every branch of the new admission/scheduler is measured.
+
+Final source revision: `614aed292ac94acc2b6d2f2608a433f8bc2313bb`.
+Final diff audit removed an unintended capture-planning guard outside TxCount,
+restoring that unrelated path byte-for-byte. All ledger checks and paired replay
+were rerun after this correction; the final-source ledger above supersedes the
+earlier a6279c4 results. Coverage archive:
+`d4894969-9fa9-4bee-936b-fdfd20c379ce` (same scoped line percentage).
