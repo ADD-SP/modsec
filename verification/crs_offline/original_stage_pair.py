@@ -325,6 +325,17 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
     (output / "source-inventory.json").write_bytes(manifest_bytes)
     (output / "original-source.yaml").write_bytes(source_bytes)
     records, details, stage_wire, bridge_case = materialize_test(test)
+    # The inventory is rooted at CRS tests/regression/tests, whereas archive
+    # provenance must fingerprint the complete pinned CRS export tree.
+    provenance_root = (source_root.parents[2]
+                       if len(source_root.parents) >= 3
+                       and (source_root.parents[2] / "rules").is_dir()
+                       else source_root)
+    try:
+        source_provenance = inspect_source_provenance(provenance_root)
+    except (OSError, ValueError) as error:
+        source_provenance = {"status": "held_source_unavailable", "reason": str(error),
+                             "authorized_path": str(source_root)}
     if len(records) != len(details) or not records:
         held = {"schema": "crs-original-stage-pair/1",
             "manifest": {"path": str(manifest_path),
@@ -406,9 +417,16 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
             host_evidence = pair.get("host_response_evidence", {}).get(str(index))
             if not isinstance(host_evidence, dict) or host_evidence.get("status") != "verified":
                 holds.append("host_connector_response_header_materialization_unverified")
-            provenance = pair.get("source_provenance", {})
-            if provenance.get("status") != "verified" or provenance.get("source_sha256") != detail["identity"].get("sha256"):
-                holds.append("crs_commit_provenance_not_cryptographically_bound")
+            provenance_verified = (
+                (source_provenance.get("git_verified") is True
+                 or source_provenance.get("archive_manifest_verified") is True)
+                and source_provenance.get("deterministic_tree_sha256")
+                and source_provenance.get("manifest_file_count", 0) > 0)
+            if not provenance_verified:
+                holds.append("crs_source_tree_provenance_unverified")
+            if (detail["identity"].get("sha256") != pair["source"].get("sha256")
+                    or detail["identity"].get("path") != pair["source"].get("path")):
+                holds.append("selected_original_file_identity_not_bound_to_pair")
             comparisons = ["engine_stage_vs_explicit_rust_ordered_ids",
                            "all_six_phase_returns", "ordered_stored_rule_message_snapshots"]
             observable_equal = (stage_bridge_ids == rust_ids
@@ -432,8 +450,12 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                 "native": {"phase_returns": native_row["phases"], "stored_messages": native_row["snapshots"]},
                 "engine_stage_file_profile": {"status": stage_state,
                     "stored_log_ids": stage_bridge_ids,
+                    "source_tree_provenance": source_provenance,
+                    "source_file_identity": detail["identity"],
                     "ordered_phase_outcomes": [row for row in stage_assessment.get("ordered_phase_outcomes", [])
                                                 if row.get("stage_index") == index]},
+                "source_tree_provenance": source_provenance,
+                "source_file_identity": detail["identity"],
                 "original_assertions": {name: {"predicates": result,
                     "outcome": _summary(result)} for name, result in predicates.items()},
                 "paired_stored_ids_equal": same,
@@ -445,14 +467,11 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                 "holds": holds})
     else:
         observations = [{"identity": detail["identity"], "source_input": detail["source_input"],
+                         "source_tree_provenance": source_provenance,
+                         "source_file_identity": detail["identity"],
                          "dispatch": "executed_but_observation_unavailable",
                          "holds": detail["hold_reasons"] + ["complete stored-channel trace unavailable"]}
                         for detail in details]
-    try:
-        source_provenance = inspect_source_provenance(source_root)
-    except (OSError, ValueError) as error:
-        source_provenance = {"status": "held_source_unavailable", "reason": str(error),
-                             "authorized_path": str(source_root)}
     result = {"schema": "crs-original-stage-pair/1",
         "manifest": {"path": str(manifest_path), "sha256": hashlib.sha256(manifest_bytes).hexdigest(),
                      "expected_sha256": INVENTORY_SHA256},
