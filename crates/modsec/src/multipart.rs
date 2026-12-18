@@ -75,13 +75,15 @@ pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> Mul
         file_payloads,
         // Framing is byte-oriented. These facts are transaction-local and
         // intentionally absent when no multipart body was parsed.
-        lf_line: body.windows(1).enumerate().any(|(i, w)| {
-            w == b"\n" && (i == 0 || body[i - 1] != b'\r')
-        }),
+        lf_line: body
+            .windows(1)
+            .enumerate()
+            .any(|(i, w)| w == b"\n" && (i == 0 || body[i - 1] != b'\r')),
         crlf_lf_lines: body.windows(2).any(|w| w == b"\r\n")
-            && body.windows(1).enumerate().any(|(i, w)| {
-                w == b"\n" && (i == 0 || body[i - 1] != b'\r')
-            }),
+            && body
+                .windows(1)
+                .enumerate()
+                .any(|(i, w)| w == b"\n" && (i == 0 || body[i - 1] != b'\r')),
     }
 }
 
@@ -376,9 +378,22 @@ mod tests {
     #[test]
     fn records_bare_lf_and_mixed_line_endings_for_parsed_multipart() {
         for (body, expected_lf, expected_mixed) in [
-            (b"--b\r\nContent-Disposition: form-data; name=\"x\"\r\n\r\na\r\n--b--\r\n".as_slice(), false, false),
-            (b"--b\nContent-Disposition: form-data; name=\"x\"\n\na\n--b--\n".as_slice(), true, false),
-            (b"--b\r\nContent-Disposition: form-data; name=\"x\"\n\na\n--b--\r\n".as_slice(), true, true),
+            (
+                b"--b\r\nContent-Disposition: form-data; name=\"x\"\r\n\r\na\r\n--b--\r\n"
+                    .as_slice(),
+                false,
+                false,
+            ),
+            (
+                b"--b\nContent-Disposition: form-data; name=\"x\"\n\na\n--b--\n".as_slice(),
+                true,
+                false,
+            ),
+            (
+                b"--b\r\nContent-Disposition: form-data; name=\"x\"\n\na\n--b--\r\n".as_slice(),
+                true,
+                true,
+            ),
         ] {
             let parsed = parse_with_headers(body, b"multipart/form-data; boundary=b");
             assert_eq!(parsed.error, None);
