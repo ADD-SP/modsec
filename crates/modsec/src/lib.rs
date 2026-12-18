@@ -8202,9 +8202,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 file_sizes,
                 unmatched_boundary,
                 file_metadata,
-            ) = multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
-                |error| TransactionError::RequestBodyProcessing(format!("multipart: {error:?}")),
-            )?;
+            ) = match multipart::parse_with_headers(decision.inspected_body(), content_type) {
+                Ok(parsed) => parsed,
+                // v3.0.17 treats malformed multipart as a completed body
+                // inspection. Its strict-error variable is zero for this
+                // observed malformed-body case; it does not fail the phase.
+                Err(_) => (Vec::new(), Vec::new(), false, Vec::new(), 0, Vec::new()),
+            };
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
@@ -10764,11 +10768,7 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 .with_headers(&headers)
                 .with_request_body(b"not a multipart body"),
         );
-        let error = malformed.process_request_body().unwrap_err();
-        assert!(matches!(
-            error,
-            super::TransactionError::RequestBodyProcessing(_)
-        ));
+        assert_eq!(malformed.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(
             observer.0.lock().unwrap().as_slice(),
             &[
@@ -10780,7 +10780,7 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 PhaseEvent {
                     phase: 2,
                     boundary: PhaseBoundary::Finished,
-                    result: Some(PhaseResult::Error)
+                    result: Some(PhaseResult::Continue)
                 },
             ]
         );

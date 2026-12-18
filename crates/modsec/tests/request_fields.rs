@@ -543,7 +543,7 @@ fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
 }
 
 #[test]
-fn multipart_status_is_derived_per_transaction_and_parse_failures_stay_errors() {
+fn multipart_status_is_derived_per_transaction_and_malformed_body_completes() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -588,10 +588,10 @@ fn multipart_status_is_derived_per_transaction_and_parse_failures_stay_errors() 
             .with_request_body(b"not multipart"),
     );
     malformed.process_request_headers().unwrap();
-    assert!(matches!(
-        malformed.process_request_body(),
-        Err(modsec::TransactionError::RequestBodyProcessing(_))
-    ));
+    assert_eq!(
+        malformed.process_request_body().unwrap(),
+        Outcome::Deny { status: 403, rule_id: 209952 }
+    );
 }
 
 #[test]
