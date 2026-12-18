@@ -44,7 +44,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Outcome::Deny { status, .. } => (1, status),
             other => return Err(format!("unexpected {other:?}").into()),
         };
-        println!("VALUE [{value}] PHASE 1 DENY {deny} STATUS {status}");
+        println!("VALUE [{value}] BODY_RETURN 1 DENY {deny} STATUS {status}");
+        for message in tx.messages() {
+            if let Some(message) = &message.message {
+                println!("MESSAGE [{message}]");
+            }
+        }
         for key in ["name", "value"] {
             println!(
                 "TX:{key}=[{}]",

@@ -379,7 +379,7 @@ fn geo_patterns_counts_and_exclusions_follow_native_selector_identity() {
     for (target, operand, identity, hit, miss) in [
         ("GEO:/city/", "Recife", "GEO:CITY", true, false),
         (
-            "GEO:/^(?:CITY|POSTAL_CODE)$/",
+            "GEO:'/^(?:CITY|POSTAL_CODE)$/'",
             "Recife",
             "GEO:CITY",
             true,
@@ -399,6 +399,7 @@ fn geo_patterns_counts_and_exclusions_follow_native_selector_identity() {
         ("&GEO:UNKNOWN", "0", "GEO:UNKNOWN", true, true),
         ("&GEO:/unknown/", "0", "GEO:regex(unknown)", true, true),
         ("GEO:CITY|&GEO:CITY", "1", "GEO:CITY", true, false),
+        ("&GEO:COUNTRY_CODE|&GEO:CITY", "1", "GEO:CITY", true, false),
         ("&GEO:CITY|GEO:/city/", "Recife", "GEO:CITY", true, false),
     ] {
         let rules = Engine.load(&format!(
@@ -430,7 +431,7 @@ fn geo_patterns_counts_and_exclusions_follow_native_selector_identity() {
 
 #[test]
 fn geo_selector_errors_are_not_silently_ignored() {
-    for target in ["!&GEO", "&!GEO", "GEO:", "&GEO:"] {
+    for target in ["!&GEO", "&!GEO", "GEO:", "&GEO:", "GEO:/CITY|POSTAL_CODE/"] {
         assert!(
             Engine
                 .load(&format!(

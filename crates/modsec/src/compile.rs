@@ -3051,6 +3051,16 @@ pub(super) fn compile(
                         }
                     }
                     for target in &targets {
+                        if crate::geo_selector::is_geo(target.variable)
+                            && target
+                                .selector
+                                .is_some_and(|s| s.starts_with('/') && s.contains('|'))
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "GEO name patterns containing a pipe must be quoted",
+                            ));
+                        }
                         if target.excluded && target.variable.eq_ignore_ascii_case("&GEO") {
                             return Err(LoadError::new(line, "a GEO count cannot be an exclusion"));
                         }
@@ -3312,58 +3322,63 @@ pub(super) fn compile(
                                 // not be treated as positive legacy selectors.
                                 // Keep an empty slot so compiled candidate positions
                                 // continue to correspond to the original target order.
-                                if !crate::geo_selector::is_geo(t.variable)
-                                    && !matches!(
-                                        t.variable.to_ascii_uppercase().as_str(),
-                                        "REQUEST_HEADERS"
-                                            | "REQUEST_HEADERS_NAMES"
-                                            | "RESPONSE_HEADERS"
-                                            | "RESPONSE_HEADERS_NAMES"
-                                            | "ARGS"
-                                            | "ARGS_GET"
-                                            | "ARGS_POST"
-                                            | "ARGS_NAMES"
-                                            | "ARGS_GET_NAMES"
-                                            | "ARGS_POST_NAMES"
-                                            | "REQUEST_COOKIES"
-                                    )
-                                    && (t.excluded
-                                        || targets.iter().any(|excluded| {
+                                if crate::geo_selector::is_geo(t.variable) {
+                                    if t.excluded {
+                                        String::new()
+                                    } else {
+                                        t.selector.map_or_else(
+                                            || t.variable.to_owned(),
+                                            |s| format!("{}:{s}", t.variable),
+                                        )
+                                    }
+                                } else if !matches!(
+                                    t.variable.to_ascii_uppercase().as_str(),
+                                    "REQUEST_HEADERS"
+                                        | "REQUEST_HEADERS_NAMES"
+                                        | "RESPONSE_HEADERS"
+                                        | "RESPONSE_HEADERS_NAMES"
+                                        | "ARGS"
+                                        | "ARGS_GET"
+                                        | "ARGS_POST"
+                                        | "ARGS_NAMES"
+                                        | "ARGS_GET_NAMES"
+                                        | "ARGS_POST_NAMES"
+                                        | "REQUEST_COOKIES"
+                                ) && (t.excluded
+                                    || targets.iter().any(|excluded| {
+                                        excluded.excluded
+                                            && excluded.variable.eq_ignore_ascii_case(t.variable)
+                                            && (excluded.selector.is_none()
+                                                || excluded.selector.is_some_and(|key| {
+                                                    t.selector.is_some_and(|positive| {
+                                                        positive
+                                                            .trim_matches(['\'', '"'])
+                                                            .eq_ignore_ascii_case(
+                                                                key.trim_matches(['\'', '"']),
+                                                            )
+                                                    })
+                                                }))
+                                    })
+                                    || (!crate::variables::supports_name(
+                                        &t.variable.to_ascii_uppercase(),
+                                    ) && variables
+                                        .get(&t.variable.to_ascii_uppercase())
+                                        .is_some()
+                                        && targets.iter().any(|excluded| {
                                             excluded.excluded
                                                 && excluded
                                                     .variable
                                                     .eq_ignore_ascii_case(t.variable)
-                                                && (excluded.selector.is_none()
-                                                    || excluded.selector.is_some_and(|key| {
-                                                        t.selector.is_some_and(|positive| {
-                                                            positive
-                                                                .trim_matches(['\'', '"'])
-                                                                .eq_ignore_ascii_case(
-                                                                    key.trim_matches(['\'', '"']),
-                                                                )
-                                                        })
-                                                    }))
-                                        })
-                                        || (!crate::variables::supports_name(
-                                            &t.variable.to_ascii_uppercase(),
-                                        ) && variables
-                                            .get(&t.variable.to_ascii_uppercase())
-                                            .is_some()
-                                            && targets.iter().any(|excluded| {
-                                                excluded.excluded
-                                                    && excluded
-                                                        .variable
-                                                        .eq_ignore_ascii_case(t.variable)
-                                                    && excluded.selector.is_some_and(|key| {
-                                                        t.selector.is_some_and(|positive| {
-                                                            positive
-                                                                .trim_matches(['\'', '"'])
-                                                                .eq_ignore_ascii_case(
-                                                                    key.trim_matches(['\'', '"']),
-                                                                )
-                                                        })
+                                                && excluded.selector.is_some_and(|key| {
+                                                    t.selector.is_some_and(|positive| {
+                                                        positive
+                                                            .trim_matches(['\'', '"'])
+                                                            .eq_ignore_ascii_case(
+                                                                key.trim_matches(['\'', '"']),
+                                                            )
                                                     })
-                                            })))
+                                                })
+                                        })))
                                 {
                                     String::new()
                                 } else {

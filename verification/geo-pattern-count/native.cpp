@@ -2,6 +2,7 @@
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -28,7 +29,10 @@ int main(int argc, char **argv) {
         modsecurity::ModSecurityIntervention intervention{};
         intervention.status = 200;
         bool disruptive = tx.intervention(&intervention);
-        std::cout << "VALUE [" << value << "] PHASE " << phase << " DENY " << disruptive << " STATUS " << intervention.status << '\n';
+        std::cout << "VALUE [" << value << "] BODY_RETURN " << phase << " DENY " << disruptive << " STATUS " << intervention.status << '\n';
+        for (const auto &message : tx.m_rulesMessages) {
+            if (!message.m_message.empty()) std::cout << "MESSAGE [" << message.m_message << "]\n";
+        }
         for (const std::string key : {"name", "value"}) {
             auto field = tx.m_collections.m_tx_collection->resolveFirst(key);
             std::cout << "TX:" << key << "=[" << (field ? *field : "") << "]\n";

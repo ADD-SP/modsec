@@ -2752,7 +2752,8 @@ pub(super) fn request_headers(
                                         if effective_match
                                             && (selectors.iter().any(|target| {
                                                 target.eq_ignore_ascii_case("&RESPONSE_HEADERS")
-                                            }) || matched_context.is_none()
+                                            }) || geo_selector.is_some()
+                                                || matched_context.is_none()
                                                 || (ordinary_keyed_request_value
                                                     && keyed_request_context_selector.is_none_or(
                                                         |prior| selector_index > prior,
