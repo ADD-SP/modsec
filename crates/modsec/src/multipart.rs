@@ -265,7 +265,9 @@ fn parse_into<'a>(
 
 fn invalid_parameter_quoting(value: &[u8]) -> bool {
     value.starts_with(b"\"") != value.ends_with(b"\"")
-        || (value.starts_with(b"\"") && value[1..value.len().saturating_sub(1)].contains(&b'\"'))
+        || (value.starts_with(b"\"")
+            && (value.len() < 2
+                || value[1..value.len() - 1].contains(&b'\"')))
         || (!value.starts_with(b"\"") && value.contains(&b'\"'))
 }
 

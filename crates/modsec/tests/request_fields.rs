@@ -697,6 +697,32 @@ fn multipart_invalid_quoting_is_independent_of_strict_error_and_boundary_quoting
 }
 
 #[test]
+fn multipart_single_quote_filename_does_not_panic_and_sets_invalid_quoting() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_INVALID_QUOTING \"@streq 1\" \"id:209961,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"f\"; filename=\"\r\n\r\nx\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209961
+        }
+    );
+}
+
+#[test]
 fn multipart_status_is_derived_per_transaction_and_malformed_body_completes() {
     let rules = Engine
         .load(concat!(
