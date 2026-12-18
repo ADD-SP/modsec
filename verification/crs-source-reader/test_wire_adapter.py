@@ -162,16 +162,22 @@ class PairedMappingTests(unittest.TestCase):
         raw = path.read_bytes()
         original = ingest(raw, 'REQUEST-911-METHOD-ENFORCEMENT/911100.yaml')
         stage = original['tests'][3]['stages'][0]
-        mapping, records = bind(original, [host(stage)], encode)
+        bindings = json.loads((Path(__file__).parent / 'fixtures/local-original-bindings.json').read_bytes())
+        mapping, records = bind(original, bindings, encode)
+        self.assertEqual([r['identity']['test_ordinal'] for r in records], [0, 3])
+        self.assertEqual(records[0]['input']['body'], '')
+        self.assertEqual(records[1]['input']['body'], b'test=value'.hex())
         out = Path(self.tmp.name) / 'original-post'
         result = execute(json.dumps(records).encode(), out, self.rust, self.native)
-        self.assertEqual(result['records'][0]['dispatch'], 'observed')
+        self.assertEqual([r['dispatch'] for r in result['records']], ['observed', 'observed'])
         self.assertTrue(result['full_crs_graph_selected'])
         self.assertTrue(result['source_snapshot_unchanged'])
         self.assertEqual(result['rust_read_receipts']['status'], 'observed')
         for client in result['clients'].values():
             self.assertEqual(client['returncode'], 0)
-            self.assertTrue(client['transactions'][0]['raw_lifecycle_complete'])
+            self.assertEqual(len(client['transactions']), 2)
+            self.assertTrue(all(t['raw_lifecycle_complete'] for t in client['transactions']))
+            self.assertEqual(len({t['transaction_ids'][0] for t in client['transactions']}), 2)
         self.assertEqual(path.read_bytes(), raw)
         self.assertEqual(mapping['official_execution'], 'held')
         self.assertEqual(result['records'][0]['expectations'], 'held')
@@ -183,9 +189,10 @@ class PairedMappingTests(unittest.TestCase):
         source.write_bytes(SOURCE)
         bad = b'[ {"identity": 1, "identity": 2} ]'
         bindings.write_bytes(bad)
-        subprocess.run([sys.executable, str(Path(__file__).with_name('wire_adapter.py')),
+        process = subprocess.run([sys.executable, str(Path(__file__).with_name('wire_adapter.py')),
                         str(source), str(bindings), str(out), '--source-path', 'ordinary.yaml'],
-                       check=True, capture_output=True)
+                       check=False, capture_output=True)
+        self.assertEqual(process.returncode, 2)
         self.assertEqual((out / 'source.yaml').read_bytes(), SOURCE)
         self.assertEqual((out / 'bindings.json').read_bytes(), bad)
         report = json.loads((out / 'mapping.json').read_bytes())

@@ -163,3 +163,26 @@ Indirect execution inventory is the #1329 backend: existing Rust PCRE2 and
 libinjection wrappers; native official API transaction/rules lifetime, borrowed
 message callback and intervention-buffer release. Dedicated independent Safety
 and applicable backend review are required; Python KATs are not safety evidence.
+
+### Reproducible ordinary original profile
+
+`fixtures/local-original-bindings.json` is the explicit shared
+`local-original-host-v1` configuration, not an official input or expectation
+change. It binds only test ordinals 0 (GET `/get`) and 3 (POST `/post`) from the
+unchanged 911100.yaml whose digest is in each identity. The source-silent GET
+body is explicitly empty **by local configuration**, not an inferred upstream
+default. Both use the explicitly declared local source address/port and local
+HTTP/1.1 200 text/plain response bytes; every source-specified field and ordered
+header must remain unchanged. No transformations, automatic headers or response
+reflection are claimed. Other tests and harness-dependent assertions remain HELD.
+
+```sh
+/opt/venv/bin/python verification/crs-source-reader/wire_adapter.py \
+  /opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml \
+  verification/crs-source-reader/fixtures/local-original-bindings.json /tmp/fresh-originals \
+  --source-path REQUEST-911-METHOD-ENFORCEMENT/911100.yaml \
+  --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native
+```
+
+Malformed/duplicate/stale binding documents archive the failure and exit 2;
+ordinary unavailable stages are reported HELD without a fabricated result.

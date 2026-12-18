@@ -131,3 +131,24 @@ PYTHONPATH=verification/crs_offline /opt/venv/bin/python -m unittest discover \
 或引擎修改。直接 unsafe/FFI 对象为空。间接执行清单沿用 #1329：现有 Rust PCRE2、
 libinjection 封装；官方原生 API 的事务/规则生命周期、借用消息回调和干预缓冲区释放。
 需要独立 Safety 及适用后端审查；Python KAT 不是安全专项证据。
+
+### 可复现的普通原始输入配置
+
+`fixtures/local-original-bindings.json` 是显式共享的 `local-original-host-v1`
+本地配置，不是修改官方输入或预期。仅绑定未改动 911100.yaml 的测试序号 0
+（GET `/get`）和 3（POST `/post`），每个 identity 包含源文件摘要。源未指定的
+GET 请求体**由本地配置显式指定为空**，不是推断上游缺省值。两者均使用显式
+声明的本地源地址/端口及 HTTP/1.1 200 text/plain 响应字节；全部源指定字段和
+有序请求头必须保持一致。不声称存在任何转换、自动请求头或响应反射。
+其他测试及依赖框架的断言仍为 HELD。
+
+```sh
+/opt/venv/bin/python verification/crs-source-reader/wire_adapter.py \
+  /opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml \
+  verification/crs-source-reader/fixtures/local-original-bindings.json /tmp/fresh-originals \
+  --source-path REQUEST-911-METHOD-ENFORCEMENT/911100.yaml \
+  --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native
+```
+
+格式错误、重复或过期的绑定文档保留失败证据并以状态 2 退出；普通不可用阶段
+报告 HELD，不生成虚构结果。

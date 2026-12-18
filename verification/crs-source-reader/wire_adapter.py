@@ -159,15 +159,19 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / 'source.yaml').write_bytes(raw)
     (args.output / 'bindings.json').write_bytes(bindings_raw)
+    invalid_bindings = False
     try:
         report, records = bind(original, json.loads(bindings_raw, object_pairs_hook=unique), encode)
     except ValueError as error:
+        invalid_bindings = True
         report = {'adapter': VERSION, 'original': original, 'official_execution': 'held',
                   'compatibility': 'held', 'local_ready_count': 0, 'reason': str(error)}
         records = []
     report['bindings_sha256'] = hashlib.sha256(bindings_raw).hexdigest()
     (args.output / 'mapping.json').write_text(json.dumps(report, indent=2) + '\n')
     (args.output / 'records.json').write_text(json.dumps(records, indent=2) + '\n')
+    if invalid_bindings:
+        raise SystemExit(2)
     if args.rust and records:
         execute(json.dumps(records).encode(), args.output / 'execution', args.rust, args.native)
 
