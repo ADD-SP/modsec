@@ -168,3 +168,36 @@ and native runtime both report ModSecurity 3.0.17. The original source tarball
 SHA-256 is `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
 This evidence does not establish upstream test-host provenance or an official
 suite pass, and does not close the remaining effective-semantics Gap.
+
+## T-2931 receipt join (current implementation)
+
+The additive `startup_receipt.py` builds a fail-closed, machine-readable receipt
+from an `explicit_execution.py` output directory. It inventories the unchanged
+recommended config, setup file, and all 27 rule files in the profile's include
+order; retains source digests/sizes and the Rust loader's ordered source-read
+receipts; preserves native `LOAD` count/parser diagnostic and native public
+configuration rows; and joins the existing nine configuration and eight final
+TX readbacks without deriving values from the manifest. Use:
+
+```sh
+python3 verification/crs_offline/startup_receipt.py \
+  /tmp/effective-results/report.json /tmp/effective-results/startup-receipt.json
+```
+
+A missing/duplicate/malformed native `LOAD` or `CONFIG` row, incomplete graph,
+changed source snapshot, or incomplete producer readback holds the receipt and
+returns nonzero. The output records CRS expected commit
+`af4996c059bb1bdfc269f685b5c816d33027f242`, while explicitly stating that the
+installed CRS export lacks Git metadata and that commit identity is therefore
+not verified. It records the Appendix A ModSecurity archive SHA-256 and release;
+verify the actual archive independently in the prescribed environment.
+
+The native v3.0.17 public loader exposes no per-file read telemetry. Therefore
+native source-read evidence is explicitly unavailable: the ordered source
+inventory is a pre/post digest snapshot, not proof the native loader read each
+file. Native return count 861 is retained as a loader result, not semantic
+admission count or equivalence. The receipt only reconciles the finite settings
+and transaction members observed by both clients; it cannot establish all
+configuration effects, rule applicability, or compatibility. `status=observed`
+means these bounded receipt fields are structurally present, not §2.2 readiness.
+Gaps remain open.

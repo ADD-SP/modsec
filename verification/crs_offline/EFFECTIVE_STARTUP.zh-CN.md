@@ -134,3 +134,25 @@ held；有限读数一致不提升该结论。
 pkg-config 及原版运行时均报告 ModSecurity 3.0.17。原版源码压缩包 SHA-256 为
 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`。
 本证据不证明上游宿主来源、官方套件通过或剩余有效语义 Gap 已关闭。
+
+## T-2931 回执关联
+
+新增 `startup_receipt.py` 从 `explicit_execution.py` 输出目录构建失败关闭的机器可读回执。
+它按配置包含顺序列出未修改的推荐配置、CRS setup 和全部 27 个规则文件，保留源文件
+摘要/大小、Rust 有序读取回执、native `LOAD` 返回值/解析诊断及公开配置行，并关联双方
+已有的九项配置和八项最终 TX 读取值；不会从清单推导实际值。命令：
+
+```sh
+python3 verification/crs_offline/startup_receipt.py \
+  /tmp/effective-results/report.json /tmp/effective-results/startup-receipt.json
+```
+
+缺失、重复或格式错误的 native `LOAD`/`CONFIG` 行、图不完整、运行前后源文件变化或任一
+读取值不完整都会保持 held 并返回非零。记录 CRS 预期提交
+`af4996c059bb1bdfc269f685b5c816d33027f242`，同时明确安装导出没有 Git 元数据，因此提交身份
+未验证；记录附录 A 的 ModSecurity 源码归档 SHA-256，但须在规定环境独立核验实际归档。
+
+v3.0.17 公共 native loader 不提供逐文件读取遥测，因此 native 源读取证据明确不可用；有序
+清单只是运行前后摘要快照，并非 native 实际读取证明。861 是 loader 返回值，不是语义接纳数或
+等价规则数。回执仅关联双方有限可观察配置及事务成员，不能证明全部配置效果、规则适用性或
+兼容性。`status=observed` 仅代表有限回执字段结构完整，不表示 §2.2 就绪。Gaps 仍开放。
