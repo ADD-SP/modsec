@@ -3888,7 +3888,25 @@ pub(super) fn request_headers(
                                 .eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
                                 .then_some(key)
                         });
-                        let count = if selector.eq_ignore_ascii_case("RULE:msg") {
+                        let count = if selector == "IP" || selector.starts_with("IP:") {
+                            // Native bare IP selects the empty member in the bound
+                            // namespace, not all members. Count presence, including
+                            // an empty value, through the expiry-aware store API.
+                            let member = selector.strip_prefix("IP:").unwrap_or("");
+                            usize::from(
+                                collections
+                                    .get(
+                                        Collection::Ip,
+                                        &format!(
+                                            "{}:{}",
+                                            ip_collection_key.as_deref().unwrap_or(""),
+                                            member.to_ascii_lowercase()
+                                        ),
+                                    )
+                                    .map_err(StateError::from)?
+                                    .is_some(),
+                            )
+                        } else if selector.eq_ignore_ascii_case("RULE:msg") {
                             usize::from(rule.message.is_some())
                         } else if selector.eq_ignore_ascii_case("RULE:rev") {
                             usize::from(rule.revision.is_some())
