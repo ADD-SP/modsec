@@ -153,6 +153,29 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual([r["rust_receipt"]["transaction_id"] for r in bound], ["fruit-tx-a", "fruit-tx-b"])
         self.assertNotIn("rust_receipt", rows[0])
 
+    def test_rust_startup_receipt_is_measured_and_fail_closed(self):
+        from producer_conversion import bind_rust_receipt_bundle
+        rows = convert_rust(rust([[41], []]), SOURCE)
+        payload = "53656352756c65456e67696e65204f6e"
+        bundle = {"format": "modsec-rust-load-receipts-v1", "source_identity": SOURCE.copy(),
+            "load_inputs": [{"ordinal": 0, "input_hex": payload}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "load",
+                "profile_identity": {"kind": "inline_rules", "input_hex": payload},
+                "startup_observations": ["rule_engine_mode_setting=Explicit(On)", "rule_engine_mode=On"]}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "a"},
+                             {"stage_ordinal": 1, "load_instance_id": "load", "transaction_id": "b"}]}
+        bound = bind_rust_receipt_bundle(rows, bundle)
+        self.assertEqual(bound[0]["transaction_association"], {
+            "load_instance": "load", "profile_identity": bundle["load_instances"][0]["profile_identity"],
+            "startup_observations": bundle["load_instances"][0]["startup_observations"]})
+        for load in (
+            {**bundle["load_instances"][0], "profile_identity": {"kind": "inline_rules", "input_hex": "00"}},
+            {**bundle["load_instances"][0], "startup_observations": ["fabricated", "rule_engine_mode=On"]},
+        ):
+            invalid = {**bundle, "load_instances": [load]}
+            with self.assertRaisesRegex(ValueError, "measured profile identity"):
+                bind_rust_receipt_bundle(rows, invalid)
+
     def test_supplied_receipts_survive_converter_to_report_without_inventing_linkage(self):
         rows = [dict(path=SOURCE["path"], sha256=SOURCE["sha256"], ordinal=0,
                      stage_ordinal=0, producer="rust", logging_completed=True,
@@ -367,6 +390,7 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(receipts["load_inputs"], [{"ordinal": 0, "input_hex": rules.hex()}])
         self.assertEqual([tx["stage_ordinal"] for tx in receipts["transactions"]], [0, 1])
         self.assertEqual([tx["load_instance_id"] for tx in receipts["transactions"]], ["0", "0"])
+        receipts["source_identity"] = source
         rust_records = bind_rust_receipt_bundle(rust_records, receipts)
         retained = rust_records[0]["retained_v1_observations"]
         self.assertEqual([m["rule_id"] for m in retained], [73021, 73022])
@@ -380,10 +404,12 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual([row["rust_receipt"]["load_input_hex"] for row in rust_records],
                          [rules.hex(), rules.hex()])
         changed_input = rust_input.replace(rules.hex().encode(), (rules + b"# changed\n").hex().encode(), 1)
-        rejected = subprocess.run([str(rust_bin), "--stage", "--retain-v1", "--load-receipts-v1"],
-                                  input=changed_input, capture_output=True)
-        self.assertNotEqual(rejected.returncode, 0)
-        self.assertNotIn(b"RUST_RECEIPTS_V1", rejected.stderr)
+        changed = subprocess.run([str(rust_bin), "--stage", "--retain-v1", "--load-receipts-v1"],
+                                 input=changed_input, capture_output=True)
+        self.assertEqual(changed.returncode, 0, changed.stderr.decode())
+        changed_receipt = json.loads(next(line for line in changed.stderr.decode().splitlines()
+                                          if line.startswith("RUST_RECEIPTS_V1\t")).split("\t", 1)[1])
+        self.assertEqual(bytes.fromhex(changed_receipt["load_inputs"][0]["input_hex"]), rules + b"# changed\n")
 
         # The actual Rust producer receipts preserve consumed source bytes and
         # transaction association; they still do not establish inventory/profile provenance.
