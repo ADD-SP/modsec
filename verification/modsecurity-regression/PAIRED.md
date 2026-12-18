@@ -94,3 +94,11 @@ affected project-authored Rust unsafe function, safe-internal-unsafe entry point
 or unsafe impl: the changed Rust client uses existing safe APIs; the standalone
 C++ verifier calls the pristine public C++ API, not a Rust FFI wrapper. Existing
 engine FFI contracts and dependencies are unchanged.
+
+## T2791 extension
+
+The measured 243-original-pair follow-up, preservation audit, lossless numeric
+HTTP-version/diagnostic-byte mapping, distinct open roots and checks are in
+[evidence/T2791/REPORT.md](evidence/T2791/REPORT.md). The committed selection now
+contains 79 functional files; only admitted records execute. Nonempty incomplete
+Rust logging predicates and all unexecuted originals remain HELD.
