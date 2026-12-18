@@ -232,3 +232,71 @@ Existing exact-old-head Safety reports and Merger blockers remain unresolved;
 functional tests are not substitutes. Current-head independent review and
 itemwise dedicated Safety evidence are still required before merge. No UB,
 upstream-default, official-assertion or compatibility pass is inferred here.
+
+## T-2810 — explicitly local ordinary corpus host (gap remains open)
+
+Implementation measured at `494fdec754eb38304321d463cac9e2d61736f398`, based
+on merged #1344. No pinned authoritative upstream serialization/default contract
+was found in the available source/fixture evidence recorded above. The new
+opt-in `verification/crs-source-reader/local_profile.py` therefore declares its
+own deterministic local profile, never upstream defaults. Source-present bytes
+are validated and copied exactly. A fixed small ordinary vocabulary selects
+whole tests independently of expectations/IDs/descriptions/filenames; unsupported
+values and controls remain immutable held data. Both clients use the existing
+full ordered CRS startup graph and identical explicit inputs. No hooks, network,
+input generation, source modifications or instrumentation.
+
+Actual evidence: job `job-0000000000004844`, archive
+`b24f8b6e-7b37-4af6-9600-17897fb47b9f` (SHA-256
+`0296bed6884da5d973ee9fe23d8fd5da82cf95a439c4e4e8002854e59033cadf`).
+It retains commands, programs, configuration, source hashes, environment,
+MEX1 bytes, original source bytes/expectations/failures, mapping and raw results.
+All 336 files / 5328 tests / 5334 stages remain indexed. 26 ordinary original
+stages across 19 files have actual paired six-phase observations, not pass
+claims. Immutable stage identity joins execution ordinal to each client's actual
+transaction IDs, phase returns/errors/interventions and retained log channels.
+Official execution, expectations and compatibility remain HELD, including these
+26 stages. Missing native receipts, full audit/error sinks, upstream termination,
+response semantics and persistence with omitted tests remain unresolved.
+
+Checks are separate (all passed):
+
+- Build: locked affected backend binary plus C++17 `-Wall -Wextra -Werror`;
+  full logs in the archive. Separate `clean=true` container without shared
+  sccache/preheat, verified exact SHA above, passed the same locked Rust build;
+  artifact `1a3abe2d-3412-4727-80b0-d229e299ef66`.
+- Self-tests: 26 reader/adapter methods (7 new normal/boundary/error controls,
+  including exact source/absence, whole-test atomicity, expectation independence,
+  failed source retention, linkage and failed producers), artifact
+  `b081f718-60c1-4810-a04d-76ef6caf4f94`.
+- Existing regressions: 9 backend methods including the §2.1 transaction
+  isolation control; artifact `2b94cef2-3a0b-4f09-b4ae-c079bb3478dd`.
+  No Rust source changed; workspace tests were not duplicated.
+- Actual corpus summary: `8c3f0270-87fe-4a29-af6d-28358af4060d`.
+- Nightly format: `cargo +nightly fmt --all -- --check`, archive `fmt.log`.
+- Affected all-target Clippy: `cargo clippy --locked -p modsec-unit-replay
+  --all-targets -- -D warnings`, archive `clippy.log`. Inherited Cargo flags.
+- No coverage percentage claimed; no independent verification or safety pass
+  inferred from author checks.
+
+§6.2: no added/upgraded direct, transitive, build or development dependency;
+Cargo.lock and requirements.lock unchanged. Existing pure Python hash-pinned
+ruamel.yaml 0.18.6 (MIT, 2024-02-07) installed offline from the Driver-provided
+wheel; SHA-256 `57b53ba33def16c4f3d807c0ccbc00f8a6081827e81ba2491691b76882d0c636`.
+Its age exceeds 336 hours. No optional native YAML module, constructors or hooks.
+Existing Rust/backend dependencies retain their prior inventory; no advisory
+network query and no exhaustive absence-of-vulnerabilities assertion.
+
+§6.4 direct inventory: no new/modified Rust, unsafe function/block/impl, FFI
+object or contract. Indirect inventory retains all detector, regex/PCRE2,
+MaxMind/Geo and native-client lifecycle objects listed above, including
+`Regex::captures_iter`, `cc_capture`, `GeoDatabase::{open,lookup}`, `Drop::drop`,
+its `Send`/`Sync` impls, Geo extern declarations and borrowed conversions.
+This broadens actual ordinary execution, not those objects' contracts. Native
+`explicit_native.cpp::{main,callback,phase}` engine/rules/transaction, callback
+borrows and intervention allocations remain indirect review scope. Dedicated
+current-head itemwise Safety plus two independent reviews are required before
+merge; this inventory is not clearance. Predicate work receives the unchanged
+`explicit-execution-v1` boundary and per-source reports in `mapping.json.files`.
+No gap self-closure, official assertion pass, §2.2 completion or compatibility
+claim is made.
