@@ -358,3 +358,30 @@ PCRE2/XML/nix boundary contracts are unchanged. GEO objects remain out of scope.
 Main's body-policy changes are safe Rust; the changed body visibility requires
 incremental functional and dedicated Safety reassessment, not relabelling old
 exact-head evidence. Check outcomes are retained in the exact-head PR comment.
+
+## Incremental integration: main b384158d
+
+Refreshed actual main to `b384158dd0e0c6537cc4596958d7b9263e5482ed`
+and merged it without conflicts. The complete imported commit graph confirms
+that SHA as an ancestor of this integration; no shallow boundary or source
+patching was used. Main's #1389 changes `compile` and `request_headers` for
+standalone positive non-disruptive TX-count multiMatch. Those changes and the
+new `request_count::tx_multimatch` regressions are retained unchanged. Ordinary
+unmodified combined ARGS remains a separate non-multiMatch predicate. No input,
+snapshot or expectation was edited. Checks are recorded separately in the
+exact-head PR comment; the grouped request_count suite includes tx_multimatch.
+
+The contribution scope, exclusions and open Gaps remain unchanged. Section 6.2:
+no added/upgraded direct, transitive, build, development or native dependencies;
+no manifest or lockfile changes. Section 6.4 direct safe contribution objects
+remain `modsec::evaluate::{ordinary_bare_combined_values,request_headers}` and
+unchanged reused `argument_context_indices`. No project unsafe object, ABI,
+caller obligation, ownership, lifecycle or thread guarantee is changed.
+Indirect changed TX/capture bytes may reach
+`modsec::detector::{detect_sqli,detect_xss}`, extern declarations
+`modsec_detect_sqli/modsec_detect_xss`, detector_abi.c and libinjection.
+Existing PCRE2/XML/nix boundary contracts remain unchanged; GEO wrappers and
+unsafe Send/Sync remain outside the contribution. Main's added TX-count rounds
+compose in the shared evaluator, requiring exact-head independent incremental
+functional review and per-object Safety reassessment, not relabelled historical
+reports. No safety proof or Gap closure is claimed.
