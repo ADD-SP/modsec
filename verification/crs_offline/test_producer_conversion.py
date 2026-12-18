@@ -555,7 +555,7 @@ class ProducerConversionTests(unittest.TestCase):
                          ["equal", "unavailable"])
         duplicate = {"entries": declarations["entries"] + [declarations["entries"][0]]}
         rejected = paired_report(inv, n, r, load_declarations=duplicate)
-        self.assertEqual(rejected["rows"][0]["native"][0]["observation_status"], "load_evidence_unavailable")
+        self.assertEqual(rejected["rows"][0]["native"][0]["observation_status"], "load_declaration_ambiguous")
 
     def test_native_and_rust_measured_outputs_join_end_to_end(self):
         # Replace expected source digest with the explicitly discovered binding.
@@ -588,7 +588,9 @@ class ProducerConversionTests(unittest.TestCase):
                                bind_synthetic_load_receipts(convert_rust(rust([[7], [6]]), SOURCE), inv))
         self.assertEqual(report["rows"][0]["actual_ids_comparison"], "equal")
         self.assertEqual(report["rows"][1]["actual_ids_comparison"], "different")
-        self.assertEqual([p["disposition"] for p in report["rows"][0]["native"][0]["assertions"]], ["failed", "failed"])
+        # go-ftw 2.3.0 treats expect_ids as one ContainsAllIds predicate,
+        # not one assertion per requested ID.
+        self.assertEqual([p["disposition"] for p in report["rows"][0]["native"][0]["assertions"]], ["failed"])
 
     def test_current_native_conversion_then_pair_report_preserves_stage_labels_and_receipt_mismatch(self):
         inv = inventory()
