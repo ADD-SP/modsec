@@ -850,6 +850,7 @@ pub(super) fn compile(
                     delivery_log: false,
                     message: None,
                     action_update_message: None,
+                    canceled_update_redirect: false,
                     logdata: None,
                     assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
@@ -1845,6 +1846,7 @@ pub(super) fn compile(
                     delivery_log: delivery_log_override.unwrap_or(log),
                     message,
                     action_update_message: None,
+                    canceled_update_redirect: false,
                     logdata,
                     assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
@@ -3717,6 +3719,7 @@ pub(super) fn compile(
                         })
                     }),
                     action_update_message: None,
+                    canceled_update_redirect: false,
                     logdata,
                     assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
@@ -3836,13 +3839,18 @@ pub(super) fn compile(
             // Pass clears a pending intervention, but not an earlier allow scope.
             let mut allow = None;
             let mut redirect = None;
+            let mut saw_redirect = false;
             for action in flow {
                 match action {
                     ActionUpdateFlow::Allow(scope) => allow = Some(scope),
                     ActionUpdateFlow::Pass => redirect = None,
-                    ActionUpdateFlow::Redirect(path) => redirect = Some(path),
+                    ActionUpdateFlow::Redirect(path) => {
+                        saw_redirect = true;
+                        redirect = Some(path);
+                    }
                 }
             }
+            rule.canceled_update_redirect = saw_redirect && redirect.is_none();
             rule.actions.retain(|action| {
                 !matches!(
                     action,

@@ -2,7 +2,7 @@
 //! driver; it is deliberately separate from the production engine.
 use modsec::{
     DebugObservation, DebugObservationLevel, Engine, Header, LogDeliveryObservation, Observer,
-    Outcome, PhaseEvent, Request, RuleMessage, RuleMessageDecision,
+    Outcome, PhaseEvent, Request, RuleMessage,
 };
 use std::sync::{Arc, Mutex};
 
@@ -62,14 +62,12 @@ impl Observer for DebugCapture {
 }
 use std::io::{self, BufRead};
 
-// A missing or conflicting association is not evidence of ordinary delivery.
-fn classify_decisions(decisions: &[RuleMessageDecision]) -> &'static str {
-    match decisions.first() {
-        Some(first) if decisions.iter().all(|decision| decision == first) => match first {
-            RuleMessageDecision::Ordinary => "0\n",
-            RuleMessageDecision::Deny => "1\n",
-        },
-        _ => "?\n",
+// Missing per-occurrence evidence must remain unknown, not ordinary.
+fn classify_disruptive(marker: Option<bool>) -> &'static str {
+    match marker {
+        Some(true) => "1\n",
+        Some(false) => "0\n",
+        None => "?\n",
     }
 }
 
@@ -373,26 +371,17 @@ fn process_with_full_observations(
                     _ => 5,
                 };
                 if let Ok(mut messages) = capture.1.lock() {
-                    for message in tx.retained_messages().iter().skip(ordinary_seen) {
-                        // Legacy contexts are parallel to messages(), NOT retained_messages().
-                        // Associate by complete record and phase, refusing ambiguous decisions.
-                        let mut decisions = tx
-                            .messages()
-                            .iter()
-                            .zip(tx.message_contexts())
-                            .filter(|(legacy, context)| {
-                                *legacy == message && context.phase == phase
-                            })
-                            .map(|(_, context)| context.decision)
-                            .collect::<Vec<_>>();
-                        if let Ok(deliveries) = capture.2.lock()
-                            && deliveries
-                                .iter()
-                                .any(|(p, delivered)| *p == phase && delivered == message)
-                        {
-                            decisions.push(RuleMessageDecision::Ordinary);
-                        }
-                        let classification = classify_decisions(&decisions);
+                    for (index, message) in tx
+                        .retained_messages()
+                        .iter()
+                        .enumerate()
+                        .skip(ordinary_seen)
+                    {
+                        // Retained occurrences have their own public marker, including
+                        // audit-only and canceled-intervention records. Never infer it
+                        // from duplicate payloads or callback delivery.
+                        let classification =
+                            classify_disruptive(tx.retained_message_is_disruptive(index));
                         if let Ok(mut classifications) = capture.3.lock() {
                             classifications.push_str(classification);
                         }
@@ -667,12 +656,10 @@ mod tests {
         )
     }
     #[test]
-    fn observation_contract_preserves_legacy_and_ambiguous_decisions() {
-        use modsec::RuleMessageDecision::{Deny, Ordinary};
-        assert_eq!(super::classify_decisions(&[]), "?\n");
-        assert_eq!(super::classify_decisions(&[Deny, Ordinary]), "?\n");
-        assert_eq!(super::classify_decisions(&[Deny, Deny]), "1\n");
-        assert_eq!(super::classify_decisions(&[Ordinary]), "0\n");
+    fn observation_contract_preserves_legacy_and_unknown_markers() {
+        assert_eq!(super::classify_disruptive(None), "?\n");
+        assert_eq!(super::classify_disruptive(Some(true)), "1\n");
+        assert_eq!(super::classify_disruptive(Some(false)), "0\n");
         let input = frame(
             "SecRuleEngine On\nSecDebugLogLevel 9\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71,phase:1,pass,log,msg:'pear'\"",
             "GET",
