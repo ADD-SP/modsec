@@ -354,3 +354,135 @@ fn secaction_default_assignments_precede_effective_disruption() {
         }
     }
 }
+
+#[test]
+fn conditional_default_assignments_precede_effective_disruption() {
+    for action in [
+        "deny,status:425",
+        "drop,status:426",
+        "redirect:/garden,status:307",
+        "allow",
+        "allow:phase",
+        "allow:request",
+        "pass",
+    ] {
+        for late in [false, true] {
+            let default = "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.fruit=pear,setvar:TX.count=+6,setvar:TX.copy=%{TX.fruit}\"\n";
+            let declaration = format!(
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:291511,phase:1,{action},setvar:TX.fruit=apple,setvar:TX.count=2\"\n"
+            );
+            let source = if late {
+                format!("SecRuleEngine On\n{declaration}{default}")
+            } else {
+                format!("SecRuleEngine On\n{default}{declaration}")
+            };
+            let rules = Engine.load(&source).unwrap();
+            for method in ["POST", "GET", "POST"] {
+                let mut tx = rules.transaction(Request::new(method));
+                let outcome = tx.process_request_headers().unwrap();
+                if method == "GET" {
+                    assert_eq!(outcome, Outcome::Continue);
+                    assert_eq!(tx.tx_get("TX.fruit").unwrap(), None);
+                    assert_eq!(tx.tx_get("TX.count").unwrap(), None);
+                    assert_eq!(tx.tx_get("TX.copy").unwrap(), None);
+                    continue;
+                }
+                if action.starts_with("deny") {
+                    assert_eq!(
+                        outcome,
+                        Outcome::Deny {
+                            status: 425,
+                            rule_id: 291511
+                        }
+                    );
+                } else if action.starts_with("drop") {
+                    assert_eq!(
+                        outcome,
+                        Outcome::Deny {
+                            status: 426,
+                            rule_id: 291511
+                        }
+                    );
+                } else if action.starts_with("redirect") {
+                    assert_eq!(
+                        outcome,
+                        Outcome::Redirect {
+                            status: 307,
+                            rule_id: 291511,
+                            path: "/garden".into()
+                        }
+                    );
+                } else {
+                    assert_eq!(outcome, Outcome::Continue);
+                }
+                assert_eq!(
+                    tx.tx_get("TX.fruit").unwrap(),
+                    Some(&b"pear"[..]),
+                    "{action}, late={late}"
+                );
+                assert_eq!(tx.tx_get("TX.count").unwrap(), Some(&b"8"[..]));
+                assert_eq!(tx.tx_get("TX.copy").unwrap(), Some(&b"pear"[..]));
+            }
+        }
+    }
+}
+
+#[test]
+fn conditional_disruptive_defaults_delete_and_detection_only_keep_order() {
+    for mode in ["On", "DetectionOnly"] {
+        let source = format!(
+            "SecRuleEngine {mode}\nSecDefaultAction \"phase:1,pass,nolog,setvar:TX.copy=%{{TX.fruit}},setvar:!TX.fruit\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:291512,phase:1,deny,status:424,setvar:TX.fruit=apple\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        let outcome = tx.process_request_headers().unwrap();
+        assert_eq!(
+            outcome,
+            if mode == "On" {
+                Outcome::Deny {
+                    status: 424,
+                    rule_id: 291512,
+                }
+            } else {
+                Outcome::Continue
+            }
+        );
+        assert_eq!(tx.tx_get("TX.fruit").unwrap(), None);
+        assert_eq!(tx.tx_get("TX.copy").unwrap(), Some(&b"apple"[..]));
+    }
+}
+
+#[test]
+fn conditional_disruptive_defaults_remain_phase_scoped_and_validate_errors() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.fruit=pear\"\n",
+        "SecDefaultAction \"phase:2,pass,nolog,setvar:TX.fruit=plum\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:291513,phase:2,deny,status:423,setvar:TX.fruit=apple\"\n",
+    )).unwrap();
+    for method in ["POST", "GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("TX.fruit").unwrap(), None);
+        let outcome = tx.process_request_body().unwrap();
+        if method == "POST" {
+            assert_eq!(
+                outcome,
+                Outcome::Deny {
+                    status: 423,
+                    rule_id: 291513
+                }
+            );
+            assert_eq!(tx.tx_get("TX.fruit").unwrap(), Some(&b"plum"[..]));
+        } else {
+            assert_eq!(outcome, Outcome::Continue);
+            assert_eq!(tx.tx_get("TX.fruit").unwrap(), None);
+        }
+    }
+    for assignment in ["setvar:TX.fruit", "setvar:IP.fruit=pear"] {
+        let source = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,nolog,{assignment}\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:291514,phase:1,deny\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "{assignment}");
+    }
+}
