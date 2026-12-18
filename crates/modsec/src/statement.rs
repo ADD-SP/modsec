@@ -25,7 +25,7 @@ pub struct SecRule<'a> {
     pub span: Range<usize>,
 }
 
-/// A `SecAction` statement with a closed or terminal-numeric action envelope.
+/// A `SecAction` statement with a closed or recognized terminal action envelope.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SecAction<'a> {
     /// Action-list spelling, including available quote delimiters.
@@ -199,13 +199,15 @@ peg::parser! {
         pub rule sec_action() -> (usize, usize) =
             ws0() "SecAction" ws() a0:position!()
             (quoted() / "\"" payload:$([_]*) {?
-                // Numeric free text owns physical newlines and outer quotes.
-                // Recognize its open envelope before logical-line syntax can
-                // reject it. The loader must still resolve the token against
-                // the original physical suffix (including later apostrophes).
-                if crate::action_list::terminal_numeric_end(payload).is_some() {
+                // Numeric free text and an ordinary terminal message can own
+                // an open envelope. Recognize their actual action grammar,
+                // then let the loader enforce the original physical boundary.
+                // This does not admit arbitrary incomplete action lists.
+                if crate::action_list::terminal_numeric_end(payload).is_some()
+                    || crate::action_list::open_message(payload).is_some()
+                {
                     Ok(())
-                } else { Err("terminal numeric operand") }
+                } else { Err("terminal action operand") }
             }) a1:position!() ws0() ![_]
             { (a0, a1) }
         rule recommended_directive() =
