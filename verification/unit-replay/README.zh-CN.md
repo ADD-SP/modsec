@@ -127,7 +127,7 @@ operator `param`。原生 KAT 使用无害合成水果字符串证明：字面�
 证明引擎兼容性；未运行 producer、语料或真实引擎。此验证工具 KAT 不计入测试套件或验收。
 # 固定 retained-fruit 实测收据
 
-新增显式模式 `--stage --retain-v1 --load-receipts-v1` 仅接受固定 retained-fruit 的 `RULES` 字节及其两个 GET 事务（`/fruit`、`/vegetable`）。在实际 `Engine.load` 调用处将输入字节与嵌入夹具逐字节核对；仅在该调用成功后记录加载成功。每个事务收据使用实际事务公开 observer ID，并关联同一成功加载实例。stderr 输出 `RUST_RECEIPTS_V1` JSON 行；stdout 及默认流/schema 不变。来源身份描述被消费的固定夹具字节及 SHA-256，不声称运行时文件读取，也不建立 inventory/profile/startup 来源证明。此窄范围本地 KAT 不构成套件成绩。
+新增显式模式 `--stage --retain-v1 --load-receipts-v1` 仅接受固定 retained-fruit 的 `RULES` 字节及其两个 GET 事务（`/fruit`、`/vegetable`）。在实际 `Engine.load` 调用处将输入字节与嵌入夹具逐字节核对；仅在该调用成功后记录实际消费的字节。stderr 的 `RUST_RECEIPTS_V1` 携带这些字节、一次成功的加载实例 ID、由相同字节派生的内联 profile 身份、实际事务公开 observer ID，以及事务持有的 `rule_engine_mode_setting` / `rule_engine_mode` 读回值。只有两个事务的读回值一致时才输出启动收据。报告适配器仅在调用者提供的 inventory 身份及 profile 声明一致时绑定这些证据；收据不声称外部文件读取，也不证明与另一引擎等价。stdout 及默认流/schema 不变。使用 `cargo build --locked -p modsec-unit-replay --bin modsec-unit-replay` 构建，再执行 `cd verification/crs_offline && python3 -m unittest test_engine_stage_kat.StageKatTests.test_real_rust_producer_to_paired_report test_producer_conversion.ProducerConversionTests.test_rust_startup_receipt_is_measured_and_fail_closed`。这是本地合成控制，不构成套件成绩。
 
 ### 固定文本转换的实际字节分派
 

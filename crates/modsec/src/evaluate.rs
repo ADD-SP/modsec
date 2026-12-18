@@ -3995,19 +3995,40 @@ pub(super) fn request_headers(
                             // namespace, not all members. Count presence, including
                             // an empty value, through the expiry-aware store API.
                             let member = selector.strip_prefix("IP:").unwrap_or("");
-                            usize::from(
+                            if member.starts_with('/') && member.ends_with('/') && member.len() >= 2
+                            {
+                                let pattern = &member[1..member.len() - 1];
+                                let regex = crate::regex::Regex::new(pattern)
+                                    .map_err(TransactionError::Regex)?;
                                 collections
-                                    .get(
-                                        Collection::Ip,
-                                        &format!(
-                                            "{}:{}",
-                                            ip_collection_key.as_deref().unwrap_or(""),
-                                            member.to_ascii_lowercase()
-                                        ),
-                                    )
+                                    .ip_members(ip_collection_key.as_deref().unwrap_or(""))
                                     .map_err(StateError::from)?
-                                    .is_some(),
-                            )
+                                    .iter()
+                                    .try_fold(0usize, |count, name| {
+                                        Ok::<_, TransactionError>(
+                                            count
+                                                + usize::from(
+                                                    regex
+                                                        .is_match(name.as_bytes())
+                                                        .map_err(TransactionError::Regex)?,
+                                                ),
+                                        )
+                                    })?
+                            } else {
+                                usize::from(
+                                    collections
+                                        .get(
+                                            Collection::Ip,
+                                            &format!(
+                                                "{}:{}",
+                                                ip_collection_key.as_deref().unwrap_or(""),
+                                                member.to_ascii_lowercase()
+                                            ),
+                                        )
+                                        .map_err(StateError::from)?
+                                        .is_some(),
+                                )
+                            }
                         } else if selector.eq_ignore_ascii_case("RULE:msg") {
                             usize::from(rule.message.is_some())
                         } else if selector.eq_ignore_ascii_case("RULE:rev") {
