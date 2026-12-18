@@ -1,0 +1,37 @@
+{
+  "id": "REG-CONFIG-UPDATE-TARGET-BY-TAG-001",
+  "category": "semantic_difference",
+  "status": "open",
+  "scope": "SecRuleUpdateTargetByTag accepts native unquoted tag and target operands, including negated argument selectors with regex or literal names",
+  "discovered_sha": "88f5ca044db23c5942688e4fde7cf95faf7c7fe8",
+  "case_ids": [
+    "config-update-target-by-tag.json#1",
+    "config-update-target-by-tag.json#2",
+    "config-update-target-by-tag.json#3",
+    "config-update-target-by-tag.json#4",
+    "config-update-target-by-tag.json#5",
+    "config-update-target-by-tag.json#6",
+    "config-update-target-by-tag.json#7"
+  ],
+  "expected": "ModSecurity v3.0.17 loads all seven historical native-accepted directives; the negated selectors exclude matching argument candidates from rules tagged test.",
+  "actual": "Historical Rust observations rejected all seven at load with invalid SecRuleUpdateTargetByTag syntax; native load_return was 1 in each archive row.",
+  "root_cause": "The generated directive grammar required both operands to be quoted, while the native syntax and all seven historical directives use bare operands. After admitting the bare form, broad trim_matches quote stripping also removed an inner regex selector's terminal apostrophe; regex metadata exclusions were separately rejected despite the existing shared compiled selector supporting them.",
+  "task": "T-3043",
+  "fix_sha": "a045e0e2a069428b05d97a51d6a41b6f53f751a0",
+  "author_verification": {
+    "historical_evidence": "Read-only T-2981 archive artifact 7a3ae3ff-8acb-4210-b879-4f020610e084 (SHA-256 3febcee3782b833d37e09e78436201e3b92f00772e3ca7f66e05f828e77d72ca), reg-pairs/results.jsonl rows listed above. Native /usr/local ModSecurity v3.0.17 returned load_return=1 for all seven; Rust actual was load_rejection for all seven.",
+    "synthetic_tests": "Tests exercise the seven exact directive operand spellings under Engine::load; !ARGS proves candidate exclusion changes a transaction result, and a separate regex exclusion test confirms only matching argument names are excluded while other candidates remain. Existing malformed/unsupported target controls remain asserted.",
+    "commands": [
+      "cargo test -p modsec --test target_update --locked (157 passed)",
+      "cargo test -p modsec --lib --locked (350 passed)",
+      "cargo test -p modsec --test phase1 --locked (131 passed; §2.1 transaction regression)",
+      "cargo clippy -p modsec --lib --tests --locked -- -D warnings (passed)",
+      "cargo +nightly fmt --all -- --check (passed)",
+      "clean container at base 88f5ca044db23c5942688e4fde7cf95faf7c7fe8 with changed files copied in: cargo test -p modsec --test target_update --locked (157 passed)"
+    ],
+    "checked_sha": "a045e0e2a069428b05d97a51d6a41b6f53f751a0"
+  },
+  "independent_reverification": "pending; keep open until independent native comparison and review confirm the updated target semantics",
+  "unsafe_impact": "No unsafe or FFI code changed.",
+  "limits": "Historical paired rows are load acceptance evidence with partial execution observables, not complete compatibility proof. Current synthetic runtime coverage exercises argument exclusion only; other families and broader native edge behavior remain outside this change."
+}
