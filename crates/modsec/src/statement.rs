@@ -211,10 +211,14 @@ peg::parser! {
             "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" / audit_log_format_keyword() /
             "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
-            "SecPcreMatchLimit" / "SecRequestBodyLimit" / "SecAuditEngine" /
+            pcre_match_limit_keyword() / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
             "SecStatusEngine" / "SecWebAppId" / "SecUnicodeMapFile" / "SecAuditLog" /
             "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
+        rule pcre_match_limit_keyword() =
+            ['S' | 's'] ['E' | 'e'] ['C' | 'c'] ['P' | 'p'] ['C' | 'c'] ['R' | 'r'] ['E' | 'e']
+            ['M' | 'm'] ['A' | 'a'] ['T' | 't'] ['C' | 'c'] ['H' | 'h']
+            ['L' | 'l'] ['I' | 'i'] ['M' | 'm'] ['I' | 'i'] ['T' | 't']
         rule audit_log_format_keyword() =
             ("S" / "s") ("e" / "E") ("c" / "C")
             ("A" / "a") ("u" / "U") ("d" / "D") ("i" / "I") ("t" / "T")

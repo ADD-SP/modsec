@@ -2066,6 +2066,7 @@ fn audit_timestamp_to_iso(timestamp: &str) -> Option<String> {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
+    pcre_match_limit: u32,
     debug_log: Option<Arc<std::sync::Mutex<std::fs::File>>>,
     debug_log_level: i32,
     debug_observation_level: DebugObservationLevel,
@@ -2177,6 +2178,22 @@ pub enum RuleLabelLookup<'a> {
 }
 
 impl RuleSet {
+    /// Return the configured `SecPcreMatchLimit` (default 1000).
+    ///
+    /// Zero selects the backend default. Nonzero values are propagated to both
+    /// eager and macro-expanded expressions. The current safe backend's pattern
+    /// option can lower, but cannot raise, its own default match-context ceiling;
+    /// this getter reports the requested configuration, not that backend ceiling.
+    ///
+    /// ```
+    /// let rules = modsec::Engine.load("SecPcreMatchLimit 0\n")?;
+    /// assert_eq!(rules.pcre_match_limit(), 0);
+    /// # Ok::<(), modsec::LoadError>(())
+    /// ```
+    pub fn pcre_match_limit(&self) -> u32 {
+        self.pcre_match_limit
+    }
+
     /// Returns retained top-level executable rule groups after load-time removals.
     /// Markers and chain continuation statements are not separate entries. This
     /// initial inventory covers SecRule and SecAction only; other enrollment
@@ -4085,24 +4102,16 @@ impl Engine {
                         };
                         continue;
                     }
-                    "SecPcreMatchLimit" => {
-                        let value: u32 =
-                            directive.body.trim().parse().map_err(|_| {
-                                LoadError::new(line, "invalid SecPcreMatchLimit value")
-                            })?;
-                        if value == 0 {
-                            return Err(LoadError::new(
-                                line,
-                                "SecPcreMatchLimit must be greater than zero",
-                            ));
+                    name if name.eq_ignore_ascii_case("SecPcreMatchLimit") => {
+                        let value = directive.body.trim();
+                        // The native scanner admits decimal digits only, not
+                        // Rust's optional leading plus or quoted numbers.
+                        if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+                            return Err(LoadError::new(line, "invalid SecPcreMatchLimit value"));
                         }
-                        if value > 10_000_000 {
-                            return Err(LoadError::new(
-                                line,
-                                "SecPcreMatchLimit values above 10000000 are unsupported by this backend",
-                            ));
-                        }
-                        pcre_match_limit = value;
+                        pcre_match_limit = value
+                            .parse()
+                            .map_err(|_| LoadError::new(line, "invalid SecPcreMatchLimit value"))?;
                         continue;
                     }
                     "SecPcreMatchLimitRecursion" => {
@@ -4801,6 +4810,7 @@ impl Engine {
         let collections = collections::CollectionStore::default();
         let resource_collection = collections::ResourceCollection::from_store(collections.clone());
         Ok(RuleSet {
+            pcre_match_limit,
             debug_log_level,
             debug_log_path: debug_log_path.clone(),
             debug_log: if debug_log_level > 0 {

@@ -57,9 +57,17 @@ impl Regex {
         // Native v3.0.17 attempts JIT compilation before falling back to the
         // interpreter. Match-limit accounting differs between those backends,
         // even for an ordinary short literal/alternation.
+        // Native zero leaves the match context at its backend default; it must
+        // not become a zero-budget pattern. Retain Some(0) so expanded operands
+        // still take the same JIT-enabled ruleset compilation path.
+        let budgeted = if limit == 0 {
+            pattern.to_owned()
+        } else {
+            format!("(*LIMIT_MATCH={limit}){pattern}")
+        };
         pcre2::bytes::RegexBuilder::new()
             .jit_if_available(true)
-            .build(&format!("(*LIMIT_MATCH={limit}){pattern}"))
+            .build(&budgeted)
             .map(|inner| Self {
                 inner,
                 match_limit: Some(limit),
