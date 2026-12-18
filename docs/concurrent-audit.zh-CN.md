@@ -1,5 +1,8 @@
 # 显式启用的并发审计存储
 
+另有显式授权的自动配置路径持久化，见 [configured-audit.zh-CN.md](configured-audit.zh-CN.md)。
+下述默认 adapter 合同不变；新集成不会自动启用它。
+
 `modsec::concurrent_audit::ConcurrentAuditStore` 是用于
 `Transaction::dispatch_audit_record` 的同步宿主适配器。规则仍不会打开审计路径。
 宿主须在**自己拥有的隔离私有临时目录内，使用尚不存在的子目录**显式创建存储，

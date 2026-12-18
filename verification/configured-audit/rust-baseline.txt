@@ -1,0 +1,11 @@
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLog /tmp/modsec-configured-garden-634/index.log
+SecAuditLogStorageDir /tmp/modsec-configured-garden-634/records
+
+TX apple headers=Ok(Continue) logging=Ok(Continue)
+TX pear headers=Ok(Continue) logging=Ok(Continue)
+INDEX_EXISTS false RECORDS_EXIST false

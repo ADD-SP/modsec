@@ -28,10 +28,13 @@ fn is_rule_logdata_selector(selector: &[u8]) -> bool {
 /// never share storage with another transaction. Names remain ASCII identifiers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransactionState {
+    pub(crate) allow_scope: Option<crate::AllowScope>,
     pub(crate) ordinary_retained: Vec<crate::RuleMessage>,
     pub(crate) ordinary_server_log: Vec<bool>,
     pub(crate) ordinary_relevant: bool,
     pub(crate) ordinary_logdata: Vec<Option<Vec<u8>>>,
+    pub(crate) geo_database: Option<std::sync::Arc<crate::GeoDatabase>>,
+    pub(crate) geo_values: BTreeMap<String, Vec<u8>>,
     values: BTreeMap<String, Vec<u8>>,
     whole_tx_names: Vec<String>,
     matched_value: Option<Vec<u8>>,
@@ -52,10 +55,13 @@ pub struct TransactionState {
 impl Default for TransactionState {
     fn default() -> Self {
         Self {
+            allow_scope: None,
             ordinary_retained: Vec::new(),
             ordinary_server_log: Vec::new(),
             ordinary_relevant: false,
             ordinary_logdata: Vec::new(),
+            geo_database: None,
+            geo_values: BTreeMap::new(),
             values: BTreeMap::new(),
             whole_tx_names: Vec::new(),
             matched_value: None,
@@ -74,6 +80,20 @@ impl Default for TransactionState {
 }
 
 impl TransactionState {
+    pub(crate) fn lookup_geo(&mut self, input: &[u8]) -> Result<bool, crate::TransactionError> {
+        let Some(database) = &self.geo_database else {
+            return Ok(false);
+        };
+        let Some(values) = database
+            .lookup(input)
+            .map_err(crate::TransactionError::Geo)?
+        else {
+            return Ok(false);
+        };
+        self.geo_values.extend(values);
+        Ok(true)
+    }
+
     /// Returns the transaction's PCRE error marker.
     ///
     /// Ordinary matches and misses leave this initially clear marker unchanged.
@@ -977,6 +997,16 @@ impl TransactionState {
             };
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+            if reference
+                .get(..4)
+                .is_some_and(|p| p.eq_ignore_ascii_case("GEO.") || p.eq_ignore_ascii_case("GEO:"))
+            {
+                if let Some(value) = self.geo_values.get(&reference[4..].to_ascii_uppercase()) {
+                    output.extend_from_slice(value);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             // Retained messages have no current-rule dictionary context.
             // These ordinary metadata references therefore interpolate empty,
             // even though the declaration and setvar readback remain populated.
@@ -1180,9 +1210,9 @@ impl TransactionState {
                 continue;
             }
             if reference.eq_ignore_ascii_case("REQBODY_ERROR") {
-                // Retained macro is empty before body inspection and numeric
-                // afterward, independently of the direct variable's native
-                // present-empty pre-inspection value.
+                // Retained macros preserve the direct scalar's unset state:
+                // forms can remain present-empty after body inspection, while
+                // explicit processor or policy outcomes are numeric.
                 match self.request_body_error {
                     None => {}
                     Some(false) => output.extend_from_slice(b"0"),

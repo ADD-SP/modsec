@@ -38,3 +38,5 @@ mod multipart_file_sizes;
 
 #[path = "body_contracts/body_projection.rs"]
 mod body_projection;
+#[path = "request_body_contracts/form_error_state.rs"]
+mod form_error_state;

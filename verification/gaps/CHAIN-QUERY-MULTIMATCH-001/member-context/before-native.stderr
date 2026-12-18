@@ -1,0 +1,240 @@
+case|interior-all-identity-log
+ModSecurity v3.0.17 (Linux)
+case|interior-all-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-all-lower-log
+ModSecurity v3.0.17 (Linux)
+case|interior-all-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-all-return-log
+ModSecurity v3.0.17 (Linux)
+case|interior-all-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-all-single-log
+ModSecurity v3.0.17 (Linux)
+case|interior-all-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-interior-identity-log
+ModSecurity v3.0.17 (Linux)
+case|interior-interior-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-interior-lower-log
+ModSecurity v3.0.17 (Linux)
+case|interior-interior-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-interior-return-log
+ModSecurity v3.0.17 (Linux)
+case|interior-interior-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-interior-single-log
+ModSecurity v3.0.17 (Linux)
+case|interior-interior-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-none-identity-log
+ModSecurity v3.0.17 (Linux)
+case|interior-none-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-none-lower-log
+ModSecurity v3.0.17 (Linux)
+case|interior-none-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-none-return-log
+ModSecurity v3.0.17 (Linux)
+case|interior-none-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-none-single-log
+ModSecurity v3.0.17 (Linux)
+case|interior-none-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-starter-identity-log
+ModSecurity v3.0.17 (Linux)
+case|interior-starter-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-starter-lower-log
+ModSecurity v3.0.17 (Linux)
+case|interior-starter-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-starter-return-log
+ModSecurity v3.0.17 (Linux)
+case|interior-starter-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-starter-single-log
+ModSecurity v3.0.17 (Linux)
+case|interior-starter-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-terminal-identity-log
+ModSecurity v3.0.17 (Linux)
+case|interior-terminal-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-terminal-lower-log
+ModSecurity v3.0.17 (Linux)
+case|interior-terminal-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-terminal-return-log
+ModSecurity v3.0.17 (Linux)
+case|interior-terminal-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|interior-terminal-single-log
+ModSecurity v3.0.17 (Linux)
+case|interior-terminal-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-all-identity-log
+ModSecurity v3.0.17 (Linux)
+case|starter-all-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-all-lower-log
+ModSecurity v3.0.17 (Linux)
+case|starter-all-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-all-return-log
+ModSecurity v3.0.17 (Linux)
+case|starter-all-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-all-single-log
+ModSecurity v3.0.17 (Linux)
+case|starter-all-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-interior-identity-log
+ModSecurity v3.0.17 (Linux)
+case|starter-interior-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-interior-lower-log
+ModSecurity v3.0.17 (Linux)
+case|starter-interior-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-interior-return-log
+ModSecurity v3.0.17 (Linux)
+case|starter-interior-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-interior-single-log
+ModSecurity v3.0.17 (Linux)
+case|starter-interior-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-none-identity-log
+ModSecurity v3.0.17 (Linux)
+case|starter-none-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-none-lower-log
+ModSecurity v3.0.17 (Linux)
+case|starter-none-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-none-return-log
+ModSecurity v3.0.17 (Linux)
+case|starter-none-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-none-single-log
+ModSecurity v3.0.17 (Linux)
+case|starter-none-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-starter-identity-log
+ModSecurity v3.0.17 (Linux)
+case|starter-starter-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-starter-lower-log
+ModSecurity v3.0.17 (Linux)
+case|starter-starter-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-starter-return-log
+ModSecurity v3.0.17 (Linux)
+case|starter-starter-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-starter-single-log
+ModSecurity v3.0.17 (Linux)
+case|starter-starter-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-terminal-identity-log
+ModSecurity v3.0.17 (Linux)
+case|starter-terminal-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-terminal-lower-log
+ModSecurity v3.0.17 (Linux)
+case|starter-terminal-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-terminal-return-log
+ModSecurity v3.0.17 (Linux)
+case|starter-terminal-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|starter-terminal-single-log
+ModSecurity v3.0.17 (Linux)
+case|starter-terminal-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-all-identity-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-all-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-all-lower-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-all-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-all-return-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-all-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-all-single-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-all-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-interior-identity-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-interior-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-interior-lower-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-interior-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-interior-return-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-interior-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-interior-single-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-interior-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-none-identity-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-none-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-none-lower-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-none-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-none-return-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-none-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-none-single-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-none-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-starter-identity-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-starter-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-starter-lower-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-starter-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-starter-return-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-starter-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-starter-single-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-starter-single-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-terminal-identity-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-terminal-identity-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-terminal-lower-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-terminal-lower-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-terminal-return-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-terminal-return-nolog
+ModSecurity v3.0.17 (Linux)
+case|terminal-terminal-single-log
+ModSecurity v3.0.17 (Linux)
+case|terminal-terminal-single-nolog
+ModSecurity v3.0.17 (Linux)

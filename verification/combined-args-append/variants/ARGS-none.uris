@@ -1,0 +1,16 @@
+/field?birch_b=bronze&birch_a=nickel
+/field?birch_a=nickel&birch_b=bronze
+/field?birch_b=bronze&birch_a=tin
+/field?birch_b=skip&birch_a=nickel&birch_b=bronze
+/field?birch_b=bronze&birch_b=tin&birch_a=nickel
+/field?birch_b=bronze&birch_a=nickel&birch_b=tin
+/field?BIRCH_B=bronze&birch_a=nickel
+/field?birch_%62=bronze&birch_a=nickel
+/field?birch_b=bronze&birch_a=bronze
+/field?basket=tin&birch_a=bronze&birch_b=nickel
+/field?birch_a=bronze&basket=tin
+/field?birch_a=bronze&basket_x=tin
+/field?birch_a=skip
+/field
+/field?birch_a=tin
+/field

@@ -1,6 +1,9 @@
 use std::path::Path;
 
 fn main() {
+    println!("cargo:rerun-if-changed=geo_abi.c");
+    println!("cargo:rustc-link-lib=maxminddb");
+    cc::Build::new().file("geo_abi.c").compile("modsec_geo");
     let source = Path::new("vendor/libinjection/src");
     for file in [
         "libinjection_sqli.c",

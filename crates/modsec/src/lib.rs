@@ -177,6 +177,8 @@ fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) ->
 }
 pub mod clock;
 pub mod concurrent_audit;
+mod geo;
+pub use geo::{GeoDatabase, GeoError};
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
@@ -335,8 +337,13 @@ pub struct LoadError {
     diagnostic_range: Option<Box<source_map::SourceRange>>,
     parse_cause: Option<statement::ParseError>,
     web_app_id_cause: Option<WebAppIdError>,
-    action_list_cause: Option<Box<action_list::ParseError>>,
-    rule_id_cause: Option<std::num::ParseIntError>,
+    detail_cause: Option<Box<LoadDetailCause>>,
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum LoadDetailCause {
+    RuleId(std::num::ParseIntError),
+    ActionList(action_list::ParseError),
+    Geo(GeoError),
 }
 /// Typed reason a `SecWebAppId` operand was rejected.
 ///
@@ -387,13 +394,12 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
-            action_list_cause: None,
-            rule_id_cause: None,
+            detail_cause: None,
         }
     }
     fn invalid_rule_id(line: usize, cause: std::num::ParseIntError) -> Self {
         let mut error = Self::new(line, "invalid id");
-        error.rule_id_cause = Some(cause);
+        error.detail_cause = Some(Box::new(LoadDetailCause::RuleId(cause)));
         error
     }
     fn action_list(line: usize, actions: &str, cause: action_list::ParseError) -> Self {
@@ -404,7 +410,7 @@ impl LoadError {
             let _ = write!(message, " for action `{action}`");
         }
         let mut error = Self::new(line, message);
-        error.action_list_cause = Some(Box::new(cause));
+        error.detail_cause = Some(Box::new(LoadDetailCause::ActionList(cause)));
         error
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -426,8 +432,7 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
-            action_list_cause: None,
-            rule_id_cause: None,
+            detail_cause: None,
         }
     }
     /// One-based source line associated with the error.
@@ -450,14 +455,20 @@ impl LoadError {
     /// The human-readable diagnostic remains `invalid id`; callers can
     /// inspect the integer error kind without parsing that message.
     pub fn rule_id_cause(&self) -> Option<&std::num::ParseIntError> {
-        self.rule_id_cause.as_ref()
+        match self.detail_cause.as_deref() {
+            Some(LoadDetailCause::RuleId(cause)) => Some(cause),
+            _ => None,
+        }
     }
     /// Underlying action-list syntax error, with a byte offset in the action payload.
     ///
     /// The offset is not a physical source column. The enclosing error retains
     /// its source line; explicit-source loading also retains the caller's label.
     pub fn action_list_cause(&self) -> Option<&action_list::ParseError> {
-        self.action_list_cause.as_deref()
+        match self.detail_cause.as_deref() {
+            Some(LoadDetailCause::ActionList(cause)) => Some(cause),
+            _ => None,
+        }
     }
     /// Typed reason when a `SecWebAppId` operand was rejected.
     pub fn web_app_id_cause(&self) -> Option<WebAppIdError> {
@@ -471,13 +482,12 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        self.rule_id_cause
-            .as_ref()
-            .map(|e| e as &(dyn Error + 'static))
-            .or_else(|| {
-                self.action_list_cause
-                    .as_deref()
-                    .map(|e| e as &(dyn Error + 'static))
+        self.detail_cause
+            .as_deref()
+            .map(|cause| match cause {
+                LoadDetailCause::RuleId(cause) => cause as &(dyn Error + 'static),
+                LoadDetailCause::Geo(cause) => cause as &(dyn Error + 'static),
+                LoadDetailCause::ActionList(cause) => cause as &(dyn Error + 'static),
             })
             .or_else(|| {
                 self.byte_range
@@ -565,6 +575,10 @@ fn declaration_parse_error(
 pub enum TransactionError {
     /// A configured diagnostic destination could not accept a lifecycle event.
     DebugLog(std::io::Error),
+    /// Configured local geolocation record decoding failed.
+    Geo(GeoError),
+    /// The explicitly authorized configured audit writer failed.
+    ConfiguredAudit(concurrent_audit::ConfiguredAuditError),
     /// A request body cannot be attached in the transaction's current lifecycle state.
     RequestBodyUnavailable(RequestBodyAttachError),
     /// Caller-owned storage could not complete segmented request-body input.
@@ -625,7 +639,9 @@ impl Error for RequestBodyAttachError {}
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Geo(error) => error.fmt(f),
             Self::DebugLog(error) => write!(f, "debug log write failed: {error}"),
+            Self::ConfiguredAudit(error) => error.fmt(f),
             Self::RequestBodyUnavailable(error) => error.fmt(f),
             Self::RequestBodyBuffer(error) => error.fmt(f),
             Self::State(error) => error.fmt(f),
@@ -658,6 +674,8 @@ impl Error for TransactionError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::DebugLog(error) => Some(error),
+            Self::Geo(error) => Some(error),
+            Self::ConfiguredAudit(error) => Some(error),
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
             Self::InvalidTxSelector(_) => None,
@@ -1167,6 +1185,8 @@ pub enum PhaseCallResult {
 /// Typed category for errors returned by the response-header phase call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PhaseCallFailure {
+    /// An authorized configured audit write failed.
+    ConfiguredAudit,
     RequestBodyUnavailable,
     State,
     Regex,
@@ -1177,6 +1197,8 @@ pub enum PhaseCallFailure {
     OperatorFailure,
     /// A native detection backend failed during evaluation.
     DetectorBackend,
+    /// A local geolocation database failed during evaluation.
+    Geo,
     Transformation,
     TransformationFailure,
     Variable,
@@ -1534,6 +1556,14 @@ pub trait AuditFactsSink {
     ) -> Result<(), Self::Error>;
 }
 
+/// Effective source-member templates for RULE metadata in chain TX actions.
+/// Unlike completed-chain messages, these inherit from the nearest ancestor.
+#[derive(Debug, Clone)]
+struct ChainMemberMetadata {
+    message: Option<String>,
+    logdata: Option<String>,
+}
+
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
@@ -1547,6 +1577,7 @@ enum RuleCondition {
         multi_match: bool,
         actions: Vec<RuleAction>,
         rule_id: RuleId,
+        metadata: ChainMemberMetadata,
     },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
@@ -1636,6 +1667,8 @@ enum MethodOperator {
     Custom(std::sync::Arc<dyn extension::Operator>),
     UnconditionalMatch,
     NoMatch,
+    /// Lookup in the optional immutable local geolocation database.
+    GeoLookup,
     String(StringOperator),
     Numeric(NumericOperator),
     Phrase(phrase::PhraseMatcher),
@@ -1652,9 +1685,28 @@ enum MethodOperator {
     },
 }
 
+/// Transaction-local native allow progression, separate from engine mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum AllowScope {
+    Phase,
+    Request,
+    All,
+}
+impl AllowScope {
+    fn parse(argument: Option<&str>) -> Option<Self> {
+        match argument {
+            None => Some(Self::All),
+            Some(value) if value.eq_ignore_ascii_case("phase") => Some(Self::Phase),
+            Some(value) if value.eq_ignore_ascii_case("request") => Some(Self::Request),
+            _ => None,
+        }
+    }
+}
+
 /// Ordered executable action attached to a compiled rule.
 #[derive(Debug, Clone)]
 enum RuleAction {
+    Allow(AllowScope),
     /// Continue to the next action and rule.
     Pass,
     /// Invoke a registered caller-defined action.
@@ -2091,8 +2143,13 @@ pub struct RuleSet {
     audit_engine: AuditEngineMode,
     audit_log_parts: Vec<AuditLogPart>,
     audit_log_format: AuditLogFormat,
+    audit_log_type: AuditLogType,
     audit_destination: Option<AuditDestination>,
     audit_storage_dir: Option<String>,
+    audit_secondary_path: Option<String>,
+    audit_file_mode: u32,
+    audit_directory_mode: u32,
+    configured_audit: Option<Arc<concurrent_audit::ConcurrentAuditStore>>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
@@ -2114,6 +2171,7 @@ pub struct RuleSet {
     cookie_format: u64,
     web_app_id: String,
     unicode_map: Option<UnicodeMap>,
+    geo_database: Option<Arc<GeoDatabase>>,
 }
 
 /// Read-only metadata retained by the compiler for one ordinary statement.
@@ -2566,11 +2624,19 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
+        state.geo_database = self.geo_database.clone();
         let mut transaction = Transaction {
             ruleset: self,
             mode: self.mode,
             request,
             generated_unique_id: None,
+            configured_audit_started: self
+                .configured_audit
+                .as_ref()
+                .map(|_| std::time::SystemTime::now()),
+            configured_audit_delivered: false,
+            configured_audit_attempted: false,
+            configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             host_state_event_count: 0,
             processed: false,
@@ -2670,6 +2736,12 @@ impl RuleSet {
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
         };
+        if self.configured_audit.is_some() && request.effective_unique_id().is_none() {
+            match EffectiveUniqueId::prepare() {
+                Ok(id) => transaction.generated_unique_id = Some(id),
+                Err(error) => transaction.configured_audit_identity_failure = Some(error),
+            }
+        }
         if let Some(body) = transaction.request.request_body() {
             transaction.observe_host_state(HostStateChange::RequestBody {
                 present: true,
@@ -2698,7 +2770,7 @@ impl RuleSet {
     ) -> Result<Transaction<'_, 'r>, EffectiveUniqueIdError> {
         let needs_label = request.effective_unique_id().is_none();
         let mut transaction = self.transaction(request);
-        if needs_label {
+        if needs_label && transaction.generated_unique_id.is_none() {
             transaction.generated_unique_id = Some(EffectiveUniqueId::prepare()?);
         }
         Ok(transaction)
@@ -3790,6 +3862,7 @@ impl Engine {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
         let source_map = source_map::SourceMap::new(source);
+        let mut geo_database = None;
         let mut statements = Vec::new();
         let mut message_origin_updates = Vec::new();
         let mut response_body_access = false;
@@ -3828,6 +3901,9 @@ impl Engine {
         let mut audit_log_type = AuditLogType::Serial;
         let mut audit_log_format = AuditLogFormat::Native;
         let mut audit_log_path: Option<String> = None;
+        let mut audit_secondary_path = None;
+        let mut audit_file_mode = 0o640;
+        let mut audit_directory_mode = 0o750;
         let mut audit_storage_dir = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
@@ -3900,6 +3976,40 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecGeoLookupDb" => {
+                        let path = directive.body.trim();
+                        if path.is_empty()
+                            || path
+                                .bytes()
+                                .any(|b| b.is_ascii_whitespace() || b == b'"' || b == b'\'')
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "SecGeoLookupDb requires one unquoted path",
+                            ));
+                        }
+                        let path = std::path::Path::new(path);
+                        let resolved = if path.is_absolute() {
+                            path.to_owned()
+                        } else {
+                            source_path
+                                .as_deref()
+                                .and_then(std::path::Path::parent)
+                                .unwrap_or_else(|| std::path::Path::new("."))
+                                .join(path)
+                        };
+                        geo_database =
+                            Some(Arc::new(GeoDatabase::open(&resolved).map_err(|cause| {
+                                let mut error = LoadError::new(
+                                    line,
+                                    format!("{}: {cause}", resolved.display()),
+                                );
+                                error.kind = LoadErrorKind::Configuration;
+                                error.detail_cause = Some(Box::new(LoadDetailCause::Geo(cause)));
+                                error
+                            })?));
+                        continue;
+                    }
                     "SecUnicodeMapFile" => {
                         let mut fields = directive.body.split_ascii_whitespace();
                         let path = fields.next().filter(|s| !s.is_empty()).ok_or_else(|| {
@@ -4207,7 +4317,23 @@ impl Engine {
                         audit_storage_dir = Some(path.to_owned());
                         continue;
                     }
-                    name if name.eq_ignore_ascii_case("SecAuditLog") => {
+                    name if name.eq_ignore_ascii_case("SecAuditLogFileMode")
+                        || name.eq_ignore_ascii_case("SecAuditLogDirMode") =>
+                    {
+                        let mode = u32::from_str_radix(directive.body.trim(), 8)
+                            .ok()
+                            .filter(|mode| *mode <= 0o7777)
+                            .ok_or_else(|| LoadError::new(line, "invalid audit permission mode"))?;
+                        if name.eq_ignore_ascii_case("SecAuditLogFileMode") {
+                            audit_file_mode = mode;
+                        } else {
+                            audit_directory_mode = mode;
+                        }
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLog")
+                        || name.eq_ignore_ascii_case("SecAuditLog2") =>
+                    {
                         let operand = directive.body.trim();
                         let path = if operand.starts_with('"')
                             && operand.ends_with('"')
@@ -4232,7 +4358,11 @@ impl Engine {
                         if path.is_empty() || path.contains('\0') {
                             return Err(LoadError::new(line, "invalid SecAuditLog destination"));
                         }
-                        audit_log_path = Some(path);
+                        if name.eq_ignore_ascii_case("SecAuditLog2") {
+                            audit_secondary_path = Some(path);
+                        } else {
+                            audit_log_path = Some(path);
+                        }
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditEngine") => {
@@ -4645,11 +4775,30 @@ impl Engine {
                 }))
             };
             if let Ok(action) = statement::parse_action(text) {
-                let mut action_text = action.actions.trim_matches('"').to_owned();
+                // Strip exactly the available envelope, retaining literal quotes
+                // owned by terminal predicate text rather than trim-matching.
+                let closed = action.actions.ends_with('"');
+                let payload = &action.actions[1..action.actions.len() - usize::from(closed)];
+                let mut action_text = payload.to_owned();
                 let numeric_tail = numeric_tail(&action_text, action.actions_span.start + 1)?;
                 if let Some(end) = numeric_tail {
                     action_text.truncate(end);
                 }
+                let terminal_message = if (!closed || action_list::parse(&action_text).is_err())
+                    && let Some(ending) = physical_ending.as_deref()
+                    && let Some((prefix, label)) = action_list::open_message(&action_text)
+                {
+                    let mut message = label.to_owned();
+                    if closed {
+                        message.push('"');
+                    }
+                    message.push_str(ending);
+                    let prefix = prefix.to_owned();
+                    action_text = prefix;
+                    Some(message)
+                } else {
+                    None
+                };
                 let recovered = resource_ending.and_then(|ending| {
                     action_list::recover_terminal_resource(
                         &action_text,
@@ -4662,6 +4811,7 @@ impl Engine {
                 let resource_tail = recovered.is_some();
                 statements.push(compile::Statement::Action {
                     actions: recovered.unwrap_or(action_text),
+                    terminal_message,
                     line,
                 });
                 if numeric_tail.is_some() || resource_tail {
@@ -4849,11 +4999,14 @@ impl Engine {
             RuleEngineMode::Off => request_body::EngineMode::Off,
             RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
         };
-        let audit_destination = audit_log_path.map(|path| AuditDestination {
-            log_type: audit_log_type,
-            format: audit_log_format,
-            path,
-        });
+        let audit_destination =
+            audit_log_path
+                .or_else(|| audit_secondary_path.clone())
+                .map(|path| AuditDestination {
+                    log_type: audit_log_type,
+                    format: audit_log_format,
+                    path,
+                });
         let collections = collections::CollectionStore::default();
         let resource_collection = collections::ResourceCollection::from_store(collections.clone());
         Ok(RuleSet {
@@ -4888,7 +5041,12 @@ impl Engine {
             audit_engine,
             audit_log_parts,
             audit_log_format,
+            audit_log_type,
             audit_destination,
+            audit_secondary_path,
+            audit_file_mode,
+            audit_directory_mode,
+            configured_audit: None,
             audit_storage_dir,
             audit_relevant_status,
             rules: compiled.rules,
@@ -4920,6 +5078,7 @@ impl Engine {
             cookie_format,
             web_app_id,
             unicode_map,
+            geo_database,
         })
     }
 
@@ -5314,6 +5473,10 @@ pub struct Transaction<'s, 'r> {
     mode: RuleEngineMode,
     request: Request<'r>,
     generated_unique_id: Option<EffectiveUniqueId>,
+    configured_audit_started: Option<std::time::SystemTime>,
+    configured_audit_delivered: bool,
+    configured_audit_attempted: bool,
+    configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
     host_state_event_count: u64,
     processed: bool,
@@ -5629,6 +5792,14 @@ pub struct RequestHeaderMatchCandidate {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Read a transaction-local GEO field populated by successful lookup.
+    pub fn geo_value(&self, name: &str) -> Option<&[u8]> {
+        self.state
+            .geo_values
+            .get(&name.to_ascii_uppercase())
+            .map(Vec::as_slice)
+    }
+
     /// Read the values currently committed for one exact extension key.
     ///
     /// This is a host-only, read-only view of transaction-local custom-action
@@ -8124,8 +8295,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request_body_decision = Some(decision);
         self.state
             .set_inbound_data_error(decision.inbound_data_error());
-        self.state
-            .set_request_body_error(decision.inbound_data_error());
+        // Native form extraction does not assign a success status. Preserve
+        // its present-empty scalar instead of fabricating numeric zero; policy
+        // failures still publish an explicit error independently of the processor.
+        if self.request_body_processor != "URLENCODED" || decision.inbound_data_error() {
+            self.state
+                .set_request_body_error(decision.inbound_data_error());
+        }
         if decision.inbound_data_error() {
             self.request_body_error = true;
             self.request_body_error_message =
@@ -8482,7 +8658,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
-        self.state.set_request_body_error(self.request_body_error);
+        if self.request_body_processor != "URLENCODED" || self.request_body_error {
+            self.state.set_request_body_error(self.request_body_error);
+        }
         self.process_phase_once_with_request(2, request)
     }
 
@@ -8518,6 +8696,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     TransactionError::Operator(_) => PhaseCallFailure::Operator,
                     TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
                     TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                    TransactionError::Geo(_) => PhaseCallFailure::Geo,
                     TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
                     TransactionError::TransformationFailure(_) => {
                         PhaseCallFailure::TransformationFailure
@@ -8528,6 +8707,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                     TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
                     TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
+                    TransactionError::ConfiguredAudit(_) => PhaseCallFailure::ConfiguredAudit,
                 }),
             };
             let event = PhaseCallObservation {
@@ -8807,9 +8987,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::Action(_) => PhaseCallFailure::Action,
                 TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
                 TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                TransactionError::Geo(_) => PhaseCallFailure::Geo,
                 TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                 TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
                 TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
+                TransactionError::ConfiguredAudit(_) => PhaseCallFailure::ConfiguredAudit,
             }),
         };
         let event = PhaseCallObservation {
@@ -8853,6 +9035,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::Operator(_) => PhaseCallFailure::Operator,
                 TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
                 TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                TransactionError::Geo(_) => PhaseCallFailure::Geo,
                 TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
                 TransactionError::TransformationFailure(_) => {
                     PhaseCallFailure::TransformationFailure
@@ -8863,6 +9046,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                 TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
                 TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
+                TransactionError::ConfiguredAudit(_) => PhaseCallFailure::ConfiguredAudit,
             }),
         };
         let event = RequestPhaseCallObservation {
@@ -8888,6 +9072,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.debug_audit_engine_notice_written = true;
         }
         self.refresh_audit_decision()?;
+        if self.audit_decision == Some(true)
+            && !self.configured_audit_delivered
+            && let Some(store) = &self.ruleset.configured_audit
+        {
+            // Mark before I/O: a failed append may already have committed bytes.
+            // Repeated logging must never blindly retry a partial delivery.
+            if self.configured_audit_attempted {
+                return Err(TransactionError::ConfiguredAudit(
+                    concurrent_audit::ConfiguredAuditError::PreviousFailure,
+                ));
+            }
+            self.configured_audit_attempted = true;
+            store
+                .persist(self)
+                .map_err(TransactionError::ConfiguredAudit)?;
+            self.configured_audit_delivered = true;
+        }
         Ok(outcome)
     }
 

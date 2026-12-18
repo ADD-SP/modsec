@@ -431,6 +431,7 @@ pub(super) enum Statement {
     },
     Action {
         actions: String,
+        terminal_message: Option<String>,
         line: usize,
     },
     DefaultAction {
@@ -610,10 +611,15 @@ pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
 fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     Some(match name.to_ascii_lowercase().as_str() {
         "@unconditionalmatch" => "@unconditionalMatch",
+        "@geolookup" => "@geoLookup",
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
         "@rxglobal" => "@rxGlobal",
+        "@verifycc" => "@verifyCC",
+        "@verifyssn" => "@verifySSN",
+        "@verifycpf" => "@verifyCPF",
+        "@verifysvnr" => "@verifySVNR",
         "@streq" => "@streq",
         "@containsword" => "@containsWord",
         "@strmatch" => "@strmatch",
@@ -1252,7 +1258,11 @@ pub(super) fn compile(
                     updated_setvars,
                 ));
             }
-            Statement::Action { actions, line } => {
+            Statement::Action {
+                actions,
+                terminal_message,
+                line,
+            } => {
                 // A literal SecAction is independent but native parsing keeps
                 // an ordinary chain pending across it.
                 let mut id = None;
@@ -1269,8 +1279,15 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled = Vec::new();
-                let parsed = crate::action_list::parse(&actions)
-                    .map_err(|cause| LoadError::action_list(line, &actions, cause))?;
+                let mut disruptive = None;
+                let mut status = None;
+                let mut block = false;
+                let parsed = if actions.is_empty() && terminal_message.is_some() {
+                    Vec::new()
+                } else {
+                    crate::action_list::parse(&actions)
+                        .map_err(|cause| LoadError::action_list(line, &actions, cause))?
+                };
                 for entry in parsed {
                     let action = entry.name;
                     let raw_argument = entry.argument;
@@ -1291,10 +1308,27 @@ pub(super) fn compile(
                                 .map(|p| p as u8)
                                 .ok_or_else(|| LoadError::new(line, "invalid phase"))?
                         });
+                    } else if action == "allow" {
+                        disruptive = Some(RuleAction::Allow(
+                            crate::AllowScope::parse(argument).ok_or_else(|| {
+                                LoadError::new(line, "allow accepts only phase or request")
+                            })?,
+                        ));
+                    } else if action == "deny" && raw_argument.is_none() {
+                        disruptive = Some(RuleAction::Deny { status: 403 });
+                    } else if action == "block" && raw_argument.is_none() {
+                        block = true;
+                    } else if action == "status" {
+                        status = Some(
+                            argument
+                                .unwrap_or("")
+                                .parse::<u16>()
+                                .ok()
+                                .filter(|value| (100..=599).contains(value))
+                                .ok_or_else(|| LoadError::new(line, "invalid status"))?,
+                        );
                     } else if action == "pass" {
-                        // `log` is the default for unconditional actions, but
-                        // retain it explicitly as the same host-visible intent
-                        // used by SecRule.
+                        disruptive = Some(RuleAction::Pass);
                     } else if action == "skip" {
                         // SecAction participates in the ordinary phase rule
                         // sequence; its skip count is consumed by the same
@@ -1629,6 +1663,9 @@ pub(super) fn compile(
                         }
                     }
                 }
+                if terminal_message.is_some() {
+                    message = terminal_message;
+                }
                 // A standalone SecAction may omit id entirely. Zero is only
                 // the private sentinel for an absent ID; explicit zero remains
                 // invalid below and must never be exposed as a rule identity.
@@ -1638,6 +1675,24 @@ pub(super) fn compile(
                 // of SecDefaultAction declarations; those defaults affect actions,
                 // not scheduling.
                 let phase = phase.unwrap_or(1);
+                let default = future_phase_defaults
+                    .get(phase.clamp(1, 5) as usize - 1)
+                    .and_then(Option::as_ref);
+                if block
+                    && disruptive.is_none()
+                    && default
+                        .is_some_and(|d| d.0.disruptive == crate::defaults::DisruptiveAction::Deny)
+                {
+                    disruptive = Some(RuleAction::Deny { status: 403 });
+                }
+                if let Some(mut action) = disruptive {
+                    if let RuleAction::Deny { status: value } = &mut action {
+                        *value = status
+                            .or_else(|| default.map(|d| d.0.status))
+                            .unwrap_or(403);
+                    }
+                    compiled.push(action);
+                }
                 // SecAction does not inherit the default action's executable
                 // actions, but its log decision does inherit unless explicitly
                 // overridden. This mirrors SecRule's declaration-time default
@@ -1884,6 +1939,8 @@ pub(super) fn compile(
                         "REQBODY_ERROR",
                         "REQBODY_PROCESSOR",
                         "REQBODY_PROCESSOR_ERROR",
+                        "REQBODY_ERROR_MSG",
+                        "REQBODY_PROCESSOR_ERROR_MSG",
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
                         "REQUEST_HEADERS_NAMES",
@@ -2069,6 +2126,14 @@ pub(super) fn compile(
                 } else {
                     (name, parameter)
                 };
+                if name.eq_ignore_ascii_case("@geoLookup")
+                    && !parameter.trim_matches(' ').is_empty()
+                {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "@geoLookup with a nonempty tail is not implemented",
+                    ));
+                }
                 if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
                     return Err(LoadError::new(
                         line,
@@ -2106,6 +2171,7 @@ pub(super) fn compile(
                 let operator = match name {
                     "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
                     "@noMatch" => MethodOperator::NoMatch,
+                    "@geoLookup" => MethodOperator::GeoLookup,
                     "@pm" => MethodOperator::Phrase(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
@@ -2114,6 +2180,33 @@ pub(super) fn compile(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
+                    "@verifyCC" if parameter.is_empty() => {
+                        return Err(LoadError::new(line, "verifyCC requires a regex operand"));
+                    }
+                    "@verifyCC" => MethodOperator::Regex {
+                        regex: crate::regex::Regex::new_verify_cc(parameter)
+                            .map_err(|_| LoadError::new(line, "invalid verifyCC regex pattern"))?,
+                        global: false,
+                        negated,
+                    },
+                    "@verifySSN" | "@verifyCPF" | "@verifySVNR" => {
+                        if parameter.is_empty() {
+                            return Err(LoadError::new(
+                                line,
+                                "verification requires a regex operand",
+                            ));
+                        }
+                        let kind = match name {
+                            "@verifySSN" => crate::regex::Verification::Ssn,
+                            "@verifyCPF" => crate::regex::Verification::Cpf,
+                            _ => crate::regex::Verification::Svnr,
+                        };
+                        MethodOperator::Regex {
+                            regex: crate::regex::Regex::new_verification(parameter, kind),
+                            global: false,
+                            negated,
+                        }
+                    }
                     "@rx" | "@rxGlobal" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new_with_match_limit(
                             parameter,
@@ -2184,6 +2277,7 @@ pub(super) fn compile(
                     mut skip,
                     mut skip_after,
                 ) = (None, None, None, false, false, false, None, None);
+                let mut allow_scope = None;
                 let mut redirect_path: Option<String> = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
@@ -2255,6 +2349,9 @@ pub(super) fn compile(
                             ));
                         }
                         redirect_path = Some(destination.to_owned());
+                        allow_scope = None;
+                        deny = false;
+                        pass = false;
                     } else if action.eq_ignore_ascii_case("phase") {
                         let v = value.unwrap_or("");
                         phase = Some(
@@ -2262,12 +2359,22 @@ pub(super) fn compile(
                                 .map(|p| p as u8)
                                 .ok_or_else(|| LoadError::new(line, "invalid phase"))?,
                         );
+                    } else if action == "allow" {
+                        allow_scope = Some(crate::AllowScope::parse(value).ok_or_else(|| {
+                            LoadError::new(line, "allow accepts only phase or request")
+                        })?);
+                        deny = false;
+                        pass = false;
+                        redirect_path = None;
                     } else if action == "deny" {
                         deny = true;
+                        allow_scope = None;
                     } else if action == "block" {
                         block = true;
                     } else if action == "pass" {
                         pass = true;
+                        deny = false;
+                        allow_scope = None;
                     } else if action == "skip" {
                         let raw = raw_value.unwrap_or("");
                         if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
@@ -2620,7 +2727,7 @@ pub(super) fn compile(
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
                         }));
-                if parent.is_some() && (deny || pass || block) {
+                if parent.is_some() && (deny || pass || block || allow_scope.is_some()) {
                     return Err(LoadError::new(
                         line,
                         "disruptive action is not allowed on a chain continuation",
@@ -2680,6 +2787,7 @@ pub(super) fn compile(
                         });
                     let count_operator = match operator {
                         MethodOperator::UnconditionalMatch if global_count => operator,
+                        MethodOperator::GeoLookup => operator,
                         MethodOperator::Numeric(_) => operator,
                         MethodOperator::Custom(_) => operator,
                         MethodOperator::String(
@@ -2770,6 +2878,7 @@ pub(super) fn compile(
                     if !matches!(
                         operator,
                         MethodOperator::Numeric(_)
+                            | MethodOperator::GeoLookup
                             | MethodOperator::String(
                                 crate::StringOperator::Streq
                                     | crate::StringOperator::Contains
@@ -2936,6 +3045,17 @@ pub(super) fn compile(
                         }
                     }
                     for target in &targets {
+                        if target.variable.eq_ignore_ascii_case("GEO")
+                            && target.selector.is_some_and(|name| {
+                                name.is_empty()
+                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            })
+                        {
+                            return Err(LoadError::unsupported(
+                                line,
+                                "GEO currently supports whole or ordinary literal members only",
+                            ));
+                        }
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "MATCHED_VARS" | "MATCHED_VARS_NAMES"
@@ -2968,6 +3088,7 @@ pub(super) fn compile(
                                 | MethodOperator::DetectXss
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
                                 | MethodOperator::Custom(_)
@@ -3022,8 +3143,9 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = (family == "GLOBAL"
-                            && target.selector.is_some_and(|name| !name.is_empty()))
+                        let supported = family == "GEO"
+                            || (family == "GLOBAL"
+                                && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
                                 !name.is_empty()
                                     && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
@@ -3359,7 +3481,9 @@ pub(super) fn compile(
                 if terminal_message.is_some() {
                     message = terminal_message;
                 }
-                if effective_deny {
+                if let Some(scope) = allow_scope {
+                    compiled_actions.push(RuleAction::Allow(scope));
+                } else if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if let Some(path) = redirect_path {
                     compiled_actions.push(RuleAction::Redirect { path, status });
@@ -3542,12 +3666,17 @@ pub(super) fn compile(
             let mut chain_tag_segment_lengths = vec![starter.tags.len()];
             let mut chain_message_seen = starter.message.is_some();
             let mut chain_logdata_seen = starter.logdata.is_some();
+            let mut member_metadata = crate::ChainMemberMetadata {
+                message: starter.message.clone(),
+                logdata: starter.logdata.clone(),
+            };
             let mut conditions = vec![RuleCondition::ChainMember {
                 condition: Box::new(starter.condition.clone()),
                 transformations: starter.transformations.clone(),
                 multi_match: starter.multi_match,
                 actions: starter.actions.clone(),
                 rule_id: starter.id,
+                metadata: member_metadata.clone(),
             }];
             let mut next_link = index;
             while rules
@@ -3602,12 +3731,19 @@ pub(super) fn compile(
                 }
                 chain_tag_segment_lengths.push(member.tags.len());
                 starter.tags.splice(0..0, member.tags.iter().cloned());
+                if member.message.is_some() {
+                    member_metadata.message.clone_from(&member.message);
+                }
+                if member.logdata.is_some() {
+                    member_metadata.logdata.clone_from(&member.logdata);
+                }
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
                     multi_match: member.multi_match,
                     actions: member.actions.clone(),
                     rule_id: member.id,
+                    metadata: member_metadata.clone(),
                 });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());

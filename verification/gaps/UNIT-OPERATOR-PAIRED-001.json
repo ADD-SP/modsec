@@ -1,0 +1,130 @@
+{
+  "id": "UNIT-OPERATOR-PAIRED-001",
+  "category": "verification_fault",
+  "status": "open_partial_actual_execution",
+  "task": "T-2788",
+  "discovery_sha": "da3a5173b552570f4a17e6f3c827643c5d0917cb",
+  "measured_sha": "2ef18ccc4c7dee1e9603a020d1b0114330500e57",
+  "scope": "All 3955 pinned original operator occurrences; bounded ordinary paired component/verifyCC-engine observations only",
+  "root_cause": "Prior residual subset had no actual native pairing; remaining post-init ByteRange component API, resource, capability and authorized execution gaps are not engine boolean disagreements.",
+  "expected": "Original ret and applicable original output/capture assertions unchanged; re_groups not consumed by native UNIT harness.",
+  "actual": {
+    "accounted": 3955,
+    "paired_boolean_agreement": 3917,
+    "paired_boolean_disagreement": 0,
+    "native_ret_pass": 3920,
+    "native_ret_held": 35,
+    "rust_ret_pass": 3917,
+    "rust_ret_held": 38,
+    "initialization_compared": 3692,
+    "declared_original_capture_assertions": 0,
+    "internal_re_groups_metadata": 25,
+    "historical_residuals": 126,
+    "historical_residuals_paired": 91,
+    "historical_residuals_held": 35
+  },
+  "evidence": {
+    "artifact": "462c6b7a-e8c2-4fd3-bd10-06a7bb74dee0",
+    "artifact_sha256": "e2abd2283ae89cf3612017d85342995cb6c7fa22a7a2e101dfdc9b19e3d05352",
+    "results_sha256": "84c03dc2568037a24b1de97d5d3c7d0cb4b492d4e548e930e82a52e9aaba4b8e",
+    "results_index": "replay/results.jsonl:source+position",
+    "source_snapshot": "sources.json",
+    "commands": "commands.log"
+  },
+  "exclusions": [
+    {
+      "source": "operators/validateByteRange.json",
+      "positions": [
+        1,
+        2,
+        3
+      ],
+      "reason": "Native init false and actual evaluation retained; Rust strict public initialization rejects; post-error public component unavailable"
+    },
+    {
+      "sources": [
+        "operators/rx.json",
+        "operators/rxGlobal.json"
+      ],
+      "positions": [
+        8,
+        11,
+        12
+      ],
+      "reason": "Security-language rather than ordinary functional data; never executed"
+    },
+    {
+      "source": "operators/pmFromFile.json",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "reason": "No admitted resource initialization context"
+    },
+    {
+      "source": "operators/geoLookup.json",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "reason": "Configured resource/engine support unavailable"
+    },
+    {
+      "sources": [
+        "operators/detectSQLi.json",
+        "operators/detectXSS.json"
+      ],
+      "positions": [
+        0,
+        1,
+        2
+      ],
+      "reason": "Security payload/operator scope excluded"
+    },
+    {
+      "source": "operators/verifyssn.json",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "reason": "Unsupported component at measured baseline"
+    },
+    {
+      "source": "operators/verifycpf.json",
+      "positions": [
+        0,
+        1,
+        2
+      ],
+      "reason": "Unsupported component at measured baseline"
+    },
+    {
+      "source": "operators/verifysvnr.json",
+      "positions": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "reason": "Unsupported component at measured baseline"
+    }
+  ],
+  "regression_commands": [
+    "verification/unit-replay/reproduce_operators.sh /tmp/unit-operators",
+    "python3 -m unittest discover -s verification/unit-replay -p test_paired_operators.py -v",
+    "cargo test --offline --locked -p modsec --test phase1 verify_cc"
+  ],
+  "next": "Independent review of current PR; retain remaining scope open. Reuse new checksum/geo implementations only on an integrated revision and within authorized inert scope.",
+  "report": "verification/unit-replay/PAIRED-OPERATORS.md",
+  "independent_verification": "pending"
+}

@@ -1,0 +1,14 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 4.85s
+     Running tests/rule_origin.rs (target/debug/build/modsec/548e5d6378f1415c/out/rule_origin-548e5d6378f1415c)
+
+running 4 tests
+test open_secaction_message::open_message_does_not_bypass_action_or_document_validation ... ok
+test open_secaction_message::complete_prefix_and_closed_quote_controls ... ok
+test open_secaction_message::ordinary_open_message_uses_physical_eof_and_available_outer_quote ... ok
+test open_secaction_message::original_bare_message_and_line_ending_variants ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 141 filtered out; finished in 0.01s
+

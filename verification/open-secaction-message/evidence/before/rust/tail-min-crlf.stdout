@@ -1,0 +1,37 @@
+load=1 ids=[252101]
+tx=1 method=HEAD
+stage=1
+result=Ok(Continue) fruit=Some("apple")
+log=RuleMessage { rule_id: 252101, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(-2147483648), audit_logging: None }
+stage=2
+result=Ok(Continue) fruit=Some("apple")
+stage=3
+result=Ok(Continue) fruit=Some("apple")
+stage=4
+result=Ok(Continue) fruit=Some("apple")
+stage=5
+result=Ok(Continue) fruit=Some("apple")
+tx=2 method=GET
+stage=1
+result=Ok(Continue) fruit=Some("apple")
+log=RuleMessage { rule_id: 252101, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(-2147483648), audit_logging: None }
+stage=2
+result=Ok(Continue) fruit=Some("apple")
+stage=3
+result=Ok(Continue) fruit=Some("apple")
+stage=4
+result=Ok(Continue) fruit=Some("apple")
+stage=5
+result=Ok(Continue) fruit=Some("apple")
+tx=3 method=HEAD
+stage=1
+result=Ok(Continue) fruit=Some("apple")
+log=RuleMessage { rule_id: 252101, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(-2147483648), audit_logging: None }
+stage=2
+result=Ok(Continue) fruit=Some("apple")
+stage=3
+result=Ok(Continue) fruit=Some("apple")
+stage=4
+result=Ok(Continue) fruit=Some("apple")
+stage=5
+result=Ok(Continue) fruit=Some("apple")

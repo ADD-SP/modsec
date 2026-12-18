@@ -388,6 +388,33 @@ class PairedReportTests(unittest.TestCase):
         report = paired_report.report(self.discovery, n, r)
         self.assertTrue(any(item.get("status") == "orphan" for item in report["streams"]["rust"]["rows"]))
         self.assertFalse(any(item["status"] == "compared" for item in report["comparisons"]))
+    def test_operator_cstr_v2_projection_binds_conversion_version_and_bytes(self):
+        cases = [("apple\0pear", "app\0le", b"apple", b"app"),
+                 (r"apple\x00pear", r"app\x00le", b"apple\0pear", b"app\\x00le"),
+                 ("", "", b"", b"")]
+        for raw_input, param, converted, literal_param in cases:
+            with self.subTest(raw_input=raw_input):
+                discovery = {"cases": [{"category": "operators", "source": "operators/fruit.json",
+                    "ordinal": 0, "sha256": "fruit-digest",
+                    "case": {"input": raw_input, "param": param, "ret": 1}}]}
+                row = {"id": "operators:operators/fruit.json#0", "category": "operators",
+                    "source": "operators/fruit.json", "ordinal": 0, "source_sha256": "fruit-digest",
+                    "expected_raw": 1, "expected": True, "observation": True, "assertion": "pass",
+                    "adapter_error": None, "effective_input_hex": converted.hex(),
+                    "effective_input_sha256": hashlib.sha256(converted).hexdigest(),
+                    "effective_param_hex": literal_param.hex(),
+                    "conversion_evidence": "unit_test_upstream_input_cstr_v2+utf8_param_cstr_v2"}
+                project = paired_report.project_outcomes.project
+                self.assertEqual(project(discovery, [row])[0]["status"], "comparable")
+                for corrupt in ({"conversion_evidence": "unknown"},
+                                {"effective_input_hex": b"wrong".hex()},
+                                {"effective_input_sha256": hashlib.sha256(b"wrong").hexdigest()},
+                                {"effective_param_hex": b"wrong".hex()}):
+                    self.assertEqual(project(discovery, [row | corrupt])[0]["status"], "unreliable")
+                if "\0" in raw_input:
+                    legacy = row | {"conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"}
+                    self.assertEqual(project(discovery, [legacy])[0]["status"], "unreliable")
+
     def test_producer_operator_rows_accept_converted_bytes_and_literal_param(self):
         cases = [(r"A\x41\u0042", "\u00e9", b"AA\x42", b"\xc3\xa9"),
                  (r"\x80", r"\x41", b"\x80", b"\\x41"),

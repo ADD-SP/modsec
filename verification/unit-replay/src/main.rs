@@ -1,12 +1,11 @@
-use modsec::operators::{IpMatch, NumericOperator, StringOperator};
-use modsec::phrase::PhraseMatcher;
-use modsec::regex::Regex;
-use modsec::validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding};
+use modsec::operators::IpMatch;
 use modsec::{Transformation, apply_transformations};
 use std::io::{self, BufRead};
 
 #[path = "factory_binding.rs"]
 mod factory_binding;
+mod operators;
+mod paired_operators;
 
 fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
     if !hex.len().is_multiple_of(2) {
@@ -27,6 +26,9 @@ fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
 
 fn process_line(line: &str) -> String {
     let fields: Vec<_> = line.split('\t').collect();
+    if fields.first() == Some(&"paired-operator") {
+        return paired_operators::process(&fields);
+    }
     if fields.len() == 3 && fields[0] == "component-ipMatch" {
         return match decode(fields[1]).and_then(|input| {
             let parameter = decode(fields[2])?;
@@ -43,8 +45,9 @@ fn process_line(line: &str) -> String {
             Err(error) => error.to_owned(),
         };
     }
-    if fields.len() == 2 && fields[0].starts_with("factory-transform-") {
-        let name = &fields[0][17..];
+    if fields.len() == 2
+        && let Some(name) = fields[0].strip_prefix("factory-transform-")
+    {
         return match decode(fields[1]).and_then(|input| {
             factory_binding::apply(name, &input).map_err(|_| "missing_factory_binding")
         }) {
@@ -110,72 +113,7 @@ fn process_line(line: &str) -> String {
             .map(|b| format!("{b:02x}"))
             .collect();
     }
-    let result = (|| -> Result<bool, &'static str> {
-        if fields.len() != 3 {
-            return Err("adapter_field_count");
-        }
-        let input = decode(fields[1])?;
-        let param = decode(fields[2])?;
-        Ok(match fields[0] {
-            "pm" => {
-                // @pm operand bytes are ASCII-whitespace-separated; keep each
-                // phrase byte-oriented instead of rejecting valid non-UTF-8.
-                PhraseMatcher::from_phrases(
-                    param
-                        .split(u8::is_ascii_whitespace)
-                        .filter(|phrase| !phrase.is_empty()),
-                )
-                .map_err(|_| "invalid_phrase_parameter")?
-                .is_match(&input)
-            }
-            "rx" => {
-                let pattern = std::str::from_utf8(&param).map_err(|_| "invalid_regex_parameter")?;
-                Regex::new(pattern)
-                    .map_err(|_| "invalid_regex_parameter")?
-                    .is_match(&input)
-                    .map_err(|_| "regex_match_error")?
-            }
-            "rxGlobal" => {
-                let pattern = std::str::from_utf8(&param).map_err(|_| "invalid_regex_parameter")?;
-                !Regex::new(pattern)
-                    .map_err(|_| "invalid_regex_parameter")?
-                    .captures_iter(&input)
-                    .map_err(|_| "regex_match_error")?
-                    .is_empty()
-            }
-            "unconditionalMatch" => true,
-            "ipMatch" => {
-                let parameter =
-                    std::str::from_utf8(&param).map_err(|_| "invalid_ipmatch_parameter")?;
-                IpMatch::parse(parameter)
-                    .map_err(|_| "invalid_ipmatch_parameter")?
-                    .evaluate(&input)
-            }
-            "validateByteRange" => ByteRange::parse(&param)
-                .map_err(|_| "invalid_byte_range_parameter")?
-                .matches(&input),
-            "validateUrlEncoding" => invalid_url_encoding(&input),
-            "validateUtf8Encoding" => invalid_utf8_encoding(&input),
-            "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
-            "contains" => StringOperator::Contains.evaluate(&input, &param),
-            "containsWord" => StringOperator::ContainsWord.evaluate(&input, &param),
-            "strmatch" => StringOperator::Strmatch.evaluate(&input, &param),
-            "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
-            "within" => StringOperator::Within.evaluate(&input, &param),
-            "streq" => StringOperator::Streq.evaluate(&input, &param),
-            "noMatch" => StringOperator::NoMatch.evaluate(&input, &param),
-            "eq" => NumericOperator::Eq.evaluate(&input, &param),
-            "gt" => NumericOperator::Gt.evaluate(&input, &param),
-            "ge" => NumericOperator::Ge.evaluate(&input, &param),
-            "lt" => NumericOperator::Lt.evaluate(&input, &param),
-            "le" => NumericOperator::Le.evaluate(&input, &param),
-            _ => return Err("not_supported_operator"),
-        })
-    })();
-    match result {
-        Ok(v) => format!("observed\t{}", u8::from(v)),
-        Err(e) => e.to_owned(),
-    }
+    operators::process(&fields)
 }
 
 fn main() {
