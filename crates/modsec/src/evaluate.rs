@@ -968,6 +968,8 @@ pub(super) fn request_headers(
         let mut updated_target_context = None;
         let mut has_target_updates = false;
         let mut query_round_captures = Vec::new();
+        let mut tx_selector_effect_order = Vec::new();
+        let mut tx_selector_plural_contexts = Vec::new();
         let mut ordinary_query_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_pattern_query_effects = false;
@@ -1201,6 +1203,7 @@ pub(super) fn request_headers(
                                 .get(*index)
                                 .is_some_and(|selector| selector.starts_with("TX:"))
                         });
+                        ordinary_query_capture_replay |= has_tx_target_updates && member_capture;
                         // SecRule operator operands for request variables may contain
                         // transaction macros just like TX-target operands. Expand at
                         // evaluation time so preceding rules' setvar actions are visible.
@@ -1251,7 +1254,27 @@ pub(super) fn request_headers(
                                 }
                                 _ => TransactionError::InvalidTxSelector(error.to_string()),
                             })?;
+                        // Native resolves each selector after the preceding selector's
+                        // ordinary TX effects. Plan those effects in an isolated state:
+                        // the real action scheduler still publishes every assignment once.
+                        let mut selector_state = has_tx_target_updates.then(|| state.clone());
+                        let mut selector_original_contexts = Vec::new();
                         for (selector_index, selector) in selectors.iter().enumerate() {
+                            let selector_context_start = leaf_matched_contexts.len();
+                            let selector_parameter = selector_state
+                                .as_ref()
+                                .map(|state| {
+                                    state.expand_operator_operand_with_request(
+                                        parameter.as_bytes(),
+                                        Some(request.method()),
+                                        request,
+                                        None,
+                                        matches!(operator, MethodOperator::String(_)),
+                                    )
+                                })
+                                .transpose()?;
+                            let operator_parameter =
+                                selector_parameter.as_deref().unwrap_or(operator_parameter);
                             if selector.eq_ignore_ascii_case("MATCHED_VAR")
                                 || selector.eq_ignore_ascii_case("MATCHED_VAR_NAME")
                             {
@@ -1582,20 +1605,23 @@ pub(super) fn request_headers(
                                         })
                                         .collect::<Vec<_>>()
                                 });
-                            // Startup ByMsg TX additions are transaction state, not request
-                            // collections. Snapshot bytes before evaluating/actions mutate TX;
-                            // keep the immutable request selector compilation unchanged.
+                            // Appended TX values see preceding selectors' effects, but each
+                            // selector keeps an owned value while its candidates execute.
                             let candidate_values = if let Some((family, name)) =
                                 selector.split_once(':')
                                 && family.eq_ignore_ascii_case("TX")
                                 && updated_target_indices.contains(&selector_index)
                             {
-                                state.get(name)?.map(|bytes| {
-                                    vec![crate::variables::Value {
-                                        key: None,
-                                        bytes: std::borrow::Cow::Owned(bytes.to_vec()),
-                                    }]
-                                })
+                                selector_state
+                                    .as_ref()
+                                    .unwrap_or(state)
+                                    .get(name)?
+                                    .map(|bytes| {
+                                        vec![crate::variables::Value {
+                                            key: None,
+                                            bytes: std::borrow::Cow::Owned(bytes.to_vec()),
+                                        }]
+                                    })
                             } else if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") {
                                 Some(vec![crate::variables::Value {
                                     key: None,
@@ -2136,6 +2162,7 @@ pub(super) fn request_headers(
                                             if member_capture
                                                 && matched
                                                 && (ordinary_query_effects
+                                                    || has_tx_target_updates
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
                                                     || standalone_query_value_pattern
@@ -2645,20 +2672,95 @@ pub(super) fn request_headers(
                                     }
                                 }
                             }
+                            if let Some(planning_state) = selector_state.as_mut() {
+                                let mut contexts: Vec<_> = leaf_matched_contexts
+                                    [selector_context_start..]
+                                    .iter()
+                                    .enumerate()
+                                    .map(|(index, context)| {
+                                        (selector_context_start + index, context)
+                                    })
+                                    .collect();
+                                let pattern = selector.split_once(':').is_some_and(|(_, key)| {
+                                    key.starts_with('/') && key.ends_with('/')
+                                });
+                                if !pattern && !updated_target_indices.contains(&selector_index) {
+                                    contexts.reverse();
+                                }
+                                if !updated_target_indices.contains(&selector_index) {
+                                    selector_original_contexts.extend(
+                                        contexts.iter().map(|(_, context)| (*context).clone()),
+                                    );
+                                }
+                                let plural = plural_metadata_match(&selector_original_contexts)
+                                    .or_else(|| {
+                                        contexts.first().map(|(_, context)| (*context).clone())
+                                    });
+                                planning_state.set_plural_matched(plural.clone());
+                                for (index, (value, name)) in contexts {
+                                    tx_selector_effect_order.push(index);
+                                    tx_selector_plural_contexts.push((index, plural.clone()));
+                                    if rule
+                                        .actions
+                                        .iter()
+                                        .any(|action| matches!(action, RuleAction::Capture))
+                                        && let Some((Some(ranges), Some(subject))) =
+                                            leaf_query_captures.get(index)
+                                    {
+                                        for (index, range) in ranges.iter().enumerate() {
+                                            if let Some(range) = range {
+                                                planning_state.set_bytes(
+                                                    &index.to_string(),
+                                                    subject[range.clone()].to_vec(),
+                                                )?;
+                                            }
+                                        }
+                                    }
+                                    planning_state.set_matched(value.clone(), name.clone());
+                                    for action in &rule.actions {
+                                        if let RuleAction::SetVar { expression } = action
+                                            && is_ordinary_tx_setvar(expression)
+                                        {
+                                            planning_state.apply_setvar_bytes_with_rule_revision(
+                                                expression,
+                                                Some((value.as_slice(), name.as_slice())),
+                                                Some(request.method()),
+                                                Some(request),
+                                                crate::state::AssignmentMacroContext {
+                                                    ordinary_rule: true,
+                                                    allow_rule_hyphen: true,
+                                                    rule_message: rule
+                                                        .message
+                                                        .as_deref()
+                                                        .map(str::as_bytes),
+                                                    rule_logdata: rule
+                                                        .logdata
+                                                        .as_deref()
+                                                        .map(str::as_bytes),
+                                                    rule_revision: rule
+                                                        .revision
+                                                        .as_deref()
+                                                        .map(str::as_bytes),
+                                                    rule_id: Some(rule.id),
+                                                    rule_severity: rule.severity.as_ref(),
+                                                    duration_start: Some(process_cpu_start),
+                                                },
+                                            )?;
+                                        }
+                                    }
+                                }
+                            }
                         }
                         // The measured native order is a TX-candidate effect, not
                         // operator traversal, retained singular match metadata, or
                         // host readback. Reverse effective contexts at this common
                         // aggregation point so compiled and fallback resolution
                         // share one projection without double-reversing readback.
+                        if has_tx_target_updates {
+                            original_target_contexts = selector_original_contexts;
+                        }
                         if !updated_target_indices.is_empty()
-                            && !(has_tx_target_updates
-                                && selectors.iter().enumerate().any(|(index, selector)| {
-                                    !updated_target_indices.contains(&index)
-                                        && selector.split_once(':').is_some_and(|(_, key)| {
-                                            key.starts_with('/') && key.ends_with('/')
-                                        })
-                                }))
+                            && !has_tx_target_updates
                             && same_keyed_query_contexts(&original_target_contexts)
                             && !chain_member
                             && !multi_match
@@ -2702,6 +2804,7 @@ pub(super) fn request_headers(
                             |(family, key)| family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                 && key.starts_with('/') && key.ends_with('/')));
                         if ordinary_keyed_query
+                            && !has_tx_target_updates
                             && !chain_member
                             && !multi_match
                             && !ordinary_name_pattern
@@ -4833,18 +4936,11 @@ pub(super) fn request_headers(
                     if end > action_index {
                         let mut candidate_contexts: Vec<_> =
                             matched_values.iter().enumerate().collect();
-                        // A query pattern enumerates repeated values in collection
-                        // order, whereas literal query lookup uses reverse occurrence
-                        // order. TX additions follow the original query candidates.
-                        let tx_updated_query_pattern = matches!(&rule.condition,
-                            RuleCondition::RequestVariables { selectors, updated_target_indices, .. }
-                                if selectors.iter().any(|selector| selector.starts_with("TX:"))
-                                    && selectors.iter().enumerate().filter(|(index, _)| !updated_target_indices.contains(index))
-                                        .all(|(_, selector)| selector.split_once(':').is_some_and(|(_, key)| key.starts_with('/') && key.ends_with('/'))));
-                        if tx_updated_query_pattern {
-                            let count =
-                                original_target_contexts.len().min(candidate_contexts.len());
-                            candidate_contexts[..count].reverse();
+                        if !tx_selector_effect_order.is_empty() {
+                            candidate_contexts = tx_selector_effect_order
+                                .iter()
+                                .map(|index| (*index, &matched_values[*index]))
+                                .collect();
                         }
                         if let Some(header) = header_projection {
                             if header.pattern {
@@ -4898,6 +4994,17 @@ pub(super) fn request_headers(
                     }
                 }
                 for (action, replay_context, candidate_index) in schedule {
+                    if !tx_selector_plural_contexts.is_empty() {
+                        let plural = candidate_index
+                            .and_then(|index| {
+                                tx_selector_plural_contexts
+                                    .iter()
+                                    .find(|(candidate, _)| *candidate == index)
+                                    .map(|(_, context)| context.clone())
+                            })
+                            .unwrap_or_else(|| plural_projection.clone());
+                        state.set_plural_matched(plural);
+                    }
                     // Match snapshots and contexts are reversed together, so duplicate
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.

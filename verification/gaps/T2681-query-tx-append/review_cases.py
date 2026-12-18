@@ -15,7 +15,7 @@ for key in ["0", "7leaf", "_leaf", "LeAf"]:
         cases.append((f"key-{len(cases)}", conf, "/plants?tree=birch"))
 for selector in ["tree", "/^tree$/"]:
     for leaf in ["maple", "birch"]:
-        for uri in ["/plants?tree=cedar&tree=maple&tree=cedar", "/plants?tree=birch"]:
+        for uri in ["/plants?tree=cedar&tree=maple&tree=cedar", "/plants?tree=maple&tree=cedar&tree=cedar", "/plants?tree=birch"]:
             conf = base.replace("ARGS_GET:tree", "ARGS_GET:" + selector)
             conf = conf.replace("TX.leaf=maple", f"TX.leaf={leaf}")
             # Each candidate appends its snapshot to a trace and then changes the
@@ -30,6 +30,16 @@ conf = base.replace("SecRule TX:hit", 'SecAction "id:268103,phase:1,pass,nolog,s
                     + base.splitlines()[2].replace("268101", "268104") + "\nSecRule TX:hit")
 conf += "SecRuleUpdateTargetByMsg plant-label TX:LeAf\n" * 2
 cases.append(("composed", conf, "/plants?tree=cedar&tree=maple&tree=cedar"))
+for selector in ["tree", "/^tree$/"]:
+    conf = base.replace("ARGS_GET:tree", "ARGS_GET:" + selector)
+    conf = conf.replace("setvar:TX.hit=+1,", "capture,setvar:TX.leaf=%{TX.1},setvar:TX.hit=+1,")
+    conf += "SecRuleUpdateTargetByMsg plant-label TX:LeAf\n" * 2
+    cases.append((f"capture-{selector == 'tree'}", conf, "/plants?tree=maple&tree=cedar&tree=cedar"))
+for selector in ["ARGS_GET:tree|ARGS_GET:flower", '"ARGS_GET:/./"']:
+    conf = base.replace("ARGS_GET:tree", selector)
+    conf = conf.replace("setvar:TX.hit=+1,", "setvar:TX.leaf=%{MATCHED_VARS},setvar:TX.hit=+1,")
+    conf += "SecRuleUpdateTargetByMsg plant-label TX:LeAf\n" * 2
+    cases.append((f"plural-{len(cases)}", conf, "/plants?tree=maple&tree=cedar&flower=cedar"))
 native, rust = [], []
 for name, conf, uri in cases:
     path = out / (name + ".conf")
@@ -38,6 +48,8 @@ for name, conf, uri in cases:
     b = subprocess.run(["target/debug/examples/query_tx_append", str(path), uri], check=True, capture_output=True, text=True).stdout
     native.append(name + " " + uri + "\n" + a)
     rust.append(name + " " + uri + "\n" + b)
+    (root / "native-review.txt").write_text("\n".join(native))
+    (root / "rust-review.txt").write_text("\n".join(rust))
     assert "LOAD 1" in a and "LOAD true" in b, (name, a, b)
     am = [line for line in a.splitlines() if line.startswith("MSG ")]
     bm = [line for line in b.splitlines() if line.startswith("MSG ")]

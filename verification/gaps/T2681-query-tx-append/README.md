@@ -1,6 +1,6 @@
 # T2681-QUERY-TX-APPEND-001
 
-Category: missing functionality. Status: confirmed; implementation and independent confirmation pending.
+Category: missing functionality. Status: implemented; independent confirmation pending.
 Discovery revision: `194a6a9220123d562d50b0b95897dc3f5bf896ce` (also the mounted T-2678 baseline).
 
 Fresh public-API clients and shared benign fixtures in this directory demonstrate that
@@ -27,8 +27,9 @@ The loader accepts positive literal ASCII identifier/numeric TX additions for
 ordinary positive ARGS_GET string/regex rules (including original query patterns).
 It preserves TX member spelling for metadata and resolves values case-insensitively
 from current transaction state. Request selector compilation and its exclusions are
-retained. TX bytes are snapshotted before action execution; the common evaluator
-applies the operator/transforms and ordinary TX assignment replay to every hit.
+retained. Each TX selector snapshots bytes after preceding selectors' ordinary
+TX effects; the common evaluator applies operators/transforms and assignment
+replay to every hit (see the review follow-up below).
 Appended hits determine singular match context; original hits determine retained
 plural context, falling back to the appended hit only when no original matched.
 Repeated original pattern occurrences retain their distinct action ordering.
@@ -84,3 +85,51 @@ Native primary message agrees with Rust, but subsequent TX readback ends in
 control `paired/006.conf` retains the converse association. The 16 exact differing
 rows are indexed in `differences.txt`. These controls have no effective update;
 no closure or general original-selector compatibility is claimed.
+
+## Review follow-up: selector-local TX effect visibility
+
+Category: semantic difference; status: implemented, independent confirmation pending.
+Counterexample endpoint: `6f6f19eb406a5bb1dd42f3d41ebfe7c4462fbb90`.
+Permanent witness: `review-cases/replay-8.conf`,
+`/plants?tree=cedar&tree=maple&tree=cedar`.
+The primary rule assigns `TX.leaf=birch` for each original hit and has two
+`TX:LeAf` additions. Native resolves each addition after earlier selector effects:
+the three original hits change leaf to birch, so neither addition matches.
+The initial Rust implementation prematurely copied maple into both additions
+and counted five hits. `rust-review-before.txt` preserves that failure against
+the native results (the replay-8 section of `native-review.txt`).
+
+The fix plans ordinary built-in TX assignments on an isolated transaction-state
+clone after each selector. Each appended selector reads the resulting state.
+Physical candidate ordering, captures and selector-local plural projections are
+retained for the real action scheduler, which publishes each assignment once.
+This replaces the cross-TX-specific pattern reversal with explicit selector
+effect order. No production native calls or new dependencies are introduced.
+Custom actions, registered assignment providers and non-TX setvar actions remain
+explicitly unsupported with this new cross-collection addition: they cannot be
+speculatively invoked without side effects. Other update paths are unchanged.
+
+`review_cases.py` runs 25 additional bounded ordinary configurations/transactions
+using the same fresh public API clients and verified pristine native library.
+All agree on ordered message labels/data and later TX-backed readback:
+numeric-only (`0`), leading-digit (`7leaf`), underscore and mixed-case TX members;
+same/case-variant assignment names; three repeated query hits in nonsymmetric
+orders; original hits followed by appended misses; original misses followed by
+an appended hit that changes the next addition; two original rules with a
+shared message, repeat additions and an intervening assignment; regex capture
+RHS effects; literal original unions and query patterns with plural RHS effects.
+The admitted TX key class is precisely nonempty ASCII `[A-Za-z0-9_]+`; lookup
+folds member case while match metadata retains the update spelling.
+An exploratory unquoted regex alternation fixture was rejected by both loaders;
+it was replaced with an ordinary all-key pattern before the final 25-case run,
+not counted as a passing transaction. No new compatibility claim outside this
+bounded scope, nor closure of the original-only residual, is made.
+
+Reproduce:
+
+```
+c++ verification/gaps/T2681-query-tx-append/native.cpp -o /tmp/t2681-native $(pkg-config --cflags --libs modsecurity)
+cargo build --locked -p modsec --example query_tx_append
+python3 verification/gaps/T2681-query-tx-append/review_cases.py
+cargo test --locked -p modsec --test target_update query_tx_append
+```

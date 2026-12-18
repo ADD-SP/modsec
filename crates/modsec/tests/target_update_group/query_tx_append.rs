@@ -205,3 +205,196 @@ fn query_pattern_tx_addition_preserves_repeated_original_metadata() {
         );
     }
 }
+
+#[test]
+fn query_tx_append_literal_key_class_and_case_lookup_match_native() {
+    // Native accepts numeric and leading-digit members as well as ordinary
+    // identifiers; lookup folds case, while metadata keeps the update spelling.
+    for key in ["0", "7leaf", "_leaf", "LeAf"] {
+        for assigned in [key.to_owned(), key.to_ascii_uppercase()] {
+            let config = BASE
+                .replace("TX.leaf=maple", &format!("TX.{assigned}=maple"))
+                .replace("%{TX.leaf}", &format!("%{{TX.{key}}}"))
+                + &format!("SecRuleUpdateTargetByMsg plant-label TX:{key}\n");
+            let rules = Engine.load(&config).unwrap();
+            let mut tx = rules.transaction(Request::with_uri(b"GET", b"/plants?tree=birch"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.tx_get(key).unwrap(), Some(b"maple".as_slice()));
+            assert_eq!(tx.tx_get("hit").unwrap(), Some(b"1".as_slice()));
+            assert_eq!(
+                tx.tx_get("name").unwrap(),
+                Some(format!("TX:{key}").as_bytes())
+            );
+            assert_eq!(tx.messages().len(), 2);
+            assert_eq!(
+                tx.messages()[1].logdata.as_deref(),
+                Some(format!("maple|1|TX:{key}|maple|TX:{key}|maple").as_str())
+            );
+        }
+    }
+}
+
+#[test]
+fn query_tx_append_resolves_after_prior_selector_assignments() {
+    for (selector, trace, value, plural) in [
+        ("tree", "/cedar/cedar/maple", "maple", "cedar"),
+        ("/^tree$/", "/maple/cedar/cedar", "cedar", "maple"),
+    ] {
+        let config = BASE
+            .replace("ARGS_GET:tree", &format!("ARGS_GET:{selector}"))
+            .replace(
+                "setvar:TX.hit=+1,",
+                "setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR},setvar:TX.leaf=birch,setvar:TX.hit=+1,",
+            )
+            .replace("logdata:'%{TX.leaf}|", "logdata:'%{TX.trace}|%{TX.leaf}|")
+            + "SecRuleUpdateTargetByMsg plant-label TX:LeAf\nSecRuleUpdateTargetByMsg plant-label TX:LeAf\n";
+        let rules = Engine.load(&config).unwrap();
+        for (uri, expected_trace, count, name, value, names, plural) in [
+            (
+                "/plants?tree=maple&tree=cedar&tree=cedar",
+                trace,
+                "3",
+                "ARGS_GET:tree",
+                value,
+                "ARGS_GET:tree",
+                plural,
+            ),
+            (
+                "/plants?tree=birch",
+                "/maple",
+                "1",
+                "TX:LeAf",
+                "maple",
+                "TX:LeAf",
+                "maple",
+            ),
+        ] {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.tx_get("trace").unwrap(), Some(expected_trace.as_bytes()));
+            assert_eq!(tx.tx_get("hit").unwrap(), Some(count.as_bytes()));
+            assert_eq!(tx.tx_get("leaf").unwrap(), Some(b"birch".as_slice()));
+            assert_eq!(tx.messages().len(), 2);
+            assert_eq!(
+                tx.messages()[1].logdata.as_deref(),
+                Some(
+                    format!("{expected_trace}|birch|{count}|{name}|{value}|{names}|{plural}")
+                        .as_str()
+                )
+            );
+        }
+    }
+}
+
+#[test]
+fn query_tx_append_replays_captures_before_next_selector_resolution() {
+    for (selector, value, plural) in [("tree", "maple", "cedar"), ("/^tree$/", "cedar", "maple")] {
+        let config = BASE
+            .replace("ARGS_GET:tree", &format!("ARGS_GET:{selector}"))
+            .replace(
+                "setvar:TX.hit=+1,",
+                "capture,setvar:TX.leaf=%{TX.1},setvar:TX.hit=+1,",
+            )
+            + "SecRuleUpdateTargetByMsg plant-label TX:LeAf\nSecRuleUpdateTargetByMsg plant-label TX:LeAf\n";
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(
+            b"GET",
+            b"/plants?tree=maple&tree=cedar&tree=cedar",
+        ));
+        tx.process_request_headers().unwrap();
+        for key in ["leaf", "1", "value"] {
+            assert_eq!(
+                tx.tx_get(key).unwrap(),
+                Some(value.as_bytes()),
+                "{selector} {key}"
+            );
+        }
+        assert_eq!(tx.tx_get("hit").unwrap(), Some(b"5".as_slice()));
+        assert_eq!(
+            tx.messages()[1].logdata.as_deref(),
+            Some(format!("{value}|5|TX:LeAf|{value}|ARGS_GET:tree|{plural}").as_str())
+        );
+    }
+}
+
+#[test]
+fn query_tx_append_multiple_rules_take_fresh_transaction_snapshots() {
+    let config = BASE.replace(
+        "SecRule TX:hit",
+        &format!(
+            "SecAction \"id:268103,phase:1,pass,nolog,setvar:TX.leaf=cedar\"\n{}\nSecRule TX:hit",
+            BASE.lines().nth(2).unwrap().replace("268101", "268104")
+        ),
+    ) + "SecRuleUpdateTargetByMsg plant-label TX:LeAf\nSecRuleUpdateTargetByMsg plant-label TX:LeAf\n";
+    let rules = Engine.load(&config).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/plants?tree=cedar&tree=maple&tree=cedar",
+    ));
+    tx.process_request_headers().unwrap();
+    let messages: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| {
+            (
+                message.rule_id,
+                message.message.as_deref(),
+                message.logdata.as_deref(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        messages,
+        [
+            (
+                268101,
+                Some("plant-label"),
+                Some("TX:LeAf|maple|ARGS_GET:tree|cedar")
+            ),
+            (
+                268104,
+                Some("plant-label"),
+                Some("TX:LeAf|cedar|ARGS_GET:tree|cedar")
+            ),
+            (
+                268102,
+                Some("readback"),
+                Some("cedar|10|TX:LeAf|cedar|ARGS_GET:tree|cedar")
+            ),
+        ]
+    );
+    assert_eq!(tx.tx_get("hit").unwrap(), Some(b"10".as_slice()));
+}
+
+#[test]
+fn query_tx_append_selector_local_plural_snapshots_feed_later_tx() {
+    for (selector, value) in [
+        ("ARGS_GET:tree|ARGS_GET:flower", "cedar"),
+        ("\"ARGS_GET:/./\"", "maple"),
+    ] {
+        let config = BASE.replace("ARGS_GET:tree", selector).replace(
+            "setvar:TX.hit=+1,",
+            "setvar:TX.leaf=%{MATCHED_VARS},setvar:TX.hit=+1,",
+        ) + "SecRuleUpdateTargetByMsg plant-label TX:LeAf\nSecRuleUpdateTargetByMsg plant-label TX:LeAf\n";
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(
+            b"GET",
+            b"/plants?tree=maple&tree=cedar&flower=cedar",
+        ));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("leaf").unwrap(), Some(value.as_bytes()));
+        assert_eq!(tx.tx_get("hit").unwrap(), Some(b"5".as_slice()));
+        assert_eq!(
+            tx.messages()[1].logdata.as_deref(),
+            Some(format!("{value}|5|TX:LeAf|{value}|ARGS_GET:tree|{value}").as_str())
+        );
+    }
+    // Only ordinary built-in TX assignments can be planned without invoking
+    // extension callbacks or committing unrelated persistent collection effects.
+    let config = BASE.replace("setvar:TX.name=", "setvar:RESOURCE.name=")
+        + "SecRuleUpdateTargetByMsg plant-label TX:LeAf\n";
+    assert_eq!(
+        Engine.load(&config).unwrap_err().kind(),
+        LoadErrorKind::Unsupported
+    );
+}

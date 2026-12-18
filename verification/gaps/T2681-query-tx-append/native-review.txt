@@ -60,3 +60,112 @@ LOAD 1
 PHASE 1
 MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
 MSG readback|/cedar/maple/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+
+replay-9 /plants?tree=maple&tree=cedar&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|ARGS_GET:tree|maple|ARGS_GET:tree|cedar
+MSG readback|/cedar/cedar/maple|birch|3|ARGS_GET:tree|maple|ARGS_GET:tree|cedar
+
+replay-10 /plants?tree=birch
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|TX:LeAf|maple|TX:LeAf|maple
+MSG readback|/maple|birch|1|TX:LeAf|maple|TX:LeAf|maple
+
+replay-11 /plants?tree=cedar&tree=maple&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+MSG readback|/cedar/maple/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+
+replay-12 /plants?tree=maple&tree=cedar&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|ARGS_GET:tree|maple|ARGS_GET:tree|cedar
+MSG readback|/cedar/cedar/maple|birch|3|ARGS_GET:tree|maple|ARGS_GET:tree|cedar
+
+replay-13 /plants?tree=birch
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+
+replay-14 /plants?tree=cedar&tree=maple&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+MSG readback|/cedar/maple/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+
+replay-15 /plants?tree=maple&tree=cedar&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+
+replay-16 /plants?tree=birch
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|TX:LeAf|maple|TX:LeAf|maple
+MSG readback|/maple|birch|1|TX:LeAf|maple|TX:LeAf|maple
+
+replay-17 /plants?tree=cedar&tree=maple&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+MSG readback|/cedar/maple/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+
+replay-18 /plants?tree=maple&tree=cedar&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+
+replay-19 /plants?tree=birch
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+
+composed /plants?tree=cedar&tree=maple&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|TX:LeAf|maple|ARGS_GET:tree|cedar
+MSG plant-label|TX:LeAf|cedar|ARGS_GET:tree|cedar
+MSG readback|cedar|10|TX:LeAf|cedar|ARGS_GET:tree|cedar
+
+capture-True /plants?tree=maple&tree=cedar&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|TX:LeAf|maple|ARGS_GET:tree|cedar
+MSG readback|maple|5|TX:LeAf|maple|ARGS_GET:tree|cedar
+
+capture-False /plants?tree=maple&tree=cedar&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|TX:LeAf|cedar|ARGS_GET:tree|maple
+MSG readback|cedar|5|TX:LeAf|cedar|ARGS_GET:tree|maple
+
+plural-23 /plants?tree=maple&tree=cedar&flower=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|TX:LeAf|cedar|ARGS_GET:tree|cedar
+MSG readback|cedar|5|TX:LeAf|cedar|ARGS_GET:tree|cedar
+
+plural-24 /plants?tree=maple&tree=cedar&flower=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|TX:LeAf|maple|ARGS_GET:tree|maple
+MSG readback|maple|5|TX:LeAf|maple|ARGS_GET:tree|maple
