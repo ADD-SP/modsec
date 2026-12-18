@@ -36,7 +36,10 @@ peg::parser! {
         // A slash-delimited name regex owns its interior, including target
         // separators such as `|`; escaped slashes do not terminate it.
         rule regex_selector() = !("/*" / "//") "/" (("\\" [_]) / (!"/" [_]))+ "/"
-        rule selector() = regex_selector() / ("'" (!"'" [_])* "'") / ("\"" (!"\"" [_])* "\"") / (!("'" / "\"") !("|" / "," / " " / "\t" / "\r" / "\n") [_])+
+        // XML selectors are XPath-like paths; embedded colons denote
+        // namespace-qualified element names, not another target separator.
+        rule xpath_selector() = "/" (! ("|" / "," / " " / "\t" / "\r" / "\n") [_])+
+        rule selector() = xpath_selector() / regex_selector() / ("'" (!"'" [_])* "'") / ("\"" (!"\"" [_])* "\"") / (!("'" / "\"") !("|" / "," / " " / "\t" / "\r" / "\n") [_])+
         rule target() -> (usize, usize) = ws() start:position!() "!"? word() (":" selector())? end:position!() ws() { (start, end) }
         pub rule list() -> Vec<(usize, usize)> = ws() first:target() rest:( ("|" next:target() { next }) / ("," ![' ' | '\t' | '\r' | '\n'] next:target() { next }) )* ws() ![_] { let mut v = vec![first]; v.extend(rest); v }
     }
