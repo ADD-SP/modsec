@@ -1,17 +1,13 @@
 warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
 warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
    Compiling modsec v0.1.0 (/workspace/crates/modsec)
-error: functions used as tests can not have any arguments
-  --> crates/modsec/tests/target_update_group/combined_args_append.rs:20:1
-   |
-20 | / fn compare_matrix(variants: bool) {
-21 | |     let root = concat!(
-22 | |         env!("CARGO_MANIFEST_DIR"),
-23 | |         "/../../verification/combined-args-append/"
-...  |
-85 | | }
-   | |_^
+    Finished `test` profile [unoptimized] target(s) in 2.89s
+     Running tests/target_update.rs (target/debug/build/modsec/c557fd4250c75648/out/target_update-c557fd4250c75648)
 
-warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
-warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
-error: could not compile `modsec` (test "target_update") due to 1 previous error
+running 3 tests
+test combined_args_append::combined_args_append_empty_update_is_rejected ... ok
+test combined_args_append::combined_args_append_native_parity ... ok
+test combined_args_append::combined_args_append_plural_and_effect_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 125 filtered out; finished in 0.04s
+

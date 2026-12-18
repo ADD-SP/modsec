@@ -4643,7 +4643,7 @@ pub(super) fn request_headers(
             .then(|| tx_regex_matches.last().cloned())
             .flatten()
         });
-            // Appended targets do not turn an original query pattern into a
+            // Appended targets do not turn an original query collection into a
             // scalar lookup. Retain its final successful dictionary candidate for
             // text expansion, independently of the first condition context and
             // per-candidate TX replay. A successful appended target still wins.
@@ -4655,7 +4655,9 @@ pub(super) fn request_headers(
                     if !updated_target_indices.is_empty()
                         && selectors.iter().enumerate()
                             .filter(|(index, _)| !updated_target_indices.contains(index))
-                            .all(|(_, selector)| selector.split_once(':').is_some_and(|(family, key)|
+                            .all(|(_, selector)| (selector.eq_ignore_ascii_case("ARGS")
+                                && request.form_arguments().is_none())
+                                || selector.split_once(':').is_some_and(|(family, key)|
                                 (family.eq_ignore_ascii_case("ARGS_GET")
                                     || (family.eq_ignore_ascii_case("ARGS")
                                         && request.form_arguments().is_none()))

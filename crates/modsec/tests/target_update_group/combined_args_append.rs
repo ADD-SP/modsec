@@ -27,7 +27,10 @@ fn compare_matrix(variants: bool) {
         "inputs/uris.txt"
     };
     let uris = std::fs::read_to_string(format!("{root}{uri_file}")).unwrap();
-    for family in ["ARGS", "ARGS_GET"] {
+    for family in ["ARGS", "ARGS_GET", "ARGS-bare"] {
+        if variants && family == "ARGS-bare" {
+            continue;
+        }
         for update in ["none", "literal", "pattern"] {
             let config = if variants {
                 format!("{family}-{update}")
@@ -35,7 +38,7 @@ fn compare_matrix(variants: bool) {
                 format!("{family}-1-{update}")
             };
             let input_dir = if variants { "variants" } else { "inputs" };
-            let output_dir = if variants { "variants" } else { "before" };
+            let output_dir = if variants { "variants" } else { "after" };
             let source =
                 std::fs::read_to_string(format!("{root}{input_dir}/{config}.conf")).unwrap();
             let native =

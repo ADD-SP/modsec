@@ -79,3 +79,22 @@ safe context projection/scheduling predicates over existing owned/borrowed
 values. Existing regex selection/operator calls and their input/lifetime
 contracts are unchanged; no additional FFI entry point or ownership path.
 Affected unsafe/FFI object inventory: none. Ordinary tests are not a safety proof.
+
+## Integrated verification
+
+Main 4bff7b2dfb254bfbd2fd28c54f1949606c565c62 was integrated cleanly after
+the initial baseline reproduction. The before/ files remain baseline evidence.
+after/ is freshly rerun with the fixed integrated evaluator; variants/ Rust
+outputs were refreshed after the appended-pattern physical-name repair.
+The baseline and fixed query gates have the same source-candidate path.
+Missing-update error is also measured through both public loaders.
+compare.py checks the query outputs and the loader error; form differences are
+explicitly excluded and separately registered, not counted as successes.
+
+Additional bare combined ARGS controls exposed the same retained-context gate
+when an absent target is appended: TX effects were already correct, but retained
+text stayed on the first successful field. The retained dictionary projection
+also covers that bare collection; all three bare none/literal/pattern controls
+are kept in the permanent matrix. Query phase-two pattern and body paths remain
+outside this phase-one repair. Missing-update native output starts with an
+empty line; the rejection check trims leading whitespace, not error content.

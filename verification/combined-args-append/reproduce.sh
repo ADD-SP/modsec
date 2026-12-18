@@ -6,9 +6,10 @@ work=${WORK:-/tmp/combined-probe}
 out=${OUT:-$root/after}
 mkdir -p "$work/src" "$out"
 cp "$root/client.rs" "$work/src/main.rs"
+cp "$root/client.Cargo.lock" "$work/Cargo.lock"
 printf '[package]\nname="combined-probe"\nversion="0.0.0"\nedition="2024"\n[dependencies]\nmodsec={path="%s/crates/modsec"}\n' "$PWD" > "$work/Cargo.toml"
 # Reuses the inherited Cargo settings; no Cargo target/cache overrides.
-cargo build --manifest-path "$work/Cargo.toml" --offline
+cargo build --manifest-path "$work/Cargo.toml" --locked --offline
 g++ "$root/native.cpp" $(pkg-config --cflags --libs modsecurity) -o "$work/native"
 mapfile -t uris < "$root/inputs/uris.txt"
 for f in "$root"/inputs/*.conf; do
