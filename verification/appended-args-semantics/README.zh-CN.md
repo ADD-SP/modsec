@@ -175,3 +175,24 @@ message_logging 断言失败：测试仍要求拒绝主线已支持的 ctl:ruleE
 --test message_logging --locked --offline ctl_rule_engine`，四项通过。
 workspace 剩余、示例、fmt、Clippy 等待下一作业，不能继承为通过。全部既有
 OPEN/HELD 范围（含隔离用例精确关联及新 head 独立审查）保持不变。
+
+### 集成检查完成
+
+在 `6c049c841433be7563d59a0569a579b1c24d7c10`，任务
+`job-0000000000004873` 的四项检查均以 0 退出，沿用 Cargo 设置，锁定且离线：
+
+- `cargo test --workspace --locked --offline`：通过；原始日志
+  `4dbdb003-0ab5-4c68-a834-fca30875b503`。
+- `cargo run -p modsec --example three_transactions --locked --offline`：通过；
+  日志 `29420144-2419-4687-b5ae-bd48756984fe`。
+- `cargo +nightly fmt --all -- --check`：通过；空日志
+  `363cc4ae-8f6e-4e9f-a47b-34bd49aa7783`。
+- `cargo clippy -p modsec --all-targets --locked --offline -- -D warnings`：通过；
+  日志 `7b96198f-a746-44d0-bcc6-d770eaa06077`。
+
+命令档案 `d1306163-9f37-4fe0-9f8b-4a4b80136bf7`；退出状态档案
+`30f7f81e-0200-443e-b5f1-be6f80bad637`。仅替代上文待运行检查。干净构建证据
+仍适用（其后代码差异仅为上述两个项目自编能力测试断言）。本次仅更新记录，
+不改代码、测试或配置。实际主线刷新仍为
+`805fc99e3aa21e535d4261e0041a30a066767040`。当前完整版本的独立审查、
+原始反例关联及适用 Safety 放行仍为 HELD，不覆盖先前独立结论。

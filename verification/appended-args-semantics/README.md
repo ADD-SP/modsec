@@ -319,3 +319,27 @@ reconciliation (initial scratch Request constructor byte/string type error
 corrected before this run). Workspace remainder, example, fmt and Clippy are
 pending the next job; not passed by inheritance. All prior OPEN/HELD scopes,
 including exact isolated-case linkage and independent new-head review, remain.
+
+### Completed integrated checks
+
+At `6c049c841433be7563d59a0569a579b1c24d7c10`, job
+`job-0000000000004873` completed all four checks with exit 0, inherited Cargo
+settings, locked/offline dependencies (formatting uses installed nightly):
+
+- `cargo test --workspace --locked --offline`: PASS, raw log
+  `4dbdb003-0ab5-4c68-a834-fca30875b503`.
+- `cargo run -p modsec --example three_transactions --locked --offline`: PASS,
+  raw log `29420144-2419-4687-b5ae-bd48756984fe`.
+- `cargo +nightly fmt --all -- --check`: PASS, empty log
+  `363cc4ae-8f6e-4e9f-a47b-34bd49aa7783`.
+- `cargo clippy -p modsec --all-targets --locked --offline -- -D warnings`:
+  PASS, raw log `7b96198f-a746-44d0-bcc6-d770eaa06077`.
+
+Command archive `d1306163-9f37-4fe0-9f8b-4a4b80136bf7`; step exit status archive
+`30f7f81e-0200-443e-b5f1-be6f80bad637`. These replace only the pending checks
+above; source clean-build evidence remains applicable (subsequent source delta
+is solely the two project-test capability assertions described above). This
+ledger-only update does not change code, tests or configuration. Actual main
+refresh still reports `805fc99e3aa21e535d4261e0041a30a066767040`.
+Independent exact-head review, original-case linkage and applicable Safety
+closure remain HELD; no earlier independent conclusion is overwritten.
