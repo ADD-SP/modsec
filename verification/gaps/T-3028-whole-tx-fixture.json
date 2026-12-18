@@ -12,13 +12,13 @@
   "evidence": ["../ordinary-directive/record-rules.conf (immutable T-3020 checkout)", "../ordinary-directive/native-load.out (native 3.0.17 load result)", "cargo test -p modsec --locked --test label_semantics whole_tx_actual_record_rules_fixture -- --nocapture"],
   "verification": {
     "implementer": true,
-    "sha": "PENDING_CHECKPOINT",
+    "sha": "fe44bdd6a010947dff0fe357d0b27bd5e4006009",
     "commands": [
       "cargo test -p modsec --locked --test label_semantics whole_tx_actual_record_rules_fixture -- --nocapture",
       "cargo test -p modsec --locked --test label_semantics whole_tx -- --nocapture",
       "c++ /opt/tasks/T-3020/verification/ordinary-directive/native-load.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t3028-native; /tmp/t3028-native /opt/tasks/T-3020/verification/ordinary-directive/{record-rules,minimal,lowercase,reset,none,pass-log}.conf"
     ],
-    "results": "The targeted new regression passed (1 test). Native loader identified ModSecurity v3.0.17 and accepted the original fixture (result=2, empty error); all five controls also loaded (result=1). The Rust production API accepted the original fixture. Full whole-TX suite, clean build, paired semantic comparisons, and independent integrated verification remain pending."
+    "results": "The targeted new regression passed (1 test); the whole_tx-filtered label_semantics suite passed (6 tests); request_fields passed (177 tests). Nightly fmt check and targeted all-target Clippy with -D warnings passed. A clean isolated cargo build -p modsec --locked passed. The native loader identified ModSecurity v3.0.17 and accepted the original fixture (result=2, empty error); all five controls also loaded (result=1). The Rust public API accepted the original fixture. Existing coverage addresses transformed values, empty collections, error inputs, and separate POST/GET/POST isolation. This does not claim the original harness's complete native/Rust transaction results are equivalent; independent integrated verification remains pending."
   },
   "limits": "The original fixture's successful loading is confirmed on both public APIs. This does not close T2474-001 and does not establish parity for all transformations, count references, error paths, transaction resets, or whole-TX collection order. Existing focused Rust regressions cover those axes but this task's new exact-fixture run only establishes acceptance and safe empty/populated execution. No unsafe/FFI source was modified."
 }
