@@ -156,3 +156,10 @@ clock/identity/native helpers called by transaction setup are unchanged; the
 new scan does not change their contracts or ordering relative to host state.
 No affected section-6.4 object requiring dedicated Safety/second FFI review is
 identified. This inventory is not an unsafe safety proof or waiver.
+
+## Integrated follow-up
+
+See [COMPOSITION.md](COMPOSITION.md) for the integrated revision, new grouped
+regression, refreshed paired observations and explicitly preserved baseline
+mode-test failures. Its current results supersede historical assertion counts
+only for that newer revision.
