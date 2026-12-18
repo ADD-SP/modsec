@@ -207,12 +207,45 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
     status='complete' if expected and len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
-    stage_rows=[stage for row in rows for stage in
-                (row.get('report',{}).get('observations',[]) if isinstance(row.get('report'),dict) else [])]
+    # Accounting consumes only rows attributable to the selected inventory
+    # identity and a report bound to this manifest/source. Raw child output is
+    # retained above, but malformed/duplicate identities cannot inflate totals.
+    attributed=[]
+    for batch_row in rows:
+        report=batch_row.get('report')
+        if (not isinstance(report,dict) or report.get('manifest',{}).get('sha256') != digest
+                or report.get('source',{}).get('path') != batch_row['source_path']
+                or report.get('source',{}).get('ordinal') != batch_row['ordinal']
+                or report.get('source',{}).get('sha256') != batch_row.get('source_sha256')):
+            continue
+        source_entry=next((f for f in inventory.get('files',[]) if f.get('path')==batch_row['source_path']),None)
+        if not source_entry: continue
+        tests=source_entry.get('tests',[])
+        ordinal=batch_row['ordinal']
+        if ordinal < 0 or ordinal >= len(tests): continue
+        expected_stages=tests[ordinal].get('stages',[])
+        observations=report.get('observations',[])
+        if not isinstance(observations,list): continue
+        seen_stage_indices=set()
+        for stage in observations:
+            ident=stage.get('identity') if isinstance(stage,dict) else None
+            if not isinstance(ident,dict): continue
+            index=ident.get('stage_ordinal')
+            if (not isinstance(index,int) or isinstance(index,bool) or index < 0
+                    or index >= len(expected_stages) or index in seen_stage_indices): continue
+            expected_identity=expected_stages[index].get('identity')
+            if (ident.get('path') != batch_row['source_path']
+                    or ident.get('sha256') != batch_row.get('source_sha256')
+                    or ident.get('ordinal') != ordinal
+                    or (expected_identity is not None and ident != expected_identity)):
+                continue
+            seen_stage_indices.add(index)
+            attributed.append(stage)
+    stage_rows=attributed
     paired_actual=sum(isinstance(s.get('rust'),dict) and isinstance(s.get('native'),dict)
-                      for s in stage_rows if isinstance(s,dict))
-    actual_by_side={side:sum(isinstance(s,dict) and isinstance(s.get(side),dict)
-                              for s in stage_rows) for side in ('rust','native')}
+                      for s in stage_rows)
+    actual_by_side={side:sum(isinstance(s.get(side),dict) for s in stage_rows)
+                    for side in ('rust','native')}
     side_assertions={side:{'pass':0,'fail':0,'missing':0} for side in ('rust','native')}
     for stage in stage_rows:
         assertions=stage.get('original_assertions',{}) if isinstance(stage,dict) else {}
@@ -227,7 +260,9 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                     else: side_assertions[side]['missing']+=1
     accounting={'distinct_actual_executions_by_side':actual_by_side,
         'distinct_actual_paired_executions':paired_actual,
-        'evidence_complete_stages':sum(isinstance(s,dict) and s.get('evidence_complete') is True for s in stage_rows),
+        'evidence_complete_stages':sum(isinstance(s,dict) and s.get('evidence_complete') is True
+                                       and attributable_assertions(s,s['identity']['stage_ordinal'])
+                                       for s in stage_rows),
         'original_assertions_by_side':side_assertions,
         'behavioral_agreements':sum(isinstance(s,dict) and s.get('observable_results_equal') is True for s in stage_rows),
         'behavioral_disagreements':sum(isinstance(s,dict) and s.get('observable_results_equal') is False

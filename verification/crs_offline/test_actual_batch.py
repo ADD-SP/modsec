@@ -79,6 +79,8 @@ class ActualBatchTests(unittest.TestCase):
   with patch.object(actual_batch.subprocess,'run',invoke):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'badassert',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete')
+  self.assertEqual(r['accounting']['distinct_actual_paired_executions'],0)
+  self.assertEqual(r['accounting']['evidence_complete_stages'],0)
  def test_phase_disagreement_with_equal_ids_is_reliable_and_not_compatible(self):
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
