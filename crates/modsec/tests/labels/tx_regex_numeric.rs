@@ -535,6 +535,32 @@ fn negated_pattern_selected_tx_regex_matches_a_concrete_nonmatching_value() {
 }
 
 #[test]
+fn negated_pattern_selected_tx_regex_capture_probe_fruit() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9300,phase:1,pass,nolog,setvar:TX.fruit_apple=apple,setvar:TX.fruit_pear=pear\"\n",
+        "SecRule TX:/^fruit_/ \"!@rx ^(kiwi)$\" \"id:9301,phase:1,pass,log,capture,msg:'negated selector',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}|%{TX.0}|%{TX.1}',setvar:TX.selected=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule TX:1 \"@streq kiwi\" \"id:9302,phase:2,pass,log,msg:'capture witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+        "SecRule TX:selected \"@streq TX:fruit_pear\" \"id:9303,phase:2,pass,log,msg:'selected witness'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:fruit_pear|pear||")
+    );
+    assert_eq!(
+        tx.tx_get("selected").unwrap(),
+        Some(b"TX:fruit_pear".as_slice())
+    );
+    assert_eq!(tx.tx_get("1").unwrap(), None);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[1].rule_id, 9303);
+}
+
+#[test]
 fn pattern_selected_tx_regex_without_capture_preserves_previous_capture() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
