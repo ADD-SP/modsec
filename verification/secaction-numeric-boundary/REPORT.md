@@ -116,3 +116,29 @@ span. Existing detector foreign declarations `detector::modsec_detect_sqli` and
 these wrappers; no pointer, lifetime, concurrency, generic bound or foreign
 contract changes. There are no new, modified or indirectly affected unsafe
 objects identified. Independent exact-head scope assessment remains required.
+
+## Integration follow-up (2026-12-18)
+
+Merged main `7dc9c0ff8` at `cfa8ecd9db6e71bcd8521133d0c823ea92caabaf`,
+retaining all additive message_logging modules. Job `job-0000000000004745`
+at that exact checkpoint attempted these checks separately:
+
+- `cargo test -p modsec --test phase1 regex_ --locked`: compile failure; no tests ran.
+- `cargo test -p modsec --lib --test message_logging --test default_action_groups --test rule_origin --test phase1 --locked`: compile failure; no tests ran.
+- `cargo build -p modsec --locked`: compile failure.
+- `cargo clippy -p modsec --all-targets --locked -- -D warnings`: compile failure.
+- `cargo +nightly fmt --all -- --check`: module ordering difference after merge;
+  corrected and rerun successfully at `87bedba8751b6a7cddba05485862bd38cd748571`.
+- `bash verification/secaction-numeric-boundary/reproduce.sh /tmp/t2683`:
+  Rust client compilation failed; no new comparison conclusion.
+
+The compilation failures are E0308 at lib.rs:8061/8065: the disabled-inspection
+multipart path matches Result, while `multipart::parse_with_headers` now returns
+`MultipartParse`. Both incompatible pieces are already present together in
+main `7dc9c0ff8`; this numeric-boundary delta does not modify that path. The
+integration regression was reported to Driver for the multipart owner, rather
+than making an unrelated body-processing change here. Compile log artifact:
+`bb10b331-69f3-488b-bafc-69ef0feb9b1d`; all separate outcomes are retained by
+that job. Earlier successful checks remain historical, not green evidence for
+the integrated revision. Merge remains blocked pending baseline correction and
+affected reruns. No new clean-build success is claimed for this integration.
