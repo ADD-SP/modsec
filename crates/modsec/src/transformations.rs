@@ -223,6 +223,56 @@ mod prepared_extension_tests {
         assert!(native_change_status(&ordinary, b"ABC", b"abc"));
     }
 
+    #[test]
+    fn observed_status_comes_from_invoked_native_transformations() {
+        use Transformation::*;
+        let cases: &[(&[u8], Transformation, &[u8], bool)] = &[
+            (b"AbC", Lowercase, b"abc", true),
+            (b"abc", Lowercase, b"abc", false),
+            (b"  leaf  ", Trim, b"leaf", true),
+            (b"leaf", Trim, b"leaf", false),
+            (b"FERN", CmdLine, b"fern", false),
+            (b"leaf", Length, b"4", true),
+        ];
+        for &(input, transformation, expected, status) in cases {
+            let prepared = [PreparedTransformation::BuiltIn(transformation)];
+            let mut observation: Option<(Vec<u8>, Vec<u8>, bool)> = Option::None;
+            let output = apply_prepared_sequence_observed(
+                input,
+                &prepared,
+                Option::None,
+                |_, _, before, after, changed| {
+                    observation = Some((before.to_vec(), after.to_vec(), changed));
+                },
+            )
+            .unwrap();
+            assert_eq!(output.as_ref(), expected);
+            assert_eq!(
+                observation,
+                Some((input.to_vec(), expected.to_vec(), status))
+            );
+        }
+    }
+
+    #[test]
+    fn multimatch_status_controls_actual_round_emission_and_keeps_outputs() {
+        use Transformation::*;
+        let transforms = [Lowercase, Lowercase, Length, ParityZero7bit]
+            .into_iter()
+            .map(PreparedTransformation::BuiltIn)
+            .collect::<Vec<_>>();
+        let rounds =
+            prepared_multimatch_rounds_with_map(b"leaf", &transforms, Option::None).unwrap();
+        assert_eq!(rounds, [b"leaf".to_vec(), b"4".to_vec(), b"4".to_vec()]);
+        let transforms = [CmdLine, Uppercase]
+            .into_iter()
+            .map(PreparedTransformation::BuiltIn)
+            .collect::<Vec<_>>();
+        let rounds =
+            prepared_multimatch_rounds_with_map(b"FERN", &transforms, Option::None).unwrap();
+        assert_eq!(rounds, [b"FERN".to_vec(), b"FERN".to_vec()]);
+    }
+
     #[derive(Debug)]
     struct Prefix;
     impl crate::extension::Transformation for Prefix {
@@ -1847,7 +1897,8 @@ mod tests {
             PreparedTransformation::BuiltIn(Transformation::Lowercase),
             PreparedTransformation::Custom(Arc::new(Failure)),
         ];
-        let error = prepared_multimatch_rounds_with_map(b"fern", &transforms, None).unwrap_err();
+        let error =
+            prepared_multimatch_rounds_with_map(b"fern", &transforms, Option::None).unwrap_err();
         assert!(error.to_string().contains("round failure"));
     }
 
