@@ -30,6 +30,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             tx.process_request_headers(),
             tx.process_logging()
         );
+        for diagnostic in tx.configured_audit_runtime_diagnostics() {
+            println!("RUNTIME DIAGNOSTIC {diagnostic}");
+        }
     }
     fn entries(root: &std::path::Path, path: &std::path::Path) -> std::io::Result<()> {
         for entry in std::fs::read_dir(path)? {

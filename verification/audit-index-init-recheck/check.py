@@ -17,6 +17,9 @@ for name, (primary, secondary, storage, directories, files) in CASES.items():
         assert receipt.startswith("EXIT 0\n"), receipt
         assert ("LOAD 0\n" if side == "native" else "LOAD accepted\n") in receipt
         assert receipt.count("headers=1 logging=1" if side == "native" else "headers=Ok(Continue) logging=Ok(Continue)") == 2
+        if side == "rust" and name == "file-storage":
+            assert receipt.count("RUNTIME DIAGNOSTIC") == 2
+            assert "\nDIAGNOSTIC " not in receipt
         snapshot = root / f"{name}-{side}-tree"
         if not healthy:
             results.append(helpers["tree"](snapshot))

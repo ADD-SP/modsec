@@ -1116,3 +1116,34 @@ fn configured_absolute_index_failures_stop_initialization_in_native_order() {
         }
     }
 }
+
+#[test]
+fn configured_existing_storage_file_defers_failure_to_each_transaction() {
+    let scratch = Scratch::new();
+    std::fs::write(scratch.0.join("records"), b"garden\n").unwrap();
+    let rules = configured_rules(&scratch.0, "SecAuditLog2 second.log\n")
+        .with_configured_audit(&scratch.0)
+        .unwrap();
+    assert!(rules.configured_audit_diagnostics().is_empty());
+    for id in [b"apple".as_slice(), b"pear"] {
+        let mut tx = rules.transaction(configured_request(id));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        let [modsec::concurrent_audit::ConcurrentAuditError::Io { operation, source }] =
+            tx.configured_audit_runtime_diagnostics()
+        else {
+            panic!("one typed runtime diagnostic required")
+        };
+        assert_eq!(*operation, "create record directory");
+        assert_eq!(source.kind(), std::io::ErrorKind::NotADirectory);
+        tx.process_logging().unwrap();
+        assert_eq!(tx.configured_audit_runtime_diagnostics().len(), 1);
+    }
+    assert_eq!(
+        std::fs::read(scratch.0.join("records")).unwrap(),
+        b"garden\n"
+    );
+    for index in ["index.log", "second.log"] {
+        assert!(std::fs::read(scratch.0.join(index)).unwrap().is_empty());
+    }
+}
