@@ -33,6 +33,19 @@ impl StdError for RegexError {
 }
 
 impl RegexError {
+    /// Returns the PCRE2 execution classification without exposing its backend type.
+    pub(crate) fn failure_class(&self) -> Option<super::state::PcreFailure> {
+        if !matches!(self.0.kind(), pcre2::ErrorKind::Match) {
+            return None;
+        }
+        // PCRE2's negative match-limit and depth-limit results are stable API
+        // codes; retain all other match failures as generic execution errors.
+        match self.0.code() {
+            -47 | -53 => Some(super::state::PcreFailure::Limit),
+            _ => Some(super::state::PcreFailure::Error),
+        }
+    }
+
     pub(crate) fn is_compile_error(&self) -> bool {
         matches!(self.0.kind(), pcre2::ErrorKind::Compile)
     }
