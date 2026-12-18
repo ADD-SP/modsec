@@ -184,3 +184,138 @@ fn metadata_boundaries_empty_record_and_typed_errors_do_not_overwrite() {
         );
     }
 }
+
+fn index_context() -> modsec::AuditSerialContext<'static> {
+    modsec::AuditSerialContext {
+        boundary: "garden",
+        timestamp: "18/Dec/2026:12:34:56",
+        utc_offset_minutes: -210,
+        time_provenance: modsec::AuditTimeProvenance::Synthetic,
+    }
+}
+
+#[test]
+fn http_index_az_snapshot_fields_and_absent_headers() {
+    use modsec::Header;
+    let scratch = Scratch::new();
+    for present in [false, true] {
+        let root = scratch.0.join(if present { "present" } else { "absent" });
+        let store = ConcurrentAuditStore::create(&root, destination()).unwrap();
+        let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog garden-route\nSecAuditLogParts AZ\n").unwrap();
+        let headers = [
+            Header {
+                name: b"Host",
+                value: b"garden.test",
+            },
+            Header {
+                name: b"Referer",
+                value: b"/seed",
+            },
+            Header {
+                name: b"User-Agent",
+                value: b"garden agent",
+            },
+            Header {
+                name: b"Authorization",
+                value: b"Basic YXBwbGU6cGVhcg==",
+            },
+        ];
+        let response_headers = [Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        }];
+        let request = Request::with_uri(b"PATCH", b"/orchard?q=pear")
+            .with_protocol(b"HTTP/1.1")
+            .with_remote_addr(b"192.0.2.9")
+            .with_unique_id(b"fruit")
+            .with_response_status(207)
+            .with_headers(if present { &headers } else { &[] })
+            .with_response_headers(&response_headers)
+            .with_response_body(b"pear");
+        let mut tx = rules.transaction(request);
+        assert!(tx.http_audit_index().unwrap().is_none());
+        tx.process_request_headers().unwrap();
+        tx.process_response_headers().unwrap();
+        tx.process_logging().unwrap();
+        let mut sink = store
+            .http_sink(tx.http_audit_index().unwrap().unwrap(), index_context())
+            .unwrap();
+        tx.dispatch_audit_record(b"AZ", &mut sink).unwrap().unwrap();
+        let row = std::fs::read_to_string(root.join("index.tsv")).unwrap();
+        let expected = if present {
+            "garden.test 192.0.2.9 apple [18/Dec/2026:12:34:56 -0330] \"PATCH /orchard?q=pear HTTP/1.1\" 207 4 /seed \"garden agent\" fruit /seed "
+        } else {
+            "- 192.0.2.9 - [18/Dec/2026:12:34:56 -0330] \"PATCH /orchard?q=pear HTTP/1.1\" 207 4 - \"-\" fruit - "
+        };
+        assert!(row.starts_with(expected), "{row}");
+        let record_path = root.join("20261218/20261218-1234/20261218-123456-fruit");
+        assert!(row.contains(record_path.to_str().unwrap()));
+        assert!(
+            row.ends_with(" 0 2.000000 md5:546a9a80eb981c7f0aabcaeb34d9514e\n"),
+            "{row}"
+        );
+        assert_eq!(std::fs::read(record_path).unwrap(), b"AZ");
+    }
+}
+
+#[test]
+fn http_index_errors_and_parallel_identity_association() {
+    let scratch = Scratch::new();
+    let root = scratch.0.join("http");
+    let store = ConcurrentAuditStore::create(&root, destination()).unwrap();
+    let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog garden-route\nSecAuditLogParts AZ\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert!(matches!(
+        tx.http_audit_index(),
+        Err(modsec::AuditTextError::MissingTransactionIdentity)
+    ));
+    std::thread::scope(|scope| {
+        for n in 0..8 {
+            let store = &store;
+            let rules = &rules;
+            scope.spawn(move || {
+                let id = format!("fruit{n}");
+                let uri = format!("/fruit/{n}");
+                let mut tx = rules.transaction(
+                    Request::with_uri(b"GET", uri.as_bytes())
+                        .with_unique_id(id.as_bytes())
+                        .with_protocol(b"HTTP/2.0"),
+                );
+                tx.process_request_headers().unwrap();
+                tx.process_logging().unwrap();
+                let mut invalid = index_context();
+                invalid.timestamp = "31/Feb/2026:12:34:56";
+                assert!(matches!(
+                    store.http_sink(tx.http_audit_index().unwrap().unwrap(), invalid),
+                    Err(ConcurrentAuditError::InvalidMetadata)
+                ));
+                invalid = index_context();
+                invalid.utc_offset_minutes = 1440;
+                assert!(matches!(
+                    store.http_sink(tx.http_audit_index().unwrap().unwrap(), invalid),
+                    Err(ConcurrentAuditError::InvalidMetadata)
+                ));
+                let mut sink = store
+                    .http_sink(tx.http_audit_index().unwrap().unwrap(), index_context())
+                    .unwrap();
+                tx.dispatch_audit_record(id.as_bytes(), &mut sink)
+                    .unwrap()
+                    .unwrap();
+            });
+        }
+    });
+    let rows = std::fs::read_to_string(root.join("index.tsv")).unwrap();
+    assert_eq!(rows.lines().count(), 8);
+    for n in 0..8 {
+        let id = format!("fruit{n}");
+        let row = rows
+            .lines()
+            .find(|row| row.contains(&format!(" {id} - ")))
+            .unwrap();
+        assert!(row.contains(&format!("\"GET /fruit/{n} HTTP/2.0\" 200 0")));
+        let path = root.join(format!("20261218/20261218-1234/20261218-123456-{id}"));
+        assert_eq!(std::fs::read(path).unwrap(), id.as_bytes());
+    }
+}

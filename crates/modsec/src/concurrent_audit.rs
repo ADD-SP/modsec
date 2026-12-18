@@ -4,7 +4,7 @@
 //! supplies a fresh root inside its exclusively controlled private scratch directory.
 //! See `docs/concurrent-audit.md` for the bounded storage and recovery contract.
 
-use crate::{AuditDestination, AuditLogType, AuditSink};
+use crate::{AuditDestination, AuditLogType, AuditSerialContext, AuditSink, Transaction};
 use md5::Digest;
 use std::fs::{DirBuilder, File, OpenOptions};
 use std::io::{self, Write};
@@ -96,7 +96,7 @@ impl ConcurrentAuditStore {
         if destination.log_type != AuditLogType::Concurrent {
             return Err(ConcurrentAuditError::DestinationMismatch);
         }
-        let root = root.as_ref().to_path_buf();
+        let root = std::path::absolute(root.as_ref()).map_err(|e| failure("resolve root", e))?;
         directory(&root).map_err(|e| failure("create root", e))?;
         let file = match new_file(&root.join("index.tsv")) {
             Ok(file) => file,
@@ -145,7 +145,60 @@ impl ConcurrentAuditStore {
             store: self,
             id: id.to_owned(),
             timestamp: timestamp.to_owned(),
+            http: None,
         })
+    }
+    /// Borrow a native HTTP-index sink, independently of selected audit sections.
+    /// The finalized snapshot supplies HTTP facts and transaction identity; the
+    /// host supplies civil local time and offset, as for the Serial serializer.
+    /// This opt-in schema uses the same index file and storage failure contract.
+    /// Do not mix schemas in one store if its reader expects a uniform schema.
+    pub fn http_sink(
+        &self,
+        metadata: HttpAuditIndex<'_>,
+        context: AuditSerialContext<'_>,
+    ) -> Result<ConcurrentAuditSink<'_>, ConcurrentAuditError> {
+        let compact = crate::audit_timestamp_to_iso(context.timestamp)
+            .filter(|_| (-1439..=1439).contains(&context.utc_offset_minutes))
+            .ok_or(ConcurrentAuditError::InvalidMetadata)?;
+        let id =
+            std::str::from_utf8(metadata.id).map_err(|_| ConcurrentAuditError::InvalidMetadata)?;
+        let mut sink = self.sink(id, &compact)?;
+        let offset = context.utc_offset_minutes;
+        let local = format!(
+            "[{} {}{:02}{:02}]",
+            context.timestamp,
+            if offset < 0 { "-" } else { "+" },
+            offset.unsigned_abs() / 60,
+            offset.unsigned_abs() % 60
+        );
+        let mut prefix = Vec::new();
+        fn field(out: &mut Vec<u8>, value: &[u8]) {
+            out.extend_from_slice(if value.is_empty() { b"-" } else { value });
+        }
+        for value in [metadata.host, metadata.client, metadata.user.as_slice()] {
+            field(&mut prefix, value);
+            prefix.push(b' ');
+        }
+        prefix.extend_from_slice(local.as_bytes());
+        prefix.extend_from_slice(&[b' ', b'"']);
+        field(&mut prefix, metadata.method);
+        prefix.push(b' ');
+        prefix.extend_from_slice(metadata.uri);
+        prefix.extend_from_slice(b" HTTP/");
+        prefix.extend_from_slice(metadata.version);
+        prefix
+            .extend_from_slice(format!("\" {} {} ", metadata.status, metadata.body_len).as_bytes());
+        field(&mut prefix, metadata.referer);
+        prefix.extend_from_slice(&[b' ', b'"']);
+        field(&mut prefix, metadata.agent);
+        prefix.extend_from_slice(b"\" ");
+        prefix.extend_from_slice(metadata.id);
+        prefix.push(b' ');
+        field(&mut prefix, metadata.referer);
+        prefix.push(b' ');
+        sink.http = Some(prefix);
+        Ok(sink)
     }
 }
 
@@ -158,6 +211,7 @@ pub struct ConcurrentAuditSink<'a> {
     store: &'a ConcurrentAuditStore,
     id: String,
     timestamp: String,
+    http: Option<Vec<u8>>,
 }
 impl AuditSink for ConcurrentAuditSink<'_> {
     type Error = ConcurrentAuditError;
@@ -205,12 +259,16 @@ impl AuditSink for ConcurrentAuditSink<'_> {
             .flat_map(|byte| [byte >> 4, byte & 15])
             .map(|nibble| char::from(b"0123456789abcdef"[usize::from(nibble)]))
             .collect();
-        let row = format!("{}\t{relative}\t{}\tmd5:{digest}\n", self.id, record.len());
-        if let Err(e) = index
-            .file
-            .write_all(row.as_bytes())
-            .and_then(|()| index.file.flush())
-        {
+        let row = if let Some(prefix) = &self.http {
+            let mut row = prefix.clone();
+            // Preserve filesystem bytes rather than lossy UTF-8 conversion.
+            row.extend_from_slice(path.as_os_str().as_encoded_bytes());
+            row.extend_from_slice(format!(" 0 {}.000000 md5:{digest}\n", record.len()).as_bytes());
+            row
+        } else {
+            format!("{}\t{relative}\t{}\tmd5:{digest}\n", self.id, record.len()).into_bytes()
+        };
+        if let Err(e) = index.file.write_all(&row).and_then(|()| index.file.flush()) {
             index.failed = true;
             return Err(failure("write index (record retained)", e));
         }
@@ -260,5 +318,98 @@ mod tests {
         );
         drop(store);
         std::fs::remove_dir_all(parent).unwrap();
+    }
+}
+
+/// Finalized ordinary HTTP-index snapshot, independent of audit part selection.
+/// Constructed only by [`Transaction::http_audit_index`]; original HTTP bytes
+/// remain borrowed, while a decoded Basic-auth user is owned. No I/O occurs.
+#[derive(Debug)]
+pub struct HttpAuditIndex<'a> {
+    id: &'a [u8],
+    host: &'a [u8],
+    client: &'a [u8],
+    user: Vec<u8>,
+    method: &'a [u8],
+    uri: &'a [u8],
+    version: &'a [u8],
+    status: u16,
+    body_len: usize,
+    referer: &'a [u8],
+    agent: &'a [u8],
+}
+
+impl Transaction<'_, '_> {
+    /// Snapshot native concurrent index facts after eligible logging finalization.
+    /// Unlike selected A/Z bytes, this retains HTTP fields regardless of selected
+    /// parts. A missing identity is an error; an ineligible transaction returns None.
+    /// The host still owns serialization, storage opt-in, local time and routing.
+    pub fn http_audit_index(&self) -> Result<Option<HttpAuditIndex<'_>>, crate::AuditTextError> {
+        if self.audit_decision != Some(true) {
+            return Ok(None);
+        }
+        let id = self
+            .correlation_id()
+            .ok_or(crate::AuditTextError::MissingTransactionIdentity)?;
+        let header = |name: &[u8]| {
+            self.request_headers()
+                .iter()
+                .find(|h| h.name.eq_ignore_ascii_case(name))
+                .map_or(&b""[..], |h| h.value)
+        };
+        let mut user = Vec::new();
+        if let Some(encoded) = header(b"Authorization").strip_prefix(b"Basic ") {
+            let decoded = crate::transformations::apply_transformations(
+                encoded,
+                &[crate::transformations::Transformation::Base64Decode],
+            );
+            if let std::borrow::Cow::Owned(decoded) = decoded {
+                if let Some(colon) = decoded.iter().position(|b| *b == b':') {
+                    user.extend_from_slice(&decoded[..colon]);
+                }
+            }
+        }
+        // The native index reports the appended response stream length, not
+        // Content-Length or the inspected body length (access can be Off).
+        let mut body_len = self.response_body().map_or(0, <[u8]>::len);
+        let media = self
+            .response_headers()
+            .unwrap_or_default()
+            .iter()
+            .rev()
+            .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+            .map(|h| h.value.split(|b| *b == b';').next().unwrap_or_default());
+        if !self.ruleset.response_body_mime_types.is_empty()
+            && !media.is_some_and(|media| {
+                self.ruleset
+                    .response_body_mime_types
+                    .iter()
+                    .any(|mime| mime.as_bytes().eq_ignore_ascii_case(media))
+            })
+        {
+            body_len = 0;
+        }
+        if self.ruleset.response_body_limit > 0 && body_len > self.ruleset.response_body_limit {
+            body_len = match self.ruleset.response_body_limit_action {
+                crate::request_body::BodyLimitAction::ProcessPartial => {
+                    self.ruleset.response_body_limit
+                }
+                crate::request_body::BodyLimitAction::Reject => 0,
+            };
+        }
+        let protocol = self.protocol().unwrap_or_default();
+        Ok(Some(HttpAuditIndex {
+            id,
+            host: header(b"Host"),
+            client: self.remote_addr().unwrap_or_default(),
+            user,
+            method: self.method(),
+            uri: self.uri(),
+            version: protocol.strip_prefix(b"HTTP/").unwrap_or(protocol),
+            status: self.response_status().unwrap_or(200),
+            body_len,
+            referer: header(b"Referer"),
+            agent: header(b"User-Agent"),
+        }))
     }
 }
