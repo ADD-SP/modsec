@@ -17,7 +17,8 @@ ADAPTER_ERRORS = {"invalid_hex_length", "invalid_hex", "adapter_field_count", "n
 def encode(value):
     if not isinstance(value, str):
         return None
-    return value.encode("utf-8").hex()
+    # UnitTest assigns YAJL_GET_STRING (a C string) to std::string.
+    return value.split("\0", 1)[0].encode("utf-8").hex()
 
 
 def upstream_input(value):
@@ -25,6 +26,9 @@ def upstream_input(value):
     import re
     if not isinstance(value, str):
         return None
+    # C-string construction occurs before json2bin; a JSON NUL truncates,
+    # whereas a literal backslash-x00 decoded below remains an input byte.
+    value = value.split("\0", 1)[0]
     unresolved = False
     def replace(match, width):
         nonlocal unresolved

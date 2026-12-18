@@ -1,6 +1,8 @@
-import importlib.util
 from pathlib import Path
 import sys
+import tempfile
+import json
+from collections import Counter
 import unittest
 from unittest.mock import patch
 
@@ -9,6 +11,36 @@ import operator_slice as slice
 
 
 class SliceTests(unittest.TestCase):
+    def test_original_residual_denominator_and_binding_without_execution(self):
+        import build_source_snapshot
+        root = Path('/opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests')
+        if not root.is_dir():
+            self.skipTest('official local source tree unavailable; source replay held')
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = Path(directory) / 'sources.json'
+            snapshot.write_text(json.dumps(build_source_snapshot.build(root)))
+            with patch.object(slice.subprocess, 'run') as worker:
+                rows = slice.collect(snapshot)
+        worker.assert_not_called()
+        self.assertEqual(len(rows), 126)
+        self.assertEqual(Counter(r['case']['name'] for r in rows),
+                         dict(verifyCC=69, rxGlobal=21, noMatch=3, pmFromFile=6,
+                              geoLookup=5, verifyssn=5, verifysvnr=4, verifycpf=3,
+                              detectSQLi=3, detectXSS=3, ipMatch=1, validateByteRange=3))
+        self.assertTrue(all(r['source_sha256'] and r['adapter_error'] is None for r in rows))
+        self.assertFalse(any(r['disposition'] == 'held_unclassified' for r in rows))
+        self.assertEqual(sum((r['source'], r['original_ordinal_zero_based']) in
+                             slice.ORDINARY_ROWS for r in rows), 25)
+
+    def test_input_decoder_does_not_decode_parameter_backslash_text(self):
+        self.assertEqual(slice.replay.upstream_input(r'\x41\u0042'), '4142')
+        self.assertEqual(slice.replay.encode(r'\x41\u0042'), '5c7834315c7530303432')
+        self.assertEqual(slice.replay.upstream_input(r'\0\xe4'), '5c30e4')
+        self.assertEqual(slice.replay.upstream_input(r'\xGG'), None)
+        self.assertEqual(slice.replay.upstream_input('\0pear'), '')
+        self.assertEqual(slice.replay.upstream_input(r'\x00pear'), '0070656172')
+        self.assertEqual(slice.replay.encode('pear\0plum'), '70656172')
+
     def test_all_residual_capabilities_are_classified(self):
         self.assertEqual(slice.disposition('verifyCC', ('operators/verifyCC.json', 0)),
                          'held_engine_operator_not_implemented')

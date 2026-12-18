@@ -15,7 +15,8 @@ import subprocess
 import replay
 
 NEW_OPERATORS = {"rxGlobal", "noMatch"}
-BASE_SUPPORTED = replay.SUPPORTED - NEW_OPERATORS
+HISTORICAL_UNSUPPORTED = {"rxGlobal", "noMatch", "verifyCC", "verifyssn", "verifysvnr",
+                          "verifycpf", "geoLookup", "pmFromFile", "detectSQLi", "detectXSS"}
 PARAMETER_ROWS = {("operators/ipMatch.json", 16),
                   *(('operators/validateByteRange.json', i) for i in (1, 2, 3))}
 # Explicitly reviewed local ordinary functional examples only. Other original
@@ -46,7 +47,7 @@ def collect(snapshot, execute=False):
     rows, requests = [], []
     for meta, case, unavailable in replay.snapshot_rows(snapshot):
         identity = (meta["source"], meta["original_ordinal_zero_based"])
-        if case.get("name") in BASE_SUPPORTED and identity not in PARAMETER_ROWS:
+        if case.get("name") not in HISTORICAL_UNSUPPORTED and identity not in PARAMETER_ROWS:
             continue
         row = {"source": identity[0], "original_ordinal_zero_based": identity[1],
                "source_sha256": meta.get("source_sha256"), "case": case,
