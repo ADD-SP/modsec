@@ -2634,6 +2634,10 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
+        state.record_urlencoded_error(fields::query_urlencoded_error(
+            request.uri(),
+            self.argument_separator,
+        ));
         state.geo_database = self.geo_database.clone();
         let mut transaction = Transaction {
             ruleset: self,
@@ -2646,6 +2650,7 @@ impl RuleSet {
                 .map(|_| std::time::SystemTime::now()),
             configured_audit_delivered: false,
             configured_audit_attempted: false,
+            configured_audit_runtime_diagnostics: Vec::new(),
             configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             host_state_event_count: 0,
@@ -5487,6 +5492,7 @@ pub struct Transaction<'s, 'r> {
     configured_audit_started: Option<std::time::SystemTime>,
     configured_audit_delivered: bool,
     configured_audit_attempted: bool,
+    configured_audit_runtime_diagnostics: Vec<concurrent_audit::ConcurrentAuditError>,
     configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
     host_state_event_count: u64,
@@ -6292,6 +6298,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Unlike `messages()`, these include audit-only records and exclude records
     /// whose commit-time delivery gate disables saving. Positive standalone
     /// multiMatch request rounds may be saved before final log actions run.
+    /// Non-disruptive unchained multiMatch records retain each successful round
+    /// separately, including its local match/capture context and TX effects.
     pub fn retained_messages(&self) -> &[RuleMessage] {
         &self.state.ordinary_retained
     }
@@ -7264,6 +7272,60 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.request_body()
     }
 
+    /// Attach host-owned request bytes after header processing and before phase two.
+    ///
+    /// Unlike [`set_request_body`](Self::set_request_body), this attachment also
+    /// accepts a disabled engine or an earlier header intervention. Attaching
+    /// bytes does not resume skipped rules, clear an intervention, parse the body,
+    /// or apply body limits. The subsequent phase calls retain their normal
+    /// semantics. A failed execution or an already entered later phase still
+    /// prevents attachment. Errors leave the transaction unchanged.
+    ///
+    /// The slice is borrowed without copying for the transaction lifetime;
+    /// present-empty is distinct from absent. A construction-time body counts as
+    /// already attached. Use this method for hosts that continue supplying input
+    /// after an intervention, and `set_request_body` for the stricter enabled,
+    /// uninterrupted host lifecycle.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine Off\n")?;
+    /// let bytes = [0, 0xff, b'p'];
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// tx.attach_request_body(&bytes)?;
+    /// assert_eq!(tx.request_body(), Some(bytes.as_slice()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn attach_request_body(&mut self, body: &'r [u8]) -> Result<(), TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        self.request = self.request.with_request_body(body);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len(),
+        });
+        Ok(())
+    }
+
     /// Attach the complete borrowed body after successful header processing and before phase two.
     ///
     /// The slice is retained without copying for the transaction lifetime. The host
@@ -7506,11 +7568,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_LINE`,
     /// `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_HEADERS[:name]`,
-    /// `REQUEST_BODY`, `RESPONSE_BODY`,
+    /// `REQUEST_BODY`, `RESPONSE_BODY`, `URLENCODED_ERROR`,
     /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
     /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
+    /// `URLENCODED_ERROR` is always one ASCII `0` or `1`: query decoding status
+    /// is available on transaction creation; form-body processing (even with
+    /// body-rule inspection Off) can set it to `1` at phase 2. Once set, it persists for this transaction.
+    /// Keys and pattern selectors are not supported for this scalar.
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
@@ -7640,6 +7706,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Some(vec![VariableValue {
                 key: None,
                 bytes: std::borrow::Cow::Borrowed(body),
+            }]));
+        }
+        if upper == b"URLENCODED_ERROR" {
+            return Ok(Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(if self.state.urlencoded_error() {
+                    b"1"
+                } else {
+                    b"0"
+                }),
             }]));
         }
         if upper == b"RESPONSE_STATUS" {
@@ -8358,6 +8434,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::RequestBodyRejected { status: 403 });
         }
         if !decision.inspection_enabled() {
+            // Native form decoding still updates this marker when body-rule
+            // inspection is Off, just as multipart finalization below still
+            // publishes metadata. Do not run phase-2 rules or expose body data.
+            if !self.body_processed
+                && self.mode != RuleEngineMode::Off
+                && !decision.inbound_data_error()
+                && self.request_body_processor == "URLENCODED"
+            {
+                self.state.record_urlencoded_error(fields::urlencoded_error(
+                    self.request.request_body().unwrap_or_default(),
+                    self.ruleset.argument_separator,
+                ));
+            }
             // Native multipart finalization still publishes FILES for later
             // phases when request-body rule inspection is disabled. Keep the
             // original borrowed body; the disabled inspected view is empty.
@@ -8447,6 +8536,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
+            self.state.record_urlencoded_error(fields::urlencoded_error(
+                decision.inspected_body(),
+                self.ruleset.argument_separator,
+            ));
             match crate::fields::parse_form_with_separator(
                 decision.inspected_body(),
                 FormLimits {
@@ -9125,15 +9218,31 @@ impl<'s, 'r> Transaction<'s, 'r> {
             // Mark before I/O: a failed append may already have committed bytes.
             // Repeated logging must never blindly retry a partial delivery.
             if self.configured_audit_attempted {
+                if !self.configured_audit_runtime_diagnostics.is_empty() {
+                    return Ok(outcome);
+                }
                 return Err(TransactionError::ConfiguredAudit(
                     concurrent_audit::ConfiguredAuditError::PreviousFailure,
                 ));
             }
             self.configured_audit_attempted = true;
-            store
-                .persist(self)
-                .map_err(TransactionError::ConfiguredAudit)?;
-            self.configured_audit_delivered = true;
+            match store.persist(self) {
+                Ok(()) => self.configured_audit_delivered = true,
+                Err(concurrent_audit::ConfiguredAuditError::Storage(
+                    error @ concurrent_audit::ConcurrentAuditError::Io {
+                        operation: "create record directory" | "create record",
+                        ..
+                    },
+                )) => {
+                    // Native reports these pre-delivery filesystem failures as
+                    // diagnostics, not phase failures. Preserve the typed cause;
+                    // the shared writer remains available to later transactions.
+                    let event = format!("Cannot save the audit log: {error}");
+                    self.configured_audit_runtime_diagnostics.push(error);
+                    self.write_debug_event_at(1, &event)?;
+                }
+                Err(error) => return Err(TransactionError::ConfiguredAudit(error)),
+            }
         }
         Ok(outcome)
     }

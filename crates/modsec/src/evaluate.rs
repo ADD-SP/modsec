@@ -1105,6 +1105,7 @@ pub(super) fn request_headers(
         let mut ordinary_query_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_pattern_argument_effects = false;
+        let mut updated_argument_context_indices = Vec::new();
         let mut ordinary_post_capture_replay = false;
         let mut ordinary_mixed_effects = false;
         let early_query_rounds = is_chain
@@ -1276,6 +1277,17 @@ pub(super) fn request_headers(
                                     || (key.len() >= 2 && key.starts_with('/') && key.ends_with('/'))))));
                 let argument_value_pattern_effects =
                     standalone_argument_value_pattern || updated_argument_value_pattern;
+                // Preserve each updated argument selector's own identity and traversal.
+                // A literal lookup runs in reverse occurrence order; bare/pattern
+                // lookups follow dictionary groups, independently for each target.
+                let updated_argument_values = !is_chain
+                    && !multi_match
+                    && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
+                    if !updated_target_indices.is_empty() && selectors.iter().all(|selector| {
+                        let (family, _) = selector.split_once(':').unwrap_or((selector, ""));
+                        ["ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|name| family.eq_ignore_ascii_case(name))
+                    }));
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -1416,7 +1428,7 @@ pub(super) fn request_headers(
                             .filter(|_| standalone_argument_value_pattern || !matches!(selectors.as_slice(), [selector]
                                 if selector.split_once(':').is_some_and(|(family, key)|
                                     family.eq_ignore_ascii_case("ARGS") && key.starts_with('/') && key.ends_with('/'))))
-                            .map(|targets| targets.select(request))
+                            .map(|targets| targets.select_with_appended(request, if updated_argument_values { updated_target_indices } else { &[] }))
                             .transpose()
                             .map_err(|error| match error {
                                 crate::target_list::SelectionError::Regex(error) => {
@@ -2070,6 +2082,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
+                                            urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
                                             request_body_error_message,
@@ -2135,6 +2148,7 @@ pub(super) fn request_headers(
                                         pcre_error: state.pcre_error(),
                                         pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                         request_body_error: state.request_body_error(),
+                                        urlencoded_error: state.urlencoded_error(),
                                         request_body_processor_error: state
                                             .request_body_processor_error(),
                                         request_body_error_message,
@@ -2222,9 +2236,9 @@ pub(super) fn request_headers(
                                     } else {
                                         values
                                     };
-                                // The native named-query lookup traverses the selected
+                                // Native named-query and request-header lookups traverse the selected
                                 // physical occurrences in reverse order. Keep this local
-                                // to one ordinary named ARGS_GET selector in non-chain
+                                // to one ordinary named selector in non-chain
                                 // multiMatch rules and the starter of an ordinary
                                 // named-query chain; transformation rounds still run
                                 // forward within each occurrence. In particular, don't
@@ -2235,7 +2249,8 @@ pub(super) fn request_headers(
                                         || query_member_rounds)
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
-                                        family.eq_ignore_ascii_case("ARGS_GET")
+                                        (family.eq_ignore_ascii_case("ARGS_GET")
+                                            || family.eq_ignore_ascii_case("REQUEST_HEADERS"))
                                             && !key.is_empty()
                                             && !key.starts_with('/')
                                             && !key.ends_with('/')
@@ -2295,21 +2310,27 @@ pub(super) fn request_headers(
                                         ]
                                     };
                                     let mut previous_candidate: Option<&[u8]> = None;
-                                    let mut previous_method_round: Option<&[u8]> = None;
+                                    // Compare only adjacent rounds within this physical candidate.
+                                    // Equal-valued headers remain independent subjects.
+                                    let distinct_adjacent_rounds = selector
+                                        .eq_ignore_ascii_case("REQUEST_METHOD")
+                                        || selector
+                                            .split_once(':')
+                                            .map_or(selector.as_str(), |(family, _)| family)
+                                            .eq_ignore_ascii_case("REQUEST_HEADERS");
+                                    let mut previous_distinct_round: Option<&[u8]> = None;
                                     for candidate in &candidates {
-                                        // A scalar method emits one round for each distinct
+                                        // Methods and header values emit one round for each distinct
                                         // adjacent transformation result. Returning to an earlier
                                         // spelling after another round is a new successful round.
                                         if multi_match
-                                            && selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                            && previous_method_round == Some(candidate.as_slice())
+                                            && distinct_adjacent_rounds
+                                            && previous_distinct_round == Some(candidate.as_slice())
                                         {
                                             continue;
                                         }
-                                        if multi_match
-                                            && selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                        {
-                                            previous_method_round = Some(candidate);
+                                        if multi_match && distinct_adjacent_rounds {
+                                            previous_distinct_round = Some(candidate);
                                         }
                                         let mut substring_offset = None;
                                         // Keep the physical hit snapshot separate from the retained
@@ -2381,17 +2402,7 @@ pub(super) fn request_headers(
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
                                                     || standalone_uri_rounds
-                                                    || (multi_match
-                                                        && selectors.iter().all(|selector| {
-                                                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                                                || selector.eq_ignore_ascii_case("ARGS_GET")
-                                                                || selector
-                                                                    .split_once(':')
-                                                                    .is_some_and(|(family, key)| {
-                                                                        (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
-                                                                            && !key.is_empty()
-                                                                    })
-                                                        })))
+                                                    || multi_match)
                                             {
                                                 captures = found;
                                                 capture_subject = Some(candidate.to_vec());
@@ -2440,6 +2451,10 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
+                                            Some(key) if updated_argument_values => {
+                                                let family = selector.split_once(':').map_or(selector.as_str(), |(family, _)| family);
+                                                [family.as_bytes(), b":", key].concat()
+                                            }
                                             _ if geo_selector.and_then(|g| g.count_identity()).is_some() => geo_selector.and_then(|g| g.count_identity()).unwrap_or_default().to_vec(),
                                             Some(key) if selector.eq_ignore_ascii_case("GEO") || selector.get(..4).is_some_and(|family| family.eq_ignore_ascii_case("GEO:")) => {
                                                 [b"GEO:", key].concat()
@@ -2885,6 +2900,29 @@ pub(super) fn request_headers(
                                     }
                                 }
                             }
+                            if updated_argument_values {
+                                let contexts = &leaf_matched_contexts[selector_context_start..];
+                                let literal = selector.split_once(':').is_some_and(|(_, key)| {
+                                    !key.starts_with('/') || !key.ends_with('/')
+                                });
+                                let indices: Vec<_> = if literal {
+                                    (0..contexts.len()).rev().collect()
+                                } else {
+                                    bare_name_context_indices(contexts)
+                                };
+                                if let Some(index) = indices.last() {
+                                    let context = contexts[*index].clone();
+                                    matched_context = Some(context.clone());
+                                    if updated_target_indices.contains(&selector_index) {
+                                        updated_target_context = Some(context);
+                                    }
+                                }
+                                updated_argument_context_indices.extend(
+                                    indices
+                                        .into_iter()
+                                        .map(|index| selector_context_start + index),
+                                );
+                            }
                             if let Some(planning_state) = selector_state.as_mut() {
                                 let mut contexts: Vec<_> = leaf_matched_contexts
                                     [selector_context_start..]
@@ -3034,6 +3072,7 @@ pub(super) fn request_headers(
                             |(family, key)| family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                 && key.starts_with('/') && key.ends_with('/')));
                         if ordinary_keyed_query
+                            && !updated_argument_values
                             && !has_tx_target_updates
                             && !chain_member
                             && !multi_match
@@ -3876,6 +3915,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
+                                            urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
                                             request_body_error_message,
@@ -4722,7 +4762,7 @@ pub(super) fn request_headers(
             {
                 matched = Some(context.clone());
             }
-            let execute_count_rounds = matches!(
+            let existing_count_rounds = matches!(
                 &rule.condition,
                 RuleCondition::RequestCount { selector, .. }
                     if rule.multi_match
@@ -4741,7 +4781,20 @@ pub(super) fn request_headers(
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                         })
                 })));
-            let execute_count_rounds = (execute_count_rounds
+            // Ordinary multiMatch logs are successful-round events, not one
+            // aggregate rule event. Commit each context with its TX actions so
+            // message expansion observes the state at that round, including
+            // repeated physical candidates with equal values.
+            let execute_count_rounds = rule.multi_match
+                && !is_chain
+                && !rule.actions.iter().any(|action| {
+                    matches!(
+                        action,
+                        RuleAction::Deny { .. } | RuleAction::Redirect { .. }
+                    )
+                });
+            let execute_count_rounds = (existing_count_rounds
+                || execute_count_rounds
                 || (early_uri_rounds && starter_commit.is_some())
                 || standalone_uri_rounds
                 || uri_member_commit)
@@ -4874,13 +4927,16 @@ pub(super) fn request_headers(
                     .and_then(|index| matched_values.get(*index))
                     .cloned()
             });
-            let retained_metadata_match = if ordinary_mixed_effects {
-                matched_values.last().cloned()
-            } else {
-                aggregate_argument_metadata
-                    .or(updated_argument_pattern_metadata)
-                    .or(legacy_retained_metadata_match)
-            };
+            let retained_metadata_match =
+                if let Some(index) = updated_argument_context_indices.last() {
+                    matched_values.get(*index).cloned()
+                } else if ordinary_mixed_effects {
+                    matched_values.last().cloned()
+                } else {
+                    aggregate_argument_metadata
+                        .or(updated_argument_pattern_metadata)
+                        .or(legacy_retained_metadata_match)
+                };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
                 let round_values;
@@ -4939,18 +4995,6 @@ pub(super) fn request_headers(
                 // This preserves the capture values and action replay schedule; only
                 // expansion now observes the current operator result.
                 if execute_count_rounds
-                    && (early_uri_rounds && starter_commit.is_some()
-                        || standalone_uri_rounds
-                        || uri_member_commit
-                        || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
-                        if selectors.iter().all(|selector| {
-                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                ||
-                            selector.eq_ignore_ascii_case("ARGS_GET")
-                                || selector.split_once(':').is_some_and(|(family, key)| {
-                                    family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                                })
-                        })))
                     && let Some((round_captures, round_subject)) =
                         query_round_captures.get(round_index)
                 {
@@ -5256,7 +5300,8 @@ pub(super) fn request_headers(
                         || ordinary_bare_form_values(&rule.condition));
                 let replay_query = !is_chain
                     && matched_values.len() > 1
-                    && (replay_count
+                    && (!updated_argument_context_indices.is_empty()
+                        || replay_count
                         || matches!(&rule.condition, RuleCondition::RequestVariables { geo_selectors, .. }
                             if geo_selectors.iter().any(Option::is_some))
                         || pattern_named_argument_effects
@@ -5386,6 +5431,14 @@ pub(super) fn request_headers(
                             candidate_contexts = indices
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
+                                .collect();
+                        }
+                        if !updated_argument_context_indices.is_empty() {
+                            // Selector-local traversal is authoritative: regrouping the
+                            // whole suffix would discard appended literal lookup order.
+                            candidate_contexts = updated_argument_context_indices
+                                .iter()
+                                .map(|index| (*index, &matched_values[*index]))
                                 .collect();
                         }
                         for (candidate_index, context) in candidate_contexts {

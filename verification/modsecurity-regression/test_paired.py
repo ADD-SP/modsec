@@ -152,13 +152,13 @@ class PublicPairTests(unittest.TestCase):
                 self.assertEqual(c['observed'], '/fruit/pear')
                 self.assertEqual(c['supplemental_exact_outcome'], supplemental)
 
-    def test_host_feedback_and_distinct_actual_public_api_limitation(self):
+    def test_host_feedback_continues_after_early_intervention(self):
         r=self.run_case(fixture(['SecRuleEngine On','SecRule REQUEST_METHOD "@streq GET" "id:51,phase:1,deny,status:403"']))
         self.assertEqual(r['sides']['native']['actual']['http_code'],403)
-        self.assertEqual(r['sides']['rust']['actual']['kind'],'stage_execution_error')
-        self.assertIn('host_attachment',r['sides']['rust']['actual']['failed'])
+        self.assertEqual(r['sides']['rust']['actual']['kind'],'rejection')
+        self.assertEqual(len(r['sides']['rust']['actual']['stages']),5)
         self.assertNotIn('fault',r['sides']['rust'])
-        self.assertEqual(r['comparison']['outcome'],'held')
+        self.assertEqual(r['comparison']['phase_interventions'],'same')
 
     def test_load_rejection_and_tool_fault_are_separate(self):
         r=self.run_case(fixture(['SecRuleEngine On','SecRule REQUEST_METHOD "@streq GET" "id:0"']))

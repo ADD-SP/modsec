@@ -1,4 +1,4 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Outcome, Request, RuleEngineMode};
 
 const SOURCE: &str = include_str!("../../../../verification/gaps/T1077-native-startup-fruit.conf");
 
@@ -88,7 +88,7 @@ fn repeated_and_interleaved_transactions_keep_the_shared_ruleset_unchanged() {
 
 #[test]
 fn unsupported_rule_engine_ctl_values_remain_load_errors() {
-    for value in ["Maybe", "Detection-Only", "On", "Off", ""] {
+    for value in ["Maybe", "Detection-Only", ""] {
         let source = format!(
             "SecRuleEngine On\nSecAction \"id:107704,phase:1,pass,ctl:ruleEngine={value}\"\n"
         );
@@ -97,10 +97,55 @@ fn unsupported_rule_engine_ctl_values_remain_load_errors() {
 }
 
 #[test]
-fn rule_engine_ctl_outside_sec_action_remains_unsupported() {
+fn rule_engine_ctl_on_and_off_are_supported_and_transaction_local() {
+    for (value, mode) in [("On", RuleEngineMode::On), ("Off", RuleEngineMode::Off)] {
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:107704,phase:1,pass,ctl:ruleEngine={value}\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.rule_engine_mode(), mode);
+        let fresh = rules.transaction(Request::new("GET"));
+        assert_eq!(fresh.rule_engine_mode(), RuleEngineMode::On);
+    }
+}
+
+#[test]
+fn rule_engine_ctl_in_sec_rule_changes_following_disruptive_delivery() {
     let source = concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:107705,phase:1,pass,ctl:ruleEngine=DetectionOnly\"\n",
+        "SecAction \"id:107706,phase:1,deny,status:451,msg:after\"\n",
     );
-    assert!(Engine.load(source).is_err());
+    let rules = Engine.load(source).unwrap();
+    let mut matched = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matched.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(matched.messages().last().unwrap().rule_id, 107706);
+    let mut missed = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        missed.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 107706
+        }
+    );
+    assert_eq!(missed.rule_engine_mode(), RuleEngineMode::On);
+}
+
+#[test]
+fn rule_engine_ctl_in_sec_rule_uses_current_detection_only_mode() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:107705,phase:1,deny,status:418,ctl:ruleEngine=DetectionOnly\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 107705);
 }

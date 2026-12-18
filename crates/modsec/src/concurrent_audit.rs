@@ -743,6 +743,23 @@ impl crate::RuleSet {
         Ok(self)
     }
 }
+impl Transaction<'_, '_> {
+    /// Read nonfatal configured audit record-creation failures for this transaction.
+    ///
+    /// After successful writer initialization, failures to create the record's
+    /// directories or open its file do not fail `process_logging`, matching native.
+    /// This slice retains the original typed I/O cause and operation. The failed
+    /// transaction is not retried on repeated logging; subsequent transactions
+    /// may still use the shared writer. No diagnostic means no such failure was
+    /// observed, not proof that a record was selected or delivered.
+    ///
+    /// Serialization, authorization, record-write and index-write errors retain
+    /// their existing error-return behavior. Host-owned explicit sinks are unchanged.
+    pub fn configured_audit_runtime_diagnostics(&self) -> &[ConcurrentAuditError] {
+        &self.configured_audit_runtime_diagnostics
+    }
+}
+
 impl ConcurrentAuditStore {
     pub(crate) fn persist(&self, tx: &Transaction<'_, '_>) -> Result<(), ConfiguredAuditError> {
         if let Some(error) = tx.configured_audit_identity_failure {
@@ -889,6 +906,77 @@ mod configured_tests {
         ));
         assert!(std::fs::read(path).unwrap().ends_with(b"---Z--\n\n"));
     }
+    #[test]
+    fn configured_runtime_creation_failures_are_nonfatal_and_transaction_local() {
+        let instant = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+        let (stamp, _) = crate::clock::audit_stamp_at(instant).unwrap();
+        let compact = crate::audit_timestamp_to_iso(&stamp).unwrap();
+        for case in ["day", "minute", "record"] {
+            let scratch = Scratch::new();
+            let storage = scratch.0.join("records");
+            directory(&storage).unwrap();
+            let day = storage.join(&compact[..8]);
+            let minute = day.join(&compact[..13]);
+            let blocked = match case {
+                "day" => day,
+                "minute" => {
+                    directory(&day).unwrap();
+                    minute
+                }
+                _ => {
+                    std::fs::create_dir_all(&minute).unwrap();
+                    minute.join(format!("{compact}-apple"))
+                }
+            };
+            if case == "record" {
+                directory(&blocked).unwrap();
+            } else {
+                std::fs::write(&blocked, b"garden\n").unwrap();
+            }
+            // Preexisting ordinary fixtures do not interfere with initialization.
+            // The host never mutates the authorized tree while a writer is alive.
+            let rules = scratch.rules("");
+            assert!(rules.configured_audit_diagnostics().is_empty());
+            let mut tx = rules.transaction(request());
+            tx.configured_audit_started = Some(instant);
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+            let diagnostics = tx.configured_audit_runtime_diagnostics();
+            assert_eq!(diagnostics.len(), 1, "{case}");
+            assert!(matches!(diagnostics[0], ConcurrentAuditError::Io { .. }));
+            tx.process_logging().unwrap();
+            assert_eq!(tx.configured_audit_runtime_diagnostics().len(), 1);
+            assert!(
+                std::fs::read(scratch.0.join("index.log"))
+                    .unwrap()
+                    .is_empty()
+            );
+            if case != "record" {
+                assert_eq!(std::fs::read(&blocked).unwrap(), b"garden\n");
+            } else {
+                assert!(blocked.is_dir());
+                assert_eq!(std::fs::read_dir(&blocked).unwrap().count(), 0);
+            }
+            // A different transaction still attempts persistence; an ordinary
+            // record-open failure must not globally disable the shared writer.
+            let mut next = rules.transaction(request().with_unique_id(b"pear"));
+            next.configured_audit_started = Some(instant);
+            next.process_request_headers().unwrap();
+            next.process_logging().unwrap();
+            assert_eq!(
+                next.configured_audit_runtime_diagnostics().len(),
+                usize::from(case != "record")
+            );
+            assert_eq!(
+                std::fs::read_to_string(scratch.0.join("index.log"))
+                    .unwrap()
+                    .lines()
+                    .count(),
+                usize::from(case == "record")
+            );
+        }
+    }
+
     #[test]
     fn unsupported_selected_section_is_explicit_not_silently_discarded() {
         let scratch = Scratch::new();
