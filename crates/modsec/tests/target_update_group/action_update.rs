@@ -1644,3 +1644,117 @@ fn flow_updates_reject_mode_changing_rules_instead_of_reordering_effects() {
     )).unwrap_err();
     assert_eq!(error.kind(), modsec::LoadErrorKind::Unsupported);
 }
+
+#[test]
+fn canceled_redirect_retains_disruptive_message_without_intervention_or_callback() {
+    use modsec::{LogDeliveryObservation, Observer, Outcome, PhaseEvent, RuleMessageDecision};
+    use std::sync::{Arc, Mutex};
+    #[derive(Clone, Debug, Default)]
+    struct Deliveries(Arc<Mutex<Vec<u64>>>);
+    impl Observer for Deliveries {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+            self.0.lock().unwrap().push(event.rule_id);
+        }
+    }
+    for (mode, method, updates, canceled) in [
+        (
+            "On",
+            "GET",
+            "redirect:'/fruit/pear'\"\nSecRuleUpdateActionById 286601 \"pass",
+            true,
+        ),
+        ("On", "GET", "pass", false),
+        (
+            "DetectionOnly",
+            "GET",
+            "redirect:'/fruit/pear'\"\nSecRuleUpdateActionById 286601 \"pass",
+            false,
+        ),
+        (
+            "On",
+            "POST",
+            "redirect:'/fruit/pear'\"\nSecRuleUpdateActionById 286601 \"pass",
+            false,
+        ),
+        (
+            "On",
+            "GET",
+            "redirect:'/fruit/apple',redirect:'/fruit/pear',pass,pass",
+            true,
+        ),
+    ] {
+        let capture = Deliveries::default();
+        let source = format!(
+            concat!(
+                "SecRuleEngine {}\nSecRuleUpdateActionById 286601 \"{}\"\n",
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{{TX.fruit}}',logdata:'value=%{{TX.fruit}}',setvar:TX.fruit=pear\"\n",
+                "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{{TX.fruit}}'\"\n",
+            ),
+            mode, updates
+        );
+        let rules = Engine
+            .load(&source)
+            .unwrap()
+            .with_phase_observer(capture.clone());
+        for _ in 0..2 {
+            capture.0.lock().unwrap().clear();
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            let messages = tx.retained_messages();
+            if method == "GET" {
+                assert_eq!(messages.len(), 2);
+                assert_eq!(messages[0].message.as_deref(), Some("fruit-pear"));
+                assert_eq!(messages[0].logdata.as_deref(), Some("value=pear"));
+                assert_eq!(messages[1].message.as_deref(), Some("after-pear"));
+                assert_eq!(
+                    tx.message_contexts()[0].decision,
+                    if canceled {
+                        RuleMessageDecision::CanceledRedirect
+                    } else {
+                        RuleMessageDecision::Ordinary
+                    }
+                );
+                assert_eq!(tx.message_contexts()[0].status, None);
+                assert_eq!(
+                    tx.message_visibility().next().unwrap().1.server_log,
+                    !canceled
+                );
+                assert_eq!(
+                    *capture.0.lock().unwrap(),
+                    if canceled {
+                        vec![286602]
+                    } else {
+                        vec![286601, 286602]
+                    }
+                );
+            } else {
+                assert_eq!(messages.len(), 1);
+                assert_eq!(messages[0].message.as_deref(), Some("after-"));
+                assert_eq!(*capture.0.lock().unwrap(), vec![286602]);
+            }
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        }
+    }
+}
+
+#[test]
+fn canceled_redirect_audit_only_marker_uses_retained_occurrence_index() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRuleUpdateActionById 286611 \"redirect:'/fruit/pear',pass\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:286611,phase:1,deny,nolog,auditlog,msg:'pear'\"\n",
+        "SecAction \"id:286612,phase:1,pass,log,msg:'pear'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.retained_message_is_disruptive(0), None);
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.retained_messages().len(), 2);
+    assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+    assert_eq!(tx.retained_message_is_disruptive(1), Some(false));
+    assert_eq!(tx.retained_message_is_disruptive(2), None);
+    assert_eq!(tx.retained_message_is_disruptive(usize::MAX), None);
+    let visibility: Vec<_> = tx.message_visibility().map(|(_, v)| v.server_log).collect();
+    assert_eq!(visibility, [false, true]);
+}

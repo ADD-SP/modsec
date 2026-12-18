@@ -952,6 +952,19 @@ fn ordinary_bare_form_values(condition: &RuleCondition) -> bool {
             && updated_target_indices.is_empty())
 }
 
+// An ordinary bare combined dictionary shares one source-name projection for
+// singular context, captures and ordinary TX effects. Keep target updates,
+// exclusions, custom overrides and all other selector shapes on their own paths.
+fn ordinary_bare_combined_values(condition: &RuleCondition) -> bool {
+    matches!(condition, RuleCondition::RequestVariables {
+        selectors, negated: false, updated_target_indices, custom_variables,
+        custom_exclusions, ..
+    } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("ARGS")
+        && updated_target_indices.is_empty()
+        && custom_variables.iter().all(Option::is_none)
+        && custom_exclusions.iter().all(Vec::is_empty))
+}
+
 fn ordinary_query_effect_selector(selector: &str) -> bool {
     selector.split_once(':').is_some_and(|(family, key)| {
         ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
@@ -1103,6 +1116,7 @@ pub(super) fn request_headers(
         let mut tx_selector_effect_order = Vec::new();
         let mut tx_selector_plural_contexts = Vec::new();
         let mut ordinary_query_capture_replay = false;
+        let mut argument_count_update_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_pattern_argument_effects = false;
         let mut updated_argument_context_indices = Vec::new();
@@ -1142,7 +1156,13 @@ pub(super) fn request_headers(
             && matches!(&rule.condition,
                 RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
                 if selectors.len() == 1
-                    && !matches!(operator, MethodOperator::Regex { negated: true, .. }));
+                    && !matches!(operator, MethodOperator::Regex { negated: true, .. }))
+            || (!is_chain
+                && rule.multi_match
+                && matches!(
+                    &rule.condition,
+                    RuleCondition::TxCount { negated: false, .. }
+                ));
         let member_count = conditions(&rule.condition).count();
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
@@ -1285,9 +1305,14 @@ pub(super) fn request_headers(
                     && matches!(condition,
                     RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
                     if !updated_target_indices.is_empty() && selectors.iter().all(|selector| {
-                        let (family, _) = selector.split_once(':').unwrap_or((selector, ""));
+                        let plain = selector.trim_start_matches('&');
+                        let (family, _) = plain.split_once(':').unwrap_or((plain, ""));
                         ["ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|name| family.eq_ignore_ascii_case(name))
                     }));
+                let updated_argument_count = updated_argument_values
+                    && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.first().is_some_and(|selector| selector.starts_with('&')));
+                argument_count_update_capture_replay |= updated_argument_count && member_capture;
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -1356,6 +1381,11 @@ pub(super) fn request_headers(
                                 && key.starts_with('/') && key.ends_with('/')));
                 // Bare and pattern form values retain captures per physical hit.
                 // Source-name projection later keeps each snapshot with its field.
+                let standalone_combined_values =
+                    !is_chain && !multi_match && ordinary_bare_combined_values(condition);
+                ordinary_query_capture_replay |= standalone_combined_values && member_capture;
+                ordinary_combined_query_capture_replay |=
+                    standalone_combined_values && member_capture;
                 let standalone_form_values = !is_chain
                     && !multi_match
                     && (form_value_pattern(condition) || ordinary_bare_form_values(condition));
@@ -1673,14 +1703,19 @@ pub(super) fn request_headers(
                             if let Some(name) = selector
                                 .strip_prefix("GLOBAL.")
                                 .or_else(|| selector.strip_prefix("GLOBAL:"))
+                                .or_else(|| selector.strip_prefix("SESSION:"))
+                                .or_else(|| selector.strip_prefix("SESSION."))
                             {
-                                if let Some(value) = global_binding
-                                    .get_for(
+                                let value = if selector.starts_with("SESSION") {
+                                    global_binding.get_session(&name.to_ascii_lowercase())
+                                } else {
+                                    global_binding.get_for(
                                         global_collection_key.as_deref().unwrap_or(""),
                                         &name.to_ascii_lowercase(),
                                     )
-                                    .map_err(StateError::from)?
-                                {
+                                }
+                                .map_err(StateError::from)?;
+                                if let Some(value) = value {
                                     has_candidate = true;
                                     let transformed = apply_rule_transformations(
                                         &value,
@@ -1797,8 +1832,41 @@ pub(super) fn request_headers(
                             let geo_selector =
                                 geo_selectors.get(selector_index).and_then(Option::as_ref);
                             let geo_snapshot = geo_selector.map(|_| state.geo_values.clone());
-                            let candidate_values = if let Some((family, name)) =
-                                selector.split_once(':')
+                            let candidate_values = if let Some(count_selector) =
+                                selector.strip_prefix('&').filter(|target| {
+                                    let family = target.split(':').next().unwrap_or("");
+                                    ["ARGS", "ARGS_GET", "ARGS_POST"]
+                                        .iter()
+                                        .any(|name| family.eq_ignore_ascii_case(name))
+                                }) {
+                                let count =
+                                    if count_selector.split_once(':').is_some_and(|(_, name)| {
+                                        name.starts_with('/') && name.ends_with('/')
+                                    }) {
+                                        crate::target_list::Compiled::new(count_selector)
+                                            .and_then(|targets| {
+                                                targets.select(request).map(|values| values.len())
+                                            })
+                                            .map_err(|error| match error {
+                                                crate::target_list::SelectionError::Regex(
+                                                    error,
+                                                ) => TransactionError::Regex(error),
+                                                _ => TransactionError::InvalidTxSelector(
+                                                    error.to_string(),
+                                                ),
+                                            })?
+                                    } else {
+                                        crate::RequestVariables::resolve(
+                                            request,
+                                            count_selector.as_bytes(),
+                                        )
+                                        .map_or(0, |values| values.len())
+                                    };
+                                Some(vec![crate::variables::Value {
+                                    key: None,
+                                    bytes: std::borrow::Cow::Owned(count.to_string().into_bytes()),
+                                }])
+                            } else if let Some((family, name)) = selector.split_once(':')
                                 && family.eq_ignore_ascii_case("TX")
                                 && updated_target_indices.contains(&selector_index)
                             {
@@ -2396,10 +2464,12 @@ pub(super) fn request_headers(
                                                 && matched
                                                 && (ordinary_query_effects
                                                     || has_tx_target_updates
+                                                    || updated_argument_count
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
                                                     || argument_value_pattern_effects
                                                     || standalone_form_values
+                                                    || standalone_combined_values
                                                     || chain_member
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
@@ -2453,6 +2523,12 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
+                                            None if updated_argument_count && selector.starts_with('&') => {
+                                                let plain = &selector[1..];
+                                                plain.split_once(':').and_then(|(family, name)| {
+                                                    (name.starts_with('/') && name.ends_with('/')).then(|| format!("{}:regex({})", family.to_ascii_uppercase(), &name[1..name.len()-1]).into_bytes())
+                                                }).unwrap_or_else(|| plain.as_bytes().to_vec())
+                                            }
                                             Some(key) if updated_argument_values => {
                                                 let family = selector.split_once(':').map_or(selector.as_str(), |(family, _)| family);
                                                 [family.as_bytes(), b":", key].concat()
@@ -2528,6 +2604,9 @@ pub(super) fn request_headers(
                                                         family
                                                     });
                                                 [family.as_bytes(), b":", key].concat()
+                                            }
+                                            Some(key) if standalone_combined_values => {
+                                                [b"ARGS:", key].concat()
                                             }
                                             Some(key)
                                                 if standalone_argument_value_pattern
@@ -3139,6 +3218,7 @@ pub(super) fn request_headers(
                             && !multi_match
                             && selectors.len() == 1
                             && (standalone_form_values
+                                || standalone_combined_values
                                 || selectors.iter().any(|selector| {
                                     matches!(
                                         selector.to_ascii_uppercase().as_str(),
@@ -3172,7 +3252,9 @@ pub(super) fn request_headers(
                             };
                             if let Some(index) = indices.last().copied() {
                                 matched_context = Some(leaf_matched_contexts[index].clone());
-                                if (standalone_argument_name_pattern || standalone_form_values)
+                                if (standalone_argument_name_pattern
+                                    || standalone_form_values
+                                    || standalone_combined_values)
                                     && let Some((ranges, subject)) = leaf_query_captures.get(index)
                                 {
                                     captures = ranges.clone();
@@ -3713,10 +3795,30 @@ pub(super) fn request_headers(
                         let reference_text = format!("&TX:{name}");
                         let reference = crate::state::TxReference::parse_rule(&reference_text)?;
                         let count = state.lookup(reference)?.count.to_string();
-                        let transformed =
-                            apply_rule_transformations(count.as_bytes(), transformations, None)?;
-                        let tx_match =
-                            (transformed.into_owned(), format!("TX:{name}").into_bytes());
+                        let mut rounds = if multi_match {
+                            crate::transformations::prepared_transformation_rounds_with_map(
+                                count.as_bytes(),
+                                transformations,
+                                unicode_map,
+                            )
+                            .map_err(
+                                crate::extension::TransformationFailure::into_transaction_error,
+                            )?
+                        } else {
+                            vec![
+                                apply_rule_transformations(
+                                    count.as_bytes(),
+                                    transformations,
+                                    None,
+                                )?
+                                .into_owned(),
+                            ]
+                        };
+                        // Evaluate the original subject and changed transformation
+                        // results; non-adjacent repeats remain separate rounds.
+                        if multi_match {
+                            rounds.dedup();
+                        }
                         let rhs = state.expand_operator_operand_with_request(
                             parameter.as_bytes(),
                             Some(request.method()),
@@ -3724,22 +3826,55 @@ pub(super) fn request_headers(
                             None,
                             false,
                         )?;
-                        let matched_result = match operator {
-                            MethodOperator::GeoLookup => state.lookup_geo(&tx_match.0)?,
-                            MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
-                            MethodOperator::String(op) => op.evaluate(&tx_match.0, &rhs),
-                            MethodOperator::Regex { regex, negated, .. } => {
-                                // Negation belongs to the condition, just as for
-                                // numeric and string operators below. Applying
-                                // the operator flag here and again to `yes`
-                                // inverted negated regex matches twice.
-                                let _ = negated;
-                                regex.is_match(&tx_match.0)?
+                        let mut matched_result = false;
+                        let mut tx_match = None;
+                        for transformed in rounds {
+                            let context = (transformed, format!("TX:{name}").into_bytes());
+                            let current = match operator {
+                                MethodOperator::GeoLookup => state.lookup_geo(&context.0)?,
+                                MethodOperator::Numeric(op) => op.evaluate(&context.0, &rhs),
+                                MethodOperator::String(op) => op.evaluate(&context.0, &rhs),
+                                MethodOperator::Regex { regex, .. } => {
+                                    let found = match_regex_operand(
+                                        operator,
+                                        regex,
+                                        parameter.as_bytes(),
+                                        &rhs,
+                                        &context.0,
+                                        member_capture.then_some(&mut *state),
+                                    )?;
+                                    // Native publishes captures when the underlying regex
+                                    // succeeds, even if condition negation rejects the rule.
+                                    if member_capture && let Some(ranges) = &found {
+                                        for (index, range) in ranges.iter().enumerate() {
+                                            // Standalone rounds publish at commit time, so
+                                            // a later optional group cannot leak backwards.
+                                            if !multi_match && let Some(range) = range {
+                                                state.set_bytes(
+                                                    &index.to_string(),
+                                                    context.0[range.clone()].to_vec(),
+                                                )?;
+                                            }
+                                        }
+                                        captures = found.clone();
+                                        capture_subject = Some(context.0.clone());
+                                    }
+                                    found.is_some()
+                                }
+                                _ => false,
+                            };
+                            matched_result |= current;
+                            if current || !multi_match {
+                                tx_match = Some(context.clone());
                             }
-                            _ => false,
-                        };
+                            if current && multi_match {
+                                leaf_matched_contexts.push(context);
+                                leaf_query_captures
+                                    .push((captures.clone(), capture_subject.clone()));
+                            }
+                        }
                         let yes = crate::operators::negate(matched_result, *negated);
-                        (yes, Some(tx_match))
+                        (yes, tx_match)
                     }
                     RuleCondition::RequestCount {
                         selector,
@@ -4443,80 +4578,13 @@ pub(super) fn request_headers(
                         {
                             continue;
                         }
-                        // Chain-member collection writes are observable before the
-                        // next member is evaluated (and survive a later link miss).
-                        let global_setvar =
-                            [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
-                                .into_iter()
-                                .find_map(|prefix| {
-                                    expression
-                                        .get(..prefix.len())
-                                        .filter(|p| p.eq_ignore_ascii_case(prefix))
-                                        .map(|_| &expression[prefix.len()..])
-                                });
-                        if let Some(rest) = global_setvar {
-                            let separator =
-                                rest.iter().position(|b| *b == b'=').ok_or_else(|| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?;
-                            let name = std::str::from_utf8(&rest[..separator]).map_err(|_| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
-                            if name.is_empty()
-                                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                            {
-                                return Err(StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                                .into());
-                            }
-                            let value = state.expand_global_setvar_value(
-                                &rest[separator + 1..],
-                                matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
-                                Some(request.method()),
-                                Some(request),
-                                global_binding,
-                                global_collection_key.as_deref().unwrap_or(""),
-                            )?;
-                            global_binding
-                                .set_for(
-                                    global_collection_key.as_deref().unwrap_or(""),
-                                    name.to_ascii_lowercase(),
-                                    value,
-                                )
-                                .map_err(StateError::from)?;
-                            continue;
-                        }
-                        let global_delete = expression
-                            .get(..15)
-                            .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
-                            .map(|_| &expression[15..]);
-                        if let Some(name) = global_delete {
-                            let name = std::str::from_utf8(name).map_err(|_| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
-                            if name.is_empty()
-                                || !name
-                                    .bytes()
-                                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
-                            {
-                                return Err(StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                                .into());
-                            }
-                            global_binding
-                                .delete_for(
-                                    global_collection_key.as_deref().unwrap_or(""),
-                                    &name.to_ascii_lowercase(),
-                                )
-                                .map_err(StateError::from)?;
+                        if state.apply_persistent_setvar(
+                            expression,
+                            matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                            request,
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
+                        )? {
                             continue;
                         }
                         if !is_ordinary_tx_setvar(expression) {
@@ -4851,6 +4919,7 @@ pub(super) fn request_headers(
                 || standalone_uri_rounds
                 || uri_member_commit)
                 && !is_chain;
+            let canceled_redirect = rule.canceled_update_redirect && *mode == RuleEngineMode::On;
             let ordinary_delivery_log = rule.delivery_log
                 || ((standalone_round_delivery || query_round_commit) && execute_count_rounds);
             let count_rounds: Vec<_> = if execute_count_rounds {
@@ -5055,17 +5124,21 @@ pub(super) fn request_headers(
                 }
                 // Retain the final replay-order capture even when no TX assignment
                 // needs replay. Keyed and bare selectors keep their own order.
-                let final_query_capture = if ordinary_combined_query_capture_replay {
-                    // Combined query values keep physical provenance in this vector.
-                    // Select the existing grouped winner without reordering it or
-                    // changing the established TX action schedule.
-                    bare_query_context_indices(matched_values, request)
+                let final_query_capture = if argument_count_update_capture_replay {
+                    updated_argument_context_indices
+                        .last()
+                        .and_then(|index| query_round_captures.get(*index))
+                } else if ordinary_combined_query_capture_replay {
+                    // Combined values keep physical provenance in this vector.
+                    // Select the grouped winner without reordering snapshots;
+                    // TX replay uses the same source projection below.
+                    argument_context_indices(matched_values, request, "ARGS")
                         .last()
                         .and_then(|index| query_round_captures.get(*index))
                 } else {
                     query_round_captures.last()
                 };
-                if ordinary_query_capture_replay
+                if (ordinary_query_capture_replay || argument_count_update_capture_replay)
                     && let Some((final_captures, final_subject)) = final_query_capture
                 {
                     captures = final_captures.clone();
@@ -5346,6 +5419,9 @@ pub(super) fn request_headers(
                                 .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS")
                                     && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))
                     );
+                let combined_value_effects = !is_chain
+                    && !rule.multi_match
+                    && ordinary_bare_combined_values(&rule.condition);
                 let form_value_effects = !is_chain
                     && !rule.multi_match
                     && (form_value_pattern(&rule.condition)
@@ -5359,6 +5435,7 @@ pub(super) fn request_headers(
                         || pattern_named_argument_effects
                         || ordinary_pattern_argument_effects
                         || form_value_effects
+                        || combined_value_effects
                         || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
@@ -5436,6 +5513,12 @@ pub(super) fn request_headers(
                             } else if header.keyed {
                                 candidate_contexts.reverse();
                             }
+                        } else if combined_value_effects {
+                            candidate_contexts =
+                                argument_context_indices(matched_values, request, "ARGS")
+                                    .into_iter()
+                                    .map(|index| (index, &matched_values[index]))
+                                    .collect();
                         } else if ordinary_bare_query_rule(rule, request, phase)
                             && !has_target_updates
                         {
@@ -5520,6 +5603,7 @@ pub(super) fn request_headers(
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.
                     if (ordinary_query_capture_replay
+                        || argument_count_update_capture_replay
                         || ordinary_post_capture_replay
                         || header_projection.is_some()
                         || (pattern_named_argument_effects
@@ -5638,6 +5722,38 @@ pub(super) fn request_headers(
                             removed_rule_ids.push((ids.clone(), ranges.clone()))
                         }
                         RuleAction::SetVar { expression } => {
+                            // Chain actions were already applied at their matching member.
+                            if is_chain
+                                && [
+                                    b"setvar:GLOBAL.".as_slice(),
+                                    b"setvar:GLOBAL:",
+                                    b"setvar:!GLOBAL.",
+                                    b"setvar:!GLOBAL:",
+                                    b"setvar:SESSION.",
+                                    b"setvar:SESSION:",
+                                    b"setvar:!SESSION.",
+                                    b"setvar:!SESSION:",
+                                ]
+                                .iter()
+                                .any(|p| {
+                                    expression
+                                        .get(..p.len())
+                                        .is_some_and(|v| v.eq_ignore_ascii_case(p))
+                                })
+                            {
+                                continue;
+                            }
+                            if !is_chain
+                                && state.apply_persistent_setvar(
+                                    expression,
+                                    matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                                    request,
+                                    global_binding,
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                )?
+                            {
+                                continue;
+                            }
                             // TX scalar assignments may consume the currently selected
                             // GLOBAL member, as used by ordinary message/readback rules.
                             if let Some(rest) = expression
@@ -5649,7 +5765,12 @@ pub(super) fn request_headers(
                                     crate::action_list::assignment_separator(text)
                             {
                                 let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
-                                if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
+                                if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL."))
+                                    || rhs.windows(10).any(|w| {
+                                        w.eq_ignore_ascii_case(b"%{SESSION.")
+                                            || w.eq_ignore_ascii_case(b"%{SESSION:")
+                                    })
+                                {
                                     let name = std::str::from_utf8(name).map_err(|_| {
                                         StateError::InvalidSetVar(
                                             String::from_utf8_lossy(expression).into_owned(),
@@ -5699,87 +5820,6 @@ pub(super) fn request_headers(
                             } else {
                                 None
                             };
-                            let global_delete = expression
-                                .get(..15)
-                                .filter(|p| p.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
-                                .map(|_| &expression[15..]);
-                            if let Some(name) = global_delete {
-                                if is_chain {
-                                    continue;
-                                }
-                                let name = std::str::from_utf8(name).map_err(|_| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?;
-                                if name.is_empty()
-                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                                {
-                                    return Err(StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                    .into());
-                                }
-                                global_binding
-                                    .delete_for(
-                                        global_collection_key.as_deref().unwrap_or(""),
-                                        &name.to_ascii_lowercase(),
-                                    )
-                                    .map_err(StateError::from)?;
-                                continue;
-                            }
-                            let global_setvar =
-                                [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
-                                    .into_iter()
-                                    .find_map(|prefix| {
-                                        expression
-                                            .get(..prefix.len())
-                                            .filter(|p| p.eq_ignore_ascii_case(prefix))
-                                            .map(|_| &expression[prefix.len()..])
-                                    });
-                            if let Some(rest) = global_setvar {
-                                if is_chain {
-                                    continue;
-                                }
-                                let separator =
-                                    rest.iter().position(|b| *b == b'=').ok_or_else(|| {
-                                        StateError::InvalidSetVar(
-                                            String::from_utf8_lossy(expression).into_owned(),
-                                        )
-                                    })?;
-                                let name =
-                                    std::str::from_utf8(&rest[..separator]).map_err(|_| {
-                                        StateError::InvalidSetVar(
-                                            String::from_utf8_lossy(expression).into_owned(),
-                                        )
-                                    })?;
-                                if name.is_empty()
-                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                                {
-                                    return Err(StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                    .into());
-                                }
-                                let value = state.expand_global_setvar_value(
-                                    &rest[separator + 1..],
-                                    matched
-                                        .as_ref()
-                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                    Some(request.method()),
-                                    Some(request),
-                                    global_binding,
-                                    global_collection_key.as_deref().unwrap_or(""),
-                                )?;
-                                global_binding
-                                    .set_for(
-                                        global_collection_key.as_deref().unwrap_or(""),
-                                        name.to_ascii_lowercase(),
-                                        value,
-                                    )
-                                    .map_err(StateError::from)?;
-                                continue;
-                            }
                             // A negative literal RESOURCE member removes that member
                             // from the retained binding; it is distinct from assigning
                             // an empty value and from the TX/GLOBAL deletion paths.
@@ -6861,7 +6901,7 @@ pub(super) fn request_headers(
                                 .push(crate::audit_message::RetainedFacts {
                                     origin: rule.message_origin.clone(),
                                     phase,
-                                    disruptive: false,
+                                    disruptive: canceled_redirect,
                                     text: retained_message_bytes.clone(),
                                     tags: retained_tags_bytes.clone(),
                                     reason: retained_match_reason(
@@ -6871,7 +6911,7 @@ pub(super) fn request_headers(
                                         &argument_substring_matches,
                                     ),
                                 });
-                            state.ordinary_server_log.push(true);
+                            state.ordinary_server_log.push(!canceled_redirect);
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }
                         if !rule.log {
@@ -6879,6 +6919,7 @@ pub(super) fn request_headers(
                             // rounds, without restoring the legacy message observation.
                             // Use the retained stream's occurrence, not that legacy view.
                             if ordinary_delivery_log
+                                && !canceled_redirect
                                 && !rule.chain
                                 && !rule.continuation_member
                                 && let Some(observer) = observer
@@ -6933,7 +6974,11 @@ pub(super) fn request_headers(
                         message_contexts.push(crate::RuleMessageContext {
                             transaction_id,
                             phase,
-                            decision: crate::RuleMessageDecision::Ordinary,
+                            decision: if canceled_redirect {
+                                crate::RuleMessageDecision::CanceledRedirect
+                            } else {
+                                crate::RuleMessageDecision::Ordinary
+                            },
                             status: None,
                             origin: rule.message_origin.clone(),
                         });
@@ -6976,6 +7021,7 @@ pub(super) fn request_headers(
                             // final save gate as native-compatible retention, independently
                             // of the legacy message view. Keep chain paths unchanged.
                             if rule.log
+                                && !canceled_redirect
                                 && (ordinary_delivery_log || rule.chain || rule.continuation_member)
                             {
                                 let event = crate::LogDeliveryObservation {
@@ -7291,6 +7337,7 @@ mod tests {
                 delivery_log: true,
                 message: None,
                 action_update_message: None,
+                canceled_update_redirect: false,
                 logdata: None,
                 assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
@@ -7334,6 +7381,7 @@ mod tests {
                 delivery_log: true,
                 message: None,
                 action_update_message: None,
+                canceled_update_redirect: false,
                 logdata: None,
                 assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
@@ -7377,6 +7425,7 @@ mod tests {
                 delivery_log: true,
                 message: None,
                 action_update_message: None,
+                canceled_update_redirect: false,
                 logdata: None,
                 assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
@@ -7557,6 +7606,7 @@ mod tests {
             delivery_log: true,
             message: None,
             action_update_message: None,
+            canceled_update_redirect: false,
             logdata: None,
             assignment_variables: Default::default(),
             logdata_variables: Default::default(),

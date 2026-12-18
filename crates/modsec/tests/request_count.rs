@@ -3,6 +3,8 @@ use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 // Related argument projection, variable and count suites share this process.
 #[path = "request_count/arguments.rs"]
 mod arguments;
+#[path = "request_count/capture_readback.rs"]
+mod capture_readback;
 #[path = "request_count/count_addition_prototype.rs"]
 mod count_addition_prototype;
 #[path = "request_count/host_selectors.rs"]
@@ -2350,3 +2352,10 @@ mod standalone_count_rounds {
         assert!(Engine.load(&base.replace("@rx ([0-9]+)", "@rx (")).is_err());
     }
 }
+#[path = "request_count/target_updates.rs"]
+mod target_updates;
+#[path = "request_count/tx_capture.rs"]
+mod tx_capture;
+
+#[path = "request_count/tx_multimatch.rs"]
+mod tx_multimatch;

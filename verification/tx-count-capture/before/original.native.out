@@ -1,0 +1,40 @@
+LOAD|OK
+TX|0|/
+CALL|883101|tx count capture|0|0|0
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|883101|tx count capture|0|0|0
+META|1|883101|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `TX:fruit' (Value: `0' )|o0,1o0,1
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|1|/garden?petal=Rose
+CALL|883101|tx count capture|0|0|0
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|883101|tx count capture|0|0|0
+META|1|883101|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `TX:fruit' (Value: `0' )|o0,1o0,1
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|2|/
+CALL|883101|tx count capture|0|0|0
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|883101|tx count capture|0|0|0
+META|1|883101|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `TX:fruit' (Value: `0' )|o0,1o0,1
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED

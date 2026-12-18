@@ -85,3 +85,15 @@ because the changed lines contain no unsafe. Existing project geo/detector FFI
 is not changed by these synthetic regex/numeric fixtures. No dependency or lock
 change; §6.2 new-version admission is not applicable. Broader backend or project
 safety and final coverage thresholds are not established by these checks.
+
+## Current-main integration
+
+Integrated main `9d01e573471eb41a2fe7445063a06630e4d5daa3` without
+changing either side's assertions: the standalone round module and mainline
+TX-capture, TX-multiMatch and target-update modules all remain registered in
+`request_count`. The Gap retains its mainline discovery and author repair
+sections and remains open pending independent confirmation.
+
+The trailing space in `after/invalid.native.out` is pristine native diagnostic
+output, intentionally retained byte-for-byte rather than silently normalizing
+raw evidence. It is not source formatting; new source must remain whitespace-clean.

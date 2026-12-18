@@ -2,9 +2,54 @@
 //! driver; it is deliberately separate from the production engine.
 use modsec::{
     DebugObservation, DebugObservationLevel, Engine, Header, LogDeliveryObservation, Observer,
-    Outcome, PhaseEvent, Request, RuleMessage, RuleMessageDecision,
+    Outcome, PhaseEvent, Request, RuleMessage,
 };
 use std::sync::{Arc, Mutex};
+
+// Match public variants rather than interpreting Display text. Nested typed causes
+// remain intact in the separately hex-framed Debug observation.
+fn severity_number(severity: modsec::Severity) -> i32 {
+    use modsec::Severity;
+    match severity {
+        Severity::Emergency => 0,
+        Severity::Alert => 1,
+        Severity::Critical => 2,
+        Severity::Error => 3,
+        Severity::Warning => 4,
+        Severity::Notice => 5,
+        Severity::Info => 6,
+        Severity::Debug => 7,
+        Severity::Numeric(number) => number,
+    }
+}
+
+fn transaction_error_type(error: &modsec::TransactionError) -> &'static str {
+    use modsec::TransactionError;
+    match error {
+        TransactionError::DebugLog(..) => "TransactionError::DebugLog",
+        TransactionError::Geo(..) => "TransactionError::Geo",
+        TransactionError::ConfiguredAudit(..) => "TransactionError::ConfiguredAudit",
+        TransactionError::RequestBodyUnavailable(..) => "TransactionError::RequestBodyUnavailable",
+        TransactionError::RequestBodyBuffer(..) => "TransactionError::RequestBodyBuffer",
+        TransactionError::State(..) => "TransactionError::State",
+        TransactionError::Regex(..) => "TransactionError::Regex",
+        TransactionError::InvalidTxSelector(..) => "TransactionError::InvalidTxSelector",
+        TransactionError::InvalidAuditRelevantStatus(..) => {
+            "TransactionError::InvalidAuditRelevantStatus"
+        }
+        TransactionError::RequestBodyProcessing(..) => "TransactionError::RequestBodyProcessing",
+        TransactionError::Operator(..) => "TransactionError::Operator",
+        TransactionError::OperatorFailure(..) => "TransactionError::OperatorFailure",
+        TransactionError::Transformation(..) => "TransactionError::Transformation",
+        TransactionError::TransformationFailure(..) => "TransactionError::TransformationFailure",
+        TransactionError::Variable(..) => "TransactionError::Variable",
+        TransactionError::Action(..) => "TransactionError::Action",
+        TransactionError::ActionFailure(..) => "TransactionError::ActionFailure",
+        TransactionError::DetectorBackend(..) => "TransactionError::DetectorBackend",
+        TransactionError::VariableResolution(..) => "TransactionError::VariableResolution",
+        TransactionError::ProcessClock(..) => "TransactionError::ProcessClock",
+    }
+}
 
 #[derive(Clone, Debug, Default)]
 struct DebugCapture(
@@ -62,14 +107,12 @@ impl Observer for DebugCapture {
 }
 use std::io::{self, BufRead};
 
-// A missing or conflicting association is not evidence of ordinary delivery.
-fn classify_decisions(decisions: &[RuleMessageDecision]) -> &'static str {
-    match decisions.first() {
-        Some(first) if decisions.iter().all(|decision| decision == first) => match first {
-            RuleMessageDecision::Ordinary => "0\n",
-            RuleMessageDecision::Deny => "1\n",
-        },
-        _ => "?\n",
+// Missing per-occurrence evidence must remain unknown, not ordinary.
+fn classify_disruptive(marker: Option<bool>) -> &'static str {
+    match marker {
+        Some(true) => "1\n",
+        Some(false) => "0\n",
+        None => "?\n",
     }
 }
 
@@ -307,14 +350,20 @@ fn process_with_full_observations(
         // Invoke stages in order. Do not eagerly build an array of Results:
         // that evaluates every phase even after an earlier phase errored.
         let mut failed_stage = None;
-        let mut run_stage = |name: &str, result: Result<Outcome, _>| match result {
-            Ok(outcome) => {
-                stages.push(format!("{name}={}", describe(outcome)));
-                Ok(())
-            }
-            Err(error) => {
-                failed_stage = Some(format!("{name}:{error}"));
-                Err(())
+        let mut run_stage = |name: &str, result: Result<Outcome, modsec::TransactionError>| {
+            match result {
+                Ok(outcome) => {
+                    stages.push(format!("{name}={}", describe(outcome)));
+                    Ok(())
+                }
+                Err(error) => {
+                    failed_stage = Some(format!(
+                        "{name}:{error};failure_origin=engine_phase;error_type={};error_debug_hex={}",
+                        transaction_error_type(&error),
+                        encode(format!("{error:?}").as_bytes())
+                    ));
+                    Err(())
+                }
             }
         };
         let mut ordinary_seen = 0;
@@ -352,7 +401,10 @@ fn process_with_full_observations(
                 };
                 if let Err(error) = attachment {
                     drop(run_stage);
-                    failed_stage = Some(format!("{name}:host_attachment:{error}"));
+                    failed_stage = Some(format!(
+                        "{name}:host_attachment:{error};failure_origin=host_attachment;error_display_hex={}",
+                        encode(error.as_bytes())
+                    ));
                     failed = true;
                     break;
                 }
@@ -373,26 +425,17 @@ fn process_with_full_observations(
                     _ => 5,
                 };
                 if let Ok(mut messages) = capture.1.lock() {
-                    for message in tx.retained_messages().iter().skip(ordinary_seen) {
-                        // Legacy contexts are parallel to messages(), NOT retained_messages().
-                        // Associate by complete record and phase, refusing ambiguous decisions.
-                        let mut decisions = tx
-                            .messages()
-                            .iter()
-                            .zip(tx.message_contexts())
-                            .filter(|(legacy, context)| {
-                                *legacy == message && context.phase == phase
-                            })
-                            .map(|(_, context)| context.decision)
-                            .collect::<Vec<_>>();
-                        if let Ok(deliveries) = capture.2.lock()
-                            && deliveries
-                                .iter()
-                                .any(|(p, delivered)| *p == phase && delivered == message)
-                        {
-                            decisions.push(RuleMessageDecision::Ordinary);
-                        }
-                        let classification = classify_decisions(&decisions);
+                    for (index, message) in tx
+                        .retained_messages()
+                        .iter()
+                        .enumerate()
+                        .skip(ordinary_seen)
+                    {
+                        // Retained occurrences have their own public marker, including
+                        // audit-only and canceled-intervention records. Never infer it
+                        // from duplicate payloads or callback delivery.
+                        let classification =
+                            classify_disruptive(tx.retained_message_is_disruptive(index));
                         if let Ok(mut classifications) = capture.3.lock() {
                             classifications.push_str(classification);
                         }
@@ -443,7 +486,17 @@ fn process_with_full_observations(
                         }
                     }
                 }
+                host.push_str(&format!("metadata_snapshot\t{name}\n"));
                 for message in tx.retained_messages() {
+                    host.push_str(&format!(
+                        "message_metadata\t{name}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                        message.rule_id,
+                        severity_number(message.message_severity()),
+                        encode(message.version.as_deref().unwrap_or("").as_bytes()),
+                        encode(message.revision.as_deref().unwrap_or("").as_bytes()),
+                        message.accuracy.unwrap_or(0),
+                        message.maturity.unwrap_or(0),
+                    ));
                     host.push_str(&format!(
                         "retained_metadata\t{name}\t{}\n",
                         encode(format!("{message:?}").as_bytes())
@@ -667,12 +720,10 @@ mod tests {
         )
     }
     #[test]
-    fn observation_contract_preserves_legacy_and_ambiguous_decisions() {
-        use modsec::RuleMessageDecision::{Deny, Ordinary};
-        assert_eq!(super::classify_decisions(&[]), "?\n");
-        assert_eq!(super::classify_decisions(&[Deny, Ordinary]), "?\n");
-        assert_eq!(super::classify_decisions(&[Deny, Deny]), "1\n");
-        assert_eq!(super::classify_decisions(&[Ordinary]), "0\n");
+    fn observation_contract_preserves_legacy_and_unknown_markers() {
+        assert_eq!(super::classify_disruptive(None), "?\n");
+        assert_eq!(super::classify_disruptive(Some(true)), "1\n");
+        assert_eq!(super::classify_disruptive(Some(false)), "0\n");
         let input = frame(
             "SecRuleEngine On\nSecDebugLogLevel 9\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71,phase:1,pass,log,msg:'pear'\"",
             "GET",
@@ -689,6 +740,25 @@ mod tests {
         let result = super::process_with_contract(&denied, true, true, true);
         let classes = result.rsplit_once('\t').unwrap().1;
         assert_eq!(super::decode(classes).unwrap(), b"1\n");
+    }
+
+    #[test]
+    fn canceled_redirect_classification_includes_audit_only_records() {
+        for logging in ["log", "nolog,auditlog"] {
+            let source = format!(
+                concat!(
+                    "SecRuleEngine On\nSecRuleUpdateActionById 286621 \"redirect:'/fruit/pear',pass\"\n",
+                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:286621,phase:1,deny,{},msg:'pear'\"\n",
+                    "SecAction \"id:286622,phase:1,pass,log,msg:'pear'\"\n",
+                ),
+                logging
+            );
+            let input = frame(&source, "GET");
+            let result = super::process_with_contract(&input, true, true, true);
+            assert!(result.starts_with("observed\taccepted=true;stages=request_headers=continue"));
+            let classes = result.rsplit_once('\t').unwrap().1;
+            assert_eq!(super::decode(classes).unwrap(), b"1\n0\n");
+        }
     }
 
     #[test]
@@ -717,6 +787,41 @@ mod tests {
             process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue")
         );
     }
+    #[test]
+    fn typed_phase_error_retains_cause_and_never_calls_later_phases() {
+        // Unbound session writes are now accepted. Unbound RESOURCE expiry still
+        // returns a typed state error without requiring binary or external input.
+        let input = frame(
+            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,expirevar:resource.score=1\"",
+            "GET",
+        );
+        let output = super::process_with_contract(&input, true, true, true);
+        assert!(
+            output.starts_with("execution_error\tattempted=request_headers;"),
+            "{output}"
+        );
+        assert!(
+            output.contains("failure_origin=engine_phase;error_type=TransactionError::State;"),
+            "{output}"
+        );
+        assert!(
+            output.contains("skipped=request_body,response_headers,response_body,logging"),
+            "{output}"
+        );
+        let diagnostic = output.split('\t').nth(1).unwrap();
+        let debug = diagnostic
+            .split("error_debug_hex=")
+            .nth(1)
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap();
+        let debug = String::from_utf8(super::decode(debug).unwrap()).unwrap();
+        assert!(debug.starts_with("State("), "{debug}");
+        // A fresh, ordinary successful transaction must not inherit the error.
+        assert!(process(&frame("SecRuleEngine On", "GET")).starts_with("observed\t"));
+    }
+
     #[test]
     fn malformed_and_bad_frame_are_errors() {
         assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));

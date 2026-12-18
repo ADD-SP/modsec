@@ -1,0 +1,5 @@
+/
+/?mango=0
+/?mango=27&mango=other
+/?mango=8&mango=9
+/?other=a
