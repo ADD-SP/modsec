@@ -1,7 +1,8 @@
 //! Safe, bounded XPath-like selectors used by the supported CRS XML targets.
 //!
-//! This intentionally implements `/*` (the document element), `//@*` and
-//! named attribute selectors such as `//@color`.
+//! Implements a small local XPath subset: absolute child paths, `/*`, `//@*`
+//! and named attributes. Predicates, axes other than child/attribute and
+//! namespace prefixes are intentionally unsupported.
 
 use roxmltree::{Document, Node};
 use std::error::Error;
@@ -96,11 +97,44 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
                     .collect::<Vec<_>>()
             })
             .collect()),
+        _ if selector.starts_with('/') && !selector.starts_with("//") => {
+            let parts: Vec<_> = selector[1..].split('/').collect();
+            if parts.is_empty()
+                || parts
+                    .iter()
+                    .any(|part| part.is_empty() || !valid_name(part))
+            {
+                return Err(XmlError(format!("unsupported XML selector: {selector}")));
+            }
+            let mut current = vec![root];
+            for (index, part) in parts.iter().enumerate() {
+                current = current
+                    .into_iter()
+                    .flat_map(|node| {
+                        let candidates = if index == 0 {
+                            vec![node]
+                        } else {
+                            node.children().filter(Node::is_element).collect()
+                        };
+                        candidates
+                            .into_iter()
+                            .filter(|child| child.tag_name().name() == *part)
+                            .collect::<Vec<_>>()
+                    })
+                    .collect();
+            }
+            Ok(current
+                .into_iter()
+                .map(|node| XmlValue {
+                    value: element_string_value(node),
+                    attribute: None,
+                    element_path: None,
+                })
+                .collect())
+        }
         _ if selector.starts_with("//@") && selector.len() > 3 => {
             let name = &selector[3..];
-            if !name.bytes().all(|byte| {
-                byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.' | b':')
-            }) {
+            if !valid_name(name) {
                 return Err(XmlError(format!("unsupported XML selector: {selector}")));
             }
             Ok(document
@@ -117,6 +151,13 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
         }
         _ => Err(XmlError(format!("unsupported XML selector: {selector}"))),
     }
+}
+
+fn valid_name(name: &str) -> bool {
+    !name.is_empty()
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.' | b':'))
 }
 
 #[cfg(test)]
@@ -155,6 +196,20 @@ mod tests {
         assert_eq!(select(xml, "//@color").unwrap()[0].value, "red");
         assert!(select(xml, "//@ripeness").unwrap().is_empty());
         assert_eq!(select(xml, "//@*").unwrap()[0].value, "red");
+    }
+
+    #[test]
+    fn selects_absolute_child_paths_in_document_order_with_string_values() {
+        let xml = "<root><item>one<b> nested</b></item><other/><item>two</item></root>";
+        let values = select(xml, "/root/item").unwrap();
+        assert_eq!(
+            values.iter().map(|v| v.value.as_str()).collect::<Vec<_>>(),
+            ["one nested", "two"]
+        );
+        assert!(select(xml, "/root/missing").unwrap().is_empty());
+        assert_eq!(select(xml, "/root/item/b").unwrap()[0].value, " nested");
+        assert!(select("<root/>", "/root/").is_err());
+        assert!(select(xml, "/root/item[1]").is_err());
     }
 
     #[test]
