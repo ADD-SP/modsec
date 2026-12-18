@@ -31,11 +31,20 @@ HTTP result only. Lists, strings, booleans and noncanonical numbers stay held.
 A failed predicate and a held sibling remain separately visible; the stage is
 held, not a whole-stage pass or fail.
 
-No version-matched go-ftw implementation/schema is available locally. Therefore
-multi-positive `expect_ids` combination (AND versus OR), regex/text matcher
-behavior and other unsupported families remain held rather than guessed. The
-CRS regression README and unmodified metadata establish the assertion families,
-not those missing matcher details. This is intentional partial functionality.
+The pinned `/opt/crs-reference` profile supplies go-ftw 2.3.0 source
+(`profile.json` pins archive SHA-256
+`e5f94d980cd6d75e1f9ba07b6bc81126f4725b92ee37ef94c80877fdd3bbdd98`). Its
+`runner/check_logs.go` SHA-256 is
+`8a84893640cd974f03e971787740733b61674c31da0918ad5677f2535d42938d`, and its
+tests SHA-256 is
+`6179b8e60bffa56910a427362b62e681943fe9890c1a39db338e4bd5daa69614` (verify
+against `/opt/crs-reference/SHA256SUMS`). The implementation uses `ContainsAllIds`
+for `expect_ids` and `ContainsAnyId` for `no_expect_ids`; pinned tests cover
+multiple IDs and a missing member. Therefore nonempty positive lists use
+all-members semantics, not a per-element independent assertion. Regex/text
+matcher behavior and other unsupported families remain held rather than
+guessed. This pinned source evidence resolves the earlier combination-semantics
+hold; it does not resolve unrelated report/observation limitations below.
 
 ## Real channel boundary
 
@@ -50,6 +59,13 @@ There is no claim to satisfy §2.2 or close an engine compatibility gap.
 Native loader read receipts, official connector/termination, error-log marker
 association, harness defaults/reflect behavior, cross-omitted-test persistence,
 audit sink equivalence and unsupported source semantics remain held.
+
+Nonempty plural predicates must be evaluated as the complete original
+combination: every `expect_ids` member must be present and no `no_expect_ids`
+member may be present. Per-element membership alone is diagnostic and is not an
+original assertion verdict. Empty plural lists remain no-ops where the pinned
+source contract establishes that behavior. In particular, a singleton
+`expect_ids` is scoreable; other stage holds may still prevent an overall pass.
 
 ## Reproduce without executing clients
 

@@ -324,11 +324,11 @@ class PairedReportTests(unittest.TestCase):
         left, right = observation("native", 0, [99]), observation("rust", 0, [99])
         row = paired_report(inv, [left], [right])["rows"][0]
         self.assertEqual(row["actual_ids_comparison"], "equal")
-        self.assertEqual([p["disposition"] for p in row["native"][0]["assertions"]], ["failed", "failed"])
+        self.assertEqual([p["disposition"] for p in row["native"][0]["assertions"]], ["failed"])
         right["actual_ordered_ids"] = [98]
         row = paired_report(inv, [left], [right])["rows"][0]
         self.assertEqual(row["actual_ids_comparison"], "different")
-        self.assertEqual([p["disposition"] for p in row["native"][0]["assertions"]], ["failed", "failed"])
+        self.assertEqual([p["disposition"] for p in row["native"][0]["assertions"]], ["failed"])
 
     def test_two_producers_report_independent_wrong_expectation_and_behavior(self):
         inv = inventory()

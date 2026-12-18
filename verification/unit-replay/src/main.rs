@@ -119,26 +119,49 @@ fn process_line(line: &str) -> String {
 fn main() {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if args.first().is_some_and(|arg| arg == "--stage") {
-        let (profile, evidence, retained_v1, load_receipts_v1) = match args.as_slice() {
-            [_] => (None, false, false, false),
-            [_, flag] if flag == "--retain-v1" => (None, false, true, false),
+        let (profile, evidence, retained_v1, load_receipts_v1, ftw_host) = match args.as_slice() {
+            [_] => (None, false, false, false, false),
+            [_, host] if host == "--ftw-host" => (None, false, false, false, true),
+            [_, flag] if flag == "--retain-v1" => (None, false, true, false, false),
             [_, flag, receipts] if flag == "--retain-v1" && receipts == "--load-receipts-v1" => {
-                (None, false, true, true)
+                (None, false, true, true, false)
             }
-            [_, flag, root] if flag == "--file-profile" => {
-                (Some(std::path::PathBuf::from(root)), false, false, false)
-            }
-            [_, flag, root] if flag == "--file-evidence" => {
-                (Some(std::path::PathBuf::from(root)), true, false, false)
-            }
+            [_, flag, root] if flag == "--file-profile" => (
+                Some(std::path::PathBuf::from(root)),
+                false,
+                false,
+                false,
+                false,
+            ),
+            [_, flag, root] if flag == "--file-evidence" => (
+                Some(std::path::PathBuf::from(root)),
+                true,
+                false,
+                false,
+                false,
+            ),
+            [_, flag, root, host] if flag == "--file-profile" && host == "--ftw-host" => (
+                Some(std::path::PathBuf::from(root)),
+                false,
+                false,
+                false,
+                true,
+            ),
+            [_, host, flag, root] if host == "--ftw-host" && flag == "--file-profile" => (
+                Some(std::path::PathBuf::from(root)),
+                false,
+                false,
+                false,
+                true,
+            ),
             _ => {
                 eprintln!(
-                    "usage: modsec-unit-replay --stage [--retain-v1 [--load-receipts-v1] | --file-profile LOCAL_ROOT | --file-evidence LOCAL_ROOT]"
+                    "usage: modsec-unit-replay --stage [--ftw-host] [--retain-v1 [--load-receipts-v1] | --file-profile LOCAL_ROOT [--ftw-host] | --file-evidence LOCAL_ROOT]"
                 );
                 std::process::exit(2);
             }
         };
-        if !run_stage_stream(profile, evidence, retained_v1, load_receipts_v1) {
+        if !run_stage_stream(profile, evidence, retained_v1, load_receipts_v1, ftw_host) {
             std::process::exit(2);
         }
         return;
@@ -180,6 +203,7 @@ fn run_stage_stream(
     evidence: bool,
     retained_v1: bool,
     load_receipts_v1: bool,
+    ftw_host: bool,
 ) -> bool {
     use modsec::{Engine, Header, Request};
     if retained_v1 {
@@ -534,10 +558,11 @@ fn run_stage_stream(
                 stage_failed = true;
             }
         }
-        // v3.0.17 regression runner only appends/processes non-empty body bytes.
-        // Keep BODY-frame presence for faithful transport, but do not invent a
-        // phase result for an empty decoded body.
-        if body.as_ref().is_some_and(|bytes| !bytes.is_empty()) {
+        // The pinned ModSecurity-nginx connector invokes request-body processing
+        // from its pre-access handler even when the request-body chain is empty.
+        // Keep the historical narrow bridge policy by default; original FTW
+        // host replays opt into this connector-derived lifecycle explicitly.
+        if ftw_host || body.as_ref().is_some_and(|bytes| !bytes.is_empty()) {
             match tx.process_request_body() {
                 Ok(outcome) => println!(
                     "STAGE\t{id}\tBODY\t{:?}\t{}",

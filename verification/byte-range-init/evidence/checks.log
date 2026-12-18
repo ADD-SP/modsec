@@ -1,0 +1,160 @@
++ git rev-parse HEAD
+3db88e3382e7bfc3826170cddde760656b2c9d81
++ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
++ cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
++ pkg-config --modversion modsecurity
+3.0.17
++ sha256sum Cargo.lock /opt/modsecurity-v3.0.17.tar.gz /usr/local/lib/libmodsecurity.so.3
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  Cargo.lock
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
++ cargo test --offline --locked -p modsec-unit-replay --bin byte-range-admission
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 0.10s
+     Running unittests src/bin/byte-range-admission.rs (target/debug/build/modsec-unit-replay/302d7257b2d47cad/out/byte_range_admission-302d7257b2d47cad)
+
+running 1 test
+test tests::strict_rejection_and_known_answers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo build --offline --locked -p modsec-unit-replay --bin byte-range-admission
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
++ g++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-parameter -isystem /opt/modsecurity-3.0.17 -isystem /opt/modsecurity-3.0.17/test/common -isystem /usr/local/include verification/byte-range-init/native.cpp /opt/modsecurity-3.0.17/test/common/custom_debug_log.cc -L/usr/local/lib -lmodsecurity -Wl,-rpath,/usr/local/lib -o /tmp/range-final/native
++ python3 verification/byte-range-init/reproduce.py /tmp/range-final/native /workspace/target/debug/byte-range-admission /tmp/range-final/observations.json
++ /opt/modsecurity-3.0.17/test/.libs/unit_tests /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json
+ModSecurity 3.0.17 - tests
+(options are not available -- missing GetOpt)
+
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/operators/validateByteRange.json:validateByteRange...	[32m0 tests failed.[0m
+Total >> 8
+
+Ran a total of: 8 unit tests - [32mAll tests passed[0m
++ cargo test --offline --locked -p modsec --test phase1 validate_byte_range
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 0.02s
+     Running tests/phase1.rs (target/debug/build/modsec/cf51139df5847832/out/phase1-cf51139df5847832)
+
+running 2 tests
+test validate_byte_range_harness_projection_does_not_override_load_rejection ... ok
+test validate_byte_range_accepts_fixture_ordinal_seven_under_public_load ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 129 filtered out; finished in 0.00s
+
++ cargo test --offline --locked -p modsec --test phase1 validation_operators_execute_and_preserve_typed_parameter_errors
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 0.02s
+     Running tests/phase1.rs (target/debug/build/modsec/cf51139df5847832/out/phase1-cf51139df5847832)
+
+running 1 test
+test validation_operators_execute_and_preserve_typed_parameter_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.00s
+
++ cargo test --offline --locked -p modsec --test phase1 section_2_1_get_post_get_ruleset_is_transaction_local
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 0.02s
+     Running tests/phase1.rs (target/debug/build/modsec/cf51139df5847832/out/phase1-cf51139df5847832)
+
+running 1 test
+test section_2_1_get_post_get_ruleset_is_transaction_local ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.00s
+
++ cargo test --offline --locked -p modsec-unit-replay
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 0.04s
+     Running unittests src/bin/byte-range-admission.rs (target/debug/build/modsec-unit-replay/302d7257b2d47cad/out/byte_range_admission-302d7257b2d47cad)
+
+running 1 test
+test tests::strict_rejection_and_known_answers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/modsec-explicit-execution.rs (target/debug/build/modsec-unit-replay/b08aaa05f94ee39c/out/modsec_explicit_execution-b08aaa05f94ee39c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/modsec-unit-replay/1ec09a068fc2c7e9/out/modsec_unit_replay-1ec09a068fc2c7e9)
+
+running 25 tests
+test factory_binding::tests::prefix_order_and_original_input_are_retained ... ok
+test ip_match_component_tests::documentation_controls_use_real_retained_prefixes ... ok
+test ip_match_component_tests::original_ordinal_16_keeps_initialization_and_evaluation_distinct ... ok
+test factory_binding::tests::fruit_profile_keeps_factory_registry_and_rule_admission_distinct ... ok
+test ip_match_component_tests::public_admission_remains_strict_with_verification_feature_enabled ... ok
+test ip_match_component_tests::verification_transport_errors_do_not_become_component_results ... ok
+test operators::tests::errors_are_not_boolean_nonmatches ... ok
+test operators::tests::failed_byte_range_initialization_is_observed_not_fabricated ... ok
+test operators::tests::initialization_receipts_and_local_file_errors ... ok
+test operators::tests::ordinary_global_and_constant_known_answers ... ok
+test paired_operators::tests::errors_are_not_nonmatches ... ok
+test paired_operators::tests::unconfigured_geo_is_local_and_nonmatching ... ok
+test tests::binary_input_is_not_text_decoded ... ok
+test paired_operators::tests::known_answers_and_capture ... ok
+test tests::ip_match_known_answers_and_invalid_parameters ... ok
+test tests::lowercase_returns_exact_output_bytes ... ok
+test tests::malformed_hex_is_an_error ... ok
+test tests::mismatch_is_an_observation ... ok
+test tests::missing_fields_is_an_error ... ok
+test tests::no_match_component_dispatch_uses_shared_operator_for_fruit_bytes ... ok
+test tests::ordinary_text_encode_decode_known_answers ... ok
+test tests::public_engine_load_diagnostics_are_not_adapter_errors ... ok
+test tests::public_engine_reuses_rules_across_ordered_transactions ... ok
+test tests::unsupported_is_distinct ... ok
+test tests::public_engine_stage_bridge_carries_uri_duplicate_empty_headers_and_body ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/factory_dispatch.rs (target/debug/build/modsec-unit-replay/7f25f52c6bdc0a17/out/factory_dispatch-7f25f52c6bdc0a17)
+
+running 3 tests
+test factory_names_reach_nonidentity_components_through_the_public_stream ... ok
+test factory_prefix_matching_and_generic_identity_are_not_registry_lookup ... ok
+test factory_transport_errors_are_explicit_and_component_route_is_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stage_stream.rs (target/debug/build/modsec-unit-replay/a120349f8f50c4c4/out/stage_stream-a120349f8f50c4c4)
+
+running 14 tests
+test caller_load_errors_and_early_terminal_outcomes_are_reported_truthfully ... ok
+test explicit_file_profile_loads_in_include_order_and_reports_missing_include ... ok
+test file_evidence_tracks_consumed_occurrences_and_byte_identity ... ok
+test fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage ... ok
+test invalid_response_controls_are_terminal_and_missing_controls_do_not_run_response_phase ... ok
+test logging_phase_runs_public_engine_and_preserves_prior_intervention ... ok
+test missing_include_has_no_successful_or_partial_source_receipt ... ok
+test request_body_known_answers_preserve_presence_empty_and_arbitrary_bytes ... ok
+test malformed_and_incomplete_frames_are_terminal_failures_not_partial_success ... ok
+test response_phase_known_answers_use_status_ordered_headers_and_text_body ... ok
+test retained_v1_actual_producer_keeps_occurrence_bytes_and_fresh_transactions ... ok
+test rx_global::ordinary_global_capture_slots_reuse_and_fresh_transactions ... ok
+test rx_global::ordinary_global_invalid_pattern_is_load_error_not_observation ... ok
+test stage_bridge_known_answers_preserve_stage_results_and_isolation ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
++ cargo clippy --offline --locked -p modsec-unit-replay --bin byte-range-admission -- -D warnings
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
++ cargo +nightly fmt --all -- --check

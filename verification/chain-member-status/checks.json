@@ -1,0 +1,80 @@
+{
+  "task": "T-2970",
+  "engine_and_rust_test_sha": "543d4ae1ed2deb597aa138a9dd8f01a2f796cafc",
+  "source_unchanged_since": "6d63512b0623ac54428054b97357c503185361be",
+  "configuration": {
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "target": "x86_64-unknown-linux-gnu",
+    "inherited_target_rustflags": "-D warnings",
+    "normal_workspace_wrapper": "sccache",
+    "clean_wrapper": "unset",
+    "cargo": "locked, offline; no network; warmed target retained",
+    "reference": "unmodified /usr/local v3.0.17; pkg-config 3.0.17",
+    "reference_archive_sha256": "f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50"
+  },
+  "logs_artifact": {
+    "id": "911adb42-5ba2-43b5-ae9e-ba97a7be884b",
+    "sha256": "a3e9197899dfe825edea679159423b9fb1fd3864e1a4efec6d161fe761e5edc9"
+  },
+  "checks": [
+    {
+      "name": "clean build",
+      "command": "CARGO_NET_OFFLINE=true cargo build -p modsec --locked --offline",
+      "sha": "543d4ae1ed2deb597aa138a9dd8f01a2f796cafc",
+      "outcome": "passed",
+      "scope_and_notes": "Fresh clean=true scratch container, no preheat/sccache/artifacts. Initially missing cached json-event-parser caused offline resolution failure; restored only existing local Cargo registry archive, then built locked offline. No dependency or lockfile change."
+    },
+    {
+      "name": "clean affected tests",
+      "command": "CARGO_NET_OFFLINE=true cargo test -p modsec --lib --test chained_rules --locked --offline",
+      "sha": "543d4ae1ed2deb597aa138a9dd8f01a2f796cafc",
+      "outcome": "passed",
+      "scope_and_notes": "347 library + 128 chain tests pass, one pre-existing ignored chain test. Includes six new member_status tests and \u00a72.1 phase-one example."
+    },
+    {
+      "name": "workspace regression",
+      "command": "CARGO_NET_OFFLINE=true cargo test --workspace --locked --offline",
+      "sha": "543d4ae1ed2deb597aa138a9dd8f01a2f796cafc",
+      "outcome": "passed",
+      "scope_and_notes": "Source and tests identical to checkpoint 543d; run began before that evidence checkpoint. 38 successful result summaries, aggregate 2735 passes including helper subprocess summaries; 15 existing ignored. No failed tests."
+    },
+    {
+      "name": "format",
+      "command": "cargo +nightly fmt --all -- --check",
+      "sha": "543d4ae1ed2deb597aa138a9dd8f01a2f796cafc",
+      "outcome": "passed",
+      "scope_and_notes": "nightly rustfmt 1.12.0 (cb1dc3302d 2026-12-11)"
+    },
+    {
+      "name": "clippy",
+      "command": "CARGO_NET_OFFLINE=true cargo clippy -p modsec --all-targets --locked --offline -- -D warnings",
+      "sha": "543d4ae1ed2deb597aa138a9dd8f01a2f796cafc",
+      "outcome": "passed",
+      "scope_and_notes": "Inherited target warnings setting retained."
+    },
+    {
+      "name": "coverage",
+      "command": "CARGO_NET_OFFLINE=true cargo llvm-cov --no-clean -p modsec --test chained_rules --locked --offline --summary-only",
+      "sha": "543d4ae1ed2deb597aa138a9dd8f01a2f796cafc",
+      "outcome": "passed",
+      "scope_and_notes": "cargo-llvm-cov 0.9.2. Scoped chain-suite line coverage 34.98% total, compile.rs 44.24%, defaults.rs 43.57%. This is a scoped measurement, not final/project acceptance or changed-lines coverage. No code excluded. Uncovered modules/functions outside chain suite remain unmeasured by this command."
+    }
+  ],
+  "native_probe_check": {
+    "sha": "023066f47bfa66e77138b2ecbc12d21bf388fd59",
+    "command": "python3 verification/chain-member-status/reproduce.py /tmp/T2970-native-final",
+    "outcome": "16 configurations passed; matched/miss KAT and missing file/argument, malformed load fault controls passed"
+  },
+  "unsafe_impact": {
+    "new": [],
+    "modified": [],
+    "indirectly_affected": [],
+    "rationale": "Pure safe compiler metadata/status folding; unchanged operators, conditions, lifetimes, FFI calls, Send/Sync representations and contracts."
+  },
+  "gaps": [
+    "Original 4 still Rust 200 versus native 437.",
+    "Original 1-3 nonempty Rust error-log predicates held.",
+    "No broader status persistence, redirect or message compatibility claim.",
+    "Independent review and integration verification pending."
+  ]
+}

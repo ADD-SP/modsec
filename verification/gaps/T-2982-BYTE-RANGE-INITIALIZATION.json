@@ -1,0 +1,24 @@
+{
+  "id": "T-2982-BYTE-RANGE-INITIALIZATION",
+  "category": "verification-gap",
+  "status": "open-independent-review",
+  "related": [
+    "VALIDATE-BYTE-RANGE-UNIT-PROJECTION-001",
+    "UNIT-RESIDUAL-PUBLIC-API-001"
+  ],
+  "discovery_sha": "74115c2e6c7020791cda7ed72105c2ab9c880e89",
+  "tested_sha": "fdc987ff6241012ff52e3a0ee169ae050906383a",
+  "scope": "operators/validateByteRange.json#1-3 only",
+  "original_and_reduced_cases": "Originals retained in evidence/observations.json; already single-component minimal cases, no input/expectation modifications.",
+  "expected": "Native original ret 1,1,0; public malformed rule rejection.",
+  "actual": "Native init false,false,false then matches true,true,false; Rust strict constructors reject with no subsequent boolean; both operational loaders reject.",
+  "root_cause": "Official UNIT ignores init failure; NUL input truncates at C-string assignment. No confirmed production incompatibility.",
+  "evidence": "verification/byte-range-init/evidence/observations.json",
+  "reproduction": "bash verification/byte-range-init/reproduce.sh /tmp/range-check",
+  "gaps": [
+    "Independent review pending",
+    "Rust original post-failed-constructor assertion deliberately unexecuted",
+    "No broad UNIT reconciliation or compatibility closure"
+  ],
+  "unsafe_impact": []
+}

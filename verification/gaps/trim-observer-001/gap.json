@@ -1,0 +1,60 @@
+{
+  "id": "trim-observer-001",
+  "category": "missing_functionality",
+  "status": "partial_pending_independent_review",
+  "scope": "Explicitly consented ordinary non-chain non-multiMatch RequestVariables trim callback only; no adapter/debug-file projection",
+  "discovered_sha": "74115c2e6c7020791cda7ed72105c2ab9c880e89",
+  "baseline_sha": "6fa5c48d4085e13687cb731381353e1b72056eef",
+  "implementation_sha": "45b9e55ade553c49fc1a65577df42c6901885514",
+  "task": "T-2964",
+  "original": {
+    "case": "transformations.json#1",
+    "record": "original.json",
+    "artifact": "8c23a00d-e676-4a49-877e-bb510c045dcc",
+    "artifact_sha256": "05e6f4eaeff011ca0342f19930a632d74805b4febd08f9ccc68d5b5a5aa4501b",
+    "archive": "6f826f81-b552-47f3-b242-c5aa1a31c535",
+    "member": "tmp/T2933-full/results.jsonl",
+    "native": {
+      "expected": " t:trim: \"test\"",
+      "explicit": true,
+      "outcome": "passed",
+      "observed": "[179759587481.843825] [] [4] Initializing transaction\n[179759587481.843825] [] [4] Transaction context created.\n[179759587481.843825] [] [4] Starting phase CONNECTION. (SecRules 0)\n[179759587481.843825] [] [9] This phase consists of 0 rule(s).\n[179759587481.843825] [] [4] Starting phase URI. (SecRules 0 + 1/2)\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] Adding request argument (GET): name \"param1\", value \"   test   \"\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] Adding request argument (GET): name \"param2\", value \"test2\"\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9] This phase consists of 1 rule(s).\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] (Rule: 1) Executing operator \"Contains\" with param \"test \" against ARGS.\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9]  T (0) t:trim: \"test\"\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9] Target value: \"test\" (Variable: ARGS:param1)\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9]  T (0) t:trim: \"test2\"\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9] Target value: \"test2\" (Variable: ARGS:param2)\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] Rule returned 0.\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9] Matched vars cleaned.\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9] Appending request body: 0 bytes. Limit set to: 0\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] Starting phase REQUEST_BODY. (SecRules 2)\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9] This phase consists of 0 rule(s).\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9] This phase consists of 0 rule(s).\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9] Appending response body: 384 bytes. Limit set to: 0\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] Starting phase RESPONSE_BODY. (SecRules 4)\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] Response body is disabled, returning... 2\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [4] Starting phase LOGGING. (SecRules 5)\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [9] This phase consists of 0 rule(s).\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [8] Checking if this request is suitable to be saved as an audit log.\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [8] Checking if this request is relevant to be part of the audit logs.\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [5] Audit log engine was not set.\n[179759587481.843825] [/test.pl?param1=   test   &param2=test2] [8] Request was relevant to be saved. Parts: 4430\n",
+      "assertion_class": "diagnostic_stream",
+      "available": true,
+      "predicate_matched": true,
+      "predicate_outcome": "passed",
+      "subject_contract": "upstream_CustomDebugLog"
+    },
+    "rust": {
+      "expected": " t:trim: \"test\"",
+      "explicit": true,
+      "outcome": "failed",
+      "observed": "[4] phase_started:1\n[4] rule_result:phase:1:rule:1: Rule returned 0.\n[4] rule_evaluated:phase:1:rule:1:matched:false\n[4] phase_finished:1\n[4] phase_started:2\n[5] Audit log engine was not set.\n",
+      "assertion_class": "diagnostic_stream",
+      "available": true,
+      "predicate_matched": false,
+      "predicate_outcome": "failed",
+      "subject_contract": "public_bounded_debug",
+      "compatibility_claim": false,
+      "reason": "original_predicate_absent_from_public_debug_stream"
+    }
+  },
+  "reduced": {
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule ARGS \"@contains test \" \"id:1,phase:1,pass,t:trim\""
+    ],
+    "method": "GET",
+    "uri": "/test.pl?param1=   test   &param2=test2",
+    "native_reused_observation": "phase 1, trim test then test2, keys ARGS:param1 then ARGS:param2, rule returned 0",
+    "rust_new_observation": "two typed callbacks: test changed=true candidate=0, test2 changed=false candidate=1; transform=0 phase=1 rule=1, then rule result; permanent test asserts each",
+    "reproduce": "cargo test -p modsec --test extension_regressions trim_observer --offline --locked"
+  },
+  "root_cause": "Ordinary transform execution lacked an opt-in value outcome observation. Native level-9 text cannot be derived from rule result or original request alone without replay.",
+  "holds": [
+    "Native-format adapter projection not changed; original predicate remains held until separately integrated",
+    "Seven trim debug failures are not all claimed fixed; chains, multiMatch and other evaluators remain outside scope",
+    "No new oracle run; original native observations reused, independent review/verification pending",
+    "No complete diagnostic or compatibility claim"
+  ]
+}

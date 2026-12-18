@@ -849,12 +849,84 @@ pub struct DebugObservation<'a> {
     pub event: &'a str,
 }
 
+/// Explicit consent for sensitive trim diagnostics, independent of file debug levels.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum TrimObservationLevel {
+    /// Do not disclose values or emit trim callbacks (the default).
+    #[default]
+    Disabled,
+    /// Native level-9-style value diagnostics for the bounded ordinary path.
+    Values,
+}
+
+/// One actual successful built-in `t:trim` step, before operator evaluation.
+///
+/// Only ordinary non-chain, non-multiMatch request-variable conditions are covered.
+/// No-op trims are included; cleared transforms, removed targets, empty selections,
+/// unexecuted rules and failed or unreached steps emit nothing. These bytes can
+/// contain sensitive application data. References expire when the callback returns.
+/// This does not write debug files or promise native diagnostic wording.
+#[derive(Debug, Clone, Copy)]
+pub struct TrimObservation<'a> {
+    /// Opaque process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Actual evaluation phase.
+    pub phase: u8,
+    /// Compiled rule ID.
+    pub rule_id: u64,
+    /// Configured selector; not an expanded value.
+    pub selector: &'a str,
+    /// Resolved member key, if this is a collection value.
+    pub key: Option<&'a [u8]>,
+    /// Zero-based physical candidate position within this selector's evaluation order.
+    pub candidate_index: usize,
+    /// Zero-based position in the effective compiled transformation sequence.
+    pub transformation_index: usize,
+    /// Whether this trim changed its immediate input bytes.
+    pub changed: bool,
+    /// Actual bytes returned by this trim, not the final transformation result.
+    pub value: &'a [u8],
+}
+
 /// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Explicitly opt into sensitive trim output. Default is disabled even when
+    /// `SecDebugLogLevel` or the host debug stream is enabled. This synchronous
+    /// query is panic-contained (a panic disables the signal for that candidate).
+    fn trim_observation_level(&self) -> TrimObservationLevel {
+        TrimObservationLevel::Disabled
+    }
+
+    /// Receive an actual trim outcome after explicitly opting in with
+    /// [`Observer::trim_observation_level`]. Delivery is synchronous, in candidate
+    /// and transform execution order, before operator/rule completion callbacks.
+    /// Panics are contained; observers cannot change evaluation results.
+    ///
+    /// ```
+    /// use modsec::{Engine, Observer, PhaseEvent, Request, TrimObservation, TrimObservationLevel};
+    /// #[derive(Debug)] struct Diagnostics;
+    /// impl Observer for Diagnostics {
+    ///     fn on_phase(&self, _: PhaseEvent) {}
+    ///     fn trim_observation_level(&self) -> TrimObservationLevel {
+    ///         TrimObservationLevel::Values // explicit consent to application bytes
+    ///     }
+    ///     fn on_trim(&self, e: TrimObservation<'_>) {
+    ///         assert_eq!(e.value, b"pear");
+    ///         assert!(e.changed);
+    ///     }
+    /// }
+    /// let rules = Engine.load("SecRule ARGS \"@streq pear\" \"id:1,phase:1,pass,t:trim\"")?
+    ///     .with_phase_observer(Diagnostics);
+    /// rules.transaction(Request::with_uri(b"GET", b"/?fruit=%20pear%20"))
+    ///     .process_request_headers()?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn on_trim(&self, _event: TrimObservation<'_>) {}
+
     /// Observe the explicitly enabled host debug stream.
     ///
     /// Configure with `RuleSet::with_debug_observation_level`. Independent of
