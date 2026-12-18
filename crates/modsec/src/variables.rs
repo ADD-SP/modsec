@@ -79,6 +79,8 @@ fn hex(byte: u8) -> Option<u8> {
 /// Keep registration collision checks tied to the resolver's supported names.
 pub(crate) fn supports_name(name: &str) -> bool {
     const NAMES: &[&str] = &[
+        "MSC_PCRE_ERROR",
+        "MSC_PCRE_LIMITS_EXCEEDED",
         "REQBODY_ERROR",
         "REQBODY_PROCESSOR_ERROR",
         "REQBODY_ERROR_MSG",
@@ -182,6 +184,8 @@ pub struct Value<'a> {
 /// Transaction-local metadata supplied while resolving named variables.
 pub(crate) struct RequestVariableContext<'a> {
     pub(crate) processor: &'a str,
+    pub(crate) pcre_error: bool,
+    pub(crate) pcre_limits_exceeded: bool,
     pub(crate) request_body_error: Option<bool>,
     pub(crate) request_body_processor_error: Option<bool>,
     pub(crate) request_body_error_message: Option<&'a str>,
@@ -243,6 +247,8 @@ impl RequestVariables {
             selector,
             RequestVariableContext {
                 processor: "",
+                pcre_error: false,
+                pcre_limits_exceeded: false,
                 request_body_error: Some(false),
                 request_body_processor_error: None,
                 request_body_error_message: None,
@@ -448,6 +454,12 @@ impl RequestVariables {
             }])
         };
         match name {
+            b"MSC_PCRE_ERROR" => one(if context.pcre_error { b"1" } else { b"0" }),
+            b"MSC_PCRE_LIMITS_EXCEEDED" => one(if context.pcre_limits_exceeded {
+                b"1"
+            } else {
+                b"0"
+            }),
             b"REQBODY_ERROR" => one(match context.request_body_error {
                 Some(true) => b"1",
                 Some(false) => b"0",
