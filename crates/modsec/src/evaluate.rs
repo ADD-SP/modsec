@@ -2367,12 +2367,30 @@ pub(super) fn request_headers(
                                             && key.starts_with('/')
                                             && key.ends_with('/')
                                     });
-                                let values =
-                                    if selector.eq_ignore_ascii_case("ARGS_GET") || query_pattern {
-                                        order_query_candidates(values, request)
-                                    } else {
-                                        values
-                                    };
+                                // Ordinary positive named query selectors use the same
+                                // native dictionary projection as bare/pattern query
+                                // traversal. This is deliberately limited to the
+                                // non-chain, non-multiMatch query-only path: those
+                                // constructs have separate candidate-round semantics.
+                                let ordinary_named_query = request.form_arguments().is_none()
+                                    && !is_chain
+                                    && !multi_match
+                                    && !*negated
+                                    && selectors.len() == 1
+                                    && selector.split_once(':').is_some_and(|(family, key)| {
+                                        (family.eq_ignore_ascii_case("ARGS_GET")
+                                            || family.eq_ignore_ascii_case("ARGS"))
+                                            && !key.is_empty()
+                                            && !(key.starts_with('/') && key.ends_with('/'))
+                                    });
+                                let values = if selector.eq_ignore_ascii_case("ARGS_GET")
+                                    || query_pattern
+                                    || ordinary_named_query
+                                {
+                                    order_query_candidates(values, request)
+                                } else {
+                                    values
+                                };
                                 // Native named-query and request-header lookups traverse the selected
                                 // physical occurrences in reverse order. Keep this local
                                 // to one ordinary named selector in non-chain
