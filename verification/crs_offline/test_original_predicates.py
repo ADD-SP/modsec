@@ -79,7 +79,24 @@ class PredicateTests(unittest.TestCase):
         result = evaluate(True, expectation, log_ids=[41, 41])
         self.assertEqual([a['result'] for a in result], ['pass'] * 4)
         self.assertEqual(result[0]['observed'], [41, 41])
-        self.assertEqual(verdict(evaluate(True, expectation, log_ids=[42])), 'fail')
+
+    def test_plural_ids_follow_pinned_go_ftw_all_and_none_semantics(self):
+        # go-ftw 2.3.0 runner/check_logs.go uses ContainsAllIds for positives
+        # and ContainsAnyId for negatives; check_logs_test.go covers subsets.
+        expectation = node('{log: {expect_ids: [41, 42], no_expect_ids: [43, 44]}}')
+        result = evaluate(True, expectation, log_ids=[41, 42, 41])
+        self.assertEqual([item['result'] for item in result], ['pass', 'pass'])
+        failed = evaluate(True, expectation, log_ids=[41, 43])
+        self.assertEqual([item['result'] for item in failed], ['fail', 'fail'])
+
+    def test_empty_plural_lists_are_vacuously_satisfied(self):
+        expectation = node('{log: {expect_ids: [], no_expect_ids: []}}')
+        result = evaluate(True, expectation, log_ids=[])
+        self.assertEqual([item['result'] for item in result], ['pass', 'pass'])
+        # go-ftw skips both checks when the configured slices are empty; the
+        # observed log content cannot turn an empty expectation into failure.
+        self.assertEqual(verdict(evaluate(True, expectation, log_ids=[42])), 'pass')
+        self.assertEqual(verdict(evaluate(True, expectation)), 'pass')
 
     def test_observed_empty_is_not_unobserved(self):
         expectation = node('{log: {no_expect_id: 41}}')
@@ -97,7 +114,7 @@ class PredicateTests(unittest.TestCase):
 
     def test_ambiguous_unknown_empty_and_malformed_are_held(self):
         for value in ('{}', 'null', '{status: [200, 403]}', '{status: 600}',
-                      '{log: {expect_ids: [41, 42]}}', '{log: {expect_ids: []}}',
+                      '{log: {expect_ids: [41, 42]}}',
                       '{log: {expect_id: true}}', '{log: {expect_id: "41"}}',
                       '{log: {expect_ids: 41}}', '{log: {no_expect_ids: [041]}}',
                       '{log: {expect_id: 41, match: "apple.*"}}', '{response_contains: apple}'):

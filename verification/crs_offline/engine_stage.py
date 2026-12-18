@@ -68,7 +68,8 @@ def _predicate_states(value: object, path: str = "output") -> list[dict[str, str
             state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
             states.append({"path": child_path, "state": state})
         elif key in {"expect_ids", "no_expect_ids"}:
-            valid = isinstance(child, list) and all(isinstance(item, int) and not isinstance(item, bool) for item in child)
+            valid = (isinstance(child, list) and
+                     all(isinstance(item, int) and not isinstance(item, bool) for item in child))
             states.append({"path": child_path, "state": "supported" if valid else "invalid"})
         elif isinstance(child, dict):
             if not child:
@@ -113,6 +114,11 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
         for component in path.split(".")[1:]:
             value = value[component] if isinstance(value, dict) and component in value else None
         values = value if predicate.endswith("_ids") and isinstance(value, list) else [value]
+        if predicate.endswith("_ids") and value == [] and state == "supported":
+            records.append({"stage_index": stage_index, "path": path, "element_index": None,
+                            "expected": value, "disposition": "passed",
+                            "reason": "empty ID list is ignored by go-ftw"})
+            continue
         for ordinal, expected in enumerate(values):
             if state == "invalid":
                 disposition, reason = "malformed", "predicate value has invalid type"
