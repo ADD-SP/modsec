@@ -157,3 +157,25 @@ CARGO_NET_OFFLINE=true cargo test -p modsec --test target_update \
 
 These bounded self-observations request independent reassessment; neither review
 is represented as resolved by its reviewer, and the Gap remains open.
+
+## Main integration (2026-12-18)
+
+Merged main `6191ef2c4b225b07b6fad5848bac459ec2801c81` at
+`48c182f8c`; actual shared ancestor was `960803a7f41c46230d80b8ed88a07e58c821bc21`.
+The redirect-arm conflict was resolved by preserving main's declared-path macro
+expansion/NUL truncation and this PR's deferred return through message retention.
+No compiler admission or cancellation changes were reimplemented. The new
+`declared_redirect_macro_expansion_preserves_audit_only_retention` regression
+checks their composition with audit-only logging and reused-ruleset GET/POST/GET.
+Its targeted offline locked run passed (1 passed, 152 filtered) at
+`d5b4b6e8065c46ad5c2a1508b26601d3ead3c80a`.
+
+Integrated validation on that revision: job `job-0000000000005025` runs the full
+target_update/request_count suites, affected build and workspace tests including
+§2.1. Its Clippy package selector was discovered to be misspelled; corrected
+Clippy, nightly fmt and native fixed-probe controls are separately queued as
+`job-0000000000005027`. Pending results are not passes. Source/configuration and
+command are archived by those jobs; no dependency/lockfile or unsafe changes were
+introduced by conflict resolution. Earlier reviews resolved the same-rule cutoff
+objection on `e789d918240dc39180109471e1528a2934fc14e2`; current integrated head
+still needs incremental independent review. The Gap remains open.

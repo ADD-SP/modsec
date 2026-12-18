@@ -250,6 +250,13 @@
         "evidence": "verification/gaps/evidence/T2886/order-results/",
         "inputs": "verification/gaps/evidence/T2886/order-inputs/",
         "result": "Five pristine native public API cases agree with Rust; same-rule actions continue after redirect; independent reassessment pending."
+      },
+      "main_integration": {
+        "base_sha": "6191ef2c4b225b07b6fad5848bac459ec2801c81",
+        "merge_sha": "48c182f8c",
+        "tested_sha": "d5b4b6e8065c46ad5c2a1508b26601d3ead3c80a",
+        "evidence": "verification/gaps/evidence/T2886/REPORT.md#main-integration-2026-12-18",
+        "independent_retest": "pending integrated-head reassessment; remains open"
       }
     }
   ],
