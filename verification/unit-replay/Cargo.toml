@@ -1,5 +1,6 @@
 [package]
 name = "modsec-unit-replay"
+default-run = "modsec-unit-replay"
 version = "0.1.0"
 edition = "2024"
 license.workspace = true

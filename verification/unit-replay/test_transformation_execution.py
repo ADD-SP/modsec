@@ -84,6 +84,26 @@ class TransformationExecutionTests(unittest.TestCase):
         self.assertEqual(result['execution_state'], 'held')
         self.assertIsNone(result['compatible'])
 
+    def test_original_indeterminate_conversion_retains_both_failures(self):
+        path = Path(__file__).resolve().parents[1] / 'gaps/UNIT-RESIDUAL-ADAPTATION-001/indeterminate-original.json'
+        original = json.loads(path.read_bytes())
+        row = dict(source=original['source'], ordinal=original['position'], case=original['case'])
+        raw = (Path('/opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests') / original['source']).read_bytes()
+        self.assertEqual(replay.digest(raw), original['source_sha256'])
+        self.assertEqual(json.loads(raw)[original['position']], row['case'])
+        observed = replay.execute(row, raw, [], [], lambda *_: self.fail('indeterminate original dispatched'))
+        self.assertEqual(observed['execution_state'], 'held')
+        self.assertIsNone(observed['input_hex'])
+        self.assertIsNone(observed['expected_output_hex'])
+        for field in ('input', 'output'):
+            self.assertIn('indeterminate', observed['conversion_assertions'][field])
+        self.assertIsNone(observed['native'])
+        self.assertIsNone(observed['rust'])
+        self.assertIsNone(observed['compatible'])
+        self.assertEqual(observed['ret_assertion'], 'internal_not_asserted_by_upstream')
+        with self.assertRaisesRegex(ValueError, 'indeterminate'):
+            replay.json2bin(original['minimal_conversion_input'])
+
     def test_bad_transport_cannot_pass(self):
         row, raw = self.fixture({'type': 'tfn', 'name': 'lowercase', 'input': 'Pear', 'output': 'pear'})
         for stdout, code in [(b'70656172', 0), (b'70656172\nextra\n', 0), (b'70656172\n', 1),
