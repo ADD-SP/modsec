@@ -43,8 +43,9 @@ fn process_line(line: &str) -> String {
             Err(error) => error.to_owned(),
         };
     }
-    if fields.len() == 2 && fields[0].starts_with("factory-transform-") {
-        let name = &fields[0][17..];
+    if fields.len() == 2
+        && let Some(name) = fields[0].strip_prefix("factory-transform-")
+    {
         return match decode(fields[1]).and_then(|input| {
             factory_binding::apply(name, &input).map_err(|_| "missing_factory_binding")
         }) {
