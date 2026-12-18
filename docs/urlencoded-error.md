@@ -2,8 +2,8 @@
 
 `URLENCODED_ERROR` is a transaction-local scalar containing ASCII `0` or `1`.
 It starts at `0`; malformed percent escapes in query **values** set it to `1`.
-URI fragments and path bytes are excluded. When enabled URLENCODED form-body
-inspection runs at phase 2, malformed value escapes can also set it. A later
+URI fragments and path bytes are excluded. When URLENCODED form-body processing
+runs at phase 2 (including body access Off), malformed value escapes can also set it. A later
 valid field never clears it, and another transaction starts independently.
 
 This follows measured v3.0.17 behavior: malformed names alone do **not** set the
@@ -24,8 +24,9 @@ SecRequestBodyAccess On
 SecRule URLENCODED_ERROR "@eq 1" "id:281401,phase:2,pass,log,msg:'form status %{URLENCODED_ERROR}'"
 ```
 
-Scope: ordinary query and existing enabled form inspection. Body access Off
-and other processor types do not inspect form encoding. Existing body-limit,
+Scope: ordinary query and existing form processing. Body access Off
+still updates the marker, without evaluating phase-2 rules. Other processor
+types do not inspect form encoding. Existing body-limit,
 processor-selection and host-input contracts are unchanged; rejected/partial
 body-limit combinations and forced processor changes are not established by
 this compatibility report. AUTH_TYPE, REMOTE_USER, OUTBOUND_DATA_ERROR, action,

@@ -105,7 +105,7 @@ fn form_status_updates_at_body_phase_and_retains_query_errors() {
 }
 
 #[test]
-fn body_access_off_and_custom_separator_are_respected() {
+fn body_access_off_still_publishes_status_and_custom_separator_is_respected() {
     let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess Off\nSecArgumentSeparator ;\nSecRule URLENCODED_ERROR \"@streq 1\" \"id:281430,phase:1,pass,nolog\"\n").unwrap();
     let headers = [Header {
         name: b"Content-Type",
@@ -118,7 +118,7 @@ fn body_access_off_and_custom_separator_are_respected() {
     );
     tx.process_request_headers().unwrap();
     tx.process_request_body().unwrap();
-    assert_eq!(value(&tx, b"URLENCODED_ERROR"), b"0");
+    assert_eq!(value(&tx, b"URLENCODED_ERROR"), b"1");
     assert!(tx.readback(b"URLENCODED_ERROR:key").is_err());
 }
 

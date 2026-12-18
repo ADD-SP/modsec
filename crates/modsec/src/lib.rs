@@ -8305,6 +8305,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::RequestBodyRejected { status: 403 });
         }
         if !decision.inspection_enabled() {
+            // Native form decoding still updates this marker when body-rule
+            // inspection is Off, just as multipart finalization below still
+            // publishes metadata. Do not run phase-2 rules or expose body data.
+            if !self.body_processed
+                && self.mode != RuleEngineMode::Off
+                && !decision.inbound_data_error()
+                && self.request_body_processor == "URLENCODED"
+            {
+                self.state.record_urlencoded_error(fields::urlencoded_error(
+                    self.request.request_body().unwrap_or_default(),
+                    self.ruleset.argument_separator,
+                ));
+            }
             // Native multipart finalization still publishes FILES for later
             // phases when request-body rule inspection is disabled. Keep the
             // original borrowed body; the disabled inspected view is empty.
