@@ -91,10 +91,14 @@ def plan_stage(stage: Mapping[str, object]) -> HostPlan:
     if isinstance(body, (str, bytes)) and body:
         phases.append("REQUEST_BODY")
     response, faults = _response(stage)
-    if "response_status" in stage:
+    if response is not None:
+        # FTW always obtains a host response. In particular, absence of a
+        # response override is not absence of an HTTP response: Albedo's
+        # ordinary endpoint returns an empty 200. Keep this host result
+        # separate from whether the fixture explicitly supplied response
+        # fields, while still dispatching the in-process response callbacks.
         phases.append("RESPONSE_HEADERS")
-        if "response_body" in stage or "response_data" in stage:
-            phases.append("RESPONSE_BODY")
+        phases.append("RESPONSE_BODY")
     phases.append("LOGGING")
     return HostPlan(response, tuple(phases), unsupported, faults)
 

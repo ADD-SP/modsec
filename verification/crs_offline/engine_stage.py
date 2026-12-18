@@ -10,7 +10,6 @@ import os
 import subprocess
 from pathlib import Path
 
-from adapter import parse_fixture
 
 
 def _unknown_paths(value: object, prefix: str) -> list[str]:
@@ -119,6 +118,20 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
                             "expected": value, "disposition": "passed",
                             "reason": "empty ID list is ignored by go-ftw"})
             continue
+        if predicate.endswith("_ids") and isinstance(value, list) and value and state == "supported":
+            actual = assessment.get("stored_log_ids", {}).get(stage_index)
+            if complete and isinstance(actual, list):
+                positive = predicate == "expect_ids"
+                matched = all(expected in actual for expected in value) if positive else not any(
+                    expected in actual for expected in value)
+                disposition = "passed" if matched else "failed"
+                reason = "matched complete original plural ID predicate"
+            else:
+                disposition = "incomplete" if not complete else "unsupported"
+                reason = "stage transcript is not complete" if not complete else "stored rule channel unavailable"
+            records.append({"stage_index": stage_index, "path": path, "element_index": None,
+                            "expected": value, "disposition": disposition, "reason": reason})
+            continue
         for ordinal, expected in enumerate(values):
             if state == "invalid":
                 disposition, reason = "malformed", "predicate value has invalid type"
@@ -200,7 +213,7 @@ def invocation_ledger(case: object, output: str, fixture_path: str = "",
     return ledger
 
 
-def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
+def assess_stage_output(case: object, raw: bytes, *, ftw_host: bool = False) -> dict[str, object]:
     """Check the bridge transcript against calls the host was eligible to make.
 
     This is deliberately independent of process exit status. The raw transcript
@@ -275,7 +288,7 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
     for stage in case.stages:
         values = stage.input
         expected.append((str(stage.index), "HEADERS"))
-        if values.get("data", values.get("body", "")) != "":
+        if ftw_host or values.get("data", values.get("body", "")) != "":
             expected.append((str(stage.index), "BODY"))
         if values.get("response_status") is not None:
             expected.append((str(stage.index), "RESPONSE_HEADERS"))
@@ -370,6 +383,9 @@ def _fruit_profile_inputs(root: Path) -> list[tuple[bytes, bytes, list[bytes], b
 
 
 def encode(rules: bytes, fixture: Path, test_id: str, ordinal: int | None = None) -> tuple[bytes, list[str]]:
+    # Keep YAML optional for callers that consume an already parsed inventory.
+    from adapter import parse_fixture
+
     cases = parse_fixture(fixture.read_bytes(), fixture.name)
     matches = [item for item in cases if str(item.test_id) == test_id]
     if not matches:
@@ -380,7 +396,11 @@ def encode(rules: bytes, fixture: Path, test_id: str, ordinal: int | None = None
         matches = [cases[ordinal]]
     if len(matches) != 1:
         raise ValueError(f"test_id {test_id!r} is ambiguous ({len(matches)} cases)")
-    case = matches[0]
+    return encode_stage_records(rules, matches[0])
+
+
+def encode_stage_records(rules: bytes, case: object) -> tuple[bytes, list[str]]:
+    """Encode a pre-parsed case, without re-reading or reparsing source YAML."""
     if not case.stages:
         raise ValueError("fixture has no stages")
     lines = ["RULES\t" + rules.hex()]

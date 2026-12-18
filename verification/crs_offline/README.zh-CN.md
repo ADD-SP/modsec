@@ -37,6 +37,27 @@ CRS corpus；仅适用于本地合成良性控制。
 
 ## 本地阶段适配器
 
+### 绑定来源的原始阶段成对执行器
+
+`original_stage_pair.py` 使用此前解析的惰性 CRS 清单 JSON，不依赖 YAML 运行时；执行前同时验证清单摘要和所选原始 YAML 的精确字节，再按来源路径、测试序号及阶段序号绑定。它保留原始输入/预期映射，只应用已记录的 go-ftw 默认值，并通过 `host_response.plan_stages` 规划 Albedo 响应。随后使用固定的完整 CRS 启动配置在两个本地引擎上执行完整有序用例，不会只运行局部阶段。无法支持的请求/响应语义明确标为 held。
+
+显式客户端在每个阶段后输出 `STORED` 记录：Rust 读取公开事务持有的消息视图；原生参照读取未经修改的 v3.0.17 事务中的有序存储规则消息。`CALLBACK` 是独立通道，不能填补或替代缺失的存储快照。`stored_observations.py` 校验事务/阶段顺序、消息顺序、数量、ID 和完整空快照后，才评估原始 ID 谓词。其他预期类型仍为 held。使用已解析的清单工件运行一个受限来源绑定用例：
+
+```sh
+cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution --bin modsec-unit-replay
+c++ -std=c++17 -Wall -Wextra -Werror verification/crs_offline/explicit_native.cpp \
+  $(pkg-config --cflags --libs modsecurity) -o /tmp/explicit-native
+python3 verification/crs_offline/original_stage_pair.py \
+  /path/to/crs-4.31-local-inventory.json \
+  /opt/owasp-crs-4.31.0/tests/regression/tests \
+  REQUEST-911-METHOD-ENFORCEMENT/911100.yaml 0 /tmp/crs-911100-0 \
+  --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native
+```
+
+清单 SHA-256 必须为固定的 `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391`，除非调用者有意更新来源绑定契约。报告含双方实际阶段结果和原始断言结果；但由于原生读取回执、本地连接元数据、宿主生成响应头/connector 细节或 CRS 提交绑定缺失，兼容性仍为 held。只有没有任何显式 hold 的阶段才能计入完全可靠的原始配对阶段。
+
+执行器也会通过 `engine_stage.encode_stage_records` 使用预解析输入，并调用 `modsec-unit-replay --stage --file-profile … --ftw-host`。该宿主模式依据固定 connector 的 `ngx_http_modsecurity_pre_access.c`，在读取请求体后调用请求体处理，即使请求体链为空。默认通用阶段策略保持不变。报告将该 file-profile 观测与六阶段显式配对客户端观测分开保存；任何差异都会显式保留并标为 held。
+
 在验证环境安装固定版本解析器（不属于生产引擎）：
 
 ```sh

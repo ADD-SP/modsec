@@ -9,7 +9,8 @@ class HostResponseTests(unittest.TestCase):
         self.assertEqual((plan.response.status, plan.response.headers, plan.response.body),
                          (200, (), b""))
         self.assertEqual(plan.response.source, "albedo-default")
-        self.assertEqual(plan.phases, ("REQUEST_HEADERS", "LOGGING"))
+        self.assertEqual(plan.phases, ("REQUEST_HEADERS", "RESPONSE_HEADERS",
+                                       "RESPONSE_BODY", "LOGGING"))
         self.assertFalse(plan.faults)
 
     def test_body_callback_requires_nonempty_input_and_response_is_explicit(self):
@@ -22,6 +23,12 @@ class HostResponseTests(unittest.TestCase):
         self.assertEqual(plan.response.status, 201)
         self.assertEqual(plan.response.headers, (("Content-Type", "text/plain"), ("X", "y")))
         self.assertEqual(plan.response.body, b"ok")
+
+    def test_explicit_response_without_body_still_dispatches_empty_body_phase(self):
+        plan = plan_stage({"method": "GET", "response_status": 204})
+        self.assertEqual(plan.phases, ("REQUEST_HEADERS", "RESPONSE_HEADERS",
+                                       "RESPONSE_BODY", "LOGGING"))
+        self.assertEqual(plan.response.body, b"")
 
     def test_empty_body_and_response_body_without_status_are_not_fabricated(self):
         plan = plan_stage({"method": "POST", "uri": "/", "data": "", "response_body": "body"})
