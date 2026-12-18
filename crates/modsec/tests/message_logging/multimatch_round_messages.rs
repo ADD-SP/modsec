@@ -119,3 +119,73 @@ fn only_successful_rounds_emit_and_invalid_transformation_stays_an_error() {
     assert_eq!(tx.tx_get("score").unwrap(), Some(&b"1"[..]));
     assert!(Engine.load("SecRule REQUEST_HEADERS:X-Fruit \"@unconditionalMatch\" \"id:281904,pass,multiMatch,t:unknownFruit\"").is_err());
 }
+
+#[test]
+fn revisiting_bytes_is_a_new_round_and_final_log_flags_do_not_remove_deliveries() {
+    let headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b" APPLE ",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b" PEAR ",
+        },
+    ];
+    let revisit =
+        include_str!("../../../../verification/ordinary-message-rounds/inputs/revisit.conf");
+    let rules = Engine.load(revisit).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.retained_messages().len(), 8);
+    for (message, value) in tx.retained_messages().iter().zip([
+        " PEAR ", " pear ", " PEAR ", " pear ", " APPLE ", " apple ", " APPLE ", " apple ",
+    ]) {
+        assert_eq!(
+            message.message.as_deref(),
+            Some(format!("fruit {value}").as_str())
+        );
+    }
+    assert_eq!(tx.tx_get("score").unwrap(), Some(&b"8"[..]));
+    for (source, expected_score) in [
+        (
+            include_str!("../../../../verification/ordinary-message-rounds/inputs/miss.conf"),
+            None,
+        ),
+        (
+            include_str!("../../../../verification/ordinary-message-rounds/inputs/disabled.conf"),
+            Some(&b"6"[..]),
+        ),
+    ] {
+        let sink = Sink::default();
+        let rules = Engine
+            .load(source)
+            .unwrap()
+            .with_phase_observer(sink.clone());
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().is_empty());
+        let expected_deliveries = if expected_score.is_some() { 6 } else { 0 };
+        assert_eq!(tx.retained_messages().len(), expected_deliveries);
+        assert_eq!(sink.0.lock().unwrap().len(), expected_deliveries);
+        assert_eq!(tx.tx_get("score").unwrap(), expected_score);
+    }
+}
+
+#[test]
+fn captures_are_available_in_each_successful_round_message() {
+    let rules = Engine.load("SecRule REQUEST_HEADERS:X-Fruit \"@rx (.+)\" \"id:281908,phase:1,pass,log,multiMatch,t:none,t:trim,t:lowercase,capture,msg:'%{TX.1}'\"").unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b" APPLE ",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        [Some(" APPLE "), Some("APPLE"), Some("apple")]
+    );
+}

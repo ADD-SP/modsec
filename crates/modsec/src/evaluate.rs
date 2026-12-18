@@ -2379,17 +2379,7 @@ pub(super) fn request_headers(
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
                                                     || standalone_uri_rounds
-                                                    || (multi_match
-                                                        && selectors.iter().all(|selector| {
-                                                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                                                || selector.eq_ignore_ascii_case("ARGS_GET")
-                                                                || selector
-                                                                    .split_once(':')
-                                                                    .is_some_and(|(family, key)| {
-                                                                        (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
-                                                                            && !key.is_empty()
-                                                                    })
-                                                        })))
+                                                    || multi_match)
                                             {
                                                 captures = found;
                                                 capture_subject = Some(candidate.to_vec());
