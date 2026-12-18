@@ -55,3 +55,7 @@ Rust nonempty error-log predicates in originals 1-3 remain held. Cross-rule stat
 persistence, redirects and broader chain/message behavior remain unclaimed.
 No Gap closure or §2.2 milestone is asserted. Check results and measured coverage
 are recorded separately in `checks.json` at the tested revision.
+
+Probe self-checks: known matched 437 / miss 200 cases pass; missing file and
+missing argument return 2; malformed `SecRule` reports load rejection without a
+status frame. Missing processes/compile failures fail via subprocess checks.

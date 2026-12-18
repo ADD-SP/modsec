@@ -42,3 +42,6 @@ python3 verification/chain-member-status/original_pair.py /tmp/status-originals 
 原例回放仅比较既有部分可观测契约，不代表完整兼容。原例 1–3 非空 Rust
 错误日志预期仍待验证。跨规则状态持久化、重定向和其他链/消息语义未覆盖。
 不宣称关闭 Gap 或达到 §2.2。各项检查与实测覆盖率另记于 `checks.json`。
+
+探针自检：已知匹配 437 / 不匹配 200 通过；文件不存在或参数缺失返回 2；
+畸形 `SecRule` 报加载拒绝且不输出状态记录。进程或编译故障由子进程检查报错。
