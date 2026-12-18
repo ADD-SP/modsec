@@ -8,14 +8,14 @@
 
 ## Minimized benign reproduction
 
-The reported counterexample was an invalid TX variable-name error at the resolved member `paramcounter_ARGS_NAMES` with a nonprinting byte in that name. The original artifact is not included in this repository. This reduced safe input exercises the same general condition without using external traffic:
+The reported counterexample was an invalid TX variable-name error at the resolved member `paramcounter_ARGS_NAMES` with a nonprinting byte in that name. The original artifact is not included in this repository. The pre-fix state validator reproduces the rejection in the permanent state-level regression: temporarily restoring the previous assignment-name normalizer makes `cargo test -p modsec --lib resolved_tx_member_accepts_nonprinting_synthetic_label` fail with `InvalidName("paramcounter_ARGS_NAMES\\u{1}")`. This reduced safe public-rule input exercises the condition without external traffic:
 
 ```apache
 SecRule ARGS_NAMES "@rx ." "id:98194,phase:1,pass,nolog,setvar:tx.%{MATCHED_VAR}=saved"
 SecRule TX "@contains saved" "id:98195,phase:1,pass,nolog,setvar:tx.observed=yes"
 ```
 
-Use one argument whose name is `b"label\\x01"` and value is `b"x"`. Before the fix the first rule failed with `InvalidName("label\\u{1}")`; consequently the later rule could not observe the write. The permanent public-rule regression is `readback::transaction::macro_resolved_tx_label_with_control_byte_is_visible_to_later_rule` in `crates/modsec/tests/request_count.rs`. It asserts that the later rule writes `TX.observed=yes`.
+Use one argument whose name is `b"label\\x01"` and value is `b"x"`. The permanent public-rule regression is `readback::transaction::macro_resolved_tx_label_with_control_byte_is_visible_to_later_rule` in `crates/modsec/tests/request_count.rs`. It asserts that a later rule writes `TX.observed=yes` and that public TX readback retains the exact control-byte member and value. The state test independently covers and reproduces the prior validator rejection.
 
 ## Fix and limits
 

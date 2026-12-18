@@ -390,6 +390,12 @@ fn macro_resolved_tx_label_with_control_byte_is_visible_to_later_rule() {
     let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
     tx.process_request_headers().unwrap();
     assert_eq!(tx.tx_get("observed").unwrap(), Some(b"yes".as_slice()));
+    let tx_values = tx.readback(b"TX").unwrap().unwrap();
+    assert!(
+        tx_values.iter().any(|value| {
+            value.key == Some(name.as_slice()) && value.bytes.as_ref() == b"saved"
+        })
+    );
 }
 
 #[test]
