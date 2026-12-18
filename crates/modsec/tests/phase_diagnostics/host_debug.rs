@@ -40,10 +40,12 @@ fn standalone_action_has_execution_entry_diagnostic_and_later_readback() {
             "phase_started:1",
             "rule_execution_started:phase:1:rule:732010:kind:unconditional",
             "operator_execution_started:phase:1:rule:732011:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false",
+            "rule_result:phase:1:rule:732011: Rule returned 1.",
             "rule_evaluated:phase:1:rule:732011:matched:true",
             "phase_finished:1",
             "phase_started:2",
             "operator_execution_started:phase:2:rule:732012:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false",
+            "rule_result:phase:2:rule:732012: Rule returned 1.",
             "rule_evaluated:phase:2:rule:732012:matched:true",
         ]
     );
@@ -105,6 +107,7 @@ fn host_debug_is_post_load_opt_in_and_preserves_clone_and_borrowed_processing() 
             "operator_execution_started:phase:1:rule:732001:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:4:negated:false",
             "operator_call:phase:1:rule:732001:member:0:operator:StrEq:parameter:\"POST\":targets:[\"REQUEST_METHOD\"]:negated:false",
             "operator_result:phase:1:rule:732001:member:0:matched:true",
+            "rule_result:phase:1:rule:732001: Rule returned 1.",
             "rule_evaluated:phase:1:rule:732001:matched:true",
             "message_retained:phase:1:rule:732001:occurrence:0",
             "phase_finished:1",
@@ -231,6 +234,7 @@ fn request_body_entry_debug_precedes_rules_and_repeats_without_re_evaluation() {
                         "operator_execution_started:phase:2:rule:250402:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false",
                         "operator_call:phase:2:rule:250402:member:0:operator:StrEq:parameter:\"GET\":targets:[\"REQUEST_METHOD\"]:negated:false",
                         "operator_result:phase:2:rule:250402:member:0:matched:true",
+                        "rule_result:phase:2:rule:250402: Rule returned 1.",
                         "rule_evaluated:phase:2:rule:250402:matched:true",
                         "phase_started:2",
                     ]
@@ -341,7 +345,19 @@ mod configured_inapplicability {
                         .iter()
                         .filter(|e| e.2.starts_with("rule_"))
                         .collect::<Vec<_>>();
-                    assert_eq!(processing.len(), 3);
+                    assert_eq!(processing.len(), 4);
+                    assert_eq!(
+                        (processing[1].0, processing[1].1, processing[1].2.as_str()),
+                        (
+                            id,
+                            4,
+                            format!(
+                                "rule_result:phase:{phase}:rule:254202: Rule returned {}.",
+                                u8::from(matched)
+                            )
+                            .as_str()
+                        )
+                    );
                     assert_eq!(
                         (processing[0].0, processing[0].1, processing[0].2.as_str()),
                         (
@@ -352,7 +368,7 @@ mod configured_inapplicability {
                         )
                     );
                     assert_eq!(
-                        (processing[1].0, processing[1].1, processing[1].2.as_str()),
+                        (processing[2].0, processing[2].1, processing[2].2.as_str()),
                         (
                             id,
                             4,
@@ -361,7 +377,7 @@ mod configured_inapplicability {
                         )
                     );
                     assert_eq!(
-                        (processing[2].0, processing[2].1, processing[2].2.as_str()),
+                        (processing[3].0, processing[3].1, processing[3].2.as_str()),
                         (
                             id,
                             9,
@@ -534,5 +550,143 @@ SecRuleRemoveById 254212
             }
         );
         assert!(events.iter().all(|e| e.0 == tx.observer_transaction_id()));
+    }
+}
+
+mod ordinary_rule_results {
+    use super::*;
+    use modsec::{EngineConfig, Operator, OperatorError, TransactionError};
+
+    #[test]
+    fn result_wording_uses_completed_predicates_across_phases_and_transactions() {
+        let mut source = String::from("SecRuleEngine On\nSecResponseBodyAccess On\n");
+        for phase in 1..=5 {
+            source.push_str(&format!(
+                "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:{},phase:{phase},pass,nolog,setvar:tx.result=seen\"\n",
+                291000 + phase
+            ));
+        }
+        let trace = Trace::default();
+        let rules = Engine
+            .load(&source)
+            .unwrap()
+            .with_phase_observer(trace.clone())
+            .with_debug_observation_level(DebugObservationLevel::Execution);
+        let mut ids = Vec::new();
+        for method in ["BLOOM", "DRIFT", "BLOOM"] {
+            let mut tx = rules.transaction(Request::new(method));
+            ids.push(tx.observer_transaction_id());
+            tx.process_request_headers().unwrap();
+            tx.process_request_headers().unwrap();
+            tx.process_request_body().unwrap();
+            tx.process_response_headers().unwrap();
+            tx.process_response_body().unwrap();
+            tx.process_logging().unwrap();
+            assert!(tx.messages().is_empty());
+            assert_eq!(
+                tx.tx_get("result").unwrap(),
+                (method == "BLOOM").then_some(b"seen".as_slice())
+            );
+        }
+        assert!(ids.windows(2).all(|pair| pair[0] != pair[1]));
+        let events = trace.0.lock().unwrap();
+        let results = events
+            .iter()
+            .filter(|e| e.2.starts_with("rule_result:"))
+            .collect::<Vec<_>>();
+        assert_eq!(results.len(), 15);
+        for (index, e) in results.iter().enumerate() {
+            let phase = index % 5 + 1;
+            assert_eq!((e.0, e.1), (ids[index / 5], 4));
+            assert_eq!(
+                e.2,
+                format!(
+                    "rule_result:phase:{phase}:rule:{}: Rule returned {}.",
+                    291000 + phase,
+                    u8::from(index / 5 != 1)
+                )
+            );
+            let result_position = events.iter().position(|v| std::ptr::eq(v, *e)).unwrap();
+            let evaluated_position = events
+                .iter()
+                .position(|v| {
+                    v.0 == e.0
+                        && v.2
+                            == format!(
+                                "rule_evaluated:phase:{phase}:rule:{}:matched:{}",
+                                291000 + phase,
+                                index / 5 != 1
+                            )
+                })
+                .unwrap();
+            assert!(result_position < evaluated_position);
+        }
+    }
+
+    #[test]
+    fn empty_selection_and_negation_are_real_results_but_skipped_rules_are_absent() {
+        let trace = Trace::default();
+        let rules = Engine.load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:petal \"@streq iris\" \"id:291011,phase:1,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"!@streq DRIFT\" \"id:291012,phase:1,pass,nolog,skipAfter:done\"\n",
+            "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:291013,phase:1,pass,nolog\"\n",
+            "SecMarker done\n"
+        )).unwrap().with_phase_observer(trace.clone())
+            .with_debug_observation_level(DebugObservationLevel::Execution);
+        rules
+            .transaction(Request::new("BLOOM"))
+            .process_request_headers()
+            .unwrap();
+        let events = trace.0.lock().unwrap();
+        let results = events
+            .iter()
+            .filter(|e| e.2.starts_with("rule_result:"))
+            .map(|e| e.2.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            results,
+            [
+                "rule_result:phase:1:rule:291011: Rule returned 0.",
+                "rule_result:phase:1:rule:291012: Rule returned 1.",
+            ]
+        );
+    }
+
+    #[derive(Debug)]
+    struct Failure;
+    impl Operator for Failure {
+        fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+            Err(OperatorError("garden failure".into()))
+        }
+    }
+
+    #[test]
+    fn failed_predicate_has_no_boolean_result_and_cannot_be_replayed() {
+        let trace = Trace::default();
+        let mut config = EngineConfig::new();
+        config
+            .operators_mut()
+            .register("garden_failure", Failure)
+            .unwrap();
+        let rules = Engine.load_with_config(
+            "SecRule REQUEST_METHOD \"@garden_failure iris\" \"id:291021,phase:1,pass,nolog\"\n",
+            &config,
+        ).unwrap().with_phase_observer(trace.clone())
+            .with_debug_observation_level(DebugObservationLevel::Execution);
+        let mut tx = rules.transaction(Request::new("BLOOM"));
+        assert!(matches!(
+            tx.process_request_headers(),
+            Err(TransactionError::Operator(_))
+        ));
+        assert!(tx.process_request_headers().is_err());
+        assert!(
+            trace
+                .0
+                .lock()
+                .unwrap()
+                .iter()
+                .all(|e| !e.2.contains("Rule returned"))
+        );
     }
 }
