@@ -75,9 +75,22 @@ fn capture_expansion_precedes_deny_and_preserves_later_reads() {
                 .iter()
                 .map(|m| (m.rule_id, m.logdata.clone()))
                 .collect();
-            // This public view is explicitly ordinary-only; disruptive records
-            // remain available in messages(), checked independently above.
-            assert_eq!(retained, expected_callback);
+            let expected_retained: Vec<_> = expected
+                .iter()
+                .map(|(id, _, data)| (*id, data.map(str::to_owned)))
+                .collect();
+            assert_eq!(retained, expected_retained);
+            let visibility: Vec<_> = tx
+                .message_visibility()
+                .map(|(m, v)| (m.rule_id, v.server_log))
+                .collect();
+            assert_eq!(
+                visibility,
+                expected
+                    .iter()
+                    .map(|(id, _, _)| (*id, !(denied && *id == 268702)))
+                    .collect::<Vec<_>>()
+            );
         }
     }
 }
