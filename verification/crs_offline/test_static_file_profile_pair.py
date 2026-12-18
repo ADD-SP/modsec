@@ -93,7 +93,9 @@ class StaticProfilePairTests(unittest.TestCase):
             self.assertEqual(native_record["fixture_sha256"], report["fixture_sha256"])
             self.assertEqual(len(native_record["stage_observations"]), 2)
             native_rows = native_observations(native_record)
-            rust_rows = rust_observations(rust_identity, assessment)
+            # Bind from the exact stderr captured from this producer process;
+            # recomputing/constructing a receipt from the fixture would be circular.
+            rust_rows = rust_observations(rust_identity, assessment, report["stderr"])
             inv = inventory(d)
             # Declare native provenance from the runner's independently emitted
             # receipt, not from the observation consumer or fixture metadata.
@@ -102,7 +104,9 @@ class StaticProfilePairTests(unittest.TestCase):
                 for slot in test["stages"]:
                     slot["load_identity"] = {"native": {
                         "load_instance": native_identity["load_instance"],
-                        "profile_identity": native_identity["profile_identity"]}}
+                        "profile_identity": native_identity["profile_identity"]},
+                        "rust": {"load_instance": (rust_rows[slot["ordinal"]].get("transaction_association") or {})["load_instance"],
+                                 "profile_identity": rust_rows[slot["ordinal"]]["transaction_association"]["profile_identity"]}}
             report_pair = paired_report(inv, native_rows, rust_rows)
             self.assertEqual(len(report_pair["rows"]), 2)
             self.assertEqual([x["actual_ids_comparison"] for x in report_pair["rows"]], ["equal", "equal"],
@@ -111,6 +115,16 @@ class StaticProfilePairTests(unittest.TestCase):
                              [[74601], [74602]])
             self.assertEqual([x["rust"][0]["actual_ordered_ids"] for x in report_pair["rows"]],
                              [[74601], [74602]])
+            self.assertEqual(paired_report(inv, native_rows,
+                             rust_observations(rust_identity, assessment))["rows"][0]
+                             ["actual_ids_comparison"], "unavailable")
+            # A missing producer receipt cannot establish profile association.
+            self.assertIsNone(rust_observations(rust_identity, assessment, b"")[0]
+                              ["transaction_association"])
+            corrupted = report["stderr"].replace('"load_instance_id":"0"',
+                                                   '"load_instance_id":"altered"', 1)
+            self.assertIsNone(rust_observations(rust_identity, assessment, corrupted)[0]
+                              ["transaction_association"])
             # Negative evidence controls: none may be mislabeled as verified.
             absent = paired_report(inv, [], rust_rows)
             self.assertEqual(absent["rows"][0]["actual_ids_comparison"], "unavailable")

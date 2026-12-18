@@ -529,6 +529,7 @@ def main() -> None:
         # is established from its SOURCE receipt, never from the argument alone.
         command = [str(args.runner), "--stage", "--file-evidence",
                    str((args.file_profile_root / "main.conf").resolve())]
+        command.append("--load-receipts-v1")
         wire = b"".join(line for line in wire.splitlines(keepends=True)
                         if not line.startswith(b"RULES\t"))
     result = subprocess.run(command, input=wire, capture_output=True, check=False)

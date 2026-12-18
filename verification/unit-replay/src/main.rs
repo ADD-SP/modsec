@@ -153,6 +153,11 @@ fn main() {
                 false,
                 false,
             ),
+            [_, flag, root, receipt]
+                if flag == "--file-evidence" && receipt == "--load-receipts-v1" =>
+            {
+                (Some(std::path::PathBuf::from(root)), true, false, true, false)
+            }
             [_, flag, root, host] if flag == "--file-profile" && host == "--ftw-host" => (
                 Some(std::path::PathBuf::from(root)),
                 true,
@@ -169,7 +174,7 @@ fn main() {
             ),
             _ => {
                 eprintln!(
-                    "usage: modsec-unit-replay --stage [--ftw-host] [--retain-v1 [--load-receipts-v1] | --file-profile LOCAL_ROOT [--ftw-host] | --file-evidence LOCAL_ROOT]"
+                    "usage: modsec-unit-replay --stage [--ftw-host] [--retain-v1 [--load-receipts-v1] | --file-profile LOCAL_ROOT [--load-receipts-v1] [--ftw-host] | --file-evidence LOCAL_ROOT [--load-receipts-v1]]"
                 );
                 std::process::exit(2);
             }
