@@ -1,0 +1,222 @@
+file=verification/plural-action-copy/case.conf
+load=accepted
+callback id=93531 message=Some("TX:Fruit_Kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:Fruit_Kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:Fruit_Kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:Fruit_Kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:Fruit_Kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:Fruit_Kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=GET headers=Continue
+id=93531 message=Some("TX:Fruit_Kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:Fruit_Kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:Fruit_Kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:Fruit_Kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:Fruit_Kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:Fruit_Kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+file=verification/plural-action-copy/duplicate.conf
+load=accepted
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=GET headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+file=verification/plural-action-copy/empty.conf
+load=accepted
+callback id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+method=POST headers=Continue
+id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+echo=None trail=None retained=1
+callback id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+method=GET headers=Continue
+id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+echo=None trail=None retained=1
+callback id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+method=POST headers=Continue
+id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+echo=None trail=None retained=1
+file=verification/plural-action-copy/keyed.conf
+load=accepted
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_kiwi") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_kiwi;rounds=1;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_kiwi") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_kiwi;rounds=1;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_kiwi") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_kiwi;rounds=1;plural=") data=None
+method=GET headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_kiwi") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_kiwi;rounds=1;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_kiwi") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_kiwi;rounds=1;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_kiwi") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_kiwi;rounds=1;plural=") data=None
+echo=None trail=None retained=2
+file=verification/plural-action-copy/no-match.conf
+load=accepted
+callback id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+method=POST headers=Continue
+id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+echo=None trail=None retained=1
+callback id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+method=GET headers=Continue
+id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+echo=None trail=None retained=1
+callback id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+method=POST headers=Continue
+id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+echo=None trail=None retained=1
+file=verification/plural-action-copy/operator-miss.conf
+load=accepted
+callback id=93531 message=Some("TX:fruit_nectarine|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_nectarine;rounds=1;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_nectarine|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_nectarine;rounds=1;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_nectarine|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_nectarine;rounds=1;plural=") data=None
+method=GET headers=Continue
+id=93531 message=Some("TX:fruit_nectarine|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_nectarine;rounds=1;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_nectarine|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_nectarine;rounds=1;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_nectarine|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_nectarine;rounds=1;plural=") data=None
+echo=None trail=None retained=2
+file=verification/plural-action-copy/ordinary.conf
+load=accepted
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=GET headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+file=verification/plural-action-copy/qualified-miss.conf
+load=accepted
+callback id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+method=POST headers=Continue
+id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+echo=None trail=None retained=1
+callback id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+method=GET headers=Continue
+id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+echo=None trail=None retained=1
+callback id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+method=POST headers=Continue
+id=93532 message=Some("copy=;scalar=;rounds=;plural=") data=None
+echo=None trail=None retained=1
+file=verification/plural-action-copy/reversed.conf
+load=accepted
+callback id=93531 message=Some("TX:fruit_nectarine|TX:fruit_kiwi") data=None
+callback id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_nectarine|TX:fruit_kiwi") data=None
+id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_nectarine|TX:fruit_kiwi") data=None
+callback id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=") data=None
+method=GET headers=Continue
+id=93531 message=Some("TX:fruit_nectarine|TX:fruit_kiwi") data=None
+id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_nectarine|TX:fruit_kiwi") data=None
+callback id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_nectarine|TX:fruit_kiwi") data=None
+id=93532 message=Some("copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+file=verification/plural-action-copy/whole.conf
+load=accepted
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=GET headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+callback id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+callback id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+method=POST headers=Continue
+id=93531 message=Some("TX:fruit_kiwi|TX:fruit_nectarine") data=None
+id=93532 message=Some("copy=TX:fruit_kiwi;scalar=TX:fruit_nectarine;rounds=2;plural=") data=None
+echo=None trail=None retained=2
+file=verification/tx-pattern-order/plural/ordinary.conf
+load=accepted
+callback id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+callback id=93503 message=Some("later=;copy=TX:fruit_kiwi") data=None
+method=POST headers=Continue
+id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+id=93503 message=Some("later=;copy=TX:fruit_kiwi") data=None
+echo=None trail=None retained=2
+callback id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+callback id=93503 message=Some("later=;copy=TX:fruit_kiwi") data=None
+method=GET headers=Continue
+id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+id=93503 message=Some("later=;copy=TX:fruit_kiwi") data=None
+echo=None trail=None retained=2
+callback id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+callback id=93503 message=Some("later=;copy=TX:fruit_kiwi") data=None
+method=POST headers=Continue
+id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+id=93503 message=Some("later=;copy=TX:fruit_kiwi") data=None
+echo=None trail=None retained=2
+file=verification/tx-pattern-order/plural/updated.conf
+load=accepted
+callback id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+callback id=93524 message=Some("copy=TX:fruit_kiwi") data=None
+method=POST headers=Continue
+id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+id=93524 message=Some("copy=TX:fruit_kiwi") data=None
+echo=None trail=None retained=2
+callback id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+callback id=93524 message=Some("copy=TX:fruit_kiwi") data=None
+method=GET headers=Continue
+id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+id=93524 message=Some("copy=TX:fruit_kiwi") data=None
+echo=None trail=None retained=2
+callback id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+callback id=93524 message=Some("copy=TX:fruit_kiwi") data=None
+method=POST headers=Continue
+id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+id=93524 message=Some("copy=TX:fruit_kiwi") data=None
+echo=None trail=None retained=2

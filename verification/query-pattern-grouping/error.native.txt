@@ -1,0 +1,1 @@
+Rules error. File: /tmp/query-group-error.conf. Line: 5. Column: 36. syntax error, unexpected QUOTATION_MARK rejected_exit=3

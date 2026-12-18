@@ -27,3 +27,6 @@ mod setvar_unique_id;
 mod standalone_argument_candidate_setvar;
 #[path = "ordinary_macro_setvars/t1205_keyed_args_get.rs"]
 mod t1205_keyed_args_get;
+
+#[path = "ordinary_macro_setvars/query_pattern_grouping.rs"]
+mod query_pattern_grouping;

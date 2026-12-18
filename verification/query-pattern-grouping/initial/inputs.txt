@@ -1,0 +1,6 @@
+/garden?plot_a=pear&plot_b=plum&plot_a=lime
+/garden?plot_a=pear&plot_a=lime&plot_b=plum
+/garden?plot_b=plum&plot_a=pear&plot_a=lime
+/garden?plot_a=pear
+/garden?other=pear
+/garden

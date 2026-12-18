@@ -111,27 +111,32 @@ impl Regex {
             }))
     }
 
-    /// Return global captures using PCRE2's safe iterator, retaining the first
-    /// participating value for each capture slot across repeated matches.
+    /// Return global captures in the transaction slot order used by rxGlobal.
+    /// Each full match and its participating groups occupy successive slots;
+    /// later matches do not replace the first match's slots.
     pub(super) fn captures_global(
         &self,
         subject: &[u8],
     ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
-        let mut first: Option<Vec<Option<Range<usize>>>> = None;
+        let mut slots = Vec::new();
+        let mut stored = 0;
         for result in self.inner.captures_iter(subject) {
             let captures = result.map_err(RegexError)?;
-            if first.is_none() {
-                first = Some(vec![None; captures.len()]);
-            }
-            if let Some(slots) = first.as_mut() {
-                for (index, slot) in slots.iter_mut().enumerate() {
-                    if slot.is_none() {
-                        *slot = captures.get(index).map(|m| m.start()..m.end());
+            // Native global numbering starts each match at the number of
+            // participating captures already stored, not the group count.
+            let base = stored;
+            for index in 0..captures.len() {
+                if let Some(matched) = captures.get(index) {
+                    let slot = base + index;
+                    if slots.len() <= slot {
+                        slots.resize(slot + 1, None);
                     }
+                    slots[slot] = Some(matched.start()..matched.end());
+                    stored += 1;
                 }
             }
         }
-        Ok(first)
+        Ok((!slots.is_empty()).then_some(slots))
     }
 
     /// Return all non-overlapping captures in subject order.
