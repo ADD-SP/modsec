@@ -682,7 +682,8 @@ impl crate::RuleSet {
     ///
     /// Loading rules alone still performs no audit filesystem I/O. This consuming
     /// opt-in opens the Serial log for append, or Concurrent indexes and StorageDir.
-    /// With an initially Off audit engine no writer is initialized, as in native.
+    /// With an initially Off audit engine no writer is initialized unless a loaded
+    /// `ctl:auditEngine=on` or `relevantonly` action can enable it, as in native.
     /// Transactions then serialize and write their eligible record automatically in
     /// `process_logging`, once per transaction; callers need no sink/store dispatch.
     /// The default host-owned TSV adapter is unchanged. Native HTTP indexes are used
@@ -732,7 +733,7 @@ impl crate::RuleSet {
         mut self,
         parent: impl AsRef<Path>,
     ) -> Result<Self, ConfiguredAuditError> {
-        if self.audit_engine == crate::AuditEngineMode::Off {
+        if self.audit_engine == crate::AuditEngineMode::Off && !self.audit_control_active {
             return Ok(self);
         }
         let destination = self.audit_destination.clone().unwrap_or(AuditDestination {
@@ -946,6 +947,108 @@ mod configured_tests {
             .with_server_addr(b"192.0.2.2")
             .with_server_port(b"80")
     }
+    #[test]
+    fn off_writer_is_prepared_for_loaded_enabling_controls() {
+        for kind in ["Serial", "Concurrent"] {
+            for mode in ["on", "relevantonly"] {
+                for (rule, matched) in [
+                    (
+                        format!("SecAction \"id:9801,phase:1,pass,nolog,ctl:auditEngine={mode}\""),
+                        true,
+                    ),
+                    (
+                        format!(
+                            "SecRule REQUEST_METHOD \"@streq POST\" \"id:9802,phase:2,pass,nolog,ctl:auditEngine={mode}\""
+                        ),
+                        false,
+                    ),
+                    (
+                        format!(
+                            "SecRule REQUEST_METHOD \"@streq GET\" \"id:9803,phase:1,pass,nolog,chain\"\nSecRule REQUEST_URI \"@streq /garden\" \"ctl:auditEngine={mode}\""
+                        ),
+                        true,
+                    ),
+                    (
+                        format!(
+                            "SecAction \"id:9804,phase:1,pass,nolog,ctl:auditEngine={mode}\"\nSecRuleRemoveById 9804"
+                        ),
+                        false,
+                    ),
+                ] {
+                    let scratch = Scratch::new();
+                    let rules = Engine.load(&format!("SecRuleEngine On\nSecAuditEngine Off\nSecAuditLogType {kind}\nSecAuditLog index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\nSecAuditLogRelevantStatus ^418$\n{rule}\n"))
+                        .unwrap().with_configured_audit(&scratch.0).unwrap();
+                    // Writer activation is a load-time property, not a match effect.
+                    assert!(scratch.0.join("index.log").exists());
+                    let mut tx = rules.transaction(request().with_response_status(418));
+                    tx.process_request_headers().unwrap();
+                    tx.process_request_body().unwrap();
+                    tx.process_logging().unwrap();
+                    assert_eq!(tx.audit_decision(), Some(matched));
+                    assert_eq!(
+                        !std::fs::read(scratch.0.join("index.log"))
+                            .unwrap()
+                            .is_empty(),
+                        matched
+                    );
+                    let before = std::fs::read(scratch.0.join("index.log")).unwrap();
+                    tx.process_logging().unwrap();
+                    assert_eq!(std::fs::read(scratch.0.join("index.log")).unwrap(), before);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn off_control_alone_does_not_activate_writer_and_on_does_not_leak() {
+        let scratch = Scratch::new();
+        let rules = Engine.load("SecAuditEngine Off\nSecAuditLog ../unauthorized\nSecAction \"id:9810,phase:1,pass,ctl:auditEngine=off\"\n")
+            .unwrap().with_configured_audit(&scratch.0).unwrap();
+        assert!(rules.configured_audit.is_none());
+        let rules = Engine.load("SecRuleEngine On\nSecAuditEngine Off\nSecAuditLog index.log\nSecAuditLogParts AZ\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9811,phase:1,pass,nolog,ctl:auditEngine=on\"\n")
+            .unwrap().with_configured_audit(&scratch.0).unwrap();
+        let mut tx = rules.transaction(request());
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        let before = std::fs::read(scratch.0.join("index.log")).unwrap();
+        assert!(!before.is_empty());
+        let mut tx = rules.transaction(Request::new("POST"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        assert_eq!(tx.audit_decision(), Some(false));
+        assert_eq!(std::fs::read(scratch.0.join("index.log")).unwrap(), before);
+    }
+
+    #[test]
+    fn enabling_control_keeps_authorization_and_missing_facts_typed() {
+        let scratch = Scratch::new();
+        let source = "SecRuleEngine On\nSecAuditEngine Off\nSecAuditLogParts AZ\nSecAction \"id:9820,phase:1,pass,nolog,ctl:auditEngine=on\"\n";
+        assert!(matches!(
+            Engine
+                .load(&format!("{source}SecAuditLog ../outside\n"))
+                .unwrap()
+                .with_configured_audit(&scratch.0),
+            Err(ConfiguredAuditError::OutsideRoot)
+        ));
+        let rules = Engine
+            .load(&format!("{source}SecAuditLog index.log\n"))
+            .unwrap()
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Serialization(_)
+            ))
+        ));
+        // A reliable existing empty file is distinct from absent output, selection,
+        // and the typed logging error above.
+        assert_eq!(tx.audit_decision(), Some(true));
+        assert_eq!(std::fs::read(scratch.0.join("index.log")).unwrap(), b"");
+    }
+
     #[test]
     fn same_creation_instant_and_id_append_across_reopen() {
         let scratch = Scratch::new();
@@ -1326,8 +1429,8 @@ mod configured_tests {
         assert!(matches!(
             tx.process_logging(),
             Err(crate::TransactionError::ConfiguredAudit(
-                ConfiguredAuditError::Serialization(crate::AuditTextError::UnsupportedSection(
-                    crate::AuditLogPart::B
+                ConfiguredAuditError::Serialization(crate::AuditTextError::MissingSectionFacts(
+                    crate::AuditLogPart::A
                 ))
             ))
         ));
@@ -1342,6 +1445,59 @@ mod configured_tests {
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn configured_json_default_and_recommended_sections_are_persisted() {
+        for kind in ["Serial", "Concurrent"] {
+            for selection in ["", "SecAuditLogParts ABIJDEFHZ\n"] {
+                let scratch = Scratch::new();
+                let config = format!(
+                    "SecAuditEngine On\nSecAuditLogType {kind}\nSecAuditLogFormat JSON\nSecAuditLog index.log\nSecAuditLogStorageDir records\n{selection}"
+                );
+                let rules = Engine
+                    .load(&config)
+                    .unwrap()
+                    .with_configured_audit(&scratch.0)
+                    .unwrap();
+                let headers = [crate::Header {
+                    name: b"Host",
+                    value: b"basket.invalid",
+                }];
+                let response = [crate::Header {
+                    name: b"X-Fruit",
+                    value: b"pear",
+                }];
+                for id in [b"apple".as_slice(), b"pear"] {
+                    let mut tx = rules.transaction(
+                        request()
+                            .with_unique_id(id)
+                            .with_headers(&headers)
+                            .with_response_headers(&response)
+                            .with_response_status(200)
+                            .with_request_body(b"apple"),
+                    );
+                    tx.process_request_headers().unwrap();
+                    tx.process_logging().unwrap();
+                    let record = configured_record(&tx).unwrap();
+                    let text = std::str::from_utf8(&record).unwrap();
+                    assert!(text.contains("\"headers\":{\"Host\":\"basket.invalid\"}"));
+                    assert!(text.contains("\"headers\":{\"X-Fruit\":\"pear\"}"));
+                    assert_eq!(text.contains("\"body\":\"apple\""), selection.is_empty());
+                    assert!(text.contains("\"producer\":{"));
+                    assert!(text.contains("\"messages\":[]"));
+                    assert!(text.contains(&format!(
+                        "\"unique_id\":\"{}\"",
+                        std::str::from_utf8(id).unwrap()
+                    )));
+                    let index = std::fs::read(scratch.0.join("index.log")).unwrap();
+                    tx.process_logging().unwrap();
+                    assert_eq!(index, std::fs::read(scratch.0.join("index.log")).unwrap());
+                }
+                let text = std::fs::read_to_string(scratch.0.join("index.log")).unwrap();
+                assert_eq!(text.lines().count(), 2);
+            }
+        }
     }
 
     #[test]

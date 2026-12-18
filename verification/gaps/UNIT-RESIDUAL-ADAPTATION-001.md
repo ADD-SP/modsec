@@ -75,3 +75,15 @@ All 4336 original-harness registration states remain unknown; 4329 has no
 occurrence receipt and cannot justify seven omissions. Full official suite
 execution and independent confirmation remain open. Scope exclusions, adapter
 limitations, internal metadata and reference-harness defects are not passes.
+
+## T-2890 selection/receipt increment (not closure)
+
+See `UNIT-SELECTION-IDENTITY-001.json` and `verification/unit-inventory/SELECTION.md`.
+The pristine structural selector now maps all 4336 source identities without
+conversion; actual benign original-runner receipts exist for 13 phpArgsNames
+positions. Both adapters agree on actual bytes for all 13, with the same 2/11
+original assertion pass/fail split. Eleven printed original expected/actual pairs
+also agree with native adapter actuals. The numeric :N suffix does not filter
+UNIT execution. Historical 4329 identity evidence remains unavailable. Missing
+original receipts alone are not a §5.2 adapter blocker or instrumentation premise.
+All existing exclusions and indeterminate conversion holds are unchanged.

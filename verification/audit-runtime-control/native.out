@@ -1,0 +1,18 @@
+ModSecurity v3.0.17 (Linux)
+Serial	on	0	1	1	1
+Serial	on	1	1	0	1
+Serial	on	2	1	1	1
+Serial	on	3	1	0	1
+Serial	relevantonly	0	1	1	1
+Serial	relevantonly	1	1	0	1
+Serial	relevantonly	2	1	1	1
+Serial	relevantonly	3	1	0	1
+Concurrent	on	0	1	1	1
+Concurrent	on	1	1	0	1
+Concurrent	on	2	1	1	1
+Concurrent	on	3	1	0	1
+Concurrent	relevantonly	0	1	1	1
+Concurrent	relevantonly	1	1	0	1
+Concurrent	relevantonly	2	1	1	1
+Concurrent	relevantonly	3	1	0	1
+Missing argument fault control: exit 2

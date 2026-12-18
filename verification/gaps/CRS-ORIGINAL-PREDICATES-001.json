@@ -1,0 +1,60 @@
+{
+  "id": "CRS-ORIGINAL-PREDICATES-001",
+  "category": "verification_capability_missing",
+  "status": "open_partial",
+  "task": "T-2887",
+  "discovery_sha": "44ccd12406e7d321eedbd58e27714ca4a108b81d",
+  "baseline_sha": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+  "measured_sha": "ab02d2649c6573ae9bcb154a53bf4646a1e61652",
+  "source": {
+    "version": "CRS v4.31.0 af4996c059bb1bdfc269f685b5c816d33027f242",
+    "path": "REQUEST-911-METHOD-ENFORCEMENT/911100.yaml",
+    "sha256": "b12c087709d7d64b6dbab1ababf71db1ad9693f9b099fdc9f2ec60d3fd0e89cf",
+    "test_ordinals": [1, 2],
+    "stage_ordinal": 0,
+    "input_scope": "Existing screened ordinary OPTIONS/HEAD explicit local bindings, unchanged original source and complete CRS graph"
+  },
+  "expected": {"original_log_predicate": {"no_expect_ids": [911100]}},
+  "actual": {
+    "native_callback_ids": [[], []],
+    "rust_callback_ids": [[], []],
+    "measured_local_sink_windows": [[], [], [], []],
+    "conditional_local_sink_passes": 4,
+    "unbound_original_stages": 11,
+    "official_assertion_passes": 0,
+    "compatibility": "held"
+  },
+  "evidence": {
+    "artifact_id": "79fbd1b4-7cc1-4bff-9384-9d5dd408a464",
+    "sha256": "3f79e22ad920b58d170a0cd45edaef536d07514d622f3be8f10de1de352bddb0",
+    "contents": "Original source/bindings, mapping, exact MEX1 inputs, public clients' raw outputs, source snapshots, versions, binary hashes, actual local sink files/receipts, scores, independent CLI rescore and check logs",
+    "reproduction": "verification/crs_offline/LOG_SINK_BINDING.md"
+  },
+  "checks": [
+    {"kind": "build", "command": "cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution", "configuration": "CARGO_NET_OFFLINE=true, clean scratch checkout, inherited Cargo flags", "outcome": "passed"},
+    {"kind": "regression", "command": "cargo test --locked -p modsec --test phase1", "configuration": "CARGO_NET_OFFLINE=true, clean scratch checkout", "outcome": "passed", "tests": 131, "includes": "section_2_1_get_post_get_ruleset_is_transaction_local"},
+    {"kind": "tool_tests", "command": "python -m unittest discover -s verification/crs_offline -p test_log_sink_binding.py -v", "configuration": "Python 3.13.5; locked ruamel.yaml 0.18.6; clean scratch checkout", "outcome": "passed", "tests": 8},
+    {"kind": "tool_regression", "command": "python -m unittest discover -s verification/crs_offline -p test_original_predicates.py -v", "configuration": "Same clean scratch parser configuration", "outcome": "passed", "tests": 14},
+    {"kind": "adapter_regression", "command": "PYTHONPATH=verification/crs_offline python -m unittest discover -s verification/crs-source-reader -p 'test*.py' -v", "configuration": "Same clean scratch parser configuration", "outcome": "passed", "tests": 31},
+    {"kind": "execution", "command": "python verification/crs_offline/run_log_sink_kat.py --ordinary-local-only --rust target/debug/modsec-explicit-execution --native /tmp/t2887-native --output /tmp/t2887-final-actual", "configuration": "Clean scratch checkout; pristine modsecurity 3.0.17; c++ -std=c++17 -Wall -Wextra -Werror; no traffic", "outcome": "four_bound_local_sinks_official_assertions_held"},
+    {"kind": "clippy", "command": "cargo clippy --locked -p modsec-unit-replay --bin modsec-explicit-execution -- -D warnings", "configuration": "CARGO_NET_OFFLINE=true; inherited Cargo flags", "outcome": "passed"},
+    {"kind": "format", "command": "cargo +nightly fmt --all -- --check", "configuration": "Workspace, no Rust source modifications", "outcome": "passed"}
+  ],
+  "required_host_assumptions": [
+    "Explicit local connector writes every complete associated public callback byte once, unchanged, between unique local marker lines and flushes the file",
+    "Local line-preserving UTF-8 sink contract; not upstream nginx/Apache decoration or current go-ftw marker behavior"
+  ],
+  "withheld": [
+    "Official ftw/go-ftw matcher execution (not installed); no official passes",
+    "Upstream host defaults, HTTP status, serialization and marker requests",
+    "Regex, plural-positive combination semantics and unsupported predicates",
+    "Full official corpus execution, cross-omitted-test state and full compatibility"
+  ],
+  "engineering_scope": {
+    "dependencies": "No added/upgraded direct or transitive dependency; existing locked ruamel.yaml wheel reused offline",
+    "unsafe_direct": [],
+    "unsafe_indirect": "No Rust/native implementation, contract, generic bound or FFI ownership changes. Existing unchanged public execution clients are reused with already-supported local inputs; independent Safety review requested to confirm scope.",
+    "coverage": "No final-acceptance coverage claim; Python marker/sink normal, boundary, malformed and association faults exercised; Rust production source unchanged."
+  },
+  "closure": "Not self-closed; official matcher/host capabilities and independent verification remain required"
+}

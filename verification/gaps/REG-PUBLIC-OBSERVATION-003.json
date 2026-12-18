@@ -237,11 +237,64 @@
       "evidence": "verification/modsecurity-regression/evidence/T2812/paired-evidence.tar.gz",
       "independent_retest": "pending; author evidence only",
       "fix_sha": null
+    },
+    {
+      "id": "REG-ACTUAL-AUDIT-RECORD-004",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "7b6ba7a2add39858cdfabdbfc9ed5231641d6b51",
+      "case_ids": [
+        "auditlog.json#5",
+        "auditlog.json#6",
+        "auditlog.json#7",
+        "auditlog.json#8",
+        "auditlog.json#9",
+        "issue-2000.json#1"
+      ],
+      "expected": "Unchanged original nonempty audit predicates pass on pristine v3.0.17 actual files.",
+      "actual": "Rust actual configured files are present but empty; original predicates fail. Logging returns TransactionError::ConfiguredAudit / ConfiguredAudit(UnavailableRecord), not an adapter fault. Root-cause scope requires independent assessment.",
+      "evidence": "verification/modsecurity-regression/evidence/T2888/case-index.json",
+      "counterexamples": "verification/modsecurity-regression/evidence/T2888/paired-evidence.tar.gz",
+      "repro": "See T2888/REPORT.md; --ordinary-audit at measured SHA, pinned offline Appendix A image.",
+      "independent_retest": "pending; author evidence only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-ACTUAL-AUDIT-CTL-005",
+      "category": "pending_investigation",
+      "status": "open",
+      "discovered_sha": "7b6ba7a2add39858cdfabdbfc9ed5231641d6b51",
+      "case_ids": [
+        "action-ctl_audit_engine.json#1"
+      ],
+      "expected": "Original --A-- audit predicate passes on pristine actual nonempty file.",
+      "actual": "Rust finishes all five phases but configured file is absent; actual subject empty and predicate fails. Supplemental serializer UnsupportedSection(C) retained separately; no root equivalence inferred.",
+      "evidence": "verification/modsecurity-regression/evidence/T2888/case-index.json",
+      "counterexamples": "verification/modsecurity-regression/evidence/T2888/paired-evidence.tar.gz",
+      "repro": "See T2888/REPORT.md; --ordinary-audit at measured SHA, pinned offline Appendix A image.",
+      "independent_retest": "pending; author evidence only",
+      "fix_sha": null
     }
   ],
   "limitations": [
-    "Rust full audit byte observation unavailable; no audit destinations admitted. No executed nonempty audit original in this slice.",
+    "Historical T2812 slice did not admit audit files. T2888 now captures actual isolated configured files for eight ordinary originals only; full audit semantics remain unverified.",
     "Original diagnostic text differences remain separate from measured host/message differences.",
     "Prior engine roots and minimized originals remain in REG-ORIGINAL-SLICE-002.json; no self-closure."
-  ]
+  ],
+  "follow_up_T2888": {
+    "measured_sha": "7b6ba7a2add39858cdfabdbfc9ed5231641d6b51",
+    "scope": "Eight screened unchanged ordinary audit originals, actual configured files; author evidence only",
+    "evidence": "verification/modsecurity-regression/evidence/T2888/REPORT.md",
+    "audit_predicates": {
+      "native": {
+        "passed": 8
+      },
+      "rust": {
+        "passed": 1,
+        "failed": 7,
+        "held": 0
+      }
+    },
+    "remaining": "Server-error rendering unavailable; semantic full audit normalization absent; 772 originals unexecuted in this slice; no Gap closure"
+  }
 }

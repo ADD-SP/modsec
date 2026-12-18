@@ -47,3 +47,34 @@ channels is required before extending official scoring.
 
 Reproduction and bilingual scope: `../crs_offline/ORIGINAL_PREDICATES.md` and
 `../crs_offline/ORIGINAL_PREDICATES.zh-CN.md`.
+
+## T-2887: source-backed local sink association (partial, still OPEN)
+
+Baseline `960803a7f41c46230d80b8ed88a07e58c821bc21`; no engine change.
+`log_sink_binding.py` binds measured marker-delimited local sink bytes to the
+complete paired callback records already validated by `original_predicates`.
+The original tagged predicates are retained unchanged. An independent KAT runs
+only pinned pristine `CRS_Tests.py` `BackwardsReader` and `get_logs` definitions
+on isolated files, without importing/executing its hooks or network code.
+The implementation matches its reverse-chronological window selection and
+adds fail-closed unique-marker/completeness checks. Missing, duplicated,
+changed, reordered and cross-transaction sink records cannot certify absence.
+
+`run_log_sink_kat.py` actually executes the existing public native v3.0.17/Rust
+clients on the existing original OPTIONS/HEAD explicit local bindings and
+complete unchanged CRS graph. It then performs the explicit local connector's
+sink writes/flush/readback, rather than alleging the clients wrote an official
+error log. Original test ordinals 1 and 2, stage 0, have `no_expect_ids: [911100]`.
+Both callback channels and both measured sink windows are empty: four
+conditional local-sink predicate passes. Eleven other original stages remain
+held, and **official assertion passes remain zero**. The current workflow's
+go-ftw 2.3.0 matcher is absent; the legacy Python window does not establish its
+semantics. Actual upstream marker traffic, host HTTP status/defaults, log
+formatting/decoration and full official outcomes remain unresolved. Related
+T-2889 audits the authoritative host contract; no authority is inferred here.
+
+Reproduction commands, source hash, connector assumptions and withheld scope:
+`../crs_offline/LOG_SINK_BINDING.md` and `.zh-CN.md`. No new dependency,
+expectation mutation, synthetic replacement rule profile, network traffic or
+Gap closure. Keep the complete paired execution and local sink files together;
+measurement revision and tool revision are recorded separately in PR evidence.

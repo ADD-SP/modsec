@@ -1,0 +1,18 @@
+{
+  "status": "open",
+  "task": "T-2883",
+  "discovered_sha": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+  "implemented_sha": "4ad5cafaf16aac581306e1db61a98595cd4b0e76",
+  "verification": "Author verified; independent verification pending; not closed",
+  "evidence": [
+    "verification/audit-json-sections/REPORT.md",
+    "verification/audit-json-sections/baseline.txt"
+  ],
+  "parent": "AUDIT-CONFIGURED-RUNTIME-RESIDUALS-001",
+  "id": "AUDIT-IMPLICIT-PARTS-C-001",
+  "category": "semantic difference",
+  "scope": "Implicit audit parts across Native and JSON",
+  "expected_and_actual": "Native implicit ABCFHZ includes C body; Rust implicit ABFHZ omits it after header admission is implemented",
+  "root_cause": "Incorrect shared default selection",
+  "regressions": "audit_harness::log_parts::audit_parts_reject_unknown_and_empty_values_and_distinguish_default_from_recommended; concurrent_audit::configured_tests::configured_json_default_and_recommended_sections_are_persisted"
+}

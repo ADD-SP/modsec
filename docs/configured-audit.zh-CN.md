@@ -25,8 +25,12 @@ cargo run -p modsec --example configured_audit_garden --locked
 - `SecAuditLogType Concurrent`、Native 或 JSON 格式及 `SecAuditLogStorageDir` 选择记录位置。
   索引可省略。`SecAuditLog`、`SecAuditLog2` 在授权时以追加方式打开，索引父目录必须
   已存在。两者都配置时均初始化，但仅向第二索引写行，与 native 一致。
-- 初始审计引擎为 Off 时不初始化 writer 或路径。RelevantOnly 初始化 writer，但仅
-  被选中的事务生成记录。复用现有规则/ctl 选择和审计部分控制。
+- 初始审计引擎为 Off 时不初始化 writer 或路径，除非已加载的
+  `ctl:auditEngine=on` 或 `relevantonly` 动作可以启用审计。即使规则未匹配、
+  位于链中或已移除，这些控制也会在授权时准备 writer；只有实际执行控制才会
+  选择事务。单独的 `off` 控制不会准备 writer。RelevantOnly 初始化 writer，
+  但仅被选中的事务生成记录。覆盖值仍局限于当前事务。路径授权和强类型日志
+  错误保持生效；文件为空或不存在不能证明日志处理成功。
 - Concurrent 文件布局为 `YYYYMMDD/YYYYMMDD-HHMM/YYYYMMDD-HHMMSS-ID`，时间采用事务创建时刻，
   通过现有本地时区策略投影。省略 ID 时生成引擎持有的进程内关联标识；显式 ID 优先。
   支持含普通标点的可打印 basename ID；不授权路径分隔符或空白 ID。
@@ -49,13 +53,14 @@ cargo run -p modsec --example configured_audit_garden --locked
 ## 限制与错误
 
 本集成刻意不让规则加载本身授权文件系统访问。Native 支持 A/B/C/E/F/H/Z 和已有的
-D/G/I/J/K 空占位部分。JSON 保留现有有限 A/C/E/H/Z 序列化器，其它选中部分返回
-强类型错误，包括不在该子集内的默认部分。须提供完整连接和协议信息；JSON 还要求
+D/G/I/J/K 空占位部分。JSON 支持普通 A/B/C/E/F/H/Z 及不生成字段的 D/G/I/J/K，
+包括默认 ABCFHZ 和推荐 ABIJDEFHZ。B/F 保留有序的重复头成员。选择 F 时须显式提供
+响应头切片（可以为空）。须提供完整连接和协议信息；JSON 还要求
 Host 请求头和响应状态。配置 JSON 去除协议的 HTTP/ 前缀，以 C locale 的 %c 形式
 输出事务创建时间，并使用有效事务标识。显式宿主上下文序列化 API 不变。
 JSON server_id 是稳定的进程内标签，而非原生机器指纹；重启/机器标识兼容性仍为
 held。Hostname 沿用 Rust 宿主提供的 Host 投影；成对原生探针显式设置相同请求 hostname。
-原生默认 hostname 的独立投影仍为 held。未支持的选中部分、不完整信息、时钟投影及记录/索引写入错误返回结构化
+原生默认 hostname 的独立投影仍为 held。其它序列化错误、不完整信息、时钟投影及记录/索引写入错误返回结构化
 `ConfiguredAuditError`，在 logging 中包装为 `TransactionError::ConfiguredAudit`，
 而非静默丢弃记录；保留底层原因。记录创建失败改为保留操作名和原始强类型 I/O
 原因的事务本地非致命诊断，与原生阶段成功返回一致。调试消息关联到事务，但不保证

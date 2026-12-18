@@ -13,6 +13,20 @@ from test_execute import BINARY, ROOT, fixture, record
 
 
 class CompletePolicyTests(unittest.TestCase):
+    def test_bounded_selections_reject_mixed_modes_before_execution(self):
+        import itertools
+        modes = ('--ordinary-audit', '--ordinary-server-logs', '--benign-incomplete')
+        with tempfile.TemporaryDirectory() as tmp:
+            for left, right in itertools.combinations(modes, 2):
+                output = Path(tmp) / 'must-not-exist'
+                child = subprocess.run(
+                    ['python3', str(Path(paired.__file__)), str(Path(tmp)),
+                     '--rust', str(BINARY), '--output', str(output), left, right],
+                    capture_output=True, text=True)
+                self.assertEqual(child.returncode, 2, child.stderr)
+                self.assertIn('bounded selections are exclusive', child.stderr)
+                self.assertFalse(output.exists())
+
     def test_version_metadata_is_not_a_reg_execution_gate(self):
         # regression_test.cc parses these; regression.cc never consults them.
         case = fixture()
@@ -167,6 +181,29 @@ int main() {
                 self.assertEqual(result['sides']['native']['checks']['error_log']['outcome'], 'passed')
                 self.assertIsNone(result['sides']['rust']['actual']['error'])
                 self.assertEqual(result['sides']['rust']['checks']['error_log']['outcome'], 'held')
+        finally:
+            runner.close()
+
+    def test_configured_audit_captures_actual_file_and_not_serializer_context(self):
+        runner=full_inventory.IsolatedRunner(self.output,[BINARY.resolve(),self.native])
+        runner.configured_audit = True
+        try:
+            case=fixture(['SecRuleEngine On', 'SecAuditEngine On', 'SecAuditLog /tmp/actual-audit',
+                          'SecAuditLogParts AZ', 'SecAction "id:92,phase:1,pass"'])
+            case['client']={'ip':'192.0.2.1','port':1234}
+            case['server']={'ip':'192.0.2.2','port':80}
+            case['expected']={'audit_log':'-Z--'}
+            result=paired.replay(record(case),BINARY.resolve(),self.native,pcre=lambda p,s:p in s,full=runner)
+            for side in ('native', 'rust'):
+                self.assertNotIn('fault', result['sides'][side], result)
+                self.assertEqual(result['sides'][side]['checks']['audit_log']['outcome'], 'passed')
+            actual=result['sides']['rust']['actual']
+            self.assertTrue(actual['audit_capture']['file_present'])
+            self.assertNotIn('regboundary', actual['audit'])
+            self.assertIn('regboundary', actual['audit_serializer_candidate'])
+            effects=json.loads((self.output/'effects/control.json#1/rust.json').read_text())
+            output=next(e for e in effects if e['path']=='/tmp/actual-audit')
+            self.assertEqual(output['bytes_hex'], actual['audit_capture']['bytes_hex'])
         finally:
             runner.close()
 

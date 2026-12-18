@@ -1,0 +1,2 @@
+SecRuleEngine On
+SecAction "id:289302,phase:1,redirect:/local-safe,pass"
