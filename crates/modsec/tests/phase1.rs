@@ -3294,6 +3294,8 @@ fn explicit_environment_values_are_used_without_process_environment() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
+            "SecAction \"id:302702,phase:1,pass,nolog,setvar:TX.copy=%{ENV.SAFE_SYNTHETIC}\"\n",
+            "SecRule TX:copy \"@streq orchard\" \"id:302703,phase:1,pass,nolog\"\n",
             "SecRule ENV:SAFE_SYNTHETIC \"@streq orchard\" \"id:302701,phase:1,deny,status:403\"\n",
         ))
         .unwrap();

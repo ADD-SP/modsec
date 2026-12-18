@@ -529,6 +529,7 @@ fn validate_retained_text(
                 "MATCHED_VAR",
                 "MATCHED_VAR_NAME",
                 "TX",
+                "ENV",
                 "RULE",
                 "GLOBAL",
                 "IP",
