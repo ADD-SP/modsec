@@ -1,0 +1,453 @@
+file	verification/gaps/evidence/T2803/action-DetectionOnly-DetectionOnly.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2803/action-DetectionOnly-Off.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+file	verification/gaps/evidence/T2803/action-DetectionOnly-On.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2803/action-Off-DetectionOnly.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/action-Off-Off.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/action-Off-On.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/action-On-DetectionOnly.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2803/action-On-Off.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+file	verification/gaps/evidence/T2803/action-On-On.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2803/action-deny-DetectionOnly-On-first.conf
+load	accept
+stage	1	417	Deny { status: 417, rule_id: 101 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2803/action-deny-DetectionOnly-On-last.conf
+load	accept
+stage	1	417	Deny { status: 417, rule_id: 101 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2803/action-deny-On-DetectionOnly-first.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2803/action-deny-On-DetectionOnly-last.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2803/action-deny-On-Off-first.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2803/action-deny-On-Off-last.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2803/action-value-0.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/action-value-1.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/action-value-2.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/action-value-3.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/action-value-4.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/action-value-5.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/action-value-6.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/action-value-7.conf
+load	reject	Syntax	line 2: invalid terminal ctl ruleEngine whitespace
+file	verification/gaps/evidence/T2803/action-value-8.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/original-1.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:1:None:None
+file	verification/gaps/evidence/T2803/original-2.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:1:None:None
+message	3:2:None:None
+file	verification/gaps/evidence/T2803/original-3.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	302	Deny { status: 302, rule_id: 2 }
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:1:None:None
+message	3:2:None:None
+file	verification/gaps/evidence/T2803/original-4.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	302	Deny { status: 302, rule_id: 1 }
+stage	4	0	Continue
+stage	5	0	Continue
+message	3:1:None:None
+file	verification/gaps/evidence/T2803/original-5.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	3:1:None:None
+file	verification/gaps/evidence/T2803/original-6.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	3:1:None:None
+file	verification/gaps/evidence/T2803/original-7.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	3:1:None:None
+file	verification/gaps/evidence/T2803/rule-DetectionOnly-DetectionOnly.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2803/rule-DetectionOnly-Off.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+file	verification/gaps/evidence/T2803/rule-DetectionOnly-On.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2803/rule-Off-DetectionOnly.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/rule-Off-Off.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/rule-Off-On.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/rule-On-DetectionOnly.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2803/rule-On-Off.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+file	verification/gaps/evidence/T2803/rule-On-On.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:201:Some("p1"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2803/rule-deny-DetectionOnly-On-first.conf
+load	accept
+stage	1	417	Deny { status: 417, rule_id: 101 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2803/rule-deny-DetectionOnly-On-last.conf
+load	accept
+stage	1	417	Deny { status: 417, rule_id: 101 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2803/rule-deny-On-DetectionOnly-first.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2803/rule-deny-On-DetectionOnly-last.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2803/rule-deny-On-Off-first.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2803/rule-deny-On-Off-last.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2803/rule-value-0.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:None:None
+file	verification/gaps/evidence/T2803/rule-value-1.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:None:None
+file	verification/gaps/evidence/T2803/rule-value-2.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:None:None
+file	verification/gaps/evidence/T2803/rule-value-3.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/rule-value-4.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/rule-value-5.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/rule-value-6.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/rule-value-7.conf
+load	reject	Syntax	line 2: invalid terminal ctl ruleEngine whitespace
+file	verification/gaps/evidence/T2803/rule-value-8.conf
+load	reject	Syntax	line 2: invalid ctl ruleEngine value
+file	verification/gaps/evidence/T2803/spacing-0.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/spacing-1.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/spacing-2.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/spacing-3.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/spacing-4.conf
+load	reject	Syntax	line 2: invalid terminal ctl ruleEngine whitespace
+file	verification/gaps/evidence/T2803/spacing-5.conf
+load	reject	Syntax	line 2: invalid terminal ctl ruleEngine whitespace
+file	verification/gaps/evidence/T2803/spacing-6.conf
+load	reject	Syntax	line 2: invalid action list at byte 30 for action `ctl`
+file	verification/gaps/evidence/T2803/spacing-7.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/spacing-8.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue

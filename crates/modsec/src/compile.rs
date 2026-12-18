@@ -583,6 +583,8 @@ fn ctl_rule_engine(control: &str) -> Option<RuleAction> {
         return None;
     }
     let mode = match value.to_ascii_lowercase().as_str() {
+        "on" => crate::RuleEngineMode::On,
+        "off" => crate::RuleEngineMode::Off,
         "detectiononly" => crate::RuleEngineMode::DetectionOnly,
         _ => return None,
     };
@@ -1463,6 +1465,19 @@ pub(super) fn compile(
                         let Some(control) = argument else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
+                        // The released lexer permits separator whitespace before a
+                        // comma, but not a terminal whitespace token after this ctl.
+                        if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                            && !actions[entry.span.end..].is_empty()
+                            && actions[entry.span.end..].trim().is_empty()
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid terminal ctl ruleEngine whitespace",
+                            ));
+                        }
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
@@ -1486,6 +1501,11 @@ pub(super) fn compile(
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
                         {
                             return Err(LoadError::new(line, "invalid ctl auditEngine value"));
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                        {
+                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else if control
                             .split_once('=')
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditLogParts"))
@@ -2518,6 +2538,19 @@ pub(super) fn compile(
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
+                        // The released lexer permits separator whitespace before a
+                        // comma, but not a terminal whitespace token after this ctl.
+                        if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                            && !actions[entry.span.end..].is_empty()
+                            && actions[entry.span.end..].trim().is_empty()
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid terminal ctl ruleEngine whitespace",
+                            ));
+                        }
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
@@ -2532,6 +2565,8 @@ pub(super) fn compile(
                             compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled_actions.push(policy);
+                        } else if let Some(mode) = ctl_rule_engine(control) {
+                            compiled_actions.push(mode);
                         } else if let Some(parts) = ctl_audit_log_parts(control) {
                             compiled_actions.push(parts);
                         } else if control
