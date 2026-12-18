@@ -578,6 +578,48 @@ impl<'a> RuleDebugTrace<'a> {
         ));
     }
 
+    /// Native level-four condition entry, not a per-candidate value trace.
+    /// Only configured rule text is rendered; subject bytes and expanded labels
+    /// never enter this diagnostic. Debug escaping keeps each record one line.
+    fn condition_started(
+        &mut self,
+        condition: &RuleCondition,
+        rule_id: u64,
+        member: usize,
+    ) -> bool {
+        let RuleCondition::RequestVariables {
+            selectors,
+            operator,
+            parameter,
+            negated,
+            ..
+        } = condition
+        else {
+            return false;
+        };
+        let name = match operator {
+            MethodOperator::String(crate::operators::StringOperator::Streq) => "StrEq",
+            MethodOperator::Phrase(_) => "Pm",
+            MethodOperator::Numeric(crate::operators::NumericOperator::Eq) => "Eq",
+            _ => return false,
+        };
+        self.emit(4, &format!(
+            "operator_call:phase:{}:rule:{rule_id}:member:{member}:operator:{name}:parameter:{parameter:?}:targets:{selectors:?}:negated:{negated}",
+            self.phase
+        ));
+        true
+    }
+
+    fn condition_returned(&mut self, rule_id: u64, member: usize, matched: bool) {
+        self.emit(
+            4,
+            &format!(
+                "operator_result:phase:{}:rule:{rule_id}:member:{member}:matched:{matched}",
+                self.phase
+            ),
+        );
+    }
+
     fn unconditional_started(&mut self, id: u64) {
         self.emit(
             4,
@@ -1034,6 +1076,16 @@ pub(super) fn request_headers(
                             .any(|action| matches!(action, crate::RuleAction::Capture))
                     },
                 );
+                // Evaluate and diagnose each reached chain member, never invent
+                // entries for skipped members or re-run an operator for logging.
+                let diagnostic_id = member_actions.map_or(rule.id, |(_, id)| id);
+                let diagnostic_started = !member_multi_match.unwrap_or(rule.multi_match)
+                    && rule.actions.iter().all(|action| {
+                        matches!(action, RuleAction::Pass | RuleAction::SetVar { .. })
+                    })
+                    && rule_outcomes.as_deref_mut().is_some_and(|trace| {
+                        trace.condition_started(condition, diagnostic_id, member_position)
+                    });
                 let prior_captures = captures.clone();
                 let prior_capture_subject = capture_subject.clone();
                 if member_capture && chain_member {
@@ -3738,6 +3790,9 @@ pub(super) fn request_headers(
                         )
                     }
                 };
+                if diagnostic_started && let Some(trace) = rule_outcomes.as_deref_mut() {
+                    trace.condition_returned(diagnostic_id, member_position, leaf_matches);
+                }
                 if !leaf_matches {
                     if member_capture && chain_member {
                         captures = prior_captures;
