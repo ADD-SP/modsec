@@ -2180,3 +2180,6 @@ fn combined_args_single_pattern_count_retains_public_metadata() {
         b"1"
     );
 }
+
+#[path = "request_count/tx_capture.rs"]
+mod tx_capture;
