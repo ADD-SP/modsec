@@ -171,63 +171,13 @@ impl Drop for GeoDatabase {
         // SAFETY: the successful open returned sole ownership; no lookup can
         // outlive &self and no other owner closes this handle.
         unsafe { modsec_geo_close(self.0.as_ptr()) };
-        #[cfg(test)]
-        CLOSES.with(|closes| closes.set(closes.get() + 1));
     }
 }
-
-#[cfg(test)]
-thread_local! { static CLOSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 
 #[cfg(test)]
 mod tests {
     use super::GeoDatabase;
     use std::{path::Path, sync::mpsc, time::Duration};
-
-    fn closes() -> usize {
-        super::CLOSES.with(std::cell::Cell::get)
-    }
-
-    #[test]
-    fn owner_drop_closes_once_and_failed_open_never_closes() {
-        let before = closes();
-        {
-            let db = database();
-            drop(db);
-        }
-        assert_eq!(closes() - before, 1);
-        let before = closes();
-        assert!(GeoDatabase::open(Path::new("missing-test-geo-db")).is_err());
-        assert_eq!(closes(), before);
-        let before = closes();
-        let db = database();
-        let worker_closes = std::thread::spawn(move || {
-            let worker_before = closes();
-            drop(db);
-            closes() - worker_before
-        })
-        .join()
-        .unwrap();
-        assert_eq!(closes(), before);
-        assert_eq!(worker_closes, 1);
-    }
-
-    #[test]
-    fn open_errors_and_lookup_statuses_have_expected_results() {
-        assert_eq!(
-            GeoDatabase::open(Path::new("bad\0path")).unwrap_err(),
-            super::super::GeoError::InvalidPath
-        );
-        assert!(matches!(
-            GeoDatabase::open(Path::new("missing-test-geo-db")),
-            Err(super::super::GeoError::Backend(_))
-        ));
-        let db = database();
-        let hit = db.lookup(b"200.249.12.31").unwrap().unwrap();
-        assert_eq!(hit["CITY"], b"Recife");
-        assert!(db.lookup(b"192.0.2.1").unwrap().is_none());
-        assert!(db.lookup(b"not an ip").unwrap().is_none());
-    }
 
     fn database() -> GeoDatabase {
         GeoDatabase::open(

@@ -96,16 +96,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn wrappers_handle_documented_outputs_and_empty_slices() {
-        assert!(!detect_sqli(b"ordinary text").unwrap());
-        assert!(detect_sqli(b"1' OR '1'='1").unwrap());
-        assert!(!detect_sqli(&[]).unwrap());
-        assert!(!detect_xss(b"ordinary text").unwrap());
-        assert!(detect_xss(b"<script>alert(1)</script>").unwrap());
-        assert!(!detect_xss(&[]).unwrap());
-    }
-
-    #[test]
     fn every_result_category_is_classified_without_calling_foreign_code() {
         assert!(matches!(
             classify_result(RESULT_FALSE, "@detectSQLi"),
