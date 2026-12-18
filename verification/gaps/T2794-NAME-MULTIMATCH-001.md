@@ -22,3 +22,23 @@
   T2794-APPENDED-ARGUMENT-SEMANTICS-001.
 - Permanent reproducer retained; no passing regression or repair claimed.
   General name multiMatch tests/independent fix validation remain HELD.
+
+## T-2882 author follow-up (OPEN pending independent confirmation)
+
+Baseline `960803a7f41c46230d80b8ed88a07e58c821bc21` contains #1368 and T2804.
+The original `one`, `two`, `case` reductions still differ; `negative` agrees.
+The missing general behavior is suppression of unchanged adjacent transformation
+rounds for physical argument names. The request-variable evaluator already does
+this for methods/headers but not argument-name families. This is distinct from
+argument-value callback replay (T2782-ARGS-MULTIMATCH-DELIVERY-001).
+
+Author implementation `812b2aad292fc66d8e73ea2cc03c311281ad1856` extends that
+per-physical-candidate gate to ARGS_NAMES/ARGS_GET_NAMES/ARGS_POST_NAMES. It does
+not globally deduplicate subjects or discard non-adjacent repeated results.
+All 21 deterministic public-API paired cases agree after repair (9 before),
+including changed/unchanged/return/duplicate/empty/nonmatching/negative controls;
+callbacks include each round's TX counter and physical identity. Original four
+name reductions also agree. See `verification/argument-name-rounds/REPORT.md` and
+permanent native snapshots with grouped `request_fields::argument_name_rounds`
+regressions. Original evidence remains retained. No Gap closure is claimed;
+independent review/confirmation and broader chain/union/update coverage remain.
