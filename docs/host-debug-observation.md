@@ -88,10 +88,33 @@ An empty selection still enters the condition; this event does not mean that a
 value predicate ran. One entry is emitted per condition, not per candidate.
 Supported targets are a single REQUEST_METHOD or REQUEST_URI, an elementary
 literal TX target without added targets, or a single whole-TX projection, on
-non-chain, non-multiMatch pass/SetVar rules. Other operator-entry diagnostics
+non-chain, non-multiMatch pass/SetVar/skipAfter rules. A reached skipAfter
+rule reports its actual entry and outcome; rules bypassed by the jump report
+neither. Marker labels are not retained, and no operator is replayed. Other operator-entry diagnostics
 remain omitted. The record carries phase/rule, operator kind, static target
 family, selection kind, configured operand byte length, literal/dynamic kind,
 and negation. No input, TX key/value, configured operand text, or expanded
 operand is retained. Errors after entry have no fabricated completion record.
 These events precede existing outcome records and actual log delivery; neither
 outcomes nor host effects change. See `verification/operator-dispatch/`.
+
+## Operator-bearing condition diagnostics
+
+Level 4 additionally emits `operator_call` and `operator_result` for reached
+non-multiMatch request-variable `@streq`, `@pm`, and `@eq` conditions on
+pass/SetVar rules, including chain members. These records extend the older
+category-only entry projection above; they include Debug-escaped **configured**
+operand and selector text, but never subject values, expanded operands or
+expanded message/tag labels. Hosts must treat configured rule text as potentially
+sensitive when choosing to enable this opt-in channel.
+
+Call precedes resolution/evaluation (also for empty selection); result follows
+the actual completed condition and precedes its actions. An error has no invented
+result. It is not a per-candidate predicate trace. Phase, transaction, compiled
+rule association and zero-based member index preserve attribution; unnumbered
+native chain children map to the starter association plus member index.
+Runtime-skipped rules and unreached children emit neither record.
+The file threshold is `SecDebugLogLevel >= 4`; the independent host threshold
+is Execution or higher. Full native wording and all native debug events remain
+outside this projection. See `verification/operator-rendering/` for fresh benign
+public-API paired evidence and normalization limits.

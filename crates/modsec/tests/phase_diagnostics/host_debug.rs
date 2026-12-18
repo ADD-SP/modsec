@@ -103,6 +103,8 @@ fn host_debug_is_post_load_opt_in_and_preserves_clone_and_borrowed_processing() 
         [
             "phase_started:1",
             "operator_execution_started:phase:1:rule:732001:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:4:negated:false",
+            "operator_call:phase:1:rule:732001:member:0:operator:StrEq:parameter:\"POST\":targets:[\"REQUEST_METHOD\"]:negated:false",
+            "operator_result:phase:1:rule:732001:member:0:matched:true",
             "rule_evaluated:phase:1:rule:732001:matched:true",
             "message_retained:phase:1:rule:732001:occurrence:0",
             "phase_finished:1",
@@ -227,6 +229,8 @@ fn request_body_entry_debug_precedes_rules_and_repeats_without_re_evaluation() {
                     [
                         "phase_started:2",
                         "operator_execution_started:phase:2:rule:250402:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false",
+                        "operator_call:phase:2:rule:250402:member:0:operator:StrEq:parameter:\"GET\":targets:[\"REQUEST_METHOD\"]:negated:false",
+                        "operator_result:phase:2:rule:250402:member:0:matched:true",
                         "rule_evaluated:phase:2:rule:250402:matched:true",
                         "phase_started:2",
                     ]

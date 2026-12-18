@@ -1,0 +1,19 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=6
+transaction=1 method=BLOOM
+log phase=1 rule=268602 msg="clover"
+log phase=1 rule=268603 msg="aster"
+body=1
+result=1
+retained rule=268602 msg="clover"
+retained rule=268603 msg="aster"
+transaction=2 method=DRIFT
+body=1
+result=1
+transaction=3 method=BLOOM
+log phase=1 rule=268602 msg="clover"
+log phase=1 rule=268603 msg="aster"
+body=1
+result=1
+retained rule=268602 msg="clover"
+retained rule=268603 msg="aster"

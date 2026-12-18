@@ -11,7 +11,7 @@
 
 This directory records reproducible behavior differences by stable identifier.
 
-- [CHAIN-QUERY-MULTIMATCH-001](CHAIN-QUERY-MULTIMATCH-001.md) — ordinary positive named-query chain starter effects are measured and covered; distinct interior-member propagation remains an open gap.
+- [CHAIN-QUERY-MULTIMATCH-001](CHAIN-QUERY-MULTIMATCH-001.md) — current bounded ordinary starter/interior/terminal TX/capture and message rounds agree in fresh author measurement; independent confirmation pending and broader exclusions remain open.
 
 - [T-1727-early-response-content-type](T-1727-early-response-content-type.md) — early preloaded `RESPONSE_CONTENT_TYPE` scalar visibility; paired replay evidence pending.
 

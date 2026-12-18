@@ -1,0 +1,197 @@
+[179755941928.555845] [] [4] Initializing transaction
+[179755941928.555845] [] [4] Transaction context created.
+[179755941928.555845] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179755941928.555845] [] [9] This phase consists of 2 rule(s).
+[179755941928.555845] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179755941928.555845] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179755941928.555845] [/garden] [9] This phase consists of 9 rule(s).
+[179755941928.555845] [/garden] [4] (Rule: 267901) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941928.555845] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755941928.555845] [/garden] [9] Matched vars updated.
+[179755941928.555845] [/garden] [4] Rule returned 1.
+[179755941928.555845] [/garden] [9] Saving msg: before
+[179755941928.555845] [/garden] [9] Running action: log
+[179755941928.555845] [/garden] [9] Saving transaction to logs
+[179755941928.555845] [/garden] [4] Running (disruptive)     action: pass.
+[179755941928.555845] [/garden] [8] Running action pass
+[179755941928.555845] [/garden] [9] Matched vars cleaned.
+[179755941928.555845] [/garden] [4] (Rule: 267902) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941928.555845] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755941928.555845] [/garden] [9] Matched vars updated.
+[179755941928.555845] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755941928.555845] [/garden] [8] Saving variable: TX:fern with value: seen
+[179755941928.555845] [/garden] [4] Rule returned 1.
+[179755941928.555845] [/garden] [9] Saving msg: fern
+[179755941928.555845] [/garden] [9] Running action: log
+[179755941928.555845] [/garden] [9] Saving transaction to logs
+[179755941928.555845] [/garden] [9] Running action: skipAfter
+[179755941928.555845] [/garden] [5] Setting skipAfter for: FERN
+[179755941928.555845] [/garden] [4] Running (disruptive)     action: pass.
+[179755941928.555845] [/garden] [8] Running action pass
+[179755941928.555845] [/garden] [9] Matched vars cleaned.
+[179755941928.555845] [/garden] [9] Skipped rule id '267903' due to a SecMarker: FERN
+[179755941928.555845] [/garden] [9] Skipped rule id '267904' due to a SecMarker: FERN
+[179755941928.555845] [/garden] [4] (Rule: 267905) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941928.555845] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755941928.555845] [/garden] [9] Matched vars updated.
+[179755941928.555845] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755941928.555845] [/garden] [8] Saving variable: TX:near with value: seen
+[179755941928.555845] [/garden] [4] Rule returned 1.
+[179755941928.555845] [/garden] [9] Saving msg: near
+[179755941928.555845] [/garden] [9] Running action: log
+[179755941928.555845] [/garden] [9] Saving transaction to logs
+[179755941928.555845] [/garden] [4] Running (disruptive)     action: pass.
+[179755941928.555845] [/garden] [8] Running action pass
+[179755941928.555845] [/garden] [9] Matched vars cleaned.
+[179755941928.555845] [/garden] [4] (Rule: 267906) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[179755941928.555845] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755941928.555845] [/garden] [4] Rule returned 0.
+[179755941928.555845] [/garden] [9] Matched vars cleaned.
+[179755941928.555845] [/garden] [4] (Rule: 267907) Executing operator "StrEq" with param "seen" against TX:middle.
+[179755941928.555845] [/garden] [4] Rule returned 0.
+[179755941928.555845] [/garden] [9] Matched vars cleaned.
+[179755941959.164835] [] [4] Initializing transaction
+[179755941959.164835] [] [4] Transaction context created.
+[179755941959.164835] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179755941959.164835] [] [9] This phase consists of 2 rule(s).
+[179755941959.164835] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179755941959.164835] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179755941959.164835] [/garden] [9] This phase consists of 9 rule(s).
+[179755941959.164835] [/garden] [4] (Rule: 267901) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941959.164835] [/garden] [9] Target value: "POST" (Variable: REQUEST_METHOD)
+[179755941959.164835] [/garden] [4] Rule returned 0.
+[179755941959.164835] [/garden] [9] Matched vars cleaned.
+[179755941959.164835] [/garden] [4] (Rule: 267902) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941959.164835] [/garden] [9] Target value: "POST" (Variable: REQUEST_METHOD)
+[179755941959.164835] [/garden] [4] Rule returned 0.
+[179755941959.164835] [/garden] [9] Matched vars cleaned.
+[179755941959.164835] [/garden] [4] (Rule: 267903) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[179755941959.164835] [/garden] [9] Target value: "POST" (Variable: REQUEST_METHOD)
+[179755941959.164835] [/garden] [9] Matched vars updated.
+[179755941959.164835] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755941959.164835] [/garden] [8] Saving variable: TX:lily with value: seen
+[179755941959.164835] [/garden] [4] Rule returned 1.
+[179755941959.164835] [/garden] [9] Saving msg: lily
+[179755941959.164835] [/garden] [9] Running action: log
+[179755941959.164835] [/garden] [9] Saving transaction to logs
+[179755941959.164835] [/garden] [9] Running action: skipAfter
+[179755941959.164835] [/garden] [5] Setting skipAfter for: LILY
+[179755941959.164835] [/garden] [4] Running (disruptive)     action: pass.
+[179755941959.164835] [/garden] [8] Running action pass
+[179755941959.164835] [/garden] [9] Matched vars cleaned.
+[179755941959.164835] [/garden] [9] Skipped rule id '267904' due to a SecMarker: LILY
+[179755941959.164835] [/garden] [9] Skipped rule id '267905' due to a SecMarker: LILY
+[179755941959.164835] [/garden] [4] (Rule: 267906) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[179755941959.164835] [/garden] [9] Target value: "POST" (Variable: REQUEST_METHOD)
+[179755941959.164835] [/garden] [9] Matched vars updated.
+[179755941959.164835] [/garden] [4] Rule returned 1.
+[179755941959.164835] [/garden] [9] Saving msg: after
+[179755941959.164835] [/garden] [9] Running action: log
+[179755941959.164835] [/garden] [9] Saving transaction to logs
+[179755941959.164835] [/garden] [4] Running (disruptive)     action: pass.
+[179755941959.164835] [/garden] [8] Running action pass
+[179755941959.164835] [/garden] [9] Matched vars cleaned.
+[179755941959.164835] [/garden] [4] (Rule: 267907) Executing operator "StrEq" with param "seen" against TX:middle.
+[179755941959.164835] [/garden] [4] Rule returned 0.
+[179755941959.164835] [/garden] [9] Matched vars cleaned.
+[179755941996.678380] [] [4] Initializing transaction
+[179755941996.678380] [] [4] Transaction context created.
+[179755941996.678380] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179755941996.678380] [] [9] This phase consists of 2 rule(s).
+[179755941996.678380] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179755941996.678380] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179755941996.678380] [/garden] [9] This phase consists of 9 rule(s).
+[179755941996.678380] [/garden] [4] (Rule: 267901) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941996.678380] [/garden] [9] Target value: "HEAD" (Variable: REQUEST_METHOD)
+[179755941996.678380] [/garden] [4] Rule returned 0.
+[179755941996.678380] [/garden] [9] Matched vars cleaned.
+[179755941996.678380] [/garden] [4] (Rule: 267902) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941996.678380] [/garden] [9] Target value: "HEAD" (Variable: REQUEST_METHOD)
+[179755941996.678380] [/garden] [4] Rule returned 0.
+[179755941996.678380] [/garden] [9] Matched vars cleaned.
+[179755941996.678380] [/garden] [4] (Rule: 267903) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[179755941996.678380] [/garden] [9] Target value: "HEAD" (Variable: REQUEST_METHOD)
+[179755941996.678380] [/garden] [4] Rule returned 0.
+[179755941996.678380] [/garden] [9] Matched vars cleaned.
+[179755941996.678380] [/garden] [4] (Rule: 267904) Executing operator "StrEq" with param "HEAD" against REQUEST_METHOD.
+[179755941996.678380] [/garden] [9] Target value: "HEAD" (Variable: REQUEST_METHOD)
+[179755941996.678380] [/garden] [9] Matched vars updated.
+[179755941996.678380] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755941996.678380] [/garden] [8] Saving variable: TX:middle with value: seen
+[179755941996.678380] [/garden] [4] Rule returned 1.
+[179755941996.678380] [/garden] [9] Saving msg: middle
+[179755941996.678380] [/garden] [9] Running action: log
+[179755941996.678380] [/garden] [9] Saving transaction to logs
+[179755941996.678380] [/garden] [4] Running (disruptive)     action: pass.
+[179755941996.678380] [/garden] [8] Running action pass
+[179755941996.678380] [/garden] [9] Matched vars cleaned.
+[179755941996.678380] [/garden] [4] (Rule: 267905) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941996.678380] [/garden] [9] Target value: "HEAD" (Variable: REQUEST_METHOD)
+[179755941996.678380] [/garden] [4] Rule returned 0.
+[179755941996.678380] [/garden] [9] Matched vars cleaned.
+[179755941996.678380] [/garden] [4] (Rule: 267906) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[179755941996.678380] [/garden] [9] Target value: "HEAD" (Variable: REQUEST_METHOD)
+[179755941996.678380] [/garden] [4] Rule returned 0.
+[179755941996.678380] [/garden] [9] Matched vars cleaned.
+[179755941996.678380] [/garden] [4] (Rule: 267907) Executing operator "StrEq" with param "seen" against TX:middle.
+[179755941996.678380] [/garden] [9] Target value: "seen" (Variable: TX:middle)
+[179755941996.678380] [/garden] [9] Matched vars updated.
+[179755941996.678380] [/garden] [4] Rule returned 1.
+[179755941996.678380] [/garden] [9] Saving msg: witness
+[179755941996.678380] [/garden] [9] Running action: log
+[179755941996.678380] [/garden] [9] Saving transaction to logs
+[179755941996.678380] [/garden] [4] Running (disruptive)     action: pass.
+[179755941996.678380] [/garden] [8] Running action pass
+[179755941996.678380] [/garden] [9] Matched vars cleaned.
+[179755941970.841956] [] [4] Initializing transaction
+[179755941970.841956] [] [4] Transaction context created.
+[179755941970.841956] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179755941970.841956] [] [9] This phase consists of 2 rule(s).
+[179755941970.841956] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179755941970.841956] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179755941970.841956] [/garden] [9] This phase consists of 9 rule(s).
+[179755941970.841956] [/garden] [4] (Rule: 267901) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941970.841956] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755941970.841956] [/garden] [9] Matched vars updated.
+[179755941970.841956] [/garden] [4] Rule returned 1.
+[179755941970.841956] [/garden] [9] Saving msg: before
+[179755941970.841956] [/garden] [9] Running action: log
+[179755941970.841956] [/garden] [9] Saving transaction to logs
+[179755941970.841956] [/garden] [4] Running (disruptive)     action: pass.
+[179755941970.841956] [/garden] [8] Running action pass
+[179755941970.841956] [/garden] [9] Matched vars cleaned.
+[179755941970.841956] [/garden] [4] (Rule: 267902) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941970.841956] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755941970.841956] [/garden] [9] Matched vars updated.
+[179755941970.841956] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755941970.841956] [/garden] [8] Saving variable: TX:fern with value: seen
+[179755941970.841956] [/garden] [4] Rule returned 1.
+[179755941970.841956] [/garden] [9] Saving msg: fern
+[179755941970.841956] [/garden] [9] Running action: log
+[179755941970.841956] [/garden] [9] Saving transaction to logs
+[179755941970.841956] [/garden] [9] Running action: skipAfter
+[179755941970.841956] [/garden] [5] Setting skipAfter for: FERN
+[179755941970.841956] [/garden] [4] Running (disruptive)     action: pass.
+[179755941970.841956] [/garden] [8] Running action pass
+[179755941970.841956] [/garden] [9] Matched vars cleaned.
+[179755941970.841956] [/garden] [9] Skipped rule id '267903' due to a SecMarker: FERN
+[179755941970.841956] [/garden] [9] Skipped rule id '267904' due to a SecMarker: FERN
+[179755941970.841956] [/garden] [4] (Rule: 267905) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179755941970.841956] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755941970.841956] [/garden] [9] Matched vars updated.
+[179755941970.841956] [/garden] [4] Running [independent] (non-disruptive) action: setvar
+[179755941970.841956] [/garden] [8] Saving variable: TX:near with value: seen
+[179755941970.841956] [/garden] [4] Rule returned 1.
+[179755941970.841956] [/garden] [9] Saving msg: near
+[179755941970.841956] [/garden] [9] Running action: log
+[179755941970.841956] [/garden] [9] Saving transaction to logs
+[179755941970.841956] [/garden] [4] Running (disruptive)     action: pass.
+[179755941970.841956] [/garden] [8] Running action pass
+[179755941970.841956] [/garden] [9] Matched vars cleaned.
+[179755941970.841956] [/garden] [4] (Rule: 267906) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[179755941970.841956] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179755941970.841956] [/garden] [4] Rule returned 0.
+[179755941970.841956] [/garden] [9] Matched vars cleaned.
+[179755941970.841956] [/garden] [4] (Rule: 267907) Executing operator "StrEq" with param "seen" against TX:middle.
+[179755941970.841956] [/garden] [4] Rule returned 0.
+[179755941970.841956] [/garden] [9] Matched vars cleaned.

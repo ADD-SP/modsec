@@ -71,3 +71,6 @@ mod tx_union_capture;
 
 #[path = "labels/constant_operators.rs"]
 mod constant_operators;
+
+#[path = "labels/pcre_status.rs"]
+mod pcre_status;

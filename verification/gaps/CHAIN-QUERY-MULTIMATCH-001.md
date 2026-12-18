@@ -1,10 +1,10 @@
 # CHAIN-QUERY-MULTIMATCH-001 — query-chain multiMatch effects
 
-Status: **partially addressed; interior-member propagation remains open**.
+Status: **historical partial correction; current bounded ordinary interior scope agrees; independent confirmation pending, broader limits remain open**.
 
 The ordinary positive named-query chain starter path is addressed by PR #1056. On finite synthetic fruit-label inputs, a multiMatch starter with `t:none,t:lowercase` preserves each successful transformed candidate's observable parent rule message, TX counter, capture and RHS state before evaluating the later gate. The late gate may pass or fail; subsequent child, body, logging and control observations remain recorded. No recursive replay is used.
 
-The distinct interior-query-member behavior is **not fixed or claimed as passing**. Paired observations show native v3.0.17 emits the outer starter ID with blank text for the interior propagation; it does not emit the interior member ID. Preserve the interior witnesses and counterexamples below for a separate follow-up. This is a functional compatibility gap, not a security finding.
+Historical evidence below predates integrated interior/channel and terminal repairs; its broad current-interior wording is superseded only within the fresh scope described in the T-2672 follow-up. The historical interior-query-member behavior was **not fixed or claimed as passing by PR #1056**. Paired observations show native v3.0.17 emits the outer starter ID with blank text for the interior propagation; it does not emit the interior member ID. Preserve the interior witnesses and counterexamples below for a separate follow-up. This is a functional compatibility gap, not a security finding.
 
 ## Evidence
 
@@ -17,3 +17,7 @@ At exact production HEAD `1f06db46a9cc2e5a52d7368fd00d400a6e910c2d`, the report 
 ## Reproduction and limits
 
 The archived scripts and exact commands are in `evidence/paired-1f06/REPORT.md`, `measurement-command.log`, `measure-after.sh`, `assert-current.py`, and `reproduce.sh`. The report gives the AFTER command `bash measure-after.sh /workspace /tmp/fresh1f06` followed by `python3 assert-current.py`; it states that archived native raw rows were reused, not executed again. The archived AFTER used a fresh locked Rust public-client build (`RUSTFLAGS="-D warnings"`), not native recompilation, unit/integration tests, Clippy or formatting. Scripts compile source clients and use installed unmodified ModSecurity v3.0.17. All samples are local synthetic data. Do not infer the unavailable original public rules: fixture reconstruction is a material limitation.
+
+## Current ordinary interior assessment (T-2672)
+
+Fresh public-API comparison at `dd33f44312c7eb75878142b81898e922a3695c55` finds no difference in 80 bounded observations isolating starter/interior/terminal rounds, adjacent identity and changed-return transformations, TX/capture, retained messages and structured delivery. See [inputs, raw observations, reproduction and precise exclusions](CHAIN-QUERY-MULTIMATCH-001/current/REPORT.md). No production repair is justified in that measured scope. Independent confirmation remains pending. Explicit member metadata and other excluded effects remain open, not implicitly passed.
