@@ -765,6 +765,21 @@ fn ctl_remove_target_by_id(control: &str) -> Option<(u32, String)> {
     Some((parse_rule_id_selector(id).ok()?, target))
 }
 
+fn ctl_request_body_access(control: &str) -> Option<RuleAction> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("requestBodyAccess") {
+        return None;
+    }
+    let access = if value.eq_ignore_ascii_case("On") {
+        crate::request_body::BodyAccess::On
+    } else if value.eq_ignore_ascii_case("Off") {
+        crate::request_body::BodyAccess::Off
+    } else {
+        return None;
+    };
+    Some(RuleAction::SetRequestBodyAccess(access))
+}
+
 fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     let (name, processor) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
@@ -1773,6 +1788,8 @@ pub(super) fn compile(
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(access) = ctl_request_body_access(control) {
+                            compiled.push(access);
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled.push(processor);
                         } else if let Some(force) = ctl_force_request_body_variable(control) {
@@ -2880,6 +2897,8 @@ pub(super) fn compile(
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(access) = ctl_request_body_access(control) {
+                            compiled_actions.push(access);
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled_actions.push(processor);
                         } else if let Some(force) = ctl_force_request_body_variable(control) {

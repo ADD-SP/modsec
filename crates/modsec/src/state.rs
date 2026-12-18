@@ -28,6 +28,7 @@ fn is_rule_logdata_selector(selector: &[u8]) -> bool {
 /// never share storage with another transaction. Names remain ASCII identifiers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransactionState {
+    pub(crate) request_body_access: Option<crate::request_body::BodyAccess>,
     pub(crate) allow_scope: Option<crate::AllowScope>,
     pub(crate) ordinary_retained: Vec<crate::RuleMessage>,
     pub(crate) audit_message_facts: Vec<crate::audit_message::RetainedFacts>,
@@ -57,6 +58,7 @@ pub struct TransactionState {
 impl Default for TransactionState {
     fn default() -> Self {
         Self {
+            request_body_access: None,
             allow_scope: None,
             ordinary_retained: Vec::new(),
             audit_message_facts: Vec::new(),

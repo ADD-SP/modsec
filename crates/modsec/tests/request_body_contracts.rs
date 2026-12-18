@@ -58,3 +58,6 @@ mod append_lifecycle;
 
 #[path = "request_body_contracts/attached_submission.rs"]
 mod attached_submission;
+
+#[path = "request_body_contracts/access_control.rs"]
+mod access_control;
