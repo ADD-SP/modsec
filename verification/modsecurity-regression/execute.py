@@ -107,8 +107,11 @@ def prepared_case(record):
     request = case.setdefault("request", {})
     for key, default in (("method", ""), ("uri", ""), ("headers", []), ("body", [])):
         request.setdefault(key, default)
-    # from_yajl_node's absent HTTP version and protocol are empty strings.
-    request["http_version"] = ""
+    # The source JSON number is not sufficient to reproduce the token passed
+    # to the native API (e.g. 1.0 may be decoded as 1); require the immutable
+    # lexical sidecar and preserve that exact spelling. Missing means upstream
+    # default/empty, not a synthesized protocol version.
+    request["http_version"] = record.get("request_http_version_token", "") or ""
     response = case.setdefault("response", {})
     response.setdefault("headers", [])
     response["body"] = [bridge.upstream_body_bytes(response.get("body", [])).decode("utf-8")]

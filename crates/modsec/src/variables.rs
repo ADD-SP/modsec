@@ -90,6 +90,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQBODY_PROCESSOR_ERROR_MSG",
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
+        "MULTIPART_FILENAME",
         "REQUEST_METHOD",
         "AUTH_TYPE",
         // v3.0.17 reports the release/build identifier as a scalar.
@@ -445,6 +446,9 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"MULTIPART_NAME") {
                 return Some(multipart_name_values(request, Some(key)));
             }
+            if family.eq_ignore_ascii_case(b"MULTIPART_FILENAME") {
+                return Some(file_values(request, Some(key)));
+            }
             if family.eq_ignore_ascii_case(b"FILES") {
                 return Some(file_values(request, Some(key)));
             }
@@ -509,9 +513,24 @@ impl RequestVariables {
             }]),
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
             b"MULTIPART_NAME" => Some(multipart_name_values(request, None)),
+            // Filenames are metadata attached to uploaded parts. Reuse the
+            // same borrowed, ordered view as FILES rather than inspecting or
+            // opening any host filesystem path.
+            b"MULTIPART_FILENAME" => Some(file_values(request, None)),
             b"MULTIPART_BOUNDARY_QUOTED" => request
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
+                .unwrap_or(None),
+            // v3.0.17 exposes whether the parsed boundary parameter's value
+            // began with whitespace. The parser's strict-error fact is set
+            // by either quoting or this whitespace; don't invent a value
+            // until multipart processing has actually populated these facts.
+            b"MULTIPART_BOUNDARY_WHITESPACE" => request
+                .multipart_strict_error()
+                .zip(request.multipart_boundary_quoted())
+                .map(|(strict_error, quoted)| {
+                    one(if strict_error && !quoted { b"1" } else { b"0" })
+                })
                 .unwrap_or(None),
             b"MULTIPART_UNMATCHED_BOUNDARY" => request
                 .multipart_unmatched_boundary()
