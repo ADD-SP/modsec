@@ -6,6 +6,36 @@ use modsec::{
 };
 use std::sync::{Arc, Mutex};
 
+// Match public variants rather than interpreting Display text. Nested typed causes
+// remain intact in the separately hex-framed Debug observation.
+fn transaction_error_type(error: &modsec::TransactionError) -> &'static str {
+    use modsec::TransactionError;
+    match error {
+        TransactionError::DebugLog(..) => "TransactionError::DebugLog",
+        TransactionError::Geo(..) => "TransactionError::Geo",
+        TransactionError::ConfiguredAudit(..) => "TransactionError::ConfiguredAudit",
+        TransactionError::RequestBodyUnavailable(..) => "TransactionError::RequestBodyUnavailable",
+        TransactionError::RequestBodyBuffer(..) => "TransactionError::RequestBodyBuffer",
+        TransactionError::State(..) => "TransactionError::State",
+        TransactionError::Regex(..) => "TransactionError::Regex",
+        TransactionError::InvalidTxSelector(..) => "TransactionError::InvalidTxSelector",
+        TransactionError::InvalidAuditRelevantStatus(..) => {
+            "TransactionError::InvalidAuditRelevantStatus"
+        }
+        TransactionError::RequestBodyProcessing(..) => "TransactionError::RequestBodyProcessing",
+        TransactionError::Operator(..) => "TransactionError::Operator",
+        TransactionError::OperatorFailure(..) => "TransactionError::OperatorFailure",
+        TransactionError::Transformation(..) => "TransactionError::Transformation",
+        TransactionError::TransformationFailure(..) => "TransactionError::TransformationFailure",
+        TransactionError::Variable(..) => "TransactionError::Variable",
+        TransactionError::Action(..) => "TransactionError::Action",
+        TransactionError::ActionFailure(..) => "TransactionError::ActionFailure",
+        TransactionError::DetectorBackend(..) => "TransactionError::DetectorBackend",
+        TransactionError::VariableResolution(..) => "TransactionError::VariableResolution",
+        TransactionError::ProcessClock(..) => "TransactionError::ProcessClock",
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 struct DebugCapture(
     Arc<Mutex<String>>,
@@ -307,14 +337,20 @@ fn process_with_full_observations(
         // Invoke stages in order. Do not eagerly build an array of Results:
         // that evaluates every phase even after an earlier phase errored.
         let mut failed_stage = None;
-        let mut run_stage = |name: &str, result: Result<Outcome, _>| match result {
-            Ok(outcome) => {
-                stages.push(format!("{name}={}", describe(outcome)));
-                Ok(())
-            }
-            Err(error) => {
-                failed_stage = Some(format!("{name}:{error}"));
-                Err(())
+        let mut run_stage = |name: &str, result: Result<Outcome, modsec::TransactionError>| {
+            match result {
+                Ok(outcome) => {
+                    stages.push(format!("{name}={}", describe(outcome)));
+                    Ok(())
+                }
+                Err(error) => {
+                    failed_stage = Some(format!(
+                        "{name}:{error};failure_origin=engine_phase;error_type={};error_debug_hex={}",
+                        transaction_error_type(&error),
+                        encode(format!("{error:?}").as_bytes())
+                    ));
+                    Err(())
+                }
             }
         };
         let mut ordinary_seen = 0;
@@ -352,7 +388,10 @@ fn process_with_full_observations(
                 };
                 if let Err(error) = attachment {
                     drop(run_stage);
-                    failed_stage = Some(format!("{name}:host_attachment:{error}"));
+                    failed_stage = Some(format!(
+                        "{name}:host_attachment:{error};failure_origin=host_attachment;error_display_hex={}",
+                        encode(error.as_bytes())
+                    ));
                     failed = true;
                     break;
                 }
@@ -717,6 +756,39 @@ mod tests {
             process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue")
         );
     }
+    #[test]
+    fn typed_phase_error_retains_cause_and_never_calls_later_phases() {
+        let input = frame(
+            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,setvar:session.score=+1\"",
+            "GET",
+        );
+        let output = super::process_with_contract(&input, true, true, true);
+        assert!(
+            output.starts_with("execution_error\tattempted=request_headers;"),
+            "{output}"
+        );
+        assert!(
+            output.contains("failure_origin=engine_phase;error_type=TransactionError::State;"),
+            "{output}"
+        );
+        assert!(
+            output.contains("skipped=request_body,response_headers,response_body,logging"),
+            "{output}"
+        );
+        let diagnostic = output.split('\t').nth(1).unwrap();
+        let debug = diagnostic
+            .split("error_debug_hex=")
+            .nth(1)
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap();
+        let debug = String::from_utf8(super::decode(debug).unwrap()).unwrap();
+        assert!(debug.starts_with("State("), "{debug}");
+        // A fresh, ordinary successful transaction must not inherit the error.
+        assert!(process(&frame("SecRuleEngine On", "GET")).starts_with("observed\t"));
+    }
+
     #[test]
     fn malformed_and_bad_frame_are_errors() {
         assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));

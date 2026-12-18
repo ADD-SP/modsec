@@ -123,3 +123,26 @@ def compare_host_channels(native, rust):
     result['server_error'] = {'outcome': 'held', 'reason': 'native rendered callbacks/intervention logs retained; Rust structured deliveries retained, no equivalent server renderer'}
     result['metadata_and_collections'] = {'outcome': 'held', 'reason': 'Rust full metadata/TX assignments retained; no equivalent native full projection implemented'}
     return result
+
+
+def execution_evidence(actual):
+    """Separate an observed API error return from unobserved later phases.
+
+    This describes evidence coverage, not the original assertions or behavior
+    compatibility. Old Display-only records cannot establish typed rejection.
+    """
+    if actual.get('kind') == 'load_rejection':
+        return dict(termination='load_rejection_observed', continuation='not_applicable')
+    if actual.get('kind') in ('execution', 'acceptance', 'rejection'):
+        return dict(termination='all_phases_observed', continuation='observed')
+    if actual.get('kind') == 'stage_execution_error':
+        error = actual.get('error_observation', {})
+        typed = error.get('origin') == 'engine_phase' and bool(error.get('type'))
+        host = error.get('origin') == 'host_attachment'
+        return dict(termination='typed_engine_error_observed' if typed else
+                    'host_attachment_error_observed' if host else 'untyped_error_recorded',
+                    attempted=actual.get('attempted'),
+                    completed=actual.get('completed', []),
+                    continuation='unobserved', skipped=actual.get('skipped', []),
+                    error=error or None)
+    return dict(termination='unobserved', continuation='unobserved')
