@@ -144,3 +144,39 @@ fn unrelated_missing_capability_and_syntax_errors_remain_distinct() {
     let malformed = Engine.load("SecRule URLENCODED_ERROR\n").unwrap_err();
     assert_ne!(malformed.kind(), LoadErrorKind::Unsupported);
 }
+
+#[test]
+fn status_composes_with_runtime_mode_argument_context_and_retained_tokens() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecRequestBodyAccess On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:281450,phase:1,pass,nolog,ctl:ruleEngine=DetectionOnly\"\n",
+        "SecRule ARGS \"@streq pear\" \"id:281451,phase:2,deny,status:418,log,msg:'status %{URLENCODED_ERROR}%',logdata:'%{URLENCODED_ERROR}%',tag:'status %{URLENCODED_ERROR}%',setvar:tx.status=%{URLENCODED_ERROR}\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    for (body, expected) in [
+        (b"fruit=pear&other=%".as_slice(), b"1".as_slice()),
+        (b"fruit=pear&other=%25".as_slice(), b"0".as_slice()),
+    ] {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.rule_engine_mode(), modsec::RuleEngineMode::DetectionOnly);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(value(&tx, b"URLENCODED_ERROR"), expected);
+        assert_eq!(value(&tx, b"TX:status"), expected);
+        let message = tx.messages().iter().find(|m| m.rule_id == 281451).unwrap();
+        let status = std::str::from_utf8(expected).unwrap();
+        assert_eq!(
+            message.message.as_deref(),
+            Some(format!("status {status}").as_str())
+        );
+        assert_eq!(message.logdata.as_deref(), Some(status));
+        assert_eq!(message.tags, [format!("status {status}")]);
+    }
+}
