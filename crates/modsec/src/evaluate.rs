@@ -6821,6 +6821,16 @@ pub(super) fn request_headers(
                                 .map_err(|_| StateError::InvalidCollectionKey)?;
                             pending_resource_key = Some(key);
                         }
+                        RuleAction::SetSessionId { id } => {
+                            let label = String::from_utf8(id.clone())
+                                .map_err(|_| StateError::InvalidCollectionKey)?;
+                            global_binding
+                                .set_session_for(&label, "sessionid", id.clone())
+                                .map_err(StateError::from)?;
+                            state.session_id = global_binding
+                                .get_session_for(&label, "sessionid")
+                                .map_err(StateError::from)?;
+                        }
                         RuleAction::Deny { status } => {
                             if *mode == RuleEngineMode::On {
                                 if let Some(observer) = observer {

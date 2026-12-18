@@ -1848,6 +1848,8 @@ enum RuleAction {
     SetResourceKey {
         key: Vec<u8>,
     },
+    /// Select the transaction's synthetic SESSION identifier.
+    SetSessionId { id: Vec<u8> },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
         key: Vec<u8>,
