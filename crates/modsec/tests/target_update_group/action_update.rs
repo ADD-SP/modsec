@@ -2013,3 +2013,58 @@ fn declared_redirect_macro_expansion_composes_with_retained_messages() {
         }
     }
 }
+
+#[test]
+fn secaction_default_assignments_compose_with_redirect_retention() {
+    use modsec::Outcome;
+
+    // Integration control for #1403's default-assignment insertion before the
+    // effective disruptive action. No destination is fetched or followed.
+    for log in ["log", "nolog,auditlog", "nolog,noauditlog"] {
+        let source = format!(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecDefaultAction \"phase:1,pass,log,setvar:TX.fruit=pear,setvar:TX.count=+1\"\n",
+                "SecAction \"id:288651,phase:1,redirect:'/fruit/%{{TX.fruit}}',status:307,{log},setvar:TX.fruit=apple,msg:'fruit-%{{TX.fruit}}',logdata:'count=%{{TX.count}}'\"\n",
+                "SecAction \"id:288652,phase:1,pass,log,setvar:TX.after=1,msg:'after'\"\n",
+            ),
+            log = log,
+        );
+        let rules = Engine.load(&source).unwrap();
+        for method in ["GET", "POST", "GET"] {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                Outcome::Redirect {
+                    status: 307,
+                    rule_id: 288651,
+                    path: "/fruit/pear".into(),
+                },
+                "{log}/{method}",
+            );
+            assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+            assert_eq!(tx.tx_get("count").unwrap(), Some(b"1".as_slice()));
+            assert_eq!(tx.tx_get("after").unwrap(), None);
+            if log == "nolog,noauditlog" {
+                assert!(tx.retained_messages().is_empty());
+            } else {
+                assert_eq!(tx.retained_messages().len(), 1);
+                let message = &tx.retained_messages()[0];
+                assert_eq!(message.rule_id, 288651);
+                assert_eq!(message.message.as_deref(), Some("fruit-pear"));
+                assert_eq!(message.logdata.as_deref(), Some("count=1"));
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+                assert!(!tx.message_visibility().next().unwrap().1.server_log);
+            }
+            println!(
+                "secaction/{log}/{method}: fruit={:?}; count={:?}; retained={:?}",
+                tx.tx_get("fruit").unwrap(),
+                tx.tx_get("count").unwrap(),
+                tx.retained_messages()
+            );
+            // SecAction's legacy message view includes an explicit auditlog
+            // record; server-log delivery is independently suppressed above.
+            assert_eq!(tx.messages().len(), usize::from(log != "nolog,noauditlog"));
+        }
+    }
+}

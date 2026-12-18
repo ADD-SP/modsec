@@ -208,3 +208,44 @@ The integrated build uses the routine job environment, not a new uncached
 build; earlier clean affected-build evidence remains separately scoped above.
 Independent integrated-head review and Safety delta assessment remain pending;
 no Gap closure or broader compatibility claim is made.
+
+## Actual current-history refresh (response to 7838441694)
+
+The earlier integration used only main `6191ef2…`; it did **not** include
+#1403/#1393. This refresh merges the granted T-2913 checkout, verified at
+`e004aee19701ef9de863d23c588474fc4e8ffa43`, in merge `f02dde2d8f6b5ee63cf9195cc307eaff906ba710`.
+That history includes #1403 SecAction default-assignment ordering, #1393 literal
+combined-argument traversal, #1401 IP assignment metadata, #1402 audit runtime
+control and #1395 request-body append. Git merged without conflicts; no production
+code was rewritten during this refresh. The source SHA is an ancestor of HEAD,
+not just a tip comparison. No further unrelated-main chasing is planned.
+
+Impact: #1403 inserts default assignments before SecAction's disruptive action;
+this PR now returns redirects after retention. New regression
+`secaction_default_assignments_compose_with_redirect_retention` checks that the
+default overwrites the explicit assignment before destination/message expansion,
+executes the default increment exactly once, retains disruptive metadata for
+log/audit-only, omits silent records, suppresses server-log delivery and subsequent
+rules, and reuses the ruleset for GET/POST/GET. The fixed input configs and native
+raw outputs are in `refresh-inputs/` and `refresh-results/`. The unchanged native
+public probe compiled with the command above was run on all three configs;
+native v3.0.17 agrees on nine interventions and retained records. No oracle
+instrumentation or traffic was used. The Rust `--nocapture` run is preserved.
+
+The first test attempt incorrectly expected SecAction's *legacy* `messages()`
+view to exclude `nolog,auditlog`. Existing SecAction compilation marks `auditlog`
+as log-enabled; the native retained view also contains this record. The corrected
+assertion explicitly requires that legacy record while independently asserting
+server-log suppression. No production workaround or skipped case was added.
+The failed attempt is preserved in `refresh-results/initial-targeted.log`.
+Full logging-view equivalence remains outside this bounded comparison.
+
+#1393 changes matching/capture/action scheduling before redirect handling, so the
+full `request_count`, `arguments`, `target_update`, default-action, message/audit
+and workspace tests are requested on the composed revision, not assumed covered
+by old-head results. Targeted composition: 1 passed, 153 filtered out. Broader
+build/tests/Clippy/fmt are pending a new job. No lockfile or dependency-version
+delta exists; main adds an example target only. No direct unsafe edits here;
+indirect scope must be independently reassessed, especially main's new request
+body and audit paths. Existing evidence is not represented as a current-head
+Safety clearance. Gap stays open; §2.2 is not met.

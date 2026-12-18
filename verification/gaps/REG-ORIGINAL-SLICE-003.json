@@ -262,7 +262,7 @@
           "target_update": 153,
           "request_count": 210,
           "build": "passed",
-          "workspace_tests": "passed including §2.1 and doctests",
+          "workspace_tests": "passed including \u00a72.1 and doctests",
           "clippy": "passed corrected package selector in job 5027; job 5025 selector error after workspace pass",
           "nightly_fmt": "passed",
           "native_controls": "five known answers, fifteen transactions, three fault controls passed",
@@ -275,6 +275,13 @@
             "501ffb9a-5804-429d-9d72-c3d29c9db855"
           ]
         }
+      },
+      "current_history_refresh": {
+        "source_sha": "e004aee19701ef9de863d23c588474fc4e8ffa43",
+        "merge_sha": "f02dde2d8f6b5ee63cf9195cc307eaff906ba710",
+        "evidence": "verification/gaps/evidence/T2886/REPORT.md#actual-current-history-refresh-response-to-7838441694",
+        "regression": "target_update::action_update::secaction_default_assignments_compose_with_redirect_retention",
+        "independent_retest": "pending on refreshed published head; remains open"
       }
     }
   ],

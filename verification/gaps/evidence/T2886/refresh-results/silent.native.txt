@@ -1,0 +1,3 @@
+method=GET;phase=1;intervention=1;status=307;url=/fruit/pear;fruit=pear;messages=0
+method=POST;phase=1;intervention=1;status=307;url=/fruit/pear;fruit=pear;messages=0
+method=GET;phase=1;intervention=1;status=307;url=/fruit/pear;fruit=pear;messages=0

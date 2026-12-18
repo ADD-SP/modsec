@@ -141,3 +141,28 @@ target_update 153 通过、request_count 210 通过；受影响构建、
 本次集成构建使用常规作业环境，不是新的无缓存构建；此前干净受影响构建
 证据仍按上文单独限定。集成版本的独立审查与 Safety 增量核对仍待完成；
 不关闭 Gap，不宣称更大范围兼容性。
+
+## 实际当前历史集成（回应 7838441694）
+
+之前仅集成 `6191ef2…`，未包含 #1403/#1393。本次核实授权 T-2913 检出为
+`e004aee19701ef9de863d23c588474fc4e8ffa43`，通过
+`f02dde2d8f6b5ee63cf9195cc307eaff906ba710` 无冲突合入。包含 #1403 默认赋值顺序、
+#1393 合并参数遍历、#1401 IP 元数据、#1402 审计运行时控制与 #1395 请求体追加。
+已验证该 SHA 为 HEAD 祖先，而非仅比较 tip；不继续追赶无关主线变化。
+
+新增 `secaction_default_assignments_compose_with_redirect_retention` 检查 #1403
+默认赋值在重定向前覆盖显式值、计数只增加一次、目标和消息展开、日志／仅审计／静默、
+中断后续规则和 GET/POST/GET 隔离。固定输入与原版 v3.0.17 公开 API 输出保存在
+`refresh-inputs/`、`refresh-results/`；三种配置共九个事务在干预和保留记录上吻合。
+不插桩、不访问目标。Rust 定向测试 1 通过、153 过滤；保留实际输出。
+
+初次测试错误地假定 SecAction 的旧 `messages()` 视图会排除 `nolog,auditlog`。
+现有编译器把显式 auditlog 标为启用消息，原版保留视图也有该条记录。因此修正旧视图
+断言，并独立保留 server-log 禁止投递断言；未改生产逻辑或跳过用例。失败输出保存在
+`initial-targeted.log`。不声称完整日志视图等价。
+
+由于 #1393 修改匹配／捕获／动作调度，已安排在组合版本执行 target_update、
+request_count、arguments、默认动作、消息／审计及全 workspace 回归，另做 build、
+Clippy 与 nightly fmt；结果尚待新 job。无锁文件或依赖版本变化，仅主线新增示例目标。
+本次无直接 unsafe 修改；主线请求体和审计等间接影响仍需独立逐项复核，不把旧证据
+当作当前 head Safety 放行。Gap 保持 open，§2.2 未满足。
