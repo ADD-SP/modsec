@@ -594,6 +594,14 @@ impl RequestVariables {
                 .multipart_strict_error()
                 .map(|error| one(if error { b"1" } else { b"0" }))
                 .unwrap_or(None),
+            b"MULTIPART_LF_LINE" => request
+                .multipart_lf_line()
+                .map(|v| one(if v { b"1" } else { b"0" }))
+                .unwrap_or(None),
+            b"MULTIPART_CRLF_LF_LINES" => request
+                .multipart_crlf_lf_lines()
+                .map(|v| one(if v { b"1" } else { b"0" }))
+                .unwrap_or(None),
             // v3.0.17 public variable value (major/minor/patch/build).
             b"MODSEC_BUILD" => one(b"030017100"),
             b"REQUEST_METHOD" => one(request.method()),

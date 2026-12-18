@@ -550,6 +550,7 @@ fn validate_retained_text(
                 "MULTIPART_DUPLICATE_PART_HEADER",
                 "MULTIPART_HEADER_FOLDING",
                 "MULTIPART_LF_LINE",
+                "MULTIPART_CRLF_LF_LINES",
                 "MULTIPART_MISSING_SEMICOLON",
                 "MULTIPART_INVALID_QUOTING",
                 "MULTIPART_INVALID_PART",
@@ -1160,6 +1161,8 @@ pub(super) fn compile(
                             | "ARGS_POST_COUNT"
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
+                            | "MULTIPART_LF_LINE"
+                            | "MULTIPART_CRLF_LF_LINES"
                             | "MULTIPART_BOUNDARY_QUOTED"
                             | "MULTIPART_BOUNDARY_WHITESPACE"
                             | "MULTIPART_UNMATCHED_BOUNDARY"
@@ -3692,6 +3695,8 @@ pub(super) fn compile(
                                     | "MULTIPART_FILENAME_CHARSET"
                                     | "MULTIPART_FILENAME_LANGUAGE"
                                     | "MULTIPART_STRICT_ERROR"
+                                    | "MULTIPART_LF_LINE"
+                                    | "MULTIPART_CRLF_LF_LINES"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_BOUNDARY_WHITESPACE"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
@@ -4231,22 +4236,6 @@ pub(super) fn compile(
         .collect();
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
-    }
-    // SetEnv actions are scheduled once after the entire chain succeeds. Their
-    // per-match multiMatch scheduling is not implemented, so keep rejecting
-    // that combination while allowing ordinary chained SetEnv actions.
-    for (rule, line) in rules.iter().zip(&rule_lines) {
-        if rule.multi_match
-            && rule
-                .actions
-                .iter()
-                .any(|action| matches!(action, RuleAction::SetEnv { .. }))
-        {
-            return Err(LoadError::unsupported(
-                line.unwrap_or(1),
-                "multiMatch with setenv is unsupported",
-            ));
-        }
     }
     // Lower source chain members into one executable rule so predicates gate
     // all starter and continuation actions together.

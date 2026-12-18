@@ -3887,7 +3887,17 @@ pub(super) fn request_headers(
                                 if member_capture
                                     && current
                                     && regex_captures.is_some()
-                                    && (chain_member || captures.is_none())
+                                    && (chain_member
+                                        || captures.is_none()
+                                        || (!is_chain
+                                            && matches!(
+                                                &rule.condition,
+                                                RuleCondition::TxSelected {
+                                                    regex: Some(_),
+                                                    negated: false,
+                                                    ..
+                                                }
+                                            )))
                                 {
                                     captures = regex_captures;
                                     capture_subject = Some(subject.to_vec());
@@ -5895,7 +5905,10 @@ pub(super) fn request_headers(
                     }
                     if execute_count_rounds
                         && round_index + 1 != count_round_len
-                        && !matches!(action, RuleAction::SetVar { .. })
+                        && !matches!(
+                            action,
+                            RuleAction::SetVar { .. } | RuleAction::SetEnv { .. }
+                        )
                     {
                         continue;
                     }

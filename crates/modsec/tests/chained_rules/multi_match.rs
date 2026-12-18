@@ -1305,3 +1305,26 @@ fn static_id_list_composes_with_mixed_replay_without_leaking_removed_effects() {
         }
     }
 }
+
+#[test]
+fn multimatch_setenv_runs_for_each_successful_round_and_later_reads_local_overlay() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:fruit \"@rx ^(Pear|Plum)$\" \"id:3178,phase:1,pass,multiMatch,t:none,setvar:TX.round=%{MATCHED_VAR},setenv:PROTO_ROUND=%{ENV.PROTO_ROUND}-%{MATCHED_VAR}\"\n",
+        "SecRule ENV:PROTO_ROUND \"@contains Plum\" \"id:3179,phase:1,pass,setvar:TX.read=%{ENV.PROTO_ROUND}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=Pear&fruit=Plum"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("round").unwrap(), Some(&b"Pear"[..]));
+    let value = tx
+        .tx_get("read")
+        .unwrap()
+        .expect("later rule reads overlay");
+    assert!(
+        value.windows(4).any(|part| part == b"Pear")
+            && value.windows(4).any(|part| part == b"Plum")
+    );
+    let mut miss = rules.transaction(Request::with_uri(b"GET", b"/?fruit=Apple"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.tx_get("read").unwrap(), None);
+}

@@ -73,6 +73,18 @@ class EngineStageTests(unittest.TestCase):
         self.assertEqual([row["call_index"] for row in ledger], list(range(len(ledger))))
         self.assertEqual(ledger[0]["status"], "outcome")
 
+    def test_raw_binary_request_is_recorded_as_body_invocation(self):
+        import base64
+        from adapter import parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "raw.yaml"
+            raw = b"POST / HTTP/1.1\r\n\r\n\xff\x00"
+            fixture.write_text(f"tests:\n- test_id: x\n  stages:\n  - input:\n      encoded_request: {base64.b64encode(raw).decode()}\n")
+            case = parse_fixture(fixture.read_bytes())[0]
+        ledger = invocation_ledger(case, "STAGE\t0\tBODY\tContinue\t\n")
+        body = next(row for row in ledger if row["phase"] == "BODY")
+        self.assertEqual(body["status"], "outcome")
+
     def test_eligible_missing_row_is_unobserved_not_not_called(self):
         from adapter import parse_fixture
         with tempfile.TemporaryDirectory() as directory:
