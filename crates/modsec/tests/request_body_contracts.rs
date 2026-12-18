@@ -52,3 +52,6 @@ mod reject_submission;
 mod host_attachment;
 #[path = "request_body_contracts/urlencoded_error.rs"]
 mod urlencoded_error;
+
+#[path = "request_body_contracts/append_lifecycle.rs"]
+mod append_lifecycle;

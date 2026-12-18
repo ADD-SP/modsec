@@ -133,6 +133,24 @@ impl RequestBodyBuffer {
         self.0.extend_from_slice(chunk);
         Ok(())
     }
+    /// Atomically replace storage with two retained slices after one reservation.
+    pub(crate) fn replace_pair(
+        &mut self,
+        first: &[u8],
+        last: &[u8],
+    ) -> Result<(), RequestBodyBufferError> {
+        let len = first
+            .len()
+            .checked_add(last.len())
+            .ok_or(RequestBodyBufferError::LengthOverflow)?;
+        self.0
+            .try_reserve(len.saturating_sub(self.0.len()))
+            .map_err(RequestBodyBufferError::Allocation)?;
+        self.0.clear();
+        self.0.extend_from_slice(first);
+        self.0.extend_from_slice(last);
+        Ok(())
+    }
     /// Borrow the concatenated bytes without copying.
     pub fn as_slice(&self) -> &[u8] {
         &self.0
