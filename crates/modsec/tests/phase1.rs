@@ -3213,3 +3213,9 @@ fn rule_id_width_boundaries_keep_full_identity_and_reject_overflow() {
 
 #[path = "grouped_sources/form_composition_trial.rs"]
 mod form_composition_trial;
+
+#[path = "phase1/verify_cc.rs"]
+mod verify_cc;
+
+#[path = "phase1/base64_nul.rs"]
+mod base64_nul;

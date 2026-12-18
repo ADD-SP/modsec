@@ -1,0 +1,32 @@
+{
+  "id": "REG-ACTION-BLOCK-DEFAULT-001",
+  "category": "functionality_missing",
+  "status": "open",
+  "scope": "Executable block default under explicit deny default",
+  "discovered_sha": "b93c1fa7de77ba30d866b6e4c1e9f2d18b7d0bd6",
+  "expected": "Pristine native accepts original action-block.json#2 and intervenes with status 400",
+  "actual": "Rust Engine.load rejects block default as not executable",
+  "cases": [
+    "action-block.json#2"
+  ],
+  "evidence": "verification/modsecurity-regression/evidence/T2774/paired-evidence.tar.gz",
+  "related": [
+    "ACT-001"
+  ],
+  "regression": "cargo test -p modsec --test default_action_groups executable_block_allow --locked",
+  "independent_retest": "pending",
+  "task": "T-2785",
+  "implementation": "c3d0a71e3d85b38738275eea1f0a6b737b9853e0",
+  "follow_up_evidence": "verification/gaps/evidence/T2785/REPORT.md",
+  "root_cause": "Default lowerer rejected block marker outright, instead of requiring a separate disruptive action.",
+  "author_retest": "Ordinary public-API loading/phase/message projections agree; independent retest pending, no closure.",
+  "held": [
+    "Unchanged-original transaction/predicate adapter rerun",
+    "debug/error/audit streams",
+    "allow defaults and action updates",
+    "ctl ruleEngine On/Off",
+    "multiple disruptive defaults",
+    "full CRS and random compatibility"
+  ],
+  "original_regression_evidence": "Original two-case action-block source and raw observations archived; selected for recurring paired runs"
+}

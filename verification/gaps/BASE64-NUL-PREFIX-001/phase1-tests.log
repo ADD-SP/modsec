@@ -1,0 +1,15 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 13.56s
+     Running tests/phase1.rs (target/debug/build/modsec/cf51139df5847832/out/phase1-cf51139df5847832)
+
+running 5 tests
+test base64_decode_is_loaded_and_evaluated_by_public_engine_api ... ok
+test base64_decode_ext_runs_through_public_rule_pipeline ... ok
+test base64_decode_preserves_unpadded_input_and_decodes_padded_input ... ok
+test base64_nul::rejected_prefix_retains_suffix_for_later_transformation ... ok
+test base64_nul::strict_decode_prefix_chains_and_isolates_transactions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 114 filtered out; finished in 0.00s
+

@@ -79,6 +79,7 @@ fn hex(byte: u8) -> Option<u8> {
 /// Keep registration collision checks tied to the resolver's supported names.
 pub(crate) fn supports_name(name: &str) -> bool {
     const NAMES: &[&str] = &[
+        "GEO",
         "MSC_PCRE_ERROR",
         "MSC_PCRE_LIMITS_EXCEEDED",
         "INBOUND_DATA_ERROR",
@@ -495,7 +496,8 @@ impl RequestVariables {
                 .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR_ERROR_MSG" => context
                 .request_body_processor_error_message
-                .and_then(|message| one(message.as_bytes())),
+                .map(|message| one(message.as_bytes()))
+                .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR" => Some(vec![Value {
                 key: None,
                 bytes: Cow::Borrowed(context.processor.as_bytes()),

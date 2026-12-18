@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+Rules error. File: geo-configured. Line: 1. Column: 16. Failed to load locate the GeoDB file from: /inert/missing-local-db Looking at: '/inert/missing-local-db', '/inert/missing-local-db', 'geo-configured//inert/missing-local-db', 'geo-configured//inert/missing-local-db'. 

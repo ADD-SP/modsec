@@ -1,5 +1,9 @@
 # Opt-in concurrent audit storage
 
+For separately authorized automatic configured-path persistence, see
+[configured-audit.md](configured-audit.md). The default adapter below remains
+filesystem-free until explicitly created; the newer integration does not change it.
+
 `modsec::concurrent_audit::ConcurrentAuditStore` is a synchronous host adapter for
 `Transaction::dispatch_audit_record`. Rules still never open audit paths. The host
 explicitly creates a store in a **nonexistent child of its own isolated private

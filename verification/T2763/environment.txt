@@ -1,0 +1,35 @@
+Fri Dec 18 03:54:59 UTC 2026
+d5299ef1dba7061db57e39222aa986e0bbfc9c1e
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+1.100.1-x86_64-unknown-linux-gnu (default)
+3.0.17
+10.46
+-I/usr/local/include -lmodsecurity 
+CARGO_BUILD_JOBS=2
+CARGO_HOME=/usr/local/cargo
+CARGO_PROFILE_TEST_DEBUG=0
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS=-D warnings
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS=-D warnings
+LD_LIBRARY_PATH=/usr/local/lib
+MIRI_TOOLCHAIN=nightly-2026-12-12
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+RUSTC_WRAPPER=sccache
+RUSTUP_AUTO_INSTALL=0
+RUSTUP_HOME=/usr/local/rustup
+RUST_TEST_THREADS=2
+RUST_VERSION=1.100.1
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+-lmodsecurity -lcurl -lGeoIP -lmaxminddb -lrt -lxml2 -llua5.4 -lpcre2-8 -lfuzzy -lyajl 
+#define MSC_WITH_CURL 1
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007d479bb3b000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007d479b945000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007d479b901000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007d479b850000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007d479b836000)

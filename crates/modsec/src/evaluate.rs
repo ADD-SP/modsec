@@ -33,6 +33,54 @@ fn bare_name_context_indices(contexts: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
     groups.into_iter().flatten().collect()
 }
 
+// Bare combined values and name collections rank successful contexts by the complete
+// source dictionary.
+// An earlier spelling that fails the operator still anchors its caseless group.
+// Keep physical indices intact so captures and plural metadata retain provenance.
+// Literal lookups and GET-name patterns have separate native traversal semantics.
+fn argument_context_indices(
+    contexts: &[(Vec<u8>, Vec<u8>)],
+    request: &Request<'_>,
+    selector: &str,
+) -> Vec<usize> {
+    let (family, key) = selector.split_once(':').unwrap_or((selector, ""));
+    let pattern = key.starts_with('/') && key.ends_with('/');
+    let combined = family.eq_ignore_ascii_case("ARGS_NAMES")
+        || (family.eq_ignore_ascii_case("ARGS") && key.is_empty());
+    let query = family.eq_ignore_ascii_case("ARGS_GET_NAMES");
+    let form = family.eq_ignore_ascii_case("ARGS_POST_NAMES");
+    if !(combined || query || form) || (!key.is_empty() && (!pattern || query)) {
+        return bare_name_context_indices(contexts);
+    }
+    let sources = if combined {
+        request.combined_argument_slices()
+    } else if query {
+        vec![request.query_arguments().unwrap_or(&[])]
+    } else {
+        vec![request.form_arguments().unwrap_or(&[])]
+    };
+    let mut ranks = std::collections::BTreeMap::new();
+    for argument in sources.into_iter().flatten() {
+        let rank = ranks.len();
+        ranks
+            .entry(argument.name.to_ascii_lowercase())
+            .or_insert(rank);
+    }
+    let mut indices: Vec<_> = (0..contexts.len()).collect();
+    indices.sort_by_cached_key(|index| {
+        let name = &contexts[*index].1;
+        let member = name
+            .iter()
+            .position(|byte| *byte == b':')
+            .map_or(name.as_slice(), |colon| &name[colon + 1..]);
+        ranks
+            .get(&member.to_ascii_lowercase())
+            .copied()
+            .unwrap_or(usize::MAX)
+    });
+    indices
+}
+
 // Bare query values traverse first-seen case-insensitive source-name groups.
 // Build ranks from every source field, not just successful candidates: an early
 // nonmatch still establishes its group's position. Sort indices only so capture
@@ -161,7 +209,11 @@ type Condition<'a> = (
     &'a RuleCondition,
     Option<&'a [crate::transformations::PreparedTransformation]>,
     Option<bool>,
-    Option<(&'a [crate::RuleAction], crate::RuleId)>,
+    Option<(
+        &'a [crate::RuleAction],
+        crate::RuleId,
+        &'a crate::ChainMemberMetadata,
+    )>,
 );
 
 fn ordinary_tx_tail(expression: &[u8]) -> Option<&[u8]> {
@@ -222,13 +274,26 @@ fn match_regex_operand(
     original: &[u8],
     expanded: &[u8],
     subject: &[u8],
+    capture_state: Option<&mut TransactionState>,
 ) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
-    if original == expanded {
-        return match_regex_operator(operator, compiled, subject);
+    let found = if original == expanded {
+        match_regex_operator(operator, compiled, subject)?
+    } else {
+        let pattern = String::from_utf8_lossy(expanded);
+        let regex = compiled.with_pattern(&pattern)?;
+        match_regex_operator(operator, &regex, subject)?
+    };
+    // Native verification operators publish TX.0 during successful checksum
+    // evaluation, before SecRule negation or chain success is considered.
+    // Ordinary @rx keeps its existing rule-level capture policy.
+    if compiled.is_verification()
+        && let Some(state) = capture_state
+        && let Some(ranges) = &found
+        && let Some(Some(range)) = ranges.first()
+    {
+        state.set_bytes("0", subject[range.clone()].to_vec())?;
     }
-    let pattern = String::from_utf8_lossy(expanded);
-    let regex = compiled.with_pattern(&pattern)?;
-    match_regex_operator(operator, &regex, subject)
+    Ok(found)
 }
 
 fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_>> + '_> {
@@ -240,12 +305,13 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
             actions,
             rule_id,
             multi_match,
+            metadata,
         } => Box::new(conditions(condition).map(move |(leaf, _, _, _)| {
             (
                 leaf,
                 Some(transformations.as_slice()),
                 Some(*multi_match),
-                Some((actions.as_slice(), *rule_id)),
+                Some((actions.as_slice(), *rule_id, metadata)),
             )
         })),
         leaf => Box::new(std::iter::once((leaf, None, None, None))),
@@ -559,6 +625,7 @@ impl<'a> RuleDebugTrace<'a> {
             MethodOperator::Custom(_) => "custom".to_owned(),
             MethodOperator::UnconditionalMatch => "unconditional".to_owned(),
             MethodOperator::NoMatch => "no_match".to_owned(),
+            MethodOperator::GeoLookup => "geo_lookup".to_owned(),
             MethodOperator::Phrase(_) => "phrase".to_owned(),
             MethodOperator::ValidateByteRange(_) => "byte_range".to_owned(),
             MethodOperator::ValidateUrlEncoding => "url_encoding".to_owned(),
@@ -940,6 +1007,14 @@ pub(super) fn request_headers(
     if *mode == RuleEngineMode::Off {
         return Ok(Outcome::Continue);
     }
+    // Allow is a transaction flow decision, not an intervention or engine-mode
+    // override. Logging always resumes; request allow expires at response phases.
+    if matches!(state.allow_scope, Some(crate::AllowScope::All)) && phase != 5
+        || matches!(state.allow_scope, Some(crate::AllowScope::Request)) && phase <= 2
+    {
+        return Ok(Outcome::Continue);
+    }
+    state.allow_scope = None;
     let mut skip_remaining = state.skip_remaining();
     let mut skip_to_marker: Option<String> = None;
     'rules: for (index, rule) in rules.iter().enumerate().filter(|(_, rule)| {
@@ -966,6 +1041,9 @@ pub(super) fn request_headers(
         if skip_remaining > 0 {
             skip_remaining -= 1;
             state.set_skip_remaining(skip_remaining);
+            continue;
+        }
+        if state.allow_scope.is_some() {
             continue;
         }
         if rule
@@ -1017,7 +1095,7 @@ pub(super) fn request_headers(
         let mut tx_selector_plural_contexts = Vec::new();
         let mut ordinary_query_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
-        let mut ordinary_pattern_query_effects = false;
+        let mut ordinary_pattern_argument_effects = false;
         let mut ordinary_post_capture_replay = false;
         let mut ordinary_mixed_effects = false;
         let early_query_rounds = is_chain
@@ -1061,6 +1139,8 @@ pub(super) fn request_headers(
         loop {
             let mut starter_commit = None;
             let mut interior_commit = None;
+            let mut round_metadata = None;
+            let mut query_round_commit = false;
             let mut uri_member_commit = false;
             let mut saved_chain_matches = None;
             for (
@@ -1075,7 +1155,7 @@ pub(super) fn request_headers(
                             .iter()
                             .any(|action| matches!(action, crate::RuleAction::Capture))
                     },
-                    |(actions, _)| {
+                    |(actions, _, _)| {
                         actions
                             .iter()
                             .any(|action| matches!(action, crate::RuleAction::Capture))
@@ -1083,7 +1163,7 @@ pub(super) fn request_headers(
                 );
                 // Evaluate and diagnose each reached chain member, never invent
                 // entries for skipped members or re-run an operator for logging.
-                let diagnostic_id = member_actions.map_or(rule.id, |(_, id)| id);
+                let diagnostic_id = member_actions.map_or(rule.id, |(_, id, _)| id);
                 let diagnostic_started = !member_multi_match.unwrap_or(rule.multi_match)
                     && rule.actions.iter().all(|action| {
                         matches!(action, RuleAction::Pass | RuleAction::SetVar { .. })
@@ -1107,7 +1187,7 @@ pub(super) fn request_headers(
                     && member_position > 0
                     && multi_match
                     && (member_position + 1 < member_count
-                        || member_actions.is_some_and(|(actions, _)| {
+                        || member_actions.is_some_and(|(actions, _, _)| {
                             actions.iter().all(|action| {
                                 matches!(action, RuleAction::Capture)
                                     || matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression))
@@ -1150,39 +1230,32 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
-                // Standalone positive query value patterns expose physical member
-                // identity and the final successful candidate, with per-candidate captures.
-                // Keep this separate from literal keyed reverse traversal and form rules.
-                let standalone_query_value_pattern = phase == 1
-                    && request.form_arguments().is_none()
-                    && !is_chain
+                // Positive argument value patterns expose physical member identity in
+                // every phase where their source is available. Appending targets
+                // does not turn the original pattern into a literal keyed lookup.
+                let standalone_argument_value_pattern = !is_chain
                     && !multi_match
                     && matches!(condition,
                         RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
                         if updated_target_indices.is_empty() && selectors.len() == 1
                             && selectors[0].split_once(':').is_some_and(|(family, key)|
-                                (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET"))
+                                (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                     && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')));
-                // Appending an ordinary query member does not change how the
-                // original name-pattern selector groups its own successful values.
-                // Added selectors keep their independent declaration-order suffix.
-                let updated_query_value_pattern = phase == 1
-                    && request.form_arguments().is_none()
-                    && !is_chain
+                // Appending an argument member does not change how the original
+                // value-pattern selector groups its own successful values.
+                // Added literal or pattern selectors keep their declaration-order suffix.
+                let updated_argument_value_pattern = !is_chain
                     && !multi_match
                     && matches!(condition,
                     RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
                     if !updated_target_indices.is_empty()
                         && selectors.iter().enumerate().filter(|(index, _)| !updated_target_indices.contains(index)).count() == 1
                         && selectors.iter().enumerate().all(|(index, selector)| selector.split_once(':').is_some_and(|(family, key)|
-                            family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                                && (if updated_target_indices.contains(&index) {
-                                    !key.starts_with('/') && !key.ends_with('/')
-                                } else {
-                                    key.len() >= 2 && key.starts_with('/') && key.ends_with('/')
-                                }))));
-                let query_value_pattern_effects =
-                    standalone_query_value_pattern || updated_query_value_pattern;
+                            (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_POST")) && !key.is_empty()
+                                && (updated_target_indices.contains(&index)
+                                    || (key.len() >= 2 && key.starts_with('/') && key.ends_with('/'))))));
+                let argument_value_pattern_effects =
+                    standalone_argument_value_pattern || updated_argument_value_pattern;
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -1207,7 +1280,7 @@ pub(super) fn request_headers(
                                 && selectors.iter().any(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                             && (!*negated || matches!(operator, MethodOperator::String(_))))
                     );
-                ordinary_pattern_query_effects |= query_value_pattern_effects;
+                ordinary_pattern_argument_effects |= argument_value_pattern_effects;
                 // Bare query traversal already groups physical occurrences by
                 // source name. Keep each successful regex snapshot paired with
                 // that occurrence, both for TX RHS replay and the final capture.
@@ -1226,7 +1299,7 @@ pub(super) fn request_headers(
                     ordinary_bare_query_capture && ordinary_bare_query_rule(rule, request, phase);
                 ordinary_query_capture_replay |= (ordinary_query_effects
                     || ordinary_bare_query_capture
-                    || query_value_pattern_effects)
+                    || argument_value_pattern_effects)
                     && member_capture;
                 ordinary_mixed_effects |= ordinary_query_effects
                     && matches!(condition,
@@ -1313,12 +1386,12 @@ pub(super) fn request_headers(
                         let prior_match_context = matched.clone();
                         let mut any = false;
                         let mut has_candidate = false;
-                        // Newly compiled combined-value patterns are enabled only in
-                        // the measured query-only standalone scope. Existing literal,
-                        // form, chain and multiMatch resolution stays on its prior path.
+                        // Combined-value patterns require compiled selection for both
+                        // query and form sources. Chain and multiMatch resolution
+                        // stays on its prior path.
                         let selected = compiled_targets
                             .as_ref()
-                            .filter(|_| standalone_query_value_pattern || !matches!(selectors.as_slice(), [selector]
+                            .filter(|_| standalone_argument_value_pattern || !matches!(selectors.as_slice(), [selector]
                                 if selector.split_once(':').is_some_and(|(family, key)|
                                     family.eq_ignore_ascii_case("ARGS") && key.starts_with('/') && key.ends_with('/'))))
                             .map(|targets| targets.select(request))
@@ -1381,6 +1454,7 @@ pub(super) fn request_headers(
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1411,6 +1485,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture && yes && (chain_member || captures.is_none())
@@ -1490,6 +1565,7 @@ pub(super) fn request_headers(
                                     let matched = match operator {
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1523,6 +1599,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture
@@ -1580,6 +1657,7 @@ pub(super) fn request_headers(
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1610,6 +1688,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         let matched = found.is_some();
                                         if member_capture
@@ -1657,7 +1736,7 @@ pub(super) fn request_headers(
                                                 observer,
                                                 transaction_id,
                                                 phase,
-                                                member_actions.map_or(rule.id, |(_, id)| id),
+                                                member_actions.map_or(rule.id, |(_, id, _)| id),
                                                 selector.as_bytes(),
                                             )
                                         })
@@ -1682,6 +1761,13 @@ pub(super) fn request_headers(
                                 });
                             // Appended TX values see preceding selectors' effects, but each
                             // selector keeps an owned value while its candidates execute.
+                            // Freeze candidate keys as well as values: @geoLookup may update
+                            // the transaction while evaluating this same collection.
+                            let geo_snapshot = (selector.eq_ignore_ascii_case("GEO")
+                                || selector
+                                    .get(..4)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:")))
+                            .then(|| state.geo_values.clone());
                             let candidate_values = if let Some((family, name)) =
                                 selector.split_once(':')
                                 && family.eq_ignore_ascii_case("TX")
@@ -1697,6 +1783,33 @@ pub(super) fn request_headers(
                                             bytes: std::borrow::Cow::Owned(bytes.to_vec()),
                                         }]
                                     })
+                            } else if selector.eq_ignore_ascii_case("GEO")
+                                || selector
+                                    .get(..4)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:"))
+                            {
+                                let member = selector.get(4..);
+                                Some(
+                                    geo_snapshot
+                                        .iter()
+                                        .flat_map(|fields| fields.iter())
+                                        .filter(|(name, _)| {
+                                            member.is_none_or(|m| name.eq_ignore_ascii_case(m))
+                                                && !custom_exclusions
+                                                    .get(selector_index)
+                                                    .into_iter()
+                                                    .flatten()
+                                                    .any(|excluded| {
+                                                        name.as_bytes()
+                                                            .eq_ignore_ascii_case(excluded)
+                                                    })
+                                        })
+                                        .map(|(name, value)| crate::variables::Value {
+                                            key: Some(name.as_bytes()),
+                                            bytes: std::borrow::Cow::Owned(value.clone()),
+                                        })
+                                        .collect(),
+                                )
                             } else if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") {
                                 Some(vec![crate::variables::Value {
                                     key: None,
@@ -2095,8 +2208,7 @@ pub(super) fn request_headers(
                                 // Keep this projection local to rule evaluation: the
                                 // request's stored arguments and host readback remain
                                 // in their original order.
-                                let query_pattern = phase == 1
-                                    && request.form_arguments().is_none()
+                                let query_pattern = request.form_arguments().is_none()
                                     && !is_chain
                                     && !multi_match
                                     && !*negated
@@ -2215,6 +2327,7 @@ pub(super) fn request_headers(
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
                                         }
@@ -2249,6 +2362,7 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 operator_parameter,
                                                 candidate,
+                                                member_capture.then_some(&mut *state),
                                             )?;
                                             let matched = found.is_some();
                                             if member_capture && header_projection.is_some() {
@@ -2260,7 +2374,7 @@ pub(super) fn request_headers(
                                                     || has_tx_target_updates
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
-                                                    || query_value_pattern_effects
+                                                    || argument_value_pattern_effects
                                                     || standalone_form_value_pattern
                                                     || chain_member
                                                     || captures.is_none()
@@ -2325,6 +2439,9 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
+                                            Some(key) if selector.eq_ignore_ascii_case("GEO") || selector.get(..4).is_some_and(|family| family.eq_ignore_ascii_case("GEO:")) => {
+                                                [b"GEO:", key].concat()
+                                            }
                                             Some(_)
                                                 if selector.get(..9).is_some_and(|family| {
                                                     family.eq_ignore_ascii_case("RESOURCE:")
@@ -2394,23 +2511,19 @@ pub(super) fn request_headers(
                                                 [family.as_bytes(), b":", key].concat()
                                             }
                                             Some(key)
-                                                if standalone_query_value_pattern
+                                                if standalone_argument_value_pattern
                                                     || standalone_form_value_pattern
-                                                    // An original query pattern keeps its physical
-                                                    // key even when target updates append selectors.
-                                                    // Project metadata only; do not change candidate
-                                                    // selection, scheduling, counts or captures.
-                                                    || (phase == 1
-                                                        && !is_chain
-                                                        && !multi_match
-                                                        && !*negated
+                                                    // Appended selectors retain physical identity too;
+                                                    // preserve the declared collection family.
+                                                    || (!is_chain && !multi_match && !*negated
                                                         && !updated_target_indices.is_empty()
                                                         && !updated_target_indices.contains(&selector_index)
                                                         && selector.split_once(':').is_some_and(|(family, key)|
                                                             family.eq_ignore_ascii_case("ARGS_GET")
-                                                                && key.len() >= 2
-                                                                && key.starts_with('/')
-                                                                && key.ends_with('/'))) =>
+                                                                && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')))
+                                                    || (updated_argument_value_pattern
+                                                        && selector.split_once(':').is_some_and(|(_, key)|
+                                                            key.len() >= 2 && key.starts_with('/') && key.ends_with('/'))) =>
                                             {
                                                 let family = selector
                                                     .split_once(':')
@@ -2678,7 +2791,7 @@ pub(super) fn request_headers(
                                                 || (bare_argument_name_collection && !chain_member)
                                                 || (unkeyed_header_collection && !chain_member)
                                                 || single_request_name_pattern
-                                                || standalone_query_value_pattern)
+                                                || standalone_argument_value_pattern)
                                         {
                                             matched_context =
                                                 Some((candidate.to_vec(), matched_name.clone()));
@@ -2871,7 +2984,7 @@ pub(super) fn request_headers(
                         }
                         if !updated_target_indices.is_empty()
                             && !has_tx_target_updates
-                            && !updated_query_value_pattern
+                            && !updated_argument_value_pattern
                             && same_keyed_query_contexts(&original_target_contexts)
                             && !chain_member
                             && !multi_match
@@ -2919,7 +3032,7 @@ pub(super) fn request_headers(
                             && !chain_member
                             && !multi_match
                             && !ordinary_name_pattern
-                            && !query_value_pattern_effects
+                            && !argument_value_pattern_effects
                             && !standalone_form_value_pattern
                         {
                             leaf_matched_contexts.reverse();
@@ -2966,7 +3079,9 @@ pub(super) fn request_headers(
                             crate::operators::negate(any, *negated)
                         } else if matches!(
                             operator,
-                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                            MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                         ) && !has_candidate
                         {
                             false
@@ -2999,10 +3114,16 @@ pub(super) fn request_headers(
                             // occurrence vector in traversal order: it is also
                             // the provenance for MATCHED_VARS(_NAMES) and plural
                             // metadata projection below.
-                            if let Some(index) = bare_name_context_indices(&leaf_matched_contexts)
-                                .last()
-                                .copied()
-                            {
+                            let indices = if is_chain {
+                                bare_name_context_indices(&leaf_matched_contexts)
+                            } else {
+                                argument_context_indices(
+                                    &leaf_matched_contexts,
+                                    request,
+                                    &selectors[0],
+                                )
+                            };
+                            if let Some(index) = indices.last().copied() {
                                 matched_context = Some(leaf_matched_contexts[index].clone());
                                 if (standalone_argument_name_pattern
                                     || standalone_form_value_pattern)
@@ -3013,7 +3134,7 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
-                        if standalone_query_value_pattern
+                        if standalone_argument_value_pattern
                             && let Some(index) = bare_name_context_indices(&leaf_matched_contexts)
                                 .last()
                                 .copied()
@@ -3141,6 +3262,7 @@ pub(super) fn request_headers(
                                     )?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                                     MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(subject)?,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -3172,6 +3294,7 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 &rhs,
                                                 subject,
+                                                member_capture.then_some(&mut *state),
                                             )?;
                                             let found_matches = found.is_some();
                                             if member_capture
@@ -3190,6 +3313,7 @@ pub(super) fn request_headers(
                                                     parameter.as_bytes(),
                                                     &rhs,
                                                     subject,
+                                                    member_capture.then_some(&mut *state),
                                                 )?
                                                 .is_some(),
                                                 *op_negated,
@@ -3372,6 +3496,7 @@ pub(super) fn request_headers(
                                         crate::operators::unconditional_match()
                                     }
                                     MethodOperator::NoMatch => crate::operators::no_match(),
+                                    MethodOperator::GeoLookup => state.lookup_geo(subject)?,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -3402,6 +3527,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             &rhs,
                                             subject,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         regex_captures.is_some()
                                     }
@@ -3415,6 +3541,7 @@ pub(super) fn request_headers(
                                         parameter.as_bytes(),
                                         &rhs,
                                         subject,
+                                        member_capture.then_some(&mut *state),
                                     )?
                                     .is_some(),
                                 };
@@ -3487,7 +3614,9 @@ pub(super) fn request_headers(
                             has_candidate && has_nonmatching_candidate
                         } else if matches!(
                             operator,
-                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                            MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                         ) && !has_candidate
                         {
                             false
@@ -3538,6 +3667,7 @@ pub(super) fn request_headers(
                             false,
                         )?;
                         let matched_result = match operator {
+                            MethodOperator::GeoLookup => state.lookup_geo(&tx_match.0)?,
                             MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
                             MethodOperator::String(op) => op.evaluate(&tx_match.0, &rhs),
                             MethodOperator::Regex { regex, negated, .. } => {
@@ -3670,7 +3800,7 @@ pub(super) fn request_headers(
                                         observer,
                                         transaction_id,
                                         phase,
-                                        member_actions.map_or(rule.id, |(_, id)| id),
+                                        member_actions.map_or(rule.id, |(_, id, _)| id),
                                         selector.as_bytes(),
                                     )
                                 })?
@@ -3774,6 +3904,7 @@ pub(super) fn request_headers(
                                 MethodOperator::UnconditionalMatch => {
                                     crate::operators::unconditional_match()
                                 }
+                                MethodOperator::GeoLookup => state.lookup_geo(transformed)?,
                                 MethodOperator::Numeric(operator) => {
                                     operator.evaluate(transformed, &rhs)
                                 }
@@ -3872,6 +4003,7 @@ pub(super) fn request_headers(
                                     crate::operators::unconditional_match()
                                 }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
+                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -3891,13 +4023,16 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     parameter.as_bytes(),
                                     value,
+                                    member_capture.then_some(&mut *state),
                                 )?
                                 .is_some(),
                             },
                         };
                         let yes = if matches!(
                             operator,
-                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                            MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                         ) && value.is_none()
                         {
                             false
@@ -3949,6 +4084,7 @@ pub(super) fn request_headers(
                                     crate::operators::unconditional_match()
                                 }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
+                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -3968,6 +4104,7 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     &rhs,
                                     value,
+                                    member_capture.then_some(&mut *state),
                                 )?
                                 .is_some(),
                             },
@@ -4027,13 +4164,22 @@ pub(super) fn request_headers(
                     let mut starter = rule.clone();
                     starter.condition = condition.clone();
                     starter.actions =
-                        member_actions.map_or_else(Vec::new, |(actions, _)| actions.to_vec());
+                        member_actions.map_or_else(Vec::new, |(actions, _, _)| actions.to_vec());
                     starter.chain = false;
+                    query_round_commit = early_query_rounds;
+                    round_metadata = member_actions.map(|(_, _, metadata)| metadata);
+                    if let Some(metadata) = round_metadata {
+                        // Early starter records must not borrow a descendant's
+                        // completed-chain message or logdata.
+                        starter.message.clone_from(&metadata.message);
+                        starter.logdata.clone_from(&metadata.logdata);
+                    }
                     starter_commit = Some(starter);
                     break;
                 }
                 if query_member_rounds || interior_uri_rounds {
                     uri_member_commit = interior_uri_rounds;
+                    query_round_commit = query_member_rounds;
                     // Reuse round action dispatch without replaying earlier members.
                     // These native records belong to the starter but contain no
                     // completed-chain message/data. The final parent still commits
@@ -4047,11 +4193,12 @@ pub(super) fn request_headers(
                     // Query and URI interior rounds share the starter's ordered
                     // host delivery gate, even when their message/data is empty.
                     member.delivery_log = rule.delivery_log;
+                    round_metadata = member_actions.map(|(_, _, metadata)| metadata);
                     member.message = None;
                     member.action_update_message = None;
                     member.logdata = None;
                     member.action_update_logdata = None;
-                    member.actions = member_actions.map_or_else(Vec::new, |(actions, _)| {
+                    member.actions = member_actions.map_or_else(Vec::new, |(actions, _, _)| {
                         actions.iter().filter(|action| matches!(action,
                             RuleAction::Capture) || matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression))).cloned().collect()
                     });
@@ -4060,11 +4207,11 @@ pub(super) fn request_headers(
                     saved_chain_matches = Some((matched_values, query_round_captures));
                     matched_values = member_matches;
                     query_round_captures = member_captures;
-                    interior_commit = member_actions.map(|(_, id)| (member_position, id));
+                    interior_commit = member_actions.map(|(_, id, _)| (member_position, id));
                     starter_commit = Some(member);
                     break;
                 }
-                if let Some((actions, member_id)) = member_actions {
+                if let Some((actions, member_id, metadata)) = member_actions {
                     if actions
                         .iter()
                         .any(|action| matches!(action, crate::RuleAction::Capture))
@@ -4121,8 +4268,14 @@ pub(super) fn request_headers(
                                     crate::state::AssignmentMacroContext {
                                         ordinary_rule: true,
                                         allow_rule_hyphen: true,
-                                        rule_message: rule.message.as_deref().map(str::as_bytes),
-                                        rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                        rule_message: metadata
+                                            .message
+                                            .as_deref()
+                                            .map(str::as_bytes),
+                                        rule_logdata: metadata
+                                            .logdata
+                                            .as_deref()
+                                            .map(str::as_bytes),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
                                         rule_severity: rule.severity.as_ref(),
@@ -4400,14 +4553,14 @@ pub(super) fn request_headers(
                                     allow_rule_hyphen: true,
                                     rule_message: (rule.inventory_kind
                                         != Some(crate::EnrolledRuleKind::SecAction))
-                                    .then(|| rule.message.as_deref().map(str::as_bytes))
+                                    .then(|| metadata.message.as_deref().map(str::as_bytes))
                                     .flatten(),
                                     // SecAction's RULE metadata readback differs from an
                                     // ordinary SecRule: its logdata declaration is not
                                     // exposed to setvar RHS expansion.
                                     rule_logdata: (rule.inventory_kind
                                         != Some(crate::EnrolledRuleKind::SecAction))
-                                    .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                    .then(|| metadata.logdata.as_deref().map(str::as_bytes))
                                     .flatten(),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
@@ -4436,11 +4589,11 @@ pub(super) fn request_headers(
                                         allow_rule_hyphen: true,
                                         rule_message: (rule.inventory_kind
                                             != Some(crate::EnrolledRuleKind::SecAction))
-                                        .then(|| rule.message.as_deref().map(str::as_bytes))
+                                        .then(|| metadata.message.as_deref().map(str::as_bytes))
                                         .flatten(),
                                         rule_logdata: (rule.inventory_kind
                                             != Some(crate::EnrolledRuleKind::SecAction))
-                                        .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                        .then(|| metadata.logdata.as_deref().map(str::as_bytes))
                                         .flatten(),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
@@ -4516,7 +4669,7 @@ pub(super) fn request_headers(
                 completion.delivery_log = false;
                 completion.actions = conditions(&rule.condition).skip(1)
                 .filter_map(|(_, _, _, actions)| actions)
-                .flat_map(|(actions, _)| actions.iter())
+                .flat_map(|(actions, _, _)| actions.iter())
                 .filter(|action| !matches!(action, RuleAction::SetVar { expression }
                     if expression.get(..10).is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))))
                 .cloned().collect();
@@ -4524,6 +4677,12 @@ pub(super) fn request_headers(
             } else {
                 rule
             };
+            let assignment_message = round_metadata.map_or(rule.message.as_deref(), |metadata| {
+                metadata.message.as_deref()
+            });
+            let assignment_logdata = round_metadata.map_or(rule.logdata.as_deref(), |metadata| {
+                metadata.logdata.as_deref()
+            });
             let is_chain = is_chain && starter_commit.is_none();
             // Keyed RESPONSE_HEADERS unions retain the first successful candidate
             // from the final declared selector as the singular rule-event context.
@@ -4571,8 +4730,8 @@ pub(super) fn request_headers(
                 || standalone_uri_rounds
                 || uri_member_commit)
                 && !is_chain;
-            let ordinary_delivery_log =
-                rule.delivery_log || (standalone_round_delivery && execute_count_rounds);
+            let ordinary_delivery_log = rule.delivery_log
+                || ((standalone_round_delivery || query_round_commit) && execute_count_rounds);
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
             } else {
@@ -4644,20 +4803,23 @@ pub(super) fn request_headers(
             .then(|| tx_regex_matches.last().cloned())
             .flatten()
         });
-            // Appended targets do not turn an original query pattern into a
+            // Appended targets do not turn an original argument pattern into a
             // scalar lookup. Retain its final successful dictionary candidate for
             // text expansion, independently of the first condition context and
             // per-candidate TX replay. A successful appended target still wins.
-            let updated_query_pattern_metadata = (phase == 1
-                && !is_chain
+            let updated_argument_pattern_metadata = (!is_chain
                 && !rule.multi_match
                 && matches!(&rule.condition,
                     RuleCondition::RequestVariables { selectors, updated_target_indices, negated: false, .. }
                     if !updated_target_indices.is_empty()
                         && selectors.iter().enumerate()
                             .filter(|(index, _)| !updated_target_indices.contains(index))
-                            .all(|(_, selector)| selector.split_once(':').is_some_and(|(family, key)|
-                                family.eq_ignore_ascii_case("ARGS_GET")
+                            .all(|(_, selector)| (phase == 1 && selector.eq_ignore_ascii_case("ARGS")
+                                && request.form_arguments().is_none())
+                                || selector.split_once(':').is_some_and(|(family, key)|
+                                (family.eq_ignore_ascii_case("ARGS_GET")
+                                    || family.eq_ignore_ascii_case("ARGS_POST")
+                                    || family.eq_ignore_ascii_case("ARGS"))
                                     && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')))))
                 .then(|| {
                     updated_target_context.clone().or_else(|| {
@@ -4668,10 +4830,31 @@ pub(super) fn request_headers(
                     })
                 })
                 .flatten();
+            // Ordinary aggregate arguments retain the final successful source
+            // dictionary context in text. This is not necessarily the last physical
+            // occurrence: repeated caseless names remain in their first-seen group.
+            // Keep condition/capture context, physical matches and TX replay intact.
+            let aggregate_argument_rule = !is_chain
+                && !rule.multi_match
+                && matches!(&rule.condition,
+                    RuleCondition::RequestVariables { selectors, updated_target_indices, .. }
+                        if selectors.len() == 1
+                            && selectors[0].eq_ignore_ascii_case("ARGS")
+                            && updated_target_indices.is_empty());
+            let aggregate_argument_metadata = aggregate_argument_rule
+                .then(|| {
+                    argument_context_indices(&matched_values, request, "ARGS")
+                        .last()
+                        .and_then(|index| matched_values.get(*index))
+                        .cloned()
+                })
+                .flatten();
             let retained_metadata_match = if ordinary_mixed_effects {
                 matched_values.last().cloned()
             } else {
-                updated_query_pattern_metadata.or(legacy_retained_metadata_match)
+                aggregate_argument_metadata
+                    .or(updated_argument_pattern_metadata)
+                    .or(legacy_retained_metadata_match)
             };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
@@ -4958,7 +5141,7 @@ pub(super) fn request_headers(
                     && !ordinary_header_projection
                     && !ordinary_tx_projection
                     && !is_slash_query_name_selector(rule)
-                    && !ordinary_pattern_query_effects
+                    && !ordinary_pattern_argument_effects
                 {
                     state.set_plural_matched(None);
                 }
@@ -5048,6 +5231,7 @@ pub(super) fn request_headers(
                     && matched_values.len() > 1
                     && (replay_count
                         || pattern_named_argument_effects
+                        || ordinary_pattern_argument_effects
                         || form_value_pattern_effects
                         || header_projection.is_some()
                         || (has_target_updates
@@ -5134,7 +5318,7 @@ pub(super) fn request_headers(
                                     .into_iter()
                                     .map(|index| (index, &matched_values[index]))
                                     .collect();
-                        } else if ordinary_pattern_query_effects && has_target_updates {
+                        } else if ordinary_pattern_argument_effects && has_target_updates {
                             // Only original-pattern matches are grouped here. Appended
                             // selectors remain after that prefix in declaration order.
                             let original_len = original_target_contexts.len();
@@ -5150,10 +5334,25 @@ pub(super) fn request_headers(
                             candidate_contexts.reverse();
                         } else if bare_named_argument_effects
                             || pattern_named_argument_effects
-                            || ordinary_pattern_query_effects
+                            || ordinary_pattern_argument_effects
                             || form_value_pattern_effects
                         {
-                            candidate_contexts = bare_name_context_indices(matched_values)
+                            let indices = if !is_chain
+                                && !rule.multi_match
+                                && (bare_named_argument_effects || pattern_named_argument_effects)
+                            {
+                                // These flags require exactly one RequestVariables selector.
+                                if let RuleCondition::RequestVariables { selectors, .. } =
+                                    &rule.condition
+                                {
+                                    argument_context_indices(matched_values, request, &selectors[0])
+                                } else {
+                                    bare_name_context_indices(matched_values)
+                                }
+                            } else {
+                                bare_name_context_indices(matched_values)
+                            };
+                            candidate_contexts = indices
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
                                 .collect();
@@ -5212,6 +5411,11 @@ pub(super) fn request_headers(
                     }
                     match action {
                         RuleAction::Pass => {}
+                        RuleAction::Allow(scope) => {
+                            if *mode == RuleEngineMode::On {
+                                state.allow_scope = Some(*scope);
+                            }
+                        }
                         RuleAction::Custom { action, argument } => {
                             let phase = match phase {
                                 1 => crate::defaults::Phase::RequestHeaders,
@@ -5662,11 +5866,11 @@ pub(super) fn request_headers(
                                             allow_rule_hyphen: true,
                                             rule_message: (rule.inventory_kind
                                                 != Some(crate::EnrolledRuleKind::SecAction))
-                                            .then(|| rule.message.as_deref().map(str::as_bytes))
+                                            .then(|| assignment_message.map(str::as_bytes))
                                             .flatten(),
                                             rule_logdata: (rule.inventory_kind
                                                 != Some(crate::EnrolledRuleKind::SecAction))
-                                            .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                            .then(|| assignment_logdata.map(str::as_bytes))
                                             .flatten(),
                                             rule_revision: rule
                                                 .revision
@@ -5900,11 +6104,11 @@ pub(super) fn request_headers(
                                                 allow_rule_hyphen: true,
                                                 rule_message: (rule.inventory_kind
                                                     != Some(crate::EnrolledRuleKind::SecAction))
-                                                .then(|| rule.message.as_deref().map(str::as_bytes))
+                                                .then(|| assignment_message.map(str::as_bytes))
                                                 .flatten(),
                                                 rule_logdata: (rule.inventory_kind
                                                     != Some(crate::EnrolledRuleKind::SecAction))
-                                                .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                                .then(|| assignment_logdata.map(str::as_bytes))
                                                 .flatten(),
                                                 rule_revision: rule
                                                     .revision
@@ -5933,17 +6137,13 @@ pub(super) fn request_headers(
                                                         != Some(
                                                             crate::EnrolledRuleKind::SecAction,
                                                         ))
-                                                    .then(|| {
-                                                        rule.message.as_deref().map(str::as_bytes)
-                                                    })
+                                                    .then(|| assignment_message.map(str::as_bytes))
                                                     .flatten(),
                                                     rule_logdata: (rule.inventory_kind
                                                         != Some(
                                                             crate::EnrolledRuleKind::SecAction,
                                                         ))
-                                                    .then(|| {
-                                                        rule.logdata.as_deref().map(str::as_bytes)
-                                                    })
+                                                    .then(|| assignment_logdata.map(str::as_bytes))
                                                     .flatten(),
                                                     rule_revision: rule
                                                         .revision
@@ -6409,10 +6609,12 @@ pub(super) fn request_headers(
                                 state
                                     .expand_message_with_request(
                                         template.as_bytes(),
-                                        if matches!(
-                                            &rule.condition,
-                                            RuleCondition::TxSelected { negated: false, .. }
-                                        ) {
+                                        if aggregate_argument_rule
+                                            || matches!(
+                                                &rule.condition,
+                                                RuleCondition::TxSelected { negated: false, .. }
+                                            )
+                                        {
                                             retained_metadata_match.as_ref().or(matched.as_ref())
                                         } else {
                                             matched.as_ref()
@@ -6660,6 +6862,11 @@ pub(super) fn request_headers(
             }
             if starter_commit.is_some() {
                 if interior_commit.is_some() {
+                    // Continue the chain from the last committed round, not the
+                    // first operator success collected before action dispatch.
+                    if query_round_commit {
+                        matched = matched_values.last().cloned().or(matched);
+                    }
                     if let Some((mut prior_matches, mut prior_captures)) = saved_chain_matches {
                         prior_matches.append(&mut matched_values);
                         prior_captures.append(&mut query_round_captures);
@@ -7335,6 +7542,67 @@ mod tests {
 #[cfg(test)]
 mod bare_name_context_tests {
     use super::bare_name_context_indices;
+
+    #[test]
+    fn source_ranks_include_nonmatches_and_keep_equal_rank_indices_stable() {
+        use crate::{Argument, Request};
+        let query =
+            [b"Nectarine".as_slice(), b"nashi", b"nectarine", b"\xff"].map(|name| Argument {
+                name,
+                value: b"fruit",
+            });
+        let form = [Argument {
+            name: b"nashi",
+            value: b"fig",
+        }];
+        let request = Request::new("GET").with_argument_sources(Some(&query), Some(&form));
+        let contexts = [
+            b"ARGS_NAMES:nashi".as_slice(),
+            b"ARGS_NAMES:nectarine",
+            b"ARGS_NAMES:nashi",
+        ]
+        .map(|name| (b"fruit".to_vec(), name.to_vec()));
+        assert_eq!(
+            super::argument_context_indices(&contexts, &request, "ARGS_NAMES"),
+            [1, 0, 2]
+        );
+        assert_eq!(
+            super::argument_context_indices(&contexts, &request, "args"),
+            [1, 0, 2]
+        );
+        assert!(super::argument_context_indices(&[], &request, "ARGS").is_empty());
+        assert_eq!(
+            super::argument_context_indices(&contexts, &request, "args_get_names"),
+            [1, 0, 2]
+        );
+        assert_eq!(
+            super::argument_context_indices(&contexts, &request, "ARGS_POST_NAMES"),
+            [0, 2, 1]
+        );
+        assert_eq!(
+            super::argument_context_indices(&contexts, &request, "ARGS_NAMES:/^n/"),
+            [1, 0, 2]
+        );
+        // Separate selector classes retain their successful-context grouping.
+        for selector in [
+            "ARGS_NAMES:nectarine",
+            "ARGS_GET_NAMES:/^n/",
+            "ARGS_GET",
+            "MULTIPART_NAME",
+        ] {
+            assert_eq!(
+                super::argument_context_indices(&contexts, &request, selector),
+                [0, 2, 1]
+            );
+        }
+        let bytes = [(b"\xff".to_vec(), b"ARGS_NAMES:\xff".to_vec())];
+        assert_eq!(
+            super::argument_context_indices(&bytes, &request, "ARGS_NAMES"),
+            [0]
+        );
+        assert!(super::argument_context_indices(&[], &request, "ARGS_NAMES").is_empty());
+        assert_eq!(contexts[1].1, b"ARGS_NAMES:nectarine");
+    }
 
     #[test]
     fn grouping_preserves_every_physical_index_and_byte_spelling() {
