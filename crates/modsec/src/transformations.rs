@@ -214,7 +214,10 @@ fn native_change_status(
             }
         }
         PreparedTransformation::BuiltIn(
-            Transformation::Trim | Transformation::CmdLine | Transformation::CompressWhitespace,
+            Transformation::Trim
+            | Transformation::CmdLine
+            | Transformation::CompressWhitespace
+            | Transformation::HtmlEntityDecode,
         ) => {
             if before.len() != after.len() {
                 NativeChangeStatus::Changed
@@ -260,6 +263,17 @@ mod prepared_extension_tests {
         assert_eq!(
             native_change_status(&ordinary, b"ABC", b"abc"),
             NativeChangeStatus::Unknown
+        );
+        // ModSecurity v3.0.17 html_entity_decode::inplace returns d != end:
+        // its native ret flag is whether the resulting string length differs.
+        let html = PreparedTransformation::BuiltIn(Transformation::HtmlEntityDecode);
+        assert_eq!(
+            native_change_status(&html, b"&amp;", b"&"),
+            NativeChangeStatus::Changed
+        );
+        assert_eq!(
+            native_change_status(&html, b"&unknown;", b"&unknown;"),
+            NativeChangeStatus::Unchanged
         );
     }
 
