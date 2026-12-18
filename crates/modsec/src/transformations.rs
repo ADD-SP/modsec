@@ -153,7 +153,7 @@ pub(crate) fn apply_prepared_sequence_observed<'a>(
     input: &'a [u8],
     transformations: &[PreparedTransformation],
     map: Option<&UnicodeMap>,
-    mut completed: impl FnMut(usize, &PreparedTransformation, &[u8], &[u8], bool),
+    mut completed: impl FnMut(usize, &PreparedTransformation, &[u8], &[u8], Option<bool>),
 ) -> Result<Cow<'a, [u8]>, crate::extension::TransformationFailure> {
     let start = transformations
         .iter()
@@ -172,9 +172,9 @@ pub(crate) fn apply_prepared_sequence_observed<'a>(
             .into_owned(),
         };
         let changed = match native_change_status(transformation, current, &next) {
-            NativeChangeStatus::Changed => true,
-            NativeChangeStatus::Unchanged => false,
-            NativeChangeStatus::Unknown => current != next,
+            NativeChangeStatus::Changed => Some(true),
+            NativeChangeStatus::Unchanged => Some(false),
+            NativeChangeStatus::Unknown => None,
         };
         completed(index, transformation, current, &next, changed);
         value = Some(next);
@@ -214,7 +214,7 @@ fn native_change_status(
             }
         }
         PreparedTransformation::BuiltIn(
-            Transformation::CmdLine | Transformation::CompressWhitespace,
+            Transformation::Trim | Transformation::CmdLine | Transformation::CompressWhitespace,
         ) => {
             if before.len() != after.len() {
                 NativeChangeStatus::Changed
@@ -266,17 +266,17 @@ mod prepared_extension_tests {
     #[test]
     fn observed_status_comes_from_invoked_native_transformations() {
         use Transformation::*;
-        let cases: &[(&[u8], Transformation, &[u8], bool)] = &[
-            (b"AbC", Lowercase, b"abc", true),
-            (b"abc", Lowercase, b"abc", false),
-            (b"  leaf  ", Trim, b"leaf", true),
-            (b"leaf", Trim, b"leaf", false),
-            (b"FERN", CmdLine, b"fern", false),
-            (b"leaf", Length, b"4", true),
+        let cases: &[(&[u8], Transformation, &[u8], Option<bool>)] = &[
+            (b"AbC", Lowercase, b"abc", Option::None),
+            (b"abc", Lowercase, b"abc", Option::None),
+            (b"  leaf  ", Trim, b"leaf", Some(true)),
+            (b"leaf", Trim, b"leaf", Some(false)),
+            (b"FERN", CmdLine, b"fern", Some(false)),
+            (b"leaf", Length, b"4", Some(true)),
         ];
         for &(input, transformation, expected, status) in cases {
             let prepared = [PreparedTransformation::BuiltIn(transformation)];
-            let mut observation: Option<(Vec<u8>, Vec<u8>, bool)> = Option::None;
+            let mut observation: Option<(Vec<u8>, Vec<u8>, Option<bool>)> = Option::None;
             let output = apply_prepared_sequence_observed(
                 input,
                 &prepared,
@@ -963,7 +963,7 @@ fn prepared_rounds(
         let applied = match status {
             NativeChangeStatus::Changed => true,
             NativeChangeStatus::Unchanged => false,
-            NativeChangeStatus::Unknown => current != next,
+            NativeChangeStatus::Unknown => false,
         };
         if !applications_only || applied {
             rounds.push(next.clone());

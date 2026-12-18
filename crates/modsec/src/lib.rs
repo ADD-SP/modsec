@@ -888,8 +888,9 @@ pub struct TrimObservation<'a> {
     pub candidate_index: usize,
     /// Zero-based position in the effective compiled transformation sequence.
     pub transformation_index: usize,
-    /// Whether this trim changed its immediate input bytes.
-    pub changed: bool,
+    /// Native change status when established for this transformation; `None`
+    /// means the engine does not claim a status based on output-byte comparison.
+    pub changed: Option<bool>,
     /// Actual bytes returned by this trim, not the final transformation result.
     pub value: &'a [u8],
 }

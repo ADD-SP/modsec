@@ -2536,7 +2536,7 @@ pub(super) fn request_headers(
                                                 &combined_size_match_bytes(selector, &value.bytes),
                                                 transformations,
                                                 unicode_map,
-                                                |transformation_index, transformation, _before, after, changed| {
+                                                        |transformation_index, transformation, _before, after, changed| {
                                                     if is_chain || !matches!(transformation,
                                                         crate::transformations::PreparedTransformation::BuiltIn(crate::Transformation::Trim)) {
                                                         return;
