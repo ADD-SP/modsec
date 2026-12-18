@@ -286,3 +286,32 @@ fn drop_modes_and_redirect_nonredirect_default_status_are_native_compatible() {
         }
     );
 }
+
+#[test]
+fn redirect_member_macros_compose_with_newest_argument_projection() {
+    for kind in ["SecRule REQUEST_METHOD \"@streq GET\"", "SecAction"] {
+        for selector in ["ARGS.resource", "ARGS:resource"] {
+            let rules = Engine.load(&format!(
+                "SecRuleEngine On\n{kind} \"id:83020,phase:1,redirect:'https://example.invalid/%{{{selector}}}'\"\n"
+            )).unwrap();
+            for (uri, value) in [
+                ("/garden?resource=peach&resource=plum", "plum"),
+                ("/garden?RESOURCE=plum&resource=peach", "peach"),
+                ("/garden?resource=plum&resource=", ""),
+                ("/garden", ""),
+                ("/garden?resource=peach", "peach"),
+            ] {
+                let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+                assert_eq!(
+                    tx.process_request_headers().unwrap(),
+                    Outcome::Redirect {
+                        status: 302,
+                        rule_id: 83020,
+                        path: format!("https://example.invalid/{value}"),
+                    },
+                    "{kind} {selector} {uri}"
+                );
+            }
+        }
+    }
+}

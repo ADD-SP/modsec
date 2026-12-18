@@ -23,6 +23,12 @@ def cases():
                         'redirect:/fruit/%{UNKNOWN}'):
             rows.append((f'{kind}:{actions}', 'SecRuleEngine On\nSecAction "id:284010,phase:1,setvar:tx.fruit=apple"\n'
                          + f'{kind} "id:284011,phase:1,{actions}"\n'))
+    # Main #1383's member resolver is also used by ordinary redirects.
+    for kind in ('SecRule REQUEST_METHOD "@streq GET"', 'SecAction'):
+        for selector in ('ARGS.param1', 'ARGS:param1', 'ARGS.absent', 'ARGS:absent'):
+            rows.append((f'member:{kind}:{selector}',
+                         'SecRuleEngine On\n'
+                         + f"{kind} \"id:284011,phase:1,redirect:'https://example.invalid/%{{{selector}}}'\"\n"))
     for mode in ('DetectionOnly', 'Off'):
         for action in ('drop', 'redirect:https://example.invalid/fruit'):
             rows.append((mode + ':' + action, f'SecRuleEngine {mode}\nSecRule REQUEST_METHOD "@streq GET" "id:284011,phase:1,{action}"\n'))
