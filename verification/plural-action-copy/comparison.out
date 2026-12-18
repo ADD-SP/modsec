@@ -1,0 +1,12 @@
+AGREE verification/plural-action-copy/case.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/plural-action-copy/duplicate.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/plural-action-copy/empty.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/plural-action-copy/keyed.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/plural-action-copy/no-match.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/plural-action-copy/operator-miss.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/plural-action-copy/ordinary.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/plural-action-copy/qualified-miss.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/plural-action-copy/reversed.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/plural-action-copy/whole.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/tx-pattern-order/plural/ordinary.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data
+AGREE verification/tx-pattern-order/plural/updated.conf 3 independent transactions; load, outcomes, callbacks and retained id/message/data

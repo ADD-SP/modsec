@@ -4696,8 +4696,21 @@ pub(super) fn request_headers(
                         })
                     })
                 );
+                // Ordinary positive TX collection actions replay singular candidates,
+                // but plural macros must keep the first selected collection entry.
+                // Clearing it here made the final replay candidate overwrite a
+                // MATCHED_VARS_NAMES assignment with the singular name instead.
+                let ordinary_tx_projection = !is_chain
+                    && !rule.multi_match
+                    && matches!(
+                        &rule.condition,
+                        RuleCondition::TxSelected { negated: false, targets, .. }
+                            if targets.len() == 1
+                                && matches!(targets[0], crate::TxProjection::Pattern(_) | crate::TxProjection::Whole)
+                    );
                 if !has_explicit_target_union(rule)
                     && !ordinary_header_projection
+                    && !ordinary_tx_projection
                     && !is_slash_query_name_selector(rule)
                     && !ordinary_pattern_query_effects
                 {
