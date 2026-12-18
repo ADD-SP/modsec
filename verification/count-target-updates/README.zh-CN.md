@@ -78,6 +78,31 @@ vendor 归档 SHA-256 为
 从不替换继承的 Cargo 编译标志。不涉及新增依赖版本准入。
 全部 Gap 在修复合入并独立复验前保持 OPEN。
 
+## GEO 回归修复后的作者最终检查
+
+源码/测试版本 `48e50efdd9d9e24c2d950cca364a56b183ed486d` 取代上文待定结果。
+`775d361fde1625c249ed3a40e49aab5fc979d920` 的广泛测试发现两个既有 GEO
+计数身份回归；将新身份投影限制到更新后的参数计数后修复，未改变既有断言。
+全部 17 个既有 GEO 测试及三个目标更新测试通过。
+
+| 检查 | 命令/配置 | 结果 / 制品 |
+| --- | --- | --- |
+| 干净锁定受影响构建 | `cargo build -p modsec --locked --offline --config /tmp/t2853-vendor-config.toml`，新建 `clean=true` 检出、原锁定本地 vendor、继承编译标志 | 通过；`f9c0a6fd-16e6-483c-a235-5453603cecab` |
+| 既有受影响回归 | `cargo test -p modsec --locked --offline` | 2490 通过、15 个既有忽略；`94c8750c-9b70-4d56-be55-acdf25c59dc8` |
+| §2.1 示例 | `cargo run -p modsec --example three_transactions --locked --offline` | GET 继续、POST 拒绝 403/1001、GET 继续；`1faea917-3f47-47cf-9032-2d3dd3e25a24` |
+| Clippy | `cargo clippy -p modsec --all-targets --locked --offline -- -D warnings` | 通过；`330c22a4-62ba-4a74-8e7b-03652ae537ed` |
+| 格式 | `cargo +nightly fmt --all -- --check` | 通过；`d0f8262b-4da2-4380-84ad-af41117117c5` |
+| 双端观测 | `bash verification/count-target-updates/reproduce.sh` | 300 对 / 5160 个事务零差异；`e359b3b7-13bb-4cc7-9c0a-f1533267cdd3` |
+
+测试、Clippy、格式及双端命令分别由成功作业 `job-0000000000004956` 归档，
+汇总 `03f01588-cb41-4c02-a6a6-3742146c9194`。刷新干净构建使用的 vendor 归档
+SHA-256 为 `096253d355b4c4ed5a579882622498740f2c70cc225c4d40c01a31f5b46ec807`。
+此前 `775d361` 的 request_count 单套件覆盖率检查通过，所有插桩代码合计行覆盖率
+45.41%（不是全套件覆盖率）；制品 `40989999-ac5d-4a70-a114-163044092df3`。
+其后唯一生产变更限制 GEO 身份分支；保留这份限定范围的历史测量，
+不声明为当前 head 或最终验收覆盖率。忽略测试不计作已执行。
+仍需独立审查及适用 Safety 证据，两个 Gap 保持 OPEN。
+
 ## 间接 FFI / Safety 清单
 
 未新增或修改项目自写 unsafe 块、函数或 impl。明确标出间接 FFI，

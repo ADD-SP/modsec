@@ -99,6 +99,35 @@ vendor archive SHA-256 is
 Inherited Cargo flags are never replaced. No new dependency-version admission
 is necessary. All Gaps remain OPEN pending merged fix and independent recheck.
 
+## Final author checks after the GEO regression repair
+
+Source/test revision `48e50efdd9d9e24c2d950cca364a56b183ed486d` supersedes
+pending statements above. Broad tests at `775d361fde1625c249ed3a40e49aab5fc979d920`
+exposed two existing GEO count-identity regressions. Restricting the new identity
+projection to updated argument counts repaired them without changing existing
+assertions. All 17 existing GEO tests and all three target-update tests pass.
+
+| Check | Command/configuration | Outcome / artifact |
+| --- | --- | --- |
+| Clean locked affected build | `cargo build -p modsec --locked --offline --config /tmp/t2853-vendor-config.toml`, fresh `clean=true` checkout; unchanged locked local vendor, inherited flags | PASS; `f9c0a6fd-16e6-483c-a235-5453603cecab` |
+| Existing affected regressions | `cargo test -p modsec --locked --offline` | PASS: 2490 passed, 15 existing ignored; `94c8750c-9b70-4d56-be55-acdf25c59dc8` |
+| §2.1 example | `cargo run -p modsec --example three_transactions --locked --offline` | PASS: GET continue, POST deny 403/1001, GET continue; `1faea917-3f47-47cf-9032-2d3dd3e25a24` |
+| Clippy | `cargo clippy -p modsec --all-targets --locked --offline -- -D warnings` | PASS; `330c22a4-62ba-4a74-8e7b-03652ae537ed` |
+| Formatting | `cargo +nightly fmt --all -- --check` | PASS; `d0f8262b-4da2-4380-84ad-af41117117c5` |
+| Paired observations | `bash verification/count-target-updates/reproduce.sh` | PASS: 300 pairs / 5160 transactions, zero differences; `e359b3b7-13bb-4cc7-9c0a-f1533267cdd3` |
+
+Tests/Clippy/fmt/paired commands are separately archived by successful job
+`job-0000000000004956`, summary `03f01588-cb41-4c02-a6a6-3742146c9194`.
+The local vendor archive used for the refreshed clean build has SHA-256
+`096253d355b4c4ed5a579882622498740f2c70cc225c4d40c01a31f5b46ec807`.
+Earlier request_count-only coverage at `775d361` passed with 45.41% aggregate
+instrumented line coverage (not whole-suite coverage); artifact
+`40989999-ac5d-4a70-a114-163044092df3`. The only subsequent production change
+restricts the GEO identity branch; this earlier coverage is retained as a scoped
+measurement, not a current-head or final-acceptance coverage claim. Existing
+ignored tests are not counted as executed. Independent review and applicable
+Safety evidence remain required; both Gaps stay OPEN.
+
 ## Indirect FFI / Safety inventory
 
 No project unsafe block/function/impl is added or modified. Indirect FFI is
