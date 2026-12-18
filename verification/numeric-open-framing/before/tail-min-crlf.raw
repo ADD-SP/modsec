@@ -1,0 +1,7 @@
+load=1
+method=HEAD headers=Ok(Continue) fruit=Some("apple")
+record=252101 msg=Some("apple") accuracy=Some(0) maturity=Some(-2147483648)
+method=GET headers=Ok(Continue) fruit=Some("apple")
+record=252101 msg=Some("apple") accuracy=Some(0) maturity=Some(-2147483648)
+method=HEAD headers=Ok(Continue) fruit=Some("apple")
+record=252101 msg=Some("apple") accuracy=Some(0) maturity=Some(-2147483648)

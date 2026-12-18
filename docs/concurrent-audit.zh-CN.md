@@ -65,3 +65,24 @@ ID 边界、重复创建及索引错误。
 运行时和 HTTP 索引差异由 AUDIT-STORAGE-DIRECTIVE-001 和
 AUDIT-HTTP-INDEX-001 跟踪；参见
 `verification/audit-storage-residuals/REPORT.md`。
+
+## 可选的原生 HTTP 索引
+
+审计符合条件且日志阶段完成后，`tx.http_audit_index()?` 会保存 HTTP 元数据，
+即使只选择 AZ。将快照及 `AuditSerialContext` 交给
+`store.http_sink(metadata, context)?`，然后继续使用
+`tx.dispatch_audit_record(&bytes, &mut sink)`。宿主须在记录字节中使用相同的
+事务标识和本地时间。上下文的 boundary 不使用；时钟来源由宿主提供。
+日期和 UTC 偏移会验证，不修改进程全局时区。
+
+可选行遵循 v3.0.17：Host、客户端、Basic 认证用户、本地时间及偏移、带引号的
+请求行、状态、追加的响应长度、Referer、带引号的 User-Agent、ID、再次 Referer、
+绝对记录路径、零、六位小数记录长度和 MD5。HTTP 字节不经过 UTF-8 转换或额外
+转义（与原生一致）；缺失或空的可选字段为短横线。响应长度遵循媒体和长度限制，
+不是 Content-Length，也不依赖响应检查开关。文件名仍为 `index.tsv`，原有
+`sink` 的 TSV 格式不变。使用固定格式的读取器时，一个 store 只使用一种格式。
+
+范围限于完整宿主附加的普通请求/响应及现有 ASCII ID/存储限制；不增加规则路径
+自动持久化、流式响应追加、重启恢复或任意原生文件布局。不宣称已独立验证控制
+字节、内嵌 NUL 或特殊认证写法的兼容性。宿主不得修改私有存储树，在创建相对
+根目录时不得改变工作目录。创建时根目录转为绝对路径；原 TSV 相对条目不变。
