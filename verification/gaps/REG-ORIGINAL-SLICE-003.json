@@ -90,8 +90,9 @@
       "author_followup": {
         "scope": "General inert ordinary/SecAction redirect admission and supported macro expansion; deny-like drop, explicit selection, status fallbacks. No destination is fetched.",
         "regression": "crates/modsec/tests/phase_diagnostics/redirect_host_outcome.rs (message_logging test target)",
-        "evidence": "verification/host-redirect-drop/README.md; PR author evidence archive",
-        "limitations": "Not full log/disruptive message metadata compatibility; unsupported macro names still explicitly rejected; independent retest pending."
+        "evidence": "verification/host-redirect-drop/evidence/paired-evidence.tar.gz; evidence/original-summary.json",
+        "limitations": "Not full log/disruptive message metadata compatibility; unsupported macro names still explicitly rejected; independent retest pending.",
+        "remaining_observation": "Original #2/#3 now match load, per-phase status/redirect bytes and final status. Classified disruptive retained messages differ and original Rust debug predicates fail; retained as open residual, not compatibility closure."
       }
     },
     {
@@ -113,7 +114,7 @@
       "author_followup": {
         "scope": "General inert ordinary/SecAction redirect admission and supported macro expansion; deny-like drop, explicit selection, status fallbacks. No destination is fetched.",
         "regression": "crates/modsec/tests/phase_diagnostics/redirect_host_outcome.rs (message_logging test target)",
-        "evidence": "verification/host-redirect-drop/README.md; PR author evidence archive",
+        "evidence": "verification/host-redirect-drop/evidence/paired-evidence.tar.gz; evidence/original-summary.json",
         "limitations": "Not full log/disruptive message metadata compatibility; unsupported macro names still explicitly rejected; independent retest pending."
       }
     },
