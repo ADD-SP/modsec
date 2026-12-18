@@ -79,7 +79,11 @@ impl Regex {
             .jit_if_available(true)
             .build(pattern)
             .map_err(RegexError)?;
-        Ok(Self { inner: Ok(inner), match_limit: None, verification: None })
+        Ok(Self {
+            inner: Ok(inner),
+            match_limit: None,
+            verification: None,
+        })
     }
 
     pub(super) fn new_with_match_limit(pattern: &str, limit: u32) -> Result<Self, RegexError> {

@@ -138,7 +138,10 @@ fn regex_ip_count_uses_native_caseless_multiline_dotall_flags() {
         "SecAction \"id:291880,phase:1,pass,nolog,setvar:IP.fruit=pear\"\n",
         "SecRule &IP:/FRUIT/ \"@eq 1\" \"id:291882,phase:1,pass,log,msg:caseless\"\n",
     );
-    assert_eq!(observed(source).iter().map(|m| m.0).collect::<Vec<_>>(), vec![291882]);
+    assert_eq!(
+        observed(source).iter().map(|m| m.0).collect::<Vec<_>>(),
+        vec![291882]
+    );
 }
 
 #[test]
