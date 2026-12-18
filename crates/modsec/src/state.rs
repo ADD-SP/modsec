@@ -26,7 +26,8 @@ impl SharedEnvironment {
             .map(|values| values.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
             .map_err(|_| StateError::EnvironmentPoisoned)
     }
-    /// Set a byte-valued variable. Names are matched case-insensitively, like ENV.
+    /// Set a byte-valued variable using the platform's ENV name matching
+    /// (ASCII case-insensitive on Windows, byte-exact on POSIX).
     pub fn set(&self, name: &[u8], value: &[u8]) -> Result<(), StateError> {
         if name.is_empty() || name.contains(&0) || name.contains(&b'=') || value.contains(&0) {
             return Err(StateError::InvalidEnvironmentEntry);

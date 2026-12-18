@@ -6092,7 +6092,9 @@ pub struct RequestHeaderMatchCandidate {
 
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Opt this transaction into an explicit host-owned environment scope.
-    /// Cloned handles may be attached to other transactions to share setenv state.
+    /// Cloned handles may be attached to transactions created from any ruleset
+    /// to share `setenv` updates. The host may also set or remove entries
+    /// between processing calls. This never reads or mutates process environment.
     pub fn with_shared_environment(mut self, environment: state::SharedEnvironment) -> Self {
         self.state.shared_environment = Some(environment);
         self
