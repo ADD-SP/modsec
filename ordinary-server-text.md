@@ -68,3 +68,6 @@ rendering success for the whole test. All broader comparisons remain partial.
 
 ## Main #1418 integration
 Current checks and original results: [English report](verification/modsecurity-regression/evidence/T2895/main1418/README.md). No gap closure or full equivalence claim.
+
+## Current main 8dc3adb integration
+Both server and terminal revision regressions are retained; [checks and limits](verification/modsecurity-regression/evidence/T2895/main1417/README.md). No gap closure.

@@ -57,3 +57,6 @@ error 谓词在两端通过。第六例的普通服务器日志两端均为空�
 
 ## 主线 #1418 集成
 当前检查及原始结果见[中文报告](verification/modsecurity-regression/evidence/T2895/main1418/README.zh-CN.md)。不关闭Gap，不声明完整等价。
+
+## 当前主线 8dc3adb 集成
+保留服务器文本和终止规则版本两组回归；[检查和范围限制](verification/modsecurity-regression/evidence/T2895/main1417/README.md)。未关闭差距。

@@ -65,5 +65,11 @@
     "main_sha": "270d4cc2270863b5869673c6d89308304c91c646",
     "evidence": "verification/modsecurity-regression/evidence/T2895/main1418",
     "result": "message_logging310, default_action_groups81 (2 existing ignored), replay12, Python69 controls, workspace including section2.1, Clippy, nightly fmt and clean locked offline build pass. Server original native6/Rust5+1 debug failure; audit native8/Rust8 pass. All comparisons partial/held; no closure."
+  },
+  "main1417_retest": {
+    "tested_sha": "a4a1800f64b48ea75d7495aa4ef5559bc57337ee",
+    "main_sha": "8dc3adb58cf80f21294495814787e83016c6e4a9",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/main1417",
+    "result": "Clean locked offline affected build, message_logging314, default_action_groups81 (2 existing ignored), replay12, Python69, workspace including section2.1/doctests, Clippy and nightly fmt pass. Server native6/Rust5+1 existing debug failure; audit native8/Rust8. All comparisons partial/held; no closure."
   }
 }
