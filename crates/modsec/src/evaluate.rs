@@ -5863,7 +5863,10 @@ pub(super) fn request_headers(
                     }
                     if execute_count_rounds
                         && round_index + 1 != count_round_len
-                        && !matches!(action, RuleAction::SetVar { .. })
+                        && !matches!(
+                            action,
+                            RuleAction::SetVar { .. } | RuleAction::SetEnv { .. }
+                        )
                     {
                         continue;
                     }
