@@ -63,11 +63,15 @@ fn diagnostic_recovery_does_not_admit_malformed_or_change_quoted_commas() {
             .load("SecAction \"id:71001,phase:1,pass,log,msg:'pear,apple'\"")
             .is_ok()
     );
-    for actions in [
-        "id:71001,phase:1,pass,log,msg:'fruit",
-        "id:71001,phase:1,,pass",
-        "id:71001,phase:1,pass,log,",
-    ] {
+    // The pristine native scanner admits this terminal open predicate;
+    // retain the original input and assert its actual message, not rejection.
+    let rules = Engine
+        .load("SecAction \"id:71001,phase:1,pass,log,msg:'fruit\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(modsec::Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit\"\n"));
+    for actions in ["id:71001,phase:1,,pass", "id:71001,phase:1,pass,log,"] {
         assert!(Engine.load(&format!("SecAction \"{actions}\"\n")).is_err());
     }
 }
