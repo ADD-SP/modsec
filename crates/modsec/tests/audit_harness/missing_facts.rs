@@ -274,3 +274,42 @@ fn configured_json_present_invalid_facts_remain_typed_sticky_errors() {
         }
     }
 }
+
+#[test]
+fn configured_json_uses_native_initial_response_facts_when_host_omits_them() {
+    let scratch = Scratch::new();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Serial\n",
+        "SecAuditLogFormat JSON\nSecAuditLog audit.log\n",
+        "SecAuditLogParts ABIJDEFHZ\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:79534,phase:1,deny,status:403,msg:'synthetic deny'\"\n",
+    )).unwrap().with_configured_audit(&scratch.0).unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/missing-response")
+            .with_protocol(b"HTTP/1.1")
+            .with_remote_addr(b"127.0.0.1")
+            .with_remote_port(b"12345")
+            .with_server_addr(b"127.0.0.1")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_logging().unwrap();
+    let emitted = records(&scratch.0, "Serial");
+    assert_eq!(emitted.len(), 1);
+    assert!(
+        emitted[0].contains("\"hostname\":\"127.0.0.1\""),
+        "{}",
+        emitted[0]
+    );
+    assert!(
+        emitted[0].contains("\"response\":{\"body\":\"\",\"http_code\":200,\"headers\":{}}"),
+        "{}",
+        emitted[0]
+    );
+    assert!(
+        emitted[0].contains("\"message\":\"synthetic deny\""),
+        "{}",
+        emitted[0]
+    );
+}

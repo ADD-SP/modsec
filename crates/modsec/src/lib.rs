@@ -6887,9 +6887,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
         ) else {
             return Err(AuditTextError::IncompleteConnectionFacts);
         };
-        let (Some(protocol), Some(hostname), Some(status)) =
-            (protocol, self.server_name(), self.response_status())
-        else {
+        // Native v3 JSON serializes its current transaction fields even when
+        // the connector has not supplied response metadata. Its constructor
+        // state is an empty request protocol, server address as hostname, and
+        // HTTP status 200; mirror those defaults only for configured logging.
+        let (Some(protocol), Some(hostname), Some(status)) = (
+            protocol.or(native_initial_facts.then_some(b"".as_slice())),
+            self.server_name()
+                .or(native_initial_facts.then_some(server_addr)),
+            self.response_status()
+                .or(native_initial_facts.then_some(200)),
+        ) else {
             return Err(AuditTextError::MissingSectionFacts(AuditLogPart::A));
         };
         let method = self.method();
