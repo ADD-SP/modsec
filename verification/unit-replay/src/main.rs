@@ -230,7 +230,8 @@ fn run_stage_stream(
     let mut measured_load_input: Option<Vec<u8>> = None;
     let mut measured_transactions: Vec<(usize, String)> = Vec::new();
     let mut measured_startup: Option<(String, String)> = None;
-    let mut measured_file_reads: Vec<(String, String)> = Vec::new();
+    // Preserve every field returned by the successful loader read receipt.
+    let mut measured_file_reads: Vec<(String, String, String, usize, String, String)> = Vec::new();
     let mut rules_seen = profile.is_some();
     if let Some(root) = profile.as_ref() {
         eprintln!("file_profile\t{}", root.display());
@@ -251,6 +252,10 @@ fn run_stage_stream(
                     let digest = file_profile::fnv1a64(&read.bytes);
                     measured_file_reads.push((
                         requested.clone(),
+                        path.clone(),
+                        ancestry.clone(),
+                        read.bytes.len(),
+                        format!("{digest:016x}"),
                         read.bytes.iter().map(|b| format!("{b:02x}")).collect(),
                     ));
                     println!(
@@ -714,8 +719,11 @@ fn run_stage_stream(
         if profile.is_some() {
             let reads = measured_file_reads
                 .iter()
-                .map(|(path, bytes)| {
-                    format!("{{\"requested_path_hex\":\"{path}\",\"bytes_hex\":\"{bytes}\"}}")
+                .enumerate()
+                .map(|(ordinal, (requested, resolved, ancestry, byte_count, digest, bytes))| {
+                    format!("{{\"ordinal\":{ordinal},\"requested_path_hex\":\"{requested}\",\"resolved_path_hex\":\"{resolved}\",\"ancestry_path_hex\":[{}],\"byte_count\":{byte_count},\"fnv1a64\":\"{digest}\",\"bytes_hex\":\"{bytes}\"}}",
+                        ancestry.split(',').filter(|item| !item.is_empty())
+                            .map(|item| format!("\"{item}\"")).collect::<Vec<_>>().join(","))
                 })
                 .collect::<Vec<_>>()
                 .join(",");
