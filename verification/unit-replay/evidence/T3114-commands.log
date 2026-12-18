@@ -1,0 +1,507 @@
++ export CARGO_NET_OFFLINE=true
++ CARGO_NET_OFFLINE=true
++ git rev-parse HEAD
+9df900cf54a44d87c28bbf39015fdd18e13bfc4f
++ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
++ cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
++ python3 --version
+Python 3.13.5
++ g++ --version
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ pkg-config --modversion modsecurity libpcre2-8
+3.0.17
+10.46
++ python3 -
+{"LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"}
+pristine archive files compared: 836
++ sha256sum /opt/modsecurity-v3.0.17.tar.gz /usr/local/lib/libmodsecurity.so.3 Cargo.lock verification/unit-replay/current_unit.py verification/unit-replay/paired_operators.py verification/unit-replay/paired_operators_native.cpp verification/unit-replay/transformation_execution.py verification/unit-inventory/sources.json verification/unit-inventory/cases.jsonl verification/unit-inventory/reference_runner.cpp
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+d12094c4e7fe62de808ee5a3ad88cc2c05d0cdbf42c1432a0f45b7f491b6b983  Cargo.lock
+d8ef2e8083aeca10ed47ac51996b85506f1abcd96a25b2e73b6b9bda2ea2b131  verification/unit-replay/current_unit.py
+a7751efa3d16273d61dbebf4587404ce7333741d45aa32fb66a34a43347576c4  verification/unit-replay/paired_operators.py
+b35ad90e5650eee56360efbe2a3a46eecf33fde860467b3c0233c0081b09bc1c  verification/unit-replay/paired_operators_native.cpp
+d45216b94c11557f9d39e233ea915f072007aa1443524fbf797981363170a9d1  verification/unit-replay/transformation_execution.py
+8a59b51427baefb8346532fe577399a91f0d0b976fcb3b03b82aecb5697542da  verification/unit-inventory/sources.json
+595873d91d7419fa09f2ba1c8f7e5366ae0a389e1ab864d635234796319962db  verification/unit-inventory/cases.jsonl
+4f0e25c53cb13699e238340d4a7ea843d5033acdf1cd97be51f91a353d091cbe  verification/unit-inventory/reference_runner.cpp
++ cargo build --locked -p modsec-unit-replay
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling jobserver v0.1.32
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling syn v2.0.119
+   Compiling regex-syntax v0.8.12
+   Compiling cfg-if v1.0.5
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling beef v0.5.2
+   Compiling cfg_aliases v0.2.2
+   Compiling logos-codegen v0.14.4
+   Compiling nix v0.29.0
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling peg-macros v0.8.4
+   Compiling logos-derive v0.14.4
+   Compiling modsec v0.1.0 (/opt/kon-swarm/task/crates/modsec)
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling sha1 v0.11.0
+   Compiling pcre2 v0.2.11
+   Compiling peg v0.8.4
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling tz-rs v0.7.3
+   Compiling json-event-parser v0.3.0
+   Compiling roxmltree v0.20.0
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec-unit-replay v0.1.0 (/opt/kon-swarm/task/verification/unit-replay)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.37s
++ cargo test --locked -p modsec-unit-replay
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling jobserver v0.1.32
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling syn v2.0.119
+   Compiling lazy_static v1.5.1
+   Compiling regex-syntax v0.8.12
+   Compiling cfg-if v1.0.5
+   Compiling beef v0.5.2
+   Compiling fnv v1.0.7
+   Compiling cfg_aliases v0.2.2
+   Compiling nix v0.29.0
+   Compiling logos-codegen v0.14.4
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling peg-macros v0.8.4
+   Compiling logos-derive v0.14.4
+   Compiling modsec v0.1.0 (/opt/kon-swarm/task/crates/modsec)
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling bitflags v2.13.2
+   Compiling sha1 v0.11.0
+   Compiling pcre2 v0.2.11
+   Compiling peg v0.8.4
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling tz-rs v0.7.3
+   Compiling json-event-parser v0.3.0
+   Compiling roxmltree v0.20.0
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec-unit-replay v0.1.0 (/opt/kon-swarm/task/verification/unit-replay)
+    Finished `test` profile [unoptimized] target(s) in 5.82s
+     Running unittests src/bin/byte-range-admission.rs (target/debug/build/modsec-unit-replay/302d7257b2d47cad/out/byte_range_admission-302d7257b2d47cad)
+
+running 1 test
+test tests::strict_rejection_and_known_answers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/modsec-explicit-execution.rs (target/debug/build/modsec-unit-replay/b08aaa05f94ee39c/out/modsec_explicit_execution-b08aaa05f94ee39c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/modsec-unit-replay/1ec09a068fc2c7e9/out/modsec_unit_replay-1ec09a068fc2c7e9)
+
+running 27 tests
+test factory_binding::tests::prefix_order_and_original_input_are_retained ... ok
+test file_profile::tests::identity_is_byte_sensitive_and_deterministic ... ok
+test factory_binding::tests::fruit_profile_keeps_factory_registry_and_rule_admission_distinct ... ok
+test ip_match_component_tests::documentation_controls_use_real_retained_prefixes ... ok
+test ip_match_component_tests::original_ordinal_16_keeps_initialization_and_evaluation_distinct ... ok
+test ip_match_component_tests::verification_transport_errors_do_not_become_component_results ... ok
+test ip_match_component_tests::public_admission_remains_strict_with_verification_feature_enabled ... ok
+test operators::tests::errors_are_not_boolean_nonmatches ... ok
+test operators::tests::failed_byte_range_initialization_is_observed_not_fabricated ... ok
+test operators::tests::initialization_receipts_and_local_file_errors ... ok
+test operators::tests::ordinary_global_and_constant_known_answers ... ok
+test paired_operators::tests::errors_are_not_nonmatches ... ok
+test paired_operators::tests::standalone_detectors_allow_empty_official_operand ... ok
+test paired_operators::tests::known_answers_and_capture ... ok
+test tests::binary_input_is_not_text_decoded ... ok
+test tests::ip_match_known_answers_and_invalid_parameters ... ok
+test tests::lowercase_returns_exact_output_bytes ... ok
+test tests::malformed_hex_is_an_error ... ok
+test paired_operators::tests::unconfigured_geo_is_local_and_nonmatching ... ok
+test tests::mismatch_is_an_observation ... ok
+test tests::missing_fields_is_an_error ... ok
+test tests::ordinary_text_encode_decode_known_answers ... ok
+test tests::no_match_component_dispatch_uses_shared_operator_for_fruit_bytes ... ok
+test tests::public_engine_load_diagnostics_are_not_adapter_errors ... ok
+test tests::public_engine_reuses_rules_across_ordered_transactions ... ok
+test tests::unsupported_is_distinct ... ok
+test tests::public_engine_stage_bridge_carries_uri_duplicate_empty_headers_and_body ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/factory_dispatch.rs (target/debug/build/modsec-unit-replay/7f25f52c6bdc0a17/out/factory_dispatch-7f25f52c6bdc0a17)
+
+running 3 tests
+test factory_prefix_matching_and_generic_identity_are_not_registry_lookup ... ok
+test factory_names_reach_nonidentity_components_through_the_public_stream ... ok
+test factory_transport_errors_are_explicit_and_component_route_is_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stage_stream.rs (target/debug/build/modsec-unit-replay/a120349f8f50c4c4/out/stage_stream-a120349f8f50c4c4)
+
+running 15 tests
+test caller_load_errors_and_early_terminal_outcomes_are_reported_truthfully ... ok
+test explicit_file_profile_loads_in_include_order_and_reports_missing_include ... ok
+test file_evidence_tracks_consumed_occurrences_and_byte_identity ... ok
+test ftw_host_policy_processes_empty_request_body_when_connector_does ... ok
+test fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage ... ok
+test logging_phase_runs_public_engine_and_preserves_prior_intervention ... ok
+test invalid_response_controls_are_terminal_and_missing_controls_do_not_run_response_phase ... ok
+test missing_include_has_no_successful_or_partial_source_receipt ... ok
+test request_body_known_answers_preserve_presence_empty_and_arbitrary_bytes ... ok
+test malformed_and_incomplete_frames_are_terminal_failures_not_partial_success ... ok
+test retained_v1_actual_producer_keeps_occurrence_bytes_and_fresh_transactions ... ok
+test response_phase_known_answers_use_status_ordered_headers_and_text_body ... ok
+test rx_global::ordinary_global_invalid_pattern_is_load_error_not_observation ... ok
+test rx_global::ordinary_global_capture_slots_reuse_and_fresh_transactions ... ok
+test stage_bridge_known_answers_preserve_stage_results_and_isolation ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
++ cargo clippy --locked -p modsec-unit-replay --all-targets -- -D warnings
+    Checking typenum v1.20.1
+    Checking libc v0.2.191
+    Checking hybrid-array v0.4.15
+    Checking block-buffer v0.12.1
+    Checking crypto-common v0.2.2
+    Checking cfg-if v1.0.5
+    Checking digest v0.11.3
+    Checking pcre2-sys v0.2.10
+   Compiling modsec v0.1.0 (/opt/kon-swarm/task/crates/modsec)
+    Checking log v0.4.35
+    Checking cpufeatures v0.3.1
+    Checking peg-runtime v0.8.3
+    Checking bitflags v2.13.2
+    Checking nix v0.29.0
+    Checking peg v0.8.4
+    Checking sha1 v0.11.0
+    Checking pcre2 v0.2.11
+    Checking logos v0.14.4
+    Checking md-5 v0.11.0
+    Checking roxmltree v0.20.0
+    Checking json-event-parser v0.3.0
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Checking tz-rs v0.7.3
+    Checking modsec-unit-replay v0.1.0 (/opt/kon-swarm/task/verification/unit-replay)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.46s
++ cargo +nightly fmt --all -- --check
++ g++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-parameter -isystem /opt/modsecurity-3.0.17 -isystem /opt/modsecurity-3.0.17/test/common -isystem /usr/local/include verification/unit-replay/paired_operators_native.cpp /opt/modsecurity-3.0.17/test/common/custom_debug_log.cc -L/usr/local/lib -lmodsecurity -Wl,-rpath,/usr/local/lib -o /tmp/unit-fresh/native-operators
++ python3 -
++ cp /tmp/modsec-reference-runner /tmp/unit-fresh/native-transforms
++ cat
++ g++ /tmp/unit-fresh/version.cpp -lmodsecurity -o /tmp/unit-fresh/version
++ /tmp/unit-fresh/version
+ModSecurity v3.0.17 (Linux)
++ ldd /tmp/unit-fresh/native-operators
+	linux-vdso.so.1 (0x00007ffe083f1000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007f451a680000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f451a416000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f451a3e9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f451a1f5000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007f451a103000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007f451a0c5000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007f4519f0d000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007f4519ec9000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007f4519e1a000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x00007f4519e13000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007f4519e0a000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007f4519dfe000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f451a90e000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f4519d0e000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x00007f4519ce4000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007f4519cb2000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007f4519c7d000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x00007f4519c5f000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x00007f4519c16000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007f4519c02000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007f4519af2000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007f45194b4000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007f451945c000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x00007f45193f8000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x00007f45193e7000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007f451931d000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007f451930f000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f45192ef000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007f45192bc000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007f45190d4000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007f4518eab000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007f4518e60000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007f4518e0a000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007f4518d7e000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007f4518ca6000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007f4518c78000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007f4518c72000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007f4518c64000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x00007f4518c46000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007f4518c23000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007f4518a82000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007f4518a6c000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007f4518a65000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007f4518a52000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007f4518a45000)
++ sha256sum target/debug/modsec-unit-replay /tmp/unit-fresh/native-operators /tmp/unit-fresh/native-transforms
+fcd5954d7eac8373a6bc78c8d44c7386be8fa98aece895469c62dae1105bebc2  target/debug/modsec-unit-replay
+8612e4df110ce4c8b9ae1dbfbaba24e378f530907fa758d109a2d7b8a118266a  /tmp/unit-fresh/native-operators
+8d0938f984381a96664e77f60b093cdbf1127511a9c6fab95ae30a47aaabb456  /tmp/unit-fresh/native-transforms
++ TRANSFORM_RUST=/opt/kon-swarm/task/target/debug/modsec-unit-replay
++ TRANSFORM_NATIVE=/tmp/unit-fresh/native-transforms
++ UNIT_RUST=/opt/kon-swarm/task/target/debug/modsec-unit-replay
++ UNIT_NATIVE=/tmp/unit-fresh/native-operators
++ python3 -m unittest discover -s verification/unit-replay -p 'test_*.py' -v
+test_duplicates_orphans_source_and_request_tampering (test_current_unit.CurrentUnitTests.test_duplicates_orphans_source_and_request_tampering) ... ok
+test_omission_not_pass (test_current_unit.CurrentUnitTests.test_omission_not_pass) ... ok
+test_raw_fault_cannot_keep_forged_pass (test_current_unit.CurrentUnitTests.test_raw_fault_cannot_keep_forged_pass) ... ok
+test_real_operator_known_answers_and_transport_faults (test_current_unit.CurrentUnitTests.test_real_operator_known_answers_and_transport_faults) ... ok
+test_same_wrong_outputs_still_compatible_and_failed (test_current_unit.CurrentUnitTests.test_same_wrong_outputs_still_compatible_and_failed) ... ok
+test_value_identity_siblings_and_categories (test_current_unit.CurrentUnitTests.test_value_identity_siblings_and_categories) ... ok
+test_all_residual_capabilities_are_classified (test_operator_slice.SliceTests.test_all_residual_capabilities_are_classified) ... ok
+test_component_protocol_requires_exact_records (test_operator_slice.SliceTests.test_component_protocol_requires_exact_records) ... ok
+test_held_is_default_and_keeps_exact_case (test_operator_slice.SliceTests.test_held_is_default_and_keeps_exact_case) ... ok
+test_input_decoder_does_not_decode_parameter_backslash_text (test_operator_slice.SliceTests.test_input_decoder_does_not_decode_parameter_backslash_text) ... ok
+test_original_residual_denominator_and_binding_without_execution (test_operator_slice.SliceTests.test_original_residual_denominator_and_binding_without_execution) ... ok
+test_real_ipmatch_component_keeps_failed_initialization_and_false_evaluation (test_operator_slice.SliceTests.test_real_ipmatch_component_keeps_failed_initialization_and_false_evaluation) ... ok
+test_real_ordinary_worker_preserves_failure_and_strict_errors (test_operator_slice.SliceTests.test_real_ordinary_worker_preserves_failure_and_strict_errors) ... ok
+test_source_binding_failure_never_executes (test_operator_slice.SliceTests.test_source_binding_failure_never_executes) ... ok
+test_authorized_slice_is_selected_from_authenticated_official_sources (test_paired_operators.PairedOperators.test_authorized_slice_is_selected_from_authenticated_official_sources) ... ok
+test_constructor_initialization_and_resource_faults (test_paired_operators.PairedOperators.test_constructor_initialization_and_resource_faults) ... ok
+test_framing_and_status_faults (test_paired_operators.PairedOperators.test_framing_and_status_faults) ... ok
+test_no_expectations_cross_boundary_and_disagreement_is_retained (test_paired_operators.PairedOperators.test_no_expectations_cross_boundary_and_disagreement_is_retained) ... ok
+test_only_explicit_detector_fixture_positions_are_admitted (test_paired_operators.PairedOperators.test_only_explicit_detector_fixture_positions_are_admitted) ... ok
+test_original_bound_snapshot_and_tamper_controls (test_paired_operators.PairedOperators.test_original_bound_snapshot_and_tamper_controls) ... ok
+test_policy_never_invokes_held_cases (test_paired_operators.PairedOperators.test_policy_never_invokes_held_cases) ... ok
+test_process_faults_are_held_with_raw_partial_output (test_paired_operators.PairedOperators.test_process_faults_are_held_with_raw_partial_output) ... ok
+test_recursive_conversion_known_answers (test_paired_operators.PairedOperators.test_recursive_conversion_known_answers) ... ok
+test_batch_call_path_assigns_only_cardinality_checked_results (test_replay.ExpectationTests.test_batch_call_path_assigns_only_cardinality_checked_results) ... ok
+test_batch_invocation_errors_retain_every_identity (test_replay.ExpectationTests.test_batch_invocation_errors_retain_every_identity) ... ok
+test_batch_process_failure_retains_all_identities_and_error_evidence (test_replay.ExpectationTests.test_batch_process_failure_retains_all_identities_and_error_evidence) ... ok
+test_batch_wire_framing_and_cardinality (test_replay.ExpectationTests.test_batch_wire_framing_and_cardinality) ... ok
+test_changed_snapshot_same_ordinal_is_terminal_unavailability (test_replay.ExpectationTests.test_changed_snapshot_same_ordinal_is_terminal_unavailability) ... ok
+test_duplicate_matching_snapshot_sources_are_ambiguous (test_replay.ExpectationTests.test_duplicate_matching_snapshot_sources_are_ambiguous) ... ok
+test_empty_batch_is_successful_and_explicit_skip_keeps_identity (test_replay.ExpectationTests.test_empty_batch_is_successful_and_explicit_skip_keeps_identity) ... ok
+test_fixture_integer_booleans (test_replay.ExpectationTests.test_fixture_integer_booleans) ... ok
+test_invalid_expectations_are_distinct (test_replay.ExpectationTests.test_invalid_expectations_are_distinct) ... ok
+test_production_binary_word_boundary_and_substring_controls (test_replay.ExpectationTests.test_production_binary_word_boundary_and_substring_controls) ... ok
+test_snapshot_binding_kat_matrix_on_synthetic_sources (test_replay.ExpectationTests.test_snapshot_binding_kat_matrix_on_synthetic_sources)
+Public snapshot path accepts only byte-bound ordinal evidence. ... ok
+test_snapshot_to_report_uses_zero_based_ordinals_and_real_component (test_replay.ExpectationTests.test_snapshot_to_report_uses_zero_based_ordinals_and_real_component)
+Exercise trusted adapter results through source binding and report emission. ... ok
+test_stream_call_path_rejects_extra_record (test_replay.ExpectationTests.test_stream_call_path_rejects_extra_record) ... ok
+test_stream_invocation_faults_continue_and_preserve_partial_bytes (test_replay.ExpectationTests.test_stream_invocation_faults_continue_and_preserve_partial_bytes) ... ok
+test_stream_response_requires_exact_record (test_replay.ExpectationTests.test_stream_response_requires_exact_record) ... ok
+test_synthetic_main_projection_paired_report_both_modes (test_replay.ExpectationTests.test_synthetic_main_projection_paired_report_both_modes)
+Carry actual main output through the real paired projection without a worker. ... ok
+test_word_operator_replay_preserves_provenance_and_expectations (test_replay.ExpectationTests.test_word_operator_replay_preserves_provenance_and_expectations) ... ok
+test_exact_four_original_occurrences_and_source_fault (test_residual_operators.ResidualOperators.test_exact_four_original_occurrences_and_source_fault) ... ok
+test_failed_initialization_is_distinct_from_no_observation (test_residual_operators.ResidualOperators.test_failed_initialization_is_distinct_from_no_observation) ... ok
+test_changed_source_is_rejected (test_source_snapshot.SnapshotBuilderTests.test_changed_source_is_rejected) ... ok
+test_official_local_fixture_snapshot_is_complete_and_digest_bound (test_source_snapshot.SnapshotBuilderTests.test_official_local_fixture_snapshot_is_complete_and_digest_bound) ... ok
+test_bad_transport_cannot_pass (test_transformation_execution.TransformationExecutionTests.test_bad_transport_cannot_pass) ... ok
+test_both_wrong_is_compatible_but_not_passing (test_transformation_execution.TransformationExecutionTests.test_both_wrong_is_compatible_but_not_passing) ... ok
+test_complete_original_snapshot_and_tamper_controls (test_transformation_execution.TransformationExecutionTests.test_complete_original_snapshot_and_tamper_controls) ... ok
+test_conversion_failure_keeps_both_field_classifications (test_transformation_execution.TransformationExecutionTests.test_conversion_failure_keeps_both_field_classifications) ... ok
+test_conversion_known_answers (test_transformation_execution.TransformationExecutionTests.test_conversion_known_answers) ... ok
+test_held_is_never_dispatched (test_transformation_execution.TransformationExecutionTests.test_held_is_never_dispatched) ... ok
+test_known_answer_actual_rust_and_native (test_transformation_execution.TransformationExecutionTests.test_known_answer_actual_rust_and_native) ... ok
+test_launch_and_timeout_errors_are_preserved (test_transformation_execution.TransformationExecutionTests.test_launch_and_timeout_errors_are_preserved) ... ok
+test_no_name_or_ascii_input_policy_and_exact_wire_bytes (test_transformation_execution.TransformationExecutionTests.test_no_name_or_ascii_input_policy_and_exact_wire_bytes) ... ok
+test_original_indeterminate_conversion_retains_both_failures (test_transformation_execution.TransformationExecutionTests.test_original_indeterminate_conversion_retains_both_failures) ... ok
+test_output_mismatch_is_not_adapter_error (test_transformation_execution.TransformationExecutionTests.test_output_mismatch_is_not_adapter_error) ... ok
+test_absent_and_bad_expectations_retain_actual_and_do_not_collapse (test_transformations.TransformationByteKAT.test_absent_and_bad_expectations_retain_actual_and_do_not_collapse) ... ok
+test_binary_sha1_and_negative_control (test_transformations.TransformationByteKAT.test_binary_sha1_and_negative_control) ... ok
+test_directional_trim_dispatch_and_negative_controls (test_transformations.TransformationByteKAT.test_directional_trim_dispatch_and_negative_controls) ... ok
+test_dispatched_operator_producer_fruit_byte_kat (test_transformations.TransformationByteKAT.test_dispatched_operator_producer_fruit_byte_kat)
+Exercise replay.main -> real Rust operator adapter, not just input helper. ... ok
+test_escaped_nul_hexencode_and_negative_control (test_transformations.TransformationByteKAT.test_escaped_nul_hexencode_and_negative_control) ... ok
+test_expected_output_states_are_not_collapsed (test_transformations.TransformationByteKAT.test_expected_output_states_are_not_collapsed) ... ok
+test_indeterminate_fixture_escape_is_not_guessed (test_transformations.TransformationByteKAT.test_indeterminate_fixture_escape_is_not_guessed) ... ok
+test_integration_failure_and_framing_rows_keep_identity_and_raw_expectation (test_transformations.TransformationByteKAT.test_integration_failure_and_framing_rows_keep_identity_and_raw_expectation) ... ok
+test_launch_oserror_is_converted_and_following_case_continues (test_transformations.TransformationByteKAT.test_launch_oserror_is_converted_and_following_case_continues) ... ok
+test_merged_transforms_use_exact_byte_dispatch (test_transformations.TransformationByteKAT.test_merged_transforms_use_exact_byte_dispatch) ... ok
+test_real_transformation_producer_fruit_byte_known_answers (test_transformations.TransformationByteKAT.test_real_transformation_producer_fruit_byte_known_answers)
+Exercise replay_entry -> real Rust transformation adapter. ... ok
+test_results_writer_creates_missing_directory_and_keeps_counts (test_transformations.TransformationByteKAT.test_results_writer_creates_missing_directory_and_keeps_counts) ... ok
+test_terminal_launch_timeout_and_success_rows_keep_raw_evidence (test_transformations.TransformationByteKAT.test_terminal_launch_timeout_and_success_rows_keep_raw_evidence) ... ok
+test_transform_mapping_and_unavailable_are_not_execution (test_transformations.TransformationByteKAT.test_transform_mapping_and_unavailable_are_not_execution) ... ok
+test_transport_records_are_terminal_and_strict (test_transformations.TransformationByteKAT.test_transport_records_are_terminal_and_strict) ... ok
+test_uppercase_replace_nulls_and_identity_replay_kats (test_transformations.TransformationByteKAT.test_uppercase_replace_nulls_and_identity_replay_kats) ... ok
+
+----------------------------------------------------------------------
+Ran 71 tests in 19.550s
+
+OK
+{"artifact": "/tmp/unit-replay-batch-kat.jsonl", "assertion_fail": 1, "assertion_pass": 1, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 2, "supported": 2, "total": 2, "unsupported": 0}
+{"artifact": "/tmp/unit-replay-batch-kat.jsonl", "assertion_fail": 0, "assertion_pass": 0, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 0, "supported": 2, "total": 2, "unsupported": 0}
+{"artifact": "/tmp/unit-replay-batch-kat.jsonl", "assertion_fail": 0, "assertion_pass": 0, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 0, "supported": 2, "total": 2, "unsupported": 0}
+{"artifact": "/tmp/unit-replay-invocation-kat.jsonl", "assertion_fail": 0, "assertion_pass": 0, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 0, "supported": 2, "total": 2, "unsupported": 0}
+{"artifact": "/tmp/unit-replay-invocation-kat.jsonl", "assertion_fail": 0, "assertion_pass": 0, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 0, "supported": 2, "total": 2, "unsupported": 0}
+{"artifact": "/tmp/unit-replay-process-kat.jsonl", "assertion_fail": 0, "assertion_pass": 0, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 0, "supported": 2, "total": 2, "unsupported": 0}
+{"artifact": "/tmp/unit-replay-empty-kat.jsonl", "assertion_fail": 0, "assertion_pass": 0, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 0, "supported": 0, "total": 1, "unsupported": 1}
+{"artifact": "/tmp/tmp05x6rtdx/report.jsonl", "assertion_fail": 1, "assertion_pass": 1, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 2, "supported": 2, "total": 3, "unsupported": 1}
+{"artifact": "/tmp/unit-replay-kat.jsonl", "assertion_fail": 0, "assertion_pass": 0, "invalid_data": 0, "missing": 0, "mode": "stream", "observed": 0, "supported": 1, "total": 1, "unsupported": 0}
+{"artifact": "/tmp/unit-replay-stream-fault-kat.jsonl", "assertion_fail": 0, "assertion_pass": 1, "invalid_data": 0, "missing": 0, "mode": "stream", "observed": 1, "supported": 2, "total": 2, "unsupported": 0}
+{"artifact": "/tmp/unit-replay-word-provenance.jsonl", "assertion_fail": 1, "assertion_pass": 1, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 2, "supported": 2, "total": 2, "unsupported": 0}
+{"artifact": "/tmp/tmp7wcbz4wy/results.jsonl", "assertion_fail": 0, "assertion_pass": 6, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 6, "supported": 6, "total": 6, "unsupported": 0}
+{"artifact": "/tmp/tmpzjmhjc6u/out.jsonl", "assertion_fail": 0, "assertion_pass": 0, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 0, "supported": 6, "total": 6, "unsupported": 0}
+{"artifact": "/tmp/tmpscaehli4/out.jsonl", "assertion_fail": 0, "assertion_pass": 0, "invalid_data": 0, "missing": 0, "mode": "batch", "observed": 0, "supported": 6, "total": 6, "unsupported": 0}
++ python3 -m unittest discover -s verification/unit-inventory -p test_paired_report.py -v
+test_discovery_denominator_survives_both_missing_or_rejected_streams (test_paired_report.PairedReportTests.test_discovery_denominator_survives_both_missing_or_rejected_streams) ... ok
+test_duplicate_declared_identity_invalidates_membership (test_paired_report.PairedReportTests.test_duplicate_declared_identity_invalidates_membership) ... ok
+test_duplicate_discovery_positions_are_counted_as_rows_and_identity (test_paired_report.PairedReportTests.test_duplicate_discovery_positions_are_counted_as_rows_and_identity) ... ok
+test_duplicate_on_native_left_is_ambiguous (test_paired_report.PairedReportTests.test_duplicate_on_native_left_is_ambiguous) ... ok
+test_empty_discovery_and_producer_streams_have_zero_unmatched_records (test_paired_report.PairedReportTests.test_empty_discovery_and_producer_streams_have_zero_unmatched_records) ... ok
+test_empty_transformation_output_is_distinct_from_absent_output (test_paired_report.PairedReportTests.test_empty_transformation_output_is_distinct_from_absent_output) ... ok
+test_failed_discovery_source_and_unexpected_records_remain_accounted (test_paired_report.PairedReportTests.test_failed_discovery_source_and_unexpected_records_remain_accounted) ... ok
+test_fruit_files_overlap_ordinals_and_reordered_rows_keep_source_identity (test_paired_report.PairedReportTests.test_fruit_files_overlap_ordinals_and_reordered_rows_keep_source_identity) ... ok
+test_invalid_whole_stream_is_side_specific_unavailable (test_paired_report.PairedReportTests.test_invalid_whole_stream_is_side_specific_unavailable) ... ok
+test_literal_operator_input_must_match_converted_fixture_bytes (test_paired_report.PairedReportTests.test_literal_operator_input_must_match_converted_fixture_bytes) ... ok
+test_missing_expectation_keeps_measured_empty_output_comparable (test_paired_report.PairedReportTests.test_missing_expectation_keeps_measured_empty_output_comparable) ... ok
+test_missing_truncated_and_source_mismatched_records_fail_closed (test_paired_report.PairedReportTests.test_missing_truncated_and_source_mismatched_records_fail_closed) ... ok
+test_non_object_rows_are_preserved_as_invalid_not_missing (test_paired_report.PairedReportTests.test_non_object_rows_are_preserved_as_invalid_not_missing) ... ok
+test_operator_cstr_v2_projection_binds_conversion_version_and_bytes (test_paired_report.PairedReportTests.test_operator_cstr_v2_projection_binds_conversion_version_and_bytes) ... ok
+test_producer_operator_rows_accept_converted_bytes_and_literal_param (test_paired_report.PairedReportTests.test_producer_operator_rows_accept_converted_bytes_and_literal_param) ... ok
+test_registration_receipt_is_separate_complete_and_fail_closed (test_paired_report.PairedReportTests.test_registration_receipt_is_separate_complete_and_fail_closed) ... ok
+test_report_retains_detached_source_expectations_and_occurrence_order (test_paired_report.PairedReportTests.test_report_retains_detached_source_expectations_and_occurrence_order) ... ok
+test_side_attestation_missing_duplicate_stale_and_malformed (test_paired_report.PairedReportTests.test_side_attestation_missing_duplicate_stale_and_malformed) ... ok
+test_transform_expectation_denominator_is_source_bound_at_report_assembly (test_paired_report.PairedReportTests.test_transform_expectation_denominator_is_source_bound_at_report_assembly) ... ok
+test_truncated_prepared_jsonl_is_retained_as_unavailable_not_comparable (test_paired_report.PairedReportTests.test_truncated_prepared_jsonl_is_retained_as_unavailable_not_comparable) ... ok
+test_two_independently_attested_sides (test_paired_report.PairedReportTests.test_two_independently_attested_sides) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 1.773s
+
+OK
++ python3 verification/unit-replay/current_unit.py --output /tmp/unit-fresh/replay --rust target/debug/modsec-unit-replay --native-operators /tmp/unit-fresh/native-operators --native-transforms /tmp/unit-fresh/native-transforms
+{
+  "indexed_occurrences": 4336,
+  "categories": {
+    "operators": 3955,
+    "transformations": 381
+  },
+  "states": {
+    "paired": 4335,
+    "omitted": 1
+  },
+  "compatible": 4335,
+  "incompatible": 0,
+  "omissions": {
+    "unsupported_conversion:indeterminate_upstream_sscanf": 1
+  },
+  "assertions": {
+    "native": {
+      "boolean_assertion:pass": 3955,
+      "capture_assertion:not_declared": 3955,
+      "output_assertion:pass": 369,
+      "output_assertion:fail": 11
+    },
+    "rust": {
+      "boolean_assertion:pass": 3955,
+      "capture_assertion:not_declared": 3955,
+      "output_assertion:pass": 369,
+      "output_assertion:fail": 11
+    }
+  },
+  "unexpected_official": [
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 2
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 3
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 4
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 5
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 6
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 7
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 8
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 9
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 10
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 11
+    },
+    {
+      "category": "transformations",
+      "path": "transformations/phpArgsNames.json",
+      "ordinal": 12
+    }
+  ],
+  "internal_metadata": {
+    "not_declared": 3930,
+    "internal_metadata_not_read_or_asserted_by_upstream_unit_cc": 25,
+    "internal_not_asserted_by_upstream": 381
+  },
+  "full_UNIT_completed": false,
+  "scope": "Adapted ordinary public component observations only, not full section 5.3 engine compatibility",
+  "revision": "9df900cf54a44d87c28bbf39015fdd18e13bfc4f",
+  "observations_sha256": "fc90604c194fd7dda97138f71969f49ebf9cb9765c312296d71f61f66fcded4c"
+}
