@@ -7140,6 +7140,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// accepts exactly one chunk, not a streaming sequence. Off mode still applies
     /// append retention policy but requests no intervention and executes no rules.
     ///
+    /// # Example
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRequestBodyLimit 3\nSecRequestBodyLimitAction Reject\n")?;
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// let append = tx.submit_request_body(b"pear")?;
+    /// assert_eq!(append.intervention_status, Some(403));
+    /// assert_eq!(append.retained_len, 0);
+    /// // The host should stop here unless it intentionally elects to continue.
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
     /// # Errors
     /// Returns a typed attachment error if a body is already present, headers have
     /// not run, or processing has failed or advanced beyond body attachment.

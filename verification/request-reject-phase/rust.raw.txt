@@ -1,17 +1,12 @@
+    Blocking waiting for file lock on build directory
 warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
 warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
-    Finished `test` profile [unoptimized] target(s) in 0.05s
+    Finished `test` profile [unoptimized] target(s) in 7.08s
      Running tests/request_body_contracts.rs (target/debug/build/modsec/13709a442c2da0d7/out/request_body_contracts-13709a442c2da0d7)
 
 running 3 tests
-
-thread 'reject_submission::explicit_continuation_keeps_phase_rule_interventions' (5064) panicked at crates/modsec/tests/request_body_contracts/reject_submission.rs:120:5:
-assertion `left == right` failed
-  left: Continue
- right: Deny { status: 418, rule_id: 82795 }
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 test reject_submission::attachment_errors_and_legacy_combined_rejection_remain_distinct ... ok
-test reject_submission::explicit_continuation_keeps_phase_rule_interventions ... FAILED
+test reject_submission::explicit_continuation_keeps_phase_rule_interventions ... ok
 messages [RuleMessage { rule_id: 82791, message: Some("body phase inbound=0 error=0"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 82793, message: Some("later body=fruit empty= inbound=0 error=0"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 82794, message: Some("logging body=fruit"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] contexts [RuleMessageContext { transaction_id: 4, phase: 2, decision: Ordinary, status: None, origin: None }, RuleMessageContext { transaction_id: 4, phase: 3, decision: Ordinary, status: None, origin: None }, RuleMessageContext { transaction_id: 4, phase: 5, decision: Ordinary, status: None, origin: None }]
 messages [RuleMessage { rule_id: 82791, message: Some("body phase inbound=0 error=0"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 82793, message: Some("later body=fruit empty= inbound=0 error=0"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 82794, message: Some("logging body=fruit"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] contexts [RuleMessageContext { transaction_id: 6, phase: 2, decision: Ordinary, status: None, origin: None }, RuleMessageContext { transaction_id: 6, phase: 3, decision: Ordinary, status: None, origin: None }, RuleMessageContext { transaction_id: 6, phase: 5, decision: Ordinary, status: None, origin: None }]
 messages [RuleMessage { rule_id: 82791, message: Some("body phase inbound=1 error=0"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 82792, message: Some("empty body"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 82793, message: Some("later body=fruit empty=fruit inbound=1 error=0"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 82794, message: Some("logging body=fruit"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] contexts [RuleMessageContext { transaction_id: 8, phase: 2, decision: Ordinary, status: None, origin: None }, RuleMessageContext { transaction_id: 8, phase: 2, decision: Ordinary, status: None, origin: None }, RuleMessageContext { transaction_id: 8, phase: 3, decision: Ordinary, status: None, origin: None }, RuleMessageContext { transaction_id: 8, phase: 5, decision: Ordinary, status: None, origin: None }]
@@ -21,11 +16,5 @@ messages [RuleMessage { rule_id: 82791, message: Some("body phase inbound=1 erro
 messages [] contexts []
 test reject_submission::explicit_submission_separates_host_rejection_from_optional_phase_execution ... ok
 
-failures:
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.02s
 
-failures:
-    reject_submission::explicit_continuation_keeps_phase_rule_interventions
-
-test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.01s
-
-error: test failed, to rerun pass `-p modsec --test request_body_contracts`
