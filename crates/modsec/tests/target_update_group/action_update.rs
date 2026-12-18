@@ -1970,3 +1970,46 @@ fn active_redirect_same_rule_order_matches_native_public_api() {
         }
     }
 }
+
+#[test]
+fn declared_redirect_macro_expansion_composes_with_retained_messages() {
+    use modsec::Outcome;
+
+    // Integration control for main's declared-destination expansion and the
+    // deferred retention path. Destinations are inert host metadata only.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:288641,phase:1,redirect:'/fruit/%{MATCHED_VAR}/%{TX.fruit}',status:307,nolog,auditlog,msg:'fruit-%{TX.fruit}',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.fruit=pear\"\n",
+        "SecAction \"id:288642,phase:1,pass,log,msg:'after'\"\n",
+    )).unwrap();
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        let outcome = tx.process_request_headers().unwrap();
+        if method == "GET" {
+            assert_eq!(
+                outcome,
+                Outcome::Redirect {
+                    status: 307,
+                    rule_id: 288641,
+                    path: "/fruit/GET/pear".to_owned(),
+                }
+            );
+            assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+            assert!(tx.messages().is_empty());
+            let messages = tx.retained_messages();
+            assert_eq!(messages.len(), 1);
+            assert_eq!(messages[0].message.as_deref(), Some("fruit-pear"));
+            assert_eq!(messages[0].logdata.as_deref(), Some("REQUEST_METHOD=GET"));
+            assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+            // Contexts describe the legacy logged view, not audit-only retention.
+            assert!(tx.message_contexts().is_empty());
+            assert!(!tx.message_visibility().next().unwrap().1.server_log);
+        } else {
+            assert_eq!(outcome, Outcome::Continue);
+            assert_eq!(tx.tx_get("fruit").unwrap(), None);
+            assert_eq!(tx.retained_messages().len(), 1);
+            assert_eq!(tx.retained_messages()[0].rule_id, 288642);
+            assert_eq!(tx.retained_message_is_disruptive(0), Some(false));
+        }
+    }
+}
