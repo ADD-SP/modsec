@@ -82,5 +82,8 @@ mod debug_prelude_load;
 #[path = "message_logging/ordinary_args_singular.rs"]
 mod ordinary_args_singular;
 
+#[path = "message_logging/ordinary_key_spelling.rs"]
+mod ordinary_key_spelling;
+
 #[path = "phase_diagnostics/memory_garden.rs"]
 mod memory_garden;
