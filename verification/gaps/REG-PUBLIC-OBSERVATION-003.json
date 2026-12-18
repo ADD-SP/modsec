@@ -290,5 +290,16 @@
       }
     },
     "remaining": "Server-error rendering unavailable; semantic full audit normalization absent; 772 originals unexecuted in this slice; no Gap closure"
+  },
+  "follow_up_T2907": {
+    "gap_id": "REG-ACTUAL-AUDIT-RECORD-004",
+    "status": "open",
+    "baseline_sha": "72a6711b58d7353cdafdbf7d7ab3dac61b101c69",
+    "integrated_base": "e004aee19701ef9de863d23c588474fc4e8ffa43",
+    "root_cause": "Native Serial and shared text validation exclude request_headers_intervened, rejecting all six selected phase-one-denied records before selected facts are read. Separate unmasked F request-vs-response protocol discrepancy and REG host protocol projection repaired.",
+    "scope": "Native Serial only; legacy text/JSON intervention guards unchanged; H unsupported explanation/provenance remains outstanding",
+    "evidence": "verification/audit-record-availability/REPORT.md",
+    "independent_retest": "pending; author evidence only",
+    "fix_sha": null
   }
 }
