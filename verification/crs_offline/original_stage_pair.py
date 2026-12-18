@@ -483,6 +483,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                          "dispatch": "executed_but_observation_unavailable",
                          "holds": detail["hold_reasons"] + ["complete stored-channel trace unavailable"]}
                         for detail in details]
+    crs_root = source_root.parents[2] if source_root.parts[-3:] == ("tests", "regression", "tests") else source_root
     result = {"schema": "crs-original-stage-pair/1",
         "manifest": {"path": str(manifest_path), "sha256": hashlib.sha256(manifest_bytes).hexdigest(),
                      "expected_sha256": INVENTORY_SHA256},
@@ -510,7 +511,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                                                           for row in observations),
         "fully_observed_original_stage_count": sum(row.get("evidence_complete") is True
                                                    for row in observations),
-        "source_provenance": inspect_crs_source(source_root),
+        "source_provenance": inspect_crs_source(crs_root),
         "pair_report": pair}
     report_path = output / "original-stage-pair.json"
     report_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
