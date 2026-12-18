@@ -70,3 +70,24 @@ debug-level 断言，T-2656 没有修改该行为。合并后 254 项 message_lo
 本地 Git bundle 检出该精确合并 SHA，工作区干净，不使用预热或共享 sccache，
 锁定构建受影响 crate 通过；完整日志制品：
 61b38652-2a9d-4fe4-a880-1862b3a0f7a3。随后仅更新文档，不改变已测源码。
+
+## 实际合并冲突的解决（2026-12-18）
+
+GitHub 因实际冲突拒绝合并此前已获批准的 head 后，已合入主线
+c55a45ed62fbd589c927dbda9f6dbe2d0707fcea，合并检查点为
+c10db92cd38697645c25cbc6f842dc5bb22588ed。唯一冲突是
+matched_vars_names_message.rs 中相邻新增的测试；保留了复数 TX 顺序回归及
+主线原始查询模式/消息目标回归，分别保留测试标记。生产代码自动合并保留两条
+投影条件。相对此主线，生产差异仍仅为 request_headers 中的
+ordinary_tx_projection 及其条件；上述 §6.4 清单与可达性对该差异不变，
+不代表新 head 已通过独立安全核验。
+
+上述精确检查点的 job-0000000000004727 使用前述命令全部通过：
+message_logging 265 项、label_semantics tx_ 65 项、§2.1 1 项；
+nightly fmt 和锁定依赖的 modsec 全目标 Clippy 均通过。完整日志制品：
+aafcd217-a4b2-4384-b991-c9d616c7fadc。
+另一个 clean=true 容器（无预热/共享 sccache）通过本地 Git bundle 检出精确
+检查点，工作区干净，cargo build -p modsec --locked 通过；版本、环境及完整
+构建日志制品：1f02a418-81aa-4d03-845f-fd08a7e74d15。
+PR 差异未改变依赖或 unsafe 契约。随后仅更新此双语报告；请求增量独立审查和
+新 head 的独立安全核验，Gap 独立复验仍待完成。

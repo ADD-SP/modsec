@@ -101,3 +101,27 @@ checked out that exact merged SHA with clean status, and built the locked affect
 crate without preheating/shared sccache. Full log:
 artifact 61b38652-2a9d-4fe4-a880-1862b3a0f7a3.
 The subsequent documentation-only update does not change tested sources.
+
+## Actual merge-conflict resolution (2026-12-18)
+
+After GitHub rejected the approved prior head with an actual merge conflict,
+merged main c55a45ed62fbd589c927dbda9f6dbe2d0707fcea at
+c10db92cd38697645c25cbc6f842dc5bb22588ed. The sole conflict was adjacent new
+tests in matched_vars_names_message.rs: preserved both the plural TX ordering
+regression and main's original-query-pattern/message-target regressions as
+separate tests. Production auto-merge preserves both projection conditions.
+Against this main, the production PR diff remains only ordinary_tx_projection
+and its condition in request_headers; the Section 6.4 inventory/reachability
+above is unchanged for this delta, not independent clearance for the new head.
+
+At that exact merge checkpoint, job-0000000000004727 passed the same commands
+listed above: message_logging **265 passed**, label_semantics tx_ **65 passed**,
+section-2.1 **1 passed**, nightly fmt and locked all-target modsec Clippy passed.
+Full log artifact: aafcd217-a4b2-4384-b991-c9d616c7fadc.
+A fresh clean=true container (no preheat/shared sccache) fetched a local Git
+bundle, checked out the exact checkpoint with clean status and successfully ran
+cargo build -p modsec --locked. Full revision/environment/build log artifact:
+1f02a418-81aa-4d03-845f-fd08a7e74d15.
+No dependencies or unsafe contracts changed in the PR delta. This subsequent
+bilingual report update is documentation-only. Independent incremental review
+and exact-new-head safety assessment are requested; Gap verification stays pending.
