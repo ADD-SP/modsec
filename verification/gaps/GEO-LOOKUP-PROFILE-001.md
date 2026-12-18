@@ -170,3 +170,31 @@ measured ordinary scope. Multiple successful lookups/duplicate accumulation,
 malformed patterns, backend/reload behavior and other exclusions in the new
 README remain open. #1345 ARGS-only metadata coordination is recorded there;
 no unrelated backend/reload issue is closed by this work.
+
+## Legacy GeoIP City Rev1 fields (OPEN pending independent confirmation)
+
+The existing configured-backend gap includes a missing local legacy GeoIP City
+path. T-3221 REG projection records identify cases whose native configuration
+uses `SecGeoLookupDb test-cases/data/geo/GeoIPCity.dat`; the pre-change Rust
+result was load rejection, so no public rule evaluation occurred. The REG
+projection's expected strings are debug-log assertions and do not, by
+themselves, establish transaction behavior for every field.
+
+PR #1557 (related to, but not importing history from, #1548) adds local GeoIP
+City Rev1 support for COUNTRY_CODE3, REGION, AREA_CODE and DMA_CODE in addition
+to the prior MaxMind-backed fields. No database fixture is vendored. Its
+regression uses only Appendix A's installed file at
+`/opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat`, verifies the
+documented SHA-256 before use, and applies ordinary rules to projected fields,
+coordinates, an unmapped-address miss, and shared concurrent transactions.
+PR head `304b3c859e7856c724668012a94b83e336fc2186` has two independent reviews
+and dedicated §6.4 evidence; review/test evidence is scoped and does not claim
+full v3.0.17 parity.
+
+The implementation omits zero latitude/longitude, area_code and dma_code
+values, matching the nonzero guards in pristine v3.0.17 `geo_lookup.cc`. The
+fixture tests nonzero values; an all-zero record was unavailable. Backend
+selection when optional components are absent, country-only/other legacy
+database variants, unknown-region fallback, malformed records, reload
+semantics, and complete public audit/debug output parity remain OPEN/HELD.
+This entry records a bounded implementation and evidence, not gap closure.
