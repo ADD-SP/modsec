@@ -112,3 +112,26 @@ fn malformed_id_controls_report_load_errors() {
         }
     }
 }
+
+#[test]
+fn scalar_and_tx_targets_are_filtered_before_their_operators() {
+    for (control, target) in [
+        ("ruleRemoveTargetById=82;REQUEST_METHOD", "REQUEST_METHOD"),
+        (
+            "ruleRemoveTargetByTag=fruit-tag;REQUEST_METHOD",
+            "REQUEST_METHOD",
+        ),
+        ("ruleRemoveTargetById=82;TX:fruit", "TX:fruit"),
+        ("ruleRemoveTargetByTag=fruit-tag;TX:fruit", "TX:fruit"),
+        ("ruleRemoveTargetById=82;TX:fruit", "TX"),
+    ] {
+        let source = format!(
+            r#"SecRuleEngine On
+SecAction "id:81,phase:1,pass,nolog,setvar:tx.fruit=pear,ctl:{control}"
+SecRule {target} "@streq pear" "id:82,phase:1,pass,log,tag:fruit-tag"
+SecRule TX:fruit "@streq pear" "id:83,phase:1,pass,log"
+"#
+        );
+        assert_eq!(ids(&source, b"/", b"pear"), [83], "{control} {target}");
+    }
+}
