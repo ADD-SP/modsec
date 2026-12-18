@@ -496,9 +496,10 @@ fn validate_retained_text(
         // A keyed selector requires a non-empty member. Native compilation
         // rejects malformed known-family references (for example
         // REQUEST_HEADERS.) instead of deferring them to transaction time.
-        if variable
-            .split_once(['.', ':'])
-            .is_some_and(|(_, member)| member.is_empty())
+        if family.eq_ignore_ascii_case("REQUEST_HEADERS")
+            && variable
+                .split_once(['.', ':'])
+                .is_some_and(|(_, member)| member.is_empty())
         {
             return Err(LoadError::new(line, "macro selector member cannot be empty"));
         }
