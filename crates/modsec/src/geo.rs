@@ -33,6 +33,8 @@ struct Field {
 #[repr(C)]
 struct ResultData {
     text: [Field; 5],
+    // Backing storage for strings copied out of legacy GeoIPRecord objects.
+    text_storage: [[u8; 256]; 5],
     coordinates: [f64; 2],
     coordinate_mask: u32,
 }
@@ -120,6 +122,7 @@ impl GeoDatabase {
                 data: std::ptr::null(),
                 len: 0,
             }; 5],
+            text_storage: [[0; 256]; 5],
             coordinates: [0.0; 2],
             coordinate_mask: 0,
         };

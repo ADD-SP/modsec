@@ -26,6 +26,7 @@ fn severity_number(severity: modsec::Severity) -> i32 {
 fn transaction_error_type(error: &modsec::TransactionError) -> &'static str {
     use modsec::TransactionError;
     match error {
+        TransactionError::UploadedFile(..) => "TransactionError::UploadedFile",
         TransactionError::DebugLog(..) => "TransactionError::DebugLog",
         TransactionError::Geo(..) => "TransactionError::Geo",
         TransactionError::ConfiguredAudit(..) => "TransactionError::ConfiguredAudit",

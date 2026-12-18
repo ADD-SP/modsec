@@ -48,16 +48,26 @@ pub(crate) struct MultipartParse<'a> {
     /// Part headers (including their blank lines) plus non-file values.
     /// Boundary lines and the framing newline before each boundary are excluded.
     pub(crate) no_files_length: usize,
+    pub(crate) file_payloads: Vec<&'a [u8]>,
 }
 
 pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> MultipartParse<'a> {
     let mut data = ParsedMultipart::default();
     let mut no_files_length = 0;
-    let error = parse_into(body, content_type, &mut data, &mut no_files_length).err();
+    let mut file_payloads = Vec::new();
+    let error = parse_into(
+        body,
+        content_type,
+        &mut data,
+        &mut no_files_length,
+        &mut file_payloads,
+    )
+    .err();
     MultipartParse {
         data,
         error,
         no_files_length,
+        file_payloads,
     }
 }
 
@@ -66,6 +76,7 @@ fn parse_into<'a>(
     content_type: &[u8],
     parsed: &mut ParsedMultipart<'a>,
     no_files_length: &mut usize,
+    file_payloads: &mut Vec<&'a [u8]>,
 ) -> Result<(), MultipartError> {
     let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
     let strict_error =
@@ -154,6 +165,7 @@ fn parse_into<'a>(
             // Native finalization ignores parts with an empty field name.
         } else if headers.lines_contains(b"filename=") {
             if let Some(file_name) = disposition_filename(headers) {
+                file_payloads.push(&data[value_start..end]);
                 file_sizes.push((name.to_vec(), end - value_start));
                 file_metadata.push(UploadMetadata {
                     field_name: name,
