@@ -14,14 +14,15 @@ from typing import Any
 
 import yaml
 
+_MISSING = object()
+
 
 def canonical(value: Any) -> str:
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
 def field_result(left: Any, right: Any) -> dict[str, Any]:
-    missing = {"$missing": True}
-    if left == missing or right == missing:
+    if left is _MISSING or right is _MISSING:
         kind = "unknown"
     elif left == right:
         kind = "equal"
@@ -33,17 +34,21 @@ def field_result(left: Any, right: Any) -> dict[str, Any]:
         kind = "scalar_mismatch"
     else:
         kind = "value_mismatch"
-    return {"disposition": kind, "inventory": left, "source": right}
+    return {"disposition": kind, "inventory": _evidence_value(left), "source": _evidence_value(right)}
+
+
+def _evidence_value(value: Any) -> Any:
+    return {"present": False} if value is _MISSING else {"present": True, "value": value}
 
 
 def get_at(value: Any, *keys: Any) -> Any:
     for key in keys:
         if not isinstance(value, (dict, list)):
-            return {"$missing": True}
+            return _MISSING
         try:
             value = value[key]
         except (KeyError, IndexError, TypeError):
-            return {"$missing": True}
+            return _MISSING
     return value
 
 
@@ -70,6 +75,24 @@ def compare(identity_file: Path, inventory_paths: list[Path], root: Path) -> dic
             file_row = next((f for f in inv.get("files", []) if f.get("path") == name), None)
             inv_test = get_at(file_row, "tests", ordinal)
             inv_stage = get_at(inv_test, "stages", stage_no)
+            expected_test = {"path": name, "ordinal": ordinal, "sha256": digest}
+            expected_stage = {**expected_test, "stage_ordinal": stage_no}
+            identity_checks = {
+                "file": get_at(file_row, "identity") == {"path": name, "sha256": digest}
+                    and get_at(file_row, "sha256") == digest,
+                "test": get_at(inv_test, "identity") == expected_test
+                    and get_at(inv_test, "ordinal") == ordinal
+                    and get_at(inv_test, "source_sha256") == digest,
+                "stage": get_at(inv_stage, "identity") == expected_stage
+                    and get_at(inv_stage, "ordinal") == stage_no
+                    and get_at(inv_stage, "source_sha256") == digest,
+            }
+            if not all(identity_checks.values()):
+                evidence[f"inventory_{idx+1}"] = {
+                    "identity_checks": identity_checks,
+                    "disposition": "held_inventory_identity_mismatch",
+                }
+                continue
             fields = {
                 "rule_id": (get_at(inv_test, "rule_id"), doc.get("rule_id")),
                 "test_id": (get_at(inv_test, "test_id"), test.get("test_id")),
@@ -77,7 +100,11 @@ def compare(identity_file: Path, inventory_paths: list[Path], root: Path) -> dic
                 "expectation_present": (get_at(inv_stage, "expectation_present"), "output" in stage),
                 "expectation": (get_at(inv_stage, "expectation"), stage.get("output")),
             }
-            evidence[f"inventory_{idx+1}"] = {field: field_result(a, b) for field, (a, b) in fields.items()}
+            evidence[f"inventory_{idx+1}"] = {
+                "identity_checks": identity_checks,
+                "disposition": "comparable",
+                "fields": {field: field_result(a, b) for field, (a, b) in fields.items()},
+            }
         rows.append({"identity": ident, "source_sha256": source_hash,
                      "source_hash_matches_identity": source_hash == digest,
                      "evidence": evidence,
