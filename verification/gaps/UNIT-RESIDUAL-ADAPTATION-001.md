@@ -60,3 +60,18 @@ remains separately selectable. All 61 existing/new Python tests then passed,
 with real transformation clients and no skips, artifact
 `b7382d29-d09b-4d4b-963f-0984f0dee59a`. This changes command selection, not
 fixture semantics or dependencies. Keep all existing test entry points.
+
+## T-2844 fixed-main refresh (not closure)
+
+At `f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284`, fresh offline original
+component replay retains 3955 operators (3939 paired agreements, same 16 held)
+and 381 transformations (380 actual agreements, one indeterminate conversion).
+Eleven phpArgsNames pairs still fail both original expectations. The original
+base64Decode #5 now agrees and passes on both sides; the historical disagreement
+is superseded only for this fixed-version original. No production change here.
+See `verification/unit-inventory/RECONCILIATION.md` and `evidence/T2844/` there
+for exact original residuals, raw transport reauthentication and full-ledger hash.
+All 4336 original-harness registration states remain unknown; 4329 has no
+occurrence receipt and cannot justify seven omissions. Full official suite
+execution and independent confirmation remain open. Scope exclusions, adapter
+limitations, internal metadata and reference-harness defects are not passes.
