@@ -82,8 +82,7 @@ not overridden; no production dependency was added or upgraded.
 
 Re-executed native known answers: four cases pass (normal/denied × `1.0`/empty),
 actual record sizes 223/217/593/587 bytes. Missing argument and nonexistent-root
-fault controls each return 2, distinct from known-answer failure 1. Other final
-checks and original paired measurements will be appended after execution.
+fault controls each return 2, distinct from known-answer failure 1. The final checks and paired measurements follow.
 
 ## §6 scope and limits
 
@@ -98,3 +97,46 @@ proof. Regression matrix covers private-root Serial/Concurrent writes,
 idempotency, missing connection facts, prior-failure retention and unchanged
 selection/controls. Ordinary public serializer regressions retain boundary,
 missing-fact/error and legacy exclusion coverage.
+
+## Final author checks and original rerun
+
+`checks/final-checks.tar.gz` preserves commands, configuration/tool versions and
+individual outputs from job `job-0000000000005046` at
+`d41525360efaa86961cde946115cb017e4b915d3` (same production/test source as final head):
+
+| Check (all Cargo commands locked, offline, inherited flags) | Outcome |
+|---|---|
+| `cargo test -p modsec --test audit_harness --locked` | 86 passed |
+| `cargo test -p modsec --lib configured_tests --locked` | 13 passed |
+| `cargo test -p modsec-reference-regression-replay --locked` | 12 passed |
+| `cargo build --workspace --locked` | passed |
+| `cargo test --workspace --locked` (including §2.1) | passed |
+| `cargo clippy --workspace --all-targets --locked -- -D warnings` | passed |
+| `cargo +nightly fmt --all -- --check` | passed |
+| `python3 -m unittest discover -s verification/modsecurity-regression -p 'test_*.py'` | 67 passed |
+| `cargo llvm-cov -p modsec --test audit_harness --locked --summary-only` | passed; 30.55% total lines for this scoped suite |
+
+Coverage is a scoped measurement, not final-acceptance coverage. No low-coverage
+code was excluded. The first paired command in that archive did not execute:
+the log wrapper treated a slash in `paired.py` as a missing log subdirectory.
+This is an environment/harness failure, not a failed engine measurement.
+
+Corrected paired execution job `job-0000000000005051` passed at
+`5704c1c1de6cb5f644912950738d14032ff9d523`. `final-pairs.tar.gz` preserves
+its build output, all original inputs/hashes, raw frames, actual file bytes,
+errors, isolation and versions. `final-summary.json` indexes the eight selected
+originals; other inventory rows remain explicitly held/not run. Seven selected
+cases have nonempty actual files on both sides; `issue-2196.json#1` retains an
+existing empty file on both sides. All eight original audit predicates pass on
+both sides. The six formerly unavailable cases now produce records without
+serializer errors. The `action-ctl_audit_engine.json#1` control still reports
+`UnsupportedSection(C)` from the separate public serializer candidate; its actual
+configured file is present, nonempty and passes its predicate. These observations
+must not be conflated.
+
+Complete audit semantics remain held: H explanations, reference and source
+provenance differ; nondeterministic identifiers/timestamps are retained raw, not
+claimed equal. Server rendered text remains unavailable on this branch pending
+#1406. No full compatibility, §2.2 completion, independent verification or Gap
+closure is claimed. This PR repairs configured record availability and the
+measured protocol projection only.

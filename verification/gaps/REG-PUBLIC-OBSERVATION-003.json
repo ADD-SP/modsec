@@ -300,6 +300,10 @@
     "scope": "Native Serial only; legacy text/JSON intervention guards unchanged; H unsupported explanation/provenance remains outstanding",
     "evidence": "verification/audit-record-availability/REPORT.md",
     "independent_retest": "pending; author evidence only",
-    "fix_sha": null
+    "fix_sha": "d41525360efaa86961cde946115cb017e4b915d3",
+    "author_measurement_sha": "5704c1c1de6cb5f644912950738d14032ff9d523",
+    "author_results": "Eight unchanged ordinary audit predicates pass on both sides; six formerly unavailable configured records nonempty, no serializer errors; empty-file and separate UnsupportedSection(C) candidate controls retained. Full semantics held.",
+    "paired_evidence": "verification/audit-record-availability/final-pairs.tar.gz",
+    "summary": "verification/audit-record-availability/final-summary.json"
   }
 }
