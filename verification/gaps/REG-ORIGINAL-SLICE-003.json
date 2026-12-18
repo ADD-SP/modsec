@@ -205,7 +205,20 @@
       "related_gaps": [
         "REG-UPDATE-ACTION-MESSAGE-001",
         "REG-UPDATE-ACTION-REDIRECT-001"
-      ]
+      ],
+      "implementation": {
+        "task": "T-2886",
+        "fix_sha": "440e0391f1e41e07851a63679767cc4d0f7407ff",
+        "root_cause": "Active redirect returned before common message retention. Defer return until expanded metadata and disruptive retained facts are saved, without ordinary callback delivery or subsequent rules.",
+        "scope": "Ordinary active redirects, including pass-to-redirect updates; audit-only, silent, DetectionOnly, metadata and transaction isolation controls.",
+        "evidence": "verification/gaps/evidence/T2886/REPORT.md",
+        "regression": "crates/modsec/tests/target_update_group/action_update.rs::active_redirect_*",
+        "independent_retest": "pending; remain open until independent integrated retest",
+        "exclusions": [
+          "Existing TX destination macro admission difference REG-UPDATE-ACTION-REDIRECT-001",
+          "Complete audit/debug/error serialization and chained redirects"
+        ]
+      }
     }
   ],
   "residual_index": "verification/modsecurity-regression/evidence/T2809/residuals.json",
