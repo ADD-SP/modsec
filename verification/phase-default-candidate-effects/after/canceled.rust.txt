@@ -1,0 +1,354 @@
+LOAD	1
+TX	0	GET
+CONNECTION	Ok(Continue)
+S	292011	73656c656374696f6e2d6d61706c65
+S	292014	61667465722d6365646172
+R	1	Ok(Continue)
+D	1	0	200	
+SNAP	1
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+R	2	Ok(Continue)
+D	2	0	200	
+SNAP	2
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+S	292016	726573706f6e73652d68656164657273
+R	3	Ok(Continue)
+D	3	0	200	
+SNAP	3
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+M	2	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 1, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+S	292017	726573706f6e73652d626f6479
+R	4	Ok(Continue)
+D	4	0	200	
+SNAP	4
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+M	2	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d				0	0	0
+M	3	292017	726573706f6e73652d626f6479	73656c65637465643d6d61706c65				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 1, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 1, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292017, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+S	292018	66696e616c
+R	5	Ok(Continue)
+D	5	0	200	
+SNAP	5
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+M	2	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d				0	0	0
+M	3	292017	726573706f6e73652d626f6479	73656c65637465643d6d61706c65				0	0	0
+M	4	292018	66696e616c	726f7574653d63656461723b61667465723d7365656e3b626f64793d3b69703d				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 1, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 1, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }, RuleMessageContext { transaction_id: 1, phase: 5, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 19 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292017, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292018, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+SNAP	readback
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+M	2	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d				0	0	0
+M	3	292017	726573706f6e73652d626f6479	73656c65637465643d6d61706c65				0	0	0
+M	4	292018	66696e616c	726f7574653d63656461723b61667465723d7365656e3b626f64793d3b69703d				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 1, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 1, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }, RuleMessageContext { transaction_id: 1, phase: 5, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 19 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292017, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292018, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+RUST_AUDIT	Some(false)
+RUST_AUDIT_MESSAGES	None
+RUST_AUDIT_SERIALIZE	Ok(None)
+TX	1	POST
+CONNECTION	Ok(Continue)
+S	292011	73656c656374696f6e2d6d61706c65
+S	292014	61667465722d6365646172
+R	1	Ok(Continue)
+D	1	0	200	
+SNAP	1
+T	route	6365646172
+T	steps	35
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	7265616479
+T	order	77696c6c6f77
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292013	64697370617463682d6365646172	73656c65637465643d6d61706c653b636170747572653d6d61706c653b6f726465723d77696c6c6f773b73746570733d34	726f7574652d6365646172,726f7574652d6365646172	3233	646973706174636832393230	5	1	0
+M	2	292014	61667465722d6365646172	72656164793d7265616479				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: CanceledRedirect, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 14 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292013, RuleMessageVisibility { server_log: false, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+APPEND	RequestBodySubmission { append_succeeded: true, intervention_status: None, retained_len: 5 }
+APPEND	RequestBodySubmission { append_succeeded: true, intervention_status: None, retained_len: 12 }
+S	292015	626f64792d6e6f7465
+R	2	Ok(Continue)
+D	2	0	200	
+SNAP	2
+T	route	6365646172
+T	steps	35
+T	selected	6d61706c65
+T	0	6a756e69706572
+T	1	6a756e69706572
+T	ready	7265616479
+T	order	77696c6c6f77
+T	after	7365656e
+T	body	6a756e69706572
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292013	64697370617463682d6365646172	73656c65637465643d6d61706c653b636170747572653d6d61706c653b6f726465723d77696c6c6f773b73746570733d34	726f7574652d6365646172,726f7574652d6365646172	3233	646973706174636832393230	5	1	0
+M	2	292014	61667465722d6365646172	72656164793d7265616479				0	0	0
+M	3	292015	626f64792d6e6f7465	626f64793d6a756e697065723b69703d626f64792d6e6f7465				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: CanceledRedirect, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 14 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 2, phase: 2, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 16 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292013, RuleMessageVisibility { server_log: false, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292015, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+S	292016	726573706f6e73652d68656164657273
+R	3	Ok(Continue)
+D	3	0	200	
+SNAP	3
+T	route	6365646172
+T	steps	35
+T	selected	6d61706c65
+T	0	6a756e69706572
+T	1	6a756e69706572
+T	ready	7265616479
+T	order	77696c6c6f77
+T	after	7365656e
+T	body	6a756e69706572
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292013	64697370617463682d6365646172	73656c65637465643d6d61706c653b636170747572653d6d61706c653b6f726465723d77696c6c6f773b73746570733d34	726f7574652d6365646172,726f7574652d6365646172	3233	646973706174636832393230	5	1	0
+M	2	292014	61667465722d6365646172	72656164793d7265616479				0	0	0
+M	3	292015	626f64792d6e6f7465	626f64793d6a756e697065723b69703d626f64792d6e6f7465				0	0	0
+M	4	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d6a756e69706572				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: CanceledRedirect, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 14 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 2, phase: 2, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 16 }) }, RuleMessageContext { transaction_id: 2, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292013, RuleMessageVisibility { server_log: false, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292015, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+S	292017	726573706f6e73652d626f6479
+R	4	Ok(Continue)
+D	4	0	200	
+SNAP	4
+T	route	6365646172
+T	steps	35
+T	selected	6d61706c65
+T	0	6a756e69706572
+T	1	6a756e69706572
+T	ready	7265616479
+T	order	77696c6c6f77
+T	after	7365656e
+T	body	6a756e69706572
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292013	64697370617463682d6365646172	73656c65637465643d6d61706c653b636170747572653d6d61706c653b6f726465723d77696c6c6f773b73746570733d34	726f7574652d6365646172,726f7574652d6365646172	3233	646973706174636832393230	5	1	0
+M	2	292014	61667465722d6365646172	72656164793d7265616479				0	0	0
+M	3	292015	626f64792d6e6f7465	626f64793d6a756e697065723b69703d626f64792d6e6f7465				0	0	0
+M	4	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d6a756e69706572				0	0	0
+M	5	292017	726573706f6e73652d626f6479	73656c65637465643d6d61706c65				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: CanceledRedirect, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 14 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 2, phase: 2, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 16 }) }, RuleMessageContext { transaction_id: 2, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 2, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292013, RuleMessageVisibility { server_log: false, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292015, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292017, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+S	292018	66696e616c
+R	5	Ok(Continue)
+D	5	0	200	
+SNAP	5
+T	route	6365646172
+T	steps	35
+T	selected	6d61706c65
+T	0	6a756e69706572
+T	1	6a756e69706572
+T	ready	7265616479
+T	order	77696c6c6f77
+T	after	7365656e
+T	body	6a756e69706572
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292013	64697370617463682d6365646172	73656c65637465643d6d61706c653b636170747572653d6d61706c653b6f726465723d77696c6c6f773b73746570733d34	726f7574652d6365646172,726f7574652d6365646172	3233	646973706174636832393230	5	1	0
+M	2	292014	61667465722d6365646172	72656164793d7265616479				0	0	0
+M	3	292015	626f64792d6e6f7465	626f64793d6a756e697065723b69703d626f64792d6e6f7465				0	0	0
+M	4	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d6a756e69706572				0	0	0
+M	5	292017	726573706f6e73652d626f6479	73656c65637465643d6d61706c65				0	0	0
+M	6	292018	66696e616c	726f7574653d63656461723b61667465723d7365656e3b626f64793d6a756e697065723b69703d626f64792d6e6f7465				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: CanceledRedirect, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 14 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 2, phase: 2, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 16 }) }, RuleMessageContext { transaction_id: 2, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 2, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }, RuleMessageContext { transaction_id: 2, phase: 5, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 19 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292013, RuleMessageVisibility { server_log: false, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292015, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292017, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292018, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+SNAP	readback
+T	route	6365646172
+T	steps	35
+T	selected	6d61706c65
+T	0	6a756e69706572
+T	1	6a756e69706572
+T	ready	7265616479
+T	order	77696c6c6f77
+T	after	7365656e
+T	body	6a756e69706572
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292013	64697370617463682d6365646172	73656c65637465643d6d61706c653b636170747572653d6d61706c653b6f726465723d77696c6c6f773b73746570733d34	726f7574652d6365646172,726f7574652d6365646172	3233	646973706174636832393230	5	1	0
+M	2	292014	61667465722d6365646172	72656164793d7265616479				0	0	0
+M	3	292015	626f64792d6e6f7465	626f64793d6a756e697065723b69703d626f64792d6e6f7465				0	0	0
+M	4	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d6a756e69706572				0	0	0
+M	5	292017	726573706f6e73652d626f6479	73656c65637465643d6d61706c65				0	0	0
+M	6	292018	66696e616c	726f7574653d63656461723b61667465723d7365656e3b626f64793d6a756e697065723b69703d626f64792d6e6f7465				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: CanceledRedirect, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 14 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 2, phase: 2, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 16 }) }, RuleMessageContext { transaction_id: 2, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 2, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }, RuleMessageContext { transaction_id: 2, phase: 5, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 19 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292013, RuleMessageVisibility { server_log: false, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292015, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292017, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292018, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+RUST_AUDIT	Some(true)
+RUST_AUDIT_MESSAGES	Some(FinalizedAuditMessages { selected: true, messages: Some([RuleMessage { rule_id: 292011, message: Some("selection-maple"), logdata: Some("ARGS:notice=maple"), tags: ["reading"], version: Some("local2920"), revision: Some("12"), severity: Some(Info), accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 292013, message: Some("dispatch-cedar"), logdata: Some("selected=maple;capture=maple;order=willow;steps=4"), tags: ["route-cedar", "route-cedar"], version: Some("dispatch2920"), revision: Some("23"), severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 292014, message: Some("after-cedar"), logdata: Some("ready=ready"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 292015, message: Some("body-note"), logdata: Some("body=juniper;ip=body-note"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 292016, message: Some("response-headers"), logdata: Some("after=seen;body=juniper"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 292017, message: Some("response-body"), logdata: Some("selected=maple"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 292018, message: Some("final"), logdata: Some("route=cedar;after=seen;body=juniper;ip=body-note"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]), contexts: Some([RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: CanceledRedirect, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 14 }) }, RuleMessageContext { transaction_id: 2, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 2, phase: 2, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 16 }) }, RuleMessageContext { transaction_id: 2, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 2, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }, RuleMessageContext { transaction_id: 2, phase: 5, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 19 }) }]), text_bytes: Some([Some([115, 101, 108, 101, 99, 116, 105, 111, 110, 45, 109, 97, 112, 108, 101]), Some([100, 105, 115, 112, 97, 116, 99, 104, 45, 99, 101, 100, 97, 114]), Some([97, 102, 116, 101, 114, 45, 99, 101, 100, 97, 114]), Some([98, 111, 100, 121, 45, 110, 111, 116, 101]), Some([114, 101, 115, 112, 111, 110, 115, 101, 45, 104, 101, 97, 100, 101, 114, 115]), Some([114, 101, 115, 112, 111, 110, 115, 101, 45, 98, 111, 100, 121]), Some([102, 105, 110, 97, 108])]), tag_bytes: Some([Some([[114, 101, 97, 100, 105, 110, 103]]), Some([[114, 111, 117, 116, 101, 45, 99, 101, 100, 97, 114], [114, 111, 117, 116, 101, 45, 99, 101, 100, 97, 114]]), Some([]), Some([]), Some([]), Some([]), Some([])]), logdata_bytes: Some([Some([65, 82, 71, 83, 58, 110, 111, 116, 105, 99, 101, 61, 109, 97, 112, 108, 101]), Some([115, 101, 108, 101, 99, 116, 101, 100, 61, 109, 97, 112, 108, 101, 59, 99, 97, 112, 116, 117, 114, 101, 61, 109, 97, 112, 108, 101, 59, 111, 114, 100, 101, 114, 61, 119, 105, 108, 108, 111, 119, 59, 115, 116, 101, 112, 115, 61, 52]), Some([114, 101, 97, 100, 121, 61, 114, 101, 97, 100, 121]), Some([98, 111, 100, 121, 61, 106, 117, 110, 105, 112, 101, 114, 59, 105, 112, 61, 98, 111, 100, 121, 45, 110, 111, 116, 101]), Some([97, 102, 116, 101, 114, 61, 115, 101, 101, 110, 59, 98, 111, 100, 121, 61, 106, 117, 110, 105, 112, 101, 114]), Some([115, 101, 108, 101, 99, 116, 101, 100, 61, 109, 97, 112, 108, 101]), Some([114, 111, 117, 116, 101, 61, 99, 101, 100, 97, 114, 59, 97, 102, 116, 101, 114, 61, 115, 101, 101, 110, 59, 98, 111, 100, 121, 61, 106, 117, 110, 105, 112, 101, 114, 59, 105, 112, 61, 98, 111, 100, 121, 45, 110, 111, 116, 101])]) })
+RUST_AUDIT_SERIALIZE	Ok(Some("2d2d7478312d412d2d0a32303236313231382d31323030303020747831203132372e302e302e31203132333435203132372e302e302e3120383038300a504f5354202f6c6962726172793f6e6f746963653d6d61706c65264e4f544943453d626972636820485454502f312e310a486f73743a206c6f63616c2e696e76616c69640a436f6e74656e742d547970653a206170706c69636174696f6e2f782d7777772d666f726d2d75726c656e636f6465640a436f6e74656e742d4c656e6774683a2031320a0a485454502f312e31203230300a436f6e74656e742d547970653a20746578742f706c61696e0a0a2d2d7478312d482d2d0a4d6f6453656375726974793a205761726e696e672e20205b66696c6520222f746d702f54323932302f696e707574732f63616e63656c65642e636f6e66225d205b6c696e6520223132225d205b69642022323932303131225d205b72657620223132225d205b6d7367202273656c656374696f6e2d6d61706c65225d205b646174612022415247533a6e6f746963653d6d61706c65225d205b7365766572697479202236225d205b76657220226c6f63616c32393230225d205b6d61747572697479202230225d205b6163637572616379202230225d205b746167202272656164696e67225d205b686f73746e616d6520223132372e302e302e31225d205b75726920222f6c696272617279225d205b756e697175655f69642022747831225d205b7265662022225d0a4d6f6453656375726974793a204163636573732064656e696564207769746820636f646520323030202870686173652031292e204d61746368656420224f70657261746f722060537472457127207769746820706172616d657465722060504f53542720616761696e7374207661726961626c652060524551554553545f4d4554484f4427202856616c75653a2060504f5354272029205b66696c6520222f746d702f54323932302f696e707574732f63616e63656c65642e636f6e66225d205b6c696e6520223134225d205b69642022323932303133225d205b72657620223233225d205b6d7367202264697370617463682d6365646172225d205b64617461202273656c65637465643d6d61706c653b636170747572653d6d61706c653b6f726465723d77696c6c6f773b73746570733d34225d205b7365766572697479202235225d205b7665722022646973706174636832393230225d205b6d61747572697479202230225d205b6163637572616379202230225d205b7461672022726f7574652d6365646172225d205b7461672022726f7574652d6365646172225d205b686f73746e616d6520223132372e302e302e31225d205b75726920222f6c696272617279225d205b756e697175655f69642022747831225d205b726566202276302c34225d0a4d6f6453656375726974793a205761726e696e672e20205b66696c6520222f746d702f54323932302f696e707574732f63616e63656c65642e636f6e66225d205b6c696e6520223135225d205b69642022323932303134225d205b7265762022225d205b6d7367202261667465722d6365646172225d205b64617461202272656164793d7265616479225d205b7365766572697479202230225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b686f73746e616d6520223132372e302e302e31225d205b75726920222f6c696272617279225d205b756e697175655f69642022747831225d205b7265662022225d0a4d6f6453656375726974793a205761726e696e672e20205b66696c6520222f746d702f54323932302f696e707574732f63616e63656c65642e636f6e66225d205b6c696e6520223136225d205b69642022323932303135225d205b7265762022225d205b6d73672022626f64792d6e6f7465225d205b646174612022626f64793d6a756e697065723b69703d626f64792d6e6f7465225d205b7365766572697479202230225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b686f73746e616d6520223132372e302e302e31225d205b75726920222f6c696272617279225d205b756e697175655f69642022747831225d205b7265662022225d0a4d6f6453656375726974793a205761726e696e672e20205b66696c6520222f746d702f54323932302f696e707574732f63616e63656c65642e636f6e66225d205b6c696e6520223137225d205b69642022323932303136225d205b7265762022225d205b6d73672022726573706f6e73652d68656164657273225d205b64617461202261667465723d7365656e3b626f64793d6a756e69706572225d205b7365766572697479202230225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b686f73746e616d6520223132372e302e302e31225d205b75726920222f6c696272617279225d205b756e697175655f69642022747831225d205b7265662022225d0a4d6f6453656375726974793a205761726e696e672e20205b66696c6520222f746d702f54323932302f696e707574732f63616e63656c65642e636f6e66225d205b6c696e6520223138225d205b69642022323932303137225d205b7265762022225d205b6d73672022726573706f6e73652d626f6479225d205b64617461202273656c65637465643d6d61706c65225d205b7365766572697479202230225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b686f73746e616d6520223132372e302e302e31225d205b75726920222f6c696272617279225d205b756e697175655f69642022747831225d205b7265662022225d0a4d6f6453656375726974793a205761726e696e672e20205b66696c6520222f746d702f54323932302f696e707574732f63616e63656c65642e636f6e66225d205b6c696e6520223139225d205b69642022323932303138225d205b7265762022225d205b6d7367202266696e616c225d205b646174612022726f7574653d63656461723b61667465723d7365656e3b626f64793d6a756e697065723b69703d626f64792d6e6f7465225d205b7365766572697479202230225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b686f73746e616d6520223132372e302e302e31225d205b75726920222f6c696272617279225d205b756e697175655f69642022747831225d205b7265662022225d0a0a2d2d7478312d5a2d2d0a"))
+TX	2	GET
+CONNECTION	Ok(Continue)
+S	292011	73656c656374696f6e2d6d61706c65
+S	292014	61667465722d6365646172
+R	1	Ok(Continue)
+D	1	0	200	
+SNAP	1
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+R	2	Ok(Continue)
+D	2	0	200	
+SNAP	2
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+S	292016	726573706f6e73652d68656164657273
+R	3	Ok(Continue)
+D	3	0	200	
+SNAP	3
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+M	2	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 3, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+S	292017	726573706f6e73652d626f6479
+R	4	Ok(Continue)
+D	4	0	200	
+SNAP	4
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+M	2	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d				0	0	0
+M	3	292017	726573706f6e73652d626f6479	73656c65637465643d6d61706c65				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 3, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 3, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292017, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+S	292018	66696e616c
+R	5	Ok(Continue)
+D	5	0	200	
+SNAP	5
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+M	2	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d				0	0	0
+M	3	292017	726573706f6e73652d626f6479	73656c65637465643d6d61706c65				0	0	0
+M	4	292018	66696e616c	726f7574653d63656461723b61667465723d7365656e3b626f64793d3b69703d626f64792d6e6f7465				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 3, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 3, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }, RuleMessageContext { transaction_id: 3, phase: 5, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 19 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292017, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292018, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+SNAP	readback
+T	route	6365646172
+T	steps	33
+T	selected	6d61706c65
+T	0	6d61706c65
+T	1	6d61706c65
+T	ready	-
+T	order	-
+T	after	7365656e
+T	body	-
+M	0	292011	73656c656374696f6e2d6d61706c65	415247533a6e6f746963653d6d61706c65	72656164696e67	3132	6c6f63616c32393230	6	0	0
+M	1	292014	61667465722d6365646172	72656164793d				0	0	0
+M	2	292016	726573706f6e73652d68656164657273	61667465723d7365656e3b626f64793d				0	0	0
+M	3	292017	726573706f6e73652d626f6479	73656c65637465643d6d61706c65				0	0	0
+M	4	292018	66696e616c	726f7574653d63656461723b61667465723d7365656e3b626f64793d3b69703d626f64792d6e6f7465				0	0	0
+RUST_CONTEXT	[RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 12 }) }, RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 15 }) }, RuleMessageContext { transaction_id: 3, phase: 3, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 17 }) }, RuleMessageContext { transaction_id: 3, phase: 4, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 18 }) }, RuleMessageContext { transaction_id: 3, phase: 5, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/T2920/inputs/canceled.conf", line: 19 }) }]
+RUST_VISIBILITY	[(292011, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292014, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292016, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292017, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true }), (292018, RuleMessageVisibility { server_log: true, audit_logging_enabled: true, audit_retained: true })]
+RUST_AUDIT	Some(false)
+RUST_AUDIT_MESSAGES	None
+RUST_AUDIT_SERIALIZE	Ok(None)
