@@ -520,11 +520,9 @@ impl RequestVariables {
                     2 => one(b"2"),
                     _ => None,
                 }),
-            // This bounded aggregate currently represents only the parser's
-            // real quoted-boundary fact; it is not a complete native flag set.
             b"MULTIPART_STRICT_ERROR" => request
-                .multipart_boundary_quoted()
-                .map(|quoted| one(if quoted { b"1" } else { b"0" }))
+                .multipart_strict_error()
+                .map(|error| one(if error { b"1" } else { b"0" }))
                 .unwrap_or(None),
             // v3.0.17 public variable value (major/minor/patch/build).
             b"MODSEC_BUILD" => one(b"030017100"),

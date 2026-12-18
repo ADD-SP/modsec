@@ -543,6 +543,44 @@ fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
 }
 
 #[test]
+fn multipart_whitespace_before_boundary_sets_strict_error_not_quoted_fact() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule MULTIPART_STRICT_ERROR \"@streq 1\" \"id:209954,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary= 0000",
+    }];
+    let body = b"--0000\r\nContent-Disposition: form-data; name=\"x\"\r\n\r\ny\r\n--0000--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209954
+        }
+    );
+    let mut quoted = rules.transaction(
+        Request::new("POST")
+            .with_headers(&[Header {
+                name: b"Content-Type",
+                value: b"multipart/form-data; boundary=0000",
+            }])
+            .with_request_body(body),
+    );
+    quoted.process_request_headers().unwrap();
+    assert_eq!(quoted.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn multipart_status_is_derived_per_transaction_and_malformed_body_completes() {
     let rules = Engine
         .load(concat!(

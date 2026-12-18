@@ -2753,6 +2753,7 @@ impl RuleSet {
             request_body_processor_error_message: Some(String::new()),
             request_body_part_headers: None,
             request_body_multipart_boundary_quoted: None,
+            request_body_multipart_strict_error: None,
             request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
             request_body_file_metadata: None,
@@ -5599,6 +5600,7 @@ pub struct Transaction<'s, 'r> {
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     request_body_multipart_boundary_quoted: Option<bool>,
+    request_body_multipart_strict_error: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
     request_body_file_metadata: Option<Vec<UploadMetadata<'r>>>,
@@ -8840,8 +8842,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .map(|header| header.value)
                     .unwrap_or_default();
                 let parsed = multipart::parse_with_headers(body, content_type);
-                self.request_body_file_sizes = Some(parsed.data.3);
-                self.request_body_file_metadata = Some(parsed.data.5);
+                self.request_body_file_sizes = Some(parsed.data.4);
+                self.request_body_file_metadata = Some(parsed.data.6);
                 if let Some(error) = parsed.error {
                     // No phase-2 rules run, but parser failure remains
                     // observable to the host and subsequent phases.
@@ -9043,14 +9045,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 arguments,
                 headers,
                 quoted_boundary,
+                _,
                 file_sizes,
                 unmatched_boundary,
                 file_metadata,
+                strict_error,
             ) = data;
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
+            self.request_body_multipart_strict_error = Some(strict_error);
+            self.request_body_multipart_strict_error = Some(strict_error);
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
             self.request_body_file_metadata = Some(file_metadata);
@@ -9157,6 +9163,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_strict_error
+            .map(|value| request.with_multipart_strict_error(value))
             .unwrap_or(request);
         let request = self
             .request_body_multipart_unmatched_boundary
@@ -9809,6 +9819,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_boundary_quoted
             .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_strict_error
+            .map(|value| request.with_multipart_strict_error(value))
             .unwrap_or(request);
         let request = self
             .request_body_multipart_unmatched_boundary

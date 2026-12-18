@@ -25,9 +25,11 @@ type ParsedMultipart<'a> = (
     Vec<OwnedArgument<'a>>,
     Vec<Option<&'a [u8]>>,
     bool,
+    bool,
     Vec<(Vec<u8>, usize)>,
     u8,
     Vec<UploadMetadata<'a>>,
+    bool,
 );
 
 /// Completed parts and the independent reason parsing stopped. In particular,
@@ -49,6 +51,7 @@ fn parse_into<'a>(
     parsed: &mut ParsedMultipart<'a>,
 ) -> Result<(), MultipartError> {
     let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
+    let strict_error = parameter_has_leading_value_space(content_type, b"boundary");
     let quoted_boundary = boundary.starts_with(b"\"");
     let boundary = match boundary.strip_prefix(b"\"") {
         Some(quoted) => quoted
@@ -70,9 +73,10 @@ fn parse_into<'a>(
     let mut data = body
         .strip_prefix(delimiter.as_slice())
         .ok_or(MultipartError::MalformedPart)?;
-    let (result, part_headers, parsed_quoted, file_sizes, unmatched_boundary, file_metadata) =
+    let (result, part_headers, parsed_quoted, _, file_sizes, unmatched_boundary, file_metadata, _) =
         parsed;
     *parsed_quoted = quoted_boundary;
+    parsed.7 = strict_error;
     if data.starts_with(b"--") {
         return if trim(data[2..].strip_prefix(b"\r\n").unwrap_or(&data[2..])).is_empty() {
             Ok(())
@@ -135,6 +139,15 @@ fn parse_into<'a>(
         }
         data = strip_line_ending(after).ok_or(MultipartError::MalformedPart)?;
     }
+}
+
+fn parameter_has_leading_value_space(header: &[u8], wanted: &[u8]) -> bool {
+    header.split(|b| *b == b';').any(|part| {
+        part.split_once_byte(b'=').is_some_and(|(key, value)| {
+            key.trim_ascii().eq_ignore_ascii_case(wanted)
+                && value.first().is_some_and(u8::is_ascii_whitespace)
+        })
+    })
 }
 
 fn strip_line_ending(data: &[u8]) -> Option<&[u8]> {
@@ -255,7 +268,7 @@ mod tests {
             let body = format!(
                 "--fruit\r\nContent-Disposition: form-data; name=\"fruit\"; filename=\"apricot.txt\"\r\n\r\n{label}\r\n--fruit--\r\n"
             );
-            let (arguments, headers, _, sizes, _, metadata) =
+            let (arguments, headers, _, _, sizes, _, metadata, _) =
                 parse_with_headers(body.as_bytes(), b"multipart/form-data; boundary=fruit").data;
             assert!(arguments.is_empty());
             assert!(headers.is_empty());
@@ -289,7 +302,7 @@ mod tests {
                 parsed.error,
                 (count > 10_000).then_some(MultipartError::TooManyFields)
             );
-            let (args, headers, quoted, sizes, _, metadata) = parsed.data;
+            let (args, headers, quoted, _, sizes, _, metadata, _) = parsed.data;
             assert_eq!(args.len(), 10_000);
             assert_eq!(args[0].value.as_bytes(), b"yes");
             assert_eq!(args[9_999].value.as_bytes(), b"yes");
