@@ -4339,7 +4339,7 @@ impl Engine {
                         };
                         continue;
                     }
-                    "SecDisableBackendCompression" => {
+                    name if name.eq_ignore_ascii_case("SecDisableBackendCompression") => {
                         // v3.0.17 accepts Off as a no-op. Its parser explicitly
                         // rejects On as unsupported, so do not silently enable
                         // a host behavior this engine cannot provide.
