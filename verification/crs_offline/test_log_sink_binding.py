@@ -132,5 +132,40 @@ class SinkTests(unittest.TestCase):
         self.assertTrue(all(p['local_sink']['result'] == 'held' for p in result['rows'][0]['producers'].values()))
 
 
+class OriginalBridgeTests(unittest.TestCase):
+    def test_complete_original_bridge_and_cross_transaction_fault(self):
+        from test_original_predicates import SOURCE, evidence
+        from original_predicates import score
+        bindings, execution = evidence()
+        scored = score(SOURCE, 'synthetic.yaml', bindings, execution)
+        sinks = []
+        for row in scored['rows']:
+            for producer, measured in row['producers'].items():
+                item = sink(measured['observation'], producer)
+                item['identity'] = row['identity']
+                sinks.append(item)
+        result = bind_report(copy.deepcopy(scored), sinks)
+        self.assertEqual([v['local_sink']['result'] for row in result['rows']
+                          for v in row['producers'].values()], ['pass'] * 4)
+        # Identical empty callback sets must never collapse transaction identity.
+        bad = copy.deepcopy(sinks)
+        bad[-1]['transaction_id'] = bad[1]['transaction_id']
+        result = bind_report(copy.deepcopy(scored), bad)
+        self.assertEqual(result['rows'][1]['producers']['rust']['local_sink']['result'], 'held')
+        self.assertEqual(result['official_assertions'], 'held')
+
+    def test_runner_failure_keeps_evidence_and_never_writes_scores(self):
+        from unittest.mock import patch
+        from run_log_sink_kat import run
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'observations'
+            with patch('run_log_sink_kat.execute', side_effect=ValueError('producer failed')):
+                with self.assertRaisesRegex(ValueError, 'producer failed'):
+                    run(output, Path('/not-executed-rust'), Path('/not-executed-native'))
+            self.assertTrue((output / 'source.yaml').is_file())
+            self.assertTrue((output / 'bindings.json').is_file())
+            self.assertFalse((output / 'scores.json').exists())
+
+
 if __name__ == '__main__':
     unittest.main()
