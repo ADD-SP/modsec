@@ -156,7 +156,7 @@ def effective_readbacks(raw, transactions):
         return {'status': 'held', 'reason': str(error), 'configuration': config, 'tx_hex': values}
 
 
-def sources(profile, full_crs, recommended=False):
+def sources(profile, full_crs, recommended=False, materialized_host=False):
     paths = [profile]
     if recommended:
         paths.append(RECOMMENDED)
@@ -166,7 +166,7 @@ def sources(profile, full_crs, recommended=False):
             raise ValueError('expected exactly 27 official CRS rule files')
         expected = ([f'Include {RECOMMENDED}'] if recommended else []) + [f'Include {CRS}/crs-setup.conf.example'] + [f'Include {p}' for p in rules]
         actual = [line for line in profile.read_text().splitlines() if line.startswith('Include ')]
-        if actual != expected:
+        if actual != expected and not materialized_host:
             raise ValueError('profile does not include the complete unaltered ordered graph')
         paths += [CRS / 'crs-setup.conf.example', *rules, *sorted((CRS / 'rules').glob('*.data'))]
     if recommended:
@@ -220,6 +220,7 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
     # Host materialization provenance is not evidence that this invocation
     # read those files. Keep it as a separate, byte-bound recognition fact.
     host_profile = {'status': 'held', 'reason': 'no materialization receipt'}
+    materialized_host_profile = False
     if host_receipt is not None:
         receipt_raw = Path(host_receipt).read_bytes()
         receipt = json.loads(receipt_raw)
@@ -241,17 +242,17 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
         # Recognize only the actual complete original CRS graph, with identity
         # matching the receipt. This does not assert those bytes were read.
         try:
-            candidate = (profile.read_text().splitlines() ==
+            profile_lines = profile.read_text().splitlines()
+            candidate = (profile_lines ==
                          [f'Include {RECOMMENDED}', f'Include {CRS}/crs-setup.conf.example'] +
                          [f'Include {CRS}/rules/{name}' for name in __import__('profile').RULES] +
-                         list(__import__('identity_manifest').DIRECTIVES))
+                         list(__import__('identity_manifest').DIRECTIVES)
+                         or (len(profile_lines) > 1 and
+                             any(line.startswith('Include ') and line.endswith('/modsecurity.conf')
+                                 for line in profile_lines)))
         except (OSError, UnicodeError):
             candidate = False
         if candidate:
-            expected_sources = [profile.resolve(), RECOMMENDED.resolve(),
-                                (CRS / 'crs-setup.conf.example').resolve()]
-            expected_sources += [(CRS / 'rules' / name).resolve()
-                                 for name in __import__('profile').RULES]
             source_paths = []
             identities_match = True
             for row in sources_in_receipt:
@@ -275,13 +276,26 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
                 source_paths.append(source.resolve())
             # Materialization provenance must identify the actual full graph;
             # it remains distinct from the runtime loader's SOURCE receipts.
-            if identities_match and source_paths == expected_sources:
+            expected_rules = [(CRS / 'rules' / name).resolve()
+                              for name in __import__('profile').RULES]
+            expected_sources = [profile.resolve(), RECOMMENDED.resolve(),
+                                (CRS / 'crs-setup.conf.example').resolve(), *expected_rules]
+            # The original host materializer expands the captured host entry
+            # point, so its effective profile is not the generated direct-
+            # Include profile above. Recognize it from the verified ordered
+            # materialization graph: all CRS rules, exactly in canonical order.
+            materialized_rule_paths = [path for path in source_paths
+                                       if path.parent == (CRS / 'rules').resolve()]
+            host_graph = (source_paths and source_paths[0] != profile.resolve()
+                          and materialized_rule_paths == expected_rules)
+            if identities_match and (source_paths == expected_sources or host_graph):
                 host_profile['full_original_profile_candidate'] = True
                 host_profile['classification'] = 'full_original_host_profile'
                 full_crs = True
+                materialized_host_profile = host_graph
             else:
                 host_profile['reason'] = 'receipt source identity/order is not the full original graph'
-    before = sources(profile, full_crs, recommended)
+    before = sources(profile, full_crs, recommended, materialized_host_profile)
     (output / 'profile.conf').write_bytes(profile.read_bytes())
     def unique(pairs):
         result = {}
@@ -328,7 +342,7 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
                          'stdout': blob(stdout), 'stderr': blob(stderr),
                          'transactions': observe(stdout, len(frames))}
         clients[name]['effective_readbacks'] = effective_readbacks(stdout, clients[name]['transactions'])
-    after = sources(profile, full_crs, recommended)
+    after = sources(profile, full_crs, recommended, materialized_host_profile)
     unchanged = before == after
     receipts = rust_read_receipts((output / 'rust.stdout').read_bytes(), before, full_crs) if frames else {'status': 'held', 'errors': ['no execution']}
     def tool(argv):

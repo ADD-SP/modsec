@@ -139,6 +139,32 @@ class ExecutionTests(unittest.TestCase):
             self.assertIn(b'CALLBACK\t', raw)
             self.assertTrue(all(t['raw_lifecycle_complete'] for t in client['transactions']))
 
+    def test_original_materializer_receipt_recognizes_full_profile_separately_from_reads(self):
+        # Exercise the real pinned host materializer and its full ordered CRS
+        # source graph, then pass its artifacts through the production consumer.
+        from effective_host_profile import materialize_effective_profile
+        with tempfile.TemporaryDirectory(prefix='original-host-profile-') as directory:
+            root = Path(directory)
+            profile_root = root / 'materialized'
+            receipt = materialize_effective_profile(profile_root, Path('/opt/crs-reference'),
+                                                    Path('/opt/owasp-crs-4.31.0'))
+            profile = Path(receipt['effective_profile_path'])
+            receipt_path = profile_root / 'effective-profile-receipt.json'
+            self.assertEqual(receipt['status'], 'materialized')
+            self.assertGreaterEqual(len(receipt['ordered_configuration_sources']), len(__import__('profile').RULES) + 3)
+            record = ordinary()
+            result = execute(json.dumps([record]).encode(), root / 'consumer',
+                             '/bin/true', '/bin/true', profile, receipt_path)
+            recognition = result['host_profile_receipt']
+            self.assertEqual(recognition['classification'], 'full_original_host_profile')
+            self.assertTrue(recognition['full_original_profile_candidate'])
+            self.assertTrue(recognition['provenance_only'])
+            # Fake consumers intentionally emit no read receipt: source
+            # provenance cannot be misreported as runtime reads or a pass.
+            self.assertNotEqual(result['rust_read_receipts']['status'], 'observed')
+            self.assertEqual(result['records'][0]['dispatch'], 'held_incomplete_execution')
+            self.assertTrue(result['comparison'].startswith('held:'))
+
     def test_actual_full_graph_ordinary_explicit_response(self):
         result, out = self.run_records([ordinary()])
         self.assertTrue(result['full_crs_graph_selected'])
