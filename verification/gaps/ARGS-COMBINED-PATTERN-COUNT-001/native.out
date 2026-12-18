@@ -1,3 +1,3 @@
 load=2
-rule=2;msg=single-combined-count;data=1;ARGS:regex(^fruit$)
-rule=3;msg=single-count-readback;data=
+line=2;msg=single-combined-count;data=1;ARGS:regex(^fruit$)
+line=3;msg=single-count-readback;data=

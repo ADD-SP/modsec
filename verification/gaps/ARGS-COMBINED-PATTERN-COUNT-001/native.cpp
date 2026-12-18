@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
     tx.addRequestHeader("Host", "localhost");
     tx.processRequestHeaders();
     for (const auto& message : tx.m_rulesMessages) {
-        std::cout << "rule=" << message.m_rule.getLineNumber() << ";msg=" << message.m_message
+        std::cout << "line=" << message.m_rule.getLineNumber() << ";msg=" << message.m_message
                   << ";data=" << message.m_data << "\n";
     }
 }
