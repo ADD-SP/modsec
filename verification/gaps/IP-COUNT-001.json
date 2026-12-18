@@ -32,6 +32,11 @@
       "id": "cff152db-0221-4a36-abf6-62c5ba2d4022",
       "sha256": "152c4581886117cef8590831f3d61c7a50b2d2ca076875806df8a3fda330d9f4",
       "scope": "Author pristine baseline and repaired paired raw frames, inputs, provenance, targeted tests; includes remaining regex-key discrepancy"
+    },
+    {
+      "id": "eb64b2ff-b343-416d-8d84-74dd284585e0",
+      "sha256": "45ff1580483a970d04a4fd8a6aa9d26dc0534aef6d9bb50a658b66a024530ae4",
+      "scope": "Integrated 05fc98f579714753872fc42f5433b4bd7376538b source-clean locked build, collection/workspace tests, Clippy, formatting, paired rerun, targeted coverage"
     }
   ],
   "reproduce": "verification/ip-count/README.md"

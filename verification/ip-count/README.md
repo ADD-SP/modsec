@@ -108,3 +108,26 @@ and their paths are unchanged. CollectionStore::get is safe Rust with existing
 RwLock; no raw references escape it. No unsafe contract or dependency invariant
 is intentionally changed. Ordinary tests do not replace independent per-object
 evidence; no final safety or coverage-threshold claim here.
+
+## Recorded author checks
+
+On integrated revision `05fc98f579714753872fc42f5433b4bd7376538b`, background
+job `job-0000000000005070` ran in a fresh source checkout with inherited Cargo
+settings and offline locked dependencies. Build (`cargo build -p modsec`),
+collection-state tests (136 passed, including all five IP-count regressions),
+workspace tests (including the §2.1 ruleset-reuse regression), modsec all-target
+Clippy with `-D warnings`, nightly workspace formatting, native/replay builds,
+and the 15-input paired rerun all completed successfully. Build reuse was
+permitted; this was not an uncached-build claim. Paired scope and outstanding
+regex-key difference are unchanged. Separate command, stdout, stderr, status,
+revision and raw paired records are archived as
+`eb64b2ff-b343-416d-8d84-74dd284585e0` (SHA256
+`45ff1580483a970d04a4fd8a6aa9d26dc0534aef6d9bb50a658b66a024530ae4`).
+
+`cargo llvm-cov -p modsec --test collection_state --locked --offline --summary-only`
+also passed on that revision: modsec line coverage was 36.95% for this targeted
+suite (not whole-workspace coverage or an acceptance-threshold claim). No code
+was excluded. Unexecuted operator/body/parser/FFI branches remain outside this
+suite's scope. Current main `c796b2d5439975be9dea8c5e321856ba6953ab2b` was then
+integrated cleanly; its ordinary debug-result changes are outside count
+admission/resolution. Final integrated checks are reported on the PR separately.
