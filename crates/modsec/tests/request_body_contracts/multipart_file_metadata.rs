@@ -297,3 +297,65 @@ fn disabled_body_inspection_finalizes_files_and_retains_parser_failure_status() 
         assert_eq!(tx.message_logdata_bytes(0), Some(expected));
     }
 }
+
+#[test]
+fn garden_file_metadata_accepts_lf_and_crlf_framing_across_lifecycle() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/files-host-metadata/garden.rules"
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=gardenboundary",
+    }];
+    for body in [
+        include_bytes!("../../../../verification/files-host-metadata/garden-lf.multipart")
+            .as_slice(),
+        include_bytes!("../../../../verification/files-host-metadata/garden-crlf.multipart")
+            .as_slice(),
+    ] {
+        // Empty file contents must preserve the same filename/name metadata.
+        let empty = body.windows(4).position(|w| w == b"mint").unwrap();
+        let mut empty_body = body.to_vec();
+        empty_body.drain(empty..empty + 4);
+        for bytes in [body, empty_body.as_slice()] {
+            let mut tx = rules.transaction(
+                Request::new("POST")
+                    .with_headers(&headers)
+                    .with_request_body(bytes),
+            );
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.message_logdata_bytes(0), Some(b"phase1=".as_slice()));
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert!(!tx.request_body_error());
+            assert_eq!(tx.messages().len(), 2);
+            assert_eq!(
+                tx.message_logdata_bytes(1),
+                Some(b"phase2=leaf.txt;names=garden".as_slice())
+            );
+            assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), 3);
+            assert_eq!(
+                tx.message_logdata_bytes(2),
+                Some(b"phase3=leaf.txt;names=garden".as_slice())
+            );
+        }
+    }
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.messages().len(), 3);
+    for (i, expected) in [
+        b"phase1=".as_slice(),
+        b"phase2=;names=".as_slice(),
+        b"phase3=;names=".as_slice(),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        assert_eq!(fresh.message_logdata_bytes(i), Some(expected));
+    }
+}

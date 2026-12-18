@@ -70,26 +70,28 @@ pub(crate) fn parse_with_headers<'a>(
             Err(MultipartError::MalformedPart)
         };
     }
-    data = data
-        .strip_prefix(b"\r\n")
-        .ok_or(MultipartError::MalformedPart)?;
+    data = strip_line_ending(data).ok_or(MultipartError::MalformedPart)?;
     loop {
-        let split = data
-            .windows(4)
-            .position(|w| w == b"\r\n\r\n")
-            .ok_or(MultipartError::MalformedPart)?;
-        let headers = &data[..split];
-        let value_start = split + 4;
+        let (headers, value_start) =
+            split_part_headers(data).ok_or(MultipartError::MalformedPart)?;
+        // Find boundary lines without normalizing or copying the borrowed body.
+        // Native accepts LF as well as CRLF framing; a preceding CR belongs to
+        // framing, not to the part's value.
         let marker = {
-            let mut m = b"\r\n--".to_vec();
+            let mut m = b"\n--".to_vec();
             m.extend_from_slice(boundary);
             m
         };
-        let end = data[value_start..]
+        let marker_start = data[value_start..]
             .windows(marker.len())
             .position(|w| w == marker)
             .ok_or(MultipartError::MalformedPart)?
             + value_start;
+        let end = if marker_start > value_start && data[marker_start - 1] == b'\r' {
+            marker_start - 1
+        } else {
+            marker_start
+        };
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
         if name.is_empty() {
@@ -112,9 +114,9 @@ pub(crate) fn parse_with_headers<'a>(
             });
             part_headers.push(Some(headers));
         }
-        let after = &data[end + marker.len()..];
+        let after = &data[marker_start + marker.len()..];
         if let Some(tail) = after.strip_prefix(b"--") {
-            let tail = tail.strip_prefix(b"\r\n").unwrap_or(tail);
+            let tail = strip_line_ending(tail).unwrap_or(tail);
             if !tail.is_empty() {
                 return Err(MultipartError::MalformedPart);
             }
@@ -127,9 +129,28 @@ pub(crate) fn parse_with_headers<'a>(
                 file_metadata,
             ));
         }
-        data = after
-            .strip_prefix(b"\r\n")
-            .ok_or(MultipartError::MalformedPart)?;
+        data = strip_line_ending(after).ok_or(MultipartError::MalformedPart)?;
+    }
+}
+
+fn strip_line_ending(data: &[u8]) -> Option<&[u8]> {
+    data.strip_prefix(b"\r\n")
+        .or_else(|| data.strip_prefix(b"\n"))
+}
+
+fn split_part_headers(data: &[u8]) -> Option<(&[u8], usize)> {
+    let mut start = 0;
+    let mut headers_end = 0;
+    loop {
+        let end = start + data.get(start..)?.iter().position(|b| *b == b'\n')?;
+        let line = data[start..end]
+            .strip_suffix(b"\r")
+            .unwrap_or(&data[start..end]);
+        if line.is_empty() {
+            return Some((&data[..headers_end], end + 1));
+        }
+        headers_end = end - usize::from(data[end - 1] == b'\r');
+        start = end + 1;
     }
 }
 

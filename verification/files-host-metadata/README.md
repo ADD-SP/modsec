@@ -139,3 +139,44 @@ this is reachability, not a new project FFI wrapper. All fixtures use ordinary
 `@eq`/`@streq` and no detector calls. This inventory is implementation-side
 information, **not safety clearance**; independent Safety Agent determines
 applicable affected objects and evidence at the published head.
+
+## Garden lifecycle review follow-up
+
+Public review #7827174449 supplied the original garden rules but displayed body
+line endings ambiguously. The original archive could not be retrieved:
+download_artifact(6c2cffc5-6684-4979-bfc1-9d95a29a6f31) returned
+"artifact unavailable". We therefore do not claim byte identity to that archive.
+Using exactly those rules, field, filename, payload and Content-Type, the LF and
+CRLF controls distinguish a real parser limitation: before this follow-up Rust
+rejects LF-only framing with RequestBodyProcessing("multipart: MalformedPart"),
+while native publishes leaf.txt/garden; CRLF matches on both engines. This
+explains a line-ending-sensitive ordinary discrepancy, but does not reproduce
+the reported all-Continue result with empty phase-2 logdata.
+
+The general parser fix accepts LF and CRLF framing without normalizing/copying
+the body; names, filenames and text values remain borrowed, CRLF framing bytes
+are not included in values. It applies to initial/continuing boundary lines,
+header termination and final boundaries. Existing malformed/truncated-body
+error behavior is unchanged. No special field, fixture or rule-ID handling.
+
+Reproduce from the repository root:
+
+    bash verification/files-host-metadata/garden.sh
+    cargo test -p modsec --locked --test request_body_contracts multipart
+
+The script records both exact public-API commands; garden-before.stdout is
+the actual pre-change run at 56b8e1392d567f5e1d0ae06bdb68da877be34313,
+garden-after.stdout is the actual fixed run. Rules and both byte-distinct
+fixtures are checked in. The native runner/library/config remain unchanged.
+Permanent regression checks populated and empty file contents for both line
+endings, phase-1 absence, phase-2/3 publication, public outcomes, error flag and
+fresh-transaction isolation. The earlier disabled-error regression already
+asserts Ok(Continue) for both successful and failed parsing, matching native
+processRequestBody() == 1 in native-off-status.stdout; no change to that
+return convention is justified by the review.
+
+§6.4 inventory delta: only safe modsec::multipart::parse_with_headers and new
+private safe slice helpers strip_line_ending / split_part_headers change;
+borrowed values can flow to the previously inventoried downstream objects.
+There is no new unsafe, FFI, dependency or lifetime contract. Independent
+per-object evidence remains required; this is not safety clearance.

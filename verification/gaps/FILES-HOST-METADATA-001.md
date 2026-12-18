@@ -180,3 +180,18 @@ upload tools, or traffic were used.
   preserves the observed difference, not a claim this fix implements it.
   No CRS execution, filesystem-backed upload behavior, detectors, external
   traffic, or full multipart grammar coverage is claimed.
+
+### PR #1280 garden lifecycle review follow-up
+
+At 56b8e1392d567f5e1d0ae06bdb68da877be34313, reproducing public review
+#7827174449's ordinary garden rules/body with explicit LF versus CRLF exposed
+a parser framing limitation: LF fails in Rust but publishes filename/name in
+unmodified native; CRLF matches. The original archive was unavailable, so its
+exact bytes and reported all-Continue/empty-phase-2 trace remain unconfirmed.
+Evidence: verification/files-host-metadata/garden* and README follow-up.
+The parser now accepts both framing styles while preserving borrowed slices.
+Permanent regression covers normal/zero-content files, phase timing, outcomes,
+error status and isolation; existing malformed-input regressions remain.
+Disabled-path error continuation is explicitly asserted and supported by
+native integer return evidence. Independent review/verification and §6.4
+per-object evidence remain pending; this record is not closed.

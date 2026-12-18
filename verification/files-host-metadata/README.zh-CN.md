@@ -118,3 +118,30 @@ Send 契约不变。
 值；这不是新增项目 FFI 包装。全部夹具只用普通 `@eq`/`@streq`，不调用检测器。
 本清单是实现侧事实，**不是安全放行结论**；独立 Safety Agent 须在发布 head 上
 判断适用影响范围并提供证据。
+
+## Garden 生命周期审查后续
+
+公开评论 #7827174449 提供了 garden 规则，但正文展示未明确换行字节。
+原存档下载返回 artifact unavailable，因此不宣称与存档字节相同。
+使用相同规则、字段、文件名、内容及 Content-Type，分别构造 LF 与 CRLF：
+旧版本 Rust 对 LF 返回 RequestBodyProcessing("multipart: MalformedPart")，
+原版 native 发布 leaf.txt/garden；CRLF 两端一致。该结果确认换行相关差异，
+但没有重现“全部 Continue 且 phase-2 日志为空”的报告。
+
+通用解析修复接受 LF、CRLF 的边界行及头部终止，不规范化或复制正文，
+名称、文件名、文本值仍借用原数据；CRLF 不计入值。不按字段、用例或规则 ID
+特判，既有截断正文错误行为不变。重放命令：
+
+    bash verification/files-host-metadata/garden.sh
+    cargo test -p modsec --locked --test request_body_contracts multipart
+
+garden-before.stdout 来自修改前 56b8e1392d567f5e1d0ae06bdb68da877be34313，
+garden-after.stdout 来自修复后；脚本、规则、两种字节夹具均保留。native
+程序、库与配置不变。永久回归覆盖两种换行的普通/空文件内容、阶段发布、
+公开返回值、错误标志及事务隔离。先前禁用检查的错误回归已明确断言
+成功与失败解析均返回 Ok(Continue)，对应 native-off-status.stdout 中
+processRequestBody() == 1；本次不修改该约定。
+
+§6.4 清单增量仅为安全函数 parse_with_headers 和新增私有切片辅助函数
+strip_line_ending、split_part_headers；借用值仍可到达先前列出的下游对象。
+没有新增 unsafe、FFI、依赖或生命周期契约。仍需独立逐项证据，不构成安全放行。
