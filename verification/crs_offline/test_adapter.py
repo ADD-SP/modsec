@@ -10,10 +10,10 @@ class AdapterTests(unittest.TestCase):
     def test_go_ftw_defaults_and_encoded_raw_request(self) -> None:
         import base64
         self.assertEqual(materialize_request({}), {"method": "GET", "uri": "/status/200", "version": "HTTP/1.1"})
-        raw = b"PATCH /raw?q=1 HTTP/1.0\r\nX-One: value\r\nX-One: again\r\nContent-Length: 3\r\n\r\n\xff\x00a"
+        raw = b"PATCH /raw?q=1 HTTP/1.0\r\nX-One: value\r\nX-One: again\r\nX-Raw: \xff\r\nContent-Length: 3\r\n\r\n\xff\x00a"
         parsed = materialize_request({"encoded_request": base64.b64encode(raw).decode()})
         self.assertEqual((parsed["method"], parsed["uri"], parsed["version"]), ("PATCH", "/raw?q=1", "HTTP/1.0"))
-        self.assertEqual(parsed["headers"], [["X-One", "value"], ["X-One", "again"], ["Content-Length", "3"]])
+        self.assertEqual(parsed["headers"], [["X-One", b"value"], ["X-One", b"again"], ["X-Raw", b"\xff"], ["Content-Length", b"3"]])
         self.assertEqual(parsed["data_bytes"], b"\xff\x00a")
         self.assertEqual(header_string(123), "123")
 

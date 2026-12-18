@@ -452,8 +452,11 @@ def encode_stage_records(rules: bytes, case: object) -> tuple[bytes, list[str]]:
                 raise ValueError(f"stage {index}: malformed header pair")
             if not isinstance(name, str):
                 raise ValueError(f"stage {index}: header name must be text")
-            value = header_string(value)
-            lines.append(f"HEADER\t{index}\t{name.encode().hex()}\t{value.encode().hex()}")
+            if isinstance(value, bytes):
+                value_bytes = value
+            else:
+                value_bytes = header_string(value).encode()
+            lines.append(f"HEADER\t{index}\t{name.encode().hex()}\t{value_bytes.hex()}")
         if "data" in values and "body" in values:
             raise ValueError(f"stage {index}: both data and body supplied")
         body_field = "data_bytes" if "data_bytes" in values else "data" if "data" in values else "body" if "body" in values else None

@@ -63,7 +63,7 @@ def materialize_request(input_record: Mapping[str, Any]) -> dict[str, Any]:
             raise FixtureError("input.encoded_request: malformed HTTP header")
         name, value = line.split(b":", 1)
         try:
-            parsed_headers.append([name.decode("ascii"), value.lstrip(b" \t").decode("latin1")])
+            parsed_headers.append([name.decode("ascii"), value.lstrip(b" \t")])
         except UnicodeDecodeError as error:
             raise FixtureError("input.encoded_request: non-ASCII header name") from error
     result.setdefault("headers", parsed_headers)
