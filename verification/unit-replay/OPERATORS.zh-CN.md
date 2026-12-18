@@ -65,3 +65,11 @@ There are no engine/dependency/unsafe changes and no native comparison. These
 controls do not execute or reclassify any held original row or supplemental
 assertion. They supply a reproducible legitimate call path for independent
 Safety reassessment, not an implementer Safety approval.
+
+## T-2788 原生双端实测后续
+
+见 [双端操作符观测](PAIRED-OPERATORS.zh-CN.md) 与结构化 Gap
+`verification/gaps/UNIT-OPERATOR-PAIRED-001.json`。新的完整 3,955 条台账包含
+3,917 条实际一致的双端布尔观测，38 条双端用例仍为 HELD。
+历史 126 条残余已有 91 条双端观测（含全部 69 条 verifyCC），35 条仍 HELD。
+保留历史原始证据，不把未执行范围虚报为通过。

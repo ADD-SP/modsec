@@ -1,0 +1,42 @@
+[
+  {
+    "identity": {
+      "source": "local synthetic ordinary request",
+      "case": "GET-example",
+      "stage": 0
+    },
+    "input": {
+      "method": "474554",
+      "uri": "2f6578616d706c65",
+      "protocol": "485454502f312e31",
+      "remote_addr": "3132372e302e302e31",
+      "remote_port": "3132333435",
+      "server_addr": "3132372e302e302e31",
+      "server_port": "3830",
+      "body": "",
+      "response_protocol": "485454502f312e31",
+      "response_body": "6170706c650a",
+      "headers": [
+        [
+          "486f7374",
+          "6c6f63616c686f7374"
+        ],
+        [
+          "557365722d4167656e74",
+          "6f7264696e6172792d6c6f63616c2d636c69656e74"
+        ],
+        [
+          "416363657074",
+          "746578742f706c61696e"
+        ]
+      ],
+      "response_headers": [
+        [
+          "436f6e74656e742d54797065",
+          "746578742f706c61696e"
+        ]
+      ],
+      "response_status": 200
+    }
+  }
+]

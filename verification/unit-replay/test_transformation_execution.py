@@ -37,7 +37,13 @@ class TransformationExecutionTests(unittest.TestCase):
             self.skipTest('set TRANSFORM_RUST and TRANSFORM_NATIVE for actual client KAT')
         for name, text, expected in [('lowercase', 'Pear', 'pear'), ('trim', '  Pear ', 'Pear'),
                                      ('hexEncode', 'Pear', '50656172'), ('base64Encode', 'Pear', 'UGVhcg=='),
-                                     ('length', '', '0'), ('lowercase', '', '')]:
+                                     ('length', '', '0'), ('lowercase', '', ''),
+                                     ('trimLeft', '\tPear \n', 'Pear \n'),
+                                     ('hexDecode', '50656172', 'Pear'),
+                                     ('compressWhitespace', 'Pear\t Apple', 'Pear Apple'),
+                                     ('phpArgsNames', 'Pear.Apple', 'Pear.Apple'),
+                                     ('unknown', 'Pear', 'Pear'),
+                                     ('lowercase', r'P\x00E\x80R', r'p\x00e\x80r')]:
             case = {'type': 'tfn', 'name': name, 'input': text, 'output': expected, 'ret': 0}
             row, raw = self.fixture(case)
             result = replay.execute(row, raw, [rust], [native])
@@ -48,11 +54,35 @@ class TransformationExecutionTests(unittest.TestCase):
             self.assertIsNone(result['component_return'])
 
     def test_held_is_never_dispatched(self):
-        for name, text in [('unknown', 'Pear'), ('trim', 'Pear/Apple'), ('lowercase', r'\xGG')]:
+        for name, text in [('bad\tname', 'Pear'), ('bad\nname', 'Pear'), ('lowercase', r'\xGG')]:
             row, raw = self.fixture({'type': 'tfn', 'name': name, 'input': text, 'output': ''})
             result = replay.execute(row, raw, [], [], lambda *_: self.fail('held case dispatched'))
             self.assertEqual(result['execution_state'], 'held')
             self.assertIsNone(result['compatible'])
+
+    def test_no_name_or_ascii_input_policy_and_exact_wire_bytes(self):
+        for name in ('normalisePath', 'phpArgsNames', 'unknown'):
+            row, raw = self.fixture({'type': 'tfn', 'name': name,
+                                     'input': r'P\x00E\x80R', 'output': ''})
+            requests = []
+            def call(argv, request):
+                requests.append(request)
+                return self.result(b'invalid_hex\n')
+            result = replay.execute(row, raw, ['rust'], ['native'], call)
+            self.assertEqual(len(requests), 2)
+            self.assertEqual(requests[0], f'factory-transform-{name}\t5000458052\n'.encode())
+            self.assertEqual(result['input_hex'], '5000458052')
+            self.assertIsNone(result['compatible'])
+
+    def test_conversion_failure_keeps_both_field_classifications(self):
+        row, raw = self.fixture({'type': 'tfn', 'name': 'lowercase',
+                                 'input': r'\xGG', 'output': 'pear'})
+        result = replay.execute(row, raw, [], [], lambda *_: self.fail('dispatched'))
+        self.assertEqual(result['expected_output_hex'], b'pear'.hex())
+        self.assertEqual(result['conversion_assertions']['output'], 'defined')
+        self.assertIn('indeterminate', result['conversion_assertions']['input'])
+        self.assertEqual(result['execution_state'], 'held')
+        self.assertIsNone(result['compatible'])
 
     def test_bad_transport_cannot_pass(self):
         row, raw = self.fixture({'type': 'tfn', 'name': 'lowercase', 'input': 'Pear', 'output': 'pear'})
@@ -113,7 +143,7 @@ class TransformationExecutionTests(unittest.TestCase):
             if change == 'category': bad['sources'][0]['category'] = 'operators'
             with self.assertRaises(ValueError, msg=change):
                 replay.bind_snapshot(bad)
-        self.assertGreater(sum(replay.ordinary(row['case']) for row, _ in bound), 0)
+        self.assertEqual(sum(replay.ordinary(row['case']) for row, _ in bound), 381)
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(OSError):
                 replay.build_snapshot(Path(directory))

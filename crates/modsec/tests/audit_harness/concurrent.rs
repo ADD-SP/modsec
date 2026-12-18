@@ -533,3 +533,264 @@ fn http_index_submitted_response_bodies_and_segments_preserve_stream_length() {
         }
     }
 }
+
+fn configured_rules(parent: &std::path::Path, extra: &str) -> modsec::RuleSet {
+    Engine.load(&format!("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLogParts AZ\nSecAuditLog {}/index.log\nSecAuditLogStorageDir {}/records\n{extra}", parent.display(), parent.display())).unwrap()
+}
+fn configured_request(id: &[u8]) -> Request<'_> {
+    Request::with_uri(b"GET", b"/garden")
+        .with_protocol(b"HTTP/1.1")
+        .with_unique_id(id)
+        .with_remote_addr(b"192.0.2.1")
+        .with_remote_port(b"1234")
+        .with_server_addr(b"192.0.2.2")
+        .with_server_port(b"80")
+}
+fn indexed_records(parent: &std::path::Path, name: &str) -> Vec<(PathBuf, usize)> {
+    std::fs::read_to_string(parent.join(name))
+        .unwrap()
+        .lines()
+        .map(|line| {
+            let fields: Vec<_> = line.split(' ').collect();
+            let path = PathBuf::from(fields[fields.len() - 4]);
+            let length = fields[fields.len() - 2]
+                .strip_suffix(".000000")
+                .unwrap()
+                .parse()
+                .unwrap();
+            assert!(path.starts_with(parent));
+            assert!(fields.last().unwrap().starts_with("md5:"));
+            (path, length)
+        })
+        .collect()
+}
+#[test]
+fn configured_runtime_uses_paths_and_http_index_without_explicit_dispatch() {
+    let scratch = Scratch::new();
+    let loaded = configured_rules(&scratch.0, "");
+    assert!(!scratch.0.join("index.log").exists());
+    let rules = loaded.with_configured_audit(&scratch.0).unwrap();
+    let cloned = rules.clone();
+    for (id, rules) in [(b"apple".as_slice(), &rules), (b"pear", &cloned)] {
+        let mut tx = rules.transaction(configured_request(id));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        tx.process_logging().unwrap(); // default lifecycle stays idempotent
+    }
+    let rows = indexed_records(&scratch.0, "index.log");
+    assert_eq!(rows.len(), 2);
+    for ((path, len), id) in rows.iter().zip(["apple", "pear"]) {
+        let record = std::fs::read(path).unwrap();
+        assert_eq!(record.len(), *len);
+        assert!(String::from_utf8_lossy(&record).contains(id));
+        assert!(path.starts_with(scratch.0.join("records")));
+    }
+    assert!(!scratch.0.join("records/index.tsv").exists());
+}
+#[test]
+fn configured_runtime_secondary_index_reopen_and_ordinary_modes() {
+    let scratch = Scratch::new();
+    let extra = format!(
+        "SecAuditLog2 {}/secondary.log\nSecAuditLogFileMode 0600\nSecAuditLogDirMode 0700\n",
+        scratch.0.display()
+    );
+    for _ in 0..2 {
+        let rules = configured_rules(&scratch.0, &extra)
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        let mut tx = rules.transaction(configured_request(b"apple"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+    }
+    assert_eq!(std::fs::read(scratch.0.join("index.log")).unwrap(), b"");
+    let rows = indexed_records(&scratch.0, "secondary.log");
+    assert_eq!(rows.len(), 2);
+    for (path, len) in &rows {
+        let expected = rows
+            .iter()
+            .filter(|(p, _)| p == path)
+            .map(|(_, len)| len)
+            .sum::<usize>();
+        assert_eq!(std::fs::metadata(path).unwrap().len(), expected as u64);
+        assert!(*len > 0);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(path).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+            assert_eq!(
+                std::fs::metadata(path.parent().unwrap())
+                    .unwrap()
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o700
+            );
+        }
+    }
+}
+#[test]
+fn configured_runtime_off_and_relevant_selection_do_not_write_records() {
+    for extra in ["SecAuditEngine Off\n", "SecAuditEngine RelevantOnly\n"] {
+        let scratch = Scratch::new();
+        let rules = configured_rules(&scratch.0, extra)
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        let mut tx = rules.transaction(configured_request(b"apple"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        if extra.contains("Off") {
+            assert!(!scratch.0.join("index.log").exists());
+            assert!(!scratch.0.join("records").exists());
+            continue;
+        }
+        assert!(
+            std::fs::read(scratch.0.join("index.log"))
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            std::fs::read_dir(scratch.0.join("records"))
+                .unwrap()
+                .count(),
+            0
+        );
+    }
+}
+#[test]
+fn configured_runtime_generates_missing_identity_and_reports_incomplete_facts() {
+    use modsec::concurrent_audit::ConfiguredAuditError;
+    let scratch = Scratch::new();
+    let rules = configured_rules(&scratch.0, "")
+        .with_configured_audit(&scratch.0)
+        .unwrap();
+    let request = Request::with_uri(b"GET", b"/garden")
+        .with_protocol(b"HTTP/1.1")
+        .with_remote_addr(b"192.0.2.1")
+        .with_remote_port(b"1234")
+        .with_server_addr(b"192.0.2.2")
+        .with_server_port(b"80");
+    for _ in 0..2 {
+        let mut tx = rules.transaction(request);
+        assert!(tx.correlation_id().is_some());
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+    }
+    let rows = indexed_records(&scratch.0, "index.log");
+    assert_eq!(rows.len(), 2);
+    assert_ne!(rows[0].0, rows[1].0);
+    let mut incomplete = rules.transaction(Request::new("GET"));
+    incomplete.process_request_headers().unwrap();
+    assert!(matches!(
+        incomplete.process_logging(),
+        Err(modsec::TransactionError::ConfiguredAudit(
+            ConfiguredAuditError::Serialization(modsec::AuditTextError::IncompleteConnectionFacts)
+        ))
+    ));
+    assert!(matches!(
+        incomplete.process_logging(),
+        Err(modsec::TransactionError::ConfiguredAudit(
+            ConfiguredAuditError::PreviousFailure
+        ))
+    ));
+    assert_eq!(indexed_records(&scratch.0, "index.log").len(), 2);
+}
+#[test]
+fn configured_runtime_rejects_unauthorized_or_missing_configuration_without_io() {
+    use modsec::concurrent_audit::ConfiguredAuditError;
+    let scratch = Scratch::new();
+    assert!(matches!(
+        Engine
+            .load("SecAuditEngine On\nSecAuditLog a\n")
+            .unwrap()
+            .with_configured_audit(&scratch.0),
+        Err(ConfiguredAuditError::Configuration)
+    ));
+    // Ordinary authorizing-parent mismatch, not an adversarial path experiment.
+    let child = scratch.0.join("child");
+    std::fs::create_dir(&child).unwrap();
+    assert!(matches!(
+        configured_rules(&scratch.0, "").with_configured_audit(&child),
+        Err(ConfiguredAuditError::OutsideRoot)
+    ));
+    assert!(!scratch.0.join("index.log").exists());
+    let bad = Engine.load("SecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog missing/index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n").unwrap();
+    assert!(matches!(
+        bad.with_configured_audit(&scratch.0),
+        Err(ConfiguredAuditError::Storage(ConcurrentAuditError::Io {
+            operation: "open configured index",
+            ..
+        }))
+    ));
+    assert!(!scratch.0.join("records").exists());
+}
+#[test]
+fn configured_runtime_relative_paths_and_secondary_only() {
+    let scratch = Scratch::new();
+    let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog2 secondary.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n").unwrap().with_configured_audit(&scratch.0).unwrap();
+    let mut tx = rules.transaction(configured_request(b"pear"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(indexed_records(&scratch.0, "secondary.log").len(), 1);
+}
+
+#[test]
+fn configured_runtime_ordinary_punctuation_id_and_existing_permissions_are_retained() {
+    let scratch = Scratch::new();
+    for modes in [
+        "SecAuditLogFileMode 0600\nSecAuditLogDirMode 0700\n",
+        "SecAuditLogFileMode 0640\nSecAuditLogDirMode 0750\n",
+    ] {
+        let rules = configured_rules(&scratch.0, modes)
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        for id in [b"a".as_slice(), b"garden.one"] {
+            let mut tx = rules.transaction(configured_request(id));
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+        }
+    }
+    let rows = indexed_records(&scratch.0, "index.log");
+    assert_eq!(rows.len(), 4);
+    // Modes apply to creation, never chmod existing retained files/directories.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(
+            std::fs::metadata(scratch.0.join("records"))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777,
+            0o700
+        );
+        assert_eq!(
+            std::fs::metadata(&rows[0].0).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+    }
+}
+
+#[test]
+fn configured_runtime_storage_only_writes_records_without_an_index() {
+    let scratch = Scratch::new();
+    let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n").unwrap().with_configured_audit(&scratch.0).unwrap();
+    assert!(rules.audit_destination().is_none());
+    let mut tx = rules.transaction(configured_request(b"pear"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let dirs = std::fs::read_dir(scratch.0.join("records")).unwrap();
+    let mut files = Vec::new();
+    for day in dirs {
+        for minute in std::fs::read_dir(day.unwrap().path()).unwrap() {
+            for record in std::fs::read_dir(minute.unwrap().path()).unwrap() {
+                files.push(record.unwrap().path());
+            }
+        }
+    }
+    assert_eq!(files.len(), 1);
+    assert!(std::fs::read_to_string(&files[0]).unwrap().contains("pear"));
+    assert_eq!(std::fs::read_dir(&scratch.0).unwrap().count(), 1);
+}
