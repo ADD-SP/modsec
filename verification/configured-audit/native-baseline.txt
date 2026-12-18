@@ -1,0 +1,30 @@
+ModSecurity v3.0.17 (Linux)
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLog /tmp/modsec-native-garden-ahKO4N/index.log
+SecAuditLogStorageDir /tmp/modsec-native-garden-ahKO4N/records
+LOAD 0 
+TX apple connection=1 uri=1 headers=1 logging=1
+TX pear connection=1 uri=1 headers=1 logging=1
+FILE index.log
+- 192.0.2.1 - [18/Dec/2026:03:41:00 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-native-garden-ahKO4N/records/20261218/20261218-0341/20261218-034100-apple 0 101.000000 md5:c800b805dbcd104639d0f8f22ec7a577
+- 192.0.2.1 - [18/Dec/2026:03:41:00 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-native-garden-ahKO4N/records/20261218/20261218-0341/20261218-034100-pear 0 100.000000 md5:95e227e8d3a12ff698a177f48004d876
+END_FILE
+FILE records/20261218/20261218-0341/20261218-034100-apple
+---e7X6Xk7S---A--
+[18/Dec/2026:03:41:00 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---e7X6Xk7S---Z--
+
+END_FILE
+FILE records/20261218/20261218-0341/20261218-034100-pear
+---rUYgf3Tv---A--
+[18/Dec/2026:03:41:00 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---rUYgf3Tv---Z--
+
+END_FILE
+CLEANED 1

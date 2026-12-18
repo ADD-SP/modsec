@@ -1,0 +1,74 @@
+d2672995639f1db0fa05c2ce44bb4bb8aa9081f6
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+3.0.17
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+CARGO_BUILD_JOBS=2
+CARGO_HOME=/usr/local/cargo
+CARGO_PROFILE_TEST_DEBUG=0
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS=-D warnings
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS=-D warnings
+LANG=C.UTF-8
+LC_ALL=C.UTF-8
+LC_CTYPE=C.UTF-8
+RUSTC_WRAPPER=sccache
+RUSTUP_AUTO_INSTALL=0
+RUSTUP_HOME=/usr/local/rustup
+RUST_TEST_THREADS=2
+RUST_VERSION=1.100.1
+Additional environment and source provenance
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+clippy 0.1.100 (20ddd01716 2026-11-25)
+-I/usr/local/include -lmodsecurity 
+	linux-vdso.so.1 (0x00007ffecfdc2000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000076169361e000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007616935e0000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x0000761693428000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007616933e4000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x0000761693333000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000076169332c000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x0000761693325000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x0000761693319000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007616930b3000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000761693086000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000761692e90000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000761693989000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x0000761692e66000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x0000761692e34000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x0000761692e01000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x0000761692de3000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x0000761692d9a000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x0000761692d84000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x0000761692c74000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x0000761692636000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007616925e0000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000076169257c000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000076169256b000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000076169249f000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x0000761692491000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x0000761692471000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x0000761692440000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000761692350000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x0000761692166000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x0000761691f3d000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x0000761691ef2000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x0000761691e9c000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x0000761691e12000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x0000761691d38000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x0000761691d0a000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x0000761691d04000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x0000761691cf6000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x0000761691cda000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x0000761691cb5000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x0000761691b14000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x0000761691afe000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x0000761691af7000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x0000761691ae6000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x0000761691ad7000)
+parallel_source_cmp=0

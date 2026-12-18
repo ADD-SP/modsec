@@ -565,6 +565,8 @@ fn declaration_parse_error(
 pub enum TransactionError {
     /// A configured diagnostic destination could not accept a lifecycle event.
     DebugLog(std::io::Error),
+    /// The explicitly authorized configured audit writer failed.
+    ConfiguredAudit(concurrent_audit::ConfiguredAuditError),
     /// A request body cannot be attached in the transaction's current lifecycle state.
     RequestBodyUnavailable(RequestBodyAttachError),
     /// Caller-owned storage could not complete segmented request-body input.
@@ -626,6 +628,7 @@ impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::DebugLog(error) => write!(f, "debug log write failed: {error}"),
+            Self::ConfiguredAudit(error) => error.fmt(f),
             Self::RequestBodyUnavailable(error) => error.fmt(f),
             Self::RequestBodyBuffer(error) => error.fmt(f),
             Self::State(error) => error.fmt(f),
@@ -658,6 +661,7 @@ impl Error for TransactionError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::DebugLog(error) => Some(error),
+            Self::ConfiguredAudit(error) => Some(error),
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
             Self::InvalidTxSelector(_) => None,
@@ -1167,6 +1171,8 @@ pub enum PhaseCallResult {
 /// Typed category for errors returned by the response-header phase call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PhaseCallFailure {
+    /// An authorized configured audit write failed.
+    ConfiguredAudit,
     RequestBodyUnavailable,
     State,
     Regex,
@@ -2100,8 +2106,13 @@ pub struct RuleSet {
     audit_engine: AuditEngineMode,
     audit_log_parts: Vec<AuditLogPart>,
     audit_log_format: AuditLogFormat,
+    audit_log_type: AuditLogType,
     audit_destination: Option<AuditDestination>,
     audit_storage_dir: Option<String>,
+    audit_secondary_path: Option<String>,
+    audit_file_mode: u32,
+    audit_directory_mode: u32,
+    configured_audit: Option<Arc<concurrent_audit::ConcurrentAuditStore>>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
@@ -2580,6 +2591,13 @@ impl RuleSet {
             mode: self.mode,
             request,
             generated_unique_id: None,
+            configured_audit_started: self
+                .configured_audit
+                .as_ref()
+                .map(|_| std::time::SystemTime::now()),
+            configured_audit_delivered: false,
+            configured_audit_attempted: false,
+            configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             host_state_event_count: 0,
             processed: false,
@@ -2679,6 +2697,12 @@ impl RuleSet {
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
         };
+        if self.configured_audit.is_some() && request.effective_unique_id().is_none() {
+            match EffectiveUniqueId::prepare() {
+                Ok(id) => transaction.generated_unique_id = Some(id),
+                Err(error) => transaction.configured_audit_identity_failure = Some(error),
+            }
+        }
         if let Some(body) = transaction.request.request_body() {
             transaction.observe_host_state(HostStateChange::RequestBody {
                 present: true,
@@ -2707,7 +2731,7 @@ impl RuleSet {
     ) -> Result<Transaction<'_, 'r>, EffectiveUniqueIdError> {
         let needs_label = request.effective_unique_id().is_none();
         let mut transaction = self.transaction(request);
-        if needs_label {
+        if needs_label && transaction.generated_unique_id.is_none() {
             transaction.generated_unique_id = Some(EffectiveUniqueId::prepare()?);
         }
         Ok(transaction)
@@ -3837,6 +3861,9 @@ impl Engine {
         let mut audit_log_type = AuditLogType::Serial;
         let mut audit_log_format = AuditLogFormat::Native;
         let mut audit_log_path: Option<String> = None;
+        let mut audit_secondary_path = None;
+        let mut audit_file_mode = 0o640;
+        let mut audit_directory_mode = 0o750;
         let mut audit_storage_dir = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
@@ -4216,7 +4243,23 @@ impl Engine {
                         audit_storage_dir = Some(path.to_owned());
                         continue;
                     }
-                    name if name.eq_ignore_ascii_case("SecAuditLog") => {
+                    name if name.eq_ignore_ascii_case("SecAuditLogFileMode")
+                        || name.eq_ignore_ascii_case("SecAuditLogDirMode") =>
+                    {
+                        let mode = u32::from_str_radix(directive.body.trim(), 8)
+                            .ok()
+                            .filter(|mode| *mode <= 0o7777)
+                            .ok_or_else(|| LoadError::new(line, "invalid audit permission mode"))?;
+                        if name.eq_ignore_ascii_case("SecAuditLogFileMode") {
+                            audit_file_mode = mode;
+                        } else {
+                            audit_directory_mode = mode;
+                        }
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLog")
+                        || name.eq_ignore_ascii_case("SecAuditLog2") =>
+                    {
                         let operand = directive.body.trim();
                         let path = if operand.starts_with('"')
                             && operand.ends_with('"')
@@ -4241,7 +4284,11 @@ impl Engine {
                         if path.is_empty() || path.contains('\0') {
                             return Err(LoadError::new(line, "invalid SecAuditLog destination"));
                         }
-                        audit_log_path = Some(path);
+                        if name.eq_ignore_ascii_case("SecAuditLog2") {
+                            audit_secondary_path = Some(path);
+                        } else {
+                            audit_log_path = Some(path);
+                        }
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditEngine") => {
@@ -4878,11 +4925,14 @@ impl Engine {
             RuleEngineMode::Off => request_body::EngineMode::Off,
             RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
         };
-        let audit_destination = audit_log_path.map(|path| AuditDestination {
-            log_type: audit_log_type,
-            format: audit_log_format,
-            path,
-        });
+        let audit_destination =
+            audit_log_path
+                .or_else(|| audit_secondary_path.clone())
+                .map(|path| AuditDestination {
+                    log_type: audit_log_type,
+                    format: audit_log_format,
+                    path,
+                });
         let collections = collections::CollectionStore::default();
         let resource_collection = collections::ResourceCollection::from_store(collections.clone());
         Ok(RuleSet {
@@ -4917,7 +4967,12 @@ impl Engine {
             audit_engine,
             audit_log_parts,
             audit_log_format,
+            audit_log_type,
             audit_destination,
+            audit_secondary_path,
+            audit_file_mode,
+            audit_directory_mode,
+            configured_audit: None,
             audit_storage_dir,
             audit_relevant_status,
             rules: compiled.rules,
@@ -5343,6 +5398,10 @@ pub struct Transaction<'s, 'r> {
     mode: RuleEngineMode,
     request: Request<'r>,
     generated_unique_id: Option<EffectiveUniqueId>,
+    configured_audit_started: Option<std::time::SystemTime>,
+    configured_audit_delivered: bool,
+    configured_audit_attempted: bool,
+    configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
     host_state_event_count: u64,
     processed: bool,
@@ -8539,6 +8598,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                     TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
                     TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
+                    TransactionError::ConfiguredAudit(_) => PhaseCallFailure::ConfiguredAudit,
                 }),
             };
             let event = PhaseCallObservation {
@@ -8821,6 +8881,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                 TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
                 TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
+                TransactionError::ConfiguredAudit(_) => PhaseCallFailure::ConfiguredAudit,
             }),
         };
         let event = PhaseCallObservation {
@@ -8874,6 +8935,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                 TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
                 TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
+                TransactionError::ConfiguredAudit(_) => PhaseCallFailure::ConfiguredAudit,
             }),
         };
         let event = RequestPhaseCallObservation {
@@ -8899,6 +8961,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.debug_audit_engine_notice_written = true;
         }
         self.refresh_audit_decision()?;
+        if self.audit_decision == Some(true)
+            && !self.configured_audit_delivered
+            && let Some(store) = &self.ruleset.configured_audit
+        {
+            // Mark before I/O: a failed append may already have committed bytes.
+            // Repeated logging must never blindly retry a partial delivery.
+            if self.configured_audit_attempted {
+                return Err(TransactionError::ConfiguredAudit(
+                    concurrent_audit::ConfiguredAuditError::PreviousFailure,
+                ));
+            }
+            self.configured_audit_attempted = true;
+            store
+                .persist(self)
+                .map_err(TransactionError::ConfiguredAudit)?;
+            self.configured_audit_delivered = true;
+        }
         Ok(outcome)
     }
 
