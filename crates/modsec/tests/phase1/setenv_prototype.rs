@@ -100,7 +100,7 @@ SecRule ENV:PROTO_DEST "@streq seed=tail" "id:83122,phase:1,deny,status:420"
             rule_id: 83122
         }
     );
-    assert_eq!(tx.tx_get("saved").unwrap(), Some(b"seed=tail".as_slice()));
+    assert_eq!(tx.tx_get("saved").unwrap(), Some(b"".as_slice()));
 }
 
 #[test]
@@ -220,4 +220,41 @@ SecRule ENV:PROTO_MEMBER "@streq member" "id:83173,phase:1,pass,setvar:TX.member
     assert_eq!(failed.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(failed.tx_get("root_seen").unwrap(), None);
     assert_eq!(failed.tx_get("member_seen").unwrap(), None);
+}
+
+#[test]
+fn same_rule_setvar_expands_before_setenv_on_cold_and_warm_transactions() {
+    let rules = Engine.load(r#"
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:83181,phase:1,pass,setenv:PROTO_ORDER=ready,setvar:TX.observed=%{ENV.PROTO_ORDER}"
+SecRule TX:observed "@rx ^$" "id:83182,phase:1,deny,status:418"
+SecRule TX:observed "@streq ready" "id:83183,phase:1,deny,status:419"
+"#).unwrap();
+    let environment = SharedEnvironment::default();
+    for (status, rule_id, expected) in [
+        (418, 83182, b"".as_slice()),
+        (419, 83183, b"ready".as_slice()),
+    ] {
+        let mut tx = rules
+            .transaction(Request::new("GET"))
+            .with_shared_environment(environment.clone());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { status, rule_id }
+        );
+        assert_eq!(tx.tx_get("observed").unwrap(), Some(expected));
+    }
+}
+
+#[test]
+fn same_rule_reverse_action_order_and_initialized_env_control() {
+    let rules = Engine.load(r#"
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:83191,phase:1,pass,setvar:TX.before=%{ENV.PROTO_REV},setenv:PROTO_REV=ready"
+SecRule TX:before "@streq ready" "id:83192,phase:1,deny,status:418"
+"#).unwrap();
+    let host = [(b"PROTO_REV".as_slice(), b"initial".as_slice())];
+    let mut tx = rules.transaction(Request::new("GET").with_environment(&host));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("before").unwrap(), Some(b"initial".as_slice()));
 }
