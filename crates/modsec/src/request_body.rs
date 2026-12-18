@@ -17,7 +17,7 @@
 use json_event_parser::{JsonEvent, LowLevelJsonParser};
 use std::borrow::Cow;
 
-/// Parse object members of a JSON request body into native request arguments.
+/// Parse JSON leaves into native request arguments, including scalar roots.
 /// Object paths and array indexes are joined with dots.
 pub(crate) fn parse_json_arguments(
     body: &[u8],
@@ -37,6 +37,25 @@ pub(crate) fn parse_json_arguments(
         rest = &rest[result.consumed_bytes..];
         let Some(event) = result.event else { break };
         let event = event.map_err(|e| e.to_string())?;
+        let scalar = match &event {
+            JsonEvent::String(v) | JsonEvent::Number(v) => Some(v.clone()),
+            JsonEvent::Boolean(v) => Some(Cow::Owned(v.to_string())),
+            JsonEvent::Null => Some(Cow::Borrowed("")),
+            _ => None,
+        };
+        if let Some(value) = scalar {
+            if root_done {
+                return Err("trailing JSON value".into());
+            }
+            push_json_arg(
+                &mut arguments,
+                &path,
+                next_array_key(&mut arrays, key.take()),
+                value,
+            )?;
+            root_done = path.is_empty();
+            continue;
+        }
         match event {
             JsonEvent::StartObject if !root_done && path.is_empty() && key.is_none() => {
                 if max_depth == 0 {
@@ -81,30 +100,6 @@ pub(crate) fn parse_json_arguments(
                 }
             }
             JsonEvent::ObjectKey(k) if !path.is_empty() => key = Some(k),
-            JsonEvent::String(v) if !path.is_empty() => push_json_arg(
-                &mut arguments,
-                &path,
-                next_array_key(&mut arrays, key.take()),
-                v,
-            )?,
-            JsonEvent::Number(v) if !path.is_empty() => push_json_arg(
-                &mut arguments,
-                &path,
-                next_array_key(&mut arrays, key.take()),
-                v,
-            )?,
-            JsonEvent::Boolean(v) if !path.is_empty() => push_json_arg(
-                &mut arguments,
-                &path,
-                next_array_key(&mut arrays, key.take()),
-                Cow::Owned(v.to_string()),
-            )?,
-            JsonEvent::Null if !path.is_empty() => push_json_arg(
-                &mut arguments,
-                &path,
-                next_array_key(&mut arrays, key.take()),
-                Cow::Borrowed(""),
-            )?,
             _ => return Err("JSON value must be a top-level object".into()),
         }
     }
@@ -136,19 +131,23 @@ fn push_json_arg<'a>(
     key: Option<Cow<'a, str>>,
     value: Cow<'a, str>,
 ) -> Result<(), String> {
-    let key = key.ok_or_else(|| "JSON object value has no key".to_owned())?;
-    let name = if parents.len() <= 1 {
-        Cow::Owned(format!("json.{key}"))
+    let name = if parents.is_empty() {
+        Cow::Borrowed("json")
     } else {
-        Cow::Owned(format!(
-            "json.{}.{}",
-            parents[1..]
-                .iter()
-                .map(Cow::as_ref)
-                .collect::<Vec<_>>()
-                .join("."),
-            key
-        ))
+        let key = key.ok_or_else(|| "JSON object value has no key".to_owned())?;
+        if parents.len() <= 1 {
+            Cow::Owned(format!("json.{key}"))
+        } else {
+            Cow::Owned(format!(
+                "json.{}.{}",
+                parents[1..]
+                    .iter()
+                    .map(Cow::as_ref)
+                    .collect::<Vec<_>>()
+                    .join("."),
+                key
+            ))
+        }
     };
     out.push(crate::OwnedArgument {
         name: cow_bytes(name),

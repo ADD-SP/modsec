@@ -276,17 +276,27 @@ def project(discovery, outcomes, bindings=None):
                     value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: sub(m, 2), value)
                     value = re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: sub(m, 4), value)
                     return value.encode("utf-8", "surrogateescape").hex()
-                source_input_bytes = _upstream_bytes(source_case.get("input", ""))
+                conversion = side.get("conversion_evidence")
+                cstr_conversion = conversion == "unit_test_upstream_input_cstr_v2+utf8_param_cstr_v2"
+                raw_input = source_case.get("input", "")
+                raw_param = source_case.get("param", "")
+                # v2 binds YAJL_GET_STRING's C-string construction before
+                # json2bin(input). Escape-produced NUL bytes are not truncated.
+                # Preserve v1 interpretation for historical producer receipts.
+                if cstr_conversion:
+                    raw_input = raw_input.split("\0", 1)[0] if isinstance(raw_input, str) else raw_input
+                    raw_param = raw_param.split("\0", 1)[0] if isinstance(raw_param, str) else raw_param
+                source_input_bytes = _upstream_bytes(raw_input)
                 source_input = source_input_bytes.hex() if source_input_bytes is not None else None
-                source_param = (source_case.get("param", "").encode("utf-8").hex()
-                                if isinstance(source_case.get("param", ""), str) else None)
+                source_param = raw_param.encode("utf-8").hex() if isinstance(raw_param, str) else None
                 expected = bool(raw_expected) if type(raw_expected) is int and raw_expected in (0, 1) else None
                 operator_id = f"operators:{key[1]}#{key[2]}"
                 conversions_match = (source_input is not None and
                                      side.get("effective_input_hex") == source_input and
                                      side.get("effective_input_sha256") == hashlib.sha256(source_input_bytes).hexdigest() and
                                      side.get("effective_param_hex") == source_param and
-                                     side.get("conversion_evidence") == "unit_test_upstream_input_v1+utf8_param_v1")
+                                     conversion in ("unit_test_upstream_input_v1+utf8_param_v1",
+                                                    "unit_test_upstream_input_cstr_v2+utf8_param_cstr_v2"))
                 # A missing/invalid fixture expectation must not erase a valid
                 # producer observation. Keep measurement trust, fixture agreement,
                 # and producer assertion as distinct facts.
