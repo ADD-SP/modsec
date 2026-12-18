@@ -1,0 +1,4 @@
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:willow|pear|pear
+callback	willow-label	3|ARGS_GET:willow|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:willow|pear|pear
+retained	willow-label	3|ARGS_GET:willow|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow

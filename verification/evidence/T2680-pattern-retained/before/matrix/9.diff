@@ -1,0 +1,9 @@
+--- verification/evidence/T2680-pattern-retained/before/matrix/9.native.rows	2026-12-18 02:04:22.984173013 +0000
++++ verification/evidence/T2680-pattern-retained/before/matrix/9.rust.rows	2026-12-18 02:04:22.986173044 +0000
+@@ -1,4 +1,4 @@
+-callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+-retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b

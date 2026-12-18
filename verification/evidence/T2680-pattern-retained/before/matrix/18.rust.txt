@@ -1,0 +1,9 @@
+accepted
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
