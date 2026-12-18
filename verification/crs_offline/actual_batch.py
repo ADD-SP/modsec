@@ -52,7 +52,19 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                         or any(not isinstance(p,dict) or p.get('result') not in {'pass','fail'}
                                for p in predicates)):
                     return False
-            return True
+            # `evidence_complete` and `compatibility` are summaries, not source
+            # evidence. Require both observable result channels and verify the
+            # reported comparison against their final ordered stored snapshots.
+            rust, native = row.get('rust'), row.get('native')
+            if not isinstance(rust, dict) or not isinstance(native, dict): return False
+            rust_rows, native_rows = rust.get('stored_messages'), native.get('stored_messages')
+            if not isinstance(rust_rows, list) or not rust_rows or not isinstance(native_rows, list) or not native_rows: return False
+            rust_ids, native_ids = rust_rows[-1].get('ids'), native_rows[-1].get('ids')
+            if not isinstance(rust_ids, list) or not isinstance(native_ids, list): return False
+            equal = rust_ids == native_ids
+            return (row.get('paired_stored_ids_equal') is equal
+                    and row.get('compatibility') == ('compatible' if equal else 'disagreement')
+                    and not row.get('holds'))
         stages_complete=(isinstance(stage_rows,list) and len(stage_rows)==(report.get('stage_count') if isinstance(report,dict) else -1)
                          and all(isinstance(row,dict) and row.get('evidence_complete') is True
                                  and row.get('compatibility') in {'compatible','disagreement'}
@@ -66,7 +78,7 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':status,'failure':failure})
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
-    status='complete' if len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
+    status='complete' if expected and len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
     return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'effective_host_claim':False},'completeness':completeness,'rows':rows}
 
 

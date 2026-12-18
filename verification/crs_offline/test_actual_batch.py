@@ -11,8 +11,12 @@ class ActualBatchTests(unittest.TestCase):
  def tearDown(self): self.tmp.cleanup()
  def test_positive_complete_kat_and_benign_stage(self):
   def observed(compatibility, stage):
+   ids=[911] if compatibility=='compatible' else [912]
    return {'evidence_complete':True,'compatibility':compatibility,
     'identity':{'path':'local.yaml','sha256':'a'*64,'ordinal':0,'stage_ordinal':stage},
+    'rust':{'stored_messages':[{'ids':ids}]},
+    'native':{'stored_messages':[{'ids':ids if compatibility=='compatible' else [913]}]},
+    'paired_stored_ids_equal':compatibility=='compatible','holds':[],
     'original_assertions':{side:{'predicates':[{'predicate':'log.expect_id','result':result}]}
      for side,result in [('rust','fail'),('native','pass')]}}
   def invoke(cmd,**kw):
@@ -56,4 +60,7 @@ class ActualBatchTests(unittest.TestCase):
   self.assertEqual(r['status'],'incomplete')
  def test_bound(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'o',Path('r'),Path('n'),Path('s'),self.profile,limit=0)
+ def test_empty_selection_is_not_a_completed_run(self):
+  result=actual_batch.run_batch(self.manifest,self.d,[],self.d/'empty',Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(result['status'],'incomplete')
 if __name__=='__main__': unittest.main()
