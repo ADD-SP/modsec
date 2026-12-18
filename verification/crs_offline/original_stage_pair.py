@@ -416,7 +416,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
             identity_complete = (detail["identity"].get("path") == pair["records"][index].get("source_path", detail["identity"].get("path"))
                                  and detail["identity"].get("ordinal") == ordinal
                                  and detail["identity"].get("stage_ordinal") == index)
-            evidence_complete = (identity_complete and assertion_complete and len(rust_row["phases"]) == 6
+            evidence_complete = (identity_complete and assertion_complete and not holds and len(rust_row["phases"]) == 6
                                  and len(native_row["phases"]) == 6
                                  and len(rust_row["snapshots"]) == 6 and len(native_row["snapshots"]) == 6
                                  and pair["records"][index].get("dispatch") == "observed")
