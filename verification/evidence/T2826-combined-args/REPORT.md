@@ -196,3 +196,42 @@ locked build remains applicable to unchanged production/dependencies. The final
 evidence-only commit does not change executable code or the tested configuration.
 Independent exact-head review and per-object Safety disposition remain required;
 this author evidence does not close the Safety finding or any Gap.
+
+## Integration follow-up: main 7c9afeb7
+
+Cleanly merged actual main `7c9afeb7a35839980eb7bf6f834360c0078a5de4`
+into checkpoint `99aa98b666548efa2185c753a063cb6118618565`, without manual
+resolutions. Main added appended-argument traversal and header multiMatch paths;
+inspection confirms their predicates exclude this contribution's ordinary,
+unmodified single bare ARGS path. Selector-local appended ordering remains
+authoritative only for updated targets; no new scope claim is made here.
+
+Job `job-0000000000004911` ran the following at that checkpoint, retaining
+inherited Cargo settings, with separate successful results:
+
+- `cargo test -p modsec --locked --lib --test request_count --test default_action_groups --test phase1 --test request_body_contracts --test target_update`:
+  lib 331, request_count 189, default_action_groups 76, phase1 131,
+  request_body_contracts 58, target_update 133 passed; zero failures.
+  Two existing opt-in CRS tests were initially ignored by the default harness;
+  both were then explicitly run against the pinned local checkout with
+  `cargo test -p modsec --test default_action_groups --locked default_action_crs:: -- --ignored`:
+  2 passed, zero ignored. No test was silently skipped.
+- `cargo build -p modsec --locked`: passed (routine incremental build;
+  earlier isolated clean locked production build is recorded above).
+- `cargo run -p modsec --example three_transactions --locked`: passed,
+  Continue / Deny 403 rule 1001 / Continue.
+- `cargo +nightly fmt --all -- --check`: passed.
+- `cargo clippy -p modsec --all-targets --locked -- -D warnings`: passed.
+
+Full raw logs are job artifacts: tests `80f8c2f4-056e-42d6-b7df-5d8daadd1f0e`,
+build `370c1435-483a-4a3b-a7cc-381d9c4a110e`, example
+`a4a9e0cd-e05e-46b5-bbd0-9494ff246be8`, fmt
+`a2390b34-65e4-4406-854e-1d77839af785`, Clippy
+`f25c3cf2-f70d-49c3-ba02-0eae36d373a7`.
+An earlier attempted job used obsolete module names as test binaries; it was
+cancelled and is not passing evidence. The corrected commands above actually
+ran the intended suites. No workspace duplication, new native differential,
+coverage or exhaustive-conformance claim. Existing original evidence and open
+residual Gaps remain unchanged. Contribution dependency and affected-object
+inventories are unchanged; independently reassess baseline integration and
+per-object Safety on the newly published exact head before merging.
