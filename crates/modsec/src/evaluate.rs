@@ -7401,6 +7401,62 @@ mod bare_name_context_tests {
     use super::bare_name_context_indices;
 
     #[test]
+    fn source_ranks_include_nonmatches_and_keep_equal_rank_indices_stable() {
+        use crate::{Argument, Request};
+        let query =
+            [b"Nectarine".as_slice(), b"nashi", b"nectarine", b"\xff"].map(|name| Argument {
+                name,
+                value: b"fruit",
+            });
+        let form = [Argument {
+            name: b"nashi",
+            value: b"fig",
+        }];
+        let request = Request::new("GET").with_argument_sources(Some(&query), Some(&form));
+        let contexts = [
+            b"ARGS_NAMES:nashi".as_slice(),
+            b"ARGS_NAMES:nectarine",
+            b"ARGS_NAMES:nashi",
+        ]
+        .map(|name| (b"fruit".to_vec(), name.to_vec()));
+        assert_eq!(
+            super::argument_name_context_indices(&contexts, &request, "ARGS_NAMES"),
+            [1, 0, 2]
+        );
+        assert_eq!(
+            super::argument_name_context_indices(&contexts, &request, "args_get_names"),
+            [1, 0, 2]
+        );
+        assert_eq!(
+            super::argument_name_context_indices(&contexts, &request, "ARGS_POST_NAMES"),
+            [0, 2, 1]
+        );
+        assert_eq!(
+            super::argument_name_context_indices(&contexts, &request, "ARGS_NAMES:/^n/"),
+            [1, 0, 2]
+        );
+        // Separate selector classes retain their successful-context grouping.
+        for selector in [
+            "ARGS_NAMES:nectarine",
+            "ARGS_GET_NAMES:/^n/",
+            "ARGS_GET",
+            "MULTIPART_NAME",
+        ] {
+            assert_eq!(
+                super::argument_name_context_indices(&contexts, &request, selector),
+                [0, 2, 1]
+            );
+        }
+        let bytes = [(b"\xff".to_vec(), b"ARGS_NAMES:\xff".to_vec())];
+        assert_eq!(
+            super::argument_name_context_indices(&bytes, &request, "ARGS_NAMES"),
+            [0]
+        );
+        assert!(super::argument_name_context_indices(&[], &request, "ARGS_NAMES").is_empty());
+        assert_eq!(contexts[1].1, b"ARGS_NAMES:nectarine");
+    }
+
+    #[test]
     fn grouping_preserves_every_physical_index_and_byte_spelling() {
         assert!(bare_name_context_indices(&[]).is_empty());
         let contexts = [
