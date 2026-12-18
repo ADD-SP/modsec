@@ -2,6 +2,7 @@
 import base64
 import copy
 import importlib.util
+import json
 from pathlib import Path
 import unittest
 
@@ -65,6 +66,42 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(r.classification(row, 'transformations'), 'shared_reference_expectation_deviation')
         row['compatible'] = False
         self.assertEqual(r.classification(row, 'transformations'), 'observable_component_difference')
+
+    def test_transform_shared_failure_and_indeterminate_no_dispatch(self):
+        case = dict(type='tfn', name='phpArgsNames', input='Pear.Apple', output='Pear_Apple', ret=0)
+        meta = dict(source='transformations/local.json', ordinal=0, case=case)
+        raw = json.dumps([case]).encode()
+
+        def call(argv, request):
+            output = b'506561722e4170706c65'
+            if argv == ['native']:
+                fields = request.decode().strip().split('\t')
+                output = bytes.fromhex(fields[0]) + b'\t' + fields[4].encode() + b'\tOK\t' + output
+            return dict(returncode=0, stdout_base64=base64.b64encode(output + b'\n').decode(), stderr_base64='')
+
+        row = r.transformations.execute(meta, raw, ['rust'], ['native'], call=call)
+        ledger, _ = r.reconcile([], [(meta, case, raw)], [], [row])
+        self.assertEqual(ledger[0]['classification'], 'shared_reference_expectation_deviation')
+        self.assertEqual(ledger[0]['execution_evidence']['native']['output_assertion'], 'fail')
+        row = copy.deepcopy(row)
+        row['rust']['actual_output_hex'] = ''
+        with self.assertRaises(ValueError):
+            r.reconcile([], [(meta, case, raw)], [], [row])
+        case = dict(type='tfn', name='escapeSeqDecode', input=r'\xga', output=r'\xga')
+        meta = dict(source='transformations/local.json', ordinal=0, case=case)
+        raw = json.dumps([case]).encode()
+        row = r.transformations.execute(meta, raw, ['rust'], ['native'],
+                                        call=lambda *_: self.fail('indeterminate conversion dispatched'))
+        ledger, _ = r.reconcile([], [(meta, case, raw)], [], [row])
+        self.assertEqual(ledger[0]['classification'], 'reference_harness_indeterminate_conversion')
+        self.assertIsNone(ledger[0]['execution_evidence']['native'])
+
+    def test_ledger_retains_detached_originals(self):
+        ledger, _ = r.reconcile(self.bound, [], [self.row], [])
+        self.case['ret'] = 0
+        self.row['native']['observation']['matched'] = False
+        self.assertEqual(ledger[0]['source_case']['ret'], 1)
+        self.assertTrue(ledger[0]['execution_evidence']['native']['observation']['matched'])
 
 
 if __name__ == '__main__':

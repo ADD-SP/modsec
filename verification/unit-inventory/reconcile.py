@@ -8,6 +8,8 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import re
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'verification/unit-replay'))
@@ -122,7 +124,42 @@ def reconcile(operator_bound, transform_bound, operator_rows, transform_rows):
         'complete_original_suite_execution': False,
         'scope': 'component observations only; no full stage/log/state compatibility claim',
     }
+    summary['outcomes'] = {}
+    for category in ('operators', 'transformations'):
+        entries = [item['execution_evidence'] for item in ledger if item['category'] == category]
+        assertion = 'boolean_assertion' if category == 'operators' else 'output_assertion'
+        actual = 'observation' if category == 'operators' else 'actual_output_hex'
+        summary['outcomes'][category] = {
+            side: {'actual_observed': sum(row is not None and row.get(side) is not None
+                                          and row[side].get(actual) is not None for row in entries),
+                   'original_assertions': dict(Counter(
+                       row[side][assertion] if row is not None and row.get(side) is not None else 'held'
+                       for row in entries))}
+            for side in ('native', 'rust')}
     return ledger, summary
+
+
+# A later verification-only commit may reproduce the same fixed engine. Bind
+# both the producing checkout and the current adapter implementations to BASE.
+FIXED_PATHS = ('Cargo.toml', 'Cargo.lock', 'crates', 'native',
+               'verification/unit-replay',
+               'verification/unit-inventory/reference_runner.cpp',
+               'verification/unit-inventory/run_reference.py',
+               'verification/unit-inventory/sources.json',
+               'verification/unit-inventory/cases.jsonl')
+
+
+def producing_revision(directory):
+    log = (directory / 'commands.log').read_text()
+    match = re.search(r'^\+ git rev-parse HEAD\n([0-9a-f]{40})$', log, re.MULTILINE)
+    if match is None:
+        raise ValueError('missing producing checkout revision')
+    revision = match[1]
+    for comparison in ((BASE, revision), (BASE,)):
+        subprocess.run(['git', 'diff', '--exit-code', *comparison, '--', *FIXED_PATHS],
+                       cwd=ROOT, check=True, capture_output=True)
+    return {'checkout': revision, 'fixed_code_equal_to': BASE,
+            'commands_sha256': sha((directory / 'commands.log').read_bytes())}
 
 
 def main():
@@ -131,11 +168,14 @@ def main():
     parser.add_argument('--transformations', type=Path, required=True, help='reproduce_transformations.sh output directory')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    provenance = {name: producing_revision(path) for name, path in
+                  (('operators', args.operators), ('transformations', args.transformations))}
     op = operators.bind(args.operators / 'sources.json')
     snapshot = json.loads((args.transformations / 'replay/sources.json').read_bytes())
     tf = [(meta, meta['case'], raw) for meta, raw in transformations.bind_snapshot(snapshot)]
     ledger, summary = reconcile(op, tf, read_rows(args.operators / 'replay/results.jsonl'),
                                 read_rows(args.transformations / 'replay/results.jsonl'))
+    summary['provenance'] = provenance
     args.output.mkdir(parents=True, exist_ok=True)
     raw = ''.join(json.dumps(row, sort_keys=True) + '\n' for row in ledger).encode()
     (args.output / 'ledger.jsonl').write_bytes(raw)
