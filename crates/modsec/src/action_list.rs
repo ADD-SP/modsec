@@ -141,6 +141,16 @@ peg::parser! {
             ![_]
             { (label_start, label_start + label.len(), prefix.len()) }
 
+        // Complete action entries establish the scanner state before the
+        // final bare or single-quoted open message predicate. Unlike a substring search this
+        // cannot select text inside an earlier quoted action argument.
+        pub rule open_message() -> (usize, usize) =
+            (item() ",")* start:position!()
+            ['m' | 'M'] ['s' | 'S'] ['g' | 'G'] ":" "'"?
+            label:position!()
+            (!['%' | '\'' | '"' | '\\' | ',' | ':' | ' ' | '\t' | '\r' | '\n' | '\x00'..='\x1f' | '\x7f'] [_])+
+            ![_] { (start, label) }
+
         // A terminal tag uses the same narrow ordinary-text recovery as the
         // terminal message case. Keep it separate from the general list rule.
         pub rule terminal_tag() -> (usize, usize, usize) =
@@ -295,6 +305,13 @@ pub(crate) fn parse_terminal_message<'a>(
     message.push('"');
     message.push_str(physical_ending);
     Ok(Some((actions, message)))
+}
+
+/// Recognize an ordinary open message after complete actions. Physical EOF
+/// and the available outer quote are resolved by the source loader, not PEG.
+pub(crate) fn open_message(source: &str) -> Option<(&str, &str)> {
+    let (start, label) = actions::open_message(source).ok()?;
+    Some((source[..start].trim_end_matches(','), &source[label..]))
 }
 
 /// Parse the narrowly observed ordinary-text terminal `tag:'label` spelling.

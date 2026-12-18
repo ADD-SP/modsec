@@ -1,0 +1,17 @@
+{
+  "id": "REG-ACTION-ALLOW-001",
+  "category": "functionality_missing",
+  "status": "open",
+  "scope": "SecAction allow, allow:request, allow:phase",
+  "discovered_sha": "b93c1fa7de77ba30d866b6e4c1e9f2d18b7d0bd6",
+  "expected": "Pristine native accepts original rules and applies allow progression",
+  "actual": "Rust Engine.load rejects unsupported action allow; native accepts all three original records",
+  "cases": [
+    "action-allow.json#1",
+    "action-allow.json#2",
+    "action-allow.json#3"
+  ],
+  "evidence": "verification/modsecurity-regression/evidence/T2774/paired-evidence.tar.gz",
+  "regression": "Immutable original input bytes and per-case records archived; selected by local-functional-files.json",
+  "independent_retest": "pending"
+}

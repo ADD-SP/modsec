@@ -112,3 +112,12 @@ There are no engine/dependency/unsafe changes and no native comparison. These
 controls do not execute or reclassify any held original row or supplemental
 assertion. They supply a reproducible legitimate call path for independent
 Safety reassessment, not an implementer Safety approval.
+
+## T-2788 actual native pairing follow-up
+
+See [paired operator observations](PAIRED-OPERATORS.md) and structured Gap
+`verification/gaps/UNIT-OPERATOR-PAIRED-001.json`. The new complete 3,955-row ledger
+has 3,917 actual agreeing paired boolean observations; 38 paired cases stay HELD.
+Of this document's historical 126 residuals, 91 now have actual paired booleans
+(including all 69 verifyCC); 35 remain HELD. These measurements supersede neither
+historical raw evidence nor the unexecuted scope with invented passes.

@@ -1,0 +1,96 @@
+# Original local REG pairs
+
+`paired.py` adds real pristine installed v3.0.17 public C++ API runs to the staged
+original records. This is an incremental **partial-observable** executor, not
+suite completion or a full compatibility verdict. `execute.py` remains the
+legacy Rust-only path. CRS clients are separately maintained by T2767; no shared
+client conflict was identified.
+
+```sh
+cargo build -p modsec-reference-regression-replay --locked
+python3 verification/modsecurity-regression/paired.py \
+  /opt/modsecurity-3.0.17/test/test-cases/regression \
+  --selection verification/modsecurity-regression/local-functional-files.json \
+  --rust target/debug/modsec-reference-regression-replay --output /tmp/reg-pairs
+python3 -m unittest discover -s verification/modsecurity-regression -p 'test_*.py'
+cargo test -p modsec-reference-regression-replay --locked
+```
+
+Output must be new. Exit 1 means an original scored assertion failed on either
+side, **not a tool malfunction**; exit 2 means selection/inventory/process or
+predicate faults. Raw outputs, exact frames, original predicates and their exact
+subjects/outcomes remain in `results.jsonl`. Every original inventory ID remains
+present; unselected, disabled, source-condition, projection and admission failures
+stay held. Original inputs and expected objects are not rewritten. Each selected
+source JSON file is copied byte-for-byte; `(case_id, source_sha256)` binds records.
+The manifest saves binary/source/archive/lock hashes, commands, compiler versions,
+runtime library linkage and allowlisted non-sensitive build metadata. Each native
+result includes `whoAmI()`; non-v3.0.17 runtime results are faults. Reproduction
+requires the pinned offline Appendix A image and recorded repository SHA.
+
+## Semantics
+
+Both sides use only public APIs, in-memory logs and synthetic local transactions;
+no HTTP, shell hooks, file operators, persistent collections, audit destinations,
+remote rules, includes or explicit body processors are admitted. This grammar is
+not a general SecLang sandbox. All multipart requests are held to exclude possible
+processor file effects; environment macros and unknown variables/actions/operators
+are held. HTTP numeric version tokens remain held, not converted or defaulted.
+Missing values use the documented upstream empty/zero defaults only.
+
+Native loads the upstream debug prelude separately and the exact LF-joined rules
+with the original basename as the source label. Request/response ordered duplicate
+headers survive. Bodies preserve upstream per-chunk C-string truncation. The
+native runner follows connection, URI, request headers/body, response headers/body,
+logging; it polls interventions after every original poll point, not logging.
+Actual intervention status is fed into response-header processing. Rust's new
+opt-in mode defers request body, response metadata/body attachment to those same
+phase boundaries, using `set_request_body` and `attach_response_*`. It updates the
+host response status from actual request-phase outcomes. Errors preserve completed,
+attempted and skipped phases; notably a rejected late body attachment is a real
+public API capability failure, not a process or framing fault. Legacy mode and
+its existing entry points are unchanged.
+
+Each original/default assertion is independently accounted for, rather than
+short-circuiting away later diagnostic results. Assertions not reached by the
+upstream load-error branch are `not_reached`, not passed. A nonempty expected
+parser error also makes other assertions not reached if loading succeeds; any
+retained transaction observations in that unusual branch are supplementary, not
+an original harness execution claim. Empty debug/error predicates match any stream;
+empty audit predicates are upstream no-ops. Native debug uses the original
+CustomDebugLog formatting through public virtual methods; error bytes combine
+original server callback and intervention messages. PCRE2 searches use the
+existing source-pinned helper, compiled into the evidence directory. Original
+nonempty Rust debug predicates are actually evaluated, but remain held because
+the public debug stream is bounded. Nonempty Rust error and audit predicates
+remain held. Unknown assertion families stay held. Diagnostic predicates are
+separate from host predicates; no diagnostic failure is automatically called an
+internal-only engine defect. No admitted assertion has been proven purely
+internal-only, so none is silently waived on that basis.
+
+Comparison includes load acceptance, every phase intervention/status/redirect,
+final host status and ordered **ordinary native-retained** message phase/ID,
+message/logdata strings and tags. The Rust projection uses `retained_messages()`,
+not the differently gated legacy `messages()` observer. String absence normalizes
+to the native empty string, with original expectations preserved. Native disruptive
+records remain raw but are not equated to ordinary Rust records. When disruptive
+records occur, ordinary-message comparison is held: the current Rust ordinary
+retained view may include disruptive records without a classification field. Native integer
+phase returns are retained separately from typed Rust Outcomes; no false integer
+mapping is invented. Full debug/error/audit semantics, severity/version/revision,
+disruptive messages, unexposed captures/collections and separate Rust connection/URI
+returns remain explicit blockers. Equal measured channels **never mean full
+compatibility**. Engine rejections, original-reference assertion deviations,
+API/projection blockers and tool faults are reported separately.
+
+## Quality and scope
+
+Controls cover real two-engine success and deliberately wrong original status,
+load rejection versus missing-process/predicate faults, incomplete native frames,
+actual early-intervention body-attachment rejection, original record/hash binding,
+immutable inputs, duplicate headers, chunk boundaries and unsafe-effect admission.
+No production engine, dependency or lockfile changes. No new/modified/indirectly
+affected project-authored Rust unsafe function, safe-internal-unsafe entry point,
+or unsafe impl: the changed Rust client uses existing safe APIs; the standalone
+C++ verifier calls the pristine public C++ API, not a Rust FFI wrapper. Existing
+engine FFI contracts and dependencies are unchanged.

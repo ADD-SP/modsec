@@ -1,0 +1,18 @@
+{
+  "id": "REG-ACTION-BLOCK-DEFAULT-001",
+  "category": "functionality_missing",
+  "status": "open",
+  "scope": "Executable block default under explicit deny default",
+  "discovered_sha": "b93c1fa7de77ba30d866b6e4c1e9f2d18b7d0bd6",
+  "expected": "Pristine native accepts original action-block.json#2 and intervenes with status 400",
+  "actual": "Rust Engine.load rejects block default as not executable",
+  "cases": [
+    "action-block.json#2"
+  ],
+  "evidence": "verification/modsecurity-regression/evidence/T2774/paired-evidence.tar.gz",
+  "related": [
+    "ACT-001"
+  ],
+  "regression": "Original two-case action-block source and raw observations archived; selected for recurring paired runs",
+  "independent_retest": "pending"
+}

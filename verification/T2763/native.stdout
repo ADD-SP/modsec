@@ -1,0 +1,16 @@
+version	ModSecurity v3.0.17 (Linux)
+valid	1	1	1	1	409
+invalid	1	1	1	0	200
+overlap	1	1	1	1	409
+empty-input	1	1	1	0	200
+single-zero	1	1	1	1	409
+formatting	1	1	1	1	409
+no-digits	1	1	1	0	200
+empty-pattern	rejected
+case	1	1	1	1	409
+negative	1	1	1	1	409
+groups	1	1	1	1	409
+capture-only-zero	3	1	411
+load-only-verifySSN	1
+load-only-verifyCPF	1
+load-only-verifySVNR	1

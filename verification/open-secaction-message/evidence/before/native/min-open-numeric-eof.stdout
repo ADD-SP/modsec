@@ -1,0 +1,38 @@
+ModSecurity v3.0.17 (Linux)
+load=1
+tx=1 method=HEAD
+uri-result=1
+stage=1
+result=1 intervention=0 status=0 fruit=<absent>
+stage=2
+result=1 intervention=0 status=0 fruit=<absent>
+stage=3
+result=1 intervention=0 status=0 fruit=<absent>
+stage=4
+result=1 intervention=0 status=0 fruit=<absent>
+stage=5
+result=1 intervention=0 status=0 fruit=<absent>
+tx=2 method=GET
+uri-result=1
+stage=1
+result=1 intervention=0 status=0 fruit=<absent>
+stage=2
+result=1 intervention=0 status=0 fruit=<absent>
+stage=3
+result=1 intervention=0 status=0 fruit=<absent>
+stage=4
+result=1 intervention=0 status=0 fruit=<absent>
+stage=5
+result=1 intervention=0 status=0 fruit=<absent>
+tx=3 method=HEAD
+uri-result=1
+stage=1
+result=1 intervention=0 status=0 fruit=<absent>
+stage=2
+result=1 intervention=0 status=0 fruit=<absent>
+stage=3
+result=1 intervention=0 status=0 fruit=<absent>
+stage=4
+result=1 intervention=0 status=0 fruit=<absent>
+stage=5
+result=1 intervention=0 status=0 fruit=<absent>

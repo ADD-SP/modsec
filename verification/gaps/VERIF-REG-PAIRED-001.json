@@ -1,0 +1,26 @@
+{
+  "id": "VERIF-REG-PAIRED-001",
+  "category": "verification_capability_missing",
+  "status": "partial_open",
+  "scope": "Original v3.0.17 REG JSON public-API executor; expands PR #1317",
+  "discovered_sha": "b93c1fa7de77ba30d866b6e4c1e9f2d18b7d0bd6",
+  "expected": "Every original input/assertion and applicable observable executed and accounted on both sides",
+  "actual": "117 original pairs across 39 selected files; all 780 inventory records retained; full compatibility not claimed",
+  "evidence": "verification/modsecurity-regression/evidence/T2774/paired-evidence.tar.gz",
+  "report": "verification/modsecurity-regression/evidence/T2774/REPORT.md",
+  "remaining": [
+    "Bounded Rust debug stream: nonempty predicates held even when evaluated",
+    "Rust server/error rendering and audit stream unavailable",
+    "Disruptive messages cannot be classified from the ordinary retained view",
+    "Numeric HTTP version source tokens not staged",
+    "Connection/URI separate Rust returns unavailable",
+    "Unexposed captures/collection values and remaining message metadata",
+    "Multipart held for file-effect restriction; hooks/files/network/persistence excluded",
+    "663 original records held, not completed"
+  ],
+  "internal_only": "No admitted assertion proven internal-only; diagnostic predicates accounted separately",
+  "tasks": [
+    "T-2774"
+  ],
+  "independent_retest": "pending; no closure on participating self-test"
+}

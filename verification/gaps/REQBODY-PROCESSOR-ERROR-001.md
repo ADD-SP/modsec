@@ -23,3 +23,27 @@
   Commands: `verification/files-host-metadata/run.sh` then
   `python3 verification/files-host-metadata/compare.py`. The comparison explicitly
   reports, rather than normalizing, this difference. No fix in T-2659; pending.
+
+## T-2766 — General form state/value residual (fresh main reproduction)
+
+- **Category/status:** semantic difference; form-state fix implemented, independent review/integration verification pending. Parent gap remains open.
+- **Discovery SHA:** `58df8578be9d04e5203055ee8bf0db462bc88a54`.
+- **Cases/evidence:** `verification/form-error-state/README.md`, exact shared rules and nine body fixtures, baseline load/value failures, fresh unchanged v3.0.17 public-client results and Rust results under `evidence/`. No earlier private artifacts were imported.
+- **Expected/actual:** ordinary, exact, overflow and empty URL-encoded forms leave general and processor statuses present-empty through phases 2–5 in native; base Rust fabricated general `0`. Native processor diagnostic is present-empty; Rust omitted it and rejected count selectors for both diagnostic scalars. Native size overflow sets general `1` plus a size message while leaving processor error empty. JSON exact/plain zero controls and JSON overflow one controls were also executed.
+- **Root cause/fix:** unconditional state setters collapsed unassigned form status to false; processor diagnostic resolver collapsed empty into absent. Preserve unassigned form success, retain explicit true errors, project a present-empty diagnostic, and use existing generic scalar counting. No status aliasing or fixture-specific production behavior.
+- **Permanent regression:** `request_body_contracts::form_error_state`, all five phases, messages, scalar presence/count, argument cap, general macros and TX effects. `compare.py` preserves every held diagnostic difference instead of counting it as success.
+- **Scope/exclusions:** JSON overflow diagnostics/TX diagnostic messages remain **held/different** (12 messages); processor-specific macro-copy resolution remains a separate task and **held/not executed**. Other processor/error classes and official full-suite/random validation are **held/not executed** by this bounded comparison. No claim to resolve the missing original #678 evidence.
+- **Fix SHA/reverification:** source checkpoint and final check evidence identified in the task PR; independent reviewer and integration verification pending. Do not close this record on self-tests alone.
+
+### T-2766 cumulative-main follow-up
+
+Merger requested fresh cumulative verification with nearby merged JSON projection
+and processor-copy changes. Main `41cff9b5cf085e21558c2c60fd06121aecac5431` merged
+cleanly; source candidate `010b37a8eae338051068656efd45c25a3a2a625a` passed fresh
+bounded native comparison (438 exact messages, 12 JSON diagnostic observations
+HELD), workspace locked tests (2,407 passed; 15 ignored/HELD), clean locked build,
+nightly fmt and affected all-target Clippy. Evidence and commands:
+`verification/form-error-state/README.md` and `evidence/cumulative/` therein;
+job `job-0000000000004799`. No additional production fix needed. Parent status
+remains open/partial pending independent cumulative-head verification; JSON
+diagnostic and processor-copy exclusions remain explicit, not counted passed.

@@ -1,7 +1,8 @@
 //! Opt-in, synchronous storage for caller-produced concurrent audit records.
 //!
-//! This adapter never interprets rule-configured paths as filesystem paths. The host
-//! supplies a fresh root inside its exclusively controlled private scratch directory.
+//! The default adapter never interprets configured paths: the host supplies a fresh
+//! root. `RuleSet::with_configured_audit` separately authorizes configured paths
+//! beneath a host-owned private parent and enables automatic logging persistence.
 //! See `docs/concurrent-audit.md` for the bounded storage and recovery contract.
 
 use crate::{AuditDestination, AuditLogType, AuditSerialContext, AuditSink, Transaction};
@@ -50,12 +51,17 @@ fn failure(operation: &'static str, source: io::Error) -> ConcurrentAuditError {
     ConcurrentAuditError::Io { operation, source }
 }
 fn directory(path: &Path) -> io::Result<()> {
+    directory_with_mode(path, 0o700)
+}
+fn directory_with_mode(path: &Path, mode: u32) -> io::Result<()> {
     let mut builder = DirBuilder::new();
     #[cfg(unix)]
     {
         use std::os::unix::fs::DirBuilderExt;
-        builder.mode(0o700);
+        builder.mode(mode);
     }
+    #[cfg(not(unix))]
+    let _ = mode;
     builder.create(path)
 }
 fn new_file(path: &Path) -> io::Result<File> {
@@ -68,8 +74,9 @@ fn new_file(path: &Path) -> io::Result<File> {
     }
     options.open(path)
 }
+#[derive(Debug)]
 struct Index {
-    file: File,
+    file: Option<File>,
     failed: bool,
 }
 
@@ -80,10 +87,15 @@ struct Index {
 /// closes files but deliberately does not delete retained records. The host owns
 /// cleanup after all users have finished. Rules alone cannot create this adapter.
 /// No cross-process coordination, restart/reopen, crash atomicity or fsync is offered.
+#[derive(Debug)]
 pub struct ConcurrentAuditStore {
     root: PathBuf,
     destination: AuditDestination,
     index: Mutex<Index>,
+    append: bool,
+    directory_mode: u32,
+    file_mode: u32,
+    _primary_index: Option<File>,
 }
 impl ConcurrentAuditStore {
     /// Create a new private root and `index.tsv`, binding the exact destination.
@@ -108,8 +120,12 @@ impl ConcurrentAuditStore {
         Ok(Self {
             root,
             destination,
+            append: false,
+            directory_mode: 0o700,
+            file_mode: 0o600,
+            _primary_index: None,
             index: Mutex::new(Index {
-                file,
+                file: Some(file),
                 failed: false,
             }),
         })
@@ -125,11 +141,21 @@ impl ConcurrentAuditStore {
         id: &str,
         timestamp: &str,
     ) -> Result<ConcurrentAuditSink<'_>, ConcurrentAuditError> {
-        if id.is_empty()
-            || id.len() > 128
-            || !id
-                .bytes()
-                .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
+        let valid_id = if self.append {
+            // Configured native filenames permit ordinary punctuation, but the
+            // host authorization never grants an ID the ability to select a path.
+            !id.is_empty()
+                && id
+                    .bytes()
+                    .all(|c| c.is_ascii_graphic() && c != b'/' && c != b'\\')
+        } else {
+            !id.is_empty()
+                && id.len() <= 128
+                && id
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
+        };
+        if !valid_id
             || timestamp.len() != 15
             || !timestamp.bytes().enumerate().all(|(i, c)| {
                 if i == 8 {
@@ -241,7 +267,7 @@ impl AuditSink for ConcurrentAuditSink<'_> {
             self.store.root.join(day),
             self.store.root.join(day).join(minute),
         ] {
-            match directory(&path) {
+            match directory_with_mode(&path, self.store.directory_mode) {
                 Ok(()) => {}
                 Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
                 Err(e) => return Err(failure("create record directory", e)),
@@ -249,10 +275,17 @@ impl AuditSink for ConcurrentAuditSink<'_> {
         }
         let relative = format!("{day}/{minute}/{}-{}", self.timestamp, self.id);
         let path = self.store.root.join(&relative);
-        let mut file = new_file(&path).map_err(|e| failure("create record", e))?;
+        let mut file = if self.store.append {
+            append_file(&path, self.store.file_mode)
+        } else {
+            new_file(&path)
+        }
+        .map_err(|e| failure("create record", e))?;
         if let Err(e) = file.write_all(record).and_then(|()| file.flush()) {
             drop(file);
-            let _ = std::fs::remove_file(&path);
+            if !self.store.append {
+                let _ = std::fs::remove_file(&path);
+            }
             return Err(failure("write record", e));
         }
         let digest: String = md5::Md5::digest(record)
@@ -269,7 +302,9 @@ impl AuditSink for ConcurrentAuditSink<'_> {
         } else {
             format!("{}\t{relative}\t{}\tmd5:{digest}\n", self.id, record.len()).into_bytes()
         };
-        if let Err(e) = index.file.write_all(&row).and_then(|()| index.file.flush()) {
+        if let Some(file) = &mut index.file
+            && let Err(e) = file.write_all(&row).and_then(|()| file.flush())
+        {
             index.failed = true;
             return Err(failure("write index (record retained)", e));
         }
@@ -293,7 +328,7 @@ mod tests {
         };
         let store = ConcurrentAuditStore::create(&root, destination.clone()).unwrap();
         // Controlled local failure: only this test's freshly created index is opened.
-        store.index.lock().unwrap().file = File::open(root.join("index.tsv")).unwrap();
+        store.index.lock().unwrap().file = Some(File::open(root.join("index.tsv")).unwrap());
         let mut sink = store.sink("apple", "20261218-120000").unwrap();
         assert!(matches!(
             sink.write_record(&destination, b"garden"),
@@ -414,5 +449,398 @@ impl Transaction<'_, '_> {
             referer: header(b"Referer"),
             agent: header(b"User-Agent"),
         }))
+    }
+}
+
+/// Failure to authorize or automatically persist configured audit output.
+#[derive(Debug)]
+pub enum ConfiguredAuditError {
+    /// Configuration is missing a storage path, or requests an unsupported route.
+    Configuration,
+    /// A prior logging call failed after delivery was attempted; automatic retries are disabled.
+    PreviousFailure,
+    /// The process-local transaction identity counter was exhausted.
+    Identity(crate::EffectiveUniqueIdError),
+    /// A configured path is outside the host-authorized private parent.
+    OutsideRoot,
+    /// File or directory initialization or persistence failed.
+    Storage(ConcurrentAuditError),
+    /// The selected record cannot be represented by the existing serializer.
+    Serialization(crate::AuditTextError),
+    /// The transaction's creation instant could not be projected to local time.
+    Clock(crate::clock::ClockError),
+    /// A selected transaction has no serializable finalized ordinary record.
+    UnavailableRecord,
+}
+impl std::fmt::Display for ConfiguredAuditError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PreviousFailure => {
+                f.write_str("configured audit delivery previously failed; retry disabled")
+            }
+            Self::Identity(error) => error.fmt(f),
+            Self::Configuration => {
+                f.write_str("configured audit requires concurrent Native format and a storage path")
+            }
+            Self::OutsideRoot => {
+                f.write_str("configured audit path is outside the authorized private parent")
+            }
+            Self::Storage(error) => error.fmt(f),
+            Self::Serialization(error) => error.fmt(f),
+            Self::Clock(error) => error.fmt(f),
+            Self::UnavailableRecord => {
+                f.write_str("selected configured audit record is unavailable")
+            }
+        }
+    }
+}
+impl std::error::Error for ConfiguredAuditError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Identity(error) => Some(error),
+            Self::Storage(error) => Some(error),
+            Self::Serialization(error) => Some(error),
+            Self::Clock(error) => Some(error),
+            _ => None,
+        }
+    }
+}
+fn configured_io(operation: &'static str, error: io::Error) -> ConfiguredAuditError {
+    ConfiguredAuditError::Storage(failure(operation, error))
+}
+fn append_file(path: &Path, mode: u32) -> io::Result<File> {
+    let mut options = OpenOptions::new();
+    options.append(true).create(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(mode);
+    }
+    #[cfg(not(unix))]
+    let _ = mode;
+    options.open(path)
+}
+
+// The host owns this tree exclusively while any writer/transaction is alive.
+// Reject lexical escapes and existing symlinks rather than following rule text
+// outside that authorization. This is not a defense against concurrent mutation.
+fn authorized_path(parent: &Path, configured: &str) -> Result<PathBuf, ConfiguredAuditError> {
+    let path = Path::new(configured);
+    let relative = if path.is_absolute() {
+        path.strip_prefix(parent)
+            .map_err(|_| ConfiguredAuditError::OutsideRoot)?
+    } else {
+        path
+    };
+    let mut result = parent.to_path_buf();
+    let mut components = 0;
+    for part in relative.components() {
+        match part {
+            std::path::Component::Normal(name) => {
+                result.push(name);
+                components += 1;
+                match std::fs::symlink_metadata(&result) {
+                    Ok(metadata) if metadata.file_type().is_symlink() => {
+                        return Err(ConfiguredAuditError::OutsideRoot);
+                    }
+                    Ok(_) => {}
+                    Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                    Err(error) => return Err(configured_io("inspect authorized path", error)),
+                }
+            }
+            _ => return Err(ConfiguredAuditError::OutsideRoot),
+        }
+    }
+    if components == 0 {
+        return Err(ConfiguredAuditError::OutsideRoot);
+    }
+    Ok(result)
+}
+impl crate::RuleSet {
+    /// Authorize automatic configured concurrent audit persistence in a private tree.
+    ///
+    /// Loading rules alone still performs no audit filesystem I/O. This consuming
+    /// opt-in opens configured indexes for append and creates/reuses StorageDir.
+    /// With an initially Off audit engine no writer is initialized, as in native.
+    /// Transactions then serialize and write their eligible record automatically in
+    /// `process_logging`, once per transaction; callers need no sink/store dispatch.
+    /// The default host-owned TSV adapter is unchanged. Native HTTP indexes are used
+    /// here, and repeated ID/time records append. Drop/re-authorize reopens files.
+    ///
+    /// `parent` must be an existing exclusively host-controlled private directory.
+    /// All configured paths must be beneath it (relative paths resolve against it),
+    /// with no symlinks or parent components. The host must not mutate this tree
+    /// while any ruleset clone or transaction uses it. Only one writer may own the
+    /// tree; no cross-process coordination, rotation or crash recovery is promised.
+    /// Index parents must exist. The host owns eventual cleanup. No hooks run.
+    ///
+    /// Native-format Concurrent output is supported; unsupported serializers fail
+    /// at logging rather than silently discarding output. Supply complete connection
+    /// and request protocol facts. Omitted identities are generated once at transaction
+    /// creation (explicit host identities win). Ordinary serializer limits still apply.
+    /// Initialization failures can leave already created files/directories behind.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+    /// # let parent = std::env::temp_dir().join(format!("modsec-configured-doc-{}-{}",
+    /// #     std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_nanos()));
+    /// # let mut builder = std::fs::DirBuilder::new();
+    /// # #[cfg(unix)] { use std::os::unix::fs::DirBuilderExt; builder.mode(0o700); }
+    /// # builder.create(&parent)?;
+    /// let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n")?
+    ///     .with_configured_audit(&parent)?;
+    /// let request = Request::with_uri(b"GET", b"/garden").with_protocol(b"HTTP/1.1")
+    ///     .with_remote_addr(b"192.0.2.1").with_remote_port(b"1234")
+    ///     .with_server_addr(b"192.0.2.2").with_server_port(b"80");
+    /// let mut tx = rules.transaction(request);
+    /// tx.process_request_headers()?;
+    /// tx.process_logging()?; // persists the record and HTTP index automatically
+    /// assert!(!std::fs::read(parent.join("index.log"))?.is_empty());
+    /// # drop(tx); drop(rules); std::fs::remove_dir_all(parent)?;
+    /// # Ok(()) }
+    /// ```
+    pub fn with_configured_audit(
+        mut self,
+        parent: impl AsRef<Path>,
+    ) -> Result<Self, ConfiguredAuditError> {
+        if self.audit_engine == crate::AuditEngineMode::Off {
+            return Ok(self);
+        }
+        let destination = self.audit_destination.clone().unwrap_or(AuditDestination {
+            log_type: self.audit_log_type,
+            format: self.audit_log_format,
+            path: String::new(),
+        });
+        if destination.log_type != AuditLogType::Concurrent
+            || destination.format != crate::AuditLogFormat::Native
+        {
+            return Err(ConfiguredAuditError::Configuration);
+        }
+        let storage = self
+            .audit_storage_dir
+            .as_deref()
+            .ok_or(ConfiguredAuditError::Configuration)?;
+        let parent = std::fs::canonicalize(parent.as_ref())
+            .map_err(|error| configured_io("resolve authorized parent", error))?;
+        if !parent.is_dir() {
+            return Err(ConfiguredAuditError::Configuration);
+        }
+        // Validate every path before any writer is opened.
+        let root = authorized_path(&parent, storage)?;
+        let primary = if destination.path.is_empty() {
+            None
+        } else {
+            Some(authorized_path(&parent, &destination.path)?)
+        };
+        let secondary = self
+            .audit_secondary_path
+            .as_deref()
+            .map(|path| authorized_path(&parent, path))
+            .transpose()?;
+        // Native initializes both indexes, but routes rows only to the secondary
+        // when both were configured. Index mode comes from fopen, not FileMode.
+        let primary_file = primary
+            .map(|path| {
+                append_file(&path, 0o666)
+                    .map_err(|error| configured_io("open configured index", error))
+            })
+            .transpose()?;
+        let (file, primary_file) = if let Some(path) = secondary {
+            (
+                Some(
+                    append_file(&path, 0o666)
+                        .map_err(|error| configured_io("open configured secondary index", error))?,
+                ),
+                primary_file,
+            )
+        } else {
+            (primary_file, None)
+        };
+        match directory_with_mode(&root, self.audit_directory_mode) {
+            Ok(()) => {}
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists && root.is_dir() => {}
+            Err(error) => return Err(configured_io("create configured storage directory", error)),
+        }
+        self.configured_audit = Some(std::sync::Arc::new(ConcurrentAuditStore {
+            root,
+            destination,
+            index: Mutex::new(Index {
+                file,
+                failed: false,
+            }),
+            append: true,
+            directory_mode: self.audit_directory_mode,
+            file_mode: self.audit_file_mode,
+            _primary_index: primary_file,
+        }));
+        Ok(self)
+    }
+}
+impl ConcurrentAuditStore {
+    pub(crate) fn persist(&self, tx: &Transaction<'_, '_>) -> Result<(), ConfiguredAuditError> {
+        if let Some(error) = tx.configured_audit_identity_failure {
+            return Err(ConfiguredAuditError::Identity(error));
+        }
+        let started = tx
+            .configured_audit_started
+            .ok_or(ConfiguredAuditError::Configuration)?;
+        let (timestamp, utc_offset_minutes) =
+            crate::clock::audit_stamp_at(started).map_err(ConfiguredAuditError::Clock)?;
+        let boundary = format!("audit{:x}", tx.observer_transaction_id);
+        let context = AuditSerialContext {
+            boundary: &boundary,
+            timestamp: &timestamp,
+            utc_offset_minutes,
+            time_provenance: crate::AuditTimeProvenance::HostClock,
+        };
+        let record = tx
+            .serialize_audit_serial(context)
+            .map_err(ConfiguredAuditError::Serialization)?
+            .ok_or(ConfiguredAuditError::UnavailableRecord)?;
+        let metadata = tx
+            .http_audit_index()
+            .map_err(ConfiguredAuditError::Serialization)?
+            .ok_or(ConfiguredAuditError::UnavailableRecord)?;
+        self.http_sink(metadata, context)
+            .map_err(ConfiguredAuditError::Storage)?
+            .write_record(&self.destination, &record)
+            .map_err(ConfiguredAuditError::Storage)
+    }
+}
+
+#[cfg(test)]
+mod configured_tests {
+    use super::*;
+    use crate::{Engine, Request};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    struct Scratch(PathBuf);
+    impl Scratch {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "modsec-configured-unit-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            directory(&path).unwrap();
+            Self(path)
+        }
+        fn rules(&self, extra: &str) -> crate::RuleSet {
+            Engine.load(&format!("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n{extra}")).unwrap().with_configured_audit(&self.0).unwrap()
+        }
+    }
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            std::fs::remove_dir_all(&self.0).unwrap();
+        }
+    }
+    fn request() -> Request<'static> {
+        Request::with_uri(b"GET", b"/garden")
+            .with_protocol(b"HTTP/1.1")
+            .with_unique_id(b"apple")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+    }
+    #[test]
+    fn same_creation_instant_and_id_append_across_reopen() {
+        let scratch = Scratch::new();
+        // Fixed inert instant removes wall-clock second-boundary races. No
+        // production clock override or process-wide timezone mutation is used.
+        let instant = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+        for _ in 0..2 {
+            let rules = scratch.rules("");
+            let mut tx = rules.transaction(request());
+            tx.configured_audit_started = Some(instant);
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+        }
+        let index = std::fs::read_to_string(scratch.0.join("index.log")).unwrap();
+        let rows: Vec<_> = index
+            .lines()
+            .map(|row| row.split(' ').collect::<Vec<_>>())
+            .collect();
+        assert_eq!(rows.len(), 2);
+        let path = rows[0][rows[0].len() - 4];
+        assert_eq!(path, rows[1][rows[1].len() - 4]);
+        let bytes = std::fs::read(path).unwrap();
+        assert_eq!(
+            bytes
+                .windows(b"---Z--".len())
+                .filter(|w| *w == b"---Z--")
+                .count(),
+            2
+        );
+        assert!(index.contains("[14/Nov/2023:") || index.contains("[15/Nov/2023:"));
+    }
+    #[test]
+    fn index_failure_retains_record_and_sticky_failure_without_retry() {
+        let scratch = Scratch::new();
+        let rules = scratch.rules("");
+        let store = rules.configured_audit.as_ref().unwrap();
+        // Controlled local index failure, retaining only test-owned fixture data.
+        store.index.lock().unwrap().file = Some(File::open(scratch.0.join("index.log")).unwrap());
+        let mut tx = rules.transaction(request());
+        tx.process_request_headers().unwrap();
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Storage(ConcurrentAuditError::Io {
+                    operation: "write index (record retained)",
+                    ..
+                })
+            ))
+        ));
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::PreviousFailure
+            ))
+        ));
+        let mut next = rules.transaction(request());
+        next.process_request_headers().unwrap();
+        assert!(matches!(
+            next.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Storage(ConcurrentAuditError::IndexUnavailable)
+            ))
+        ));
+        assert!(
+            std::fs::read(scratch.0.join("index.log"))
+                .unwrap()
+                .is_empty()
+        );
+        let (timestamp, _) =
+            crate::clock::audit_stamp_at(tx.configured_audit_started.unwrap()).unwrap();
+        let compact = crate::audit_timestamp_to_iso(&timestamp).unwrap();
+        let path = scratch.0.join(format!(
+            "records/{}/{}/{}-apple",
+            &compact[..8],
+            &compact[..13],
+            compact
+        ));
+        assert!(std::fs::read(path).unwrap().ends_with(b"---Z--\n\n"));
+    }
+    #[test]
+    fn unsupported_selected_section_is_explicit_not_silently_discarded() {
+        let scratch = Scratch::new();
+        let rules = scratch.rules("SecAuditLogParts AHZ\n");
+        let mut tx = rules.transaction(request());
+        tx.process_request_headers().unwrap();
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Serialization(crate::AuditTextError::UnsupportedSection(
+                    crate::AuditLogPart::H
+                ))
+            ))
+        ));
+        assert!(
+            std::fs::read(scratch.0.join("index.log"))
+                .unwrap()
+                .is_empty()
+        );
     }
 }
