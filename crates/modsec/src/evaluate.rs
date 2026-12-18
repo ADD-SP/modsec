@@ -1069,6 +1069,7 @@ pub(super) fn request_headers(
         let mut ordinary_query_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_pattern_argument_effects = false;
+        let mut updated_argument_context_indices = Vec::new();
         let mut ordinary_post_capture_replay = false;
         let mut ordinary_mixed_effects = false;
         let early_query_rounds = is_chain
@@ -1229,6 +1230,17 @@ pub(super) fn request_headers(
                                     || (key.len() >= 2 && key.starts_with('/') && key.ends_with('/'))))));
                 let argument_value_pattern_effects =
                     standalone_argument_value_pattern || updated_argument_value_pattern;
+                // Preserve each updated argument selector's own identity and traversal.
+                // A literal lookup runs in reverse occurrence order; bare/pattern
+                // lookups follow dictionary groups, independently for each target.
+                let updated_argument_values = !is_chain
+                    && !multi_match
+                    && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
+                    if !updated_target_indices.is_empty() && selectors.iter().all(|selector| {
+                        let (family, _) = selector.split_once(':').unwrap_or((selector, ""));
+                        ["ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|name| family.eq_ignore_ascii_case(name))
+                    }));
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -1367,7 +1379,7 @@ pub(super) fn request_headers(
                             .filter(|_| standalone_argument_value_pattern || !matches!(selectors.as_slice(), [selector]
                                 if selector.split_once(':').is_some_and(|(family, key)|
                                     family.eq_ignore_ascii_case("ARGS") && key.starts_with('/') && key.ends_with('/'))))
-                            .map(|targets| targets.select(request))
+                            .map(|targets| targets.select_with_appended(request, if updated_argument_values { updated_target_indices } else { &[] }))
                             .transpose()
                             .map_err(|error| match error {
                                 crate::target_list::SelectionError::Regex(error) => {
@@ -2368,6 +2380,10 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
+                                            Some(key) if updated_argument_values => {
+                                                let family = selector.split_once(':').map_or(selector.as_str(), |(family, _)| family);
+                                                [family.as_bytes(), b":", key].concat()
+                                            }
                                             Some(_)
                                                 if selector.get(..9).is_some_and(|family| {
                                                     family.eq_ignore_ascii_case("RESOURCE:")
@@ -2806,6 +2822,29 @@ pub(super) fn request_headers(
                                     }
                                 }
                             }
+                            if updated_argument_values {
+                                let contexts = &leaf_matched_contexts[selector_context_start..];
+                                let literal = selector.split_once(':').is_some_and(|(_, key)| {
+                                    !key.starts_with('/') || !key.ends_with('/')
+                                });
+                                let indices: Vec<_> = if literal {
+                                    (0..contexts.len()).rev().collect()
+                                } else {
+                                    bare_name_context_indices(contexts)
+                                };
+                                if let Some(index) = indices.last() {
+                                    let context = contexts[*index].clone();
+                                    matched_context = Some(context.clone());
+                                    if updated_target_indices.contains(&selector_index) {
+                                        updated_target_context = Some(context);
+                                    }
+                                }
+                                updated_argument_context_indices.extend(
+                                    indices
+                                        .into_iter()
+                                        .map(|index| selector_context_start + index),
+                                );
+                            }
                             if let Some(planning_state) = selector_state.as_mut() {
                                 let mut contexts: Vec<_> = leaf_matched_contexts
                                     [selector_context_start..]
@@ -2954,6 +2993,7 @@ pub(super) fn request_headers(
                             |(family, key)| family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                 && key.starts_with('/') && key.ends_with('/')));
                         if ordinary_keyed_query
+                            && !updated_argument_values
                             && !has_tx_target_updates
                             && !chain_member
                             && !multi_match
@@ -4737,11 +4777,14 @@ pub(super) fn request_headers(
                     })
                 })
                 .flatten();
-            let retained_metadata_match = if ordinary_mixed_effects {
-                matched_values.last().cloned()
-            } else {
-                updated_argument_pattern_metadata.or(legacy_retained_metadata_match)
-            };
+            let retained_metadata_match =
+                if let Some(index) = updated_argument_context_indices.last() {
+                    matched_values.get(*index).cloned()
+                } else if ordinary_mixed_effects {
+                    matched_values.last().cloned()
+                } else {
+                    updated_argument_pattern_metadata.or(legacy_retained_metadata_match)
+                };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
                 let round_values;
@@ -5115,7 +5158,8 @@ pub(super) fn request_headers(
                     !is_chain && !rule.multi_match && form_value_pattern(&rule.condition);
                 let replay_query = !is_chain
                     && matched_values.len() > 1
-                    && (replay_count
+                    && (!updated_argument_context_indices.is_empty()
+                        || replay_count
                         || pattern_named_argument_effects
                         || ordinary_pattern_argument_effects
                         || form_value_pattern_effects
@@ -5172,7 +5216,12 @@ pub(super) fn request_headers(
                     if end > action_index {
                         let mut candidate_contexts: Vec<_> =
                             matched_values.iter().enumerate().collect();
-                        if !tx_selector_effect_order.is_empty() {
+                        if !updated_argument_context_indices.is_empty() {
+                            candidate_contexts = updated_argument_context_indices
+                                .iter()
+                                .map(|index| (*index, &matched_values[*index]))
+                                .collect();
+                        } else if !tx_selector_effect_order.is_empty() {
                             candidate_contexts = tx_selector_effect_order
                                 .iter()
                                 .map(|index| (*index, &matched_values[*index]))

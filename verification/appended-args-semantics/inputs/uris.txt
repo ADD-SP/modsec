@@ -3,3 +3,11 @@
 /?birch=one&basket=two
 /?else=none
 /
+/?birch=same&BiRcH=same&basket=same&BaSkEt=same
+/?birch=one&birch=two&basket=three&basket=four
+/?basket=one&birch=two&BaSkEt=three&BiRcH=four
+/?BiRcH=one&birch=two&BiRcH=three&BaSkEt=four&basket=five
+/?birch=one&else=two
+/?BaSkEt=one
+/?%42iRcH=one&%42aSkEt=two
+/?birch=&basket=

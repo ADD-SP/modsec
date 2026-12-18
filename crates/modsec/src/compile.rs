@@ -3848,6 +3848,25 @@ pub(super) fn compile(
                             "literal TX message additions support ordinary positive query string or regex rules only",
                         ));
                     }
+                    // A bare/literal original has no regex IR yet. Compile its
+                    // argument dictionary before appending a pattern, rather than
+                    // falling back to a literal slash-key lookup at execution.
+                    if compiled_targets.is_none()
+                        && ["ARGS", "ARGS_GET", "ARGS_POST"]
+                            .iter()
+                            .any(|family| parsed[0].variable.eq_ignore_ascii_case(family))
+                        && selectors.iter().all(|target| {
+                            let family = target.split(':').next().unwrap_or("");
+                            ["ARGS", "ARGS_GET", "ARGS_POST"]
+                                .iter()
+                                .any(|name| family.eq_ignore_ascii_case(name))
+                        })
+                    {
+                        *compiled_targets = Some(
+                            crate::target_list::Compiled::new(&selectors.join("|"))
+                                .map_err(|error| LoadError::new(line, error.to_string()))?,
+                        );
+                    }
                     if !addition.starts_with("RESOURCE:")
                         && !addition.starts_with("TX:")
                         && let Some(compiled) = compiled_targets

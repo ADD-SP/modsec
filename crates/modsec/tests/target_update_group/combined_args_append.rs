@@ -199,3 +199,78 @@ fn phase_two_argument_pattern_invalid_update_is_rejected() {
         assert!(Engine.load(&source).is_err(), "{family}");
     }
 }
+
+#[test]
+fn appended_argument_values_preserve_spelling_traversal_and_multiplicity() {
+    let root = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/appended-args-semantics/"
+    );
+    let uris = std::fs::read_to_string(format!("{root}inputs/uris.txt")).unwrap();
+    for family in ["ARGS", "ARGS_GET", "ARGS_POST"] {
+        for kind in ["literal", "pattern", "bare"] {
+            for phase in [1, 2] {
+                let name = format!("{family}-{kind}-{phase}");
+                let source = std::fs::read_to_string(format!("{root}inputs/{name}.conf")).unwrap();
+                for mode in ["query", "form"] {
+                    let delivered = Messages::default();
+                    let rules = Engine
+                        .load(&source)
+                        .unwrap()
+                        .with_phase_observer(delivered.clone());
+                    let mut actual = vec!["LOAD|OK".to_owned()];
+                    for (index, uri) in uris.lines().enumerate() {
+                        actual.push(format!("TX|{index}|{uri}"));
+                        let headers = [modsec::Header {
+                            name: b"Content-Type",
+                            value: b"application/x-www-form-urlencoded",
+                        }];
+                        let body = uri.split_once('?').map_or("", |(_, value)| value);
+                        let request = if mode == "form" {
+                            Request::with_uri(b"POST", b"/f")
+                                .with_headers(&headers)
+                                .with_request_body(body.as_bytes())
+                        } else {
+                            Request::with_uri(b"GET", uri.as_bytes())
+                        };
+                        let mut tx = rules.transaction(request);
+                        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+                        actual.extend(delivered.0.lock().unwrap().drain(..));
+                        for (message, context) in tx.messages().iter().zip(tx.message_contexts()) {
+                            assert_eq!(context.transaction_id, tx.observer_transaction_id());
+                            actual.push(format!(
+                                "KEEP|{}|{}|{}|{}",
+                                context.phase,
+                                message.rule_id,
+                                message.message.as_deref().unwrap_or_default(),
+                                message.logdata.as_deref().unwrap_or_default()
+                            ));
+                        }
+                        for key in ["count", "last", "walk", "snap"] {
+                            actual.push(format!(
+                                "TXREAD|{key}|{}",
+                                String::from_utf8_lossy(
+                                    tx.tx_get(key).unwrap().unwrap_or_default()
+                                )
+                            ));
+                        }
+                        actual.push("IDENTITY|OWNED".to_owned());
+                    }
+                    let native =
+                        std::fs::read_to_string(format!("{root}after/{name}.{mode}.native.out"))
+                            .unwrap();
+                    let expected: Vec<_> = native
+                        .lines()
+                        .filter(|line| {
+                            ["LOAD|", "TX|", "CALL|", "KEEP|", "TXREAD|", "IDENTITY|"]
+                                .iter()
+                                .any(|prefix| line.starts_with(prefix))
+                        })
+                        .collect();
+                    assert_eq!(actual, expected, "{name}.{mode}");
+                }
+            }
+        }
+    }
+}
