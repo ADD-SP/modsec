@@ -15,3 +15,8 @@ MaxMind，能够加载本地测试数据库；不能把这个 Rust 子集说成�
 `verification/gaps/GEO-LOOKUP-PROFILE-001.md`。不使用真实地址、网络或虚构数据库结论。
 
 MaxMind 配置支持已替代最初的“仅未配置”限制，参见[配置指南](geo-configured.zh-CN.md)。旧式 GeoIP 等范围仍待完成。
+
+未配置数据库时，查找也接受单独的请求头及 TX 计数目标，包括零计数，
+并使用正常的转换和取反流程。不声称计数联合目标、已配置数据库的计数
+或其他计数族兼容。复现：`bash verification/geo-profile/count-reproduce.sh`；
+范围与证据：`verification/geo-profile/COUNT.md`。

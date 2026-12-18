@@ -74,3 +74,30 @@ locked, offline clean build; its exact revision/results are attached to the PR.
 These supplemental results must be checked before merge. Documentation-only
 updates following 4b515bc do not change the tested Rust code or paired inputs.
 No author measurement substitutes for independent review or dedicated Safety.
+
+## Mainline reconciliation for PR #1347
+
+Merged mainline f2487b672b79874205ccfd4354fa2d1fdec50e63 (which includes
+567fca9aa59797254ee27236ddd4697360a8ccb3). Two textual conflicts were additive:
+the GEO test tail now retains both the configured selector identity regression
+and mainline's two unconfigured count regressions; the structured Gap retains
+both the T-2796 selector follow-up and T-2778 count extension. Automatic merges
+in compile/evaluate preserve mainline count dispatch and phase-two argument
+pattern handling alongside this branch's GEO snapshot/identity route.
+
+The §6.4 inventory above remains applicable: no unsafe implementation,
+contract, dependency, ABI, or ownership change was made in resolution.
+Mainline's unconfigured count route reaches existing lookup without a database;
+configured selector paths still indirectly exercise lookup, Drop, Send and
+Sync. Mainline argument pattern handling retains its existing regex wrapper
+contracts. Safety must reassess this reconciled head, not infer clearance
+from the previous head. Pattern/count GEO collection targets remain HELD;
+the separately documented unconfigured header/TX count slice is not such a
+collection selector and does not close that remainder.
+
+Previous supplemental job job-0000000000004831 passed workspace tests and a
+clean vendored locked offline build at 1f7b431527c3dd3cf3b7e60f26be1cda527179ca.
+Archive: 54f72b82-79c6-43f7-8b31-21bcee3c3d54; status:
+3c1c5d0e-28e3-4777-a545-e33671819965. These are historical, not exact-head
+reconciliation evidence. The new job's commands, raw results and exact SHA
+will be attached to PR #1347 before readiness.

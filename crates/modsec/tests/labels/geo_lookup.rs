@@ -309,3 +309,66 @@ fn configured_whole_and_excluded_geo_targets_preserve_member_identity() {
         }
     }
 }
+
+#[test]
+fn unconfigured_lookup_evaluates_count_candidates_including_zero() {
+    for target in [
+        "&REQUEST_HEADERS:X-Textile",
+        "&REQUEST_HEADERS:X-Missing",
+        "&REQUEST_HEADERS:/^X-Textile$/",
+        "&TX:missing",
+    ] {
+        for present in [false, true] {
+            let headers = [Header {
+                name: b"X-Textile",
+                value: b"linen",
+            }];
+            for (operator, matched) in [("@geoLookup", false), ("!@geoLookup", true)] {
+                let rules = Engine.load(&format!(
+                    "SecRuleEngine On\nSecRule {target} \"{operator}\" \"id:277811,phase:1,deny,status:409\"\n"
+                )).unwrap();
+                let request = Request::with_uri(b"GET", b"/textile");
+                let request = if present {
+                    request.with_headers(&headers)
+                } else {
+                    request
+                };
+                let mut tx = rules.transaction(request);
+                assert_eq!(
+                    tx.process_request_headers().unwrap(),
+                    if matched {
+                        Outcome::Deny {
+                            status: 409,
+                            rule_id: 277811,
+                        }
+                    } else {
+                        Outcome::Continue
+                    },
+                    "{target} {operator} present={present}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn count_lookup_uses_transformations_and_preserves_transaction_reuse() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:277812,phase:1,pass,setvar:tx.textile=linen\"\n",
+        "SecRule &TX:textile \"!@geoLookup\" \"id:277813,phase:1,pass,t:hexEncode,setvar:tx.count_hit=1\"\n",
+        "SecRule &REQUEST_HEADERS:X-Missing \"!@geoLookup\" \"id:277814,phase:2,deny,status:410,t:hexEncode,chain\"\n",
+        "SecRule TX:count_hit \"@streq 1\" \"t:none\"\n"
+    )).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/textile"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Deny {
+                status: 410,
+                rule_id: 277814
+            }
+        );
+    }
+}

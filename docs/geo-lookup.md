@@ -18,3 +18,9 @@ raw evidence and HELD work. No real addresses, network or invented database
 verdicts are used.
 
 Configured MaxMind support supersedes the original unconfigured-only limitation; see [configured guide](geo-configured.md). Legacy GeoIP and other held scopes remain open.
+
+Unconfigured lookup also accepts individual header and TX count targets,
+including zero counts, through ordinary transformations and negation. Count
+unions, configured counts and other count families are not claimed compatible.
+Replay: `bash verification/geo-profile/count-reproduce.sh`; scope and evidence:
+`verification/geo-profile/COUNT.md`.
