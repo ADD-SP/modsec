@@ -1651,6 +1651,8 @@ enum MethodOperator {
     Custom(std::sync::Arc<dyn extension::Operator>),
     UnconditionalMatch,
     NoMatch,
+    /// No configured geolocation database; configuration is rejected until supported.
+    GeoLookup,
     String(StringOperator),
     Numeric(NumericOperator),
     Phrase(phrase::PhraseMatcher),
@@ -3936,6 +3938,13 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecGeoLookupDb" => {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "SecGeoLookupDb database-backed geolocation is not implemented; \
+                             @geoLookup is supported only without a configured database",
+                        ));
+                    }
                     "SecUnicodeMapFile" => {
                         let mut fields = directive.body.split_ascii_whitespace();
                         let path = fields.next().filter(|s| !s.is_empty()).ok_or_else(|| {
