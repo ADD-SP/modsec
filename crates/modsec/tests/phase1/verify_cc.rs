@@ -167,3 +167,47 @@ fn remaining_verification_family_suffix_group_and_reverse_search() {
         );
     }
 }
+
+#[test]
+fn negated_checksums_publish_capture_before_rule_negation() {
+    // Tiny CC value is not payment data; other fixtures are fictional local strings.
+    for (operator, positive) in [
+        ("verifyCC", "18"),
+        ("verifySSN", "123-45-6788"),
+        ("verifyCPF", "00000000191"),
+        ("verifySVNR", "0006000001"),
+    ] {
+        for capture in [false, true] {
+            let source = format!(
+                "SecRuleEngine On\n\
+                 SecAction \"id:278610,phase:1,pass,setvar:tx.0=seed,setvar:tx.1=keep\"\n\
+                 SecRule REQUEST_METHOD \"!@{operator} ^.*$\" \"id:278611,phase:1,pass,t:trim,setvar:tx.action=ran{}\"\n\
+                 SecRule TX:0 \"@streq {positive}\" \"id:278612,phase:1,deny,status:411\"\n\
+                 SecRule TX:action \"@streq ran\" \"id:278613,phase:1,deny,status:412\"\n\
+                 SecRule TX:0 \"@streq seed\" \"id:278614,phase:1,deny,status:413\"\n",
+                if capture { ",capture" } else { "" }
+            );
+            let rules = Engine.load(&source).unwrap();
+            for input in [positive, "garden", positive] {
+                let method = format!(" {input} ");
+                let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/example"));
+                let (status, rule_id) = if input != positive {
+                    (412, 278613)
+                } else if capture {
+                    (411, 278612)
+                } else {
+                    (413, 278614)
+                };
+                assert_eq!(
+                    tx.process_request_headers().unwrap(),
+                    Outcome::Deny { status, rule_id },
+                    "{operator}: {input}, capture={capture}"
+                );
+                assert_eq!(
+                    tx.readback(b"TX:1").unwrap().unwrap()[0].bytes.as_ref(),
+                    b"keep"
+                );
+            }
+        }
+    }
+}

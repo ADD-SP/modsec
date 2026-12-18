@@ -117,6 +117,10 @@ impl Regex {
         Ok(regex)
     }
 
+    pub(super) fn is_verification(&self) -> bool {
+        self.verification.is_some()
+    }
+
     fn verification_capture(&self, subject: &[u8]) -> Result<Option<Range<usize>>, pcre2::Error> {
         let Some(kind) = self.verification else {
             return Ok(None);
@@ -445,8 +449,8 @@ mod tests {
             assert!(!Verification::Ssn.verify(invalid));
         }
         assert!(Verification::Ssn.verify(b"123\0-45-6788"));
-        assert!(!Verification::Cpf.verify(b"000000\000191"));
-        assert!(!Verification::Svnr.verify(b"0006\0000001"));
+        assert!(!Verification::Cpf.verify(b"000000\x0000191"));
+        assert!(!Verification::Svnr.verify(b"0006\x00000001"));
         assert!(Verification::Cpf.verify(b"000000001919"));
         assert!(Verification::Svnr.verify(b"00060000019"));
         assert!(Verification::Svnr.verify(b"8888888888"));

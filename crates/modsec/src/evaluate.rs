@@ -272,13 +272,26 @@ fn match_regex_operand(
     original: &[u8],
     expanded: &[u8],
     subject: &[u8],
+    capture_state: Option<&mut TransactionState>,
 ) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
-    if original == expanded {
-        return match_regex_operator(operator, compiled, subject);
+    let found = if original == expanded {
+        match_regex_operator(operator, compiled, subject)?
+    } else {
+        let pattern = String::from_utf8_lossy(expanded);
+        let regex = compiled.with_pattern(&pattern)?;
+        match_regex_operator(operator, &regex, subject)?
+    };
+    // Native verification operators publish TX.0 during successful checksum
+    // evaluation, before SecRule negation or chain success is considered.
+    // Ordinary @rx keeps its existing rule-level capture policy.
+    if compiled.is_verification()
+        && let Some(state) = capture_state
+        && let Some(ranges) = &found
+        && let Some(Some(range)) = ranges.first()
+    {
+        state.set_bytes("0", subject[range.clone()].to_vec())?;
     }
-    let pattern = String::from_utf8_lossy(expanded);
-    let regex = compiled.with_pattern(&pattern)?;
-    match_regex_operator(operator, &regex, subject)
+    Ok(found)
 }
 
 fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_>> + '_> {
@@ -1462,6 +1475,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture && yes && (chain_member || captures.is_none())
@@ -1574,6 +1588,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture
@@ -1661,6 +1676,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         let matched = found.is_some();
                                         if member_capture
@@ -2298,6 +2314,7 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 operator_parameter,
                                                 candidate,
+                                                member_capture.then_some(&mut *state),
                                             )?;
                                             let matched = found.is_some();
                                             if member_capture && header_projection.is_some() {
@@ -3231,6 +3248,7 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 &rhs,
                                                 subject,
+                                                member_capture.then_some(&mut *state),
                                             )?;
                                             let found_matches = found.is_some();
                                             if member_capture
@@ -3249,6 +3267,7 @@ pub(super) fn request_headers(
                                                     parameter.as_bytes(),
                                                     &rhs,
                                                     subject,
+                                                    member_capture.then_some(&mut *state),
                                                 )?
                                                 .is_some(),
                                                 *op_negated,
@@ -3461,6 +3480,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             &rhs,
                                             subject,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         regex_captures.is_some()
                                     }
@@ -3474,6 +3494,7 @@ pub(super) fn request_headers(
                                         parameter.as_bytes(),
                                         &rhs,
                                         subject,
+                                        member_capture.then_some(&mut *state),
                                     )?
                                     .is_some(),
                                 };
@@ -3949,6 +3970,7 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     parameter.as_bytes(),
                                     value,
+                                    member_capture.then_some(&mut *state),
                                 )?
                                 .is_some(),
                             },
@@ -4026,6 +4048,7 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     &rhs,
                                     value,
+                                    member_capture.then_some(&mut *state),
                                 )?
                                 .is_some(),
                             },
