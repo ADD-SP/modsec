@@ -67,3 +67,5 @@ mod attached_submission;
 mod access_control;
 #[path = "request_body_contracts/multipart_no_files_limit.rs"]
 mod multipart_no_files_limit;
+#[path = "request_body_contracts/uploaded_files.rs"]
+mod uploaded_files;

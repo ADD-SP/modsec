@@ -264,12 +264,14 @@ pub use sources::{IncludeSite, SourceError, SourceFailure};
 pub mod cookies;
 mod fields;
 mod multipart;
+mod uploaded_files;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, EffectiveUniqueId, EffectiveUniqueIdError, FormError,
     FormLimits, Header, OwnedArgument, Request, ResponseBodyBuilder, UploadMetadata, parse_form,
     parse_query, parse_query_with_separator,
 };
+pub use uploaded_files::{UploadFileError, UploadFileOperation};
 pub mod action_list;
 pub mod collections;
 mod compile;
@@ -580,6 +582,8 @@ fn declaration_parse_error(
 pub enum TransactionError {
     /// A configured diagnostic destination could not accept a lifecycle event.
     DebugLog(std::io::Error),
+    /// A multipart temporary-file operation failed.
+    UploadedFile(UploadFileError),
     /// Configured local geolocation record decoding failed.
     Geo(GeoError),
     /// The explicitly authorized configured audit writer failed.
@@ -648,6 +652,7 @@ impl Error for RequestBodyAttachError {}
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::UploadedFile(error) => error.fmt(f),
             Self::Geo(error) => error.fmt(f),
             Self::DebugLog(error) => write!(f, "debug log write failed: {error}"),
             Self::ConfiguredAudit(error) => error.fmt(f),
@@ -682,6 +687,7 @@ impl fmt::Display for TransactionError {
 impl Error for TransactionError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
+            Self::UploadedFile(error) => Some(error),
             Self::DebugLog(error) => Some(error),
             Self::Geo(error) => Some(error),
             Self::ConfiguredAudit(error) => Some(error),
@@ -1266,6 +1272,8 @@ pub enum PhaseCallResult {
 /// Typed category for errors returned by the response-header phase call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PhaseCallFailure {
+    /// A multipart upload filesystem operation failed.
+    UploadedFile,
     /// An authorized configured audit write failed.
     ConfiguredAudit,
     RequestBodyUnavailable,
@@ -2258,6 +2266,8 @@ pub struct RuleSet {
     response_body_limit_action: request_body::BodyLimitAction,
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
+    tmp_save_uploaded_files: bool,
+    upload_dir: std::path::PathBuf,
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
     parse_xml_into_args: request_body::XmlArgsMode,
@@ -2829,6 +2839,8 @@ impl RuleSet {
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_strict_error: None,
             request_body_multipart_unmatched_boundary: None,
+            uploaded_files: uploaded_files::UploadedFiles::default(),
+            upload_extraction_attempted: false,
             request_body_file_sizes: None,
             request_body_file_metadata: None,
             query_arguments: None,
@@ -3988,6 +4000,8 @@ impl Engine {
         let mut response_body_limit_action = request_body::BodyLimitAction::ProcessPartial;
         let mut response_body_mime_types = Vec::new();
         let mut response_body_mime_filter_enabled = false;
+        let mut tmp_save_uploaded_files = false;
+        let mut upload_dir = std::path::PathBuf::from("/tmp");
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
         let mut request_body_no_files_limit = 131_072usize;
@@ -4327,6 +4341,32 @@ impl Engine {
                             .ok()
                             .filter(|value| *value != 1)
                             .ok_or_else(|| LoadError::new(line, "invalid SecCookieFormat value"))?;
+                        continue;
+                    }
+                    "SecTmpSaveUploadedFiles" => {
+                        tmp_save_uploaded_files =
+                            if directive.body.trim().eq_ignore_ascii_case("On") {
+                                true
+                            } else if directive.body.trim().eq_ignore_ascii_case("Off") {
+                                false
+                            } else {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecTmpSaveUploadedFiles value",
+                                ));
+                            };
+                        continue;
+                    }
+                    "SecUploadDir" => {
+                        let operand = directive.body.trim();
+                        let path = operand
+                            .strip_prefix('"')
+                            .and_then(|s| s.strip_suffix('"'))
+                            .unwrap_or(operand);
+                        if path.is_empty() || path.as_bytes().contains(&0) {
+                            return Err(LoadError::new(line, "invalid SecUploadDir value"));
+                        }
+                        upload_dir = path.into();
                         continue;
                     }
                     "SecRequestBodyAccess" => {
@@ -5208,6 +5248,8 @@ impl Engine {
             response_body_limit_action,
             response_body_mime_types,
             response_body_mime_filter_enabled,
+            tmp_save_uploaded_files,
+            upload_dir,
             request_body_policy: request_body::BodyPolicy {
                 access: request_body_access,
                 limit: request_body_limit,
@@ -5689,6 +5731,8 @@ pub struct Transaction<'s, 'r> {
     request_body_multipart_boundary_quoted: Option<bool>,
     request_body_multipart_strict_error: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
+    uploaded_files: uploaded_files::UploadedFiles,
+    upload_extraction_attempted: bool,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
     request_body_file_metadata: Option<Vec<UploadMetadata<'r>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
@@ -8878,9 +8922,54 @@ impl<'s, 'r> Transaction<'s, 'r> {
         result
     }
 
-    // Unlike plain processors, multipart must finish parsing before applying
-    // the no-files cap: its headers count, file values do not, and completed
-    // ARGS/FILES remain available even when the cap marks the body erroneous.
+    /// Paths to parser-owned uploads, valid until cleanup or transaction drop.
+    /// After an I/O failure an owned file may contain a partial payload.
+    /// The configured upload directory must be host-controlled and must not be
+    /// renamed or modified by untrusted parties while a transaction lives.
+    /// Files contain raw payload bytes, not framing or client filenames. Do not
+    /// rename these files or replace directory entries while the transaction lives.
+    pub fn uploaded_file_paths(&self) -> impl Iterator<Item = &std::path::Path> {
+        self.uploaded_files.paths()
+    }
+
+    /// Remove upload files synchronously, reporting filesystem errors. Failed
+    /// removals remain owned and are retried on later cleanup and on drop.
+    /// Drop itself is best effort because destructors cannot return errors.
+    pub fn cleanup_uploaded_files(&mut self) -> Result<(), TransactionError> {
+        self.uploaded_files
+            .cleanup()
+            .map_err(TransactionError::UploadedFile)
+    }
+
+    fn extract_uploaded_files(
+        &mut self,
+        parsed: &multipart::MultipartParse<'_>,
+    ) -> Result<(), TransactionError> {
+        if !self.ruleset.tmp_save_uploaded_files {
+            return Ok(());
+        }
+        if self.upload_extraction_attempted {
+            return self
+                .uploaded_files
+                .save(&self.ruleset.upload_dir, &[])
+                .map_err(TransactionError::UploadedFile);
+        }
+        // A failed attempt must not produce duplicate files on phase retry.
+        self.upload_extraction_attempted = true;
+        let result = self
+            .uploaded_files
+            .save(&self.ruleset.upload_dir, &parsed.file_payloads);
+        if let Err(error) = &result {
+            self.request_body_error = true;
+            self.request_body_error_message = Some(error.to_string());
+            self.request_body_processor_error_message = Some(error.to_string());
+            self.state.set_request_body_error(true);
+            self.state.set_request_body_processor_error(true);
+        }
+        result.map_err(TransactionError::UploadedFile)
+    }
+
+    // Apply the multipart no-files cap only after accounting for parsed headers.
     fn record_multipart_no_files_limit(
         &mut self,
         parsed: &multipart::MultipartParse<'_>,
@@ -8983,6 +9072,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .map(|header| header.value)
                     .unwrap_or_default();
                 let parsed = multipart::parse_with_headers(body, content_type);
+                self.extract_uploaded_files(&parsed)?;
                 self.record_multipart_no_files_limit(&parsed)?;
                 self.request_body_file_sizes = Some(parsed.data.4);
                 self.request_body_file_metadata = Some(parsed.data.6);
@@ -9168,6 +9258,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .map(|h| h.value)
                 .unwrap_or_default();
             let parsed = multipart::parse_with_headers(decision.inspected_body(), content_type);
+            self.extract_uploaded_files(&parsed)?;
             self.record_multipart_no_files_limit(&parsed)?;
             let data = match parsed.error {
                 // A local extraction bound is not malformed syntax. Native
@@ -9374,6 +9465,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
                     TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                     TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                    TransactionError::UploadedFile(_) => PhaseCallFailure::UploadedFile,
                     TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
                     TransactionError::ConfiguredAudit(_) => PhaseCallFailure::ConfiguredAudit,
                 }),
@@ -9672,6 +9764,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::Geo(_) => PhaseCallFailure::Geo,
                 TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                 TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                TransactionError::UploadedFile(_) => PhaseCallFailure::UploadedFile,
                 TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
                 TransactionError::ConfiguredAudit(_) => PhaseCallFailure::ConfiguredAudit,
             }),
@@ -9727,6 +9820,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
                 TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                 TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                TransactionError::UploadedFile(_) => PhaseCallFailure::UploadedFile,
                 TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
                 TransactionError::ConfiguredAudit(_) => PhaseCallFailure::ConfiguredAudit,
             }),
