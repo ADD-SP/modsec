@@ -285,7 +285,8 @@ mod prepared_extension_tests {
     #[test]
     fn observed_status_comes_from_invoked_native_transformations() {
         use Transformation::*;
-        let cases: &[(&[u8], Transformation, &[u8], Option<bool>)] = &[
+        type ObservedCase<'a> = (&'a [u8], Transformation, &'a [u8], Option<bool>);
+        let cases: &[ObservedCase<'_>] = &[
             (b"AbC", Lowercase, b"abc", Option::None),
             (b"abc", Lowercase, b"abc", Option::None),
             (b"  leaf  ", Trim, b"leaf", Some(true)),
