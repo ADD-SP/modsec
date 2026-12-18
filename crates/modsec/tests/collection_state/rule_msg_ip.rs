@@ -130,3 +130,40 @@ fn expanded_tx_destination_composes_with_ip_rule_message_assignment() {
         );
     }
 }
+
+#[test]
+fn expanded_tx_destination_composes_with_redirect_retention() {
+    for delivery in ["log", "nolog,auditlog"] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\n\
+             SecAction \"id:289720,phase:1,pass,nolog,setvar:TX.key=fruit-tag,setvar:'TX.%{{TX.key}}=pear'\"\n\
+             SecRule REQUEST_METHOD \"@streq POST\" \"id:289721,phase:1,redirect:'/fruit/%{{TX.fruit-tag}}',status:307,{delivery},msg:'value-%{{TX.fruit-tag}}',logdata:'%{{TX.fruit-tag}}'\"\n\
+             SecAction \"id:289722,phase:1,pass,log,msg:after\"\n"
+        )).unwrap();
+        for method in ["POST", "GET", "POST"] {
+            let mut tx = rules.transaction(Request::new(method));
+            let outcome = tx.process_request_headers().unwrap();
+            if method == "POST" {
+                assert_eq!(
+                    outcome,
+                    Outcome::Redirect {
+                        status: 307,
+                        rule_id: 289721,
+                        path: "/fruit/pear".into(),
+                    }
+                );
+                assert_eq!(tx.retained_messages().len(), 1);
+                let message = &tx.retained_messages()[0];
+                assert_eq!(message.rule_id, 289721);
+                assert_eq!(message.message.as_deref(), Some("value-pear"));
+                assert_eq!(message.logdata.as_deref(), Some("pear"));
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+            } else {
+                assert_eq!(outcome, Outcome::Continue);
+                assert_eq!(tx.retained_messages().len(), 1);
+                assert_eq!(tx.retained_messages()[0].rule_id, 289722);
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(false));
+            }
+        }
+    }
+}
