@@ -144,6 +144,7 @@ pub struct TransactionState {
     plural_matched: Option<(Vec<u8>, Vec<u8>)>,
     web_app_id: Option<Vec<u8>>,
     pub(crate) session_id: Option<Vec<u8>>,
+    pub(crate) user_id: Option<Vec<u8>>,
     highest_severity: i32,
     pcre_error: bool,
     pcre_limits_exceeded: bool,
@@ -177,6 +178,7 @@ impl Default for TransactionState {
             plural_matched: None,
             web_app_id: None,
             session_id: None,
+            user_id: None,
             highest_severity: 255,
             pcre_error: false,
             pcre_limits_exceeded: false,
@@ -1556,6 +1558,13 @@ impl TransactionState {
                     .as_deref()
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("USERID") {
+                if let Some(value) = self.user_id.as_deref() {
+                    output.extend_from_slice(value);
+                }
                 remaining = &after[end + 1..];
                 continue;
             }

@@ -380,6 +380,7 @@ fn validate_global_assignment_rhs(
                 "UNIQUE_ID",
                 "SESSIONID",
                 "WEBAPPID",
+                "USERID",
                 "HIGHEST_SEVERITY",
                 "INBOUND_DATA_ERROR",
                 "OUTBOUND_DATA_ERROR",
@@ -561,6 +562,7 @@ fn validate_retained_text(
                 "MULTIPART_FILE_LIMIT_EXCEEDED",
                 "MULTIPART_UNMATCHED_BOUNDARY",
                 "SESSIONID",
+                "USERID",
             ]
             .iter()
             .any(|name| family.eq_ignore_ascii_case(name));
@@ -1988,6 +1990,14 @@ pub(super) fn compile(
                         compiled.push(RuleAction::SetResourceKey {
                             key: key.as_bytes().to_vec(),
                         });
+                    } else if action == "setuid" {
+                        let id = argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if id.is_empty() {
+                            return Err(LoadError::new(line, "setuid requires a nonempty user id"));
+                        }
+                        compiled.push(RuleAction::SetUserId {
+                            id: id.as_bytes().to_vec(),
+                        });
                     } else if action == "setsid" {
                         let id = argument.unwrap_or("").trim_matches(['\'', '"']);
                         if id.is_empty() {
@@ -3130,6 +3140,14 @@ pub(super) fn compile(
                         }
                         compiled_actions.push(RuleAction::SetResourceKey {
                             key: key.as_bytes().to_vec(),
+                        });
+                    } else if action == "setuid" {
+                        let id = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if id.is_empty() {
+                            return Err(LoadError::new(line, "setuid requires a nonempty user id"));
+                        }
+                        compiled_actions.push(RuleAction::SetUserId {
+                            id: id.as_bytes().to_vec(),
                         });
                     } else if action == "setsid" {
                         let id = value.unwrap_or("").trim_matches(['\'', '"']);

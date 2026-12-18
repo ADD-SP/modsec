@@ -1860,6 +1860,10 @@ enum RuleAction {
     SetSessionId {
         id: Vec<u8>,
     },
+    /// Set the transaction-local synthetic USERID label.
+    SetUserId {
+        id: Vec<u8>,
+    },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
         key: Vec<u8>,
@@ -8391,6 +8395,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 vec![VariableValue {
                     key: None,
                     bytes: std::borrow::Cow::Borrowed(protocol),
+                }]
+            }));
+        }
+        if upper == b"USERID" {
+            return Ok(self.state.user_id.as_deref().map(|value| {
+                vec![VariableValue {
+                    key: None,
+                    bytes: std::borrow::Cow::Borrowed(value),
                 }]
             }));
         }
