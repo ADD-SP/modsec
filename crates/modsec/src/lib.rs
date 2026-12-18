@@ -3897,7 +3897,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut declared_request_body_limit = None;
         let mut declared_request_body_no_files_limit = None;
-        let mut request_body_action = request_body::BodyLimitAction::Reject;
+        let mut request_body_action = request_body::BodyLimitAction::Unspecified;
         let mut request_body_json_depth_limit = 512usize;
         let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
         let mut pcre_match_limit = 1000u32;
@@ -7422,7 +7422,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Submit one complete borrowed request-body chunk, separating append policy
     /// from phase-two evaluation. Unlike [`Self::set_request_body`], this applies
-    /// the ordinary size limit immediately. Reject discards the entire chunk;
+    /// the ordinary size limit immediately. Reject and an omitted action discard
+    /// the entire oversized chunk; only explicit Reject requests intervention.
     /// ProcessPartial retains the bounded prefix. No rules execute here.
     ///
     /// The host must honor `intervention_status`. If it explicitly elects to
@@ -7491,7 +7492,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         });
         Ok(RequestBodySubmission {
             append_succeeded: !exceeds || !partial,
-            intervention_status: (exceeds && !partial && self.mode == RuleEngineMode::On)
+            intervention_status: (exceeds
+                && policy.action == request_body::BodyLimitAction::Reject
+                && self.mode == RuleEngineMode::On)
                 .then_some(403),
             retained_len,
         })
