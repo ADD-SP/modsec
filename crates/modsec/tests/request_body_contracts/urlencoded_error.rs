@@ -116,7 +116,9 @@ fn body_access_off_still_publishes_status_and_custom_separator_is_respected() {
             .with_headers(&headers)
             .with_request_body(b"fruit=%"),
     );
+    assert_eq!(value(&tx, b"URLENCODED_ERROR"), b"0");
     tx.process_request_headers().unwrap();
+    assert_eq!(value(&tx, b"URLENCODED_ERROR"), b"0");
     tx.process_request_body().unwrap();
     assert_eq!(value(&tx, b"URLENCODED_ERROR"), b"1");
     assert!(tx.readback(b"URLENCODED_ERROR:key").is_err());

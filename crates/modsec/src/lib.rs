@@ -7476,8 +7476,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
     /// `URLENCODED_ERROR` is always one ASCII `0` or `1`: query decoding status
-    /// is available on transaction creation; enabled form-body inspection can
-    /// set it to `1` at phase 2. Once set, it persists for this transaction.
+    /// is available on transaction creation; form-body processing (even with
+    /// body-rule inspection Off) can set it to `1` at phase 2. Once set, it persists for this transaction.
     /// Keys and pattern selectors are not supported for this scalar.
     ///
     /// # Errors
