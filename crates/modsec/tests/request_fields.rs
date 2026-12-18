@@ -2,7 +2,7 @@ use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
 #[test]
 fn multipart_line_ending_flags_are_rule_visible_and_transaction_local() {
-    let rules = Engine.load("SecRuleEngine On\nSecRule MULTIPART_LF_LINE \"@streq 1\" \"id:319601,phase:2,pass,nolog,setvar:TX.lf=%{MATCHED_VAR}\"\nSecRule MULTIPART_CRLF_LF_LINES \"@streq 1\" \"id:319602,phase:2,pass,nolog,setvar:TX.mixed=%{MATCHED_VAR}\"\n").unwrap();
+    let rules = Engine.load("SecRuleEngine On\nSecRule MULTIPART_LF_LINE \"@streq 1\" \"id:319601,phase:2,pass,nolog,setvar:TX.lf=%{MATCHED_VAR}\"\nSecRule MULTIPART_CRLF_LF_LINES \"@streq 1\" \"id:319602,phase:2,pass,nolog,setvar:TX.mixed=%{MATCHED_VAR}\"\nSecRule MULTIPART_STRICT_ERROR \"@streq 1\" \"id:319603,phase:2,pass,nolog,setvar:TX.strict=%{MATCHED_VAR}\"\nSecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:319604,phase:2,pass,nolog,setvar:TX.strict=%{MATCHED_VAR}\"\n").unwrap();
     let headers = [Header {
         name: b"Content-Type",
         value: b"multipart/form-data; boundary=b",
@@ -46,6 +46,18 @@ fn multipart_line_ending_flags_are_rule_visible_and_transaction_local() {
                 .first()
                 .map(|v| v.bytes.as_ref()),
             mixed
+        );
+        assert_eq!(
+            tx.readback(b"TX:strict")
+                .unwrap()
+                .unwrap_or_default()
+                .first()
+                .map(|v| v.bytes.as_ref()),
+            Some(if lf.is_some() {
+                b"1".as_slice()
+            } else {
+                b"0".as_slice()
+            })
         );
     }
 }
