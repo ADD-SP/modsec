@@ -6512,6 +6512,29 @@ pub(super) fn request_headers(
                         }
                         RuleAction::Redirect { path, status } => {
                             if *mode == RuleEngineMode::On {
+                                let expanded = state.expand_logdata_for_rule(
+                                    path.as_bytes(),
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    Some(request.method()),
+                                    request,
+                                    (
+                                        global_binding,
+                                        global_collection_key.as_deref().unwrap_or(""),
+                                        rule.revision.as_deref(),
+                                        collections,
+                                        resources,
+                                        ip_collection_key.as_deref(),
+                                        resource_collection_key.as_deref(),
+                                    ),
+                                )?;
+                                let path = String::from_utf8_lossy(&expanded);
+                                // Native returns a C string; embedded NUL terminates host data.
+                                let path = path.split('\0').next().unwrap_or("");
                                 if let Some(observer) = observer {
                                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
                                         || {
@@ -6544,7 +6567,7 @@ pub(super) fn request_headers(
                                 return Ok(Outcome::Redirect {
                                     status: *status,
                                     rule_id: rule.id,
-                                    path: path.clone(),
+                                    path: path.to_owned(),
                                 });
                             }
                         }

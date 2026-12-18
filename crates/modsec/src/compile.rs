@@ -1340,6 +1340,7 @@ pub(super) fn compile(
                         let path = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "redirect requires a non-empty destination")
                         })?;
+                        validate_retained_text(path, line, variables, true)?;
                         disruptive = Some(RuleAction::Redirect {
                             path: path.to_owned(),
                             status: 302,
@@ -2412,6 +2413,7 @@ pub(super) fn compile(
                         let destination = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "redirect requires a non-empty destination")
                         })?;
+                        validate_retained_text(destination, line, variables, true)?;
                         redirect_path = Some(destination.to_owned());
                         allow_scope = None;
                         deny = false;
@@ -2816,7 +2818,10 @@ pub(super) fn compile(
                     || (block
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
-                        }));
+                        })
+                        && !pass
+                        && allow_scope.is_none()
+                        && redirect_path.is_none());
                 if parent.is_some()
                     && (deny || pass || block || allow_scope.is_some() || redirect_path.is_some())
                 {
@@ -2852,7 +2857,11 @@ pub(super) fn compile(
                         // range; other explicit values fall back to 302.
                         Some(301..=307) => status.unwrap_or(302),
                         Some(_) => 302,
-                        None => inherited.as_ref().map(|d| d.status).unwrap_or(302),
+                        None => inherited
+                            .as_ref()
+                            .map(|d| d.status)
+                            .filter(|value| (301..=307).contains(value))
+                            .unwrap_or(302),
                     }
                 } else {
                     status
