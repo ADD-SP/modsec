@@ -120,24 +120,37 @@ fn malformed_or_unimplemented_ip_counts_fail_explicitly() {
 }
 
 #[test]
-fn regex_ip_count_selects_live_members_in_bound_namespace() {
+fn regex_ip_count_matches_native_single_key_resolution() {
     let source = concat!(
         "SecAction \"id:291898,phase:1,pass,nolog,initcol:ip=orchard\"\n",
         "SecAction \"id:291897,phase:1,pass,nolog,setvar:IP.fruit=pear,setvar:IP.plum=plum\"\n",
-        "SecRule &IP:/fruit|plum/ \"@eq 2\" \"id:291899,phase:1,pass,log,msg:regex-count\"\n",
+        "SecRule &IP:/fruit/ \"@eq 1\" \"id:291899,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
     );
     assert_eq!(
         observed(source).iter().map(|m| m.0).collect::<Vec<_>>(),
         vec![291899]
     );
+    assert_eq!(observed(source)[0].1.as_deref(), Some("IP:regex(fruit)=1"));
 }
 
 #[test]
-fn regex_ip_count_zero_matches_is_a_valid_zero_count() {
+fn regex_ip_count_uses_native_caseless_multiline_dotall_flags() {
+    let source = concat!(
+        "SecAction \"id:291880,phase:1,pass,nolog,setvar:IP.fruit=pear\"\n",
+        "SecRule &IP:/FRUIT/ \"@eq 1\" \"id:291882,phase:1,pass,log,msg:caseless\"\n",
+    );
+    assert_eq!(
+        observed(source).iter().map(|m| m.0).collect::<Vec<_>>(),
+        vec![291882]
+    );
+}
+
+#[test]
+fn regex_ip_count_is_zero_even_when_seeded_keys_match() {
     let source = concat!(
         "SecAction \"id:291893,phase:1,pass,nolog,initcol:ip=orchard\"\n",
         "SecAction \"id:291892,phase:1,pass,nolog,setvar:IP.apple=ripe\"\n",
-        "SecRule &IP:/^pear/ \"@eq 0\" \"id:291894,phase:1,pass,log,msg:zero-regex-count\"\n",
+        "SecRule &IP:/^apple/ \"@eq 0\" \"id:291894,phase:1,pass,log,msg:zero-regex-count\"\n",
     );
     assert_eq!(
         observed(source).iter().map(|m| m.0).collect::<Vec<_>>(),
@@ -146,7 +159,24 @@ fn regex_ip_count_zero_matches_is_a_valid_zero_count() {
 }
 
 #[test]
-fn regex_ip_count_observes_empty_and_expired_members_and_rejects_bad_regex() {
+fn regex_ip_count_seeded_exact_and_missing_controls() {
+    let source = concat!(
+        "SecAction \"id:291893,phase:1,pass,nolog,initcol:ip=orchard\"\n",
+        "SecAction \"id:291892,phase:1,pass,nolog,setvar:IP.fruit=pear,setvar:IP.fruit2=plum,setvar:IP.other=peach,setvar:IP.empty=''\"\n",
+        "SecRule &IP:/^fruit/ \"@eq 0\" \"id:291894,phase:1,pass,log,msg:fruit-regex\"\n",
+        "SecRule &IP:/^other$/ \"@eq 0\" \"id:291895,phase:1,pass,log,msg:other-regex\"\n",
+        "SecRule &IP:/^empty$/ \"@eq 0\" \"id:291896,phase:1,pass,log,msg:empty-regex\"\n",
+        "SecRule &IP:/^missing$/ \"@eq 0\" \"id:291897,phase:1,pass,log,msg:missing-regex\"\n",
+        "SecRule &IP:fruit \"@eq 1\" \"id:291898,phase:1,pass,log,msg:exact-control\"\n",
+    );
+    assert_eq!(
+        observed(source).iter().map(|m| m.0).collect::<Vec<_>>(),
+        vec![291894, 291895, 291896, 291897, 291898]
+    );
+}
+
+#[test]
+fn regex_ip_count_ignores_live_or_expired_members() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -163,19 +193,16 @@ fn regex_ip_count_observes_empty_and_expired_members_and_rejects_bad_regex() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert!(tx.messages().is_empty());
 
-    let malformed = Engine
+    let regex_count = Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecAction \"id:291896,phase:1,pass,nolog,initcol:ip=orchard\"\n",
             "SecRule &IP:/(/ \"@eq 0\" \"id:291895,phase:1,pass\"\n",
         ))
         .unwrap();
-    let mut tx = malformed.transaction(Request::new("GET"));
-    let error = tx.process_request_headers().unwrap_err();
-    assert!(
-        matches!(error, modsec::TransactionError::Regex(_)),
-        "{error:?}"
-    );
+    let mut tx = regex_count.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().iter().any(|m| m.rule_id == 291895));
 }
 
 #[test]

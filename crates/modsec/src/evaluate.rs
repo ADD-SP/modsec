@@ -4049,22 +4049,10 @@ pub(super) fn request_headers(
                             if member.starts_with('/') && member.ends_with('/') && member.len() >= 2
                             {
                                 let pattern = &member[1..member.len() - 1];
-                                let regex = crate::regex::Regex::new(pattern)
-                                    .map_err(TransactionError::Regex)?;
+                                let binding = ip_collection_key.as_deref().unwrap_or("");
                                 collections
-                                    .ip_members(ip_collection_key.as_deref().unwrap_or(""))
+                                    .count_ip_pattern(binding, pattern)
                                     .map_err(StateError::from)?
-                                    .iter()
-                                    .try_fold(0usize, |count, name| {
-                                        Ok::<_, TransactionError>(
-                                            count
-                                                + usize::from(
-                                                    regex
-                                                        .is_match(name.as_bytes())
-                                                        .map_err(TransactionError::Regex)?,
-                                                ),
-                                        )
-                                    })?
                             } else {
                                 usize::from(
                                     collections
@@ -4270,7 +4258,8 @@ pub(super) fn request_headers(
                                     || family.eq_ignore_ascii_case("REQUEST_HEADERS")
                                     || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
                                     || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
-                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
+                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+                                    || family.eq_ignore_ascii_case("IP"))
                                     && name.starts_with('/')
                                     && name.ends_with('/'))
                                 .then(|| {

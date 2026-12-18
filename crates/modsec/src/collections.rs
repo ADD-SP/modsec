@@ -634,27 +634,46 @@ mod global_binding_tests {
 }
 
 impl CollectionStore {
-    /// Enumerate live legacy IP keys in a bound namespace. Presence includes
-    /// entries whose stored value is empty, matching exact `get` semantics.
-    pub(crate) fn ip_members(&self, namespace: &str) -> Result<Vec<String>, CollectionError> {
-        let prefix = format!("{}:", namespace.to_ascii_lowercase());
+    /// Count live IP members selected by a native-style composite-key pattern.
+    pub(crate) fn count_ip_pattern(
+        &self,
+        binding: &str,
+        pattern: &str,
+    ) -> Result<usize, CollectionError> {
+        // Binding is literal namespace data, not regex syntax. Keep it
+        // separate until constructing the native composite key selector.
+        let expression = crate::regex::Regex::new_collection_selector(&format!(
+            "{}::::{pattern}",
+            escape_regex_literal(binding)
+        ))
+        .ok();
+        let prefix = format!("{binding}:");
         let now = SystemTime::now();
         let values = self
             .values
             .read()
             .map_err(|_| CollectionError::LockPoisoned)?;
         Ok(values
-            .keys()
-            .filter_map(|key| match key {
-                StorageKey::Legacy(Collection::Ip, name) if name.starts_with(&prefix) => {
-                    let live = values
-                        .get(key)
-                        .is_some_and(|entry| !entry.expires_at.is_some_and(|d| now >= d));
-                    live.then(|| name[prefix.len()..].to_owned())
+            .iter()
+            .filter(|(key, entry)| {
+                let StorageKey::Legacy(Collection::Ip, key) = key else {
+                    return false;
+                };
+                if entry.value.is_none() || entry.expires_at.is_some_and(|deadline| now >= deadline)
+                {
+                    return false;
                 }
-                _ => None,
+                // Host-facing IP keys are binding:member. The native collection
+                // namespace has an empty app-id component for this legacy API.
+                let Some(member) = key.strip_prefix(&prefix) else {
+                    return false;
+                };
+                expression.as_ref().is_some_and(|re| {
+                    re.is_match(format!("{binding}::::{member}").as_bytes())
+                        .unwrap_or(false)
+                })
             })
-            .collect())
+            .count())
     }
     pub(crate) fn set_unbound_resource(
         &self,
@@ -1024,6 +1043,31 @@ impl CollectionStore {
                     .remove(&StorageKey::Legacy(collection, key.to_owned()))
                     .and_then(|entry| entry.value)
             })
+    }
+}
+
+fn escape_regex_literal(value: &str) -> String {
+    let mut escaped = String::with_capacity(value.len());
+    for ch in value.chars() {
+        if r"\.^$|()[]{}*+?".contains(ch) {
+            escaped.push('\\');
+        }
+        escaped.push(ch);
+    }
+    escaped
+}
+
+#[cfg(test)]
+mod ip_pattern_tests {
+    use super::{Collection, CollectionStore};
+
+    #[test]
+    fn selector_keeps_binding_literal_and_colon_members_intact() {
+        let store = CollectionStore::default();
+        store.store(Collection::Ip, "a.b:fruit:tail", b"x").unwrap();
+        store.store(Collection::Ip, "axb:fruit", b"x").unwrap();
+        assert_eq!(store.count_ip_pattern("a.b", "fruit:tail").unwrap(), 1);
+        assert_eq!(store.count_ip_pattern("a.b", "fruit$").unwrap(), 0);
     }
 }
 

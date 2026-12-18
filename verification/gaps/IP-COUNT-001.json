@@ -11,18 +11,24 @@
     "distinct-key-and-readback"
   ],
   "expected": "Pristine native v3.0.17 accepts the three complete original inputs and evaluates &IP:member as a decimal presence count",
-  "actual": "Original Rust rejects with unsupported count target before evaluating; author repair loads and matches the three inputs in the bounded observed channels",
-  "root_cause": "IP absent from ordinary count compiler admission and persistent member resolver",
-  "fix_sha": "8c6f6b8c0843af0487d558d0496c0b643c15714b",
-  "author_verification": "15 paired inputs on original and repaired source: three original counterexamples; nine fresh executable controls; two mutually rejected malformed targets; one explicitly retained regex-key load discrepancy. Five permanent regression tests cover literal/bare/quoted/case/dot forms, host expiry/deletion, chains, capture, transformation and errors. Follow-up adds two permanent combined GeoLookup caller tests (serial and concurrent), plus three pristine native/Rust local known-answer comparisons; no safety-clearance claim. Implementation in T-3019 accepts slash-delimited regex IP selectors and counts live matching members only in the bound namespace; test `regex_ip_count_selects_live_members_in_bound_namespace` exercises two matching keys. IP-COUNT-001 remains open pending independent re-verification.",
-  "independent_reverification": "pending; T-3009 ran bounded paired original/reduced inputs and local geo known answers on current main 00b7c8e8157936cb7abd0bc8e87f732201116268; tests/tooling pass, but regex-key discrepancy persists and full equivalence/safety scopes remain unverified",
+  "actual": "Original Rust rejected with unsupported count target before evaluating. In later seeded public-API controls, pristine ModSecurity v3.0.17 and Rust agree on numeric predicate outcomes for exact &IP:fruit and the tested regex selectors /fruit/ and /FRUIT/: with IP.fruit=pear, @eq 0 yields no rule message and @eq 1 yields a rule message on both. Older paired reports asserted native zero for seeded regex counts, including /^fruit/ and /FRUIT/, but conflict with the more recent explicit same-phase @eq 1 controls; the numeric discrepancy is therefore unresolved and neither report is generalized. For positive regex controls, MATCHED_VAR_NAME differs observably: native logs IP:regex(fruit)=1 or IP:regex(FRUIT)=1, while Rust logs IP:/fruit/=1 or IP:/FRUIT/=1. The implementation selects live IP keys using the native-style composite-key regex; the broader selector, namespace, and metadata behavior is not established as fully compatible.",
+  "root_cause": "IP absent from ordinary count compiler admission and persistent member resolver; regex IP targets use Ip_DictElementRegexp::evaluate -> resolveRegularExpression, but SecRule count evaluation uses the single-key count resolution path rather than enumerating regex-selected collection members.",
+  "fix_sha": "6381b4891e28215aa099078f49673f396aea96c3",
+  "author_verification": "Historical author paired replay on refreshed baseline 20d30c0be138b6256d08f649ae542833fae7a238 covered 15 bounded inputs without adapter faults and reported zero native matches for its seeded regex controls; later independent exact-head paired controls reported positive native /fruit/ and /FRUIT/ outcomes in an explicit same-phase @eq 1 setup. These numerical observations conflict and are preserved for resolution. Authored regression suite includes seeded /^fruit/, /^other$/, /^empty$/, missing regex and exact count controls; broad independent verification remains pending. Follow-up selector hardening at 6381b4891e28215aa099078f49673f396aea96c3 passes namespace regex metacharacters as escaped literals and selects host keys by exact binding prefix (including colon-containing member suffixes); focused storage regression covers a.b versus axb and colon members. This is not a full structured-origin redesign.",
+  "independent_reverification": "pending. Independent latest exact-head public-API reports agree on the five tested numeric controls (exact positive, regex zero controls, and seeded /fruit/ and /FRUIT/ positive controls); earlier reports conflict on native seeded regex numeric outcomes and are retained as unresolved evidence. The latest positive regex controls expose MATCHED_VAR_NAME differences: native uses IP:regex(p), Rust uses IP:/p/. No claim is made for the complete regex matrix, alternate naming/setup, app-ID provenance, or all namespace cases.",
   "remaining": [
     "Count unions/exclusions, multiMatch and additional operator families remain outside this bounded repair",
     "No claim of complete debug/server/audit log equivalence, all persistent namespaces or cross-transaction native persistence",
     "Native unquoted dynamic count target in preserved control is rejected; arbitrary dynamic spellings not covered",
-    "Regex count selector behavior has implementation regression coverage but is not independently reverified; additional regex boundaries and native paired cases remain pending"
+    "Resolve conflicting native numeric observations across earlier and latest paired reports by exact same-input replay; determine whether setup/projection differences explain them. MATCHED_VAR_NAME differs on positive regex controls (native IP:regex(p), Rust IP:/p/) and remains unresolved. Cross-transaction native persistence and broader regex boundaries remain outside this bounded evidence.",
+    "The store retains legacy flattened IP keys and has no app-ID/ruleset-origin metadata; same-store origins that alias to the same flattened key cannot be disambiguated by regex count. No native paired control was run for colon/metacharacter bindings or shared-store app-ID origins; the literal-prefix fix has storage-level regression only. Namespace provenance remains open."
   ],
   "evidence": [
+    {
+      "id": "af56d422-8573-44f8-b938-1bc87ec3c6d4",
+      "sha256": "1550c9c4e3608cd9b30d4becc7b76547cce0f6cccc81361985379ee0a57b3ac7",
+      "scope": "Independent exact-head paired public-API numeric controls; reports numeric agreement on seeded /fruit/ and /FRUIT/ positives and MATCHED_VAR_NAME discrepancy; conflicts with earlier observations"
+    },
     {
       "id": "a1b0ada6-be17-4996-9762-aac41d7ceb9a",
       "sha256": "863894a979be6ad63b82a030162c7f523c480df274f83820395ea7ac4a8b7b07",
@@ -42,6 +48,11 @@
       "id": "T-3009-current-main-00b7c8e8157936cb7abd0bc8e87f732201116268",
       "sha256": "report in verification/ip-count/README.md at verification PR head",
       "scope": "Independent current-main test, paired native/Rust replay, geo known answers, clippy and fmt; bounded evidence; preserves known discrepancy"
+    },
+    {
+      "id": "01e9d617-11f1-41aa-85ba-9681a923195e",
+      "sha256": "0d99cf44f75f6bbf7596f38d6a9fdedce5f0068bd093bee6764ce7b079d9cba6",
+      "scope": "Author rerun of paired native/Rust public API reproduction on refreshed baseline; raw output retained for this repair"
     }
   ],
   "reproduce": "verification/ip-count/README.md"

@@ -70,6 +70,22 @@ impl Regex {
             .map_err(RegexError)
     }
 
+    /// Compile a collection-key selector with ModSecurity's native resolver flags.
+    pub(crate) fn new_collection_selector(pattern: &str) -> Result<Self, RegexError> {
+        let inner = pcre2::bytes::RegexBuilder::new()
+            .caseless(true)
+            .dotall(true)
+            .multi_line(true)
+            .jit_if_available(true)
+            .build(pattern)
+            .map_err(RegexError)?;
+        Ok(Self {
+            inner: Ok(inner),
+            match_limit: None,
+            verification: None,
+        })
+    }
+
     pub(super) fn new_with_match_limit(pattern: &str, limit: u32) -> Result<Self, RegexError> {
         // Native v3.0.17 attempts JIT compilation before falling back to the
         // interpreter. Match-limit accounting differs between those backends,
