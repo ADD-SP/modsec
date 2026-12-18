@@ -1758,9 +1758,14 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
-    /// Exclude one scalar target from later rules carrying an exact tag.
+    /// Exclude a target or collection member from later rules carrying an exact tag.
     RemoveTargetByTag {
         tag: String,
+        target: String,
+    },
+    /// Exclude a target or collection member from a later rule with this ID.
+    RemoveTargetById {
+        id: u32,
         target: String,
     },
     /// Override the audit engine policy for this transaction.
@@ -2673,7 +2678,7 @@ impl RuleSet {
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
-            removed_targets_by_tag: Vec::new(),
+            removed_targets: Vec::new(),
             request_body_processor: request
                 .headers()
                 .iter()
@@ -5523,7 +5528,7 @@ pub struct Transaction<'s, 'r> {
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
-    removed_targets_by_tag: Vec<(String, String)>,
+    removed_targets: Vec<RuntimeTargetRemoval>,
     request_body_processor: String,
     request_body_error: bool,
     request_body_error_message: Option<String>,
@@ -7937,7 +7942,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag,
+            &mut self.removed_targets,
             &mut self.ip_collection_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
@@ -8106,7 +8111,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag,
+            &mut self.removed_targets,
             &mut self.ip_collection_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
@@ -9344,7 +9349,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag,
+            &mut self.removed_targets,
             &mut self.ip_collection_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
@@ -11416,4 +11421,12 @@ fn write_debug_event_at(
         TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
     })?;
     writeln!(file, "transaction:{} {event}", transaction_id).map_err(TransactionError::DebugLog)
+}
+
+/// Transaction-local control; selector removal and resolved-member removal have
+/// different comparison rules in v3.0.17.
+#[derive(Debug, Clone)]
+enum RuntimeTargetRemoval {
+    Id(u32, String),
+    Tag(String, String),
 }

@@ -535,6 +535,17 @@ fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
     Some((tag.to_owned(), target.to_owned()))
 }
 
+fn ctl_remove_target_by_id(control: &str) -> Option<(u32, String)> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetById") {
+        return None;
+    }
+    let (id, target) = value.split_once(';')?;
+    // Share the existing target-token admission with the tag control.
+    let (_, target) = ctl_remove_target_by_tag(&format!("ruleRemoveTargetByTag=id;{target}"))?;
+    Some((parse_rule_id_selector(id).ok()?, target))
+}
+
 fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     let (name, processor) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
@@ -1465,6 +1476,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((id, target)) = ctl_remove_target_by_id(control) {
+                            compiled.push(RuleAction::RemoveTargetById { id, target });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
                             compiled.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
@@ -2520,6 +2533,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((id, target)) = ctl_remove_target_by_id(control) {
+                            compiled_actions.push(RuleAction::RemoveTargetById { id, target });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
                             compiled_actions.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
