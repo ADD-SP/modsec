@@ -1919,8 +1919,11 @@ pub(super) fn compile(
                 // variable capability, before collection lowering.
                 if crate::target_list::parse(&variable).is_ok_and(|targets| {
                     targets.iter().any(|target| {
-                        target.variable.eq_ignore_ascii_case("URLENCODED_ERROR")
-                            && target.selector.is_some()
+                        let name = target.variable.trim_start_matches('&');
+                        (name.eq_ignore_ascii_case("URLENCODED_ERROR") && target.selector.is_some())
+                            || name.split_once('.').is_some_and(|(family, _)| {
+                                family.eq_ignore_ascii_case("URLENCODED_ERROR")
+                            })
                     })
                 }) {
                     return Err(LoadError::new(

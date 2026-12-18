@@ -134,6 +134,7 @@ fn unrelated_missing_capability_and_syntax_errors_remain_distinct() {
         "URLENCODED_ERROR:key",
         "&URLENCODED_ERROR:key",
         "URLENCODED_ERROR:",
+        "URLENCODED_ERROR./x/",
     ] {
         let error = Engine
             .load(&format!("SecRule {target} \"@rx .*\" \"id:281441,pass\"\n"))
