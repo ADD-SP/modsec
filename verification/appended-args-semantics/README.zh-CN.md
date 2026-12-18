@@ -123,3 +123,14 @@ crates/modsec/geo_abi.c 中对应三个 C 桥函数；GeoDatabase 的 Send、Syn
 不是新增项目 unsafe 对象。专职 Safety 须核对新完整 head 与扩展清单；
 不沿用旧结论作为本版覆盖。本次同步未引入 Cargo 依赖变更。所有排除、
 HELD 及独立验证范围保持开放。
+
+## 当前主线集成（2026-12-18）
+
+实际三方检查命令：`git merge-tree --write-tree 7648b3cd05e83987669bacace7368bce24d8428d 3fc87795dfa61f4c24bdc4fa395b46a9a764e99b`。
+退出码 1，临时树为 `390ebf2e7fc4106b56948d27c95619013fc90ad7`，仅 evaluate.rs 冲突。
+`git merge --no-commit --no-ff 3fc87795dfa61f4c24bdc4fa395b46a9a764e99b` 确认该冲突。
+解决保留两个独立分支：追加参数保留实际集合族与物理键名；GEO 保留主线规范
+`GEO:` 前缀及实际键名。条件互斥（updated_argument_values 仅覆盖 ARGS/ARGS_GET/ARGS_POST）。
+主线 compile.rs、GEO 测试、base64 转换修复及证据原样保留。没有新增依赖或更改
+unsafe 对象/契约；上文扩展的直接/间接清单继续适用。新版本构建、测试、格式及
+Clippy 待执行，不沿用历史检查为新版本结论。独立复验、Safety 及已有 HELD 范围仍保留。

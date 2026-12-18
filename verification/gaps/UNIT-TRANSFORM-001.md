@@ -155,3 +155,11 @@ verification. Its non-layout escape spelling was not interpreted or replayed.
 246 ordinary generated fruit-layout component comparisons agree with unmodified
 3.0.17; no production correction is warranted in that bounded scope. These
 comparisons do not reproduce or close the historical fixture observation.
+
+### T-2790 strict Base64 NUL follow-up
+
+[BASE64-NUL-PREFIX-001](BASE64-NUL-PREFIX-001.md) now preserves a direct
+unmodified-v3.0.17 replay of original zero-based `base64Decode.json#5`,
+its exact 25-byte conversion, baseline difference, safe engine correction,
+component/public-transaction regressions and adjacent controls. Independent
+revalidation/integration remain HELD; this does not close the parent UNIT scope.

@@ -246,3 +246,19 @@ Dedicated exact-head review must reconcile this expanded inventory; no prior
 Safety conclusion is asserted to cover it. No Cargo dependency changes were
 introduced by this refresh. Independent verification and all excluded/HELD
 scope above remain open.
+
+## Current-main integration (2026-12-18)
+
+Real three-way check: `git merge-tree --write-tree 7648b3cd05e83987669bacace7368bce24d8428d 3fc87795dfa61f4c24bdc4fa395b46a9a764e99b`
+returned exit 1, tentative tree `390ebf2e7fc4106b56948d27c95619013fc90ad7`:
+only evaluate.rs conflicted. `git merge --no-commit --no-ff 3fc87795dfa61f4c24bdc4fa395b46a9a764e99b`
+confirmed that conflict. Resolution keeps both independent match arms: updated
+argument candidates retain their actual family and physical key; GEO candidates
+retain current-main's canonical `GEO:` family and actual key. The guards are
+disjoint (updated_argument_values covers ARGS/ARGS_GET/ARGS_POST only).
+Current-main compile.rs, GEO tests, base64 transform fix and their evidence are
+retained without modification. No additional dependency or unsafe object/contract
+change; the expanded direct/indirect inventory immediately above still applies.
+New-head build, tests, fmt and Clippy results are pending execution, not inherited
+from the historical source checks. Independent/Safety conclusions and all prior
+HELD scope remain required.

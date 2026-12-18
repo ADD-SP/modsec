@@ -1,0 +1,12 @@
+{
+  "path": "/opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/transformations/base64Decode.json",
+  "sha256": "482ab5bba59b5de5bee0fb27155288eee72f7d12ee56edf53cb27e9a1816538e",
+  "ordinal": 5,
+  "record": {
+    "type": "tfn",
+    "input": "VGVzdENhc2U=\\u0000VGVzdENhc2U=",
+    "name": "base64Decode",
+    "ret": 1,
+    "output": "TestCase"
+  }
+}

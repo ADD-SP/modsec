@@ -1773,6 +1773,13 @@ pub(super) fn request_headers(
                                 });
                             // Appended TX values see preceding selectors' effects, but each
                             // selector keeps an owned value while its candidates execute.
+                            // Freeze candidate keys as well as values: @geoLookup may update
+                            // the transaction while evaluating this same collection.
+                            let geo_snapshot = (selector.eq_ignore_ascii_case("GEO")
+                                || selector
+                                    .get(..4)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:")))
+                            .then(|| state.geo_values.clone());
                             let candidate_values = if let Some((family, name)) =
                                 selector.split_once(':')
                                 && family.eq_ignore_ascii_case("TX")
@@ -1795,14 +1802,22 @@ pub(super) fn request_headers(
                             {
                                 let member = selector.get(4..);
                                 Some(
-                                    state
-                                        .geo_values
+                                    geo_snapshot
                                         .iter()
+                                        .flat_map(|fields| fields.iter())
                                         .filter(|(name, _)| {
                                             member.is_none_or(|m| name.eq_ignore_ascii_case(m))
+                                                && !custom_exclusions
+                                                    .get(selector_index)
+                                                    .into_iter()
+                                                    .flatten()
+                                                    .any(|excluded| {
+                                                        name.as_bytes()
+                                                            .eq_ignore_ascii_case(excluded)
+                                                    })
                                         })
-                                        .map(|(_, value)| crate::variables::Value {
-                                            key: None,
+                                        .map(|(name, value)| crate::variables::Value {
+                                            key: Some(name.as_bytes()),
                                             bytes: std::borrow::Cow::Owned(value.clone()),
                                         })
                                         .collect(),
@@ -2437,6 +2452,9 @@ pub(super) fn request_headers(
                                             Some(key) if updated_argument_values => {
                                                 let family = selector.split_once(':').map_or(selector.as_str(), |(family, _)| family);
                                                 [family.as_bytes(), b":", key].concat()
+                                            }
+                                            Some(key) if selector.eq_ignore_ascii_case("GEO") || selector.get(..4).is_some_and(|family| family.eq_ignore_ascii_case("GEO:")) => {
+                                                [b"GEO:", key].concat()
                                             }
                                             Some(_)
                                                 if selector.get(..9).is_some_and(|family| {
