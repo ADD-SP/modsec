@@ -715,6 +715,23 @@ impl<'a> RuleDebugTrace<'a> {
         );
     }
 
+    fn ordinary_target_value(&mut self, rule: &Rule, target: &[u8], value: &[u8]) {
+        if ordinary_debug_rule(rule)
+            && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
+                if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD"))
+        {
+            let target = String::from_utf8_lossy(target);
+            let value = String::from_utf8_lossy(value);
+            self.emit(
+                9,
+                &format!(
+                    "rule:{}: Target value: {value:?} (Variable: {target})",
+                    rule.id
+                ),
+            );
+        }
+    }
+
     fn unconditional_started(&mut self, id: u64) {
         self.emit(
             4,
@@ -3381,6 +3398,9 @@ pub(super) fn request_headers(
                             for (candidate_index, (value, target_name)) in
                                 candidate_values.iter().enumerate()
                             {
+                                if let Some(trace) = rule_outcomes.as_deref_mut() {
+                                    trace.ordinary_target_value(rule, target_name, value);
+                                }
                                 let rounds = if multi_match {
                                     crate::transformations::prepared_transformation_rounds_with_map(
                                     value,
