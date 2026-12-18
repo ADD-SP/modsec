@@ -74,6 +74,24 @@ fn strip_matching_action_quotes(value: &str) -> &str {
     value
 }
 
+/// Preserve the destination scanner's quoted terminal-macro boundary before
+/// removing the action-level quotes. A real operation switches scanner state.
+fn strip_setvar_quotes(value: &str, line: usize) -> Result<&str, LoadError> {
+    let stripped = strip_matching_action_quotes(value);
+    if stripped.len() != value.len()
+        && stripped
+            .get(..3)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("TX."))
+        && crate::action_list::assignment_target_ends_in_macro(stripped)
+    {
+        return Err(LoadError::new(
+            line,
+            "quoted TX destination ends at a macro without an operation",
+        ));
+    }
+    Ok(stripped)
+}
+
 fn is_plain_string_count_family(selector: &str) -> bool {
     let family = selector.split(':').next().unwrap_or("");
     [
@@ -1198,7 +1216,7 @@ pub(super) fn compile(
                         } else {
                             &entry.name[7..]
                         };
-                        let raw = strip_matching_action_quotes(raw);
+                        let raw = strip_setvar_quotes(raw, line)?;
                         let normalized = format!("setvar:{raw}");
                         if !normalized
                             .get(..10)
@@ -1480,7 +1498,7 @@ pub(super) fn compile(
                         let raw = if raw.starts_with('\'') && !raw.ends_with('\'') {
                             &raw[1..]
                         } else if raw.starts_with(['\'', '"']) {
-                            strip_matching_action_quotes(raw)
+                            strip_setvar_quotes(raw, line)?
                         } else {
                             raw
                         };
@@ -2435,7 +2453,7 @@ pub(super) fn compile(
                         let expression = if raw.starts_with('\'') && !raw.ends_with('\'') {
                             &raw[1..]
                         } else if raw.starts_with(['\'', '"']) {
-                            strip_matching_action_quotes(raw)
+                            strip_setvar_quotes(raw, line)?
                         } else {
                             raw
                         };

@@ -203,6 +203,10 @@ fn leading_escaped_equals_belong_to_destination_not_rhs() {
                 let source = format!(
                     "SecRuleEngine On\nSecAction \"id:266100,phase:1,pass,nolog,setvar:TX.seed=guava\"\n{statement} \"id:266101,phase:1,pass,nolog,setvar:{operand}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:266102,phase:3,pass,log,msg:readback,logdata:'[%{{TX.{key}}}]'\"\n"
                 );
+                if quoted && value == r"\=%{TX.seed}" {
+                    assert!(Engine.load(&source).is_err(), "{source}");
+                    continue;
+                }
                 let rules = Engine.load(&source).unwrap();
                 for method in [b"GET".as_slice(), b"POST", b"GET"] {
                     let assigned = statement == "SecAction" || method == b"GET";

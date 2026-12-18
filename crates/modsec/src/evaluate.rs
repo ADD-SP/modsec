@@ -181,7 +181,8 @@ fn is_ordinary_tx_setvar(expression: &[u8]) -> bool {
 
 fn literal_tx_assignment(expression: &[u8]) -> Option<(&[u8], &[u8])> {
     let tail = ordinary_tx_tail(expression)?;
-    let separator = tail.iter().position(|byte| *byte == b'=')?;
+    let text = std::str::from_utf8(tail).ok()?;
+    let separator = crate::action_list::assignment_separator(text).ok()??;
     let (name, value) = (&tail[..separator], &tail[separator + 1..]);
     (!name.is_empty()
         && name
