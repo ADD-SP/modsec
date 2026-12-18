@@ -14,3 +14,9 @@ session-delete	3	POST	/fruit	-
 global-delete	1	POST	/fruit	-
 global-delete	2	GET	/fruit	-
 global-delete	3	POST	/fruit	-
+session-chain	1	POST	/fruit	-
+session-chain	2	GET	/fruit	-
+session-chain	3	POST	/fruit	-
+global-chain	1	POST	/fruit	-
+global-chain	2	GET	/fruit	-
+global-chain	3	POST	/fruit	-

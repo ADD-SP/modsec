@@ -77,3 +77,24 @@ SecAction "id:880302,phase:1,pass,nolog,setvar:{family}.n=2147483647,setvar:{fam
         assert!(error.source().and_then(|e| e.source()).is_some());
     }
 }
+
+#[test]
+fn session_chain_writes_are_visible_to_the_next_member_without_duplicate_updates() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:880120,phase:1,pass,nolog,chain,setvar:SESSION.color=pear"
+SecRule SESSION:color "@streq pear" "setvar:SESSION.number=+2"
+SecAction "id:880121,phase:1,pass,log,msg:read,logdata:'%{SESSION.color}|%{SESSION.number}'"
+"#,
+        )
+        .unwrap();
+    for (method, expected) in [("POST", "pear|2"), ("GET", "pear|2"), ("POST", "pear|4")] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages().last().unwrap().logdata.as_deref(),
+            Some(expected)
+        );
+    }
+}

@@ -183,3 +183,77 @@ RETURN	global-delete	3	4	1
 MSG	global-delete	3	4	880110	read	color=;number=;shape=;flag=
 RETURN	global-delete	3	5	1
 MSG	global-delete	3	5	880110	read	color=;number=;shape=;flag=
+LOAD	session-chain	OK
+RETURN	session-chain	1	connection	1
+URI	session-chain	1	1
+RETURN	session-chain	1	1	1
+MSG	session-chain	1	1	880121	read	pear|2
+RETURN	session-chain	1	2	1
+MSG	session-chain	1	2	880121	read	pear|2
+RETURN	session-chain	1	3	1
+MSG	session-chain	1	3	880121	read	pear|2
+RETURN	session-chain	1	4	1
+MSG	session-chain	1	4	880121	read	pear|2
+RETURN	session-chain	1	5	1
+MSG	session-chain	1	5	880121	read	pear|2
+RETURN	session-chain	2	connection	1
+URI	session-chain	2	1
+RETURN	session-chain	2	1	1
+MSG	session-chain	2	1	880121	read	pear|2
+RETURN	session-chain	2	2	1
+MSG	session-chain	2	2	880121	read	pear|2
+RETURN	session-chain	2	3	1
+MSG	session-chain	2	3	880121	read	pear|2
+RETURN	session-chain	2	4	1
+MSG	session-chain	2	4	880121	read	pear|2
+RETURN	session-chain	2	5	1
+MSG	session-chain	2	5	880121	read	pear|2
+RETURN	session-chain	3	connection	1
+URI	session-chain	3	1
+RETURN	session-chain	3	1	1
+MSG	session-chain	3	1	880121	read	pear|4
+RETURN	session-chain	3	2	1
+MSG	session-chain	3	2	880121	read	pear|4
+RETURN	session-chain	3	3	1
+MSG	session-chain	3	3	880121	read	pear|4
+RETURN	session-chain	3	4	1
+MSG	session-chain	3	4	880121	read	pear|4
+RETURN	session-chain	3	5	1
+MSG	session-chain	3	5	880121	read	pear|4
+LOAD	global-chain	OK
+RETURN	global-chain	1	connection	1
+URI	global-chain	1	1
+RETURN	global-chain	1	1	1
+MSG	global-chain	1	1	880121	read	pear|2
+RETURN	global-chain	1	2	1
+MSG	global-chain	1	2	880121	read	pear|2
+RETURN	global-chain	1	3	1
+MSG	global-chain	1	3	880121	read	pear|2
+RETURN	global-chain	1	4	1
+MSG	global-chain	1	4	880121	read	pear|2
+RETURN	global-chain	1	5	1
+MSG	global-chain	1	5	880121	read	pear|2
+RETURN	global-chain	2	connection	1
+URI	global-chain	2	1
+RETURN	global-chain	2	1	1
+MSG	global-chain	2	1	880121	read	pear|2
+RETURN	global-chain	2	2	1
+MSG	global-chain	2	2	880121	read	pear|2
+RETURN	global-chain	2	3	1
+MSG	global-chain	2	3	880121	read	pear|2
+RETURN	global-chain	2	4	1
+MSG	global-chain	2	4	880121	read	pear|2
+RETURN	global-chain	2	5	1
+MSG	global-chain	2	5	880121	read	pear|2
+RETURN	global-chain	3	connection	1
+URI	global-chain	3	1
+RETURN	global-chain	3	1	1
+MSG	global-chain	3	1	880121	read	pear|4
+RETURN	global-chain	3	2	1
+MSG	global-chain	3	2	880121	read	pear|4
+RETURN	global-chain	3	3	1
+MSG	global-chain	3	3	880121	read	pear|4
+RETURN	global-chain	3	4	1
+MSG	global-chain	3	4	880121	read	pear|4
+RETURN	global-chain	3	5	1
+MSG	global-chain	3	5	880121	read	pear|4
