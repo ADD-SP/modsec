@@ -1,7 +1,7 @@
 # TX-ASSIGNMENT-ESCAPED-EQUALS-001 — escaped ordinary RHS admission
 
 - **Category / 类别:** missing capability / 功能缺失.
-- **Status / 状态:** partially repaired, pending independent review; leading escaped RHS remains open / 部分修复，待独立审查；起始转义 RHS 仍开放。
+- **Status / 状态:** author repair complete for the recorded ordinary scope; independent confirmation pending / 已完成记录范围内的作者修复，待独立复验。
 - **Found at / 发现版本:** `cf2d72fee038c890248eb7a83ab5e509c3816959` (T-2497).
 - **Scope / 范围:** local ordinary TX fruit label assignment in SecAction or standalone SecRule, using public APIs and no rule chains / 本地普通 TX 水果标签赋值，公共接口，无规则链。
 
@@ -37,3 +37,24 @@ Permanent regressions are grouped in `ordinary_macro_setvars::ordinary_setvar::s
 §6.4 direct and indirect inventory: changes are safe Rust generated-grammar admission and TX compile validation, plus safe integration regressions. Runtime TX bytes are already arbitrary byte strings; no FFI wrapper, unsafe function/block/impl, safety contract, generic bound, lifetime or dependency invariant changes. Later TX/log macro readback remains through existing safe byte APIs. No §6.4 object is affected; this is an applicability inventory, not a Safety verdict. / 直接及间接影响仅为安全 Rust 的生成式语法准入、TX 编译验证及安全测试。运行时 TX 已支持字节串；不改变 FFI、unsafe、安全契约、泛型约束、生命周期或依赖不变量。后续读取沿用安全字节接口。无受影响专项对象；这仅为适用性清单，非 Safety 结论。
 
 Repair evidence on exact source `6ec8ea0687856969854f09010307d97c37ce9582`: artifact `6cf3d0f7-146b-44da-93ed-a3419e0c1608`, SHA-256 `e07f690b4a7d9b5ffffb30c89ab42fe3ad9c509cfe8498d38e7deb4deb90b2ef`. **27/28** full physical-fixture projections agree in two runs: ten common rejections, seventeen common admissions with **51 paired GET/POST/GET transaction observations**, five phase snapshots each, ordered retained rule IDs/messages/logdata, and stable repeated stdout. The sole remaining difference is the separately recorded leading-RHS boundary; its three native observations are excluded from agreement. This is author functional evidence, not independent verification. `cargo test --locked -p modsec --test ordinary_macro_setvars` passed **84 tests**, including all eleven equals regressions. Clean locked final-head build, §2.1, grammar regressions, Clippy and nightly format results are reported separately in the PR. / 修复材料绑定精确源码版本，二十八个完整夹具投影中二十七个在两轮运行中一致：十个共同拒绝、十七个共同接受，五十一个独立配对事务各有五阶段快照及有序日志，重复 stdout 稳定。唯一差异为单列的起始 RHS 边界，其三个原生事务不计一致。此为作者功能证据，非独立复验。分组回归通过八十四项，其中十一项等号回归。最终头版本构建与质量门禁另在 PR 报告。
+
+
+## T-2661 leading destination framing repair (2026-12-18)
+
+Fresh bounded public native/Rust confirmation used baseline `ef6e9b41b427c1f2c9091473ac29f71cad4be730`. The ordinary minimum is:
+
+```apache
+SecRuleEngine On
+SecAction "id:266101,phase:1,pass,nolog,setvar:TX.trace=\=lychee"
+SecRule REQUEST_METHOD "@streq GET" "id:266102,phase:3,pass,log,msg:readback,logdata:'[%{TX.trace}]'"
+```
+
+Native accepts and public collection readback finds **literal destination `trace=\=lychee`, value `1`**; `trace` itself is absent and the later logdata is `[]`. Baseline Rust rejects with `unquoted equals in ordinary TX setvar literal value`. The Appendix A archive hash matches; all 566 present released C/C++/parser source files match archive bytes, installed and source-build library hashes match, and runtime/pkg-config identify 3.0.17. No instrumentation or native changes.
+
+Root cause is destination framing, not leading RHS unescaping: native uses the free-text escape alternatives while lexing the destination too. The first equals anchors the following backslash/equals token, so longest-match destination scanning consumes both equals. With no real operation left this is a set-to-one action; with a later operation it assigns to the extended destination. A shared generated PEG operation-boundary parser now drives ordinary TX compile validation, execution, and literal-identifier observer selection. Rule-only key normalization preserves admitted escaped-equals names; strict host state API name validation is unchanged. Destination macros expand at execution time, including set-to-one. Quoted destinations ending at a macro without an operation preserve native rejection rather than silently admitting a different quote frame. Defaults and action updates use the same checks. No special rule IDs, labels or fixture paths occur in production handling.
+
+Permanent regressions remain grouped in `ordinary_macro_setvars::ordinary_setvar::setvar_assignment_equals`, with normal/boundary/error cases, exact minimum, one/three backslashes, terminal/repeated escape, later real assignment, macro destination/value, quoted/bare operands, both statement contexts, five phases, later logdata and independent GET/POST/GET transactions. A seeded-name observer regression ensures no stale identifier-assignment event is manufactured. Generated grammar unit regressions cover separator and terminal-macro boundaries. Existing rejection and interior-escape assertions are retained.
+
+At production source `2c9098c29a3338288cd428f006aaf143c969f99c`, **58/58** complete physical-fixture projections agree in two fresh runs: 36 admissions / **108 paired transactions**, five snapshots each, and 22 common rejections. The comparison includes defaults/update controls. The preserved initial failure and repaired minimum use public APIs. Evidence artifact and final check results are recorded below and in the PR. This is author evidence only: **independent confirmation remains pending**, so the gap is not closed. Historical earlier residual statements above describe their measured versions and are superseded only within this newly measured scope. No attribution of introduction/regression. No claim for chains, other namespaces, general target escaping, numeric SecAction framing (#1277), audit serialization, official suites, random acceptance or safety.
+
+§6.4 applicability inventory for this repair: safe generated action grammar, compile framing, transaction-state string/key handling, and existing literal-observer selection; tests use safe public APIs. No new/changed or indirectly affected unsafe function/method/block/impl, FFI wrapper, safety contract, generic bound, lifetime or dependency invariant. Existing arbitrary byte values and safe owned key storage already support these values; escaped key strings do not change any FFI call or its guarantees. No dependency/lock changes. No §6.4 object identified; this inventory is not a Safety verdict. Exact final-head applicability is posted in the PR.
