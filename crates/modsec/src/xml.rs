@@ -6,6 +6,7 @@
 //! Predicates and axes other than child/attribute remain unsupported.
 
 use roxmltree::{Document, Node};
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fmt;
@@ -25,10 +26,8 @@ pub struct XmlValue {
 /// The existing safe `roxmltree` parser is used; mixed-content and container
 /// elements are deliberately not projected as arguments.
 pub(crate) fn leaf_arguments(source: &str) -> Result<Vec<XmlValue>, XmlError> {
-    if source.contains("<!DOCTYPE") || source.contains("<!doctype") {
-        return Err(XmlError("DOCTYPE declarations are unsupported".into()));
-    }
-    let document = Document::parse(source).map_err(|e| XmlError(format!("invalid XML: {e}")))?;
+    let source = without_doctype(source)?;
+    let document = Document::parse(&source).map_err(|e| XmlError(format!("invalid XML: {e}")))?;
     Ok(document
         .descendants()
         .filter(Node::is_element)
@@ -86,10 +85,8 @@ pub fn select_with_namespaces(
     selector: &str,
     namespaces: &BTreeMap<String, String>,
 ) -> Result<Vec<XmlValue>, XmlError> {
-    if source.contains("<!DOCTYPE") || source.contains("<!doctype") {
-        return Err(XmlError("DOCTYPE declarations are unsupported".into()));
-    }
-    let document = Document::parse(source).map_err(|e| XmlError(format!("invalid XML: {e}")))?;
+    let source = without_doctype(source)?;
+    let document = Document::parse(&source).map_err(|e| XmlError(format!("invalid XML: {e}")))?;
     let root = document.root_element();
     match selector {
         "/*" => Ok(vec![XmlValue {
@@ -186,6 +183,47 @@ pub fn select_with_namespaces(
     }
 }
 
+/// Ignore a document type declaration without loading external subsets/entities.
+/// `roxmltree` intentionally rejects every DTD, while ModSecurity accepts safe
+/// documents carrying an external-ID declaration. The scanner only removes the
+/// declaration itself; all remaining XML is still parsed strictly.
+fn without_doctype(source: &str) -> Result<Cow<'_, str>, XmlError> {
+    let Some(start) = source.find("<!DOCTYPE") else {
+        return Ok(Cow::Borrowed(source));
+    };
+    let bytes = source.as_bytes();
+    let mut quote = None;
+    let mut subset_depth = 0usize;
+    let mut end = None;
+    for (offset, byte) in bytes.iter().copied().enumerate().skip(start + 9) {
+        if let Some(delimiter) = quote {
+            if byte == delimiter {
+                quote = None;
+            }
+            continue;
+        }
+        match byte {
+            b'\'' | b'"' => quote = Some(byte),
+            b'[' => subset_depth += 1,
+            b']' if subset_depth > 0 => subset_depth -= 1,
+            b'>' if subset_depth == 0 => {
+                end = Some(offset + 1);
+                break;
+            }
+            _ => {}
+        }
+    }
+    let Some(end) = end else {
+        return Err(XmlError(
+            "invalid XML: unterminated DOCTYPE declaration".into(),
+        ));
+    };
+    let mut sanitized = String::with_capacity(source.len() - (end - start));
+    sanitized.push_str(&source[..start]);
+    sanitized.push_str(&source[end..]);
+    Ok(Cow::Owned(sanitized))
+}
+
 fn valid_qname(name: &str) -> bool {
     let mut parts = name.split(':');
     match (parts.next(), parts.next(), parts.next()) {
@@ -224,6 +262,18 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["red", "gold"]
         );
+    }
+
+    #[test]
+    fn xpath_accepts_external_entity_doctype_without_resolving_it() {
+        let xml = "<?xml version=\"1.0\"?><!DOCTYPE author [<!ELEMENT book ANY><!ENTITY js SYSTEM \"/etc/passwd\">]><bookstore><some-tag>aaa</some-tag><some-tag>bbb</some-tag></bookstore>";
+        assert_eq!(select(xml, "/*").unwrap()[0].value, "aaabbb");
+    }
+
+    #[test]
+    fn malformed_document_remains_a_fatal_xml_error_after_doctype_filtering() {
+        assert!(select("<!DOCTYPE root><root><broken></root>", "/*").is_err());
+        assert!(select("<!DOCTYPE root [", "/*").is_err());
     }
     #[test]
     fn element_value_includes_nested_descendant_text() {
@@ -310,9 +360,9 @@ mod tests {
     }
 
     #[test]
-    fn rejects_malformed_dtd_and_unknown_selector() {
+    fn rejects_malformed_xml_and_unknown_selector_but_accepts_declaration() {
         assert!(select("<root>", "/*").is_err());
-        assert!(select("<!DOCTYPE root><root/>", "/*").is_err());
+        assert_eq!(select("<!DOCTYPE root><root/>", "/*").unwrap().len(), 1);
         assert!(select("<root/>", "//fruit").is_err());
     }
 

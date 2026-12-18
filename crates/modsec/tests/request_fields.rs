@@ -2433,6 +2433,36 @@ fn xml_processor_ctl_enables_phase_two_xpath_selection_per_transaction() {
 }
 
 #[test]
+fn official_variable_xml_cases_three_and_seven_complete_phase_two() {
+    let body = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?><!DOCTYPE author [<!ELEMENT book ANY><!ENTITY js SYSTEM \"/etc/passwd\">]><bookstore><some-tag>aaa</some-tag><some-tag>bbb</some-tag></bookstore>";
+    for (mode, id) in [("On", 500012), ("Off", 500012)] {
+        let config = format!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecParseXmlIntoArgs {mode}\nSecRule REQUEST_HEADERS:Content-Type \"^text/xml$\" \"id:500011,phase:1,t:none,t:lowercase,nolog,pass,ctl:requestBodyProcessor=XML\"\nSecRule XML:/* \"@rx aaa\" \"id:{id},phase:2,t:none,t:lowercase,log,deny,status:403\"\n"
+        );
+        let rules = modsec::Engine.load(&config).unwrap();
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"text/xml",
+        }];
+        let request = Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body);
+        let mut tx = rules.transaction(request);
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            modsec::Outcome::Continue
+        );
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
+    }
+}
+
+#[test]
 fn xml_processor_applies_request_body_no_files_limit_before_phase_two_rules() {
     let rules = modsec::Engine
         .load(concat!(
