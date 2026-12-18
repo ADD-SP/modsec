@@ -1,6 +1,6 @@
 # Request-body JSON processor activation
 
-- **Category/status:** Compatibility behavior; activation correction implemented and paired native activation evidence recorded for the bounded cases below. Broader JSON compatibility and the separate named-selector discrepancy remain open.
+- **Category/status:** Compatibility behavior; activation correction retained. Fresh T-2749 evidence excludes the old plain-key selector premise in the bounded tested cases; scalar-root projection omission confirmed and implemented, pending independent review. Broader JSON compatibility remains open.
 - **Root cause:** The transaction constructor inferred `JSON` from `Content-Type: application/json`, while `ctl:requestBodyProcessor=JSON` was rejected as unsupported. This ran the limited flat-object parser on arbitrary/malformed bodies even when the host/native engine had not selected its JSON processor.
 - **Behavior/effect:** JSON processing is selected by a matching phase-1 `ctl:requestBodyProcessor=JSON`, like URLENCODED's phase-1 selection; MIME alone does not opt in. An unselected `application/json` body such as `abcdef` remains ordinary body bytes and does not fail parsing. With explicit selection, valid flat-object JSON populates ARGS and malformed JSON remains an execution error. Existing implicit URLENCODED selection and no-files limit behavior are preserved. Processor choice remains transaction-local; each transaction starts from its own request.
 - **Regression:** `request_fields::phase_one_ctl_selects_json_processor_but_json_mime_alone_does_not` tests selected valid JSON and unselected malformed body; the existing request-field extraction/depth cases now explicitly select JSON. `ported_phase_behaviors::non_file_limit_caps_urlencoded_but_not_plain_or_other_processors` retains the original MIME-only `application/json` `abcdef` case.
@@ -34,3 +34,56 @@
 - **Behavior:** `REQBODY_ERROR` is `0` until request-body processing reports a selected URLENCODED/JSON parser failure, and `1` afterward in that transaction. Phase-two evaluation sees the updated flag. A parser diagnostic remains available via `Transaction::request_body_error_message`; invalid directives/configuration remain load errors. No body and body-access-off paths do not set this parser-error flag. A fresh transaction starts clear.
 - **Regression:** `request_fields::reqbody_error_rule_observes_selected_json_failure_in_phase_two` verifies phase-1 explicit JSON selection, malformed `abcdef`, the recommended `!@eq 0` condition, and a fresh valid transaction against the same ruleset. JSON extraction/depth regressions retain the parser diagnostic distinction.
 - **Native comparison boundary:** Existing public native evidence in comments `7713188729` and `7713448177` establishes selected malformed JSON matching `REQBODY_ERROR` with the aggregate/selected controls documented above. This implementation's specific phase-return and diagnostic-accessor design has not been independently compared; do not infer that native exposes the same Rust diagnostic string or API.
+
+
+## JSON argument paths and scalar roots (T-2749)
+
+- **Discovery baseline:** 4bff7b2dfb254bfbd2fd28c54f1949606c565c62.
+- **Fresh exclusion evidence:** With body {"fruit":"apple"} and explicit JSON
+  processor selection, native v3.0.17 and baseline Rust both expose value apple
+  through ARGS and ARGS:json.fruit, and name json.fruit through ARGS_NAMES and
+  ARGS_NAMES:json.fruit. Plain ARGS:fruit does not match. Neither ARGS_POST nor
+  ARGS_POST_NAMES receives JSON leaves. Without ctl no JSON projection occurs.
+  Small nested-object, array, array-object and root-array variants also agreed.
+  Thus the earlier unprefixed fruit non-match does not establish a current
+  missing-selector implementation. Historical evidence above is retained,
+  but its inference of a remaining named-selector mismatch is superseded for
+  these cases.
+- **Confirmed missing behavior/root cause:** Scalar root JSON was excluded by
+  the Rust event dispatch's nonempty-container-path guard. Native selected body
+  "apple" produces ARGS:json=apple and REQBODY_ERROR=0. Baseline Rust instead
+  produces no arguments and REQBODY_ERROR=1. Native aggregate and selected values,
+  aggregate and selected names, and error-flag rules distinguish both behaviors.
+- **General fix:** Route every scalar event through the same leaf projection;
+  a root leaf has name json, while object/array leaves retain their existing
+  json-prefixed paths. Root completion and parser/trailing-input checks remain
+  enforced. Strings, numbers, booleans and null use the same scalar conversion
+  as container leaves. Activation, collection membership and depth counting
+  for containers are unchanged. No rule/input-specific production behavior.
+- **Fix source:** f7eaf050ece29c9a417c65c6ea95e400c3031e60; checked integrated
+  engine at 08d31f211c4f5f7eb157ab4c1f3a407f3e11d032 (main
+  577f0190215d9a3e0a09a4927f124c027159595a integrated).
+- **Permanent regressions:** request_count target, module
+  arguments::json_args_membership. Tests cover native path/name selectors,
+  scalar strings/numbers/true/false/null/empty string/whitespace, public argument
+  accessor, logdata, setvar visibility in a later rule, intervention, fresh
+  transaction error isolation, malformed/trailing input, empty body, and no-ctl.
+  Reproduce with cargo test -p modsec --test request_count json_args_membership --locked.
+- **Evidence:** Artifact ab056bea-b193-43b8-985b-81d10868debb,
+  T2749-json-projection-public-api-evidence.tar.gz, SHA-256
+  b7e355c8e4b665d3f674882cd9c5ebd369cefcd8c2495245d656f6fcb569ce57.
+  Includes exact rules/bodies, native C++ and Rust public client sources, commands,
+  raw results, configuration/environment/version details, baseline observations
+  and clean locked build log. The initial 208 attempted cases include 10 paired
+  load rejections (not body execution) and 198 executed transactions. The
+  extended post-fix 304-case matrix all loaded and executed and agreed on
+  applicable phase completion, interventions and semantic message/logdata.
+  Additional paired scalar action fixture verifies setvar, subsequent TX match,
+  two messages and status 410. These are author checks, not independent evidence.
+- **Limits/held:** No full JSON-conformance claim. Unicode/duplicate keys,
+  arbitrary nesting/depth, malformed partial projection, exponent/numeric
+  normalization and other grammar/configuration variants are HELD (not passed
+  or compatible). Existing depth/malformed regressions remain; no official
+  inputs or expectations changed. No audit delivery or unsafe/FFI behavior
+  changed or established by this matrix. Independent native confirmation of
+  this bounded fix is required before closing its scope; broad gap stays open.
