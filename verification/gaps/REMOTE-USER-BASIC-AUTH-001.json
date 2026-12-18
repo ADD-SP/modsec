@@ -1,0 +1,45 @@
+{
+  "id": "REMOTE-USER-BASIC-AUTH-001",
+  "category": "feature-missing",
+  "status": "open",
+  "scope": "REMOTE_USER variable resolution",
+  "discovered_sha": "4e5526a977e8348b2e1430319cc6048821a04636",
+  "expected": "Match the observable REMOTE_USER behavior of pristine ModSecurity v3.0.17 for allowed, non-credential metadata inputs.",
+  "actual": "Native accepts the newline-delimited rule. In no-header and unrelated-header cases it produces no intervention (intervention return 0; initialized status remains 200). Rust rejects the rule at load as unsupported variable; no Rust transaction result exists. These are not equivalent paired executions.",
+  "source": {
+    "version": "ModSecurity v3.0.17",
+    "path": "/opt/modsecurity-3.0.17/src/variables/remote_user.cc",
+    "lines": "39-77",
+    "behavior": "REMOTE_USER resolves the authorization request header, accepts only a Basic prefix, base64-decodes it, and assigns the bytes before the first colon. No separate host identity setter is present in this implementation."
+  },
+  "evidence": {
+    "native_absence_probe": {
+      "source_path": "verification/gaps/REMOTE-USER-BASIC-AUTH-001/native_probe.cpp",
+      "source": "Self-contained C++ program using ModSecurity, RulesSet and Transaction APIs. Rule text contains actual LF separators (the C++ string uses \\n escapes). It has no rule-message observer and collects no records; record counts are not measured or claimed.",
+      "version_confirmation": "pkg-config --modversion modsecurity => 3.0.17; pkg-config --cflags --libs modsecurity => -I/usr/local/include -lmodsecurity. Linked runtime path is /usr/local/lib; installed runtime is /usr/local/lib/libmodsecurity.so.3.0.17.",
+      "rule": "SecRuleEngine On\nSecRule REMOTE_USER \"@streq x\" \"id:1001,phase:1,deny,status:403,log,msg:'remote user matched'\"\n",
+      "build_command": "c++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/REMOTE-USER-BASIC-AUTH-001/native_probe.cpp $(pkg-config --libs modsecurity) -Wl,-rpath,/usr/local/lib -o /tmp/remote_user_probe",
+      "run_command": "/tmp/remote_user_probe",
+      "raw_output_path": "verification/gaps/REMOTE-USER-BASIC-AUTH-001/native_probe.out",
+      "observations": [
+        {"case": "no-header", "load": 1, "intervention_return": 0, "status": 200},
+        {"case": "unrelated-header (X-Ordinary: value)", "load": 1, "intervention_return": 0, "status": 200}
+      ],
+      "meaning": "For these two inputs only: accepted rule load and no intervention. No rule-message observer was installed, so no record-count conclusion is made."
+    },
+    "rust_load_probe": {
+      "source_path": null,
+      "reproducible_source": false,
+      "evidence": "Prior probe report only: the same rule was rejected during Rust load with 'remote-user.conf: line 2: unsupported variable'. The ephemeral probe source was not preserved; no Rust source or transaction output is available in this commit. No Rust transaction was formed.",
+      "result": "load rejected: remote-user.conf: line 2: unsupported variable",
+      "meaning": "Load-rejection evidence only, not a paired transaction comparison."
+    },
+    "limitations": [
+      "Empty Authorization and all populated/Basic Authorization cases are explicitly held; no credentials or accounts were used.",
+      "Native observations do not establish behavior for empty values or general REMOTE_USER semantics.",
+      "Rust rejects at load, so transaction behavior cannot be compared.",
+      "No rule-message observer was used; native record counts were not collected."
+    ]
+  },
+  "resolution": "Open: reproducible benign native absence observations and reported Rust load rejection establish a capability gap only. Do not infer unsupported cases or claim production resolution or general compatibility. Populated behavior remains held because source derives it from Basic Authorization and credential-bearing tests are prohibited."
+}
