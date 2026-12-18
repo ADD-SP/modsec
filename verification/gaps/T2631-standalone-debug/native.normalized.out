@@ -1,0 +1,33 @@
+[4] [TX] [] Initializing transaction
+[4] [TX] [] Transaction context created.
+[4] [TX] [] Starting phase CONNECTION. (SecRules 0)
+[9] [TX] [] This phase consists of 0 rule(s).
+[4] [TX] [] Starting phase URI. (SecRules 0 + 1/2)
+[4] [TX] [/fruit/pear] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[9] [TX] [/fruit/pear] This phase consists of 2 rule(s).
+[4] [TX] [/fruit/pear] (Rule: 732010) Executing unconditional rule...
+[4] [TX] [/fruit/pear] Running [independent] (non-disruptive) action: setvar
+[8] [TX] [/fruit/pear] Saving variable: TX:fruit with value: pear
+[9] [TX] [/fruit/pear] Running action: log
+[9] [TX] [/fruit/pear] Saving transaction to logs
+[4] [TX] [/fruit/pear] Running (disruptive)     action: pass.
+[8] [TX] [/fruit/pear] Running action pass
+[9] [TX] [/fruit/pear] Matched vars cleaned.
+[4] [TX] [/fruit/pear] (Rule: 732011) Executing operator "StrEq" with param "pear" against TX:fruit.
+[9] [TX] [/fruit/pear] Target value: "pear" (Variable: TX:fruit)
+[9] [TX] [/fruit/pear] Matched vars updated.
+[4] [TX] [/fruit/pear] Rule returned 1.
+[9] [TX] [/fruit/pear] Running action: nolog
+[4] [TX] [/fruit/pear] Running (disruptive)     action: pass.
+[8] [TX] [/fruit/pear] Running action pass
+[9] [TX] [/fruit/pear] Matched vars cleaned.
+[4] [TX] [/fruit/pear] Starting phase REQUEST_BODY. (SecRules 2)
+[9] [TX] [/fruit/pear] This phase consists of 1 rule(s).
+[4] [TX] [/fruit/pear] (Rule: 732012) Executing operator "StrEq" with param "pear" against TX:fruit.
+[9] [TX] [/fruit/pear] Target value: "pear" (Variable: TX:fruit)
+[9] [TX] [/fruit/pear] Matched vars updated.
+[4] [TX] [/fruit/pear] Rule returned 1.
+[9] [TX] [/fruit/pear] Running action: nolog
+[4] [TX] [/fruit/pear] Running (disruptive)     action: pass.
+[8] [TX] [/fruit/pear] Running action pass
+[9] [TX] [/fruit/pear] Matched vars cleaned.
