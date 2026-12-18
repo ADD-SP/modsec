@@ -7,7 +7,9 @@ class ActualBatchTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(); self.d=Path(self.tmp.name)
   self.manifest=self.d/'inventory.json'; self.profile=self.d/'profile'; self.profile.write_text('profile')
-  self.manifest.write_text(json.dumps({'files':[{'path':'local.yaml','status':'parsed','sha256':'a'*64,'tests':[{'ordinal':0,'test_id':'benign','identity':{'path':'local.yaml','ordinal':0,'sha256':'a'*64},'stages':[{},{}]}]}]}))
+  self.source=self.d/'local.yaml'; self.source.write_text('fixture: original\n')
+  self.source_sha=actual_batch.hashlib.sha256(self.source.read_bytes()).hexdigest()
+  self.manifest.write_text(json.dumps({'files':[{'path':'local.yaml','status':'parsed','sha256':self.source_sha,'tests':[{'ordinal':0,'test_id':'benign','identity':{'path':'local.yaml','ordinal':0,'sha256':self.source_sha},'stages':[{},{}]}]}]}))
  def tearDown(self): self.tmp.cleanup()
  def test_positive_complete_kat_and_benign_stage(self):
   def observed(compatibility, stage):
@@ -17,7 +19,7 @@ class ActualBatchTests(unittest.TestCase):
    native_rows=[{'ids':native_ids} for _ in range(6)]
    equal=compatibility=='compatible'
    return {'evidence_complete':True,'compatibility':compatibility,
-    'identity':{'path':'local.yaml','sha256':'a'*64,'ordinal':0,'stage_ordinal':stage},
+    'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':stage},
     'rust':{'phase_returns':[0]*6,'stored_messages':rust_rows},
     'native':{'phase_returns':[0]*6,'stored_messages':native_rows},
     'engine_stage_file_profile':{'status':'observed','stored_log_ids':{stage:ids}},
@@ -27,11 +29,13 @@ class ActualBatchTests(unittest.TestCase):
      for side,result in [('rust','fail'),('native','pass')]}}
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
-   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[observed('compatible',0),observed('disagreement',1)]}))
+   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[observed('compatible',0),observed('disagreement',1)]}))
    return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
   with patch.object(actual_batch.subprocess,'run',invoke):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('rust'),Path('native'),Path('stage'),self.profile)
   self.assertEqual(r['status'],'complete'); self.assertEqual(r['rows'][0]['status'],'observed'); self.assertFalse(r['profile']['effective_host_claim'])
+  self.assertEqual(r['accounting']['distinct_actual_paired_executions'],2)
+  self.assertEqual(r['accounting']['behavioral_disagreements'],1)
  def test_failure_and_duplicate_controls(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)]*2,self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   def bad(cmd,**kw): return type('P',(),{'returncode':1,'stdout':b'partial','stderr':b'fault'})()
@@ -41,7 +45,7 @@ class ActualBatchTests(unittest.TestCase):
  def test_zero_exit_held_report_and_wrong_identity_are_not_success(self):
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
-   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':1,'observations':[{'evidence_complete':True,'compatibility':'compatible'},{'evidence_complete':False,'compatibility':'held','holds':['missing assertion']} ]}
+   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':1,'observations':[{'evidence_complete':True,'compatibility':'compatible'},{'evidence_complete':False,'compatibility':'held','holds':['missing assertion']} ]}
    (dest/'original-stage-pair.json').write_text(json.dumps(report))
    return type('P',(),{'returncode':0,'stdout':b'held','stderr':b''})()
   with patch.object(actual_batch.subprocess,'run',invoke):
@@ -67,7 +71,7 @@ class ActualBatchTests(unittest.TestCase):
  def test_phase_disagreement_with_equal_ids_is_reliable_and_not_compatible(self):
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
-   ident={'path':'local.yaml','sha256':'a'*64,'ordinal':0}
+   ident={'path':'local.yaml','sha256':self.source_sha,'ordinal':0}
    rows=[]
    for i in range(2):
     rid={'ids':[911]}; nid={'ids':[911]}
@@ -80,7 +84,7 @@ class ActualBatchTests(unittest.TestCase):
      'original_assertions':{side:{'predicates':[{'predicate':'expected absence','result':result}],
       'outcome':result} for side,result in [('rust','fail'),('native','fail')]}})
    report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
-    'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,
+    'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,
     'fully_observed_original_stage_count':2,'observations':rows}
    (dest/'original-stage-pair.json').write_text(json.dumps(report))
    return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
@@ -93,6 +97,13 @@ class ActualBatchTests(unittest.TestCase):
  def test_empty_selection_is_not_a_completed_run(self):
   result=actual_batch.run_batch(self.manifest,self.d,[],self.d/'empty',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(result['status'],'incomplete')
+ def test_source_file_hash_is_bound_before_execution(self):
+  self.source.write_text('changed whitespace\n')
+  with patch.object(actual_batch.subprocess,'run',side_effect=AssertionError('must not execute')):
+   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'changed-source',Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(result['status'],'incomplete')
+  self.assertEqual(result['rows'][0]['source_identity']['status'],'mismatch')
+  self.assertEqual(result['accounting']['distinct_actual_paired_executions'],0)
  def test_verified_receipt_binds_profile_bytes_and_ordered_reads(self):
   import hashlib
   receipt=self.d/'host.json'

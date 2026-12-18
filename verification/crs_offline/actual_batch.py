@@ -55,6 +55,16 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     raw=manifest.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
     if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
     inventory=json.loads(raw)
+    # Provenance and exact source identity are separate facts: the former
+    # identifies the mounted tree, the latter binds each selected fixture.
+    if (source_root / "rules").is_dir():
+        try:
+            from source_provenance import inspect as inspect_source
+            source_provenance = inspect_source(source_root)
+        except (OSError, ValueError) as error:
+            source_provenance = {"status": "held_provenance_unverified", "error": str(error)}
+    else:
+        source_provenance = {"status": "not_crs_tree", "root": str(source_root)}
     if len(set(selections)) != len(selections): raise ValueError('duplicate source selection')
     rows=[]
     for path, ordinal in selections:
@@ -67,6 +77,20 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         ident=tests[ordinal].get('identity',{})
         if ident.get('path')!=path or ident.get('ordinal')!=ordinal or ident.get('sha256')!=matches[0].get('sha256'):
             rows.append({'source_path':path,'ordinal':ordinal,'status':'failed','failure':'identity mismatch'}); continue
+        source_file=source_root/path
+        try:
+            source_bytes=source_file.read_bytes()
+        except OSError as error:
+            rows.append({'source_path':path,'ordinal':ordinal,'status':'failed',
+                         'failure':f'source unavailable: {error}',
+                         'source_identity':{'path':path,'expected_sha256':matches[0].get('sha256'),
+                                            'status':'unavailable'}}); continue
+        source_sha=hashlib.sha256(source_bytes).hexdigest()
+        if source_sha != matches[0].get('sha256'):
+            rows.append({'source_path':path,'ordinal':ordinal,'status':'failed',
+                         'failure':'source bytes do not match pinned inventory identity',
+                         'source_identity':{'path':path,'expected_sha256':matches[0].get('sha256'),
+                                            'observed_sha256':source_sha,'status':'mismatch'}}); continue
         dest=output/f'{hashlib.sha256((path+"#"+str(ordinal)).encode()).hexdigest()[:16]}'
         cmd=['python3',str(Path(__file__).with_name('original_stage_pair.py')),str(manifest),str(source_root),path,str(ordinal),str(dest),'--rust',str(rust),'--native',str(native),'--stage-runner',str(stage_runner),'--profile',str(profile)]
         proc=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
@@ -87,7 +111,8 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
             if not isinstance(row, dict): return False
             ident=row.get('identity', {})
             if (ident.get('path') != path or ident.get('sha256') != matches[0].get('sha256')
-                    or ident.get('ordinal') != ordinal or ident.get('stage_ordinal') != index): return False
+                    or ident.get('ordinal') != ordinal or ident.get('stage_ordinal') != index
+                    or index >= len(tests[ordinal].get('stages', []))): return False
             expected_identity = tests[ordinal].get('stages', [])[index].get('identity')
             if expected_identity is not None and ident != expected_identity: return False
             sides=row.get('original_assertions')
@@ -147,11 +172,36 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         failure=error or (None if status=='observed' else
             ('child exited nonzero' if proc.returncode!=0 else
              'report identity/completeness mismatch' if not valid else 'report contains held/incomplete stages'))
-        rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':status,'failure':failure})
+        rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'source_identity':
+                     {'path':path,'sha256':source_sha,'status':'verified_exact_file_bytes'},
+                     'source_provenance':source_provenance,
+                     'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':status,'failure':failure})
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
     status='complete' if expected and len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
-    return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'receipt_validated':receipt_digest is not None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
+    stage_rows=[stage for row in rows for stage in
+                (row.get('report',{}).get('observations',[]) if isinstance(row.get('report'),dict) else [])]
+    paired_actual=sum(isinstance(s.get('rust'),dict) and isinstance(s.get('native'),dict)
+                      for s in stage_rows if isinstance(s,dict))
+    side_assertions={side:{'pass':0,'fail':0,'missing':0} for side in ('rust','native')}
+    for stage in stage_rows:
+        assertions=stage.get('original_assertions',{}) if isinstance(stage,dict) else {}
+        for side in side_assertions:
+            predicates=assertions.get(side,{}).get('predicates',[]) if isinstance(assertions,dict) else []
+            if not predicates:
+                side_assertions[side]['missing']+=1
+            else:
+                for predicate in predicates:
+                    value=predicate.get('result') if isinstance(predicate,dict) else None
+                    if value in {'pass','fail'}: side_assertions[side][value]+=1
+                    else: side_assertions[side]['missing']+=1
+    accounting={'distinct_actual_paired_executions':paired_actual,
+        'evidence_complete_stages':sum(isinstance(s,dict) and s.get('evidence_complete') is True for s in stage_rows),
+        'original_assertions_by_side':side_assertions,
+        'behavioral_agreements':sum(isinstance(s,dict) and s.get('compatibility')=='compatible' for s in stage_rows),
+        'behavioral_disagreements':sum(isinstance(s,dict) and s.get('compatibility')=='disagreement' for s in stage_rows),
+        'held_or_incomplete_stages':sum(isinstance(s,dict) and s.get('compatibility')=='held' for s in stage_rows)}
+    return {'schema':'crs-actual-batch/2','status':status,'inventory_sha256':digest,'source_provenance':source_provenance,'accounting':accounting,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'receipt_validated':receipt_digest is not None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
 
 
 def main():
