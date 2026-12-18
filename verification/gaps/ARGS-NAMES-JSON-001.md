@@ -41,6 +41,19 @@ The Rust-side cases are preserved as the public-API test `crates/modsec/tests/ar
 
 The Rust extractor exposes nested key `grove.plum` (not `JSON.grove.plum`); native source `src/request_body_processor/json.cc` constructs `path + data` and calls `addArgument("JSON", ...)`. The public native aggregate positive control observes `grove.plum` in `ARGS_NAMES`. Still, named native selector misses for both unprefixed and prefixed nested candidates mean the native prefix-specific selector behavior is **not** established. Do not infer that the native key has a `JSON.` prefix from these misses.
 
+## Follow-up: corrected selector semantics (2026-12-18)
+
+Fresh native rerun on source checkout `ce2ace480e65aad1dc8fee13a05b2c7f72cf98b9`:
+
+```sh
+g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/ARGS-NAMES-JSON-001-probe.cpp -o /tmp/fresh_names $(pkg-config --libs modsecurity)
+/tmp/fresh_names
+```
+
+Installed unmodified reference reports version 3.0.17. Raw observations: query-name/query-value `load=1 body=0 hit=1 status=403`; JSON top unprefixed aggregate and `ARGS_NAMES:fruit` `load=2 body=1 hit=0 status=0`; prefixed aggregate positive control `load=2 body=1 hit=1 status=403`; nested `ARGS_NAMES` unprefixed aggregate `hit=0`, prefixed aggregate `hit=1`; nested bare selector `ARGS_NAMES:grove.plum` `hit=0`, lowercase and uppercase prefixed selectors `hit=1`; aggregate nested ARGS value `hit=1`, bare nested value selector `ARGS:grove.plum` `hit=0`. Thus prior report incorrectly described unprefixed aggregate names as hits and falsely identified a Rust/native difference. JSON argument names exposed in this fixture are `json.fruit` and `json.grove.plum`; both named prefixed selectors match. Rust public-API regression `cargo test -p modsec --test request_count arguments::args_names_json_probe --locked` passes, asserting matching prefixed selection. Also `cargo test -p modsec --test request_body_contracts --locked` passes (47 tests).
+
+The requested full paired boundary/error matrix (arrays, duplicate names, multiple nesting, non-JSON, absent field, empty body) was not completed. These runs do not support conclusions for those inputs; this record remains limited to top-level/nested scalar keys and the listed positive/negative selector cases. Native probe output was printed above in the terminal session; no raw-output artifact was saved. Do not treat this as closing any broader JSON argument gap.
+
 ## Limits
 
 This is a narrow public-API comparison for one query name/value, one top-level JSON key and one nested JSON scalar. It does not establish behavior for arrays, duplicate/empty keys, arbitrary nesting, malformed JSON, or all selector spellings. Preserve the gap as open until the native selector behavior and any compatible Rust resolution are independently confirmed. The current observations do establish a Rust/native difference for the tested JSON named selector cases, with native aggregate controls and a successful Rust named-selector result.
