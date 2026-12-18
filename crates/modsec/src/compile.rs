@@ -1413,6 +1413,7 @@ pub(super) fn compile(
                         disruptive = Some(RuleAction::Redirect {
                             path: path.to_owned(),
                             status: 302,
+                            expand: false,
                         });
                     } else if action == "block" && raw_argument.is_none() {
                         block = true;

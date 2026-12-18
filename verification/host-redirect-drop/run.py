@@ -28,6 +28,16 @@ def cases():
             rows.append((mode + ':' + action, f'SecRuleEngine {mode}\nSecRule REQUEST_METHOD "@streq GET" "id:284011,phase:1,{action}"\n'))
     for status in (307, 406):
         rows.append((f'default:{status}', f'SecRuleEngine On\nSecDefaultAction "phase:1,deny,status:{status}"\nSecRule REQUEST_METHOD "@streq GET" "id:284011,phase:1,redirect:/fruit,block"\n'))
+    # Ordinary widened declarations combined with bounded load-time updates.
+    for kind in ('SecRule REQUEST_METHOD "@streq GET"', 'SecAction'):
+        for declared in ('drop', 'redirect:https://example.invalid/fruit',
+                         "redirect:'https://example.invalid/%{TX.fruit}'"):
+            for update in ('pass', 'allow',
+                           "redirect:'https://example.invalid/%{REQUEST_METHOD}'"):
+                rows.append((f'update:{kind}:{declared}:{update}',
+                             'SecRuleEngine On\n'
+                             + f'SecRuleUpdateActionById 284011 "{update}"\n'
+                             + f'{kind} "id:284011,phase:1,{declared},status:307"\n'))
     # Rule text is copied unchanged from these original cases; full original
     # transactions and assertions are separately run through paired.py.
     root = Path('/opt/modsecurity-3.0.17/test/test-cases/regression')
