@@ -19,6 +19,22 @@ impl Observer for Trace {
 const SOURCE: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:732001,phase:1,pass,log,msg:'apple'\"\n";
 
 #[test]
+fn standalone_action_has_execution_entry_diagnostic_and_later_readback() {
+    let source = "SecRuleEngine On\nSecAction \"id:732010,phase:1,pass,log,setvar:TX.fruit=pear\"\nSecRule TX:fruit \"@streq pear\" \"id:732011,phase:1,pass,nolog\"\nSecRule TX:fruit \"@streq pear\" \"id:732012,phase:2,pass,nolog\"\n";
+    let trace = Trace::default();
+    let rules = Engine.load(source).unwrap().with_phase_observer(trace.clone())
+        .with_debug_observation_level(DebugObservationLevel::Execution);
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_response_headers().unwrap();
+    let events = trace.0.lock().unwrap();
+    assert!(events.iter().any(|e| e.2 == "rule_execution_started:phase:1:rule:732010:kind:unconditional"));
+    assert!(events.iter().any(|e| e.2 == "rule_evaluated:phase:1:rule:732011:matched:true"));
+    assert!(events.iter().any(|e| e.2 == "rule_evaluated:phase:2:rule:732012:matched:true"));
+    assert!(events.iter().all(|e| e.0 == tx.observer_transaction_id()));
+}
+
+#[test]
 fn host_debug_is_post_load_opt_in_and_preserves_clone_and_borrowed_processing() {
     fn shareable<T: Send + Sync>() {}
     shareable::<RuleSet>();
