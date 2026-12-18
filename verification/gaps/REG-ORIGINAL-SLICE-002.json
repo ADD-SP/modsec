@@ -182,11 +182,15 @@
       "case_ids": [
         "collection-tx.json#6"
       ],
-      "root_cause": "SecRule rejects multimatch on this target/action combination; native accepts. Target-specific dispatch scope is not generalized to every multiMatch rule.",
+      "root_cause": "Original collection-tx.json#6 spells multimatch in lowercase; SecRule compiler compared only exact multiMatch. Canonical spelling loads on the measured baseline. Not a target/action-combination admission failure for this original.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": null,
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "fix_sha": null,
+      "task": "T-2813",
+      "implementation": "37dac568b84d6b44856558288e883b44bcf9e783",
+      "follow_up_evidence": "verification/ordinary-multimatch/REPORT.md",
+      "author_retest": "Original now loads and completes all stages; tx.anomaly_score=40 regression passes. Native retains six rule-4 messages whereas Rust retains one; full log/message compatibility remains open. No self-closure."
     },
     {
       "id": "REG-SECACTION-STATUS-001",

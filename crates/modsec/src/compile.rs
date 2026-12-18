@@ -2486,7 +2486,7 @@ pub(super) fn compile(
                                     .map_err(|message| LoadError::new(line, message))?,
                             ),
                         }
-                    } else if action == "multiMatch" {
+                    } else if action.eq_ignore_ascii_case("multiMatch") {
                         if value.is_some() {
                             return Err(LoadError::new(line, "multiMatch takes no argument"));
                         }
