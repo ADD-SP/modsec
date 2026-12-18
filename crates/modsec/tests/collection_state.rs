@@ -21,3 +21,5 @@ mod web_app_id;
 
 #[path = "collection_state/ip_count.rs"]
 mod ip_count;
+#[path = "collection_state/ip_web_app_scope.rs"]
+mod ip_web_app_scope;
