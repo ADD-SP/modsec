@@ -2681,6 +2681,7 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled_actions = Vec::new();
+                let mut xml_namespaces = std::collections::BTreeMap::new();
                 let selected_transforms = transform_default
                     .map(|default| default.0.transformations.as_slice())
                     .or_else(|| {
@@ -2840,6 +2841,21 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "multiMatch takes no argument"));
                         }
                         multi_match = true;
+                    } else if action.eq_ignore_ascii_case("xmlns") {
+                        let raw = raw_value
+                            .ok_or_else(|| LoadError::new(line, "xmlns requires prefix=URI"))?;
+                        let (prefix, uri) = raw.split_once('=').ok_or_else(|| {
+                            LoadError::new(line, "xmlns format requires prefix=URI")
+                        })?;
+                        let prefix = prefix.trim();
+                        let uri = strip_matching_action_quotes(uri.trim());
+                        if prefix.is_empty() || uri.is_empty() || !uri.starts_with("http://") {
+                            return Err(LoadError::new(
+                                line,
+                                "xmlns requires non-empty prefix and http:// URI",
+                            ));
+                        }
+                        xml_namespaces.insert(prefix.to_owned(), uri.to_owned());
                     } else if action.eq_ignore_ascii_case("tag") {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
@@ -4031,7 +4047,7 @@ pub(super) fn compile(
                 let effective_tags = tags;
                 rules.push(Rule {
                     phase_default_actions: 0..0,
-                    xml_namespaces: Default::default(),
+                    xml_namespaces,
                     condition,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
