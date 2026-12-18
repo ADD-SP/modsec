@@ -48,8 +48,16 @@ impl std::error::Error for UploadFileError {
 pub(crate) struct UploadedFiles {
     paths: Vec<PathBuf>,
     failed: bool,
+    keep: bool,
 }
 impl UploadedFiles {
+    pub(crate) fn new(keep: bool) -> Self {
+        Self {
+            paths: Vec::new(),
+            failed: false,
+            keep,
+        }
+    }
     pub(crate) fn paths(&self) -> impl Iterator<Item = &Path> {
         self.paths.iter().map(PathBuf::as_path)
     }
@@ -169,6 +177,8 @@ impl UploadedFiles {
 }
 impl Drop for UploadedFiles {
     fn drop(&mut self) {
-        let _ = self.cleanup();
+        if !self.keep {
+            let _ = self.cleanup();
+        }
     }
 }
