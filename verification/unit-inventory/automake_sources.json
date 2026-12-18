@@ -1,0 +1,9 @@
+{
+  "format": "modsec-automake-registration-v1",
+  "sources": [{
+    "source": "test/test-cases/unit/operator-libinjection-error.json",
+    "sha256": "53aababefb65107cec12b9c086e07db59e972ab81a6d20e9bb1189d8aa398cb2",
+    "case_count": 4,
+    "ordinals_zero_based": [0, 1, 2, 3]
+  }]
+}
