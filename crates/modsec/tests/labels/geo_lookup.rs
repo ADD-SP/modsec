@@ -114,11 +114,21 @@ fn fixture() -> std::path::PathBuf {
 }
 
 fn legacy_fixture() -> std::path::PathBuf {
-    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/geo-city.legacy.dat")
+    // Use only the installed, unmodified Appendix A fixture. Its third-party
+    // redistribution terms are not established, so it must not be vendored.
+    std::path::PathBuf::from("/opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat")
 }
 
 #[test]
 fn legacy_geoip_city_database_populates_fields_and_handles_misses() {
+    let legacy_path = legacy_fixture();
+    let expected_sha = "53a17782d60818a1860fb9a8a140dc6fc6807f02b01aef6f75c15e0f8bfa1583";
+    let digest = std::process::Command::new("sha256sum")
+        .arg(&legacy_path)
+        .output()
+        .expect("sha256sum is available in the Appendix A Linux test environment");
+    assert!(digest.status.success());
+    assert!(String::from_utf8_lossy(&digest.stdout).starts_with(expected_sha));
     let rules = Engine
         .load(&format!(
             "SecRuleEngine On\nSecGeoLookupDb {}\n\
@@ -133,7 +143,7 @@ fn legacy_geoip_city_database_populates_fields_and_handles_misses() {
              SecRule GEO:REGION \"@streq California\" \"id:281009,phase:1,pass,log\"\n\
              SecRule GEO:AREA_CODE \"@streq 310\" \"id:281010,phase:1,pass,log\"\n\
              SecRule GEO:DMA_CODE \"@streq 803\" \"id:281011,phase:1,pass,log\"\n",
-            legacy_fixture().display()
+            legacy_path.display()
         ))
         .unwrap();
 
