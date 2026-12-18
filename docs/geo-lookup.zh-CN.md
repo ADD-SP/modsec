@@ -13,3 +13,5 @@ MaxMind，能够加载本地测试数据库；不能把这个 Rust 子集说成�
 回归；执行 `bash verification/geo-profile/reproduce.sh` 复现离线原生测量。
 精确范围、原始证据及 HELD 待验工作见
 `verification/gaps/GEO-LOOKUP-PROFILE-001.md`。不使用真实地址、网络或虚构数据库结论。
+
+MaxMind 配置支持已替代最初的“仅未配置”限制，参见[配置指南](geo-configured.zh-CN.md)。旧式 GeoIP 等范围仍待完成。

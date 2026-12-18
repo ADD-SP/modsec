@@ -16,3 +16,5 @@ regressions and `bash verification/geo-profile/reproduce.sh` for offline native
 measurements. See `verification/gaps/GEO-LOOKUP-PROFILE-001.md` for exact scope,
 raw evidence and HELD work. No real addresses, network or invented database
 verdicts are used.
+
+Configured MaxMind support supersedes the original unconfigured-only limitation; see [configured guide](geo-configured.md). Legacy GeoIP and other held scopes remain open.

@@ -2,6 +2,9 @@
 # Only fixture records, numeric literal addresses and local files; no resolver.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+test "$(pkg-config --modversion modsecurity)" = 3.0.17
+echo 'f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz' | sha256sum --check
+tar xOf /opt/modsecurity-v3.0.17.tar.gz modsecurity-v3.0.17/test/test-cases/data/GeoIP2-City-Test.mmdb | cmp - crates/modsec/tests/fixtures/geo-city.mmdb
 out=${1:-/tmp/geo-configured}
 mkdir -p "$out"
 c++ -std=c++17 verification/geo-configured/native.cpp $(pkg-config --cflags --libs modsecurity) -o "$out/native"
