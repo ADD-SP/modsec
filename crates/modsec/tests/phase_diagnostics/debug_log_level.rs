@@ -91,10 +91,20 @@ fn disabled_debug_level_loads_without_changing_rule_messages_or_host_delivery() 
 
 #[test]
 fn invalid_or_out_of_scope_debug_levels_are_rejected() {
-    for setting in ["", "-1", "13", "abc"] {
+    for setting in ["", "-1", "abc"] {
         let config = format!("SecDebugLogLevel {setting}\n");
         assert!(Engine.load(&config).is_err(), "accepted {setting:?}");
     }
+    // The native SecLang scanner accepts decimal levels beyond single digits.
+    // Keep this assertion next to the malformed-value controls so the test
+    // documents the grammar boundary rather than an arbitrary verbosity cap.
+    assert_eq!(
+        Engine
+            .load("SecDebugLogLevel 13\n")
+            .unwrap()
+            .debug_log_level(),
+        13
+    );
 }
 
 #[test]
