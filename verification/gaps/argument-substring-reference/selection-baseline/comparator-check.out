@@ -1,0 +1,2 @@
+PASS: comparator rejects incorrect ordinary selection
+PASS: 28 labelled transactions agree on references, message count, singular logdata and Continue; native loads accepted.

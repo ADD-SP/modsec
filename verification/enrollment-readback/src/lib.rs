@@ -1,3 +1,5 @@
+pub mod fixed_receipts;
+
 use modsec::{Engine, EnrolledRuleKind, RuleSet};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -218,6 +220,13 @@ pub fn compare_aggregates(
 /// Verify the reviewed fixed root identity before invoking the public file loader.
 /// This function intentionally accepts no caller-selected path.
 pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
+    let (rules, summary, _) = load_fixed_crs_with_source_receipts()?;
+    Ok((rules, summary))
+}
+
+// Keep one actual load path; the opt-in tool consumes this call's receipts.
+fn load_fixed_crs_with_source_receipts()
+-> Result<(RuleSet, FixedProfileSummary, Vec<modsec::SourceRead>), String> {
     const ROOT: &str = "verification/crs_offline/fixed-startup-profile.conf";
     const EXPECTED_SHA: &str = "0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165";
     let path = Path::new(ROOT);
@@ -277,7 +286,7 @@ pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
     summary.request_body_limit = Some(rules.request_body_policy().limit as u64);
     summary.request_body_no_files_limit = Some(rules.request_body_policy().no_files_limit as u64);
     summary.response_body_access = Some(rules.response_body_access());
-    Ok((rules, summary))
+    Ok((rules, summary, receipts))
 }
 
 // Small self-contained SHA-256 implementation avoids adding a verification dependency.

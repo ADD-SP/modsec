@@ -1,0 +1,11 @@
+/fruit?fruit=pear&fruit=peach	direct=ARGS_GET:fruit=peach;trace=|pear|peach;adjacent=|pear|pear|peach	trace=|pear|peach;adjacent=|pear|pear|peach
+/fruit?fruit=peach&fruit=pear	direct=ARGS_GET:fruit=pear;trace=|peach|pear;adjacent=|peach|peach|pear	trace=|peach|pear;adjacent=|peach|peach|pear
+/fruit?fruit=pear&berry=plum&fruit=peach	direct=ARGS_GET:fruit=peach;trace=|pear|peach;adjacent=|pear|pear|peach	trace=|pear|peach;adjacent=|pear|pear|peach
+/fruit?Fruit=pear&FRUIT=peach	direct=ARGS_GET:FRUIT=peach;trace=|pear|peach;adjacent=|pear|pear|peach	trace=|pear|peach;adjacent=|pear|pear|peach
+/fruit?fruit=pear&fruit=pear	direct=ARGS_GET:fruit=pear;trace=|pear|pear;adjacent=|pear|pear|pear	trace=|pear|pear;adjacent=|pear|pear|pear
+/fruit?berry=plum&fruit=pear	direct=ARGS_GET:fruit=pear;trace=|pear;adjacent=|pear	trace=|pear;adjacent=|pear
+/fruit?fruit=apple&fruit=pear	direct=ARGS_GET:fruit=pear;trace=|pear;adjacent=|pear	trace=|pear;adjacent=|pear
+/fruit?fruit=pear&fruit=apple	direct=ARGS_GET:fruit=pear;trace=|pear;adjacent=|pear	trace=|pear;adjacent=|pear
+/fruit?fruit=
+/fruit?berry=apple
+/fruit

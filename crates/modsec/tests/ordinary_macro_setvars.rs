@@ -4,6 +4,8 @@ mod bare_query_capture;
 mod inbound_data_error_macro;
 #[path = "ordinary_macro_setvars/ordinary_setvar.rs"]
 mod ordinary_setvar;
+#[path = "ordinary_macro_setvars/pattern_query_context.rs"]
+mod pattern_query_context;
 #[path = "ordinary_macro_setvars/query_distinct_order.rs"]
 mod query_distinct_order;
 #[path = "ordinary_macro_setvars/query_singular_name.rs"]
