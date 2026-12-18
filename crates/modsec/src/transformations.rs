@@ -200,7 +200,12 @@ fn native_change_status(
 ) -> NativeChangeStatus {
     match transformation {
         PreparedTransformation::BuiltIn(
-            Transformation::Length | Transformation::Md5 | Transformation::Sha1,
+            Transformation::Length
+            | Transformation::Md5
+            | Transformation::Sha1
+            | Transformation::Base64Encode
+            | Transformation::Base64Decode
+            | Transformation::Base64DecodeExt,
         ) => NativeChangeStatus::Changed,
         PreparedTransformation::BuiltIn(
             Transformation::ParityEven7bit
@@ -287,6 +292,23 @@ mod prepared_extension_tests {
             (b"leaf", Trim, b"leaf", Some(false)),
             (b"FERN", CmdLine, b"fern", Some(false)),
             (b"leaf", Length, b"4", Some(true)),
+            // The v3.0.17 UNIT fixture declares ret=1 for all five rows in
+            // transformation-hash-base64.json, including invalid decode.
+            (
+                b"abc",
+                Sha1,
+                b"\xa9\x99\x3e\x36\x47\x06\x81\x6a\xba\x3e\x25\x71\x78\x50\xc2\x6c\x9c\xd0\xd8\x9d",
+                Some(true),
+            ),
+            (
+                b"abc",
+                Md5,
+                b"\x90\x01\x50\x98\x3c\xd2\x4f\xb0\xd6\x96\x3f\x7d\x28\xe1\x7f\x72",
+                Some(true),
+            ),
+            (b"hello", Base64Encode, b"aGVsbG8=", Some(true)),
+            (b"aGVsbG8=", Base64Decode, b"hello", Some(true)),
+            (b"!!!!", Base64Decode, b"!!!!", Some(true)),
         ];
         for &(input, transformation, expected, status) in cases {
             let prepared = [PreparedTransformation::BuiltIn(transformation)];
