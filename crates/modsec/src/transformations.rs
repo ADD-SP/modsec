@@ -210,6 +210,19 @@ mod prepared_extension_tests {
     use crate::extension::TransformationError;
     use std::error::Error as _;
 
+    #[test]
+    fn native_change_status_is_not_inferred_from_output_bytes() {
+        let same_length = PreparedTransformation::BuiltIn(Transformation::Length);
+        assert!(native_change_status(&same_length, b"1", b"1"));
+        let empty_parity = PreparedTransformation::BuiltIn(Transformation::ParityZero7bit);
+        assert!(!native_change_status(&empty_parity, b"", b""));
+        let spelling = PreparedTransformation::BuiltIn(Transformation::CmdLine);
+        assert!(!native_change_status(&spelling, b"A", b"a"));
+        let ordinary = PreparedTransformation::BuiltIn(Transformation::Lowercase);
+        assert!(!native_change_status(&ordinary, b"abc", b"abc"));
+        assert!(native_change_status(&ordinary, b"ABC", b"abc"));
+    }
+
     #[derive(Debug)]
     struct Prefix;
     impl crate::extension::Transformation for Prefix {
