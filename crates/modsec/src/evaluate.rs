@@ -5499,6 +5499,7 @@ pub(super) fn request_headers(
                                         Some((
                                             collections,
                                             resources,
+                                            ip_collection_key.as_deref(),
                                             resource_collection_key.as_deref(),
                                         )),
                                     )?;
@@ -7064,6 +7065,7 @@ pub(super) fn request_headers(
                                     Some((
                                         collections,
                                         resources,
+                                        ip_collection_key.as_deref(),
                                         resource_collection_key.as_deref(),
                                     )),
                                 )
