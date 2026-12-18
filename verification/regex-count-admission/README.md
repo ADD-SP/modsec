@@ -113,3 +113,13 @@ the GeoDatabase Send/Sync invariant. Therefore no project-owned unsafe object
 is identified as affected. Third-party PCRE2 is still exercised through its
 existing safe wrapper, not a new project FFI boundary. Independent review must
 confirm this impact assessment; ordinary tests are not Safety proof.
+
+## Publication baseline reconciliation
+
+Actual main advanced to `18cdda9eef2608c349c956f50ba6fffc28e1704b`
+(audit parts). Integrated cleanly at
+`7e3d1cb6af98d534e313b96c960e8b98f7a08db8`; no count compiler/evaluator
+conflicts. Updated the rejected-count-operator diagnostic to mention the newly
+supported non-global regex category. New-head checks are required; baseline
+job results do not silently substitute for them. Independent review/verification
+and both OPEN gaps remain unchanged.

@@ -2892,7 +2892,7 @@ pub(super) fn compile(
                         _ => {
                             return Err(LoadError::new(
                                 line,
-                                "collection count supports numeric and ordinary string operators",
+                                "collection count supports numeric, ordinary string, and non-global regex operators",
                             ));
                         }
                     };
