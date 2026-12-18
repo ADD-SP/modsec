@@ -578,7 +578,13 @@ fn request_header_name_pattern_indices(
     matched_values: &[(Vec<u8>, Vec<u8>)],
     request: &Request<'_>,
 ) -> Vec<usize> {
-    let headers = request.headers();
+    header_pattern_indices(matched_values, request.headers())
+}
+
+fn header_pattern_indices(
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+    headers: &[crate::Header<'_>],
+) -> Vec<usize> {
     let names = headers.iter().map(|header| header.name).collect::<Vec<_>>();
     let Some(order) = crate::variables::collection_indices(&names) else {
         return native_order_indices(matched_values);
@@ -649,6 +655,7 @@ struct OrdinaryHeader {
     pattern: bool,
     keyed: bool,
     request_names: bool,
+    response: bool,
 }
 
 fn ordinary_header(rule: &Rule) -> Option<OrdinaryHeader> {
@@ -688,6 +695,8 @@ fn ordinary_header(rule: &Rule) -> Option<OrdinaryHeader> {
     Some(OrdinaryHeader {
         names,
         request_names: family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"),
+        response: family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+            || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"),
         keyed: key.is_some(),
         pattern: key.is_some_and(|key| key.starts_with('/') && key.ends_with('/')),
     })
@@ -2485,6 +2494,11 @@ pub(super) fn request_headers(
                             // projection. Keep range/subject and physical name/value paired.
                             if let Some(index) = (if header.request_names {
                                 request_header_name_pattern_indices(&leaf_matched_contexts, request)
+                            } else if header.response {
+                                header_pattern_indices(
+                                    &leaf_matched_contexts,
+                                    request.response_headers().unwrap_or_default(),
+                                )
                             } else {
                                 native_order_indices(&leaf_matched_contexts)
                             })
@@ -3397,7 +3411,9 @@ pub(super) fn request_headers(
                                     || family.eq_ignore_ascii_case("ARGS_POST")
                                     || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                     || family.eq_ignore_ascii_case("REQUEST_HEADERS")
-                                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
+                                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
                                     && name.starts_with('/')
                                     && name.ends_with('/'))
                                 .then(|| {
@@ -3887,10 +3903,19 @@ pub(super) fn request_headers(
                                     && (response_header_pattern_selector(rule)
                                         || header_projection.is_some_and(|header| header.pattern))
                                 {
-                                    native_order_indices(&leaf_matched_contexts)
-                                        .into_iter()
-                                        .map(|index| &leaf_matched_contexts[index])
-                                        .collect()
+                                    (if header_projection
+                                        .is_some_and(|header| header.response && header.pattern)
+                                    {
+                                        header_pattern_indices(
+                                            &leaf_matched_contexts,
+                                            request.response_headers().unwrap_or_default(),
+                                        )
+                                    } else {
+                                        native_order_indices(&leaf_matched_contexts)
+                                    })
+                                    .into_iter()
+                                    .map(|index| &leaf_matched_contexts[index])
+                                    .collect()
                                 } else {
                                     leaf_matched_contexts.iter().collect::<Vec<_>>()
                                 };
@@ -4623,6 +4648,11 @@ pub(super) fn request_headers(
                             if header.pattern {
                                 candidate_contexts = (if header.request_names {
                                     request_header_name_pattern_indices(matched_values, request)
+                                } else if header.response {
+                                    header_pattern_indices(
+                                        matched_values,
+                                        request.response_headers().unwrap_or_default(),
+                                    )
                                 } else {
                                     native_order_indices(matched_values)
                                 })
@@ -5266,7 +5296,18 @@ pub(super) fn request_headers(
                                                     || header_projection
                                                         .is_some_and(|header| header.pattern)
                                                 {
-                                                    native_order_indices(matched_values)
+                                                    if header_projection.is_some_and(|header| {
+                                                        header.response && header.pattern
+                                                    }) {
+                                                        header_pattern_indices(
+                                                            matched_values,
+                                                            request
+                                                                .response_headers()
+                                                                .unwrap_or_default(),
+                                                        )
+                                                    } else {
+                                                        native_order_indices(matched_values)
+                                                    }
                                                 } else {
                                                     (0..matched_values.len()).collect()
                                                 };
@@ -5857,7 +5898,19 @@ pub(super) fn request_headers(
                                     // plural metadata projection have separate ordering.
                                     // Native retained logdata and TX replay follow
                                     // the same patterned response-header order.
-                                    native_ordered_values.last().or(matched.as_ref())
+                                    if header_projection
+                                        .is_some_and(|header| header.response && header.pattern)
+                                    {
+                                        header_pattern_indices(
+                                            matched_values,
+                                            request.response_headers().unwrap_or_default(),
+                                        )
+                                        .last()
+                                        .and_then(|index| matched_values.get(*index))
+                                        .or(matched.as_ref())
+                                    } else {
+                                        native_ordered_values.last().or(matched.as_ref())
+                                    }
                                 } else if !rule.chain
                                     && matches!(
                                         &rule.condition,
