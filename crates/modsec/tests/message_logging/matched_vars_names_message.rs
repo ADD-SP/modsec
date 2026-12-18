@@ -186,8 +186,9 @@ fn original_query_pattern_retains_final_name_without_changing_tx_replay() {
     use modsec::{LogDeliveryObservation, Observer, PhaseEvent};
     use std::sync::{Arc, Mutex};
 
+    type DeliveredLog = (u64, Option<String>);
     #[derive(Clone, Debug, Default)]
-    struct Logs(Arc<Mutex<Vec<(u64, Option<String>)>>>);
+    struct Logs(Arc<Mutex<Vec<DeliveredLog>>>);
     impl Observer for Logs {
         fn on_phase(&self, _: PhaseEvent) {}
         fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
@@ -217,7 +218,7 @@ fn original_query_pattern_retains_final_name_without_changing_tx_replay() {
             .load(&source)
             .unwrap()
             .with_phase_observer(logs.clone());
-        for (query, first, last, path) in [
+        let mut cases = vec![
             (
                 "fern_a=pear&fern_b=pear",
                 "fern_a",
@@ -240,7 +241,47 @@ fn original_query_pattern_retains_final_name_without_changing_tx_replay() {
             ),
             ("fern_a=fig", "", "", vec![]),
             ("", "", "", vec![]),
+        ];
+        let appended = match update {
+            "ARGS_GET:willow" => Some("willow"),
+            "ARGS_GET:/^willow_/" => Some("willow_c"),
+            _ => None,
+        };
+        let mut both_path = vec!["fern_a", "fern_b"];
+        if let Some(key) = appended {
+            both_path.push(key);
+        }
+        cases.push((
+            "fern_a=pear&fern_b=pear&willow=pear&willow_c=pear",
+            "fern_a",
+            appended.unwrap_or("fern_b"),
+            both_path,
+        ));
+        let varied = Engine
+            .load(&source.replace("@streq pear", "@rx ^(?:pear|plum)$"))
+            .unwrap();
+        for (query, data, name) in [
+            (
+                "fern_a=pear&fern_b=plum",
+                "ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum",
+                "ARGS_GET:fern_b",
+            ),
+            (
+                "fern_b=plum&fern_a=pear",
+                "ARGS_GET:fern_b|ARGS_GET:fern_a|plum|pear",
+                "ARGS_GET:fern_a",
+            ),
         ] {
+            let uri = format!("/grove?{query}");
+            let mut tx = varied.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some(data));
+            assert_eq!(
+                tx.readback(b"TX:name").unwrap().unwrap()[0].bytes.as_ref(),
+                name.as_bytes()
+            );
+        }
+        for (query, first, last, path) in cases {
             logs.0.lock().unwrap().clear();
             let uri = format!("/grove?{query}");
             let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));

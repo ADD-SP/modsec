@@ -1,7 +1,0 @@
-accepted
-callback	willow-label	0|none|seed
-phases	Continue	Continue
-retained	willow-label	0|none|seed
-readback	TX:name	Some([Value { key: None, bytes: [110, 111, 110, 101] }])
-readback	TX:hits	Some([Value { key: None, bytes: [48] }])
-readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100] }])

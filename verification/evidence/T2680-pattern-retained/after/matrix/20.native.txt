@@ -1,7 +1,0 @@
-accepted
-uri	1
-callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
-callback	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
-phases	1	1
-retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
-retained	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
