@@ -634,6 +634,20 @@ mod global_binding_tests {
 }
 
 impl CollectionStore {
+    /// Enumerate live legacy IP keys in a bound namespace. Presence includes
+    /// entries whose stored value is empty, matching exact `get` semantics.
+    pub(crate) fn ip_members(&self, namespace: &str) -> Result<Vec<String>, CollectionError> {
+        let prefix = format!("{}:", namespace.to_ascii_lowercase());
+        let now = SystemTime::now();
+        let values = self.values.read().map_err(|_| CollectionError::LockPoisoned)?;
+        Ok(values.keys().filter_map(|key| match key {
+            StorageKey::Legacy(Collection::Ip, name) if name.starts_with(&prefix) => {
+                let live = values.get(key).is_some_and(|entry| !entry.expires_at.is_some_and(|d| now >= d));
+                live.then(|| name[prefix.len()..].to_owned())
+            }
+            _ => None,
+        }).collect())
+    }
     pub(crate) fn set_unbound_resource(
         &self,
         member: &str,

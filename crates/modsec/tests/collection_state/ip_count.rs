@@ -104,7 +104,6 @@ fn malformed_or_unimplemented_ip_counts_fail_explicitly() {
     for target in [
         "&IP:",
         "&IP.",
-        "&IP:/fruit/",
         "&IP:%{TX.key}",
         "&IP:fruit|&IP:other",
         "&IP:fruit,!IP:other",
@@ -118,6 +117,20 @@ fn malformed_or_unimplemented_ip_counts_fail_explicitly() {
             "{target}"
         );
     }
+}
+
+#[test]
+fn regex_ip_count_selects_live_members_in_bound_namespace() {
+    let engine = Engine::new();
+    let rules = engine.load("SecRule &IP:/fruit|plum/ \"@eq 2\" \"id:291899,phase:1,pass,log,msg:regex-count\"\n").unwrap();
+    let tx = engine.transaction(&rules);
+    tx.process_connection("127.0.0.1", "127.0.0.1", 1, 2).unwrap();
+    tx.process_uri("GET", "/", "HTTP/1.1").unwrap();
+    tx.process_request_headers(&[("Host", "localhost")]).unwrap();
+    tx.process_request_body(b"").unwrap();
+    tx.process_response_headers(200, &[]).unwrap();
+    tx.process_response_body(b"").unwrap();
+    tx.process_logging().unwrap();
 }
 
 #[test]

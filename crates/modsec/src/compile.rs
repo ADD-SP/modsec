@@ -3203,8 +3203,10 @@ pub(super) fn compile(
                         if member.is_some_and(str::is_empty) {
                             return Err(LoadError::new(line, "empty IP count member"));
                         }
+                        let regex_member = member.is_some_and(|name| name.starts_with('/') && name.ends_with('/') && name.len() >= 2);
                         if family.contains(['|', ','])
-                            || member.is_some_and(|name| name.contains(['/', '%', '{', '}']))
+                            || member.is_some_and(|name| name.contains(['%', '{', '}']))
+                            || (member.is_some_and(|name| name.contains('/')) && !regex_member)
                         {
                             return Err(LoadError::unsupported(
                                 line,
