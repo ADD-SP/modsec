@@ -29,5 +29,11 @@
     "complete per-stage host/log comparisons",
     "independent verification"
   ],
-  "independent_retest": "pending; do not close from author evidence"
+  "independent_retest": "pending; do not close from author evidence",
+  "integration_retest": {
+    "sha": "8e654015c713e01815473b83d0d7113058ea2110",
+    "base": "72a6711b5",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/integration",
+    "result": "Same six original server cases: native 6 pass, Rust 5 pass and 1 debug failure. Eight configured-audit originals retain native 8 pass, Rust 2 pass/6 fail. All comparisons remain partial/held. No closure claimed."
+  }
 }

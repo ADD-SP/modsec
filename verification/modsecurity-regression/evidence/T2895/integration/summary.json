@@ -1,0 +1,64 @@
+{
+  "ordinary-server": {
+    "inventory_records": 780,
+    "paired_attempts": 6,
+    "side_assertions": {
+      "native": {
+        "passed": 6
+      },
+      "rust": {
+        "passed": 5,
+        "failed": 1
+      }
+    },
+    "assertion_checks": {
+      "native": {
+        "explicit:passed": 12,
+        "upstream_default:passed": 18
+      },
+      "rust": {
+        "explicit:passed": 11,
+        "upstream_default:passed": 18,
+        "explicit:failed": 1
+      }
+    },
+    "holds": {
+      "not_selected_offline_scope": 770,
+      "external_resource_requires_forbidden_traffic": 4,
+      "partial_observables_not_full_compatibility": 6
+    },
+    "completion_claim": false
+  },
+  "ordinary-audit": {
+    "inventory_records": 780,
+    "paired_attempts": 8,
+    "side_assertions": {
+      "native": {
+        "passed": 8
+      },
+      "rust": {
+        "passed": 2,
+        "failed": 6
+      }
+    },
+    "assertion_checks": {
+      "native": {
+        "explicit:passed": 16,
+        "upstream_default:passed": 24
+      },
+      "rust": {
+        "explicit:passed": 4,
+        "upstream_default:passed": 6,
+        "explicit:held": 6,
+        "upstream_default:held": 18,
+        "explicit:failed": 6
+      }
+    },
+    "holds": {
+      "not_selected_ordinary_audit": 768,
+      "partial_observables_not_full_compatibility": 8,
+      "external_resource_requires_forbidden_traffic": 4
+    },
+    "completion_claim": false
+  }
+}
