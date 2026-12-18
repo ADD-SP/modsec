@@ -124,13 +124,13 @@ impl std::error::Error for SelectionError {
 }
 
 #[derive(Debug, Clone)]
-enum NameMatch {
+pub(crate) enum NameMatch {
     Any,
     Exact(Vec<u8>),
     Regex(crate::regex::Regex),
 }
 impl NameMatch {
-    fn compile(
+    pub(crate) fn compile(
         value: Option<&str>,
         caseless_pattern: bool,
         request_header_name: bool,
@@ -161,7 +161,7 @@ impl NameMatch {
         }
         Ok(Self::Exact(s.as_bytes().to_vec()))
     }
-    fn matches(&self, bytes: &[u8]) -> Result<bool, SelectionError> {
+    pub(crate) fn matches(&self, bytes: &[u8]) -> Result<bool, SelectionError> {
         match self {
             Self::Any => Ok(true),
             Self::Exact(name) => Ok(name.eq_ignore_ascii_case(bytes)),
