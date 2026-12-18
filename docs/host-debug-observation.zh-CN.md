@@ -73,9 +73,10 @@ observed.transaction(Request::new(&method)).process_request_headers()?;
 级别 4 还提供 `operator_execution_started`，在实际普通条件入口发出，位于
 运行时跳过/移除之后、变量解析和求值之前。空选择也会进入条件；此事件并不
 表示已经执行了值谓词。每个条件一次，而不是每个候选值一次。
-支持非链、非 multiMatch 的 pass/SetVar 规则：单一 REQUEST_METHOD 或
+支持非链、非 multiMatch 的 pass/SetVar/skipAfter 规则：单一 REQUEST_METHOD 或
 REQUEST_URI、没有新增目标的简单字面 TX 目标、单一整个 TX 集合投影。
-其他操作符入口诊断仍未覆盖。记录包含阶段/规则、操作符类别、静态目标族、
+实际到达的 skipAfter 规则报告入口和结果；被跳过的规则两者都不报告。
+不保留标记名称，也不重放操作符。其他操作符入口诊断仍未覆盖。记录包含阶段/规则、操作符类别、静态目标族、
 选择类别、配置操作数字节长度、字面/动态类别以及否定标记；不保存输入、
 TX 键/值、配置操作数文本或展开后的操作数。入口之后的错误不会伪造完成记录。
 事件先于既有结果记录和实际日志交付，不改变结果或宿主效果。

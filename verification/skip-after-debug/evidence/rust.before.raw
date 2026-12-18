@@ -1,0 +1,84 @@
+transaction=1 method=GET
+debug tx=1 level=4 phase_started:1
+debug tx=1 level=4 operator_execution_started:phase:1:rule:267901:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=1 level=4 rule_evaluated:phase:1:rule:267901:matched:true
+debug tx=1 level=4 operator_execution_started:phase:1:rule:267905:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=1 level=4 rule_evaluated:phase:1:rule:267905:matched:true
+debug tx=1 level=4 operator_execution_started:phase:1:rule:267906:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:4:negated:false
+debug tx=1 level=4 rule_evaluated:phase:1:rule:267906:matched:false
+debug tx=1 level=4 operator_execution_started:phase:1:rule:267907:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=1 level=4 rule_evaluated:phase:1:rule:267907:matched:false
+debug tx=1 level=4 message_retained:phase:1:rule:267901:occurrence:0
+debug tx=1 level=4 message_retained:phase:1:rule:267902:occurrence:1
+debug tx=1 level=4 message_retained:phase:1:rule:267905:occurrence:2
+debug tx=1 level=4 phase_finished:1
+result=Continue
+retained rule=267901 msg=Some("before")
+retained rule=267902 msg=Some("fern")
+retained rule=267905 msg=Some("near")
+tx:fern=Some([115, 101, 101, 110])
+tx:lily=None
+tx:middle=None
+tx:near=Some([115, 101, 101, 110])
+transaction=2 method=POST
+debug tx=2 level=4 phase_started:1
+debug tx=2 level=4 operator_execution_started:phase:1:rule:267901:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=2 level=4 rule_evaluated:phase:1:rule:267901:matched:false
+debug tx=2 level=4 operator_execution_started:phase:1:rule:267906:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:4:negated:false
+debug tx=2 level=4 rule_evaluated:phase:1:rule:267906:matched:true
+debug tx=2 level=4 operator_execution_started:phase:1:rule:267907:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=2 level=4 rule_evaluated:phase:1:rule:267907:matched:false
+debug tx=2 level=4 message_retained:phase:1:rule:267903:occurrence:0
+debug tx=2 level=4 message_retained:phase:1:rule:267906:occurrence:1
+debug tx=2 level=4 phase_finished:1
+result=Continue
+retained rule=267903 msg=Some("lily")
+retained rule=267906 msg=Some("after")
+tx:fern=None
+tx:lily=Some([115, 101, 101, 110])
+tx:middle=None
+tx:near=None
+transaction=3 method=HEAD
+debug tx=3 level=4 phase_started:1
+debug tx=3 level=4 operator_execution_started:phase:1:rule:267901:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=3 level=4 rule_evaluated:phase:1:rule:267901:matched:false
+debug tx=3 level=4 operator_execution_started:phase:1:rule:267904:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:4:negated:false
+debug tx=3 level=4 rule_evaluated:phase:1:rule:267904:matched:true
+debug tx=3 level=4 operator_execution_started:phase:1:rule:267905:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=3 level=4 rule_evaluated:phase:1:rule:267905:matched:false
+debug tx=3 level=4 operator_execution_started:phase:1:rule:267906:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:4:negated:false
+debug tx=3 level=4 rule_evaluated:phase:1:rule:267906:matched:false
+debug tx=3 level=4 operator_execution_started:phase:1:rule:267907:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=3 level=4 rule_evaluated:phase:1:rule:267907:matched:true
+debug tx=3 level=4 message_retained:phase:1:rule:267904:occurrence:0
+debug tx=3 level=4 message_retained:phase:1:rule:267907:occurrence:1
+debug tx=3 level=4 phase_finished:1
+result=Continue
+retained rule=267904 msg=Some("middle")
+retained rule=267907 msg=Some("witness")
+tx:fern=None
+tx:lily=None
+tx:middle=Some([115, 101, 101, 110])
+tx:near=None
+transaction=4 method=GET
+debug tx=4 level=4 phase_started:1
+debug tx=4 level=4 operator_execution_started:phase:1:rule:267901:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=4 level=4 rule_evaluated:phase:1:rule:267901:matched:true
+debug tx=4 level=4 operator_execution_started:phase:1:rule:267905:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=4 level=4 rule_evaluated:phase:1:rule:267905:matched:true
+debug tx=4 level=4 operator_execution_started:phase:1:rule:267906:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:4:negated:false
+debug tx=4 level=4 rule_evaluated:phase:1:rule:267906:matched:false
+debug tx=4 level=4 operator_execution_started:phase:1:rule:267907:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=4 level=4 rule_evaluated:phase:1:rule:267907:matched:false
+debug tx=4 level=4 message_retained:phase:1:rule:267901:occurrence:0
+debug tx=4 level=4 message_retained:phase:1:rule:267902:occurrence:1
+debug tx=4 level=4 message_retained:phase:1:rule:267905:occurrence:2
+debug tx=4 level=4 phase_finished:1
+result=Continue
+retained rule=267901 msg=Some("before")
+retained rule=267902 msg=Some("fern")
+retained rule=267905 msg=Some("near")
+tx:fern=Some([115, 101, 101, 110])
+tx:lily=None
+tx:middle=None
+tx:near=Some([115, 101, 101, 110])
