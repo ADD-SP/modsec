@@ -118,4 +118,16 @@ class ActualBatchTests(unittest.TestCase):
    'rust_read_receipt':{'status':'observed','paths':[str(self.profile.resolve())],'errors':[]}}))
   with self.assertRaisesRegex(ValueError,'effective profile'):
    actual_batch.run_batch(self.manifest,self.d,[],self.d/'reject',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
+ def test_malformed_source_receipt_entries_fail_as_validation_errors(self):
+  import hashlib
+  digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
+  receipt=self.d/'malformed.json'
+  for source in [None, {'path': str(self.profile), 'size': 'bad', 'sha256': digest}]:
+   receipt.write_text(json.dumps({'status':'observed',
+    'effective_profile_path':str(self.profile.resolve()),
+    'effective_profile_sha256':digest,
+    'ordered_configuration_sources':[source],
+    'rust_read_receipt':{'status':'observed','paths':[],'errors':[]}}))
+   with self.subTest(source=source), self.assertRaisesRegex(ValueError,'source entry is malformed'):
+    actual_batch.run_batch(self.manifest,self.d,[],self.d/'malformed',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
 if __name__=='__main__': unittest.main()
