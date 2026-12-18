@@ -21,6 +21,21 @@ sha256sum /opt/modsecurity-v3.0.17.tar.gz /usr/local/lib/libmodsecurity.so.3 \
   Cargo.lock /opt/modsecurity-3.0.17/test/unit/unit{,_test}.cc \
   verification/unit-inventory/{sources.json,cases.jsonl} \
   verification/unit-replay/{paired_operators.py,paired_operators_native.cpp,src/paired_operators.rs}
+python3 - "$out" <<'PYCODE'
+import hashlib, json, pathlib, sys, tarfile
+root = pathlib.Path('/opt/modsecurity-3.0.17')
+with tarfile.open('/opt/modsecurity-v3.0.17.tar.gz') as archive:
+    members = {m.name.split('/', 1)[1]: m for m in archive.getmembers() if '/' in m.name and m.isfile()}
+    paths = ['test/unit/unit.cc', 'test/unit/unit_test.cc', 'test/common/modsecurity_test_context.h', 'test/common/custom_debug_log.cc']
+    paths += [str(p.relative_to(root)) for p in (root / 'src/operators').glob('*.cc')]
+    rows = []
+    for path in paths:
+        actual, original = (root / path).read_bytes(), archive.extractfile(members[path]).read()
+        rows.append(dict(path=path, source_sha256=hashlib.sha256(actual).hexdigest(),
+                         archive_sha256=hashlib.sha256(original).hexdigest(), equal=actual == original))
+pathlib.Path(sys.argv[1], 'pristine-source-check.json').write_text(json.dumps(rows, indent=2) + '\n')
+assert all(row['equal'] for row in rows)
+PYCODE
 cargo build --offline --locked -p modsec-unit-replay
 cargo test --offline --locked -p modsec-unit-replay
 cargo clippy --offline --locked -p modsec-unit-replay --all-targets -- -D warnings
@@ -62,4 +77,22 @@ for ordinal, (name, inp, param, ret, capture, output) in enumerate(cases):
     rows.append(row)
 (out / 'kat-results.json').write_text(json.dumps(rows, indent=2) + '\n')
 assert all(r['compatible'] and all(r[s]['boolean_assertion'] == 'pass' and r[s]['capture_assertion'] != 'fail' for s in ('native', 'rust')) for r in rows)
+PY
+python3 - "$out" <<'PY'
+import base64, json, pathlib, sys
+sys.path.insert(0, 'verification/unit-replay')
+import paired_operators as pair
+out = pathlib.Path(sys.argv[1])
+def frame(fields):
+    return ('\t'.join(x.hex() for x in fields) + '\n').encode()
+base = [b'fault-local', b'op', b'streq', b'pear', b'pear', b'0', b'pear']
+requests = [b'bad\n', frame([*base, b'extra']), b'zz\t' + frame(base[1:]),
+            frame([base[0], b'op', b'pmFromFile', *base[3:]]),
+            frame([*base[:5], b'2', base[6]]), frame([*base[:6], b'plum'])]
+rows = []
+for request in requests:
+    result = pair.invoke([str(out / 'native')], request)
+    rows.append({'request_base64': base64.b64encode(request).decode(), 'result': result})
+(out / 'native-fault-controls.json').write_text(json.dumps(rows, indent=2) + '\n')
+assert all(x['result']['returncode'] == 2 and not base64.b64decode(x['result']['stdout_base64']) for x in rows)
 PY

@@ -1,0 +1,146 @@
+1ee6c699dd652e9a2e4d49c51d39558efdd7f568
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v1.3.0
+   Compiling jobserver v0.1.32
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v2.0.119
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling cfg-if v1.0.5
+   Compiling cfg_aliases v0.2.2
+   Compiling regex-syntax v0.8.12
+   Compiling beef v0.5.2
+   Compiling logos-codegen v0.14.4
+   Compiling nix v0.29.0
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling logos-derive v0.14.4
+   Compiling peg-macros v0.8.4
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+   Compiling cpufeatures v0.3.1
+   Compiling log v0.4.35
+   Compiling bitflags v2.13.2
+   Compiling peg v0.8.4
+   Compiling pcre2 v0.2.11
+   Compiling sha1 v0.11.0
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling tz-rs v0.7.3
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling roxmltree v0.20.0
+   Compiling json-event-parser v0.3.0
+   Compiling modsec-unit-replay v0.1.0 (/workspace/verification/unit-replay)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 34.40s
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v1.3.0
+   Compiling jobserver v0.1.32
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v2.0.119
+   Compiling cfg-if v1.0.5
+   Compiling beef v0.5.2
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling cfg_aliases v0.2.2
+   Compiling regex-syntax v0.8.12
+   Compiling logos-codegen v0.14.4
+   Compiling nix v0.29.0
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling peg-macros v0.8.4
+   Compiling logos-derive v0.14.4
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling sha1 v0.11.0
+   Compiling peg v0.8.4
+   Compiling pcre2 v0.2.11
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling tz-rs v0.7.3
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling roxmltree v0.20.0
+   Compiling json-event-parser v0.3.0
+   Compiling modsec-unit-replay v0.1.0 (/workspace/verification/unit-replay)
+    Finished `test` profile [unoptimized] target(s) in 33.18s
+     Running unittests src/main.rs (target/debug/build/modsec-unit-replay/1ec09a068fc2c7e9/out/modsec_unit_replay-1ec09a068fc2c7e9)
+
+running 22 tests
+test factory_binding::tests::prefix_order_and_original_input_are_retained ... ok
+test ip_match_component_tests::documentation_controls_use_real_retained_prefixes ... ok
+test ip_match_component_tests::original_ordinal_16_keeps_initialization_and_evaluation_distinct ... ok
+test factory_binding::tests::fruit_profile_keeps_factory_registry_and_rule_admission_distinct ... ok
+test ip_match_component_tests::verification_transport_errors_do_not_become_component_results ... ok
+test operators::tests::errors_are_not_boolean_nonmatches ... ok
+test ip_match_component_tests::public_admission_remains_strict_with_verification_feature_enabled ... ok
+test operators::tests::ordinary_global_and_constant_known_answers ... ok
+test paired_operators::tests::errors_are_not_nonmatches ... ok
+test tests::binary_input_is_not_text_decoded ... ok
+test tests::ip_match_known_answers_and_invalid_parameters ... ok
+test tests::lowercase_returns_exact_output_bytes ... ok
+test tests::malformed_hex_is_an_error ... ok
+test tests::mismatch_is_an_observation ... ok
+test tests::missing_fields_is_an_error ... ok
+test tests::no_match_component_dispatch_uses_shared_operator_for_fruit_bytes ... ok
+test paired_operators::tests::known_answers_and_capture ... ok
+test tests::ordinary_text_encode_decode_known_answers ... ok
+test tests::public_engine_load_diagnostics_are_not_adapter_errors ... ok
+test tests::public_engine_reuses_rules_across_ordered_transactions ... ok
+test tests::public_engine_stage_bridge_carries_uri_duplicate_empty_headers_and_body ... ok
+test tests::unsupported_is_distinct ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/factory_dispatch.rs (target/debug/build/modsec-unit-replay/359f82edc97d5a39/out/factory_dispatch-359f82edc97d5a39)
+
+running 3 tests
+test factory_names_reach_nonidentity_components_through_the_public_stream ... ok
+test factory_transport_errors_are_explicit_and_component_route_is_unchanged ... ok
+test factory_prefix_matching_and_generic_identity_are_not_registry_lookup ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/stage_stream.rs (target/debug/build/modsec-unit-replay/6e5d3add39466887/out/stage_stream-6e5d3add39466887)
+
+running 14 tests
+test caller_load_errors_and_early_terminal_outcomes_are_reported_truthfully ... ok
+test file_evidence_tracks_consumed_occurrences_and_byte_identity ... ok
+test explicit_file_profile_loads_in_include_order_and_reports_missing_include ... ok
+test fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage ... ok
+test logging_phase_runs_public_engine_and_preserves_prior_intervention ... ok
+test invalid_response_controls_are_terminal_and_missing_controls_do_not_run_response_phase ... ok
+test missing_include_has_no_successful_or_partial_source_receipt ... ok
+test request_body_known_answers_preserve_presence_empty_and_arbitrary_bytes ... ok
+test response_phase_known_answers_use_status_ordered_headers_and_text_body ... ok
+test malformed_and_incomplete_frames_are_terminal_failures_not_partial_success ... ok
+test retained_v1_actual_producer_keeps_occurrence_bytes_and_fresh_transactions ... ok
+test rx_global::ordinary_global_capture_slots_reuse_and_fresh_transactions ... ok
+test rx_global::ordinary_global_invalid_pattern_is_load_error_not_observation ... ok
+test stage_bridge_known_answers_preserve_stage_results_and_isolation ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
