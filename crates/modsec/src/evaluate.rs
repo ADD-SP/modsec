@@ -2175,7 +2175,11 @@ pub(super) fn request_headers(
                                 .next()
                                 .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
                             {
-                                if request_body_processor != "XML"
+                                // XML is request-body data. The request-header
+                                // evaluator intentionally receives an empty body
+                                // view; do not parse that sentinel as malformed XML.
+                                if phase != 2
+                                    || request_body_processor != "XML"
                                     || parse_xml_into_args
                                         == crate::request_body::XmlArgsMode::OnlyArgs
                                 {
@@ -2246,6 +2250,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             inbound_data_error: state.inbound_data_error(),
+                                            outbound_data_error: state.outbound_data_error(),
                                             request_body_error: state.request_body_error(),
                                             urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
@@ -2313,6 +2318,7 @@ pub(super) fn request_headers(
                                         pcre_error: state.pcre_error(),
                                         pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                         inbound_data_error: state.inbound_data_error(),
+                                        outbound_data_error: state.outbound_data_error(),
                                         request_body_error: state.request_body_error(),
                                         urlencoded_error: state.urlencoded_error(),
                                         request_body_processor_error: state
@@ -4211,6 +4217,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             inbound_data_error: state.inbound_data_error(),
+                                            outbound_data_error: state.outbound_data_error(),
                                             request_body_error: state.request_body_error(),
                                             urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state

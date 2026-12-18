@@ -112,14 +112,25 @@ class PredicateTests(unittest.TestCase):
         for status in (True, 99, 600, '201'):
             self.assertEqual(verdict(evaluate(True, expectation, host_status=status)), 'held')
 
-    def test_ambiguous_unknown_empty_and_malformed_are_held(self):
+    def test_unsupported_ambiguous_and_malformed_are_held(self):
+        # This is intentionally not a held case: with a complete log channel,
+        # a partial expect_ids list is a concrete failed assertion. In pinned
+        # go-ftw 2.3.0 runner/check_logs.go, assertLogContains calls
+        # ContainsAllIds; its test file covers the missing-member case.
         for value in ('{}', 'null', '{status: [200, 403]}', '{status: 600}',
-                      '{log: {expect_ids: [41, 42]}}',
                       '{log: {expect_id: true}}', '{log: {expect_id: "41"}}',
                       '{log: {expect_ids: 41}}', '{log: {no_expect_ids: [041]}}',
                       '{log: {expect_id: 41, match: "apple.*"}}', '{response_contains: apple}'):
             with self.subTest(value=value):
                 self.assertEqual(verdict(evaluate(True, node(value), log_ids=[41])), 'held')
+        # A complete observed list makes a partly satisfied plural predicate
+        # a real failure (not a hold); pinned go-ftw uses ContainsAllIds.
+        positive = evaluate(True, node('{log: {expect_ids: [41, 42]}}'), log_ids=[41])
+        self.assertEqual([item['result'] for item in positive], ['fail'])
+        self.assertEqual(verdict(positive), 'fail')
+        negative = evaluate(True, node('{log: {no_expect_ids: [41, 42]}}'), log_ids=[41])
+        self.assertEqual([item['result'] for item in negative], ['fail'])
+        self.assertEqual(verdict(negative), 'fail')
         self.assertEqual(verdict(evaluate(False, None)), 'held')
         self.assertEqual(verdict(evaluate(True, node('{log: {no_expect_id: 41}}'), log_ids=[True])), 'held')
 
