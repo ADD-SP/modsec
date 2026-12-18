@@ -1,0 +1,31 @@
+{
+  "id": "XML-EARLY-PHASE-STATE-001",
+  "category": "semantic-difference",
+  "status": "partially-fixed-awaiting-independent-replay",
+  "scope": "XML variable evaluation during request-header phase and cascading transaction failure",
+  "found_at_sha": "daa9a2032691b1b35a8a6b762cd8e87ef367dc47",
+  "source": {
+    "report": "T-2981 public PR #1419 comment 7841688883",
+    "fixtures": ["variable-XML.json#3", "variable-XML.json#7"],
+    "original_fixture_status": "UNRESOLVED HOLD: not replayed. Do not run any fixture declaring external entities, reading external files, or processing external resources. A benign reduction is not a replay."
+  },
+  "reduction": {
+    "input": "Synthetic public rules selecting XML:/* in phase 1 and phase 2 against a simple body <fruit><name>pear</name></fruit>; no entity declarations or external resources.",
+    "prior_rust_actual": "process_request_headers returned State(PreviousExecutionFailed) when phase 1 parsed the engine's intentionally empty body view as XML.",
+    "reference": "Unmodified /usr/local ModSecurity v3.0.17 via pkg-config modsecurity 3.0.17; matching native public API synthetic transaction returned success for request headers and body processing (raw native API numeric return 1 for each).",
+    "limits": "This is a synthetic reduction only; it does not establish outcomes for the held official fixtures or explain their rule-specific differences."
+  },
+  "root_cause": "The XML request-variable branch attempted XML parsing in phase 1 even though request-header evaluation intentionally exposes an empty body view. Parsing that sentinel failed and poisoned transaction processing; later PreviousExecutionFailed was cascading state, not a second root cause.",
+  "fix": "Skip XML request-body variable selection outside phase 2; retain parse errors for malformed real body input in phase 2.",
+  "fix_sha": "954b60187df1e28f53078b4f9c63aa6f53bec051",
+  "regression": "crates/modsec/tests/request_body_contracts/xml_empty_early_phase.rs",
+  "verification": {
+    "clean_build": "PASS: clean container compilation through cargo test --locked -p modsec --test request_body_contracts xml_empty_early_phase -- --nocapture; 2 selected tests passed.",
+    "normal_regression": "PASS: cargo test --locked -p modsec --test request_body_contracts; 101 passed.",
+    "unrelated_phase1": "PASS: cargo test --locked -p modsec --test phase1; 131 passed.",
+    "clippy": "PASS: cargo clippy --locked -p modsec --lib -- -D warnings.",
+    "format": "PASS after cargo +nightly fmt --all; rerun pending.",
+    "independent_replay": "PENDING; original held fixtures are not authorized for execution."
+  },
+  "unsafe_ffi_impact": "No unsafe code, FFI, native linkage, dependencies, or native-facing APIs changed."
+}
