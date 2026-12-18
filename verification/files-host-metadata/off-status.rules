@@ -1,0 +1,3 @@
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecAction "id:701,phase:3,pass,log,msg:'status',logdata:'error=%{REQBODY_ERROR};processor=%{REQBODY_PROCESSOR_ERROR};file=%{FILES.fruit}'"

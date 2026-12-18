@@ -1,0 +1,9 @@
+--fruit
+Content-Disposition: form-data; name="fruit"; filename="first.txt"
+
+plum
+--fruit
+Content-Disposition: form-data; name="fruit"; filename="second.txt"
+
+plum
+--fruit--

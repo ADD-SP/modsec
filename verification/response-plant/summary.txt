@@ -1,0 +1,66 @@
+0|pre|duplicate
+  p1: count=2, pear=pear; p2: count=2, pear=pear; p3: count=2, pear=pear; p4: count=2, pear=pear
+1|pre|reverse
+  p1: count=2, pear=pear; p2: count=2, pear=pear; p3: count=2, pear=pear; p4: count=2, pear=pear
+2|pre|lower-first
+  p1: count=2, pear=pear; p2: count=2, pear=pear; p3: count=2, pear=pear; p4: count=2, pear=pear
+3|pre|upper-first
+  p1: count=2, pear=pear; p2: count=2, pear=pear; p3: count=2, pear=pear; p4: count=2, pear=pear
+4|pre|single
+  p1: count=1, pear=pear; p2: count=1, pear=pear; p3: count=1, pear=pear; p4: count=1, pear=pear
+5|pre|empty
+  p1: count=1, pear=absent; p2: count=1, pear=absent; p3: count=1, pear=absent; p4: count=1, pear=absent
+6|pre|lower
+  p1: count=1, pear=pear; p2: count=1, pear=pear; p3: count=1, pear=pear; p4: count=1, pear=pear
+7|pre|other
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=0, pear=absent; p4: count=0, pear=absent
+8|pre|missing
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=0, pear=absent; p4: count=0, pear=absent
+9|pre|fresh
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=0, pear=absent; p4: count=0, pear=absent
+10|pre|repeat
+  p1: count=1, pear=pear; p2: count=1, pear=pear; p3: count=1, pear=pear; p4: count=1, pear=pear
+11|between|duplicate
+  p1: count=0, pear=absent; p2: count=2, pear=pear; p3: count=2, pear=pear; p4: count=2, pear=pear
+12|between|reverse
+  p1: count=0, pear=absent; p2: count=2, pear=pear; p3: count=2, pear=pear; p4: count=2, pear=pear
+13|between|lower-first
+  p1: count=0, pear=absent; p2: count=2, pear=pear; p3: count=2, pear=pear; p4: count=2, pear=pear
+14|between|upper-first
+  p1: count=0, pear=absent; p2: count=2, pear=pear; p3: count=2, pear=pear; p4: count=2, pear=pear
+15|between|single
+  p1: count=0, pear=absent; p2: count=1, pear=pear; p3: count=1, pear=pear; p4: count=1, pear=pear
+16|between|empty
+  p1: count=0, pear=absent; p2: count=1, pear=absent; p3: count=1, pear=absent; p4: count=1, pear=absent
+17|between|lower
+  p1: count=0, pear=absent; p2: count=1, pear=pear; p3: count=1, pear=pear; p4: count=1, pear=pear
+18|between|other
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=0, pear=absent; p4: count=0, pear=absent
+19|between|missing
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=0, pear=absent; p4: count=0, pear=absent
+20|between|fresh
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=0, pear=absent; p4: count=0, pear=absent
+21|between|repeat
+  p1: count=0, pear=absent; p2: count=1, pear=pear; p3: count=1, pear=pear; p4: count=1, pear=pear
+22|late|duplicate
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=2, pear=pear; p4: count=2, pear=pear
+23|late|reverse
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=2, pear=pear; p4: count=2, pear=pear
+24|late|lower-first
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=2, pear=pear; p4: count=2, pear=pear
+25|late|upper-first
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=2, pear=pear; p4: count=2, pear=pear
+26|late|single
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=1, pear=pear; p4: count=1, pear=pear
+27|late|empty
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=1, pear=absent; p4: count=1, pear=absent
+28|late|lower
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=1, pear=pear; p4: count=1, pear=pear
+29|late|other
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=0, pear=absent; p4: count=0, pear=absent
+30|late|missing
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=0, pear=absent; p4: count=0, pear=absent
+31|late|fresh
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=0, pear=absent; p4: count=0, pear=absent
+32|late|repeat
+  p1: count=0, pear=absent; p2: count=0, pear=absent; p3: count=1, pear=pear; p4: count=1, pear=pear

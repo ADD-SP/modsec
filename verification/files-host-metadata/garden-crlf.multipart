@@ -1,0 +1,6 @@
+--gardenboundary
+Content-Disposition: form-data; name="garden"; filename="leaf.txt"
+Content-Type: text/plain
+
+mint
+--gardenboundary--

@@ -1,0 +1,800 @@
+case|memory|action-absent|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|memory|action-tag|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|memory|action-label|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+case|memory|action-space|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+case|memory|action-expanded|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|memory|action-quiet|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|memory|action-audit-only|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+case|memory|action-no-channels|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|memory|action-log-last|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+case|memory|action-empty-final|reject
+case|memory|action-empty-middle|reject
+case|memory|action-bare-empty|reject
+case|memory|rule-absent|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402||
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402||
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402||
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402||
+retained|267403|orchard after|
+case|memory|rule-tag|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|||pear
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|||pear
+retained|267403|orchard after|
+case|memory|rule-label|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+case|memory|rule-space|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+case|memory|rule-expanded|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402||
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402||
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402||
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402||
+retained|267403|orchard after|
+case|memory|rule-quiet|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|memory|rule-audit-only|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+case|memory|rule-no-channels|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|memory|rule-log-last|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+case|memory|rule-empty-final|reject
+case|memory|rule-empty-middle|reject
+case|memory|rule-bare-empty|reject
+case|file|action-absent|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|file|action-tag|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|file|action-label|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+case|file|action-space|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+case|file|action-expanded|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|file|action-quiet|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|file|action-audit-only|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+case|file|action-no-channels|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|file|action-log-last|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+case|file|action-empty-final|reject
+case|file|action-empty-middle|reject
+case|file|action-bare-empty|reject
+case|file|rule-absent|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402||
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402||
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402||
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402||
+retained|267403|orchard after|
+case|file|rule-tag|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|||pear
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|||pear
+retained|267403|orchard after|
+case|file|rule-label|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum||pear
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum||pear
+retained|267403|orchard after|
+case|file|rule-space|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402| |
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402| |
+retained|267403|orchard after|
+case|file|rule-expanded|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402||
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402||
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402||
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402||
+retained|267403|orchard after|
+case|file|rule-quiet|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|file|rule-audit-only|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+case|file|rule-no-channels|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+case|file|rule-log-last|accept
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+request|HEAD
+outcome|continue
+delivery|267401|orchard before|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267403|orchard after|
+request|GET
+outcome|continue
+delivery|267401|orchard before|
+delivery|267402|plum|
+delivery|267403|orchard after|
+retained|267401|orchard before|
+retained|267402|plum|
+retained|267403|orchard after|
+case|file|rule-empty-final|reject
+case|file|rule-empty-middle|reject
+case|file|rule-bare-empty|reject

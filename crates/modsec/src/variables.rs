@@ -897,17 +897,55 @@ fn multipart_name_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) ->
 }
 
 fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
-    request
-        .upload_metadata()
-        .unwrap_or(&[])
+    // A parsed multipart snapshot is authoritative, including an empty one.
+    // Never merge host labels into native processor output.
+    let parsed = request.multipart_file_metadata();
+    let multipart_input = request.headers().iter().any(|header| {
+        header.name.eq_ignore_ascii_case(b"content-type")
+            && header
+                .value
+                .split(|byte| *byte == b';')
+                .next()
+                .is_some_and(|media| {
+                    media
+                        .trim_ascii()
+                        .eq_ignore_ascii_case(b"multipart/form-data")
+                })
+    });
+    let uploads = parsed
+        .or_else(|| {
+            (!multipart_input)
+                .then(|| request.upload_metadata())
+                .flatten()
+        })
+        .unwrap_or(&[]);
+    let mut values: Vec<_> = uploads
         .iter()
-        .chain(request.multipart_file_metadata().unwrap_or(&[]))
         .filter(|upload| wanted.is_none_or(|name| name.eq_ignore_ascii_case(upload.field_name)))
         .map(|upload| Value {
             key: Some(upload.field_name),
             bytes: Cow::Borrowed(upload.file_name),
         })
-        .collect()
+        .collect();
+    if parsed.is_some() {
+        if wanted.is_some() {
+            // Native equal_range/resolveFirst observes newest duplicate first;
+            // bare resolution has the opposite traversal policy.
+            values.reverse();
+        } else {
+            let names: Vec<_> = values
+                .iter()
+                .map(|value| value.key.unwrap_or_default())
+                .collect();
+            if let Some(indices) = collection_indices(&names) {
+                values = indices
+                    .into_iter()
+                    .map(|index| values[index].clone())
+                    .collect();
+            }
+        }
+    }
+    values
 }
 
 fn file_size_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
