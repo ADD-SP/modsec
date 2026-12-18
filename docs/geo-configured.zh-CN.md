@@ -19,14 +19,19 @@ GeoIP .dat **尚未实现**，不会模拟或忽略。
 这明确排除了官方的主机名解析。成功查询更新事务私有 GEO 字段；未命中不清除旧值；
 新事务初始为空。可提供 COUNTRY_CODE、COUNTRY_NAME、COUNTRY_CONTINENT、CITY、
 POSTAL_CODE、LATITUDE、LONGITUDE（取决于数据库实际字段），坐标保留六位小数。
-普通字面量 GEO:member 目标、消息宏 %{GEO.member} 和 Transaction::geo_value
+整体 GEO 和普通字面量 GEO:member 目标（支持字面量和整族排除）、
+规范 GEO:member 匹配变量标识、消息宏 %{GEO.member} 和 Transaction::geo_value
 可读取结果；GeoDatabase::open/lookup 提供独立同步 API。
 
-其余范围为 **HELD/开放**，不宣称兼容：旧式 GeoIP、整体/模式/排除/计数 GEO
-目标（普通整体/模式目标明确报错）、所有宏上下文、官方进程级单例及重载行为、
+其余范围为 **HELD/开放**，不宣称兼容：旧式 GeoIP、模式/计数 GEO
+目标（普通模式目标明确报错）、多次命中的遍历/动作顺序、所有宏上下文、官方进程级单例及重载行为、
 特殊非空操作符尾部、完整诊断/审计一致性和其他平台。
 
 在提供的镜像中离线运行
 cargo test -p modsec --test label_semantics geo_lookup --locked 及
 bash verification/geo-configured/reproduce.sh。后者仅使用本地夹具，通过公开 API
 对照实测结果，含已知答案与负对照。详见证据 README 和 GEO-LOOKUP-PROFILE-001。
+
+整体/字面量排除复现：`bash verification/geo-selectors/reproduce.sh`。
+七种选择器各运行六个独立的本地夹具事务，包含缺失字段和排除负对照。
+这些仅是有限范围证据，不代表完整选择器、宏、日志或配置兼容。

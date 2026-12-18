@@ -3046,17 +3046,14 @@ pub(super) fn compile(
                     }
                     for target in &targets {
                         if target.variable.eq_ignore_ascii_case("GEO")
-                            && (target.excluded
-                                || !target.selector.is_some_and(|name| {
-                                    !name.is_empty()
-                                        && name
-                                            .bytes()
-                                            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                                }))
+                            && target.selector.is_some_and(|name| {
+                                name.is_empty()
+                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            })
                         {
                             return Err(LoadError::unsupported(
                                 line,
-                                "GEO currently requires an ordinary literal member",
+                                "GEO currently supports whole or ordinary literal members only",
                             ));
                         }
                         if matches!(

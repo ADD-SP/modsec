@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `GeoLookup' with parameter `' against variable `REQUEST_HEADERS:X-Address' (Value: `200.249.12.31' ) [file "geo-configured"] [line "3"] [id "279301"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fixture"] [unique_id "179757014956.500273"] [ref "v33,13"] [hostname ""] [uri "/fixture"] [unique_id "179757014956.500273"]
