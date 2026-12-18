@@ -30,7 +30,15 @@ type ParsedMultipart<'a> = (
     u8,
     Vec<UploadMetadata<'a>>,
     bool,
+    Vec<FilenameParameter<'a>>,
 );
+
+#[derive(Debug, Clone)]
+pub(crate) struct FilenameParameter<'a> {
+    pub(crate) field_name: &'a [u8],
+    pub(crate) charset: &'a [u8],
+    pub(crate) language: &'a [u8],
+}
 
 /// Completed parts and the independent reason parsing stopped. In particular,
 /// reaching the local field bound must not erase already parsed collections.
@@ -83,8 +91,17 @@ fn parse_into<'a>(
     let mut data = body
         .strip_prefix(delimiter.as_slice())
         .ok_or(MultipartError::MalformedPart)?;
-    let (result, part_headers, parsed_quoted, _, file_sizes, unmatched_boundary, file_metadata, _) =
-        parsed;
+    let (
+        result,
+        part_headers,
+        parsed_quoted,
+        _,
+        file_sizes,
+        unmatched_boundary,
+        file_metadata,
+        _,
+        _,
+    ) = parsed;
     *parsed_quoted = quoted_boundary;
     parsed.7 = strict_error;
     if data.starts_with(b"--") {
@@ -123,6 +140,15 @@ fn parse_into<'a>(
             *no_files_length += end - value_start;
         }
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
+        if let Some(extended) = disposition_parameter(headers, b"filename*")
+            && let Some((charset, language)) = extended_prefix(extended)
+        {
+            parsed.8.push(FilenameParameter {
+                field_name: name,
+                charset,
+                language,
+            });
+        }
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
         if name.is_empty() {
             // Native finalization ignores parts with an empty field name.
@@ -155,6 +181,28 @@ fn parse_into<'a>(
         }
         data = strip_line_ending(after).ok_or(MultipartError::MalformedPart)?;
     }
+}
+
+fn disposition_parameter<'a>(headers: &'a [u8], wanted: &[u8]) -> Option<&'a [u8]> {
+    headers.split(|b| *b == b'\n').find_map(|line| {
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
+        let (key, value) = line.split_once_byte(b':')?;
+        key.eq_ignore_ascii_case(b"content-disposition")
+            .then(|| parameter(value, wanted))
+            .flatten()
+    })
+}
+
+fn extended_prefix(value: &[u8]) -> Option<(&[u8], &[u8])> {
+    // v3.0.17 does not expose quoted extended filename values as charset or language.
+    if value.starts_with(b"\"") || value.ends_with(b"\"") {
+        return None;
+    }
+    let mut pieces = value.splitn(3, |b| *b == b'\'');
+    let charset = pieces.next()?;
+    let language = pieces.next()?;
+    pieces.next()?;
+    (!charset.is_empty()).then_some((charset, language))
 }
 
 fn parameter_has_leading_value_space(header: &[u8], wanted: &[u8]) -> bool {
@@ -318,7 +366,7 @@ mod tests {
             let body = format!(
                 "--fruit\r\nContent-Disposition: form-data; name=\"fruit\"; filename=\"apricot.txt\"\r\n\r\n{label}\r\n--fruit--\r\n"
             );
-            let (arguments, headers, _, _, sizes, _, metadata, _) =
+            let (arguments, headers, _, _, sizes, _, metadata, _, _) =
                 parse_with_headers(body.as_bytes(), b"multipart/form-data; boundary=fruit").data;
             assert!(arguments.is_empty());
             assert!(headers.is_empty());
@@ -352,7 +400,7 @@ mod tests {
                 parsed.error,
                 (count > 10_000).then_some(MultipartError::TooManyFields)
             );
-            let (args, headers, quoted, _, sizes, _, metadata, _) = parsed.data;
+            let (args, headers, quoted, _, sizes, _, metadata, _, _) = parsed.data;
             assert_eq!(args.len(), 10_000);
             assert_eq!(args[0].value.as_bytes(), b"yes");
             assert_eq!(args[9_999].value.as_bytes(), b"yes");

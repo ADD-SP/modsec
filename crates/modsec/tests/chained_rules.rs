@@ -54,6 +54,34 @@ fn measured_default_action_boundary_fixtures_preserve_chain_members() {
 }
 
 #[test]
+fn issue_2423_case_four_chain_setvar_is_visible_to_tx_regex_continuation() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS_NAMES \"^.*$\" \"phase:2,setvar:'tx.header_name_%{TX.0}=/%{TX.0}/',deny,t:lowercase,capture,id:500065,msg:'Illegal header [%{MATCHED_VAR}]',logdata:'Restricted header detected: %{MATCHED_VAR}',chain\"\n",
+        "SecRule TX:/^header_name_/ \"@within /name1/restricted/name3/\" \"status:437\"\n"
+    )).expect("issue 2423 rules load");
+    let headers = [
+        modsec::Header {
+            name: b"Restricted",
+            value: b"attack",
+        },
+        modsec::Header {
+            name: b"Other",
+            value: b"Value",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 437,
+            rule_id: 500065
+        }
+    );
+}
+
+#[test]
 fn default_action_between_chain_members_preserves_chain() {
     let rules = Engine
         .load(concat!(
@@ -1140,3 +1168,46 @@ mod member_context;
 
 #[path = "chained_rules/member_status.rs"]
 mod member_status;
+
+#[test]
+fn design_prototype_header_chain_failure_keeps_native_tx_effects_only() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS_NAMES \"^.*$\" \"id:800101,phase:2,deny,status:437,capture,t:lowercase,setvar:tx.header_name_%{tx.0}=/%{tx.0}/,setvar:tx.count=+1,msg:'must not retain',chain\"\n",
+        "SecRule TX:/^header_name_/ \"@streq impossible\" \"setvar:tx.child=1\"\n",
+        "SecAction \"id:800102,phase:2,pass,nolog,setvar:tx.after=%{tx.header_name_restricted}\"\n",
+    )).unwrap();
+    let headers = [
+        modsec::Header {
+            name: b"Restricted",
+            value: b"inert",
+        },
+        modsec::Header {
+            name: b"Other",
+            value: b"value",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.tx_get("header_name_restricted").unwrap(),
+        Some(b"/restricted/".as_slice())
+    );
+    assert_eq!(
+        tx.tx_get("header_name_other").unwrap(),
+        Some(b"/other/".as_slice())
+    );
+    assert_eq!(
+        tx.tx_get("after").unwrap(),
+        Some(b"/restricted/".as_slice())
+    );
+    assert_eq!(tx.tx_get("count").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("child").unwrap(), None);
+    assert!(tx.messages().is_empty());
+    let mut empty = rules.transaction(Request::new("GET"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(empty.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(empty.tx_get("header_name_restricted").unwrap(), None);
+    assert_eq!(empty.tx_get("count").unwrap(), None);
+}

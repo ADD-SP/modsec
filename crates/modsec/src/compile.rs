@@ -1150,6 +1150,8 @@ pub(super) fn compile(
                             | "ARGS_POST"
                             | "MULTIPART_NAME"
                             | "MULTIPART_FILENAME"
+                            | "MULTIPART_FILENAME_CHARSET"
+                            | "MULTIPART_FILENAME_LANGUAGE"
                             | "ARGS_NAMES"
                             | "ARGS_COUNT"
                             | "ARGS_GET_NAMES"
@@ -1862,6 +1864,12 @@ pub(super) fn compile(
                                 "unsupported or malformed ctl action",
                             ));
                         }
+                    } else if action.eq_ignore_ascii_case("setenv") {
+                        let expression = argument
+                            .ok_or_else(|| LoadError::new(line, "setenv requires an operand"))?;
+                        compiled.push(RuleAction::SetEnv {
+                            expression: expression.as_bytes().to_vec(),
+                        });
                     } else if action.eq_ignore_ascii_case("setvar")
                         || action
                             .get(..7)
@@ -2332,6 +2340,8 @@ pub(super) fn compile(
                         "MULTIPART_PART_HEADERS",
                         "MULTIPART_NAME",
                         "MULTIPART_FILENAME",
+                        "MULTIPART_FILENAME_CHARSET",
+                        "MULTIPART_FILENAME_LANGUAGE",
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
@@ -2965,6 +2975,12 @@ pub(super) fn compile(
                                 "unsupported or malformed ctl action",
                             ));
                         }
+                    } else if action.eq_ignore_ascii_case("setenv") {
+                        let expression = value
+                            .ok_or_else(|| LoadError::new(line, "setenv requires an operand"))?;
+                        compiled_actions.push(RuleAction::SetEnv {
+                            expression: expression.as_bytes().to_vec(),
+                        });
                     } else if action.eq_ignore_ascii_case("setvar") {
                         let raw = raw_value.unwrap_or("");
                         let expression = if raw.starts_with('\'') && !raw.ends_with('\'') {
@@ -3673,6 +3689,8 @@ pub(super) fn compile(
                                     | "MULTIPART_PART_HEADERS"
                                     | "MULTIPART_NAME"
                                     | "MULTIPART_FILENAME"
+                                    | "MULTIPART_FILENAME_CHARSET"
+                                    | "MULTIPART_FILENAME_LANGUAGE"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_BOUNDARY_WHITESPACE"
@@ -3706,6 +3724,8 @@ pub(super) fn compile(
                                         | "ARGS_POST"
                                         | "MULTIPART_NAME"
                                         | "MULTIPART_FILENAME"
+                                        | "MULTIPART_FILENAME_CHARSET"
+                                        | "MULTIPART_FILENAME_LANGUAGE"
                                         | "ARGS_NAMES"
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"
@@ -4211,6 +4231,20 @@ pub(super) fn compile(
         .collect();
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
+    }
+    // Prototype scope is explicit: member/round commit scheduling is separate work.
+    for (rule, line) in rules.iter().zip(&rule_lines) {
+        if (rule.chain || rule.continuation_member || rule.multi_match)
+            && rule
+                .actions
+                .iter()
+                .any(|action| matches!(action, RuleAction::SetEnv { .. }))
+        {
+            return Err(LoadError::unsupported(
+                line.unwrap_or(1),
+                "prototype setenv does not support chains or multiMatch",
+            ));
+        }
     }
     // Lower source chain members into one executable rule so predicates gate
     // all starter and continuation actions together.

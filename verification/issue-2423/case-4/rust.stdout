@@ -1,0 +1,11 @@
+
+running 1 test
+test member_status::issue_2423_tx_regex_sees_header_names_set_by_chain_starter ... FAILED
+
+failures:
+
+failures:
+    member_status::issue_2423_tx_regex_sees_header_names_set_by_chain_starter
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 129 filtered out; finished in 0.00s
+

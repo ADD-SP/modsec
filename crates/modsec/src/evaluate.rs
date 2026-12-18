@@ -616,6 +616,13 @@ impl<'a> RuleDebugTrace<'a> {
         );
     }
 
+    fn rule_skipped_by_allow(&mut self, rule: &Rule, phase: u8) {
+        self.emit(
+            9,
+            &format!("rule_skipped:phase:{phase}:rule:{}:reason:allow", rule.id),
+        );
+    }
+
     fn operator_started(&mut self, rule: &Rule) {
         // Only ordinary scalar request and elementary TX selectors are covered.
         // Emit at condition entry, including empty selection, not once per value.
@@ -1132,6 +1139,13 @@ pub(super) fn request_headers(
     'rules: for (index, rule) in rules.iter().enumerate().filter(|(_, rule)| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
     }) {
+        let environment_snapshot = state.environment_snapshot(request);
+        let environment_refs: Vec<_> = environment_snapshot
+            .iter()
+            .map(|(name, value)| (name.as_slice(), value.as_slice()))
+            .collect();
+        let current_request = (*request).with_environment(&environment_refs);
+        let request = &current_request;
         if let Some(trace) = rule_outcomes.as_deref_mut() {
             trace.before_rule(index, phase);
             if matches!(rule.condition, RuleCondition::Always) {
@@ -1156,6 +1170,9 @@ pub(super) fn request_headers(
             continue;
         }
         if state.allow_scope.is_some() {
+            if let Some(trace) = rule_outcomes.as_deref_mut() {
+                trace.rule_skipped_by_allow(rule, phase);
+            }
             continue;
         }
         if rule
@@ -1464,7 +1481,16 @@ pub(super) fn request_headers(
                     RuleCondition::RequestVariables { selectors, .. }
                     if selectors.iter().any(|selector| selector.split_once(':')
                         .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_POST") && !key.is_empty())));
-                let query_candidate_effects = query_chain_effects || ordinary_query_effects;
+                let header_name_chain_effects = is_chain
+                    && chain_member
+                    && !multi_match
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, negated: false, operator, .. }
+                        if !matches!(operator, MethodOperator::Regex { negated: true, .. })
+                            && selectors.len() == 1
+                            && selectors[0].eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"));
+                let query_candidate_effects =
+                    query_chain_effects || ordinary_query_effects || header_name_chain_effects;
                 // Combined/form name patterns keep their capture paired with
                 // the same dictionary-group candidate as singular match context.
                 let standalone_argument_name_pattern = !chain_member
@@ -4651,8 +4677,13 @@ pub(super) fn request_headers(
                     if query_candidate_effects && !ordinary_post_capture_replay {
                         // Execute each candidate's TX action list before visiting the child.
                         // Candidate-major order matters when later actions consume earlier TX writes.
-                        for (value, name, candidate_captures, subject) in query_effects.iter().rev()
-                        {
+                        let effect_indices: Vec<_> = if header_name_chain_effects {
+                            (0..query_effects.len()).collect()
+                        } else {
+                            (0..query_effects.len()).rev().collect()
+                        };
+                        for index in effect_indices {
+                            let (value, name, candidate_captures, subject) = &query_effects[index];
                             if member_capture
                                 && let (Some(ranges), Some(subject)) =
                                     (candidate_captures, subject.as_deref())
@@ -4735,7 +4766,11 @@ pub(super) fn request_headers(
                         // Keep the final candidate's capture context for later chain members
                         // and retained capture publication; the child is still evaluated once.
                         if let Some((value, name, final_captures, final_subject)) =
-                            query_effects.first()
+                            if header_name_chain_effects {
+                                query_effects.last()
+                            } else {
+                                query_effects.first()
+                            }
                         {
                             captures = final_captures.clone();
                             capture_subject = final_subject.clone();
@@ -5833,6 +5868,15 @@ pub(super) fn request_headers(
                         continue;
                     }
                     match action {
+                        RuleAction::SetEnv { expression } => {
+                            state.apply_setenv(
+                                expression,
+                                request,
+                                matched
+                                    .as_ref()
+                                    .map(|(name, value)| (name.as_slice(), value.as_slice())),
+                            )?;
+                        }
                         RuleAction::Pass => {}
                         RuleAction::Allow(scope) => {
                             if *mode == RuleEngineMode::On {
