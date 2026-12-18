@@ -1,0 +1,49 @@
+load=5 ids=[276501, 276502, 276503, 276504, 276505]
+tx=1 method=HEAD
+stage=1
+result=Ok(Continue) fruit=Some("plum")
+log=RuleMessage { rule_id: 276501, message: Some("plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(11), maturity: Some(0), audit_logging: None }
+stage=2
+result=Ok(Continue) fruit=Some("stage2")
+log=RuleMessage { rule_id: 276502, message: Some("stage2"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+stage=3
+result=Ok(Continue) fruit=Some("stage3")
+log=RuleMessage { rule_id: 276503, message: Some("stage3"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+stage=4
+result=Ok(Continue) fruit=Some("stage4")
+log=RuleMessage { rule_id: 276504, message: Some("stage4"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+stage=5
+result=Ok(Continue) fruit=Some("stage5")
+log=RuleMessage { rule_id: 276505, message: Some("stage5"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+tx=2 method=GET
+stage=1
+result=Ok(Continue) fruit=Some("plum")
+log=RuleMessage { rule_id: 276501, message: Some("plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(11), maturity: Some(0), audit_logging: None }
+stage=2
+result=Ok(Continue) fruit=Some("stage2")
+log=RuleMessage { rule_id: 276502, message: Some("stage2"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+stage=3
+result=Ok(Continue) fruit=Some("stage3")
+log=RuleMessage { rule_id: 276503, message: Some("stage3"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+stage=4
+result=Ok(Continue) fruit=Some("stage4")
+log=RuleMessage { rule_id: 276504, message: Some("stage4"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+stage=5
+result=Ok(Continue) fruit=Some("stage5")
+log=RuleMessage { rule_id: 276505, message: Some("stage5"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+tx=3 method=HEAD
+stage=1
+result=Ok(Continue) fruit=Some("plum")
+log=RuleMessage { rule_id: 276501, message: Some("plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(11), maturity: Some(0), audit_logging: None }
+stage=2
+result=Ok(Continue) fruit=Some("stage2")
+log=RuleMessage { rule_id: 276502, message: Some("stage2"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+stage=3
+result=Ok(Continue) fruit=Some("stage3")
+log=RuleMessage { rule_id: 276503, message: Some("stage3"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+stage=4
+result=Ok(Continue) fruit=Some("stage4")
+log=RuleMessage { rule_id: 276504, message: Some("stage4"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+stage=5
+result=Ok(Continue) fruit=Some("stage5")
+log=RuleMessage { rule_id: 276505, message: Some("stage5"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
