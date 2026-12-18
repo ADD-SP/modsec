@@ -19,3 +19,5 @@ PYTHONPATH=verification/crs_offline python -m unittest discover -s verification/
 在解释测试结果前，必须通过上述版本与导入检查。缺失或版本错误会被明确报告并返回非零。独立验证负向路径：创建全新 venv、尚未安装依赖时运行检查脚本，必须失败并指出两个包缺失。错误版本同样必须失败；应重建 venv 并按固定方案安装，不要原地升级。环境配置失败不得记作适配器或原始引擎结果。
 
 以上定向命令仅为适配器/source-reader 自测，不运行原始 CRS 阶段，也不能证明引擎兼容性。请另行执行任务要求的验证命令并保留实际结果。
+
+定向阶段/谓词/适配器检查可在 `verification/crs_offline` 下执行：`python -m unittest test_engine_stage test_original_stage_pair test_empty_id_predicates test_original_predicates test_adapter test_host_authority -v`。这些检查覆盖不同定向范围，不能替代完整验证计划。`python -m unittest test_engine_stage_kat -v` 应单独运行；前置任务尚未完成时，producer KAT 可能因 `load_evidence_unavailable` 失败。须保留为失败/阻塞，不得记为通过。
