@@ -1,0 +1,80 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 6.91s
+     Running tests/default_action_groups.rs (target/debug/build/modsec/2f5051f21243ab63/out/default_action_groups-2f5051f21243ab63)
+
+running 70 tests
+test default_action_crs::crs_audit_default_and_rule_block_are_effective_decisions ... ok
+test default_action_crs::block_uses_inherited_disruptive_default_but_explicit_action_overrides ... ok
+test default_action_crs::default_action_retains_its_original_public_struct_literal_shape ... ok
+test default_action_crs::default_deny_is_not_implicit_for_matching_rule_but_explicit_block_uses_it ... ok
+test default_action_crs::default_logging_is_inherited_and_explicit_rule_action_overrides_it ... ok
+test default_action_crs::duplicate_default_for_same_phase_is_rejected ... ok
+test default_action_crs::each_rule_inherits_the_default_for_its_explicit_phase ... ok
+test default_action_crs::engine_compiles_phase_one_default_and_rule_overrides ... ok
+test default_action_crs::earlier_explicit_phase_ordinary_rule_uses_implicit_action_and_later_tags ... ok
+test default_action_crs::executable_compiler_rejects_block_default_without_silent_loss ... ok
+test default_action_crs::explicit_block_without_default_action_does_not_intervene ... ok
+test default_action_crs::explicit_response_phase_defaults_and_implicit_phase_schedule_separately ... ok
+test default_action_crs::joined_ordinary_load_accepts_late_default_but_method_sources_stay_scoped ... ok
+test default_action_crs::late_phase_two_default_admits_ordinary_rules_without_phase_two_transforms ... ok
+test default_action_crs::late_phase_two_default_respects_phase_one_default_and_local_actions ... ok
+test default_action_crs::late_phase_two_default_ordinary_controls_preserve_precedence_and_scope ... ok
+test default_action_crs::lowers_unmodified_crs_default_action_lines ... ignored, requires the pinned §A CRS checkout
+test default_action_crs::named_defaults_schedule_implicit_rules_at_headers_and_match_explicit_phases ... ok
+test default_action_crs::literal_default_logdata_inherits_only_for_matching_logged_rules ... ok
+test default_action_crs::omitted_and_repeated_default_phases_resolve_like_v3 ... ok
+test default_action_crs::native_named_phase_spellings_use_measured_schedule_boundaries ... ok
+test default_action_crs::phase_metadata_order_and_rule_message_are_ordinary ... ok
+test default_action_crs::phase_defaults_do_not_schedule_rules_without_an_explicit_phase ... ok
+test default_action_crs::public_engine_loads_unmodified_setup_without_trimming ... ignored, requires the pinned §A CRS checkout
+test default_action_crs::phase_two_crs_default_inheritance_is_component_semantics ... ok
+test default_action_crs::validator_match_without_block_does_not_inherit_deny ... ok
+test default_action_crs::split_phase_default_loads_and_applies_transforms_with_reset_control ... ok
+test default_action_setvar::default_setvar_supports_runtime_macro_values_and_rejects_unsupported_targets ... ok
+test default_action_setvar::default_tx_assignment_is_phase_scoped_and_transaction_local ... ok
+test default_action_setvar::default_tx_assignment_runs_only_after_each_matching_ordinary_rule ... ok
+test default_action_setvar::default_tx_increment_delete_and_order_follow_native_observations ... ok
+test default_action_setvar::phase_two_default_runs_only_when_phase_two_rule_matches ... ok
+test default_action_setvar::later_default_applies_to_prior_rule_and_ordinary_secaction ... ok
+test default_action_setvar::secaction_omitted_phase_schedules_in_headers_and_keeps_phase_default_effects ... ok
+test default_action_setvar::runtime_default_macros_use_current_transaction_state_for_rules_and_actions ... ok
+test default_action_setvar::secaction_omitted_phase_without_defaults_executes_in_fresh_transactions ... ok
+test default_transform_phase_selection::phase_two_rule_does_not_inherit_phase_one_default_transform ... ok
+test executable_block_allow::act001_absent_disruption_and_explicit_block_remain_distinct ... ok
+test executable_block_allow::allow_honors_mode_controls_and_preserves_matching_action_effects ... ok
+test executable_block_allow::executable_block_marker_requires_and_runs_a_real_default ... ok
+test executable_block_allow::invalid_allow_is_a_typed_syntax_error_and_chain_member_is_rejected ... ok
+test executable_block_allow::ordinary_allow_progression_and_transaction_isolation ... ok
+test executable_block_allow::original_rule_texts_preserve_native_ordinary_phase_results ... ok
+test executable_block_allow::standalone_deny_and_last_disruptive_allow_controls ... ok
+test implicit_metadata::implicit_metadata_accepts_the_integrated_whole_tx_selector ... ok
+test implicit_metadata::implicit_metadata_preserves_invalid_and_unsupported_declarations ... ok
+test implicit_metadata::implicit_metadata_readback_preserves_all_labels_and_default_log_overrides ... ok
+test implicit_phase_default_transform::exact_minimal_984831_fixture_does_not_match_get ... ok
+test implicit_metadata::implicit_metadata_admits_each_label_and_id_only_without_processing_actions ... ok
+test implicit_phase_default_transform::omitted_phase_uses_phase_one_transform_slot_with_explicit_controls ... ok
+test implicit_phase_default_transform::same_phase_default_declared_after_implicit_rule_applies_and_controls_chain_phase ... ok
+test implicit_transform_action::implicit_transform_action_keeps_invalid_actions_and_keyword_boundaries_errors ... ok
+test implicit_transform_action::implicit_transform_action_loads_the_retained_ordinary_record ... ok
+test implicit_transform_action::implicit_transform_action_preserves_casing_resets_and_transaction_isolation ... ok
+test late_default::an_omitted_rule_action_uses_native_builtin_defaults ... ok
+test late_default::late_default_controls_preserve_matching_and_local_transform_precedence ... ok
+test late_default::late_default_is_available_across_composed_ordinary_units ... ok
+test late_default::late_phase_one_default_applies_to_preceding_ordinary_rule ... ok
+test late_default::late_phase_one_transform_does_not_leak_to_explicit_phase_two ... ok
+test late_default::standalone_id_only_predicate_uses_default_phase_actions ... ok
+test rule_engine_control::invalid_modes_reject_and_case_insensitive_modes_load ... ok
+test rule_engine_control::mode_control_order_and_unmatched_rules ... ok
+test rule_engine_control::non_disruptive_mode_controls_precede_disruption_regardless_of_text_order ... ok
+test rule_engine_control::original_ctl_rule_engine_texts_remain_permanent_regressions ... ok
+test implicit_phase_default_transform::paired_physical_native_configs_accept_the_three_fresh_input_sequence ... ok
+test terminal_numeric_metadata::bare_numeric_prefix_owns_following_apostrophe_free_rule ... ok
+test terminal_numeric_metadata::quoted_metadata_and_preceding_log_choice_remain_distinct ... ok
+test terminal_numeric_metadata::terminal_bare_metadata_owns_log_suffix_and_later_default ... ok
+test terminal_numeric_metadata::terminal_numeric_errors_and_quoted_boundary_are_preserved ... ok
+test rule_engine_control::rule_engine_controls_dispatch_for_rules_and_actions_and_are_transaction_local ... ok
+
+test result: ok. 68 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.23s
+

@@ -1,0 +1,90 @@
+[
+  {
+    "identity": {
+      "path": "REQUEST-911-METHOD-ENFORCEMENT/911100.yaml",
+      "sha256": "b12c087709d7d64b6dbab1ababf71db1ad9693f9b099fdc9f2ec60d3fd0e89cf",
+      "test_ordinal": 0,
+      "stage_ordinal": 0
+    },
+    "input": {
+      "method": "474554",
+      "uri": "2f676574",
+      "protocol": "485454502f312e31",
+      "server_addr": "3132372e302e302e31",
+      "server_port": "3830",
+      "headers": [
+        [
+          "557365722d4167656e74",
+          "4f57415350204352532074657374206167656e74"
+        ],
+        [
+          "486f7374",
+          "6c6f63616c686f7374"
+        ],
+        [
+          "416363657074",
+          "746578742f786d6c2c6170706c69636174696f6e2f786d6c2c6170706c69636174696f6e2f7868746d6c2b786d6c2c746578742f68746d6c3b713d302e392c746578742f706c61696e3b713d302e382c696d6167652f706e672c2a2f2a3b713d302e35"
+        ]
+      ],
+      "remote_addr": "3132372e302e302e31",
+      "remote_port": "3132333435",
+      "response_status": 200,
+      "response_protocol": "485454502f312e31",
+      "response_headers": [
+        [
+          "436f6e74656e742d54797065",
+          "746578742f706c61696e"
+        ]
+      ],
+      "response_body": "6c6f63616c206f7264696e61727920726573706f6e73650a",
+      "body": ""
+    },
+    "evidence": "local-original-host-v1: explicit loopback source 127.0.0.1:12345; unchanged declared request fields/ordered headers; source-absent GET body explicitly empty; response explicitly HTTP/1.1 200 Content-Type text/plain body local ordinary response\\n. Local configuration only, not upstream defaults or reflect output."
+  },
+  {
+    "identity": {
+      "path": "REQUEST-911-METHOD-ENFORCEMENT/911100.yaml",
+      "sha256": "b12c087709d7d64b6dbab1ababf71db1ad9693f9b099fdc9f2ec60d3fd0e89cf",
+      "test_ordinal": 3,
+      "stage_ordinal": 0
+    },
+    "input": {
+      "method": "504f5354",
+      "uri": "2f706f7374",
+      "protocol": "485454502f312e31",
+      "body": "746573743d76616c7565",
+      "server_addr": "3132372e302e302e31",
+      "server_port": "3830",
+      "headers": [
+        [
+          "557365722d4167656e74",
+          "4f57415350204352532074657374206167656e74"
+        ],
+        [
+          "486f7374",
+          "6c6f63616c686f7374"
+        ],
+        [
+          "436f6e74656e742d54797065",
+          "6170706c69636174696f6e2f782d7777772d666f726d2d75726c656e636f646564"
+        ],
+        [
+          "416363657074",
+          "746578742f786d6c2c6170706c69636174696f6e2f786d6c2c6170706c69636174696f6e2f7868746d6c2b786d6c2c746578742f68746d6c3b713d302e392c746578742f706c61696e3b713d302e382c696d6167652f706e672c2a2f2a3b713d302e35"
+        ]
+      ],
+      "remote_addr": "3132372e302e302e31",
+      "remote_port": "3132333435",
+      "response_status": 200,
+      "response_protocol": "485454502f312e31",
+      "response_headers": [
+        [
+          "436f6e74656e742d54797065",
+          "746578742f706c61696e"
+        ]
+      ],
+      "response_body": "6c6f63616c206f7264696e61727920726573706f6e73650a"
+    },
+    "evidence": "local-original-host-v1: explicit loopback source 127.0.0.1:12345; unchanged declared request fields/ordered headers; source-absent GET body explicitly empty; response explicitly HTTP/1.1 200 Content-Type text/plain body local ordinary response\\n. Local configuration only, not upstream defaults or reflect output."
+  }
+]
