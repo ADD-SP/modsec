@@ -294,3 +294,15 @@ TX name Some([84, 88, 58, 76, 101, 65, 102])
 TX value Some([109, 97, 112, 108, 101])
 TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
 TX values Some([109, 97, 112, 108, 101])
+
+grouped /plants?tree=maple&flower=maple&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:flower|maple|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/maple|birch|3|ARGS_GET:flower|maple|ARGS_GET:tree|maple
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 108, 111, 119, 101, 114])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([109, 97, 112, 108, 101])

@@ -40,6 +40,8 @@ for selector in ["ARGS_GET:tree|ARGS_GET:flower", '"ARGS_GET:/./"']:
     conf = conf.replace("setvar:TX.hit=+1,", "setvar:TX.leaf=%{MATCHED_VARS},setvar:TX.hit=+1,")
     conf += "SecRuleUpdateTargetByMsg plant-label TX:LeAf\n" * 2
     cases.append((f"plural-{len(cases)}", conf, "/plants?tree=maple&tree=cedar&flower=cedar"))
+conf = (out / "replay-14.conf").read_text().replace("ARGS_GET:/^tree$/", "ARGS_GET:/./")
+cases.append(("grouped", conf, "/plants?tree=maple&flower=maple&tree=cedar"))
 native, rust = [], []
 for name, conf, uri in cases:
     path = out / (name + ".conf")

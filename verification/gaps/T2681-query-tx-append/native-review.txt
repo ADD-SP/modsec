@@ -169,3 +169,10 @@ LOAD 1
 PHASE 1
 MSG plant-label|TX:LeAf|maple|ARGS_GET:tree|maple
 MSG readback|maple|5|TX:LeAf|maple|ARGS_GET:tree|maple
+
+grouped /plants?tree=maple&flower=maple&tree=cedar
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1
+PHASE 1
+MSG plant-label|ARGS_GET:flower|maple|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/maple|birch|3|ARGS_GET:flower|maple|ARGS_GET:tree|maple

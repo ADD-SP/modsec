@@ -398,3 +398,34 @@ fn query_tx_append_selector_local_plural_snapshots_feed_later_tx() {
         LoadErrorKind::Unsupported
     );
 }
+
+#[test]
+fn query_tx_append_pattern_groups_interleaved_original_occurrences() {
+    let config = BASE
+        .replace("ARGS_GET:tree", "ARGS_GET:/./")
+        .replace(
+            "setvar:TX.hit=+1,",
+            "setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR},setvar:TX.leaf=birch,setvar:TX.hit=+1,",
+        )
+        .replace("logdata:'%{TX.leaf}|", "logdata:'%{TX.trace}|%{TX.leaf}|")
+        + "SecRuleUpdateTargetByMsg plant-label TX:LeAf\nSecRuleUpdateTargetByMsg plant-label TX:LeAf\n";
+    let rules = Engine.load(&config).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/plants?tree=maple&flower=maple&tree=cedar",
+    ));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.tx_get("trace").unwrap(),
+        Some(b"/maple/cedar/maple".as_slice())
+    );
+    assert_eq!(tx.tx_get("hit").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:flower|maple|ARGS_GET:tree|maple")
+    );
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("/maple/cedar/maple|birch|3|ARGS_GET:flower|maple|ARGS_GET:tree|maple")
+    );
+}

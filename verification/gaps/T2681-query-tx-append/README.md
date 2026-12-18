@@ -109,7 +109,7 @@ Custom actions, registered assignment providers and non-TX setvar actions remain
 explicitly unsupported with this new cross-collection addition: they cannot be
 speculatively invoked without side effects. Other update paths are unchanged.
 
-`review_cases.py` runs 25 additional bounded ordinary configurations/transactions
+`review_cases.py` runs 26 additional bounded ordinary configurations/transactions
 using the same fresh public API clients and verified pristine native library.
 All agree on ordered message labels/data and later TX-backed readback:
 numeric-only (`0`), leading-digit (`7leaf`), underscore and mixed-case TX members;
@@ -121,7 +121,7 @@ RHS effects; literal original unions and query patterns with plural RHS effects.
 The admitted TX key class is precisely nonempty ASCII `[A-Za-z0-9_]+`; lookup
 folds member case while match metadata retains the update spelling.
 An exploratory unquoted regex alternation fixture was rejected by both loaders;
-it was replaced with an ordinary all-key pattern before the final 25-case run,
+it was replaced with an ordinary all-key pattern before the final 26-case run,
 not counted as a passing transaction. No new compatibility claim outside this
 bounded scope, nor closure of the original-only residual, is made.
 
@@ -133,3 +133,11 @@ cargo build --locked -p modsec --example query_tx_append
 python3 verification/gaps/T2681-query-tx-append/review_cases.py
 cargo test --locked -p modsec --test target_update query_tx_append
 ```
+
+The cross-TX planner also groups interleaved original pattern occurrences by
+first-seen member, reusing the existing safe bare-name grouping helper.
+`grouped-before-observation.txt` records a second author-observed metadata
+counterexample on `8add0b629cdfd7111680555b147fc91fe4f02d77`; final raw native
+and Rust results and the strengthened nonsymmetric trace fixture are preserved.
+This change is restricted to query rules with TX additions and does not modify
+the parallel original-query-only ordering work.

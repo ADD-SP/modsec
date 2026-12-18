@@ -2684,8 +2684,23 @@ pub(super) fn request_headers(
                                 let pattern = selector.split_once(':').is_some_and(|(_, key)| {
                                     key.starts_with('/') && key.ends_with('/')
                                 });
-                                if !pattern && !updated_target_indices.contains(&selector_index) {
-                                    contexts.reverse();
+                                if !updated_target_indices.contains(&selector_index) {
+                                    if pattern {
+                                        contexts = bare_name_context_indices(
+                                            &leaf_matched_contexts[selector_context_start..],
+                                        )
+                                        .into_iter()
+                                        .map(|index| {
+                                            let index = selector_context_start + index;
+                                            (index, &leaf_matched_contexts[index])
+                                        })
+                                        .collect();
+                                        if let Some((_, context)) = contexts.last() {
+                                            matched_context = Some((*context).clone());
+                                        }
+                                    } else {
+                                        contexts.reverse();
+                                    }
                                 }
                                 if !updated_target_indices.contains(&selector_index) {
                                     selector_original_contexts.extend(
