@@ -654,14 +654,11 @@ fn configured_record(tx: &Transaction<'_, '_>) -> Result<Vec<u8>, ConfiguredAudi
             // A stable process-scoped server label, separate from transaction
             // identity/boundary. Native's machine fingerprint is not reproduced.
             let server_id = format!("modsec-{}", std::process::id());
-            tx.serialize_audit_json_with_protocol(
-                crate::AuditTextContext {
-                    transaction_id: id,
-                    boundary: &server_id,
-                    timestamp: &timestamp,
-                },
-                tx.protocol().map(|p| p.strip_prefix(b"HTTP/").unwrap_or(p)),
-            )
+            tx.serialize_configured_audit_json(crate::AuditTextContext {
+                transaction_id: id,
+                boundary: &server_id,
+                timestamp: &timestamp,
+            })
         }
     };
     record
@@ -947,6 +944,63 @@ mod configured_tests {
             .with_server_addr(b"192.0.2.2")
             .with_server_port(b"80")
     }
+    #[test]
+    fn native_header_denial_writes_once_and_missing_connection_stays_typed() {
+        for kind in ["Serial", "Concurrent"] {
+            let scratch = Scratch::new();
+            let rules = Engine.load(&format!("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType {kind}\nSecAuditLog index.log\nSecAuditLogStorageDir records\nSecAuditLogParts ABFHZ\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9871,phase:1,deny,status:418,msg:'garden'\"\n"))
+                .unwrap().with_configured_audit(&scratch.0).unwrap();
+            let headers = [crate::Header {
+                name: b"Content-Length",
+                value: b"0",
+            }];
+            let mut tx = rules.transaction(request());
+            assert!(matches!(
+                tx.process_request_headers().unwrap(),
+                crate::Outcome::Deny { status: 418, .. }
+            ));
+            tx.attach_response_status(418).unwrap();
+            tx.attach_response_headers(&headers).unwrap();
+            tx.process_response_headers().unwrap();
+            tx.process_logging().unwrap();
+            assert_eq!(tx.audit_decision(), Some(true));
+            let before = std::fs::read(scratch.0.join("index.log")).unwrap();
+            assert!(!before.is_empty());
+            let record = if kind == "Serial" {
+                before.clone()
+            } else {
+                let index = std::str::from_utf8(&before).unwrap();
+                let row: Vec<_> = index.trim_end().split(' ').collect();
+                std::fs::read(row[row.len() - 4]).unwrap()
+            };
+            let text = std::str::from_utf8(&record).unwrap();
+            assert!(text.contains("HTTP/1.1 418\nContent-Length: 0\n"));
+            assert!(text.contains("Access denied with code 418 (phase 1)."));
+            assert!(text.contains("[id \"9871\"]"));
+            tx.process_logging().unwrap();
+            assert_eq!(std::fs::read(scratch.0.join("index.log")).unwrap(), before);
+
+            let mut missing = rules.transaction(Request::new("GET").with_protocol(b"HTTP/1.1"));
+            missing.process_request_headers().unwrap();
+            missing.attach_response_status(418).unwrap();
+            missing.attach_response_headers(&headers).unwrap();
+            let error = missing.process_logging().unwrap_err();
+            assert!(matches!(
+                error,
+                crate::TransactionError::ConfiguredAudit(ConfiguredAuditError::Serialization(
+                    crate::AuditTextError::IncompleteConnectionFacts
+                ))
+            ));
+            assert!(matches!(
+                missing.process_logging(),
+                Err(crate::TransactionError::ConfiguredAudit(
+                    ConfiguredAuditError::PreviousFailure
+                ))
+            ));
+            assert_eq!(std::fs::read(scratch.0.join("index.log")).unwrap(), before);
+        }
+    }
+
     #[test]
     fn off_writer_is_prepared_for_loaded_enabling_controls() {
         for kind in ["Serial", "Concurrent"] {

@@ -1,0 +1,334 @@
+[
+  {
+    "enabled": 1,
+    "title": "IP-macro",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:IP.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{IP.copy}/%{IP:copy}/%{TX.fruit}/%{IP.absent}/right'\"",
+      "SecAction \"id:290803,phase:1,pass,log,msg:nested,logdata:'%{IP.%{TX.fruit}}'\"",
+      "SecRule IP:copy \"@rx ^%[{]TX[.]fruit[}]$\" \"id:290804,phase:1,pass,log,msg:literal-confirmed\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          "%{TX.fruit}"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "RESOURCE-macro",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecAction \"id:290805,phase:1,pass,nolog,initcol:resource=orchard\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:RESOURCE.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{RESOURCE.copy}/%{RESOURCE:copy}/%{TX.fruit}/%{RESOURCE.absent}/right'\"",
+      "SecRule RESOURCE:copy \"@rx ^%[{]TX[.]fruit[}]$\" \"id:290804,phase:1,pass,log,msg:literal-confirmed\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          "%{TX.fruit}"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "IP-unknown",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:IP.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{IP.copy}/%{IP:copy}/%{TX.fruit}/%{IP.absent}/right'\"",
+      "SecAction \"id:290803,phase:1,pass,log,msg:nested,logdata:'%{IP.%{TX.fruit}}'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          "%{NOT_A_VARIABLE}"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "RESOURCE-unknown",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecAction \"id:290805,phase:1,pass,nolog,initcol:resource=orchard\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:RESOURCE.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{RESOURCE.copy}/%{RESOURCE:copy}/%{TX.fruit}/%{RESOURCE.absent}/right'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          "%{NOT_A_VARIABLE}"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "IP-unterminated",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:IP.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{IP.copy}/%{IP:copy}/%{TX.fruit}/%{IP.absent}/right'\"",
+      "SecAction \"id:290803,phase:1,pass,log,msg:nested,logdata:'%{IP.%{TX.fruit}}'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          "%{"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "RESOURCE-unterminated",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecAction \"id:290805,phase:1,pass,nolog,initcol:resource=orchard\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:RESOURCE.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{RESOURCE.copy}/%{RESOURCE:copy}/%{TX.fruit}/%{RESOURCE.absent}/right'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          "%{"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "IP-percent",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:IP.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{IP.copy}/%{IP:copy}/%{TX.fruit}/%{IP.absent}/right'\"",
+      "SecAction \"id:290803,phase:1,pass,log,msg:nested,logdata:'%{IP.%{TX.fruit}}'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          "%"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "RESOURCE-percent",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecAction \"id:290805,phase:1,pass,nolog,initcol:resource=orchard\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:RESOURCE.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{RESOURCE.copy}/%{RESOURCE:copy}/%{TX.fruit}/%{RESOURCE.absent}/right'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          "%"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "IP-empty",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:IP.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{IP.copy}/%{IP:copy}/%{TX.fruit}/%{IP.absent}/right'\"",
+      "SecAction \"id:290803,phase:1,pass,log,msg:nested,logdata:'%{IP.%{TX.fruit}}'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          ""
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "RESOURCE-empty",
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:290800,phase:1,pass,nolog,setvar:TX.fruit=pear\"",
+      "SecAction \"id:290805,phase:1,pass,nolog,initcol:resource=orchard\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:290801,phase:1,pass,nolog,msg:%{REQUEST_HEADERS:X-Fruit},setvar:RESOURCE.copy=%{REQUEST_HEADERS:X-Fruit}\"",
+      "SecAction \"id:290802,phase:1,pass,log,msg:%{REQUEST_HEADERS:X-Fruit},logdata:'left/%{RESOURCE.copy}/%{RESOURCE:copy}/%{TX.fruit}/%{RESOURCE.absent}/right'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [
+        [
+          "X-Fruit",
+          ""
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [],
+      "body": [
+        ""
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  }
+]
