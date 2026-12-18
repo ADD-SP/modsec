@@ -1,0 +1,17 @@
+# Effective FTW request mapping
+
+`host_request.py` is a pure offline mapping helper for decoded FTW input. Its
+defaults follow the pinned go-ftw 2.3.0 source at
+`/opt/crs-reference/src/go-ftw-2.3.0/test/defaults.go`: method `GET`, URI `/`,
+version `HTTP/1.1`, protocol `http`, destination `localhost`, port `80`, and
+empty headers/body. Destination metadata is data only; this code performs no
+name resolution or network operation.
+
+`ordered_headers` preserves pair order and duplicates; when absent, the legacy
+header mapping's iteration order is retained. Body `data` takes precedence
+over `body`. `present` separately records explicitly supplied keys, so an
+explicit empty value is not confused with an FTW default. Text is encoded as
+UTF-8 bytes without rewriting it. Non-text and malformed fields are rejected
+rather than normalized. Run `python3 -m unittest verification/crs_offline/test_host_request.py`
+for focused defaults, ordering/presence and error-path controls. This tests
+the mapper only; it is not an original-stage replay or CRS compatibility result.
