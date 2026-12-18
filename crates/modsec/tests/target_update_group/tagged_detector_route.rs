@@ -8,7 +8,9 @@ fn tag_target_update_changes_detector_candidate_but_leaves_control_rule_intact()
         "SecRuleUpdateTargetByTag 'target-update-detector' '!REQUEST_HEADERS:X-Probe'\n",
         "SecRule REQUEST_HEADERS:X-Probe \"@streq blueberry\" \"id:31981,phase:1,pass,log,msg:'control'\"\n",
     );
-    let engine = Engine.load(config).expect("combined detector update configuration loads");
+    let engine = Engine
+        .load(config)
+        .expect("combined detector update configuration loads");
     let headers = [Header {
         name: b"X-Probe",
         value: b"blueberry",

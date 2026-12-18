@@ -10,10 +10,10 @@ mod metadata_exclusions;
 mod outer_quoted_targets;
 #[path = "target_update_group/query_tx_append.rs"]
 mod query_tx_append;
-#[path = "target_update_group/target_exclusions.rs"]
-mod target_exclusions;
 #[path = "target_update_group/tagged_detector_route.rs"]
 mod tagged_detector_route;
+#[path = "target_update_group/target_exclusions.rs"]
+mod target_exclusions;
 
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
