@@ -56,7 +56,7 @@ engine behavior from verification-adapter faults.
 - [TX-ASSIGNMENT-EXTRA-EQUALS-001](TX-ASSIGNMENT-EXTRA-EQUALS-001.md) — public v3.0.17 rejects an extra unquoted equals in ordinary TX literal RHS; Rust typed load rejection and colon controls recorded.
 - [T-1716-count-multimatch](T-1716-count-multimatch.md) — ordered multiMatch effects for plain named ARGS_GET/ARGS_POST counts; bounded paired evidence, independent verification pending.
 - [T-1716-count-multimatch.zh-CN](T-1716-count-multimatch.zh-CN.md) — 命名参数计数的有序 multiMatch 轮次；有界配对证据，待独立验证。
-- [TX-ASSIGNMENT-ESCAPED-EQUALS-001](TX-ASSIGNMENT-ESCAPED-EQUALS-001.md) — ordinary interior-literal escaped equals repaired; leading escaped RHS remains open. Separate from unescaped-equals rejection. / 普通内部字面文本的转义等号已修复；起始转义 RHS 仍开放，区别于未转义等号拒绝。
+- [TX-ASSIGNMENT-ESCAPED-EQUALS-001](TX-ASSIGNMENT-ESCAPED-EQUALS-001.md) — ordinary interior and leading escaped-equals destination framing repaired by author; independent confirmation pending. Separate from unescaped-equals rejection. / 作者已修复普通内部及起始转义等号的目标边界；待独立复验，区别于未转义等号拒绝。
 - [SECRULE-LOGDATA-INNER-QUOTE-001](SECRULE-LOGDATA-INNER-QUOTE-001/README.md) — ordinary SecRule single-quoted logdata retains inner double-quoted text; generated grammar correction and bounded paired fruit fixture, independent verification pending.
 - [SCALAR-STANDALONE-MULTIMATCH-001](SCALAR-STANDALONE-MULTIMATCH-001.md) — standalone positive scalar URI successful round actions/captures/messages; local correction and permanent ordinary fruit controls, independent integrated confirmation pending.
 

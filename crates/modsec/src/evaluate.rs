@@ -181,7 +181,8 @@ fn is_ordinary_tx_setvar(expression: &[u8]) -> bool {
 
 fn literal_tx_assignment(expression: &[u8]) -> Option<(&[u8], &[u8])> {
     let tail = ordinary_tx_tail(expression)?;
-    let separator = tail.iter().position(|byte| *byte == b'=')?;
+    let text = std::str::from_utf8(tail).ok()?;
+    let separator = crate::action_list::assignment_separator(text).ok()??;
     let (name, value) = (&tail[..separator], &tail[separator + 1..]);
     (!name.is_empty()
         && name
@@ -226,7 +227,7 @@ fn match_regex_operand(
         return match_regex_operator(operator, compiled, subject);
     }
     let pattern = String::from_utf8_lossy(expanded);
-    let regex = crate::regex::Regex::new(&pattern)?;
+    let regex = compiled.with_pattern(&pattern)?;
     match_regex_operator(operator, &regex, subject)
 }
 
@@ -425,6 +426,20 @@ fn argument_substring_reason(
     Some(crate::MatchReason::ArgumentSubstringMultiple {
         candidates: ordered.into_iter().map(|(_, facts)| facts).collect(),
     })
+}
+
+// Match provenance belongs to the successful evaluation, not to its action's
+// continuation policy. Both immediate denial and ordinary delivery retain the
+// same authentic candidate snapshots; neither re-evaluates the operator.
+fn retained_match_reason(
+    rule: &Rule,
+    method: &[u8],
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+    argument_hits: &[(usize, crate::ArgumentSubstringMatch)],
+) -> Option<crate::MatchReason> {
+    argument_substring_reason(argument_hits, matched_values.len())
+        .or_else(|| method_streq_reason(rule, method))
+        .or_else(|| header_streq_reason(rule, matched_values))
 }
 
 /// Diagnostic-only metadata; removed rules never enter the executable ruleset.
@@ -4953,7 +4968,9 @@ pub(super) fn request_headers(
                                 .get(..10)
                                 .filter(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
                                 .map(|_| &expression[10..])
-                                && let Some(separator) = rest.iter().position(|b| *b == b'=')
+                                && let Ok(text) = std::str::from_utf8(rest)
+                                && let Ok(Some(separator)) =
+                                    crate::action_list::assignment_separator(text)
                             {
                                 let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
                                 if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
@@ -4970,7 +4987,7 @@ pub(super) fn request_headers(
                                         global_binding,
                                         global_collection_key.as_deref().unwrap_or(""),
                                     )?;
-                                    state.set_bytes(name, value)?;
+                                    state.set_resolved_rule_bytes(name, value)?;
                                     continue;
                                 }
                             }
@@ -5002,20 +5019,7 @@ pub(super) fn request_headers(
                             // Observe only literal ordinary TX assignments (no macros,
                             // arithmetic, regex candidates, chains, or other collections).
                             let observed_tx = if tx_regex_matches.is_empty() && !is_chain {
-                                expression
-                                    .get(..7)
-                                    .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
-                                    .map(|_| &expression[7..])
-                                    .filter(|tail| {
-                                        tail.get(..3)
-                                            .is_some_and(|p| p.eq_ignore_ascii_case(b"TX."))
-                                    })
-                                    .and_then(|tail| {
-                                        tail.iter()
-                                            .position(|b| *b == b'=')
-                                            .map(|sep| (&tail[..sep], &tail[sep + 1..]))
-                                    })
-                                    .filter(|(_, value)| !value.windows(2).any(|w| w == b"%{"))
+                                literal_tx_assignment(expression)
                             } else {
                                 None
                             };
@@ -5821,8 +5825,12 @@ pub(super) fn request_headers(
                                     ));
                                 }
                                 if let Some(message) = message_record.take() {
-                                    message_match_reasons
-                                        .push(method_streq_reason(rule, request.method()));
+                                    message_match_reasons.push(retained_match_reason(
+                                        rule,
+                                        request.method(),
+                                        matched_values,
+                                        &argument_substring_matches,
+                                    ));
                                     messages.push(message);
                                     message_logdata_bytes.push(None);
                                     message_text_bytes.push(None);
@@ -6206,12 +6214,12 @@ pub(super) fn request_headers(
                                     }),
                                     tags: retained_tags_bytes.as_deref(),
                                 };
-                                let reason = argument_substring_reason(
+                                let reason = retained_match_reason(
+                                    rule,
+                                    request.method(),
+                                    matched_values,
                                     &argument_substring_matches,
-                                    matched_values.len(),
-                                )
-                                .or_else(|| method_streq_reason(rule, request.method()))
-                                .or_else(|| header_streq_reason(rule, matched_values));
+                                );
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                         observer.on_log_delivery_with_match_reason(
@@ -6223,14 +6231,12 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
-                        message_match_reasons.push(
-                            argument_substring_reason(
-                                &argument_substring_matches,
-                                matched_values.len(),
-                            )
-                            .or_else(|| method_streq_reason(rule, request.method()))
-                            .or_else(|| header_streq_reason(rule, matched_values)),
-                        );
+                        message_match_reasons.push(retained_match_reason(
+                            rule,
+                            request.method(),
+                            matched_values,
+                            &argument_substring_matches,
+                        ));
                         messages.push(message.clone());
                         message_logdata_bytes.push(retained_logdata_bytes.clone());
                         message_text_bytes.push(retained_message_bytes.clone());
@@ -6413,7 +6419,8 @@ fn apply_assignment(
         .get(..10)
         .is_some_and(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
         && !providers.is_empty()
-        && let Some(separator) = expression.iter().position(|b| *b == b'=')
+        && let Ok(text) = std::str::from_utf8(expression)
+        && let Ok(Some(separator)) = crate::action_list::assignment_separator(text)
     {
         let rhs = &expression[separator + 1..];
         if let Some(selector) = rhs.strip_prefix(b"%{").and_then(|s| s.strip_suffix(b"}"))

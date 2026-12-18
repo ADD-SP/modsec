@@ -40,6 +40,17 @@ peg::parser! {
         rule equals_escape() = !"\\" [_] ("\\\\")* "\\="
         rule assignment_macro() = "%{" (!("}" / "=") [_])* "}"
         pub rule assignment_equals() = (assignment_macro() / equals_escape() / !("=" / "%{") [_])* ![_]
+        // The same free-text tokens lex the destination before the operation.
+        // In `name=\=fruit`, the first equals anchors an escape token and is
+        // part of the name, not an assignment operation (native longest match).
+        rule assignment_target_token() -> bool = assignment_macro() { true }
+            / equals_escape() { false } / !("=" / "%{") [_] { false }
+        pub rule assignment_target_ends_in_macro() -> bool =
+            tokens:assignment_target_token()* ![_] { tokens.last() == Some(&true) }
+        pub rule assignment_separator() -> Option<usize> =
+            assignment_target_token()*
+            separator:position!() rest:$("=" [_]* / ![_])
+            { if rest.is_empty() { None } else { Some(separator) } }
         rule ws() = quiet!{[' ' | '\t' | '\r' | '\n']*}
         // Escape pairs must be recognized before ordinary characters; otherwise
         // the latter can consume the backslash and expose an escaped delimiter.
@@ -155,6 +166,20 @@ pub(crate) fn recover_terminal_resource(source: &str, ending: &str) -> Option<St
 
 pub(crate) fn incomplete_action(source: &str) -> Option<&str> {
     actions::incomplete_action(source).ok()
+}
+
+/// Locate the operation after native free-text destination tokens.
+/// An escaped equals can absorb its preceding equals into the destination.
+pub(crate) fn assignment_separator(value: &str) -> Result<Option<usize>, ParseError> {
+    actions::assignment_separator(value).map_err(|error| ParseError {
+        offset: error.location.offset,
+    })
+}
+
+/// A quoted bare target cannot close immediately after a macro in the native
+/// destination scanner: its closing quote is consumed as destination free text.
+pub(crate) fn assignment_target_ends_in_macro(value: &str) -> bool {
+    actions::assignment_target_ends_in_macro(value).unwrap_or(false)
 }
 
 /// Whether RHS equals are admitted by native ordinary setvar free-text tokens.
@@ -511,5 +536,33 @@ mod numeric_boundary_tests {
         ));
         assert!(numeric_apostrophe_boundary("3,msg:'green pear'"));
         assert!(!numeric_apostrophe_boundary("7,nolog\"\n"));
+    }
+}
+
+#[cfg(test)]
+mod assignment_destination_tests {
+    use super::{assignment_separator, assignment_target_ends_in_macro};
+
+    #[test]
+    fn operation_follows_longest_destination_free_text() {
+        for (source, expected) in [
+            ("TX.trace=lychee", Some(8)),
+            (r"TX.trace=\=lychee", None),
+            (r"TX.trace=\\\=lychee", None),
+            (r"TX.trace=\=lychee=pear", Some(17)),
+            (r"TX.trace=\=%{TX.seed}", None),
+            (r"TX.trace=%{TX.seed}\=pear", Some(8)),
+            ("TX.fruit", None),
+        ] {
+            assert_eq!(assignment_separator(source).unwrap(), expected, "{source}");
+        }
+        assert!(assignment_separator("TX.%{unfinished").is_err());
+    }
+
+    #[test]
+    fn terminal_macro_boundary_requires_a_macro_token_not_a_literal_brace() {
+        assert!(assignment_target_ends_in_macro(r"TX.trace=\=%{TX.seed}"));
+        assert!(!assignment_target_ends_in_macro(r"TX.trace=\=%{TX.seed}x}"));
+        assert!(!assignment_target_ends_in_macro("TX.trace=lychee"));
     }
 }
