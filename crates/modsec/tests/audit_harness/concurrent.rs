@@ -431,3 +431,105 @@ fn http_index_response_stream_and_auth_variants() {
         assert!(row.starts_with(&prefix), "{id}: {row:?}");
     }
 }
+
+#[test]
+fn http_index_submitted_response_bodies_and_segments_preserve_stream_length() {
+    use modsec::{Header, RequestBodyBuffer, RequestBodySegments};
+    let scratch = Scratch::new();
+    // Same native append/configuration cases as native-variants.txt. Inspection
+    // retention differs from the appended stream, notably when access is Off.
+    let cases = [
+        (
+            "on",
+            "SecResponseBodyAccess On\n",
+            b"text/plain".as_slice(),
+            4,
+            4,
+        ),
+        ("off", "SecResponseBodyAccess Off\n", b"text/plain", 4, 0),
+        (
+            "partial",
+            "SecResponseBodyAccess On\nSecResponseBodyLimit 2\nSecResponseBodyLimitAction ProcessPartial\n",
+            b"text/plain",
+            2,
+            2,
+        ),
+        (
+            "reject",
+            "SecResponseBodyAccess On\nSecResponseBodyLimit 2\nSecResponseBodyLimitAction Reject\n",
+            b"text/plain",
+            0,
+            0,
+        ),
+        (
+            "unselected",
+            "SecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\n",
+            b"image/png",
+            0,
+            0,
+        ),
+        (
+            "cleared",
+            "SecResponseBodyMimeTypesClear\n",
+            b"image/png",
+            4,
+            0,
+        ),
+    ];
+    for (name, config, media, index_len, retained_len) in cases {
+        for segmented in [false, true] {
+            let id = format!("{name}-{}", if segmented { "segments" } else { "submit" });
+            let root = scratch.0.join(&id);
+            let store = ConcurrentAuditStore::create(&root, destination()).unwrap();
+            let rules = Engine.load(&format!("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog garden-route\nSecAuditLogParts AZ\n{config}")).unwrap();
+            let response = [Header {
+                name: b"Content-Type",
+                value: media,
+            }];
+            let mut pieces = RequestBodySegments::new();
+            pieces.append(b"pe").unwrap();
+            pieces.append(b"ar").unwrap();
+            let mut storage = RequestBodyBuffer::new();
+            let mut tx = rules.transaction(
+                Request::with_uri(b"PUT", b"/variants")
+                    .with_protocol(b"HTTP/1.0")
+                    .with_unique_id(id.as_bytes())
+                    .with_remote_addr(b"192.0.2.9")
+                    .with_response_headers(&response)
+                    .with_response_status(209),
+            );
+            assert_eq!(tx.response_body(), None);
+            tx.process_request_headers().unwrap();
+            tx.process_response_headers().unwrap();
+            let submission = if segmented {
+                tx.submit_response_body_segments(&pieces, &mut storage)
+                    .unwrap()
+            } else {
+                tx.submit_response_body(b"pear").unwrap()
+            };
+            assert_eq!(submission.retained_len, retained_len, "{id}");
+            assert_eq!(
+                submission.intervention_status,
+                (name == "reject").then_some(403),
+                "{id}"
+            );
+            // Submission updates the transaction's Request, not just its retained
+            // snapshot. Both APIs expose the original borrowed bytes afterward.
+            assert_eq!(tx.response_body(), Some(&b"pear"[..]), "{id}");
+            assert_eq!(
+                tx.retained_response_body(),
+                Some(&b"pear"[..retained_len]),
+                "{id}"
+            );
+            tx.process_response_body().unwrap();
+            tx.process_logging().unwrap();
+            assert_eq!(tx.response_body(), Some(&b"pear"[..]), "{id}");
+            let mut sink = store
+                .http_sink(tx.http_audit_index().unwrap().unwrap(), index_context())
+                .unwrap();
+            tx.dispatch_audit_record(b"AZ", &mut sink).unwrap().unwrap();
+            let row = std::fs::read_to_string(root.join("index.tsv")).unwrap();
+            assert!(row.starts_with(&format!("- 192.0.2.9 - [18/Dec/2026:12:34:56 -0330] \"PUT /variants HTTP/1.0\" 209 {index_len} - \"-\" {id} - ")), "{id}: {row}");
+        }
+    }
+}

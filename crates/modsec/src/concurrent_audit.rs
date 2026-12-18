@@ -372,6 +372,8 @@ impl Transaction<'_, '_> {
         }
         // The native index reports the appended response stream length, not
         // Content-Length or the inspected body length (access can be Off).
+        // Both submit_response_body APIs update self.request with the complete
+        // host input; response_body_snapshot is only the inspection projection.
         let mut body_len = self.response_body().map_or(0, <[u8]>::len);
         let media = self
             .response_headers()

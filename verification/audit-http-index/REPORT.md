@@ -142,3 +142,38 @@ receipts were removed for whitespace hygiene; no HTTP row or record bytes
 were modified. These diagnostic-only trims are the sole receipt normalization
 added here. The §6.4 inventory is unchanged: no newly added, modified or
 indirectly affected unsafe/FFI object in this audit-only delta.
+
+
+## Incremental submission-lifecycle review
+
+Reviewer 6531 raised a possible missing submitted-body path at head
+`5ae3819097d884cd892e4f3d7482272f499cebae`. Inspection and a new executable
+regression distinguish the appended host stream from the inspection snapshot:
+
+- `submit_response_body` first assigns
+  `self.request = self.request.with_response_body(body)` before selecting and
+  retaining inspection bytes. `Transaction::response_body()` delegates to that
+  updated request; the original Request supplied by the host is not the current
+  transaction's immutable value after submission.
+- `submit_response_body_segments` coalesces multiple pieces into caller-owned
+  storage and delegates to the same method. The retained snapshot is not the
+  native appended stream: access Off retains zero inspection bytes but native
+  still reports four appended bytes in the existing `off` receipt.
+- New selectable test
+  `concurrent::http_index_submitted_response_bodies_and_segments_preserve_stream_length`
+  starts without an attached body, submits `pear` either whole or as `pe`/`ar`,
+  asserts the public input and retained projection separately, runs phase four
+  and logging, and asserts the emitted HTTP row. It covers On, Off, ProcessPartial,
+  Reject, unselected media and cleared MIME types (12 transactions).
+- Native comparison basis is the ordinary `variants.cc` append of exactly
+  `pear`, after response headers and before phase four. Its retained raw rows
+  give lengths On=4, Off=4, ProcessPartial=2, Reject=0, unselected=0, cleared=4.
+  Coalescing Rust segments changes no native configuration or effective input.
+  No new native behavior or broader lifecycle parity is claimed here.
+
+The new regression passes without any production behavior change. Replacing the
+host input with `response_body_snapshot` would introduce an Off regression,
+not fix this reported case. A production comment now makes the distinction
+explicit. The prior coverage omission is corrected; the premise that submission
+only updates the snapshot is not supported by the actual method or executable
+result. No unsafe/FFI object or dependency change is introduced.

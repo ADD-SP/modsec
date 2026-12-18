@@ -44,3 +44,9 @@
 - Root cause resolved within the declared opt-in ordinary range; automatic
   configured-path persistence and other storage boundaries are separate gaps.
   No independent conclusion or full native-schema default parity is claimed.
+
+- Incremental submission-lifecycle regression: whole-body and coalesced-segment
+  public submission without prior attachment, six selection/access/limit modes,
+  with distinct host-input/inspection retention assertions and HTTP index rows.
+  See REPORT.md incremental review section. These pass without behavior changes;
+  submission already updates the transaction request. Gap remains open.
