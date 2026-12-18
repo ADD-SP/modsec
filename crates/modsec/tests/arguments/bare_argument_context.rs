@@ -29,33 +29,70 @@ fn bare_argument_context_uses_physical_family_and_source_group() {
     // Native-only snapshots: full callback and retained rows, including TX witnesses.
     let snapshot =
         include_str!("../../../../verification/evidence/T2804-argument-context/regression.tsv");
+    assert_snapshots(
+        &root,
+        snapshot,
+        &[
+            "get_lower",
+            "post_lower",
+            "get1",
+            "get2",
+            "get3",
+            "get5",
+            "get_capture",
+            "get_upper",
+            "get_message",
+            "get_noactions",
+            "get_onehit",
+            "post1",
+            "post2",
+            "post3",
+            "post5",
+            "post_capture",
+            "post_upper",
+            "post_message",
+            "post_noactions",
+            "post_onehit",
+        ],
+        500,
+    );
+}
+
+#[test]
+fn bare_combined_argument_context_and_tx_replay_share_source_groups() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../verification/evidence/T2826-combined-args");
+    let snapshot =
+        include_str!("../../../../verification/evidence/T2826-combined-args/regression.tsv");
+    assert_snapshots(
+        &root,
+        snapshot,
+        &[
+            "phase1",
+            "phase2",
+            "phase3",
+            "phase5",
+            "lower",
+            "capture",
+            "upper_capture",
+            "capture_noactions",
+            "upper",
+            "message",
+            "noactions",
+            "onehit",
+            "contains",
+        ],
+        182,
+    );
+}
+
+fn assert_snapshots(root: &std::path::Path, snapshot: &str, variants: &[&str], count: usize) {
     let fixtures: Vec<_> = snapshot
         .lines()
         .map(|line| line.split('\t').collect::<Vec<_>>())
         .collect();
-    assert_eq!(fixtures.len(), 500);
-    for variant in [
-        "get_lower",
-        "post_lower",
-        "get1",
-        "get2",
-        "get3",
-        "get5",
-        "get_capture",
-        "get_upper",
-        "get_message",
-        "get_noactions",
-        "get_onehit",
-        "post1",
-        "post2",
-        "post3",
-        "post5",
-        "post_capture",
-        "post_upper",
-        "post_message",
-        "post_noactions",
-        "post_onehit",
-    ] {
+    assert_eq!(fixtures.len(), count);
+    for &variant in variants {
         let source =
             std::fs::read_to_string(root.join("inputs").join(format!("{variant}.conf"))).unwrap();
         let observed = Arc::new(Mutex::new(Vec::new()));
@@ -115,16 +152,61 @@ fn bare_argument_context_uses_physical_family_and_source_group() {
 
 #[test]
 fn invalid_bare_form_regex_is_rejected_and_fresh_rules_still_load() {
-    assert!(
-        Engine
-            .load("SecRule ARGS_POST \"@rx [\" \"id:278290,phase:2,pass,log\"\n")
-            .is_err()
-    );
+    for family in ["ARGS", "ARGS_POST"] {
+        assert!(
+            Engine
+                .load(&format!(
+                    "SecRule {family} \"@rx [\" \"id:278290,phase:2,pass,log\"\n"
+                ))
+                .is_err()
+        );
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {family} \"@rx .+\" \"id:278291,phase:2,pass,log\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/empty"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert!(tx.messages().is_empty());
+    }
+}
+
+#[test]
+fn bare_combined_args_projected_tx_reaches_native_detectors() {
+    // All subjects are inert local data. Negated detectors provide a visible
+    // witness that each subsequent TX subject was evaluated by the native path.
     let rules = Engine
-        .load("SecRuleEngine On\nSecRule ARGS_POST \"@rx .+\" \"id:278291,phase:2,pass,log\"\n")
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecRule ARGS \"@rx ^(.*)$\" \"id:278292,phase:2,pass,nolog,capture,setvar:'tx.projected=%{MATCHED_VAR}'\"\n",
+            "SecRule TX:projected \"!@detectSQLi\" \"id:278293,phase:2,pass,log,msg:'projected-sqli',logdata:'%{MATCHED_VAR}'\"\n",
+            "SecRule TX:1 \"!@detectXSS\" \"id:278294,phase:2,pass,log,msg:'capture-xss',logdata:'%{MATCHED_VAR}'\"\n",
+            "SecRule TX:projected \"!@detectXSS\" \"id:278295,phase:2,pass,log,msg:'projected-xss'\"\n",
+            "SecRule TX:1 \"!@detectSQLi\" \"id:278296,phase:2,pass,log,msg:'capture-sqli'\"\n",
+        ))
         .unwrap();
-    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/empty"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
-    assert!(tx.messages().is_empty());
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    for tail in ["berry".to_owned(), String::new(), "b".repeat(4096)] {
+        // c repeats around d: source grouping ends at d, not physical-last c.
+        let body = format!("c=plum&d={tail}&c=melon");
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/local?a=apple&b=pear&a=peach")
+                .with_headers(&headers)
+                .with_request_body(body.as_bytes()),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let messages = tx.messages();
+        assert_eq!(messages.len(), 4);
+        assert_eq!(messages[0].message.as_deref(), Some("projected-sqli"));
+        assert_eq!(messages[1].message.as_deref(), Some("capture-xss"));
+        assert_eq!(messages[0].logdata.as_deref(), Some(tail.as_str()));
+        assert_eq!(messages[1].logdata.as_deref(), Some(tail.as_str()));
+        assert_eq!(messages[2].message.as_deref(), Some("projected-xss"));
+        assert_eq!(messages[3].message.as_deref(), Some("capture-sqli"));
+    }
 }
