@@ -26,3 +26,5 @@ mod executable_block_allow;
 
 #[path = "default_action_groups/multimatch_spelling.rs"]
 mod multimatch_spelling;
+#[path = "default_action_groups/rule_engine_control.rs"]
+mod rule_engine_control;

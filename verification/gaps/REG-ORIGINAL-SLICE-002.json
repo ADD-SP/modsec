@@ -16,8 +16,11 @@
       "root_cause": "SecRule control dispatch omits ctl_rule_engine despite the SecAction path calling it.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 1,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author implementation and measurements only; status remains open",
+      "fix_sha": null,
+      "implementation_task": "T-2803",
+      "author_evidence": "verification/gaps/evidence/T2803/REPORT.md",
+      "regression": "crates/modsec/tests/default_action_groups/rule_engine_control.rs"
     },
     {
       "id": "REG-CTL-RULEENGINE-ON-OFF-001",
@@ -33,8 +36,11 @@
       "root_cause": "ctl_rule_engine only admits DetectionOnly, not On/Off; SecRule dispatch also omits this helper.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 1,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author implementation and measurements only; status remains open",
+      "fix_sha": null,
+      "implementation_task": "T-2803",
+      "author_evidence": "verification/gaps/evidence/T2803/REPORT.md",
+      "regression": "crates/modsec/tests/default_action_groups/rule_engine_control.rs"
     },
     {
       "id": "REG-CTL-TARGET-ID-001",

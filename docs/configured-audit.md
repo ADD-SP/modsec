@@ -54,13 +54,13 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
 ## Limits and errors
 
 This integration deliberately does not enable filesystem access merely by loading
-rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/Z),
+rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/H/Z),
 not arbitrary native audit sections or JSON/Serial configured writers. Supply
 complete connection and request protocol facts. Unsupported selected sections,
 incomplete facts, clock projection and storage failures return structured
 `ConfiguredAuditError` (wrapped in `TransactionError::ConfiguredAudit` at logging),
 not silently dropped records. Error causes are preserved. Native success integers
-and its diagnostic-only persistence failures are not emulated as Rust error types.
+and most diagnostic-only persistence failures are not emulated as Rust error types. The missing-index-parent exception is described below.
 
 The existing clock policy restricts process timezone lookup; native arbitrary TZ
 paths and locale-specific month names are not claimed. No parity claim covers
@@ -73,3 +73,17 @@ or cross-process locking. These are **held**, not passed. See
 The older `ConcurrentAuditStore::create` remains unchanged by default: independently
 chosen fresh root, exclusive files, 0700/0600 and safe TSV index. Its HTTP index
 sink remains separately opt-in. See [concurrent-audit.md](concurrent-audit.md).
+
+### Missing index parent diagnostics
+
+After explicit authorization, an absent primary or secondary index parent is a
+nonfatal native-compatible initialization failure. Authorization succeeds; inspect
+`RuleSet::configured_audit_diagnostics()` for the path, original `io::Error` and
+`Failed to open file` display diagnostic. The writer remains disabled: all phases
+can run, but no records are stored, even if the parent is created later. Explicit
+re-authorization retries initialization. An already opened primary index can remain
+empty if secondary initialization fails. Parsing alone still performs no I/O.
+Outside/mismatched paths and all other I/O failures remain errors; runtime write
+failures retain their existing typed/sticky behavior.
+
+Selected H support and limits: [audit-section-h.md](audit-section-h.md).

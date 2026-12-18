@@ -1,0 +1,13 @@
+{
+  "id": "BODY-LIMIT-OMITTED-ACTION-001",
+  "category": "semantic_difference",
+  "status": "open",
+  "discovered_sha": "ef13112321af354055a931e909d985ae7d1bb506",
+  "scope": "Request body limit with omitted SecRequestBodyLimitAction; distinct from ctl modes",
+  "expected": "Pristine v3.0.17 accepts pear (four bytes) with SecRequestBodyLimit 3 but no explicit limit action; no intervention.",
+  "actual": "Rust default BodyLimitAction::Reject produces RequestBodyRejected status 403.",
+  "evidence": "verification/gaps/evidence/T2803/body-default.conf, body-default.frame, body-default.native, body.stdout, comparison.txt",
+  "root_cause": "Rust's existing default body-limit action is Reject; native unset action does not enter Reject branch. No default-action change in T2803.",
+  "independent_retest": "pending",
+  "fix_sha": null
+}

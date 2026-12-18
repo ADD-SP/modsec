@@ -126,3 +126,50 @@ fn header_round_suppression_is_adjacent_and_per_physical_occurrence() {
         );
     }
 }
+
+#[test]
+fn multimatch_rounds_compose_with_mode_controls_and_retained_audit_facts() {
+    for mode in ["On", "DetectionOnly", "Off"] {
+        let source = format!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts AHZ\n\
+             SecAction \"id:281331,phase:1,pass,ctl:ruleEngine={mode},setvar:tx.rounds=0\"\n\
+             SecRule REQUEST_HEADERS:X-Fruit \"@contains ear\" \"id:281332,phase:1,pass,mUlTiMaTcH,t:none,t:lowercase,t:removeWhitespace,setvar:tx.rounds=+1,msg:'fruit-round'\"\n\
+             SecAction \"id:281333,phase:2,pass,setvar:tx.later=1\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: b"Pear",
+        }];
+        // A mode change to Off starts suppressing evaluation next phase;
+        // it must not erase transformed rounds in the current phase.
+        for _ in 0..2 {
+            let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.tx_get("rounds").unwrap(), Some(b"2".as_slice()));
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.tx_get("later").unwrap(),
+                if mode == "Off" {
+                    None
+                } else {
+                    Some(b"1".as_slice())
+                }
+            );
+            assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+            let audit = tx
+                .serialize_audit_text(modsec::AuditTextContext {
+                    transaction_id: "round-audit",
+                    boundary: "fruit",
+                    timestamp: "20261218-120000",
+                })
+                .unwrap()
+                .unwrap();
+            assert!(
+                audit
+                    .windows(b"fruit-round".len())
+                    .any(|w| w == b"fruit-round")
+            );
+        }
+    }
+}
