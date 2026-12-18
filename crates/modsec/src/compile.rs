@@ -1983,9 +1983,14 @@ pub(super) fn compile(
                     } else if action == "setsid" {
                         let id = argument.unwrap_or("").trim_matches(['\'', '"']);
                         if id.is_empty() {
-                            return Err(LoadError::new(line, "setsid requires a nonempty session id"));
+                            return Err(LoadError::new(
+                                line,
+                                "setsid requires a nonempty session id",
+                            ));
                         }
-                        compiled.push(RuleAction::SetSessionId { id: id.as_bytes().to_vec() });
+                        compiled.push(RuleAction::SetSessionId {
+                            id: id.as_bytes().to_vec(),
+                        });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = argument {
@@ -3106,9 +3111,14 @@ pub(super) fn compile(
                     } else if action == "setsid" {
                         let id = value.unwrap_or("").trim_matches(['\'', '"']);
                         if id.is_empty() {
-                            return Err(LoadError::new(line, "setsid requires a nonempty session id"));
+                            return Err(LoadError::new(
+                                line,
+                                "setsid requires a nonempty session id",
+                            ));
                         }
-                        compiled_actions.push(RuleAction::SetSessionId { id: id.as_bytes().to_vec() });
+                        compiled_actions.push(RuleAction::SetSessionId {
+                            id: id.as_bytes().to_vec(),
+                        });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = raw_value {
