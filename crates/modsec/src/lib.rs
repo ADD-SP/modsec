@@ -2646,6 +2646,7 @@ impl RuleSet {
                 .map(|_| std::time::SystemTime::now()),
             configured_audit_delivered: false,
             configured_audit_attempted: false,
+            configured_audit_runtime_diagnostics: Vec::new(),
             configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             host_state_event_count: 0,
@@ -5487,6 +5488,7 @@ pub struct Transaction<'s, 'r> {
     configured_audit_started: Option<std::time::SystemTime>,
     configured_audit_delivered: bool,
     configured_audit_attempted: bool,
+    configured_audit_runtime_diagnostics: Vec<concurrent_audit::ConcurrentAuditError>,
     configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
     host_state_event_count: u64,
@@ -7264,6 +7266,60 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the transaction's request body, if attached.
     pub fn request_body(&self) -> Option<&'r [u8]> {
         self.request.request_body()
+    }
+
+    /// Attach host-owned request bytes after header processing and before phase two.
+    ///
+    /// Unlike [`set_request_body`](Self::set_request_body), this attachment also
+    /// accepts a disabled engine or an earlier header intervention. Attaching
+    /// bytes does not resume skipped rules, clear an intervention, parse the body,
+    /// or apply body limits. The subsequent phase calls retain their normal
+    /// semantics. A failed execution or an already entered later phase still
+    /// prevents attachment. Errors leave the transaction unchanged.
+    ///
+    /// The slice is borrowed without copying for the transaction lifetime;
+    /// present-empty is distinct from absent. A construction-time body counts as
+    /// already attached. Use this method for hosts that continue supplying input
+    /// after an intervention, and `set_request_body` for the stricter enabled,
+    /// uninterrupted host lifecycle.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine Off\n")?;
+    /// let bytes = [0, 0xff, b'p'];
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// tx.attach_request_body(&bytes)?;
+    /// assert_eq!(tx.request_body(), Some(bytes.as_slice()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn attach_request_body(&mut self, body: &'r [u8]) -> Result<(), TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        self.request = self.request.with_request_body(body);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len(),
+        });
+        Ok(())
     }
 
     /// Attach the complete borrowed body after successful header processing and before phase two.
@@ -9102,15 +9158,31 @@ impl<'s, 'r> Transaction<'s, 'r> {
             // Mark before I/O: a failed append may already have committed bytes.
             // Repeated logging must never blindly retry a partial delivery.
             if self.configured_audit_attempted {
+                if !self.configured_audit_runtime_diagnostics.is_empty() {
+                    return Ok(outcome);
+                }
                 return Err(TransactionError::ConfiguredAudit(
                     concurrent_audit::ConfiguredAuditError::PreviousFailure,
                 ));
             }
             self.configured_audit_attempted = true;
-            store
-                .persist(self)
-                .map_err(TransactionError::ConfiguredAudit)?;
-            self.configured_audit_delivered = true;
+            match store.persist(self) {
+                Ok(()) => self.configured_audit_delivered = true,
+                Err(concurrent_audit::ConfiguredAuditError::Storage(
+                    error @ concurrent_audit::ConcurrentAuditError::Io {
+                        operation: "create record directory" | "create record",
+                        ..
+                    },
+                )) => {
+                    // Native reports these pre-delivery filesystem failures as
+                    // diagnostics, not phase failures. Preserve the typed cause;
+                    // the shared writer remains available to later transactions.
+                    let event = format!("Cannot save the audit log: {error}");
+                    self.configured_audit_runtime_diagnostics.push(error);
+                    self.write_debug_event_at(1, &event)?;
+                }
+                Err(error) => return Err(TransactionError::ConfiguredAudit(error)),
+            }
         }
         Ok(outcome)
     }

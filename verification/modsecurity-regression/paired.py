@@ -13,9 +13,9 @@ import execute
 import adapt
 
 # This is a bounded admission grammar, not a sandbox for arbitrary SecLang.
-# No includes, file operators, hooks, persistent collections or body processors.
-VARIABLES = set('URLENCODED_ERROR REQBODY_PROCESSOR REQBODY_PROCESSOR_ERROR INBOUND_DATA_ERROR OUTBOUND_DATA_ERROR AUTH_TYPE REMOTE_HOST REMOTE_USER REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY'.split())
-OPERATORS = set('rx contains containsWord streq strmatch beginsWith endsWith within eq ge gt le lt pm unconditionalMatch'.lower().split())
+# No includes, file operators, hooks or persistent collections; JSON/form only.
+VARIABLES = set('URLENCODED_ERROR REQBODY_PROCESSOR REQBODY_PROCESSOR_ERROR INBOUND_DATA_ERROR OUTBOUND_DATA_ERROR AUTH_TYPE REMOTE_HOST REMOTE_USER REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY REQBODY_ERROR REQBODY_ERROR_MSG REQBODY_PROCESSOR_ERROR_MSG MODSEC_BUILD WEBAPPID WEBSERVER_ERROR_LOG DURATION UNIQUE_ID TIME TIME_DAY TIME_EPOCH TIME_HOUR TIME_MIN TIME_MON TIME_SEC TIME_WDAY TIME_YEAR'.split())
+OPERATORS = set('rx contains containsWord streq strmatch beginsWith endsWith within eq ge gt le lt pm unconditionalMatch validateByteRange'.lower().split())
 TRANSFORMS = set('none lowercase uppercase trim trimLeft trimRight length urlDecode urlDecodeUni urlEncode compressWhitespace removeWhitespace replaceComments removeNulls replaceNulls hexEncode hexDecode base64Encode base64Decode'.lower().split())
 
 
@@ -51,14 +51,26 @@ def eligibility(case, http_version_token=None):
             continue
         if re.fullmatch(r'Sec(?:Request|Response)BodyLimit(?:Action)? (?:[0-9]+|Reject|ProcessPartial)', rule, re.I):
             continue
+        if re.fullmatch(r'Sec(?:RequestBodyNoFilesLimit|RequestBodyJsonDepthLimit|ArgumentsLimit) [0-9]+', rule, re.I):
+            continue
+        if re.fullmatch(r'Sec(?:WebAppId|ComponentSignature) (?:[a-zA-Z0-9_./-]+|"[a-zA-Z0-9_./ -]+")', rule, re.I):
+            continue
         if re.fullmatch(r'SecMarker [A-Za-z0-9_-]+', rule, re.I):
             continue
         if re.fullmatch(r'SecRuleRemoveById [0-9 -]+', rule, re.I):
             continue
         if re.fullmatch(r'SecRuleRemoveBy(?:Msg|Tag) [A-Za-z0-9_-]+', rule, re.I):
             continue
-        m = re.fullmatch(r'SecRule ([A-Za-z0-9_!:&|.\-/]+) "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)"', rule, re.I)
-        a = re.fullmatch(r'Sec(?:Action|DefaultAction) "((?:[^"\\]|\\.)*)"', rule, re.I)
+        update = re.fullmatch(r'SecRuleUpdateActionById [0-9]+ (\"(?:[^\"\\]|\\.)*\")', rule, re.I)
+        admission_rule = 'SecAction ' + update[1] if update else rule
+        target_update = re.fullmatch(r'SecRuleUpdateTargetBy(?:Id|Msg|Tag) [a-zA-Z0-9_-]+ ([\"a-zA-Z0-9_!:&|.\-/^$?()+*]+)', rule, re.I)
+        if target_update:
+            target = target_update[1].strip('\"')
+            if all(v.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() in VARIABLES for v in target.split('|')):
+                continue
+            return 'variable_outside_inert_subset'
+        m = re.fullmatch(r'SecRule ([A-Za-z0-9_!:&|.\-/^$?()+*]+) "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)"', admission_rule, re.I)
+        a = re.fullmatch(r'Sec(?:Action|DefaultAction) "((?:[^"\\]|\\.)*)"', admission_rule, re.I)
         if m:
             for variable in m[1].split('|'):
                 if variable.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() not in VARIABLES:
@@ -75,9 +87,11 @@ def eligibility(case, http_version_token=None):
             action = action.strip()
             if not action:
                 continue
-            if re.fullmatch(r"(?:id:[0-9'\-]+|phase:(?:[1-5]|request|response|logging)|status:[1-5][0-9]{2}|pass|deny|block|allow(?::(?:phase|request))?|log|nolog|auditlog|noauditlog|capture|chain|multiMatch|skip:[0-9]+|skipAfter:[A-Za-z0-9_-]+)", action, re.I):
+            if re.fullmatch(r"(?:id:[0-9'\-]+|phase:(?:[1-5]|request|response|logging)|status:[1-5][0-9]{2}|pass|deny|block|drop|allow(?::(?:phase|request))?|log|nolog|auditlog|noauditlog|capture|chain|multiMatch|skip:[0-9]+|skipAfter:[A-Za-z0-9_-]+)", action, re.I):
                 continue
-            if re.fullmatch(r'ctl:(?:ruleEngine=(?:On|Off|DetectionOnly)|requestBodyAccess=(?:On|Off)|ruleRemoveById=[0-9-]+|ruleRemoveByTag=[A-Za-z0-9_-]+|ruleRemoveTargetById=[0-9-]+;[A-Za-z0-9_:.-]+|ruleRemoveTargetByTag=[A-Za-z0-9_-]+;[A-Za-z0-9_:.-]+)', action, re.I):
+            if re.fullmatch(r'ctl:(?:ruleEngine=(?:On|Off|DetectionOnly)|requestBodyAccess=(?:On|Off)|requestBodyProcessor=(?:JSON|URLENCODED)|ruleRemoveById=[0-9-]+|ruleRemoveByTag=[A-Za-z0-9_-]+|ruleRemoveTargetById=[0-9-]+;[A-Za-z0-9_:.-]+|ruleRemoveTargetByTag=[A-Za-z0-9_-]+;[A-Za-z0-9_:.-]+)', action, re.I):
+                continue
+            if re.fullmatch(r"redirect:'?(?:https?://|/)[a-zA-Z0-9 _./%{}:!?=+&-]*'?", action, re.I):
                 continue
             if action.lower().startswith('t:') and action[2:].lower() in TRANSFORMS:
                 continue

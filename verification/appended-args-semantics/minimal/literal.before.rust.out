@@ -1,0 +1,12 @@
+LOAD|OK
+TX|0|/?BaSkEt=one
+CALL|879511|Birch|ARGS:basket~one
+P1|Ok(Continue)
+P2|Ok(Continue)
+KEEP|1|879511|Birch|ARGS:basket~one
+META|1|879511|0|
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED

@@ -136,3 +136,16 @@ fn rule_engine_ctl_in_sec_rule_changes_following_disruptive_delivery() {
     );
     assert_eq!(missed.rule_engine_mode(), RuleEngineMode::On);
 }
+
+#[test]
+fn rule_engine_ctl_in_sec_rule_uses_current_detection_only_mode() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:107705,phase:1,deny,status:418,ctl:ruleEngine=DetectionOnly\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 107705);
+}
