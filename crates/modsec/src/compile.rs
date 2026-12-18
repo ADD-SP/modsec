@@ -1482,8 +1482,21 @@ pub(super) fn compile(
                                 LoadError::new(line, "allow accepts only phase or request")
                             })?,
                         ));
-                    } else if action == "deny" && raw_argument.is_none() {
+                    } else if (action.eq_ignore_ascii_case("deny")
+                        || action.eq_ignore_ascii_case("drop"))
+                        && raw_argument.is_none()
+                    {
                         disruptive = Some(RuleAction::Deny { status: 403 });
+                    } else if action.eq_ignore_ascii_case("redirect") {
+                        let path = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "redirect requires a non-empty destination")
+                        })?;
+                        validate_retained_text(path, line, variables, true)?;
+                        disruptive = Some(RuleAction::Redirect {
+                            path: path.to_owned(),
+                            status: 302,
+                            expand: false,
+                        });
                     } else if action == "block" && raw_argument.is_none() {
                         block = true;
                     } else if action == "status" {
@@ -1882,6 +1895,15 @@ pub(super) fn compile(
                         *value = status
                             .or_else(|| default.map(|d| d.0.status))
                             .unwrap_or(403);
+                    }
+                    if let RuleAction::Redirect { status: value, .. } = &mut action {
+                        *value = status
+                            .or_else(|| default.map(|d| d.0.status))
+                            .filter(|value| (301..=307).contains(value))
+                            .unwrap_or(302);
+                    }
+                    if let RuleAction::Deny { status: 200 } = action {
+                        action = RuleAction::Deny { status: 403 };
                     }
                     compiled.push(action);
                 }
@@ -2540,21 +2562,9 @@ pub(super) fn compile(
                         );
                     } else if action.eq_ignore_ascii_case("redirect") {
                         let destination = value.filter(|v| !v.is_empty()).ok_or_else(|| {
-                            LoadError::new(line, "redirect requires a non-empty relative path")
+                            LoadError::new(line, "redirect requires a non-empty destination")
                         })?;
-                        // This API intentionally supports only literal origin-relative paths;
-                        // never accept authority-form, scheme-relative, or absolute URLs.
-                        if !destination.starts_with('/')
-                            || destination.starts_with("//")
-                            || destination
-                                .bytes()
-                                .any(|b| b.is_ascii_control() || b == b'\\')
-                        {
-                            return Err(LoadError::new(
-                                line,
-                                "redirect requires a literal relative path",
-                            ));
-                        }
+                        validate_retained_text(destination, line, variables, true)?;
                         redirect_path = Some(destination.to_owned());
                         allow_scope = None;
                         deny = false;
@@ -2573,14 +2583,22 @@ pub(super) fn compile(
                         deny = false;
                         pass = false;
                         redirect_path = None;
-                    } else if action == "deny" {
+                    } else if action.eq_ignore_ascii_case("deny")
+                        || action.eq_ignore_ascii_case("drop")
+                    {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "deny and drop take no argument"));
+                        }
                         deny = true;
+                        pass = false;
+                        redirect_path = None;
                         allow_scope = None;
                     } else if action == "block" {
                         block = true;
                     } else if action == "pass" {
                         pass = true;
                         deny = false;
+                        redirect_path = None;
                         allow_scope = None;
                     } else if action == "skip" {
                         let raw = raw_value.unwrap_or("");
@@ -2951,8 +2969,13 @@ pub(super) fn compile(
                     || (block
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
-                        }));
-                if parent.is_some() && (deny || pass || block || allow_scope.is_some()) {
+                        })
+                        && !pass
+                        && allow_scope.is_none()
+                        && redirect_path.is_none());
+                if parent.is_some()
+                    && (deny || pass || block || allow_scope.is_some() || redirect_path.is_some())
+                {
                     return Err(LoadError::new(
                         line,
                         "disruptive action is not allowed on a chain continuation",
@@ -2988,7 +3011,11 @@ pub(super) fn compile(
                         // range; other explicit values fall back to 302.
                         Some(301..=307) => status.unwrap_or(302),
                         Some(_) => 302,
-                        None => inherited.as_ref().map(|d| d.status).unwrap_or(302),
+                        None => inherited
+                            .as_ref()
+                            .map(|d| d.status)
+                            .filter(|value| (301..=307).contains(value))
+                            .unwrap_or(302),
                     }
                 } else {
                     status
@@ -3751,7 +3778,9 @@ pub(super) fn compile(
                 if let Some(scope) = allow_scope {
                     compiled_actions.push(RuleAction::Allow(scope));
                 } else if effective_deny {
-                    compiled_actions.push(RuleAction::Deny { status });
+                    compiled_actions.push(RuleAction::Deny {
+                        status: if status == 200 { 403 } else { status },
+                    });
                 } else if let Some(path) = redirect_path {
                     compiled_actions.push(RuleAction::Redirect {
                         path,

@@ -31,3 +31,17 @@ The native matrix also records remove-by-ID, ctl mode changes, GET/POST/GET/POST
 ## Repository-resident evidence update
 
 For reproducibility without private artifact access, the relevant plain-text native source, environment, fixtures, raw observations and tabular summary are now checked in under `verification/evidence/redirect-host-v3.0.17/`; the supplied executable was intentionally excluded. That directory's README gives exact native build/run commands and the Rust test command. Native data originated with participating designer agent-2134 and is not an independent result. The paired table above remains a bounded case map; unsupported/unpaired parser boundaries and transaction ctl behavior remain open. No §5.5 closure is claimed.
+
+
+## T2840 follow-up (supersedes earlier admission limits)
+
+At `6883a88f9a5b0fba862138f4fbfba0f03ce30aa8`, ordinary and SecAction
+redirects admit general inert destinations and expand supported macros. Drop is
+admitted as deny-like host metadata. Absolute/scheme-relative operands are no
+longer rejected for URL shape. The old rejection test is replaced by admission
+and invalid empty-operand controls in the grouped `message_logging` target.
+Reproduce with `cargo test -p modsec --test message_logging redirect_host_outcome --locked`.
+See `verification/host-redirect-drop/README.md` for paired commands and limitations.
+The historical observations above remain evidence for their original scope, not
+current completeness claims. No self-closure: independent retest and full logging
+compatibility remain outstanding.
