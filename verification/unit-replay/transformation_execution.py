@@ -149,12 +149,20 @@ def execute(row, raw, rust, native, call=invoke):
            'output_assertion_kind': 'observable_bytes',
            'component_return': None, 'component_return_state': 'not_observed_by_client_or_UNIT',
            'rust': None, 'native': None, 'compatible': None}
-    # Conversion is metadata processing, not engine execution. Keep even held inputs traceable.
-    try:
-        out['input_hex'] = json2bin(case.get('input', '')).hex()
-        out['expected_output_hex'] = json2bin(case.get('output', '')).hex()
-    except (ValueError, TypeError, AttributeError, UnicodeError) as error:
-        out['reason'] = f'unsupported_conversion:{error}'
+    # Conversion is metadata processing, not engine execution. Retain each
+    # conversion independently, even when another field is indeterminate.
+    conversion_errors = []
+    out['conversion_assertions'] = {}
+    for field, target in (('input', 'input_hex'), ('output', 'expected_output_hex')):
+        try:
+            out[target] = json2bin(case.get(field, '')).hex()
+            out['conversion_assertions'][field] = 'defined'
+        except (ValueError, TypeError, AttributeError, UnicodeError) as error:
+            reason = f'unsupported_conversion:{error}'
+            out['conversion_assertions'][field] = reason
+            conversion_errors.append(reason)
+    if conversion_errors:
+        out['reason'] = conversion_errors[0]
         return out
     if not ordinary(case):
         if case.get('type') != 'tfn':

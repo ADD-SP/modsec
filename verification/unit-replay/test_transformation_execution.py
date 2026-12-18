@@ -74,6 +74,16 @@ class TransformationExecutionTests(unittest.TestCase):
             self.assertEqual(result['input_hex'], '5000458052')
             self.assertIsNone(result['compatible'])
 
+    def test_conversion_failure_keeps_both_field_classifications(self):
+        row, raw = self.fixture({'type': 'tfn', 'name': 'lowercase',
+                                 'input': r'\xGG', 'output': 'pear'})
+        result = replay.execute(row, raw, [], [], lambda *_: self.fail('dispatched'))
+        self.assertEqual(result['expected_output_hex'], b'pear'.hex())
+        self.assertEqual(result['conversion_assertions']['output'], 'defined')
+        self.assertIn('indeterminate', result['conversion_assertions']['input'])
+        self.assertEqual(result['execution_state'], 'held')
+        self.assertIsNone(result['compatible'])
+
     def test_bad_transport_cannot_pass(self):
         row, raw = self.fixture({'type': 'tfn', 'name': 'lowercase', 'input': 'Pear', 'output': 'pear'})
         for stdout, code in [(b'70656172', 0), (b'70656172\nextra\n', 0), (b'70656172\n', 1),
@@ -133,7 +143,7 @@ class TransformationExecutionTests(unittest.TestCase):
             if change == 'category': bad['sources'][0]['category'] = 'operators'
             with self.assertRaises(ValueError, msg=change):
                 replay.bind_snapshot(bad)
-        self.assertGreater(sum(replay.ordinary(row['case']) for row, _ in bound), 0)
+        self.assertEqual(sum(replay.ordinary(row['case']) for row, _ in bound), 381)
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(OSError):
                 replay.build_snapshot(Path(directory))
