@@ -56,3 +56,12 @@ regex and disruption must remain held, not pass on a partial Rust stream.
 Passing original predicates is not full logging compatibility or §2.2 completion.
 Gap `REG-ORDINARY-SERVER-TEXT-001` remains open pending independent verification
 and remaining operator/runtime/intervention coverage.
+
+### Measured author result
+
+Evidence: `verification/modsecurity-regression/evidence/T2895/`. Five original
+nonempty error predicates pass on both engines. The sixth case has empty ordinary
+streams on both but its **original debug predicate fails on Rust**; the command
+therefore intentionally exits 1. This failure is preserved, not suppressed, and
+belongs to open `REG-DEBUG-OBSERVABLE-COVERAGE-003`. It is not an ordinary-server
+rendering success for the whole test. All broader comparisons remain partial.

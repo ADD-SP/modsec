@@ -46,3 +46,11 @@ streq/unconditionalMatch、SecAction 和 query contains。不存在的谓词在�
 原始谓词通过不等于完整日志兼容，也不等于 §2.2 完成。差距
 `REG-ORDINARY-SERVER-TEXT-001` 保持开放，等待独立复验及其他 operator/runtime/
 intervention 范围的实现。
+
+### 作者实测结果
+
+证据位于 `verification/modsecurity-regression/evidence/T2895/`。五个原始非空
+error 谓词在两端通过。第六例的普通服务器日志两端均为空，但其**原始 debug 谓词
+在 Rust 端失败**，因此命令如实返回 1。该失败保留且未被屏蔽，对应仍开放的
+`REG-DEBUG-OBSERVABLE-COVERAGE-003`，不能把整例计作日志兼容通过。
+所有更广范围的对比仍属部分验证。

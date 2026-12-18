@@ -1,0 +1,33 @@
+{
+  "id": "REG-ORDINARY-SERVER-TEXT-001",
+  "category": "functionality_missing",
+  "status": "open",
+  "discovered_sha": "64959e3d4ecbd8db89079f006cc0b59e92613892",
+  "implementation_sha": "7cf11cb73ec85f083f53ea32c0c411e38d7565ba",
+  "measured_sha": "dce807761107d03be1062bf3650fe1a625a61763",
+  "task": "T-2895",
+  "scope": "Ordinary server text from actual retained structured facts; not full error logs or configured audit files",
+  "related": [
+    "REG-SERVER-LOG-RENDERING-003",
+    "REG-DEBUG-OBSERVABLE-COVERAGE-003"
+  ],
+  "case_ids": [
+    "misc-escaped-quote-after-macro-expansion.json#1",
+    "misc-escaped-quote-after-macro-expansion.json#2",
+    "misc-escaped-quote-after-macro-expansion.json#3",
+    "misc-escaped-quote-after-macro-expansion.json#4",
+    "misc-escaped-quote-after-macro-expansion.json#5",
+    "variable-REQUEST_METHOD.json#1"
+  ],
+  "expected": "Unchanged original REG assertions and complete ordinary callback records with real context",
+  "actual": "Five original nonempty error_log predicates pass on both engines. No-match control has empty ordinary streams on both; its unrelated original debug predicate fails on Rust, remains counted failed. Raw streams preserved; no full compatibility claim.",
+  "evidence": "verification/modsecurity-regression/evidence/T2895",
+  "remaining": [
+    "arbitrary operator/chain provenance",
+    "runtime and body-parser diagnostics",
+    "disruptive/intervention records",
+    "complete per-stage host/log comparisons",
+    "independent verification"
+  ],
+  "independent_retest": "pending; do not close from author evidence"
+}
