@@ -81,7 +81,9 @@ def build(startup: dict, reference: Path = REFERENCE_DEFAULT,
     if startup.get('status') != 'observed':
         failures.append('startup receipt is held; full-profile load/read evidence is incomplete')
     tree = startup.get('tree_fingerprint')
-    if tree is not None and tree != fingerprint:
+    if not isinstance(tree, str) or len(tree) != 64 or any(c not in '0123456789abcdef' for c in tree):
+        failures.append('startup tree fingerprint is absent or malformed')
+    elif tree != fingerprint:
         failures.append('startup tree fingerprint differs from current CRS tree')
     return {
         'schema': 'crs-full-profile-evidence-v1',

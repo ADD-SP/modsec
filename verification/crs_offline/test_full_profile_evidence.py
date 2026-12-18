@@ -7,7 +7,8 @@ class FullProfileEvidenceTests(unittest.TestCase):
     def fixture(self):
         crs = Path('/opt/owasp-crs-4.31.0')
         rows = [crs / 'crs-setup.conf.example', *sorted((crs / 'rules').glob('*.conf'))]
-        return {'status': 'observed', 'ordered_configuration_sources': [
+        fingerprint, _ = tree_digest(crs)
+        return {'status': 'observed', 'tree_fingerprint': fingerprint, 'ordered_configuration_sources': [
             {'path': str(p.resolve()), 'sha256': __import__('hashlib').sha256(p.read_bytes()).hexdigest(), 'size': p.stat().st_size}
             for p in rows], 'rust_read_receipt': {'status': 'observed', 'paths': [str(p.resolve()) for p in rows]}}
 
@@ -28,6 +29,15 @@ class FullProfileEvidenceTests(unittest.TestCase):
         receipt = self.fixture()
         receipt['ordered_configuration_sources'][3]['sha256'] = '0' * 64
         self.assertEqual(build(receipt)['status'], 'held')
+
+    def test_missing_null_and_mismatched_tree_fingerprint_fail(self):
+        for value in ('missing', None, '0' * 64):
+            receipt = self.fixture()
+            if value == 'missing':
+                receipt.pop('tree_fingerprint')
+            else:
+                receipt['tree_fingerprint'] = value
+            self.assertEqual(build(receipt)['status'], 'held', repr(value))
 
     def test_incomplete_or_held_startup_fails(self):
         receipt = self.fixture()
