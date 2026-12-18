@@ -108,8 +108,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             .with_remote_port(&remote_port)
             .with_server_addr(&server)
             .with_server_port(&server_port)
-            .with_headers(&headers)
-            .with_request_body(&body);
+            .with_headers(&headers);
         let mut tx = set.transaction(request);
         println!("TX\t{ordinal}\t{}", tx.observer_transaction_id());
         // Host policy: run each phase exactly once even when the preceding phase
@@ -132,20 +131,23 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         $name,
                         message.rule_id,
                         context.phase,
-                        hex(format!("{message:?}").as_bytes())
+                        hex(format!("message={message:?}; context={context:?}").as_bytes())
                     );
                 }
             }};
         }
         phase!("CONNECTION", tx.process_connection());
         phase!("REQUEST_HEADERS", tx.process_request_headers());
+        println!(
+            "SUBMIT_REQUEST_BODY\t{ordinal}\t{}",
+            hex(format!("{:?}", tx.set_request_body(&body)).as_bytes())
+        );
         phase!("REQUEST_BODY", tx.process_request_body());
         // Response metadata is attached only at the host response boundary.
         for (name, result) in [
             ("headers", tx.attach_response_headers(&response_headers)),
             ("status", tx.attach_response_status(status)),
             ("protocol", tx.attach_response_protocol(&response_protocol)),
-            ("body", tx.attach_response_body(&response_body)),
         ] {
             println!(
                 "ATTACH\t{ordinal}\t{name}\t{}",
@@ -153,6 +155,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             );
         }
         phase!("RESPONSE_HEADERS", tx.process_response_headers());
+        println!(
+            "SUBMIT_RESPONSE_BODY\t{ordinal}\t{}",
+            hex(format!("{:?}", tx.submit_response_body(&response_body)).as_bytes())
+        );
         phase!("RESPONSE_BODY", tx.process_response_body());
         phase!("LOGGING", tx.process_logging());
         for (position, message) in tx.retained_messages().iter().enumerate() {

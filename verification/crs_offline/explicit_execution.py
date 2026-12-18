@@ -7,6 +7,7 @@ import base64
 import hashlib
 import ipaddress
 import json
+import platform
 from pathlib import Path
 import re
 import struct
@@ -94,11 +95,13 @@ def observe(raw, count):
     rows = raw.decode('utf-8', errors='replace').splitlines()
     result = []
     for ordinal in range(count):
-        phases = [line.split('\t')[3] for line in rows
-                  if line.startswith('PHASE\t' + str(ordinal) + '\t') and len(line.split('\t')) >= 5]
+        phase_rows = [line.split('\t') for line in rows
+                      if line.startswith('PHASE\t' + str(ordinal) + '\t') and len(line.split('\t')) >= 5]
+        phases = [row[3] for row in phase_rows]
         starts = [line.split('\t')[2] for line in rows if line.startswith('TX\t' + str(ordinal) + '\t')]
         ends = [line.split('\t')[2] for line in rows if line.startswith('END\t' + str(ordinal) + '\t')]
-        complete = phases == PHASES and len(starts) == 1 and ends == starts
+        complete = (phases == PHASES and len(starts) == 1 and ends == starts
+                    and all(row[2] == starts[0] for row in phase_rows))
         result.append({'ordinal': ordinal, 'phases': phases,
                        'transaction_ids': starts, 'raw_lifecycle_complete': complete,
                        'compatibility': 'held', 'expectations': 'held'})
@@ -129,7 +132,14 @@ def execute(raw, output, rust, native, profile=None):
     full_crs = profile.resolve() == (HERE / 'fixed-startup-profile.conf').resolve()
     before = sources(profile, full_crs)
     (output / 'profile.conf').write_bytes(profile.read_bytes())
-    document = json.loads(raw)
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('duplicate JSON key: ' + key)
+            result[key] = value
+        return result
+    document = json.loads(raw, object_pairs_hook=unique)
     if not isinstance(document, list) or len(document) > 10000:
         raise ValueError('record document must be a list, max 10000')
     frames, records = [], []
@@ -168,7 +178,23 @@ def execute(raw, output, rust, native, profile=None):
                          'transactions': observe(stdout, len(frames))}
     after = sources(profile, full_crs)
     unchanged = before == after
+    def tool(argv):
+        try:
+            p = subprocess.run(argv, cwd=ROOT, capture_output=True, timeout=15, check=False)
+            return {'argv': argv, 'returncode': p.returncode, 'stdout': p.stdout.decode(errors='replace'),
+                    'stderr': p.stderr.decode(errors='replace')}
+        except (OSError, subprocess.TimeoutExpired) as error:
+            return {'argv': argv, 'held': str(error)}
+    environment = {'python': platform.python_version(), 'system': platform.system(),
+                   'machine': platform.machine(),
+                   'tools': [tool(a) for a in [['rustc', '-Vv'], ['cargo', '-V'], ['c++', '--version'],
+                        ['pkg-config', '--modversion', 'modsecurity'],
+                        ['pkg-config', '--cflags', '--libs', 'modsecurity']]],
+                   'build_configuration': 'Inherited Cargo configuration; no flag override, no environment dump'}
     report = {'schema': 'explicit-execution-v1', 'records': records, 'clients': clients,
+              'environment': environment,
+              'binaries': [{'producer': name, 'sha256': digest(Path(client).read_bytes()) if Path(client).is_file() else None}
+                           for name, client in [('rust', rust), ('native', native)]],
               'input': blob(raw), 'transport': blob(frame), 'sources_before': before,
               'sources_after': after, 'source_snapshot_unchanged': unchanged,
               'full_crs_graph_selected': full_crs, 'native_read_receipts': 'held: public loader supplies no read receipts',

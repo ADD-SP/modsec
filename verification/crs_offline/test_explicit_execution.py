@@ -1,0 +1,143 @@
+"""Substantive local-only execution controls, no CRS suite traversal."""
+import base64
+import copy
+import json
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import unittest
+
+from explicit_execution import HERE, ROOT, PHASES, encode, execute, observe
+
+FIXTURE = HERE / 'fixtures/explicit-execution'
+
+
+def ordinary():
+    return json.loads((FIXTURE / 'ordinary.json').read_bytes())[0]
+
+
+class EncodingTests(unittest.TestCase):
+    def test_exact_octets_and_duplicate_headers(self):
+        record = ordinary()
+        record['input']['body'] = '00ff0d0a'
+        record['input']['headers'] = [['78', '00ff'], ['78', '70656172']]
+        frame = encode(record)
+        self.assertIn(struct.pack('>I', 4) + b'\0\xff\r\n', frame)
+        self.assertIn(struct.pack('>I', 2) + b'\0\xff', frame)
+        self.assertIn(b'pear', frame)
+
+    def test_no_guessed_response_or_unknown_fields(self):
+        for field in ('response_status', 'response_protocol', 'response_headers', 'response_body'):
+            record = ordinary()
+            del record['input'][field]
+            with self.assertRaises(ValueError):
+                encode(record)
+        for key, value in [('uri', '2f00'), ('protocol', b'guess'.hex()),
+                           ('response_status', True), ('server_port', b'65536'.hex()),
+                           ('server_addr', b'192.0.2.1'.hex()), ('body', 'f')]:
+            record = ordinary()
+            record['input'][key] = value
+            with self.assertRaises(ValueError):
+                encode(record)
+        record = ordinary()
+        record['input']['reflect'] = True
+        with self.assertRaises(ValueError):
+            encode(record)
+
+    def test_partial_duplicate_or_unassociated_lifecycle_is_incomplete(self):
+        phases = b''.join(f'PHASE\t0\tapple\t{p}\t1\n'.encode() for p in PHASES)
+        raw = b'TX\t0\tapple\n' + phases + b'END\t0\tapple\n'
+        self.assertTrue(observe(raw, 1)[0]['raw_lifecycle_complete'])
+        for bad in [raw.replace(b'END\t0\tapple', b'END\t0\tpear'),
+                    raw + phases, raw.replace(phases, b'')]:
+            self.assertFalse(observe(bad, 1)[0]['raw_lifecycle_complete'])
+
+
+class ExecutionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory(prefix='explicit-execution-tests-')
+        cls.native = Path(cls.tmp.name) / 'native'
+        flags = subprocess.check_output(['pkg-config', '--cflags', '--libs', 'modsecurity'], text=True).split()
+        subprocess.run(['c++', '-std=c++17', '-Wall', '-Wextra', '-Werror', str(HERE / 'explicit_native.cpp'),
+                        *flags, '-o', str(cls.native)], check=True, capture_output=True)
+        subprocess.run(['cargo', 'build', '--locked', '-p', 'modsec-unit-replay', '--bin',
+                        'modsec-explicit-execution'], cwd=ROOT, check=True, capture_output=True)
+        cls.rust = ROOT / 'target/debug/modsec-explicit-execution'
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def run_records(self, records, profile=None):
+        out = Path(self.tmp.name) / self.id().split('.')[-1]
+        raw = json.dumps(records).encode()
+        result = execute(raw, out, self.rust, self.native, profile)
+        self.assertEqual((out / 'records.json').read_bytes(), raw)
+        return result, out
+
+    def test_known_answer_reused_rules_independent_get_post_get(self):
+        records = [copy.deepcopy(ordinary()) for _ in range(3)]
+        records[1]['input']['method'] = b'POST'.hex()
+        result, out = self.run_records(records, FIXTURE / 'control.conf')
+        self.assertEqual([r['dispatch'] for r in result['records']], ['observed'] * 3)
+        for name in ('rust', 'native'):
+            client = result['clients'][name]
+            self.assertEqual(client['returncode'], 0)
+            self.assertEqual(len({r['transaction_ids'][0] for r in client['transactions']}), 3)
+            raw = (out / (name + '.stdout')).read_bytes()
+            phases = [line.split(b'\t') for line in raw.splitlines() if line.startswith(b'PHASE\t')]
+            headers = [p for p in phases if p[3] == b'REQUEST_HEADERS']
+            if name == 'rust':
+                self.assertEqual([bytes.fromhex(p[4].decode()).decode() for p in headers],
+                                 ['Ok(Continue)', 'Ok(Deny { status: 403, rule_id: 1001 })', 'Ok(Continue)'])
+            else:
+                self.assertEqual([(p[5], p[6]) for p in headers],
+                                 [(b'0', b'200'), (b'1', b'403'), (b'0', b'200')])
+            for ordinal in (0, 2):
+                messages = [line.split(b'\t') for line in raw.splitlines()
+                            if line.startswith(f'MESSAGE\t{ordinal}\t'.encode())]
+                self.assertEqual([int(m[5]) for m in messages if m[3] == b'LOGGING'], [1002, 1003, 1004, 1005])
+            self.assertIn(b'CALLBACK\t', raw)
+            self.assertTrue(all(t['raw_lifecycle_complete'] for t in client['transactions']))
+
+    def test_actual_full_graph_ordinary_explicit_response(self):
+        result, out = self.run_records([ordinary()])
+        self.assertTrue(result['full_crs_graph_selected'])
+        self.assertTrue(result['source_snapshot_unchanged'])
+        self.assertEqual(result['records'][0]['dispatch'], 'observed')
+        rust = (out / 'rust.stdout').read_bytes()
+        source_rows = [line for line in rust.splitlines() if line.startswith(b'SOURCE\t')]
+        self.assertGreaterEqual(len(source_rows), 29)
+        self.assertIn(b'LOAD\t854\t', (out / 'native.stdout').read_bytes())
+        self.assertEqual(result['comparison'], 'held: raw observation is not compatibility')
+
+    def test_held_record_not_silently_dropped(self):
+        record = ordinary()
+        del record['input']['response_status']
+        result, _ = self.run_records([record, ordinary()], FIXTURE / 'control.conf')
+        self.assertEqual([r['dispatch'] for r in result['records']], ['held', 'observed'])
+        self.assertEqual(result['records'][1]['execution_ordinal'], 0)
+
+    def test_load_failure_retains_raw_error_and_held_execution(self):
+        profile = Path(self.tmp.name) / 'invalid.conf'
+        profile.write_text('OrdinaryUnsupportedDirective apple\n')
+        result, out = self.run_records([ordinary()], profile)
+        self.assertEqual(result['records'][0]['dispatch'], 'held_incomplete_execution')
+        for name in ('native', 'rust'):
+            self.assertNotEqual(result['clients'][name]['returncode'], 0)
+            self.assertIn(b'LOAD\t', (out / (name + '.stdout')).read_bytes())
+            self.assertEqual(base64.b64decode(result['clients'][name]['stdout']['base64']),
+                             (out / (name + '.stdout')).read_bytes())
+
+    def test_native_and_rust_refuse_truncated_transport(self):
+        for client in (self.native, self.rust):
+            run = subprocess.run([str(client), str(FIXTURE / 'control.conf')],
+                                 input=b'MEX1' + struct.pack('>I', 1), capture_output=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn(b'ERROR', run.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()
