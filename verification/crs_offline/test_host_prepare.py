@@ -24,6 +24,10 @@ class HostPrepareTests(unittest.TestCase):
         self.assertLess(next(i for i, x in enumerate(ordered) if x['source'].endswith('modsecurity.conf')),
                         next(i for i, x in enumerate(ordered) if x['source'].endswith('crs-setup.conf')))
         self.assertIn('host/entrypoint.d/95-configure-rules.sh', report['source_files'])
+        self.assertIn('host/docker-entrypoint.sh', report['source_files'])
+        self.assertIn('sort -V', '\n'.join(facts['startup_dispatch_contract']))
+        self.assertEqual(facts['oracle_load_receipt'],
+                         'ModSecurity-nginx v1.0.4 (rules loaded inline/local/remote: 0/872/0)')
         self.assertIn('generated setup_conf_path contents',
                       [item['field'] for item in report['unresolved']])
         self.assertTrue(all(x['manifest_match'] for x in report['source_files'].values()))

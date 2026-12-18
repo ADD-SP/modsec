@@ -11,15 +11,16 @@ import re
 from pathlib import Path
 
 FILES = [
-    'profile.json', 'host/entrypoint.d/95-configure-rules.sh',
+    'profile.json', 'host/docker-entrypoint.sh', 'host/entrypoint.d/95-configure-rules.sh',
     'host/entrypoint.d/configure-rules.v4.conf', 'host/modsecurity/setup.conf',
     'host/modsecurity/modsecurity.conf', 'host/modsecurity/modsecurity-override.conf',
-    'host/modsecurity/crs-setup.conf', 'host/oracle-load.txt',
+    'host/modsecurity/crs-setup.conf', 'host/oracle-load.txt', 'host/nginx-build.txt',
     'host/entrypoint.d/20-envsubst-on-templates.sh',
     'host/entrypoint.d/90-copy-modsecurity-config.sh',
 ]
 
 STARTUP_FILES = [
+    'host/docker-entrypoint.sh',
     'host/entrypoint.d/20-envsubst-on-templates.sh',
     'host/entrypoint.d/90-copy-modsecurity-config.sh',
     'host/entrypoint.d/94-activate-plugins.sh',
@@ -85,6 +86,11 @@ def prepare(root):
     verified_startup = [name for name in STARTUP_FILES
                         if sources.get(name, {}).get('manifest_match', False)]
     startup_complete = len(verified_startup) == len(STARTUP_FILES)
+    # Record root dispatch semantics from the pinned source without executing it.
+    entrypoint_text = ((root / 'host/docker-entrypoint.sh').read_text()
+        if sources.get('host/docker-entrypoint.sh', {}).get('manifest_match', False) else '')
+    dispatch_contract = [line.strip() for line in entrypoint_text.splitlines()
+        if 'sort -V' in line or 'find "/docker-entrypoint.d/"' in line or 'exec "$@"' in line]
     transform_source = ('\n'.join((root / name).read_text() for name in verified_startup)
                         if startup_complete else '')
     referenced = (sorted(set(re.findall(r'\$\{([A-Z][A-Z0-9_]*)\}', transform_source)))
@@ -113,6 +119,9 @@ def prepare(root):
               'startup.rule_engine_is_transformed_by_95_configure_rules': 'MODSEC_RULE_ENGINE' in start,
               'setup.template_include_order': topology if setup_verified else None,
               'startup_environment_references': referenced,
+              'startup_dispatch_contract': dispatch_contract if entrypoint_text else None,
+              'oracle_load_receipt': ((root / 'host/oracle-load.txt').read_text().strip()
+                  if sources.get('host/oracle-load.txt', {}).get('manifest_match', False) else None),
               'startup_references_missing_from_profile': missing_from_profile,
               'source_configuration_directives': config_facts,
               # The setup template includes the two base configuration files
@@ -127,6 +136,8 @@ def prepare(root):
         unresolved.append({'field': 'setup.template_include_order', 'reason': 'setup.conf is missing or does not match SHA256SUMS; topology is not evidence-backed'})
     if not startup_complete:
         unresolved.append({'field': 'startup_environment_references', 'reason': 'one or more startup sources are missing or fail SHA256SUMS; aggregate transformations are not evidence-backed'})
+    if not dispatch_contract:
+        unresolved.append({'field': 'startup_dispatch_contract', 'reason': 'root entrypoint is absent or fails SHA256SUMS'})
     unresolved += [
         {'field': 'generated setup_conf_path contents', 'reason': 'startup 90-copy/20-envsubst/95-configure-rules transformations are not materialized; the source reference does not contain the container template tree or generated setup file'},
         {'field': 'entrypoint process environment', 'reason': 'profile.json is declared image metadata, not a captured process environment; startup references absent from profile: ' + (', '.join(missing_from_profile) if missing_from_profile is not None else 'unavailable (startup sources unverified)')},
