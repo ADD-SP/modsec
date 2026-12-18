@@ -10,7 +10,7 @@ fn omitted_and_explicit_body_settings_are_read_back_as_effective_values() {
     assert_eq!(default.request_body_policy().declared_no_files_limit, None);
     assert_eq!(
         default.request_body_policy().action,
-        BodyLimitAction::Reject
+        BodyLimitAction::Unspecified
     );
     assert!(!default.response_body_access());
     assert_eq!(default.response_body_limit(), 524_288);

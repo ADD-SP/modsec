@@ -88,12 +88,6 @@ fn invalid_database_configuration_is_rejected_not_ignored() {
         );
     }
     assert!(Engine.load("SecGeoLookupDb\n").is_err());
-    // Native accepts some tail spellings with scanner-dependent behavior. Do
-    // not silently discard them or claim compatibility for the held scope.
-    let error = Engine
-        .load("SecRule REQUEST_METHOD \"@geoLookup cloth\" \"id:277806,phase:1,pass\"\n")
-        .unwrap_err();
-    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
 }
 
 fn fixture() -> std::path::PathBuf {
@@ -519,5 +513,50 @@ fn geo_multi_field_patterns_retain_dictionary_order_and_all_actions() {
             Some(times.as_bytes()),
             "{target}"
         );
+    }
+}
+
+#[test]
+fn ignored_geo_operand_is_accepted_without_expansion_or_state_leak() {
+    for operand in ["cloth", "TestCase", "%{TX:missing}", "linen cotton"] {
+        for (negation, expected) in [
+            ("", Outcome::Continue),
+            (
+                "!",
+                Outcome::Deny {
+                    status: 409,
+                    rule_id: 286101,
+                },
+            ),
+        ] {
+            let rules = Engine.load(&format!(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"{negation}@geoLookup {operand}\" \"id:286101,phase:1,deny,status:409\"\n"
+            )).unwrap();
+            for method in [b"GET".as_slice(), b"", b"POST"] {
+                let mut tx = rules.transaction(Request::with_uri(method, b"/"));
+                assert_eq!(tx.process_request_headers().unwrap(), expected);
+            }
+        }
+    }
+}
+
+#[test]
+fn ignored_geo_operand_keeps_configured_lookup_and_field_effects() {
+    for operand in ["cloth", "%{TX:missing}", "linen cotton"] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecGeoLookupDb {}\nSecRule REQUEST_METHOD \"@geoLookup {operand}\" \"id:286102,phase:1,pass,log\"\n",
+                fixture().display()
+            ))
+            .unwrap();
+        for (input, hit) in [(b"200.249.12.31".as_slice(), true), (b"", false)] {
+            let mut tx = rules.transaction(Request::with_uri(input, b"/"));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(!tx.messages().is_empty(), hit);
+            assert_eq!(
+                tx.geo_value("COUNTRY_CODE"),
+                hit.then_some(b"BR".as_slice())
+            );
+        }
     }
 }

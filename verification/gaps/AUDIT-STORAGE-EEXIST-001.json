@@ -16,5 +16,15 @@
     "VERIF-AUDIT-INIT-CWD-001",
     "AUDIT-CONFIGURED-RUNTIME-RESIDUALS-001"
   ],
-  "independent_retest": "pending; no closure or full audit parity claim"
+  "independent_retest": "pending; no closure or full audit parity claim",
+  "visibility_followup": {
+    "task": "T-2867",
+    "baseline": "9385a10be2f8fd8e0063cb26f201f387f6025399",
+    "original_observation_sha": "76eb179f4bd72b3ab0df65c68835918d9baace9c",
+    "original_artifact": "df243170-75a0-475e-972f-9266268f378c",
+    "disposition": "Apparent missing native runtime error excluded in author paired scope: native level-1 debug log exposes ENOTDIR; omitted/0 does not print it. Rust typed retention is preserved independently of debug gating. No writer change. Independent confirmation pending.",
+    "evidence": "8a6e3cb5-7f9f-4399-b433-4878d749337f",
+    "report": "verification/audit-storage-visibility/REPORT.md",
+    "regression": "audit_harness::concurrent::configured_storage_file_diagnostics_are_retained_independently_of_debug_level"
+  }
 }

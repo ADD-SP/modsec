@@ -124,3 +124,12 @@ exactly once with the official helper after each observation. The reference
 library is verification-only; production Rust does not link it. Dedicated Safety
 routing is requested through the Driver for these indirect paths before merge;
 ordinary tests do not replace a Safety conclusion.
+
+## Optional pinned local ordinary host
+
+`PINNED_HOST.md` documents the opt-in `ordinary-local-http-host/1` executor.
+It provides deterministic local header framing and HEAD response handling before
+this backend, with exact modeled wire bytes and effective-input receipts. It is
+not upstream go-ftw/server materialization; original assertions, reflect,
+complete sinks and official defaults stay held. Existing explicit execution is
+unchanged and never applies that contract implicitly.

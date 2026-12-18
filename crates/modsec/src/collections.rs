@@ -23,6 +23,7 @@ pub(crate) enum StorageKey {
     ScopedGlobal(String, String),
     ScopedResource(String, String),
     UnboundResource(String),
+    UnboundSession(String),
 }
 type CollectionValues = HashMap<StorageKey, Entry>;
 
@@ -380,6 +381,21 @@ fn global_storage_key(scope: &str, name: &str) -> StorageKey {
 }
 
 impl GlobalBinding {
+    pub(crate) fn get_session(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store
+            .get_global_key(StorageKey::UnboundSession(name.to_owned()))
+    }
+
+    pub(crate) fn set_session(&self, name: &str, value: Vec<u8>) -> Result<(), CollectionError> {
+        self.store
+            .store_or_update_global_key(StorageKey::UnboundSession(name.to_owned()), value)
+    }
+
+    pub(crate) fn delete_session(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store
+            .delete_global_key(StorageKey::UnboundSession(name.to_owned()))
+    }
+
     /// Set the member deadline in a literal scope; absent members become empty expiring entries.
     pub fn set_expiry_at(
         &self,
