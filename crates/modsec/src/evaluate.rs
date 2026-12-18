@@ -2099,6 +2099,29 @@ pub(super) fn request_headers(
                                                 .into_bytes()
                                             }
                                             Some(key)
+                                                if phase == 1
+                                                    && !chain_member
+                                                    && !multi_match
+                                                    && !*negated
+                                                    && !has_target_updates
+                                                    && selectors.len() == 1
+                                                    && selector.split_once(':').is_some_and(
+                                                        |(family, selected_key)| {
+                                                            family.eq_ignore_ascii_case("ARGS_GET")
+                                                                && !selected_key.is_empty()
+                                                                && !selected_key.starts_with('/')
+                                                                && !selected_key.ends_with('/')
+                                                        },
+                                                    ) =>
+                                            {
+                                                let family = selector
+                                                    .split_once(':')
+                                                    .map_or(selector.as_str(), |(family, _)| {
+                                                        family
+                                                    });
+                                                [family.as_bytes(), b":", key].concat()
+                                            }
+                                            Some(key)
                                                 if standalone_query_value_pattern
                                                     || standalone_form_value_pattern =>
                                             {
