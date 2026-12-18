@@ -133,3 +133,46 @@ are unchanged, but cross-thread legal execution is appropriate Safety coverage.
 Dedicated Safety and second Reviewer are requested through the Driver. This
 inventory is not a Safety conclusion. Miri cannot execute the native detector
 or PCRE2 FFI; any independent report must state that boundary.
+
+## Actual-main reconciliation (2026-12-18)
+
+Integrated main `dc536386006fdfc4109e6bc54229b15a894605eb`, including #1335
+(request submission) and #1374 (regex count admission). The sole textual conflict
+was the shared Reject-phase gap record: both historical scalar observations and
+upstream partial producer evidence are retained. Relative to that main, `lib.rs`
+adds only body readback/Rustdoc and the late request snapshot correction;
+`variables.rs` adds only empty response scalar presence; the shared body test
+entrypoint adds only the existing body_projection module. The manifest is
+identical to main (its audit example declaration is preserved); Cargo.lock is
+unchanged. Submission state, INBOUND_DATA_ERROR, URLENCODED_ERROR, audit
+serialization and count-admission/evaluator changes remain intact. No producer
+fix is attributed to this PR. The legacy attachment Reject-phase discrepancy
+remains held, not passed; the newer explicit-submission API is a distinct host
+sequence with its own upstream evidence and held exclusions.
+
+### Clarified indirect safety inventory
+
+Project-owned Rust regex methods are **in scope**, not excluded merely because
+they call safe dependency APIs. Legal body scalar subjects flow from variable
+selection through `evaluate::{match_regex_operand,match_regex_operator,
+match_regex}` into `regex::Regex::captures` or `captures_global`; the former calls
+`pcre2::bytes::Regex::captures`, the latter the dependency's `captures_iter`.
+Related project methods `Regex::{is_match,is_match_raw,captures_iter}` pass byte
+subjects to dependency `is_match`/`captures_iter` and are retained in the review
+inventory for composed/public readback usage. Project range collection and error
+propagation are safe Rust; raw PCRE2 calls/ownership are implemented inside the
+third-party dependency. That ownership distinction is not an author Safety
+clearance. Dedicated Safety must state each method's tested boundaries and
+remaining limitations on the exact published head.
+
+The integrated submission route also permits body-driven rules to reach Geo:
+`geo::GeoDatabase::{open,lookup}`, its `Drop::drop`, the lookup
+`std::slice::from_raw_parts` conversion, unsafe extern declarations
+`modsec_geo_{open,lookup,close}`, C bridge functions of those names in
+`geo_abi.c`, and `unsafe impl Send/Sync for GeoDatabase`. These remain indirect
+inventory objects alongside every detector wrapper/extern/C bridge listed
+above. No direct unsafe object/contract or dependency changed. Miri cannot
+execute these native paths. Earlier reports do not automatically clear a new
+head; exact-head independent itemwise conclusions are required. Tests/build,
+example, Clippy and formatting are recorded separately in the PR, not inferred
+from source inspection or historical successes.

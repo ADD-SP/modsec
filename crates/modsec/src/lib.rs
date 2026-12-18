@@ -720,7 +720,9 @@ pub enum Outcome {
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: RuleId },
-    /// A matched `redirect` rule requests that the host use this literal relative path.
+    /// A matched `redirect` requests that the host use this destination.
+    /// Ordinary declarations admit literal relative paths; action updates also
+    /// admit inert absolute destinations and bounded request macros.
     /// The engine does not construct a response or contact/follow the destination.
     ///
     /// ```
@@ -1722,10 +1724,12 @@ enum RuleAction {
     Deny {
         status: u16,
     },
-    /// Request a host-side redirect to a validated literal relative path.
+    /// Request an inert host-side redirect. Ordinary declarations use literal
+    /// relative paths; action updates may expand bounded request macros.
     Redirect {
         path: String,
         status: u16,
+        expand: bool,
     },
     /// Apply a compiled TX setvar expression after a rule matches.
     SetVar {
@@ -2660,6 +2664,7 @@ impl RuleSet {
             request_headers_intervened: false,
             body_processed: false,
             request_body_decision: None,
+            request_body_submission_error: false,
             response_headers_processed: false,
             response_headers_call_count: 0,
             request_headers_call_count: 0,
@@ -5503,6 +5508,7 @@ pub struct Transaction<'s, 'r> {
     request_headers_intervened: bool,
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
+    request_body_submission_error: bool,
     response_headers_processed: bool,
     response_headers_call_count: u64,
     request_headers_call_count: u64,
@@ -5611,6 +5617,18 @@ impl Error for ResponseSegmentError {
             Self::Buffer(error) => Some(error),
         }
     }
+}
+
+/// Result of submitting one complete request-body chunk before phase two.
+/// A rejection is a host decision, not a request to run subsequent phases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RequestBodySubmission {
+    /// Native append success: false for an overflowing ProcessPartial chunk.
+    pub append_succeeded: bool,
+    /// Independent host intervention requested at submission.
+    pub intervention_status: Option<u16>,
+    /// Bytes retained from this complete chunk for subsequent processing.
+    pub retained_len: usize,
 }
 
 /// Result of synchronously submitting one complete borrowed response body.
@@ -6762,7 +6780,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
         native_f_protocol: bool,
-        body_parts: bool,
+        serial_parts: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
         // This initial serializer contract excludes transactions for which the
         // request-header phase already requested host intervention. Audit
@@ -6797,7 +6815,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     | AuditLogPart::F
                     | AuditLogPart::H
                     | AuditLogPart::Z
-            ) && !(body_parts && matches!(p, AuditLogPart::C | AuditLogPart::E))
+            ) && !serial_parts
         }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
@@ -6916,7 +6934,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize supported selected Native Serial sections, including nonempty
-    /// request/response body sections C/E and framing A/Z. Body bytes are emitted
+    /// request/response body sections C/E and framing A/Z. Native D/G/I/J/K
+    /// are emitted as empty framed sections, matching v3.0.17 placeholders.
+    /// Body bytes are emitted
     /// only when selected and attached; empty or absent bodies are omitted. The
     /// legacy text adapter remains separate and keeps its typed unsupported
     /// section contract. Uses this transaction's effective identity, never a
@@ -7007,24 +7027,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let facts = self
             .finalized_audit_record()
             .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::A))?;
-        let has_native_header_sections = facts
-            .sections
-            .iter()
-            .any(|section| matches!(section.part, AuditLogPart::B | AuditLogPart::F));
-        let has_nonempty_body_section = facts.sections.iter().any(|section| {
-            matches!(section.part, AuditLogPart::C | AuditLogPart::E)
-                && if section.part == AuditLogPart::C {
-                    section.request_body.is_some_and(|body| !body.is_empty())
-                } else {
-                    section.response_body.is_some_and(|body| !body.is_empty())
-                }
-        });
-        bytes.extend_from_slice(if has_native_header_sections || has_nonempty_body_section {
-            b"\n"
-        } else {
-            b"\n\n"
-        });
+        bytes.push(b'\n');
+        // Native inserts a separator after the F slot even when F is absent.
+        let mut separated = false;
         for section in &facts.sections {
+            if !separated
+                && matches!(
+                    section.part,
+                    AuditLogPart::G
+                        | AuditLogPart::H
+                        | AuditLogPart::I
+                        | AuditLogPart::J
+                        | AuditLogPart::K
+                        | AuditLogPart::Z
+                )
+            {
+                bytes.push(b'\n');
+                separated = true;
+            }
             if matches!(section.part, AuditLogPart::C | AuditLogPart::E) {
                 let body = if section.part == AuditLogPart::C {
                     section.request_body
@@ -7040,9 +7060,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let marker = match section.part {
                 AuditLogPart::B => b"B".as_slice(),
                 AuditLogPart::C => b"C".as_slice(),
+                AuditLogPart::D => b"D".as_slice(),
                 AuditLogPart::E => b"E".as_slice(),
                 AuditLogPart::F => b"F".as_slice(),
+                AuditLogPart::G => b"G".as_slice(),
                 AuditLogPart::H => b"H".as_slice(),
+                AuditLogPart::I => b"I".as_slice(),
+                AuditLogPart::J => b"J".as_slice(),
+                AuditLogPart::K => b"K".as_slice(),
                 _ => continue,
             };
             bytes.extend_from_slice(b"---");
@@ -7139,32 +7164,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                 }
                 AuditLogPart::H => bytes.extend_from_slice(&self.audit_h_text(identity)),
-                _ => {}
+                _ => {} // Native D/G/I/J/K are framed, empty placeholders.
             }
-            bytes.extend_from_slice(b"\n");
-        }
-        if facts
-            .sections
-            .iter()
-            .rev()
-            .find(|section| section.part != AuditLogPart::Z)
-            .is_some_and(|section| section.part == AuditLogPart::B)
-        {
-            bytes.push(b'\n');
-        }
-        if facts
-            .sections
-            .iter()
-            .rev()
-            .find(|section| match section.part {
-                AuditLogPart::B | AuditLogPart::F | AuditLogPart::H => true,
-                AuditLogPart::C => section.request_body.is_some_and(|body| !body.is_empty()),
-                AuditLogPart::E => section.response_body.is_some_and(|body| !body.is_empty()),
-                _ => false,
-            })
-            .is_some_and(|section| matches!(section.part, AuditLogPart::C | AuditLogPart::E))
-        {
-            bytes.push(b'\n');
+            if section.part != AuditLogPart::F {
+                bytes.push(b'\n');
+            }
         }
         bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
@@ -7385,6 +7389,83 @@ impl<'s, 'r> Transaction<'s, 'r> {
             byte_len: body.len(),
         });
         Ok(())
+    }
+
+    /// Submit one complete borrowed request-body chunk, separating append policy
+    /// from phase-two evaluation. Unlike [`Self::set_request_body`], this applies
+    /// the ordinary size limit immediately. Reject discards the entire chunk;
+    /// ProcessPartial retains the bounded prefix. No rules execute here.
+    ///
+    /// The host must honor `intervention_status`. If it explicitly elects to
+    /// continue, [`Self::process_request_body`] processes the retained bytes and
+    /// preserves INBOUND_DATA_ERROR independently of processor errors. This API
+    /// accepts exactly one chunk, not a streaming sequence. Off mode still applies
+    /// append retention policy but requests no intervention and executes no rules.
+    ///
+    /// # Example
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRequestBodyLimit 3\nSecRequestBodyLimitAction Reject\n")?;
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// let append = tx.submit_request_body(b"pear")?;
+    /// assert_eq!(append.intervention_status, Some(403));
+    /// assert_eq!(append.retained_len, 0);
+    /// // The host should stop here unless it intentionally elects to continue.
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// # Errors
+    /// Returns a typed attachment error if a body is already present, headers have
+    /// not run, or processing has failed or advanced beyond body attachment.
+    pub fn submit_request_body(
+        &mut self,
+        body: &'r [u8],
+    ) -> Result<RequestBodySubmission, TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
+            || self.request_headers_intervened
+            || self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        let policy = self.ruleset.request_body_policy;
+        let exceeds = policy.limit > 0 && body.len() > policy.limit;
+        let partial = policy.action == request_body::BodyLimitAction::ProcessPartial;
+        let retained_len = if exceeds {
+            if partial { policy.limit } else { 0 }
+        } else {
+            body.len()
+        };
+        self.request = self.request.with_request_body(&body[..retained_len]);
+        self.request_body_submission_error = exceeds;
+        self.state.set_inbound_data_error(exceeds);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: retained_len,
+        });
+        Ok(RequestBodySubmission {
+            append_succeeded: !exceeds || !partial,
+            intervention_status: (exceeds && !partial && self.mode == RuleEngineMode::On)
+                .then_some(403),
+            retained_len,
+        })
     }
 
     /// Complete borrowed segments into caller-owned storage and attach them in this
@@ -8415,8 +8496,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
         );
         self.request_body_decision = Some(decision);
-        self.state
-            .set_inbound_data_error(decision.inbound_data_error());
+        self.state.set_inbound_data_error(
+            decision.inbound_data_error() || self.request_body_submission_error,
+        );
         // Native form extraction does not assign a success status. Preserve
         // its present-empty scalar instead of fabricating numeric zero; policy
         // failures still publish an explicit error independently of the processor.

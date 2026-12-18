@@ -6,6 +6,8 @@
 #include <modsecurity/debug_log.h>
 #include <modsecurity/audit_log.h>
 #include <cstdlib>
+#include <fstream>
+#include <algorithm>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -37,7 +39,8 @@ class Debug final : public modsecurity::debug_log::DebugLog {
     void write(int level, const std::string &id, const std::string &uri, const std::string &message) override { text += "["+id+"] ["+uri+"] ["+std::to_string(level)+"] "+message+"\n"; }
 };
 void server_log(void *data, const void *msg) { *static_cast<std::string *>(data) += std::string(static_cast<const char *>(msg))+"\n"; }
-int main() try {
+int main(int argc, char **argv) try {
+    const bool full = argc == 2 && std::string(argv[1]) == "--full-observations";
     auto source_name=unhex(field());
     int n=count(); std::string source; for(int i=0;i<n;++i) source+=unhex(field())+"\n";
     auto method=unhex(field()), uri=unhex(field()), version=unhex(field());
@@ -53,10 +56,27 @@ int main() try {
     std::string logs;
     if(loaded>=0) {
         modsecurity::Transaction tx(&engine,&rules,&logs); int status=200;
+        if(full && !rules.m_auditLog->m_path1.empty()) {
+            std::ofstream clear(rules.m_auditLog->m_path1, std::ios::trunc);
+            if(!clear) throw std::runtime_error("cannot clear audit destination");
+        }
         auto action=[&](const char *phase,int returned,bool poll=true) {
             modsecurity::ModSecurityIntervention it{}; it.status=200;
             bool active=poll && tx.intervention(&it); if(active && it.status) status=it.status;
             std::cout << "stage\t" << phase << "\t" << returned << "\t" << (active?it.status:0) << "\t" << hex(it.url?it.url:"") << "\n";
+            if(full) {
+                std::cout << "intervention\t" << phase << "\t" << (active ? 1 : 0) << "\t" << it.pause << "\t" << it.disruptive << "\t" << hex(it.log ? it.log : "") << "\n";
+                std::cout << "host_body\t" << phase << "\trequest\t" << hex(tx.m_requestBody.str()) << "\n";
+                std::cout << "host_body\t" << phase << "\tresponse\t" << hex(tx.m_responseBody.str()) << "\n";
+                auto observe_headers = [&](const char *side, const modsecurity::AnchoredSetVariable &headers) {
+                    std::vector<std::pair<std::string,std::string>> values;
+                    for(const auto &h : headers) values.emplace_back(h.second->getKey(), h.second->getValue());
+                    std::sort(values.begin(), values.end());
+                    for(const auto &h : values) std::cout << "host_header\t" << phase << "\t" << side << "\t" << hex(h.first) << "\t" << hex(h.second) << "\n";
+                };
+                observe_headers("request",tx.m_variableRequestHeaders);
+                observe_headers("response",tx.m_variableResponseHeaders);
+            }
             if(it.log) logs+=it.log;
             free(it.url); free(it.log);
         };
@@ -79,8 +99,14 @@ int main() try {
     }
     // Upstream getAuditLogContent("") returns empty. No audit destination is
     // admitted by this client; never read a path supplied by arbitrary rules.
-    if (!rules.m_auditLog->m_path1.empty()) throw std::runtime_error("audit destination outside admitted contract");
-    std::cout << "audit\t\n";
+    if (!full && !rules.m_auditLog->m_path1.empty()) throw std::runtime_error("audit destination outside admitted contract");
+    std::string audit;
+    if(full && !rules.m_auditLog->m_path1.empty()) {
+        std::ifstream file(rules.m_auditLog->m_path1, std::ios::binary);
+        if(!file) throw std::runtime_error("cannot read audit destination");
+        audit.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+    }
+    std::cout << "audit\t" << hex(audit) << "\n";
     std::cout << "debug\t" << hex(debug->text) << "\nerror\t" << hex(logs) << "\n";
     return 0;
 } catch(const std::exception &e) { std::cerr << e.what() << "\n"; return 2; }
