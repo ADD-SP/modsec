@@ -6855,10 +6855,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         native_f_protocol: bool,
         serial_parts: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        // This initial serializer contract excludes transactions for which the
-        // request-header phase already requested host intervention. Audit
-        // selection alone does not make an intervened transaction eligible.
-        if self.request_headers_intervened || self.processing_failed {
+        // The legacy text view retains its ordinary-only contract. Native
+        // Serial logging also records intervened transactions once the host has
+        // supplied the selected section facts; intervention is not a failure.
+        if (self.request_headers_intervened && !serial_parts) || self.processing_failed {
             return Ok(None);
         }
         let Some(facts) = self.finalized_audit_record() else {
@@ -7039,10 +7039,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditSerialContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        if self.request_headers_intervened
-            || self.processing_failed
-            || self.finalized_audit_record().is_none()
-        {
+        if self.processing_failed || self.finalized_audit_record().is_none() {
             return Ok(None);
         }
         let Some(identity) = self.correlation_id() else {
