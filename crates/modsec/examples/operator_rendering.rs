@@ -28,7 +28,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with_phase_observer(Host)
         .with_debug_observation_level(DebugObservationLevel::RuleProcessing);
     for method in ["BLOOM", "DRIFT", "BLOOM"] {
-        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/meadow"));
+        let mut tx = rules.transaction(Request::with_uri(
+            method.as_bytes(),
+            if method == "DRIFT" {
+                b"/glade"
+            } else {
+                b"/meadow"
+            },
+        ));
         println!(
             "transaction tx={} method={method}",
             tx.observer_transaction_id()

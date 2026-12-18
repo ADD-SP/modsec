@@ -14,6 +14,8 @@ result=Continue
 debug tx=1 level=4 phase_started:2
 debug tx=1 level=4 operator_execution_started:phase:2:rule:268605:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:5:negated:false
 debug tx=1 level=4 rule_evaluated:phase:2:rule:268605:matched:true
+debug tx=1 level=4 operator_execution_started:phase:2:rule:268606:operator:numeric:Eq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:1:negated:false
+debug tx=1 level=4 rule_evaluated:phase:2:rule:268606:matched:true
 body=Continue
 retained rule=268602 msg=Some("clover")
 retained rule=268603 msg=Some("aster")
@@ -23,16 +25,15 @@ debug tx=2 level=4 rule_execution_started:phase:1:rule:268601:kind:unconditional
 debug tx=2 level=4 operator_execution_started:phase:1:rule:268602:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:5:negated:false
 debug tx=2 level=4 rule_evaluated:phase:1:rule:268602:matched:false
 debug tx=2 level=4 operator_execution_started:phase:1:rule:268603:operator:phrase:target:REQUEST_URI:selection:scalar:operand:literal:configured_bytes:12:negated:false
-debug tx=2 level=4 rule_evaluated:phase:1:rule:268603:matched:true
-log tx=2 phase=1 rule=268603 msg=Some("aster")
-debug tx=2 level=4 message_retained:phase:1:rule:268603:occurrence:0
+debug tx=2 level=4 rule_evaluated:phase:1:rule:268603:matched:false
 debug tx=2 level=4 phase_finished:1
 result=Continue
 debug tx=2 level=4 phase_started:2
 debug tx=2 level=4 operator_execution_started:phase:2:rule:268605:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:5:negated:false
 debug tx=2 level=4 rule_evaluated:phase:2:rule:268605:matched:false
+debug tx=2 level=4 operator_execution_started:phase:2:rule:268606:operator:numeric:Eq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:1:negated:false
+debug tx=2 level=4 rule_evaluated:phase:2:rule:268606:matched:true
 body=Continue
-retained rule=268603 msg=Some("aster")
 transaction tx=3 method=BLOOM
 debug tx=3 level=4 phase_started:1
 debug tx=3 level=4 rule_execution_started:phase:1:rule:268601:kind:unconditional
@@ -49,6 +50,8 @@ result=Continue
 debug tx=3 level=4 phase_started:2
 debug tx=3 level=4 operator_execution_started:phase:2:rule:268605:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:5:negated:false
 debug tx=3 level=4 rule_evaluated:phase:2:rule:268605:matched:true
+debug tx=3 level=4 operator_execution_started:phase:2:rule:268606:operator:numeric:Eq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:1:negated:false
+debug tx=3 level=4 rule_evaluated:phase:2:rule:268606:matched:true
 body=Continue
 retained rule=268602 msg=Some("clover")
 retained rule=268603 msg=Some("aster")

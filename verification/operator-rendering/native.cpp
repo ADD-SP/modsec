@@ -29,7 +29,7 @@ int main(int argc, char **argv) {
         modsecurity::Transaction tx(&engine, &rules, nullptr);
         std::cout << "transaction=" << ++index << " method=" << method << '\n';
         if (tx.processConnection("127.0.0.1", 10000, "127.0.0.1", 80) != 1 ||
-            tx.processURI("/meadow", method, "1.1") != 1) return 2;
+            tx.processURI(std::string(method) == "DRIFT" ? "/glade" : "/meadow", method, "1.1") != 1) return 2;
         const int result = tx.processRequestHeaders();
         std::cout << "body=" << tx.processRequestBody() << '\n';
         std::cout << "result=" << result << '\n';

@@ -1,68 +1,76 @@
-[179755982540.987625] [] [4] Initializing transaction
-[179755982540.987625] [] [4] Transaction context created.
-[179755982540.987625] [] [4] Starting phase CONNECTION. (SecRules 0)
-[179755982540.987625] [] [4] Starting phase URI. (SecRules 0 + 1/2)
-[179755982540.987625] [/meadow] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
-[179755982540.987625] [/meadow] [4] (Rule: 268601) Executing unconditional rule...
-[179755982540.987625] [/meadow] [4] Running [independent] (non-disruptive) action: setvar
-[179755982540.987625] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982540.987625] [/meadow] [4] (Rule: 268602) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
-[179755982540.987625] [/meadow] [4] Rule returned 1.
-[179755982540.987625] [/meadow] [4] Running (non-disruptive) action: tag
-[179755982540.987625] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982540.987625] [/meadow] [4] (Rule: 268603) Executing operator "Pm" with param "meadow arbor" against REQUEST_URI.
-[179755982540.987625] [/meadow] [4] Rule returned 1.
-[179755982540.987625] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982540.987625] [/meadow] [4] (Rule: 268604) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
-[179755982540.987625] [/meadow] [4] Rule returned 1.
-[179755982540.987625] [/meadow] [4] Executing chained rule.
-[179755982540.987625] [/meadow] [4] (Rule: 0) Executing operator "StrEq" with param "/meadow" against REQUEST_URI.
-[179755982540.987625] [/meadow] [4] Rule returned 1.
-[179755982540.987625] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982540.987625] [/meadow] [4] Starting phase REQUEST_BODY. (SecRules 2)
-[179755982540.987625] [/meadow] [4] (Rule: 268605) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
-[179755982540.987625] [/meadow] [4] Rule returned 1.
-[179755982540.987625] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982555.522119] [] [4] Initializing transaction
-[179755982555.522119] [] [4] Transaction context created.
-[179755982555.522119] [] [4] Starting phase CONNECTION. (SecRules 0)
-[179755982555.522119] [] [4] Starting phase URI. (SecRules 0 + 1/2)
-[179755982555.522119] [/meadow] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
-[179755982555.522119] [/meadow] [4] (Rule: 268601) Executing unconditional rule...
-[179755982555.522119] [/meadow] [4] Running [independent] (non-disruptive) action: setvar
-[179755982555.522119] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982555.522119] [/meadow] [4] (Rule: 268602) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
-[179755982555.522119] [/meadow] [4] Rule returned 0.
-[179755982555.522119] [/meadow] [4] (Rule: 268603) Executing operator "Pm" with param "meadow arbor" against REQUEST_URI.
-[179755982555.522119] [/meadow] [4] Rule returned 1.
-[179755982555.522119] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982555.522119] [/meadow] [4] (Rule: 268604) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
-[179755982555.522119] [/meadow] [4] Rule returned 0.
-[179755982555.522119] [/meadow] [4] Starting phase REQUEST_BODY. (SecRules 2)
-[179755982555.522119] [/meadow] [4] (Rule: 268605) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
-[179755982555.522119] [/meadow] [4] Rule returned 0.
-[179755982546.972037] [] [4] Initializing transaction
-[179755982546.972037] [] [4] Transaction context created.
-[179755982546.972037] [] [4] Starting phase CONNECTION. (SecRules 0)
-[179755982546.972037] [] [4] Starting phase URI. (SecRules 0 + 1/2)
-[179755982546.972037] [/meadow] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
-[179755982546.972037] [/meadow] [4] (Rule: 268601) Executing unconditional rule...
-[179755982546.972037] [/meadow] [4] Running [independent] (non-disruptive) action: setvar
-[179755982546.972037] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982546.972037] [/meadow] [4] (Rule: 268602) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
-[179755982546.972037] [/meadow] [4] Rule returned 1.
-[179755982546.972037] [/meadow] [4] Running (non-disruptive) action: tag
-[179755982546.972037] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982546.972037] [/meadow] [4] (Rule: 268603) Executing operator "Pm" with param "meadow arbor" against REQUEST_URI.
-[179755982546.972037] [/meadow] [4] Rule returned 1.
-[179755982546.972037] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982546.972037] [/meadow] [4] (Rule: 268604) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
-[179755982546.972037] [/meadow] [4] Rule returned 1.
-[179755982546.972037] [/meadow] [4] Executing chained rule.
-[179755982546.972037] [/meadow] [4] (Rule: 0) Executing operator "StrEq" with param "/meadow" against REQUEST_URI.
-[179755982546.972037] [/meadow] [4] Rule returned 1.
-[179755982546.972037] [/meadow] [4] Running (disruptive)     action: pass.
-[179755982546.972037] [/meadow] [4] Starting phase REQUEST_BODY. (SecRules 2)
-[179755982546.972037] [/meadow] [4] (Rule: 268605) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
-[179755982546.972037] [/meadow] [4] Rule returned 1.
-[179755982546.972037] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015199.950977] [] [4] Initializing transaction
+[179756015199.950977] [] [4] Transaction context created.
+[179756015199.950977] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179756015199.950977] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179756015199.950977] [/meadow] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179756015199.950977] [/meadow] [4] (Rule: 268601) Executing unconditional rule...
+[179756015199.950977] [/meadow] [4] Running [independent] (non-disruptive) action: setvar
+[179756015199.950977] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015199.950977] [/meadow] [4] (Rule: 268602) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015199.950977] [/meadow] [4] Rule returned 1.
+[179756015199.950977] [/meadow] [4] Running (non-disruptive) action: tag
+[179756015199.950977] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015199.950977] [/meadow] [4] (Rule: 268603) Executing operator "Pm" with param "meadow arbor" against REQUEST_URI.
+[179756015199.950977] [/meadow] [4] Rule returned 1.
+[179756015199.950977] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015199.950977] [/meadow] [4] (Rule: 268604) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015199.950977] [/meadow] [4] Rule returned 1.
+[179756015199.950977] [/meadow] [4] Executing chained rule.
+[179756015199.950977] [/meadow] [4] (Rule: 0) Executing operator "StrEq" with param "/meadow" against REQUEST_URI.
+[179756015199.950977] [/meadow] [4] Rule returned 1.
+[179756015199.950977] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015199.950977] [/meadow] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[179756015199.950977] [/meadow] [4] (Rule: 268605) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015199.950977] [/meadow] [4] Rule returned 1.
+[179756015199.950977] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015199.950977] [/meadow] [4] (Rule: 268606) Executing operator "Eq" with param "0" against REQUEST_METHOD.
+[179756015199.950977] [/meadow] [4] Rule returned 1.
+[179756015199.950977] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015133.038230] [] [4] Initializing transaction
+[179756015133.038230] [] [4] Transaction context created.
+[179756015133.038230] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179756015133.038230] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179756015133.038230] [/glade] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179756015133.038230] [/glade] [4] (Rule: 268601) Executing unconditional rule...
+[179756015133.038230] [/glade] [4] Running [independent] (non-disruptive) action: setvar
+[179756015133.038230] [/glade] [4] Running (disruptive)     action: pass.
+[179756015133.038230] [/glade] [4] (Rule: 268602) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015133.038230] [/glade] [4] Rule returned 0.
+[179756015133.038230] [/glade] [4] (Rule: 268603) Executing operator "Pm" with param "meadow arbor" against REQUEST_URI.
+[179756015133.038230] [/glade] [4] Rule returned 0.
+[179756015133.038230] [/glade] [4] (Rule: 268604) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015133.038230] [/glade] [4] Rule returned 0.
+[179756015133.038230] [/glade] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[179756015133.038230] [/glade] [4] (Rule: 268605) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015133.038230] [/glade] [4] Rule returned 0.
+[179756015133.038230] [/glade] [4] (Rule: 268606) Executing operator "Eq" with param "0" against REQUEST_METHOD.
+[179756015133.038230] [/glade] [4] Rule returned 1.
+[179756015133.038230] [/glade] [4] Running (disruptive)     action: pass.
+[179756015146.312070] [] [4] Initializing transaction
+[179756015146.312070] [] [4] Transaction context created.
+[179756015146.312070] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179756015146.312070] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179756015146.312070] [/meadow] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179756015146.312070] [/meadow] [4] (Rule: 268601) Executing unconditional rule...
+[179756015146.312070] [/meadow] [4] Running [independent] (non-disruptive) action: setvar
+[179756015146.312070] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015146.312070] [/meadow] [4] (Rule: 268602) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015146.312070] [/meadow] [4] Rule returned 1.
+[179756015146.312070] [/meadow] [4] Running (non-disruptive) action: tag
+[179756015146.312070] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015146.312070] [/meadow] [4] (Rule: 268603) Executing operator "Pm" with param "meadow arbor" against REQUEST_URI.
+[179756015146.312070] [/meadow] [4] Rule returned 1.
+[179756015146.312070] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015146.312070] [/meadow] [4] (Rule: 268604) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015146.312070] [/meadow] [4] Rule returned 1.
+[179756015146.312070] [/meadow] [4] Executing chained rule.
+[179756015146.312070] [/meadow] [4] (Rule: 0) Executing operator "StrEq" with param "/meadow" against REQUEST_URI.
+[179756015146.312070] [/meadow] [4] Rule returned 1.
+[179756015146.312070] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015146.312070] [/meadow] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[179756015146.312070] [/meadow] [4] (Rule: 268605) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015146.312070] [/meadow] [4] Rule returned 1.
+[179756015146.312070] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015146.312070] [/meadow] [4] (Rule: 268606) Executing operator "Eq" with param "0" against REQUEST_METHOD.
+[179756015146.312070] [/meadow] [4] Rule returned 1.
+[179756015146.312070] [/meadow] [4] Running (disruptive)     action: pass.

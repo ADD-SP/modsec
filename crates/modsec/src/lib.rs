@@ -804,7 +804,8 @@ pub enum DebugObservationLevel {
 /// chain members. They never carry subject values or expanded labels.
 /// Matching `operator_result` records carry the actual completed condition result;
 /// an evaluation error produces no fabricated result. Chain members use their own
-/// rule ID (zero when absent) and a zero-based member position.
+/// compiled rule association and a zero-based member position (an unnumbered
+/// native child is associated with its starter ID here).
 /// Entry precedes resolution, including empty selection; it is not a per-value call trace.
 #[derive(Debug, Clone, Copy)]
 pub struct DebugObservation<'a> {
