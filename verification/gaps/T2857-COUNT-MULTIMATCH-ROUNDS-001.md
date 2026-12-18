@@ -24,7 +24,8 @@
   deduplication also suppressed a non-adjacent return to an earlier subject.
 - Repair reuses the existing standalone successful-round dispatcher, collecting
   owned capture/subject pairs per success and applying negation per operator
-  invocation. Adjacent unchanged transformations do not add invocations.
+  invocation. Byte-preserving case transforms do not add invocations; length always applies,
+  including equal input/output bytes.
 - Scope: already-admitted standalone ARGS_GET/ARGS_POST count conditions.
   Ordinary TX setvar/log/capture and built-in transforms are tested. No load
   admission change; chains, updated targets (#1381), other count families and

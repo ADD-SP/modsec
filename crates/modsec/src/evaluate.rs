@@ -3946,11 +3946,34 @@ pub(super) fn request_headers(
                             ]
                         };
                         if multi_match && !chain_member {
-                            // Native does not invoke the operator again when an
-                            // applied transformation leaves the subject unchanged.
-                            // Only adjacent equality suppresses a round: returning
-                            // to an earlier value after a change is a new round.
-                            rounds.dedup();
+                            use crate::transformations::PreparedTransformation::BuiltIn;
+                            // t:none discards preceding transformations. Native
+                            // length reports an applied transformation even when
+                            // its decimal output equals its input (e.g. "1").
+                            // Byte-preserving case/trim transforms do not do so.
+                            let start = transformations
+                                .iter()
+                                .rposition(|item| {
+                                    matches!(item, BuiltIn(crate::Transformation::None))
+                                })
+                                .map_or(0, |index| index + 1);
+                            let mut previous = bytes.as_slice();
+                            let mut applied = Vec::with_capacity(rounds.len());
+                            applied.push(bytes.clone());
+                            for (subject, transformation) in
+                                rounds.iter().skip(1).zip(&transformations[start..])
+                            {
+                                if subject != previous
+                                    || matches!(
+                                        transformation,
+                                        BuiltIn(crate::Transformation::Length)
+                                    )
+                                {
+                                    applied.push(subject.clone());
+                                }
+                                previous = subject;
+                            }
+                            rounds = applied;
                         }
                         let rhs = state.expand_operator_operand_with_request(
                             parameter.as_bytes(),

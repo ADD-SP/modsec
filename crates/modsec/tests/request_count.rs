@@ -2190,6 +2190,7 @@ mod standalone_count_rounds {
         #[derive(Debug)]
         struct Logs(Arc<Mutex<Vec<String>>>);
         impl modsec::Observer for Logs {
+            fn on_phase(&self, _: modsec::PhaseEvent) {}
             fn on_message_with_metadata(
                 &self,
                 event: modsec::MessageObservation<'_>,
@@ -2211,7 +2212,7 @@ mod standalone_count_rounds {
             .unwrap()
             .with_phase_observer(Logs(logs.clone()));
         for (uri, expected) in [
-            (&b"/?mango=a"[..], vec!["1|1|1"]),
+            (&b"/?mango=a"[..], vec!["1|1|1", "1|1|1"]),
             (&b"/?mango=a&mango=b"[..], vec!["2|2|2", "1|1|1"]),
         ] {
             logs.lock().unwrap().clear();
