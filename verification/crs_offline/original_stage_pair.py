@@ -459,8 +459,14 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                 and source_provenance.get("manifest_file_count", 0) > 0)
             if not provenance_verified:
                 holds.append("crs_source_tree_provenance_unverified")
-            if (detail["identity"].get("sha256") != pair["source"].get("sha256")
-                    or detail["identity"].get("path") != pair["source"].get("path")):
+            # The paired runner reports source identity per execution record;
+            # there is no top-level ``source`` object. Bind the materialized
+            # stage to that record rather than consulting a nonexistent field.
+            pair_identity = pair["records"][index].get("identity", {})
+            if (detail["identity"].get("sha256") != pair_identity.get("sha256")
+                    or detail["identity"].get("path") != pair_identity.get("path")
+                    or detail["identity"].get("ordinal") != pair_identity.get("ordinal")
+                    or detail["identity"].get("stage_ordinal") != pair_identity.get("stage_ordinal")):
                 holds.append("selected_original_file_identity_not_bound_to_pair")
             comparisons = ["engine_stage_vs_explicit_rust_ordered_ids",
                            "all_six_phase_returns", "ordered_stored_rule_message_snapshots"]
