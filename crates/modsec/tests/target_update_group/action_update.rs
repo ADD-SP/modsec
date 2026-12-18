@@ -1758,3 +1758,150 @@ fn canceled_redirect_audit_only_marker_uses_retained_occurrence_index() {
     let visibility: Vec<_> = tx.message_visibility().map(|(_, v)| v.server_log).collect();
     assert_eq!(visibility, [false, true]);
 }
+
+#[test]
+fn active_redirect_retains_expanded_message_before_returning_intervention() {
+    use modsec::{LogDeliveryObservation, Observer, Outcome, PhaseEvent, RuleMessageDecision};
+    use std::sync::{Arc, Mutex};
+    #[derive(Clone, Debug, Default)]
+    struct Deliveries(Arc<Mutex<Vec<u64>>>);
+    impl Observer for Deliveries {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+            self.0.lock().unwrap().push(event.rule_id);
+        }
+    }
+    for (updates, status, fruit, path) in [
+        ("pass,redirect:'/fruit/pear'", 418, "pear", "/fruit/pear"),
+        (
+            "redirect:'/fruit/apple',pass,redirect:'/fruit/pear'",
+            418,
+            "pear",
+            "/fruit/pear",
+        ),
+        (
+            "setvar:TX.fruit=apple,pass,redirect:'/fruit/%{REQUEST_METHOD}'",
+            418,
+            "apple",
+            "/fruit/GET",
+        ),
+        ("", 307, "pear", "/fruit/pear"),
+    ] {
+        for log in ["log", "nolog,auditlog", "nolog,noauditlog"] {
+            let capture = Deliveries::default();
+            let action = if updates.is_empty() {
+                "redirect:'/fruit/pear',status:307"
+            } else {
+                "deny,status:418"
+            };
+            let update = if updates.is_empty() {
+                String::new()
+            } else {
+                format!("SecRuleUpdateActionById 288601 \"{updates}\"\n")
+            };
+            let source = format!(
+                concat!(
+                    "SecRuleEngine On\n",
+                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:288601,phase:1,{action},{log},msg:'fruit-%{{TX.fruit}}',logdata:'value=%{{TX.fruit}}',tag:'tag-%{{TX.fruit}}',severity:NOTICE,rev:'7',ver:'fruit-v1',setvar:TX.fruit=pear\"\n",
+                    "{update}",
+                    "SecAction \"id:288602,phase:1,pass,log,msg:'after-%{{TX.fruit}}'\"\n",
+                ),
+                action = action,
+                log = log,
+                update = update
+            );
+            let rules = Engine
+                .load(&source)
+                .unwrap()
+                .with_phase_observer(capture.clone());
+            // Reuse the same immutable rules across intervening nonmatches.
+            for method in ["GET", "POST", "GET"] {
+                capture.0.lock().unwrap().clear();
+                let mut tx = rules.transaction(Request::new(method));
+                let outcome = tx.process_request_headers().unwrap();
+                if method == "POST" {
+                    assert_eq!(outcome, Outcome::Continue);
+                    assert_eq!(tx.retained_messages().len(), 1);
+                    assert_eq!(tx.retained_messages()[0].message.as_deref(), Some("after-"));
+                    assert_eq!(*capture.0.lock().unwrap(), [288602]);
+                    continue;
+                }
+                assert_eq!(
+                    outcome,
+                    Outcome::Redirect {
+                        status,
+                        rule_id: 288601,
+                        path: path.into()
+                    }
+                );
+                assert!(capture.0.lock().unwrap().is_empty());
+                if log == "nolog,noauditlog" {
+                    assert!(tx.retained_messages().is_empty());
+                    assert!(tx.messages().is_empty());
+                    continue;
+                }
+                assert_eq!(tx.retained_messages().len(), 1);
+                let m = &tx.retained_messages()[0];
+                assert_eq!(
+                    m.message.as_deref(),
+                    Some(format!("fruit-{fruit}").as_str())
+                );
+                assert_eq!(
+                    m.logdata.as_deref(),
+                    Some(format!("value={fruit}").as_str())
+                );
+                assert_eq!(m.tags, [format!("tag-{fruit}")]);
+                assert_eq!(m.revision.as_deref(), Some("7"));
+                assert_eq!(m.version.as_deref(), Some("fruit-v1"));
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+                assert_eq!(tx.retained_message_is_disruptive(1), None);
+                assert!(!tx.message_visibility().next().unwrap().1.server_log);
+                if log == "log" {
+                    assert_eq!(tx.messages().len(), 1);
+                    assert_eq!(
+                        tx.message_contexts()[0].decision,
+                        RuleMessageDecision::Redirect
+                    );
+                    assert_eq!(tx.message_contexts()[0].status, Some(status));
+                } else {
+                    assert!(tx.messages().is_empty());
+                    assert!(tx.message_contexts().is_empty());
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn active_redirect_detection_only_retains_ordinary_records_and_continues() {
+    use modsec::{Outcome, RuleMessageDecision};
+    let rules = Engine.load(concat!(
+        "SecRuleEngine DetectionOnly\n",
+        "SecRuleUpdateActionById 288611 \"pass,redirect:'/fruit/pear'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:288611,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',setvar:TX.fruit=pear\"\n",
+        "SecAction \"id:288612,phase:1,pass,log,msg:'after-%{TX.fruit}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.retained_messages().len(), 2);
+    assert_eq!(
+        tx.retained_messages()[0].message.as_deref(),
+        Some("fruit-pear")
+    );
+    assert_eq!(
+        tx.retained_messages()[1].message.as_deref(),
+        Some("after-pear")
+    );
+    for i in 0..2 {
+        assert_eq!(tx.retained_message_is_disruptive(i), Some(false));
+        assert_eq!(
+            tx.message_contexts()[i].decision,
+            RuleMessageDecision::Ordinary
+        );
+        assert_eq!(tx.message_contexts()[i].status, None);
+    }
+    assert!(
+        tx.message_visibility()
+            .all(|(_, visibility)| visibility.server_log)
+    );
+}
