@@ -1,7 +1,7 @@
 # AUDIT-CONCURRENT-TYPE-001: concurrent audit log type rejected
 
 - **Category:** load acceptance / audit configuration behavior.
-- **Status:** Open; Rust now accepts both supported routing modes and exposes the selected typed mode to the caller-provided audit sink. It does not implement concurrent storage or create directories.
+- **Status:** Open; Rust now accepts both supported routing modes and exposes the selected typed mode to the caller-provided audit sink. Host-owned opt-in storage is now partially implemented (see increments below); native automatic persistence remains unsupported.
 - **Found on:** native v3.0.17 comparison at `d44512311803d51171f63cef1c68d325dae4e5e6`; comparison comment #7722035779.
 - **Input:** `SecRuleEngine On\nSecAuditLogType Concurrent\n` (with a synthetic local destination only in destination-enabled tests).
 - **Native:** public `RulesSet::load` accepts Concurrent; Rust `Engine::load` rejected it as unsupported.
@@ -37,3 +37,16 @@
 - **Permanent coverage:** `audit_harness::concurrent`,
   `concurrent_audit::tests::index_failure_retains_record_and_stops_later_writes`,
   and `examples/concurrent_audit_garden.rs`. Independent closure is not asserted.
+
+
+## T-2701 residual investigation
+
+T-2691 independent integration at c55a45ed62fbd589c927dbda9f6dbe2d0707fcea
+confirmed 27 bounded adapted controls while retaining two residuals. Ordinary
+SecAuditLogStorageDir load admission/validation and retained metadata are now
+implemented, without granting rule-controlled filesystem access. Runtime ownership
+remains open as AUDIT-STORAGE-DIRECTIVE-001. Native HTTP index metadata remains
+open as AUDIT-HTTP-INDEX-001, with exact missing fields, interface blocker and
+focused implementation/verification scope. See
+verification/audit-storage-residuals/REPORT.md for source, receipts and shared
+evidence IDs. Do not close the parent gap on this partial delivery.

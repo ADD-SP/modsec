@@ -200,7 +200,7 @@ peg::parser! {
         rule recommended_directive() =
             // PEG ordered choice commits to the first successful literal. Put
             // longer keywords first so a shared prefix cannot steal a token.
-            "SecAuditLogRelevantStatus" / "SecDebugLogLevel" / "SecDebugLog" / "SecRequestBodyJsonDepthLimit" /
+            "SecAuditLogStorageDir" / "SecAuditLogRelevantStatus" / "SecDebugLogLevel" / "SecDebugLog" / "SecRequestBodyJsonDepthLimit" /
             "SecRuleUpdateTargetByTag" / "SecRuleUpdateTargetById" / "SecRuleUpdateTargetByMsg" /
             "SecRuleRemoveByTag" / "SecRuleRemoveByMsg" /
             "SecRuleRemoveById" /
@@ -422,6 +422,7 @@ pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
         "SecDebugLogLevel",
         "SecDebugLog",
         "SecWebAppId",
+        "SecAuditLogStorageDir",
         "SecRequestBodyAccess",
         "SecRequestBodyLimit",
         "SecRequestBodyNoFilesLimit",

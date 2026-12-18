@@ -176,3 +176,73 @@ fn serial_dispatch_uses_native_policy_not_a_mandatory_rule_match() {
     );
     assert_eq!(sink.records.len(), 2);
 }
+
+#[test]
+fn storage_directory_native_load_matrix_and_metadata_are_isolated() {
+    // Public native load receipts: verification/audit-storage-residuals/native-load.txt.
+    for (operand, expected) in [
+        ("garden", "garden"),
+        ("\"garden path\"", "garden path"),
+        ("garden path", "garden path"),
+        (
+            "./Garden_01-(pear):*\\branch",
+            "./Garden_01-(pear):*\\branch",
+        ),
+        ("garden # pear", "garden"),
+        ("\" \"", " "),
+        ("\" garden \"", " garden "),
+    ] {
+        for keyword in ["SecAuditLogStorageDir", "secauditlogstoragedir"] {
+            let rules = Engine.load(&format!("{keyword} {operand}\n")).unwrap();
+            assert_eq!(rules.audit_storage_dir(), Some(expected));
+            assert!(rules.audit_destination().is_none());
+        }
+    }
+    for operand in [
+        "",
+        "\"\"",
+        "garden?",
+        "garden+pear",
+        "'garden'",
+        "\"garden",
+        "garden\"",
+        "\"garden\" pear",
+        "garden\tpear",
+        "\"garden#pear\"",
+    ] {
+        assert!(
+            Engine
+                .load(&format!("SecAuditLogStorageDir {operand}\n"))
+                .is_err(),
+            "{operand:?}"
+        );
+    }
+    let rules = Engine
+        .load(concat!(
+            "SecAuditLogStorageDir garden\n",
+            "SecAuditLogStorageDir pear\nSecAuditLog fruit\n",
+            "SecAuditLogType Concurrent\n"
+        ))
+        .unwrap();
+    assert_eq!(rules.audit_storage_dir(), Some("pear"));
+    assert_eq!(rules.audit_destination().unwrap().path, "fruit");
+    assert!(Engine.load("").unwrap().audit_storage_dir().is_none());
+}
+
+#[test]
+fn storage_directory_does_not_authorize_or_change_host_dispatch() {
+    let rules = Engine
+        .load(concat!(
+            "SecAuditEngine On\nSecAuditLogType Concurrent\n",
+            "SecAuditLogStorageDir synthetic garden\nSecAuditLog fruit\n"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    let mut sink = MemorySink::default();
+    assert_eq!(tx.dispatch_audit_record(b"pear", &mut sink), None);
+    tx.process_logging().unwrap();
+    assert_eq!(tx.dispatch_audit_record(b"pear", &mut sink), Some(Ok(())));
+    assert_eq!(sink.records.len(), 1);
+    assert_eq!(sink.records[0].0, *rules.audit_destination().unwrap());
+    assert_eq!(sink.records[0].1, b"pear");
+}

@@ -2087,6 +2087,7 @@ pub struct RuleSet {
     audit_log_parts: Vec<AuditLogPart>,
     audit_log_format: AuditLogFormat,
     audit_destination: Option<AuditDestination>,
+    audit_storage_dir: Option<String>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
@@ -2476,6 +2477,15 @@ impl RuleSet {
     /// Selected audit destination; metadata only, never opened by the engine.
     pub fn audit_destination(&self) -> Option<&AuditDestination> {
         self.audit_destination.as_ref()
+    }
+
+    /// Effective `SecAuditLogStorageDir` label, or `None` when omitted.
+    ///
+    /// This is retained configuration metadata, not filesystem authorization.
+    /// The engine never opens this path. Hosts must explicitly create and own
+    /// their storage adapter; native automatic persistence remains unsupported.
+    pub fn audit_storage_dir(&self) -> Option<&str> {
+        self.audit_storage_dir.as_deref()
     }
 
     /// Effective audit serialization format, including when no destination is configured.
@@ -3797,6 +3807,7 @@ impl Engine {
         let mut audit_log_type = AuditLogType::Serial;
         let mut audit_log_format = AuditLogFormat::Native;
         let mut audit_log_path: Option<String> = None;
+        let mut audit_storage_dir = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
                 LoadError::configuration(1, format!("invalid default audit status regex: {error}"))
@@ -4148,6 +4159,39 @@ impl Engine {
                                 ));
                             }
                         }
+                        continue;
+                    }
+                    "SecAuditLogStorageDir" => {
+                        // v3.0.17 CONFIG_VALUE_PATH, not an arbitrary string or
+                        // a filesystem existence check. Quotes enclose one path;
+                        // unquoted spaces are part of that path.
+                        let body = directive.body.trim();
+                        let path = if let Some(quoted) = body.strip_prefix('"') {
+                            let Some(end) = quoted.find('"') else {
+                                return Err(LoadError::new(
+                                    line,
+                                    "unterminated audit storage directory",
+                                ));
+                            };
+                            let tail = quoted[end + 1..].trim_start();
+                            if !tail.is_empty() && !tail.starts_with('#') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "trailing audit storage directory operand",
+                                ));
+                            }
+                            &quoted[..end]
+                        } else {
+                            body.split('#').next().unwrap_or("").trim_end()
+                        };
+                        if path.is_empty()
+                            || !path
+                                .bytes()
+                                .all(|c| c.is_ascii_alphanumeric() || b"_/.*: \\()-".contains(&c))
+                        {
+                            return Err(LoadError::new(line, "invalid audit storage directory"));
+                        }
+                        audit_storage_dir = Some(path.to_owned());
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditLog") => {
@@ -4839,6 +4883,7 @@ impl Engine {
             audit_log_parts,
             audit_log_format,
             audit_destination,
+            audit_storage_dir,
             audit_relevant_status,
             rules: compiled.rules,
             debug_removed_rules: compiled.debug_removed_rules,

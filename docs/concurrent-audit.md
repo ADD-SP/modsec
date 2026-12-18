@@ -59,7 +59,7 @@ Native v3.0.17 produces per-transaction files in the same date/minute/second-ID
 hierarchy and indexes their paths, lengths and MD5. This partial adapter delivers
 that meaningful storage capability but uses a deliberately smaller index schema,
 explicit host timestamps/IDs, fresh-root ownership and exclusive creation. Native
-repeated-ID append behavior, native full HTTP index fields, `SecAuditLogStorageDir`,
+repeated-ID append behavior, native full HTTP index fields, automatic configured storage,
 secondary indexes and storage permission directives remain unsupported. Record
 serialization retains its existing section/format limitations. Do not infer full
 native Concurrent compatibility from typed routing or from this adapter.
@@ -68,3 +68,12 @@ The evidence and fresh ordinary apple/pear public-API comparison are in
 `verification/concurrent-audit-storage/REPORT.md`; independent confirmation remains
 pending. Regression tests cover host opt-in, selection/lifecycle, bounded eight-thread
 use, exact bytes/index metadata, boundary IDs, duplicate creation and index errors.
+
+
+`SecAuditLogStorageDir` is accepted with native ordinary path validation and
+retained by `RuleSet::audit_storage_dir()` (last value wins, None if absent).
+It does not open/create any path, alter the opaque destination token, or bind the
+store automatically. The host still explicitly chooses a private root in
+`ConcurrentAuditStore::create`; accepting configuration is not authorization.
+Runtime and HTTP-index differences are tracked in AUDIT-STORAGE-DIRECTIVE-001 and
+AUDIT-HTTP-INDEX-001; see `verification/audit-storage-residuals/REPORT.md`.

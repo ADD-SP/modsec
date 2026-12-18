@@ -48,10 +48,20 @@ cargo run -p modsec --example concurrent_audit_garden --locked
 原生 v3.0.17 按相同的日期/分钟/秒-ID 层级生成逐事务文件，并索引路径、长度及 MD5。
 本部分实现提供这一有意义的存储能力，但采用较小的索引结构、显式宿主时间/ID、
 全新根目录所有权和排他创建。不支持原生重复 ID 的追加行为、完整 HTTP 索引字段、
-`SecAuditLogStorageDir`、第二索引或存储权限指令。记录序列化仍受现有分节/格式限制。
+自动配置存储、第二索引或存储权限指令。记录序列化仍受现有分节/格式限制。
 不能把类型化路由或本适配器视为完整的原生 Concurrent 兼容支持。
 
 证据及通过公开 API 执行的新鲜普通 apple/pear 对照位于
 `verification/concurrent-audit-storage/REPORT.md`；独立确认仍待完成。
 回归覆盖宿主显式启用、选择/生命周期、有限八线程使用、精确字节/索引元数据、
 ID 边界、重复创建及索引错误。
+
+
+`SecAuditLogStorageDir` 现在按原生普通路径语法验证并接受，通过
+`RuleSet::audit_storage_dir()` 保留（最后值生效；缺省为 None）。
+它不会打开或创建路径、改变不透明目标令牌或自动绑定存储。
+宿主仍通过 `ConcurrentAuditStore::create` 显式选择私有根目录；
+接受配置并不授予文件系统访问权限。
+运行时和 HTTP 索引差异由 AUDIT-STORAGE-DIRECTIVE-001 和
+AUDIT-HTTP-INDEX-001 跟踪；参见
+`verification/audit-storage-residuals/REPORT.md`。
