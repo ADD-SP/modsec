@@ -2797,6 +2797,7 @@ impl RuleSet {
             logging_call_count: 0,
             processing_failed: false,
             ip_collection_key: None,
+            ip_collection_display_key: None,
             resource_collection_key: None,
             global_collection_key: None,
             state,
@@ -5763,6 +5764,7 @@ pub struct Transaction<'s, 'r> {
     logging_call_count: u64,
     processing_failed: bool,
     ip_collection_key: Option<String>,
+    ip_collection_display_key: Option<String>,
     /// Transaction-local RESOURCE key selected by initcol.
     resource_collection_key: Option<String>,
     /// Transaction-local GLOBAL collection key, retained between phases.
@@ -6541,7 +6543,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
     /// The transaction-local IP collection key selected by `initcol:ip=...`.
     pub fn ip_collection_key(&self) -> Option<&str> {
-        self.ip_collection_key.as_deref()
+        self.ip_collection_display_key.as_deref()
     }
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
@@ -8682,6 +8684,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets,
             &mut self.ip_collection_key,
+            &mut self.ip_collection_display_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
             &mut self.request_body_processor,
@@ -8851,6 +8854,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets,
             &mut self.ip_collection_key,
+            &mut self.ip_collection_display_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
             &mut self.request_body_processor,
@@ -10284,6 +10288,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets,
             &mut self.ip_collection_key,
+            &mut self.ip_collection_display_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
             &mut self.request_body_processor,
