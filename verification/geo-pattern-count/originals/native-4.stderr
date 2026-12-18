@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+Rules error. File: geo-configured. Line: 4. Column: 196. Expecting a variable, got:  :  POSTAL_CODE)$/ "@streq Recife" "id:279302,phase:2,deny,status:409,msg:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.name=%{MATCHED_VAR_NAME},setvar:tx.value=%{MATCHED_VAR}"
