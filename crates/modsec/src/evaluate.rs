@@ -1165,7 +1165,8 @@ pub(super) fn request_headers(
                                     && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')));
                 // Appending an ordinary query member does not change how the
                 // original name-pattern selector groups its own successful values.
-                // Added selectors keep their independent declaration-order suffix.
+                // Query-only ARGS uses the same dictionary as ARGS_GET.
+                // Added literal or pattern selectors keep their declaration-order suffix.
                 let updated_query_value_pattern = phase == 1
                     && request.form_arguments().is_none()
                     && !is_chain
@@ -1175,12 +1176,9 @@ pub(super) fn request_headers(
                     if !updated_target_indices.is_empty()
                         && selectors.iter().enumerate().filter(|(index, _)| !updated_target_indices.contains(index)).count() == 1
                         && selectors.iter().enumerate().all(|(index, selector)| selector.split_once(':').is_some_and(|(family, key)|
-                            family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                                && (if updated_target_indices.contains(&index) {
-                                    !key.starts_with('/') && !key.ends_with('/')
-                                } else {
-                                    key.len() >= 2 && key.starts_with('/') && key.ends_with('/')
-                                }))));
+                            (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS")) && !key.is_empty()
+                                && (updated_target_indices.contains(&index)
+                                    || (key.len() >= 2 && key.starts_with('/') && key.ends_with('/'))))));
                 let query_value_pattern_effects =
                     standalone_query_value_pattern || updated_query_value_pattern;
                 // Ordinary keyed query rules, optionally unioned with the scalar
@@ -2394,8 +2392,10 @@ pub(super) fn request_headers(
                                             Some(key)
                                                 if standalone_query_value_pattern
                                                     || standalone_form_value_pattern
-                                                    // An original query pattern keeps its physical
-                                                    // key even when target updates append selectors.
+                                                    // Query-only ARGS patterns, including appended
+                                                    // patterns, retain their borrowed physical key.
+                                                    // Original ARGS_GET patterns share this path;
+                                                    // ByMsg additions have their own provenance.
                                                     // Project metadata only; do not change candidate
                                                     // selection, scheduling, counts or captures.
                                                     || (phase == 1
@@ -2403,9 +2403,11 @@ pub(super) fn request_headers(
                                                         && !multi_match
                                                         && !*negated
                                                         && !updated_target_indices.is_empty()
-                                                        && !updated_target_indices.contains(&selector_index)
                                                         && selector.split_once(':').is_some_and(|(family, key)|
-                                                            family.eq_ignore_ascii_case("ARGS_GET")
+                                                            ((family.eq_ignore_ascii_case("ARGS_GET")
+                                                                && !updated_target_indices.contains(&selector_index))
+                                                                || (family.eq_ignore_ascii_case("ARGS")
+                                                                    && request.form_arguments().is_none()))
                                                                 && key.len() >= 2
                                                                 && key.starts_with('/')
                                                                 && key.ends_with('/'))) =>
@@ -4641,7 +4643,7 @@ pub(super) fn request_headers(
             .then(|| tx_regex_matches.last().cloned())
             .flatten()
         });
-            // Appended targets do not turn an original query pattern into a
+            // Appended targets do not turn an original query collection into a
             // scalar lookup. Retain its final successful dictionary candidate for
             // text expansion, independently of the first condition context and
             // per-candidate TX replay. A successful appended target still wins.
@@ -4653,8 +4655,12 @@ pub(super) fn request_headers(
                     if !updated_target_indices.is_empty()
                         && selectors.iter().enumerate()
                             .filter(|(index, _)| !updated_target_indices.contains(index))
-                            .all(|(_, selector)| selector.split_once(':').is_some_and(|(family, key)|
-                                family.eq_ignore_ascii_case("ARGS_GET")
+                            .all(|(_, selector)| (selector.eq_ignore_ascii_case("ARGS")
+                                && request.form_arguments().is_none())
+                                || selector.split_once(':').is_some_and(|(family, key)|
+                                (family.eq_ignore_ascii_case("ARGS_GET")
+                                    || (family.eq_ignore_ascii_case("ARGS")
+                                        && request.form_arguments().is_none()))
                                     && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')))))
                 .then(|| {
                     updated_target_context.clone().or_else(|| {
