@@ -56,6 +56,25 @@ class AdmissionTests(unittest.TestCase):
             bad = copy.deepcopy(case); bad.update(change)
             self.assertIsNotNone(paired.eligibility(bad))
 
+    def test_issue_2296_dynamic_tx_regex_within_admission_and_refusals(self):
+        from test_execute import fixture
+        rules = [
+            'SecRuleEngine On',
+            'SecAction "id:1,phase:1,setvar:\'TX.restricted_headers=/name1/\'"',
+            'SecRule REQUEST_HEADERS_NAMES "^.*$" "id:2,phase:2,setvar:\'tx.header_name_%{tx.0} =/%{tx.0}/\',deny,status:437,chain,capture"',
+            'SecRule TX:/^header_name_/ "@within %{TX:/esTrictEd_headers/}" "setvar:\'tx.matched=1\'"',
+        ]
+        case = fixture(rules)
+        # Whitespace around '=' is not part of the original syntax; use the
+        # exact, unchanged original spelling for admission.
+        case['rules'][2] = 'SecRule REQUEST_HEADERS_NAMES "^.*$" "id:2,phase:2,setvar:\'tx.header_name_%{tx.0} =/%{tx.0}/\',deny,status:437,chain,capture"'.replace(' =', '=')
+        self.assertIsNone(paired.eligibility(case))
+        for rule in ('SecRule TX:/../secret/ "@streq x" "id:1,phase:1,pass"',
+                     'SecAction "id:1,exec:unsafe"',
+                     'SecRule TX:/^x/ "@within %{ARGS:/bad/}" "id:1,phase:1,pass"'):
+            refused = copy.deepcopy(case); refused['rules'] = [rule]
+            self.assertIsNotNone(paired.eligibility(refused), rule)
+
     def test_lexical_version_requires_source_evidence_and_safe_expansion(self):
         case = fixture(['SecMarker FRUIT', 'SecRuleRemoveById 10 20-30',
                         'SecRule TX.fruit "@streq pear" "id:\'71\',phase:1,pass"'])

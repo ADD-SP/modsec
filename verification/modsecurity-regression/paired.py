@@ -76,11 +76,18 @@ def eligibility(case, http_version_token=None):
         a = re.fullmatch(r'Sec(?:Action|DefaultAction) "((?:[^"\\]|\\.)*)"', admission_rule, re.I)
         if m:
             for variable in m[1].split('|'):
-                if variable.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() not in VARIABLES:
+                base = variable.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper()
+                if base not in VARIABLES:
                     return 'variable_outside_inert_subset'
+                if variable.lstrip('!&').split(':', 1)[-1].startswith('/') and not re.fullmatch(r'/[A-Za-z0-9_^$.*+?-]+/', variable.lstrip('!&').split(':', 1)[-1]):
+                    return 'variable_selector_outside_inert_subset'
             op = m[2].lstrip('!')
             if op.startswith('@') and op.split(' ', 1)[0][1:].lower() not in OPERATORS:
                 return 'operator_outside_inert_subset'
+            if op.lower().startswith('@within '):
+                parameter = op.split(' ', 1)[1]
+                if not re.fullmatch(r'%\{(?:TX\.)?[A-Za-z0-9_./-]+\}|%\{TX:/[A-Za-z0-9_^$.*+?-]+/\}|/[A-Za-z0-9_./-]+/', parameter, re.I):
+                    return 'within_parameter_outside_inert_subset'
             actions = m[3]
         elif a:
             actions = a[1]
@@ -100,7 +107,7 @@ def eligibility(case, http_version_token=None):
                 continue
             if re.fullmatch(r"(?:msg|logdata|tag|ver|rev|severity|accuracy|maturity):'?[a-zA-Z0-9 _.,%{}:!+*/?=<>-]*'?", action, re.I):
                 continue
-            if re.fullmatch(r"setvar:'?!?tx\.[a-zA-Z0-9_.-]+(?:=[a-zA-Z0-9 _.,%{}:!+*/?=<>-]*)?'?", action, re.I):
+            if re.fullmatch(r"setvar:'?!?tx\.[a-zA-Z0-9_.-]+(?:%\{tx\.[A-Za-z0-9_.-]+\})?(?:=[a-zA-Z0-9 _.,%{}:!+*/?=<>-]*)?'?", action, re.I):
                 continue
             return 'action_outside_paired_inert_subset'
     return None
@@ -329,6 +336,10 @@ BENIGN_INCOMPLETE_CASES = frozenset({
       ('TIME', 'TIME_DAY', 'TIME_HOUR', 'TIME_MIN', 'TIME_MON', 'TIME_SEC', 'TIME_WDAY', 'TIME_YEAR')),
 })
 
+# Original issue-2296 cases are local and use only bounded TX metadata,
+# capture, regex selectors and @within; keep their scope explicit.
+ISSUE_2296_TX_CASES = frozenset({'issue-2296.json#6', 'issue-2296.json#7'})
+
 # Manually screened originals: only local method comparisons and message macros;
 # no uploads, credentials, hooks, persistence, resource files, or remote traffic.
 ORDINARY_SERVER_CASES = frozenset({
@@ -344,11 +355,12 @@ def main():
     parser.add_argument('--ordinary-server-logs', action='store_true', help='Pinned screened ordinary original server-log subset; all others held')
     parser.add_argument('--ordinary-audit', action='store_true', help='Screened unchanged ordinary audit originals; actual configured files in disposable roots')
     parser.add_argument('--benign-incomplete', action='store_true', help='Pinned, manually inspected local subset of T2843 incomplete originals; all other cases held')
+    parser.add_argument('--issue-2296-tx', action='store_true', help='Execute only the two screened issue-2296 TX selector cases')
     parser.add_argument('--selection', type=Path, help='JSON list of explicit local functional file names')
     parser.add_argument('--rust', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    bounded = (args.ordinary_server_logs, args.ordinary_audit, args.benign_incomplete)
+    bounded = (args.ordinary_server_logs, args.ordinary_audit, args.benign_incomplete, args.issue_2296_tx)
     if sum(bounded) > 1 or any(bounded) and (args.complete_inventory or args.selection or args.execute_file):
         parser.error('bounded selections are exclusive with other selections')
     if args.output.resolve().is_relative_to(args.root.resolve()):
@@ -362,8 +374,8 @@ def main():
     subprocess.run(pcre_command, check=True)
     execute.matcher._pcre_binary = (args.output / 'pcre-match').resolve()
     files, results = [], []
-    resources = full_inventory.verify_originals(args.root) if args.complete_inventory or args.benign_incomplete or args.ordinary_audit or args.ordinary_server_logs else None
-    full = full_inventory.IsolatedRunner(args.output, [args.rust.resolve(), (args.output / 'native').resolve()]) if args.complete_inventory or args.benign_incomplete or args.ordinary_audit or args.ordinary_server_logs else None
+    resources = full_inventory.verify_originals(args.root) if args.complete_inventory or args.benign_incomplete or args.ordinary_audit or args.ordinary_server_logs or args.issue_2296_tx else None
+    full = full_inventory.IsolatedRunner(args.output, [args.rust.resolve(), (args.output / 'native').resolve()]) if args.complete_inventory or args.benign_incomplete or args.ordinary_audit or args.ordinary_server_logs or args.issue_2296_tx else None
     if full is not None:
         full.configured_audit = args.ordinary_audit
     selected, seen = set(args.execute_file), set()
@@ -375,7 +387,7 @@ def main():
     for path in sorted(args.root.rglob('*.json')):
         entry, records = adapt.stage(path, args.root)
         files.append(entry)
-        if args.complete_inventory or args.benign_incomplete or args.ordinary_server_logs or args.ordinary_audit or entry['source'] in selected:
+        if args.complete_inventory or args.benign_incomplete or args.ordinary_server_logs or args.ordinary_audit or args.issue_2296_tx or entry['source'] in selected:
             seen.add(entry['source'])
             destination = args.output / 'inputs' / entry['source']
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -383,7 +395,7 @@ def main():
         for failure in entry.get('case_failures', []):
             results.append(dict(case_id=f"{entry['source']}#{failure['ordinal']}", source=entry['source'], source_sha256=entry['sha256'], assertion='held', held_reasons=['staging_failure: '+failure['error']]))
         for record in records:
-            if args.complete_inventory or record['case_id'] in ORDINARY_SERVER_CASES and args.ordinary_server_logs or record['case_id'] in BENIGN_INCOMPLETE_CASES and args.benign_incomplete or record['case_id'] in ORDINARY_AUDIT_CASES and args.ordinary_audit or entry['source'] in selected:
+            if args.complete_inventory or record['case_id'] in ORDINARY_SERVER_CASES and args.ordinary_server_logs or record['case_id'] in BENIGN_INCOMPLETE_CASES and args.benign_incomplete or record['case_id'] in ORDINARY_AUDIT_CASES and args.ordinary_audit or record['case_id'] in ISSUE_2296_TX_CASES and args.issue_2296_tx or entry['source'] in selected:
                 results.append(replay(record, args.rust.resolve(), (args.output / 'native').resolve(), full=full))
             else:
                 record.update(assertion='held', held_reasons=[
