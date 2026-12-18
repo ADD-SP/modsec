@@ -317,7 +317,7 @@ pub enum StateError {
     ConnectionPhaseOutOfOrder,
     /// An expanded persistent collection key is not valid UTF-8.
     InvalidCollectionKey,
-    Collection(String),
+    Collection(crate::collections::CollectionError),
     /// The transaction process CPU clock failed during DURATION expansion.
     ProcessClock(nix::errno::Errno),
 }
@@ -356,7 +356,7 @@ impl std::fmt::Display for StateError {
             Self::InvalidCollectionKey => {
                 f.write_str("expanded IP collection key is not valid UTF-8")
             }
-            Self::Collection(error) => write!(f, "IP collection error: {error}"),
+            Self::Collection(error) => write!(f, "persistent collection error: {error}"),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
     }
@@ -365,6 +365,7 @@ impl std::error::Error for StateError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::ProcessClock(error) => Some(error),
+            Self::Collection(error) => Some(error),
             Self::VariableResolution { source, .. } => Some(source.as_ref()),
             _ => None,
         }
@@ -373,7 +374,7 @@ impl std::error::Error for StateError {
 
 impl From<crate::collections::CollectionError> for StateError {
     fn from(error: crate::collections::CollectionError) -> Self {
-        Self::Collection(error.to_string())
+        Self::Collection(error)
     }
 }
 
@@ -937,6 +938,113 @@ impl TransactionState {
         self.expand_bytes_with_request(&substituted, None, request_method, request)
     }
 
+    /// Apply ordinary GLOBAL or unbound SESSION member operations.
+    /// Returns false for another action family.
+    pub(crate) fn apply_persistent_setvar(
+        &self,
+        expression: &[u8],
+        matched: MatchedContext<'_>,
+        request: &crate::Request<'_>,
+        binding: &crate::collections::GlobalBinding,
+        scope: &str,
+    ) -> Result<bool, StateError> {
+        let Some(mut tail) = expression
+            .get(..7)
+            .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+            .map(|_| &expression[7..])
+        else {
+            return Ok(false);
+        };
+        let delete = tail.starts_with(b"!");
+        if delete {
+            tail = &tail[1..];
+        }
+        let Some((family, body)) = tail
+            .iter()
+            .position(|b| matches!(b, b'.' | b':'))
+            .map(|i| (&tail[..i], &tail[i + 1..]))
+        else {
+            return Ok(false);
+        };
+        let session = family.eq_ignore_ascii_case(b"SESSION");
+        if !session && !family.eq_ignore_ascii_case(b"GLOBAL") {
+            return Ok(false);
+        }
+        let separator = body.iter().position(|b| *b == b'=');
+        let raw_name = separator.map_or(body, |i| &body[..i]);
+        let expanded_name = self.expand_global_setvar_value(
+            raw_name,
+            matched,
+            Some(request.method()),
+            Some(request),
+            binding,
+            scope,
+        )?;
+        let name = std::str::from_utf8(&expanded_name)
+            .map_err(|_| {
+                StateError::InvalidName(String::from_utf8_lossy(&expanded_name).into_owned())
+            })?
+            .to_ascii_lowercase();
+        if name.is_empty() {
+            return Err(StateError::InvalidSetVar(
+                String::from_utf8_lossy(expression).into_owned(),
+            ));
+        }
+        if delete {
+            if session {
+                binding.delete_session(&name)?;
+            } else {
+                binding.delete_for(scope, &name)?;
+            }
+            return Ok(true);
+        }
+        let rhs = separator.map_or(b"1".as_slice(), |i| &body[i + 1..]);
+        let (operation, operand) = match rhs.first() {
+            Some(b'+') => (Some(true), &rhs[1..]),
+            Some(b'-') => (Some(false), &rhs[1..]),
+            _ => (None, rhs),
+        };
+        let mut value = self.expand_global_setvar_value(
+            operand,
+            matched,
+            Some(request.method()),
+            Some(request),
+            binding,
+            scope,
+        )?;
+        if let Some(add) = operation {
+            let current = if session {
+                binding.get_session(&name)?
+            } else {
+                binding.get_for(scope, &name)?
+            };
+            // Native stoi accepts decimal prefixes and maps invalid/out-of-range
+            // input to zero. Avoid its signed-overflow path with a typed error.
+            let integer = |v: &[u8]| {
+                parse_integer_prefix(v)
+                    .and_then(|n| i32::try_from(n).ok())
+                    .unwrap_or(0)
+            };
+            let current = current.as_deref().map_or(0, integer);
+            let operand = integer(&value);
+            let updated = if add {
+                current.checked_add(operand)
+            } else {
+                current.checked_sub(operand)
+            }
+            .ok_or(StateError::Collection(
+                crate::collections::CollectionError::NumericOverflow,
+            ))?;
+            value = updated.to_string().into_bytes();
+        }
+        if session {
+            binding.set_session(&name, value)?;
+        } else {
+            binding.set_for(scope, name, value)?;
+        }
+        Ok(true)
+    }
+
     /// Expand a GLOBAL assignment value against the rule's selected GLOBAL
     /// namespace, without changing the stored value or transaction state.
     pub(crate) fn expand_global_setvar_value(
@@ -1239,6 +1347,21 @@ impl TransactionState {
                     None => {}
                     Some(false) => output.extend_from_slice(b"0"),
                     Some(true) => output.extend_from_slice(b"1"),
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if let Some(name) = reference
+                .get(..8)
+                .filter(|p| {
+                    p.eq_ignore_ascii_case("SESSION.") || p.eq_ignore_ascii_case("SESSION:")
+                })
+                .map(|_| &reference[8..])
+            {
+                let (binding, _) =
+                    global.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                if let Some(value) = binding.get_session(&name.to_ascii_lowercase())? {
+                    output.extend_from_slice(&value);
                 }
                 remaining = &after[end + 1..];
                 continue;
