@@ -96,7 +96,9 @@ peg::parser! {
             (item() ",")* ws() revision_name() ":" !"'" start:position!()
             (!("," / "'") [_])* ![_] { start }
         rule ordinary_item() -> (usize, usize) = revision_item() / message_item() / logdata_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
-        rule item() -> (usize, usize) = setvar_item() / ordinary_item()
+        rule initcol_name() = ['i' | 'I'] ['n' | 'N'] ['i' | 'I'] ['t' | 'T'] ['c' | 'C'] ['o' | 'O'] ['l' | 'L']
+        rule initcol_item() -> (usize, usize) = ws() start:position!() initcol_name() ":" ("ip=" / "global=" / "resource=") quoted() end:position!() ws() { (start,end) }
+        rule item() -> (usize, usize) = setvar_item() / initcol_item() / ordinary_item()
         // At physical EOF the released scanner treats the outer quote after
         // setrsc: as an opening predicate quote. The following physical text
         // supplies the resource label; this is not an empty key.

@@ -1928,7 +1928,11 @@ pub(super) fn compile(
                             expression: value.as_bytes().to_vec(),
                         });
                     } else if action == "initcol" {
-                        let value = argument.unwrap_or("");
+                        // Native action syntax permits a quoted collection key
+                        // inside the enclosing quoted action list (e.g.
+                        // initcol:ip='127.0.0.1'). The action-list scanner keeps
+                        // those inner quotes in the argument.
+                        let value = argument.unwrap_or("").trim_matches(['\'', '"']);
                         if let Some(key) = value.strip_prefix("ip=") {
                             if key.is_empty() {
                                 return Err(LoadError::new(
