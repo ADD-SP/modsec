@@ -97,3 +97,20 @@ TX 键/值、配置操作数文本或展开后的操作数。入口之后的错�
 `SecDebugLogLevel >= 4`，独立宿主阈值为 Execution 或以上。不声称复现
 原生全部事件或逐字措辞。新的本地良性公开 API 配对证据及规范化边界见
 `verification/operator-rendering/`。
+
+## 普通规则结果
+
+执行级别（4）下，完成的普通非链、非 multiMatch 谓词新增
+`rule_result:phase:<phase>:rule:<id>: Rule returned 0.` 或 `1.` 事件。
+原生结果措辞来自实际条件结果（包括否定与空选择），在动作执行前发出。
+`Observer::on_debug` 与配置的调试文件分别按自身级别门槛接收。
+事务关联保留在回调或文件前缀，阶段和规则关联保留在事件中。
+不输出输入值，不重复执行操作符；既有 `operator_result` 和
+`rule_evaluated` 事件仍保留。
+
+范围为已到达阶段中普通 pass/SetVar/skipAfter 规则，与 log/nolog 无关。
+条件执行失败不生成布尔结果；跳过或移除的规则、SecAction、链、multiMatch
+及其他动作策略不新增此投影。此改动补充缺少的可观察事实，并不实现全部原生
+诊断字符串或内部断言兼容。未修改的普通 REG 反例配对及复现见
+`verification/ordinary-rule-results/`；`REG-ORDINARY-RULE-RESULT-001`
+仍保持开放，等待独立确认。
