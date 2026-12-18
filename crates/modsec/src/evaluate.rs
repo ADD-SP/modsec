@@ -6790,8 +6790,19 @@ pub(super) fn request_headers(
                             }
                             let key = String::from_utf8(expanded)
                                 .map_err(|_| StateError::InvalidCollectionKey)?;
-                            let display_key = if web_app_id.is_empty() { key.clone() } else { format!("{web_app_id}:{key}") };
-                            let storage_key = if web_app_id.is_empty() { key } else { format!("{}:{key}", crate::collections::scoped_ip_namespace(web_app_id)) };
+                            let display_key = if web_app_id.is_empty() {
+                                key.clone()
+                            } else {
+                                format!("{web_app_id}:{key}")
+                            };
+                            let storage_key = if web_app_id.is_empty() {
+                                key
+                            } else {
+                                format!(
+                                    "{}:{key}",
+                                    crate::collections::scoped_ip_namespace(web_app_id)
+                                )
+                            };
                             pending_ip_key = Some((storage_key, display_key));
                         }
                         RuleAction::InitGlobal { key } => {
