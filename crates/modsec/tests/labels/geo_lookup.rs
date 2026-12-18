@@ -244,7 +244,7 @@ fn configured_database_and_rules_are_shareable_without_global_reload_state() {
 
 #[test]
 fn held_geo_collection_selectors_are_explicit_not_silent() {
-    for target in ["GEO", "GEO:/CITY/"] {
+    for target in ["GEO:/CITY/", "GEO|!GEO:/CITY/"] {
         let error = Engine
             .load(&format!(
                 "SecRule {target} \"@streq x\" \"id:279331,phase:1,pass\"\n"
@@ -271,4 +271,41 @@ fn configured_transaction_can_move_across_scoped_threads() {
             .unwrap()
     });
     assert_eq!(tx.geo_value("CITY"), Some(b"Recife".as_slice()));
+}
+
+#[test]
+fn configured_whole_and_excluded_geo_targets_preserve_member_identity() {
+    for (target, hit) in [
+        ("GEO", true),
+        ("geo:city", true),
+        ("GEO|!GEO:COUNTRY_CODE", true),
+        ("GEO|!GEO:CITY", false),
+        ("GEO:CITY|!GEO:CITY", false),
+        ("GEO|!GEO", false),
+        ("GEO:UNKNOWN", false),
+    ] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecGeoLookupDb {}\nSecRule REQUEST_METHOD \"@geoLookup\" \"id:279351,phase:1,pass\"\nSecRule {target} \"@streq Recife\" \"id:279352,phase:1,deny,status:412,setvar:tx.name=%{{MATCHED_VAR_NAME}},setvar:tx.value=%{{MATCHED_VAR}}\"\n", fixture().display()
+        )).unwrap();
+        for address in ["200.249.12.31", "192.0.2.1"] {
+            let mut tx = rules.transaction(Request::new(address));
+            let expected = hit && address == "200.249.12.31";
+            assert_eq!(
+                matches!(
+                    tx.process_request_headers().unwrap(),
+                    Outcome::Deny { status: 412, .. }
+                ),
+                expected,
+                "{target} {address}"
+            );
+            assert_eq!(
+                tx.tx_get("name").unwrap(),
+                expected.then_some(b"GEO:CITY".as_slice())
+            );
+            assert_eq!(
+                tx.tx_get("value").unwrap(),
+                expected.then_some(b"Recife".as_slice())
+            );
+        }
+    }
 }
