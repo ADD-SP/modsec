@@ -15,7 +15,7 @@
 | `operators/detectXSS.json` #0、#1、#2 | 同上，明确排除；不声明执行或通过。 |
 | `operators/rx.json` #8、#11、#12 | 同上，受限范围排除；不声明执行或通过。 |
 | `operators/rxGlobal.json` #8、#11、#12 | 同上，受限范围排除；不声明执行或通过。 |
-| `operators/geoLookup.json` #1 | `public_adapter_capability_limitation`：原生组件实际观测为 false；Rust 公共适配器无法表示原始非空操作数，因此未执行。未丢弃操作数，也未推断 Rust 结果。 |
+| `operators/geoLookup.json` #1 | 历史 T-2844 记录分类为 `public_adapter_capability_limitation`。当前通过单例双端执行，原样表示并传递 `TestCase` 操作数：native 和 Rust 均初始化成功、实际观测为 `false`（双方兼容，原始断言均通过）。详见 [`evidence/T2963/geoLookup-ordinal-1.json`](evidence/T2963/geoLookup-ordinal-1.json)。这仅更新当前组件观测可用性，不证明原 UNIT 注册，也不更改历史 T-2844 记录。 |
 | `operators/validateByteRange.json` #1、#2、#3 | `public_adapter_capability_limitation`：保留原生初始化失败后仍有求值观测；Rust 构造器拒绝且无错误后的组件。不得当作 Rust 布尔结果。 |
 | `transformations/escapeSeqDecode.json` #5 | `reference_harness_indeterminate_conversion`：原始 `%3x` 对 `\\xga` 的转换使输入及预期均不确定；双方不执行，不推断实际值或比较结果。 |
 | `transformations/phpArgsNames.json` #2–#12 | `shared_reference_expectation_deviation`：双方按未修改的通用工厂回退执行并保留输入；每一原始预期输出断言在双方均失败。失败不是通过，也不是引擎间差异。 |
@@ -30,10 +30,22 @@
 
 ## 复现与已知限制
 
+仅重现新增的 GeoLookup 单例双端观测（不运行上游 UNIT runner）：
+
+```sh
+python3 verification/unit-inventory/reproduce_t2963_geolookup.py \
+  --native /tmp/t2963-native --rust target/debug/modsec-unit-replay \
+  --output /tmp/t2963-row.json
+```
+
+命令在分派前验证固定本地夹具摘要和序号。native runner 的构建命令、实际观测及测试 SHA
+记录于 [`evidence/T2963/geoLookup-ordinal-1.json`](evidence/T2963/geoLookup-ordinal-1.json)。
+
+
 通过以下命令复现固定 SHA 组件观测及 reconciliation：
 
 ```sh
 bash verification/unit-inventory/reproduce_reconciliation.sh /tmp/unit-accounting
 ```
 
-该 runner 离线运行，并保留不支持、held、转换不确定及断言失败结果。`evidence/T2844/summary.json` 与 [`evidence/T2844/residuals.json`](evidence/T2844/residuals.json) 提供计数和详细原始证据。本证据集没有其余 4323 个位置的原 runner 回执。12 个排除项、4 个公共适配器限制和 1 个转换缺陷均未表示为成功执行。本工作不涉及生产引擎或依赖变更。
+该 runner 离线运行，并保留不支持、held、转换不确定及断言失败结果。`evidence/T2844/summary.json` 与 [`evidence/T2844/residuals.json`](evidence/T2844/residuals.json) 提供计数和详细原始证据。本证据集没有其余 4323 个位置的原 runner 回执。12 个排除项、仍未解决的三个 `validateByteRange` 初始化后适配限制和一个转换缺陷均未表示为成功执行。GeoLookup 单例结果不代表完整上游 runner 重跑，也不证明注册。本工作不涉及生产引擎或依赖变更。
