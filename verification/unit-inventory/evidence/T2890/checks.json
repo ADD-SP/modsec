@@ -1,0 +1,94 @@
+{
+  "task": "T-2890",
+  "measured_tool_revision": "1ac8010a51adc7c06b4277f2f9688ce651f62b04",
+  "unchanged_engine_adapter_revision": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+  "phase_2_2_met": false,
+  "artifact": {
+    "id": "e8233d40-5bae-4493-9e89-3d2c3fcf139e",
+    "sha256": "3deeb54d29b6bb88f28e6ff658ba898e7427728d3358578c98186dfb462c01a2"
+  },
+  "configuration": {
+    "network": "none; local isolated inputs only",
+    "cargo": "CARGO_NET_OFFLINE=true; inherited flags; --locked",
+    "reference": "pristine v3.0.17; g++ C++17; WITH_YAJL/HAS_GETOPT; single-thread UNIT; no stress; no optional resource flags needed for phpArgsNames",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25), cargo 1.100.1 (3acc79c0c 2026-11-05)"
+  },
+  "checks": [
+    {
+      "kind": "build",
+      "command": "CARGO_NET_OFFLINE=true cargo build --locked -p modsec-unit-replay",
+      "revision": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+      "configuration": "clean=true container, no preheat/sccache; offline registry cache copied after missing json-event-parser fault; no target artifacts copied",
+      "scope": "unchanged Rust adapter and dependencies",
+      "outcome": "passed",
+      "log": "t2890-clean-first.log"
+    },
+    {
+      "kind": "adaptation_and_actual_execution",
+      "command": "bash verification/unit-inventory/reproduce_selection.sh /tmp/t2890-head",
+      "revision": "1ac8010a51adc7c06b4277f2f9688ce651f62b04",
+      "configuration": "workspace; pristine archive source; allowlisted environment in commands.log",
+      "scope": "4336 static selection identities; 13 actual benign original/php paired inputs, three original commands",
+      "outcome": "passed; 13 actual agreements, 2 original assertions pass / 11 fail as retained evidence",
+      "log": "commands.log"
+    },
+    {
+      "kind": "clean_reproduction",
+      "command": "bash verification/unit-inventory/reproduce_selection.sh /tmp/clean-head",
+      "revision": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+      "tool_revision": "1ac8010a51adc7c06b4277f2f9688ce651f62b04",
+      "configuration": "clean-container base checkout plus five tool files copied byte-identically; hashes in log; offline cache only",
+      "scope": "same bounded selection/receipt checks; 7 Python KAT/fault tests",
+      "outcome": "passed",
+      "log": "t2890-clean-head.log"
+    },
+    {
+      "kind": "tests",
+      "command": "PYTHONPATH=verification/unit-inventory python3 -m unittest test_reconcile test_selection_crosswalk test_php_harness_receipts -v",
+      "revision": "1ac8010a51adc7c06b4277f2f9688ce651f62b04",
+      "configuration": "local offline",
+      "scope": "13 existing/new normal, boundary, error and fault-control tests",
+      "outcome": "13 passed; zero skips",
+      "log": "t2890-python-final.log"
+    },
+    {
+      "kind": "tests",
+      "command": "CARGO_NET_OFFLINE=true cargo test --locked -p modsec-unit-replay",
+      "revision": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+      "configuration": "workspace inherited Cargo settings",
+      "scope": "unchanged adapter; 25 library + 3 operator integration + 14 producer integration tests",
+      "outcome": "42 passed; zero ignored",
+      "log": "t2890-rust-tests.log"
+    },
+    {
+      "kind": "clippy",
+      "command": "CARGO_NET_OFFLINE=true cargo clippy --locked -p modsec-unit-replay --all-targets -- -D warnings",
+      "revision": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+      "configuration": "inherited Cargo settings",
+      "scope": "unchanged affected Rust client/dependencies",
+      "outcome": "passed",
+      "log": "t2890-clippy.log"
+    },
+    {
+      "kind": "formatting",
+      "command": "cargo +nightly fmt --all -- --check",
+      "revision": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+      "configuration": "nightly",
+      "scope": "workspace Rust unchanged by this PR",
+      "outcome": "passed",
+      "log": "t2890-fmt.log"
+    }
+  ],
+  "dependency_changes": [],
+  "section_6_4_direct_objects": [],
+  "section_6_4_indirect_objects": [],
+  "coverage": "No Rust changes; Python coverage package unavailable. No new quantitative coverage claim or final-acceptance claim.",
+  "limits": [
+    "4329 historical selection is unproven; do not invent seven omitted identities",
+    "4336 structure eligibility is not actual original registration",
+    "13 original executable receipts only; faithful adapters are permitted independently under section 5.2",
+    "No restricted rows or indeterminate original conversion executed",
+    "No engine changes; no recertification of four constructor paths in #1385",
+    "No full transaction/log/state compatibility claim"
+  ]
+}

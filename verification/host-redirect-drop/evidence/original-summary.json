@@ -1,0 +1,89 @@
+[
+  {
+    "case_id": "action-disruptive.json#6",
+    "source_sha256": "77b80d761c8819987cf8887229bcf365f5d639ab709fa4497cc1b77648e6f46a",
+    "comparison": {
+      "load_acceptance": "same",
+      "phase_interventions": "same",
+      "http_status": "same",
+      "ordinary_retained_message_phase_ids_and_payloads": "same",
+      "ordinary_message_mapping": "public_effective_decision_and_full_record_phase_association",
+      "classified_retained_messages": "same",
+      "native_phase_returns": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+      "coverage": "partial",
+      "uncompared": [
+        "complete debug/error/audit semantics",
+        "captures and collections not exposed to later rules or host",
+        "severity/version/revision metadata and disruptive message records",
+        "connection/URI separate return values"
+      ]
+    }
+  },
+  {
+    "case_id": "actions.json#2",
+    "source_sha256": "9d260c9e37b467810253ab5669b6d5b2c75ded05e27c1f324414722bb9e5a5b8",
+    "comparison": {
+      "load_acceptance": "same",
+      "phase_interventions": "same",
+      "http_status": "same",
+      "ordinary_retained_message_phase_ids_and_payloads": "same",
+      "ordinary_message_mapping": "public_effective_decision_and_full_record_phase_association",
+      "classified_retained_messages": "different",
+      "native_phase_returns": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+      "coverage": "partial",
+      "uncompared": [
+        "complete debug/error/audit semantics",
+        "captures and collections not exposed to later rules or host",
+        "severity/version/revision metadata and disruptive message records",
+        "connection/URI separate return values"
+      ]
+    }
+  },
+  {
+    "case_id": "actions.json#3",
+    "source_sha256": "9d260c9e37b467810253ab5669b6d5b2c75ded05e27c1f324414722bb9e5a5b8",
+    "comparison": {
+      "load_acceptance": "same",
+      "phase_interventions": "same",
+      "http_status": "same",
+      "ordinary_retained_message_phase_ids_and_payloads": "same",
+      "ordinary_message_mapping": "public_effective_decision_and_full_record_phase_association",
+      "classified_retained_messages": "different",
+      "native_phase_returns": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+      "coverage": "partial",
+      "uncompared": [
+        "complete debug/error/audit semantics",
+        "captures and collections not exposed to later rules or host",
+        "severity/version/revision metadata and disruptive message records",
+        "connection/URI separate return values"
+      ]
+    }
+  }
+]

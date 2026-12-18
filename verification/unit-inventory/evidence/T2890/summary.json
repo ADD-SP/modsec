@@ -1,0 +1,18 @@
+{
+  "source": "transformations/phpArgsNames.json",
+  "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+  "occurrences": 13,
+  "original_harness_unique_execution_receipts": 13,
+  "original_assertion_pass": 2,
+  "original_assertion_fail": 11,
+  "paired_actual_agreement": 13,
+  "numeric_suffix_selects_single_row": false,
+  "internal_ret_asserted": false,
+  "remaining_original_occurrences_without_execution_receipts": 4323,
+  "audit": {
+    "test/common/modsecurity_test.cc": "6dadfb31d59db851a51ec7d1f5ada38ea765a10479d5ec5ffd51ca0e866472b1",
+    "test/unit/unit.cc": "c0aff0ef98dc1fe77957b90edd1930889be15d3f0e444c9ea5002e78aa2c8188",
+    "test/unit/unit_test.cc": "343fe45403a16d6f5433ff368f2a3e4f0676dce20b04a0beeaef7033154fd081"
+  },
+  "scope": "component bytes and original output assertions only; not full transaction/log/state compatibility"
+}
