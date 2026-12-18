@@ -13,10 +13,65 @@ from pathlib import Path
 from typing import Any, Iterator, Mapping
 
 import yaml
+import base64
+import re
 
 
 class FixtureError(ValueError):
     """Malformed fixture with source identity."""
+
+
+def materialize_request(input_record: Mapping[str, Any]) -> dict[str, Any]:
+    """Apply go-ftw request defaults and decode its verbatim raw request form.
+
+    FTW's encoded_request is standard base64 of an HTTP request, not a request
+    template. Explicit input fields win; raw request headers/body are otherwise
+    retained exactly as decoded UTF-8 text for the public native adapter.
+    """
+    result = dict(input_record)
+    if "encoded_request" not in result:
+        result.setdefault("method", "GET")
+        result.setdefault("uri", "/")
+        return result
+    encoded = result["encoded_request"]
+    if not isinstance(encoded, str):
+        raise FixtureError("input.encoded_request: expected base64 text")
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+        text = raw.decode("utf-8")
+    except (ValueError, UnicodeDecodeError) as error:
+        raise FixtureError(f"input.encoded_request: invalid base64 HTTP request: {error}") from error
+    head, sep, body = text.partition("\r\n\r\n")
+    if not sep:
+        head, sep, body = text.partition("\n\n")
+    lines = head.splitlines()
+    request = re.fullmatch(r"([^ ]+) ([^ ]+) ([^ ]+)", lines[0]) if lines else None
+    if request is None:
+        raise FixtureError("input.encoded_request: malformed HTTP request line")
+    result.setdefault("method", request.group(1))
+    result.setdefault("uri", request.group(2))
+    result.setdefault("version", request.group(3))
+    parsed_headers: dict[str, str] = {}
+    for line in lines[1:]:
+        if ":" not in line:
+            raise FixtureError("input.encoded_request: malformed HTTP header")
+        name, value = line.split(":", 1)
+        parsed_headers[name] = value.lstrip(" \t")
+    result.setdefault("headers", parsed_headers)
+    if body and "data" not in result and "body" not in result:
+        result["data"] = body
+    result.setdefault("method", "GET")
+    result.setdefault("uri", "/")
+    return result
+
+
+def header_string(value: Any) -> str:
+    """Mirror go-ftw's scalar-to-header text conversion without float loss."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (str, int, float)):
+        return str(value)
+    raise FixtureError(f"header value must be scalar, got {type(value).__name__}")
 
 
 @dataclass(frozen=True)
