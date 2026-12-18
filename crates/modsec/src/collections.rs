@@ -652,7 +652,7 @@ impl CollectionStore {
     /// Enumerate live legacy IP keys in a bound namespace. Presence includes
     /// entries whose stored value is empty, matching exact `get` semantics.
     pub(crate) fn ip_members(&self, namespace: &str) -> Result<Vec<String>, CollectionError> {
-        let prefix = format!("{}:", ip_storage_key(namespace, ""));
+        let prefix = ip_storage_key(namespace, "");
         let now = SystemTime::now();
         let values = self
             .values
