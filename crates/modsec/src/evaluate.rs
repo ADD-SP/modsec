@@ -6890,6 +6890,14 @@ pub(super) fn request_headers(
                                 .map_err(|_| StateError::InvalidCollectionKey)?;
                             pending_resource_key = Some(key);
                         }
+                        RuleAction::SetUserId { id } => {
+                            let expanded = state.expand_resource_key(
+                                id,
+                                Some(request.method()),
+                                Some(request),
+                            )?;
+                            state.user_id = Some(expanded);
+                        }
                         RuleAction::SetSessionId { id } => {
                             let label = String::from_utf8(id.clone())
                                 .map_err(|_| StateError::InvalidCollectionKey)?;
