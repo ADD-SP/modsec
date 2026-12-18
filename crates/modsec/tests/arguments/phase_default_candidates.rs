@@ -83,3 +83,22 @@ SecRule ARGS:leaf "@rx [" "id:292502,phase:1,pass"
             .is_err()
     );
 }
+
+#[test]
+fn identical_assignment_bytes_and_late_defaults_keep_distinct_provenance() {
+    let declaration = r#"SecRule ARGS:leaf "@rx ^([a-z]+)$" "id:292505,phase:1,pass,capture,setvar:tx.steps=+1,setvar:tx.path=%{tx.path}/%{TX.1}""#;
+    let defaults =
+        r#"SecDefaultAction "phase:1,pass,log,setvar:tx.steps=+1,setvar:tx.final=%{tx.path}""#;
+    for source in [
+        format!("{defaults}\n{declaration}"),
+        format!("{declaration}\n{defaults}"),
+    ] {
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/tree?leaf=oak&LEAF=elm"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("steps").unwrap(), Some(b"3".as_slice()));
+        assert_eq!(tx.tx_get("path").unwrap(), Some(b"/elm/oak".as_slice()));
+        assert_eq!(tx.tx_get("final").unwrap(), Some(b"/elm/oak".as_slice()));
+        assert_eq!(tx.tx_get("1").unwrap(), Some(b"oak".as_slice()));
+    }
+}

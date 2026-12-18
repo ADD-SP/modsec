@@ -135,3 +135,20 @@ owned integer range. Independent Safety must confirm the indirect affected-objec
 scope and provide current-head per-object evidence wherever applicable. Ordinary
 tests/clean build do not constitute Safety approval. Independent review and merger
 are required; author does not close the Gap or approve/merge this PR.
+
+Supplemental immutable artifact **887afeed-67c6-45a6-a1da-d7931e592b4d**, SHA256
+`792b6623646f1035b01a478714d6f90f4d57802b35a15b69e9619d94270c9da9`, adds
+baseline supplemental variant raw observations, clean-build log, typed-error and
+identical-byte/late-default focused checks, replay-script runs and coverage logs.
+`bash verification/phase-default-candidate-effects/replay-variants.sh /tmp/T2925-replay`
+reproduces seven ordinary matches and explicitly reports the retained multiMatch
+residual; its success means that bounded assertion, not full compatibility.
+
+Coverage was measured separately with cargo-llvm-cov 0.9.2:
+`CARGO_NET_OFFLINE=true cargo llvm-cov -p modsec --test request_count --locked --summary-only -- phase_default_candidates`.
+Two then-existing focused tests ran, no files excluded; whole-library line
+coverage **24.69%** in this deliberately tiny test scope. This is not complete
+project coverage or a final threshold pass. An initial misplaced filter argument
+was rejected by the tool (not an engine failure); corrected invocation passed.
+A third focused regression subsequently adds identical assignment bytes and late
+default declaration ordering; focused normal tests execute all three.
