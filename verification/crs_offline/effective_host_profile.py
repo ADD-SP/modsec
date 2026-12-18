@@ -36,6 +36,14 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
     ordered = []
     resources = []
 
+    def confined_target(target):
+        # Resolve existing symlinks as well as lexical ``..`` components. A
+        # pre-populated destination must not redirect writes outside its root.
+        candidate = target.resolve()
+        if candidate != destination and destination not in candidate.parents:
+            raise MaterializationError(f'materialized path escapes destination: {target}')
+        return candidate
+
     def resolve_virtual(spec):
         if not spec.startswith(virtual_base):
             raise MaterializationError(f'include outside captured virtual root: {spec}')
@@ -64,8 +72,11 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
         active.add(source)
         original = source.read_bytes()
         sha = hashlib.sha256(original).hexdigest()
+        target = confined_target(target)
         sources.append({'path': str(source), 'virtual_path': virtual,
+                        'materialized_path': str(target),
                         'size': len(original), 'sha256': sha})
+        source_index = len(sources) - 1
         ordered.append(str(source))
         text = original.decode('utf-8')
         rewritten = []
@@ -73,7 +84,7 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
         # through Include. Preserve these relative to their owning rule file.
         for resource in re.findall(r'@pmFromFile\s+([^\s"\\]+\.data)', text):
             resource_source = source.parent / resource
-            resource_target = target.parent / resource
+            resource_target = confined_target(target.parent / resource)
             if not resource_source.is_file():
                 raise MaterializationError(f'missing referenced data resource: {virtual} -> {resource}')
             resource_bytes = resource_source.read_bytes()
@@ -100,7 +111,10 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
                 visit(child, child_virtual, child_target)
                 rewritten.append(match.group(1) + str(child_target) + match.group(3))
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text('\n'.join(rewritten) + '\n')
+        rendered = ('\n'.join(rewritten) + '\n').encode('utf-8')
+        target.write_bytes(rendered)
+        sources[source_index]['materialized_size'] = len(rendered)
+        sources[source_index]['materialized_sha256'] = hashlib.sha256(rendered).hexdigest()
         active.remove(source)
 
     entry = root / 'host/modsecurity/setup.conf'
@@ -117,19 +131,23 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
             if not src.is_file():
                 raise MaterializationError(f'missing referenced ModSecurity resource: {src}')
             data = src.read_bytes()
-            dst = destination / 'etc/modsecurity.d' / name
+            dst = confined_target(destination / 'etc/modsecurity.d' / name)
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes(data)
             resources.append({'path': str(src), 'virtual_path': '/etc/modsecurity.d/' + name,
                               'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
     # Bind source identity, order and exact emitted profile bytes.
+    profile_bytes = profile.read_bytes()
     receipt = {
         'status': 'materialized', 'effective_profile_path': str(profile),
         'ordered_configuration_sources': sources,
         'ordered_data_resources': resources,
         'materialization_receipt': {'status': 'materialized', 'paths': ordered, 'errors': []},
-        'tree_fingerprint': hashlib.sha256(json.dumps(sources, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
-        'effective_profile_sha256': hashlib.sha256(profile.read_bytes()).hexdigest(),
+        'tree_fingerprint': hashlib.sha256(json.dumps(
+            {'sources': sources, 'resources': resources,
+             'effective_profile_sha256': hashlib.sha256(profile_bytes).hexdigest()},
+            sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+        'effective_profile_sha256': hashlib.sha256(profile_bytes).hexdigest(),
     }
     (destination / 'effective-profile-receipt.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n')
     return receipt

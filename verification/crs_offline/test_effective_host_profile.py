@@ -74,6 +74,36 @@ class EffectiveHostProfileTests(unittest.TestCase):
             with self.assertRaisesRegex(MaterializationError, 'outside captured virtual root'):
                 materialize_effective_profile(Path(tmp) / 'out', root)
 
+    def test_rejects_destination_symlink_escape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'ref'
+            host = root / 'host/modsecurity'
+            host.mkdir(parents=True)
+            (host / 'setup.conf').write_text('Include /etc/modsecurity.d/modsecurity.conf\n')
+            (host / 'modsecurity.conf').write_text('SecRuleEngine On\n')
+            out = Path(tmp) / 'out'
+            (out / 'etc/modsecurity.d').mkdir(parents=True)
+            outside = Path(tmp) / 'outside'
+            outside.mkdir()
+            (out / 'etc/modsecurity.d' / 'modsecurity.conf').symlink_to(outside / 'escaped.conf')
+            with self.assertRaisesRegex(MaterializationError, 'escapes destination'):
+                materialize_effective_profile(out, root)
+
+    def test_receipt_binds_emitted_nested_configuration_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'ref'
+            host = root / 'host/modsecurity'
+            host.mkdir(parents=True)
+            (host / 'setup.conf').write_text('Include /etc/modsecurity.d/modsecurity.conf\n')
+            (host / 'modsecurity.conf').write_text('Include /etc/modsecurity.d/nested.conf\n')
+            (host / 'nested.conf').write_text('SecRuleEngine DetectionOnly\n')
+            receipt = materialize_effective_profile(Path(tmp) / 'out', root)
+            nested = next(s for s in receipt['ordered_configuration_sources']
+                          if s['virtual_path'].endswith('/nested.conf'))
+            output = Path(nested['materialized_path']).read_bytes()
+            self.assertEqual(nested['materialized_size'], len(output))
+            self.assertEqual(nested['materialized_sha256'], __import__('hashlib').sha256(output).hexdigest())
+
     def test_copies_rule_data_and_unicode_map_without_changing_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'ref'
