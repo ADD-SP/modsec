@@ -3245,34 +3245,45 @@ pub(super) fn request_headers(
                                     }
                                     planning_state.set_matched(value.clone(), name.clone());
                                     for action in &rule.actions {
-                                        if let RuleAction::SetVar { expression } = action
-                                            && is_ordinary_tx_setvar(expression)
-                                        {
-                                            planning_state.apply_setvar_bytes_with_rule_revision(
-                                                expression,
-                                                Some((value.as_slice(), name.as_slice())),
-                                                Some(request.method()),
-                                                Some(request),
-                                                crate::state::AssignmentMacroContext {
-                                                    ordinary_rule: true,
-                                                    allow_rule_hyphen: true,
-                                                    rule_message: rule
-                                                        .message
-                                                        .as_deref()
-                                                        .map(str::as_bytes),
-                                                    rule_logdata: rule
-                                                        .logdata
-                                                        .as_deref()
-                                                        .map(str::as_bytes),
-                                                    rule_revision: rule
-                                                        .revision
-                                                        .as_deref()
-                                                        .map(str::as_bytes),
-                                                    rule_id: Some(rule.id),
-                                                    rule_severity: rule.severity.as_ref(),
-                                                    duration_start: Some(process_cpu_start),
-                                                },
-                                            )?;
+                                        match action {
+                                            RuleAction::SetEnv { expression } => {
+                                                planning_state.apply_setenv(
+                                                    expression,
+                                                    request,
+                                                    Some((name.as_slice(), value.as_slice())),
+                                                )?;
+                                            }
+                                            RuleAction::SetVar { expression }
+                                                if is_ordinary_tx_setvar(expression) =>
+                                            {
+                                                planning_state
+                                                    .apply_setvar_bytes_with_rule_revision(
+                                                        expression,
+                                                        Some((value.as_slice(), name.as_slice())),
+                                                        Some(request.method()),
+                                                        Some(request),
+                                                        crate::state::AssignmentMacroContext {
+                                                            ordinary_rule: true,
+                                                            allow_rule_hyphen: true,
+                                                            rule_message: rule
+                                                                .message
+                                                                .as_deref()
+                                                                .map(str::as_bytes),
+                                                            rule_logdata: rule
+                                                                .logdata
+                                                                .as_deref()
+                                                                .map(str::as_bytes),
+                                                            rule_revision: rule
+                                                                .revision
+                                                                .as_deref()
+                                                                .map(str::as_bytes),
+                                                            rule_id: Some(rule.id),
+                                                            rule_severity: rule.severity.as_ref(),
+                                                            duration_start: Some(process_cpu_start),
+                                                        },
+                                                    )?;
+                                            }
+                                            _ => {}
                                         }
                                     }
                                 }
