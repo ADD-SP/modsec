@@ -2493,7 +2493,7 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
-                                            None if selector.starts_with('&') => {
+                                            None if updated_argument_count && selector.starts_with('&') => {
                                                 let plain = &selector[1..];
                                                 plain.split_once(':').and_then(|(family, name)| {
                                                     (name.starts_with('/') && name.ends_with('/')).then(|| format!("{}:regex({})", family.to_ascii_uppercase(), &name[1..name.len()-1]).into_bytes())
