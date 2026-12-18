@@ -27,9 +27,28 @@ CPF 使用 NUL 前最先十一位数字和两轮模 11 校验；SVNR 使用最�
 `affected.log` 在上述实现提交通过库及 phase1 测试（325 + 119），沿用 Cargo 配置。
 覆盖正常、边界、错误、空输入/参数、错误校验、字段约束、重复值、捕获选择、
 事务复用；NUL/非 UTF-8 组件测试仅为 Rust 自测，不宣称原版兼容。
-独立记录的工作区测试、§2.1 示例、nightly fmt、all-target Clippy
-由 `job-0000000000004807` 执行：**HELD，等待结果**。
-clean=true 容器对相同提交执行锁定构建，无预热及共享 sccache：**HELD，等待结果**。
+最终实现 `c5fedece583d375b8e41b1e7cbb9c443d1a7b369`：受影响库/phase1
+测试通过（325+120），all-target Clippy -D warnings 通过，clean=true 容器
+锁定离线构建通过（无预热/共享 sccache，仅复制本地 registry 缓存及索引）。
+对应原始日志 artifact 及完整命令见英文版。最初 Clippy 因 NUL 测试字面量歧义失败，
+改为等价十六进制转义后复测通过。最初干净构建缺少缓存，补本地缓存后离线通过。
+旧任务 job-0000000000004807 工作区、§2.1、fmt 通过但 Clippy=101，
+其汇总退出状态误导，不作为全通过证据。最终代码的工作区、§2.1、fmt
+由 job-0000000000004811 重跑：HELD 等待结果。
+
+## 否定校验捕获回归
+
+negated.cpp 独立公开 API 客户端，保存原始 stdout/stderr；编译命令与 native.cpp
+相同，只替换文件名。16 组覆盖四操作符、正负输入、捕获开关，原版全部符合控制。
+先置 TX.0=seed，后续 TX 规则区分捕获 411、正常动作 412、旧值 413。
+基线 d22d2a9ce7a9375ea74fbce1f2781d7fb87a53da 对微小合成 18 的否定
+verifyCC+capture 返回 413，原版 411；negated-before.log 永久回归保存失败，
+negated-after.log 保存修复后通过。复现：cargo test -p modsec --test phase1
+negated_checksums_publish --locked。
+根因：捕获延迟到整条规则匹配后，否定分支丢弃正向捕获。公共正则操作数边界
+现对校验操作符在否定/链判定前发布 TX.0，普通 @rx 策略不变；无匹配或无 capture
+保留旧值。回归还检查 TX.1 保留及事务隔离。全部目标/链/multiMatch 组合仍 HELD，
+不宣称共享求值完整一致。
 
 ## §6.4 清单
 

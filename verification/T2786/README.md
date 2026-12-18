@@ -51,11 +51,47 @@ checksums, field restrictions, repeated values, capture selection, byte/NUL
 component cases and transaction reuse. The NUL/non-UTF8 component tests are Rust
 self-tests, not native compatibility claims.
 
-Full workspace, §2.1 example, nightly fmt and all-target Clippy are separately
-queued in `job-0000000000004807` on that exact SHA: **HELD pending results**.
-A separate clean=true container checks the exact implementation SHA with
-`cargo build -p modsec --locked`, no preheat/shared sccache: **HELD pending result**.
-These statuses must not be read as passed.
+Final implementation revision: `c5fedece583d375b8e41b1e7cbb9c443d1a7b369`.
+- `cargo test -p modsec --lib --test phase1 --locked`: PASS (325 + 120),
+  artifact `f25d13a9-74c5-4a37-b90a-014516500190`.
+- `cargo clippy -p modsec --all-targets --locked -- -D warnings`: PASS,
+  artifact `09bd28b5-9b1b-4f32-9f9d-99478a568587`. Earlier Clippy failed
+  on ambiguous NUL test literals; fixed with equivalent explicit hex escapes.
+- clean=true container, no preheat/shared sccache, exact final implementation SHA,
+  `cargo build -p modsec --locked --offline`: PASS, artifact
+  `4557eeec-6f4b-4611-bf55-3b18d2f49726`. Initial build could not fetch missing
+  cached crates; copied local Cargo registry cache/index (no build artifacts) and
+  reran offline successfully. Git bundle transported the exact checkpoint.
+- Earlier workspace tests, §2.1 example and nightly fmt passed on `20612c0` in
+  job-0000000000004807. That job's aggregate success is misleading: its summary
+  records clippy=101. Individual outputs, not aggregate exit, determine results.
+- Updated workspace tests, §2.1 example and nightly fmt run separately in
+  `job-0000000000004811` on final code SHA: **HELD pending results**.
+
+## Negated checksum capture regression
+
+`negated.cpp` is a second public-API observation client; its raw stdout/stderr
+are preserved. Reproduce with the same compiler command as native.cpp, replacing
+native.cpp by negated.cpp. All 16 cases passed: each checksum operator, successful
+or failed checksum, with capture present or absent. Input is trimmed; TX.0 starts
+as `seed`. Subsequent TX rules distinguish capture (411), normal action execution
+(412), and retained seed (413). Full rule sources are in the client.
+
+On baseline `d22d2a9ce7a9375ea74fbce1f2781d7fb87a53da`, Rust returned 413
+rather than native 411 for negated verifyCC on tiny synthetic `18` with capture.
+`negated-before.log` records the permanent regression failure (test source added;
+Clippy literal fix only, no functional production change). `negated-after.log`
+records the passing repaired test. Run:
+`cargo test -p modsec --test phase1 negated_checksums_publish --locked`.
+
+Root cause: rule-level capture publication only occurred after successful rule
+matching, and negated scalar regex dispatch discarded positive captures. Native
+checksum evaluation writes TX.0 before rule negation. The common regex operand
+boundary now publishes verified TX.0 when capture is active, before any target's
+negation/chain decision; ordinary @rx policy is unchanged. No-match and absent
+capture preserve previous slots. Permanent regression also checks TX.1 retention
+and transaction isolation. All target/chain/multiMatch combinations are not
+exhaustively compared and remain HELD; no complete shared-evaluator parity claim.
 
 ## §6.4 inventory
 

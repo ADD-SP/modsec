@@ -11,3 +11,19 @@
 - Evidence / exact ordinary inputs / public client: `verification/T2763/`.
 - Reproduction: commands and limitations in `verification/T2763/README.md`; permanent unit tests in `regex::tests::verify_cc_*` and transaction/load tests in `tests/phase1/verify_cc.rs`.
 - No claim of complete operator-family compatibility or independent confirmation; full logging/phase alignment and alternate PCRE1 profile held.
+
+## Negated capture side effects (T-2786)
+
+- Discovery baseline: `d22d2a9ce7a9375ea74fbce1f2781d7fb87a53da`.
+- Native negated verifyCC with capture and tiny synthetic `18` publishes TX.0,
+  despite rule nonmatch: downstream status 411. Rust retained seeded TX.0,
+  downstream status 413. All raw rules/inputs/results and regression logs:
+  `verification/T2786/negated*`; commands in that directory README.
+- Root cause: captures were delayed until successful rule evaluation and negated
+  scalar dispatch discarded positive captures. Common regex operand execution
+  now publishes checksum TX.0 before negation when capture is enabled.
+- Repair: `c5fedece583d375b8e41b1e7cbb9c443d1a7b369`. Permanent regression:
+  `verify_cc::negated_checksums_publish_capture_before_rule_negation`, covering
+  all four operators, absent capture, no-match, trim, stale slots and isolation.
+- Independent confirmation and broader target/chain/multiMatch interactions:
+  HELD. Status remains OPEN/partial, not closed by self-tests.
