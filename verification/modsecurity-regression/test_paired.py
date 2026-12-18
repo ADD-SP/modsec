@@ -49,12 +49,31 @@ class AdmissionTests(unittest.TestCase):
     def test_pure_local_rules_admitted_and_effects_conditions_held(self):
         case = fixture(['SecRuleEngine On', 'SecRule ARGS_GET:fruit "@streq pear" "id:51,phase:2,pass,setvar:tx.fruit=pear"'])
         self.assertIsNone(paired.eligibility(case))
-        for rule in ['Include local.conf', 'SecAction "id:1,exec:local"', 'SecRule ARGS "@pmFromFile words" "id:1"', 'SecAction "id:1,setvar:ip.fruit=pear"', 'SecRuleScript local.lua', 'SecAuditLog /tmp/local', 'SecRule ARGS "@inspectFile local" "id:1"', 'SecAction "id:1,ctl:requestBodyProcessor=XML"']:
+        for rule in ['Include local.conf', 'SecAction "id:1,exec:local"', 'SecRule ARGS "@pmFromFile words" "id:1"', 'SecAction "id:1,setvar:global.fruit=pear"', 'SecRuleScript local.lua', 'SecAuditLog /tmp/local', 'SecRule ARGS "@inspectFile local" "id:1"', 'SecAction "id:1,ctl:requestBodyProcessor=XML"']:
             bad = copy.deepcopy(case); bad['rules'] = [rule]
             self.assertIsNotNone(paired.eligibility(bad), rule)
         for change in [{'resource':'lua'}, {'enabled':0}, {'version_min':999999}, {'request':{'http_version':1.1}}, {'server':{'hostname':'fruit'}}, {'request':{'headers':[['Content-Type','multipart/form-data']]}}]:
             bad = copy.deepcopy(case); bad.update(change)
             self.assertIsNotNone(paired.eligibility(bad))
+
+    def test_local_ip_lifetime_capability_positive_and_persistence_negative_kats(self):
+        rules = ['SecRuleEngine On',
+                 "SecAction \"initcol:ip='127.0.0.1',id:5000,phase:1\"",
+                 'SecRule ARGS "@rx value" "id:5001,phase:2,setvar:ip.mycount1=100,expirevar:ip.mycount1=60,pass"',
+                 'SecRule &IP:mycount1 "@eq 1" "id:5002,phase:2,pass,log,msg:\'mycount1 is %{ip.mycount1}\'"']
+        self.assertIsNone(paired.eligibility(fixture(rules)))
+        immediate = copy.deepcopy(rules)
+        immediate[2] = immediate[2].replace('=60', '=0')
+        self.assertIsNone(paired.eligibility(fixture(immediate)))
+        for unsafe in (
+            "SecAction \"initcol:global='x',id:1,phase:1\"",
+            "SecAction \"initcol:resource='x',id:1,phase:1\"",
+            'SecAction "setsid:sess1234,id:1,phase:1"',
+            'SecAction "expirevar:ip.x=%{TX.ttl},id:1,phase:1"',
+            'SecAction "expirevar:ip.x=-1,id:1,phase:1"',
+        ):
+            with self.subTest(unsafe=unsafe):
+                self.assertIsNotNone(paired.eligibility(fixture([unsafe])))
 
     def test_issue_2296_dynamic_tx_regex_within_admission_and_refusals(self):
         from test_execute import fixture
