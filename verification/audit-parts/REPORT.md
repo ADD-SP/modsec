@@ -87,3 +87,29 @@ only. This author impact assessment is not an independent Safety conclusion.
 Checks are tracked separately in the PR; evidence applies only to its stated
 revision/configuration. No workspace-wide test repetition is claimed or needed
 for this bounded serializer-only change. No coverage percentage is claimed.
+
+## Current-main reconciliation after merger feedback
+
+Integrated actual fetched main `e0035e6de513a1bda8e0ce8feb2b445b5e95dea2`
+(previous integrated main `7c9afeb7a35839980eb7bf6f834360c0078a5de4`).
+The merge was clean. `git diff 7c9afeb7..e0035e6 --stat` contains only the
+CRS source-reader verification profile/docs/tests and its new Gap (five files).
+`git diff 7c9afeb7..e0035e6 -- crates/modsec/src/lib.rs
+crates/modsec/src/concurrent_audit.rs
+verification/gaps/AUDIT-CONFIGURED-RUNTIME-RESIDUALS-001.md` is empty.
+The serializer, concurrent regression and audit Gap trees on current main are
+identical to the previously integrated base; main has not introduced a competing
+serializer revision or deleted this branch's Gap entry. A direct comparison
+between main and this branch displays this task's intended not-yet-merged delta,
+not subsequent main edits. The helper-contract, placeholder and separator
+changes are that delta. Main therefore neither supersedes nor conflicts with
+selected empty placeholder serialization. Both existing main behavior and this
+branch's regression assertions are retained without reconciliation edits.
+
+The merge changes no production/test code or audit evidence relative to prior
+reviewed head `162f5467d95179322731eeeec6fdece9dfbfb188`. Prior clean-container
+locked compilation remains equivalent for the affected source and dependency
+configuration. Fresh exact-head affected tests, build, formatting, Clippy,
+section-2.1 example and finite public-API paired evidence are tracked separately
+in PR discussion. The dependency/unsafe inventories above remain unchanged.
+No Gap is closed and no independent review/Safety conclusion is self-issued.
