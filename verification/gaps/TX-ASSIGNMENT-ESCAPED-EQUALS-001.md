@@ -70,3 +70,7 @@ Checks on the final production/test tree (checked source `517cca6935f3c570b2fdc0
 - `cargo clippy -p modsec --all-targets --locked -- -D warnings`: passed; `cargo +nightly fmt --all -- --check`: passed. No dependencies changed.
 
 Earlier development formatting differences and observer-test compile/stale-event failures were fixed and affected checks rerun; raw logs remain in the bundle. Checks and paired functional evidence are not independent verification. Existing CRS-dependent ignores were not changed or claimed as executed. No broad workspace or official-suite run was needed/claimed for this bounded increment.
+
+## T-2690 signed-looking literal destination follow-up
+
+[TX-LITERAL-SIGNED-SUFFIX-001](TX-LITERAL-SIGNED-SUFFIX-001.md) records a fresh post-#1283 runtime counterexample: `TX.sprig=\=+2` frames correctly as a literal destination, but the rule-only name normalizer rejected its plus sign. The separate repair extends safe rule-name acceptance without changing operation framing or strict host APIs. The linked record preserves bounded public native/Rust evidence, lifecycle/action-continuation regressions and explicit limitations. Author repair is not independent confirmation; neither record is closed by this follow-up.

@@ -1,0 +1,88 @@
+ACCEPT
+GET 1 CONTINUE
+STATE sprig=\=+2 [1]
+STATE sprig ABSENT
+STATE counter [2]
+STATE leaf [pear]
+GET 2 CONTINUE
+STATE sprig=\=+2 [11]
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [plum]
+GET 3 CONTINUE
+STATE sprig=\=+2 ABSENT
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [plum]
+GET 4 CONTINUE
+STATE sprig=\=+2 [-3]
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [fig]
+GET 5 CONTINUE
+STATE sprig=\=+2 ABSENT
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [fig]
+MSG 269002 seed [1]|[2]|[pear]
+MSG 269004 plain [9]|[2]|[pear]
+MSG 269006 relative [11]|[-1]|[plum]
+MSG 269008 removed []|[-1]|[plum]
+MSG 269010 again [-3]|[-1]|[fig]
+MSG 269012 done []|[-1]|[fig]
+POST 1 CONTINUE
+STATE sprig=\=+2 [1]
+STATE sprig ABSENT
+STATE counter [2]
+STATE leaf [pear]
+POST 2 CONTINUE
+STATE sprig=\=+2 [11]
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [plum]
+POST 3 CONTINUE
+STATE sprig=\=+2 ABSENT
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [plum]
+POST 4 CONTINUE
+STATE sprig=\=+2 [-3]
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [fig]
+POST 5 CONTINUE
+STATE sprig=\=+2 ABSENT
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [fig]
+GET 1 CONTINUE
+STATE sprig=\=+2 [1]
+STATE sprig ABSENT
+STATE counter [2]
+STATE leaf [pear]
+GET 2 CONTINUE
+STATE sprig=\=+2 [11]
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [plum]
+GET 3 CONTINUE
+STATE sprig=\=+2 ABSENT
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [plum]
+GET 4 CONTINUE
+STATE sprig=\=+2 [-3]
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [fig]
+GET 5 CONTINUE
+STATE sprig=\=+2 ABSENT
+STATE sprig ABSENT
+STATE counter [-1]
+STATE leaf [fig]
+MSG 269002 seed [1]|[2]|[pear]
+MSG 269004 plain [9]|[2]|[pear]
+MSG 269006 relative [11]|[-1]|[plum]
+MSG 269008 removed []|[-1]|[plum]
+MSG 269010 again [-3]|[-1]|[fig]
+MSG 269012 done []|[-1]|[fig]
