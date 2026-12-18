@@ -4,7 +4,7 @@
   "status": "fixed-awaiting-independent-revalidation",
   "scope": "Whole SecRule loading for ARGS_GET name selectors containing unquoted slash-delimited alternation; no general regex or selector grammar claim.",
   "found_at_sha": "3b42ef3a67790219cbea6956d2f60c587119ab53",
-  "fixed_at_sha": "cdfe35faf179d137d338905f2a17a2e6d1afdd62",
+  "fixed_at_sha": "d29a4fc8128a0810684e1b00bb9f1bd6bb9af162",
   "expected_native": "Reject the complete rule using ARGS_GET:/^(apple|pear)$/.",
   "observed_before_fix": "Rust whole-rule loading accepted the rule; pristine public native v3.0.17 loading rejected it.",
   "minimal_rule": "SecRuleEngine On\nSecRule ARGS_GET:/^(apple|pear)$/ \"@streq plum\" \"id:1001,phase:1,pass,log\"\n",
@@ -22,7 +22,17 @@
     "commands": "pkg-config --modversion modsecurity; g++ -std=c++17 /tmp/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/native; /tmp/native; cargo test -p modsec --test phase1 --locked load_selector_compat::query_selector_alternation_matches_native_load_boundary -- --exact",
     "native_client_source": "verification/gaps/T-2635-unquoted-selector-alternation-native.cpp",
     "pr": 1271,
-    "reproduction_command": "cargo test -p modsec --test phase1 --locked load_selector_compat::query_selector_alternation_matches_native_load_boundary -- --exact"
+    "reproduction_command": "cargo test -p modsec --test phase1 --locked load_selector_compat::query_selector_alternation_matches_native_load_boundary -- --exact",
+    "independent_reverification": {
+      "artifact": "f0aed1a1-6a9a-42eb-992c-c43c24576ace",
+      "verified_baseline_sha": "502145a2364c30446b3afcfad765026b5b28aaa6",
+      "verified_head_sha": "d29a4fc8128a0810684e1b00bb9f1bd6bb9af162",
+      "input": "The six complete SecRuleEngine On + SecRule cases listed in minimal_rule and controls: alternation, quoted regex, simple slash regex, escaped pipe, character-class pipe, multi-target alternative.",
+      "native_result": "-1, 1, 1, -1, -1, 1 (native v3.0.17)",
+      "rust_result": "same six accept/reject outcomes asserted by permanent Rust regression; 1 passed",
+      "commands": "g++ -std=c++17 verification/gaps/T-2635-unquoted-selector-alternation-native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t2635-native && /tmp/t2635-native; cargo test -p modsec --locked --test phase1 load_selector_compat::query_selector_alternation_matches_native_load_boundary -- --exact",
+      "status": "Independent paired verification passed on verified head 502145a2364c30446b3afcfad765026b5b28aaa6; current-main record update does not claim re-run on d29a4fc8."
+    }
   },
   "limitations": "Load-only synthetic fruit-name examples. Evidence covers only the listed ARGS_GET selector family and controls; the two additional pipe cases were observed rejected, but no claim is made about why native rejects them. No transaction behavior, other collections or general native grammar were tested.",
   "revalidation": "Pending independent review and revalidation on the published PR head."
