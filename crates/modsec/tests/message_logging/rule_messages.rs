@@ -177,7 +177,7 @@ fn retained_logdata_projects_selected_cookie_bytes() {
     }];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("peach|peach"));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("plum|plum"));
 
     let empty = [Header {
         name: b"Cookie",

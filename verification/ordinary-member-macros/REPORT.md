@@ -40,3 +40,31 @@ No dependencies/lockfile or unsafe/FFI Rust code changed by these probes. The
 standalone C++ client calls the installed unmodified reference library. Native
 callbacks discard the server log; retained native records and TX values are
 read directly, not synthesized from expectations.
+
+## Repair and scope
+
+The implementation removes the separate retained colon-ARGS first-value branch,
+so both delimiters use the established named argument resolver (including source
+priority and byte preservation). Selected cookie text macros choose the last
+resolved value, without changing rule-target enumeration or counts. Existing
+self-test expectation `peach|peach` for duplicate cookies is corrected to
+`plum|plum` from this pristine native counterexample, not weakened or removed.
+No official test or expectation changes. RULE metadata behavior is unchanged.
+
+`garden.rust-after.out` matches the reference projection over all 36 transactions;
+`cookie-colon.conf` and its paired outputs repeat the same 36 using colon cookie
+selectors, with equal projections. These are author results only. Gap candidates
+`T2860-LOGDATA-ARGS-DUPLICATE-001` and `T2860-COOKIE-MACRO-DUPLICATE-001` remain open
+pending independent integrated verification. The first failed error-path self-test
+assumed empty member rejection occurred during loading; inspection and rerun
+confirmed the established typed runtime InvalidMacro stage, now asserted exactly.
+No engine policy was broadened to make that test pass.
+
+§6.2: no direct, transitive, build or development dependency/lockfile changes.
+§6.4: no new/changed unsafe functions, blocks, impls or FFI. The changed paths
+use safe named `RequestVariables` resolution. Named ARGS resolution is filtered
+borrowed argument slices; named cookie resolution is safe byte parsing. Neither
+requires the collection-order native helper used by some bare collections.
+Existing XML/PCRE/libinjection/clock FFI contracts and ownership are unchanged;
+those unrelated paths are not newly introduced by this repair. Safety scope
+must still be independently checked at the published head.
