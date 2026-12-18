@@ -88,3 +88,16 @@ No assertion is weakened and unrelated debug-level loading is not changed.
   added or modified. These facts are an implementation inventory, not a safety
   verdict; independent scope assessment/evidence remains the reviewers' and
   Driver's responsibility. No broad compatibility or Gap closure claim.
+
+## Refreshed main validation
+
+Merged current main ef6e9b41b427c1f2c9091473ac29f71cad4be730 cleanly at
+36deb0bccfef384018bedfbaf4b6df2beb8d3671. Main independently corrected the debug
+level assertion noted above; no T-2656 debug fix was made. At the merged revision:
+all 254 message_logging tests, 65 TX label controls and the section-2.1 test pass;
+fmt and Clippy pass; replaying the twelve paired cases produces byte-identical
+Rust/comparison output. A second clean=true container fetched a local Git bundle,
+checked out that exact merged SHA with clean status, and built the locked affected
+crate without preheating/shared sccache. Full log:
+artifact 61b38652-2a9d-4fe4-a880-1862b3a0f7a3.
+The subsequent documentation-only update does not change tested sources.

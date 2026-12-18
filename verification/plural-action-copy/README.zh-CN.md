@@ -59,3 +59,14 @@ expand_bytes_with_context_inner_and_plural_fallback}；宏现在读集合投影�
 PCRE2 仍通过未改的依赖安全 API 使用。无 unsafe fn/impl/block、裸指针所有权、
 FFI 包装或调用者义务的增改。这仅为实现清单，不是安全裁决；
 独立范围评估与证据仍由审查者及 Driver 安排。未宣称全面兼容，也未关闭 Gap。
+
+## 同步主线后的验证
+
+已无冲突合入当前主线 ef6e9b41b427c1f2c9091473ac29f71cad4be730，
+合并检查点为 36deb0bccfef384018bedfbaf4b6df2beb8d3671。主线另行修正了上述
+debug-level 断言，T-2656 没有修改该行为。合并后 254 项 message_logging、
+65 项 TX 标签控制和 §2.1 测试全部通过，fmt 与 Clippy 通过；
+十二份对照的 Rust 输出与比较结果逐字节不变。第二个 clean=true 容器使用
+本地 Git bundle 检出该精确合并 SHA，工作区干净，不使用预热或共享 sccache，
+锁定构建受影响 crate 通过；完整日志制品：
+61b38652-2a9d-4fe4-a880-1862b3a0f7a3。随后仅更新文档，不改变已测源码。
