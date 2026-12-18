@@ -635,8 +635,19 @@ mod global_binding_tests {
 
 impl CollectionStore {
     /// Count live IP members selected by a native-style composite-key pattern.
-    pub(crate) fn count_ip_pattern(&self, pattern: &str) -> Result<usize, CollectionError> {
-        let expression = crate::regex::Regex::new_collection_selector(pattern).ok();
+    pub(crate) fn count_ip_pattern(
+        &self,
+        binding: &str,
+        pattern: &str,
+    ) -> Result<usize, CollectionError> {
+        // Binding is literal namespace data, not regex syntax. Keep it
+        // separate until constructing the native composite key selector.
+        let expression = crate::regex::Regex::new_collection_selector(&format!(
+            "{}::::{pattern}",
+            escape_regex_literal(binding)
+        ))
+        .ok();
+        let prefix = format!("{binding}:");
         let now = SystemTime::now();
         let values = self
             .values
@@ -654,7 +665,7 @@ impl CollectionStore {
                 }
                 // Host-facing IP keys are binding:member. The native collection
                 // namespace has an empty app-id component for this legacy API.
-                let Some((binding, member)) = key.rsplit_once(':') else {
+                let Some(member) = key.strip_prefix(&prefix) else {
                     return false;
                 };
                 expression.as_ref().is_some_and(|re| {
@@ -1033,6 +1044,17 @@ impl CollectionStore {
                     .and_then(|entry| entry.value)
             })
     }
+}
+
+fn escape_regex_literal(value: &str) -> String {
+    let mut escaped = String::with_capacity(value.len());
+    for ch in value.chars() {
+        if r"\.^$|()[]{}*+?".contains(ch) {
+            escaped.push('\\');
+        }
+        escaped.push(ch);
+    }
+    escaped
 }
 
 #[cfg(test)]
