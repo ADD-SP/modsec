@@ -3384,13 +3384,24 @@ pub(super) fn compile(
                 {
                     return Err(LoadError::unsupported(line, "unsupported count target"));
                 } else if let Some(name) = ip_value {
-                    if name.is_empty()
-                        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                    {
-                        return Err(LoadError::new(line, "invalid IP selector"));
-                    }
+                    let selector =
+                        if name.starts_with('/') && name.ends_with('/') && name.len() >= 2 {
+                            Some(
+                                crate::regex::Regex::new(&name[1..name.len() - 1]).map_err(
+                                    |_| LoadError::new(line, "invalid IP selector regex"),
+                                )?,
+                            )
+                        } else {
+                            if name.is_empty()
+                                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            {
+                                return Err(LoadError::new(line, "invalid IP selector"));
+                            }
+                            None
+                        };
                     RuleCondition::IpValue {
                         name: name.to_owned(),
+                        selector,
                         operator,
                         parameter: parameter.to_owned(),
                         negated,

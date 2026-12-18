@@ -1725,6 +1725,8 @@ enum RuleCondition {
     /// Compare an IP persistent collection scalar selected by `initcol`.
     IpValue {
         name: String,
+        /// Optional compiled selector for matching IP collection member names.
+        selector: Option<crate::regex::Regex>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
