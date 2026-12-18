@@ -4,6 +4,79 @@
 
 use std::collections::BTreeMap;
 
+/// Host-owned environment values shared by transactions when explicitly attached.
+/// This never reads or mutates the process environment. Clones share one scope.
+#[derive(Debug, Clone, Default)]
+pub struct SharedEnvironment {
+    values: std::sync::Arc<std::sync::RwLock<BTreeMap<Vec<u8>, Vec<u8>>>>,
+}
+
+impl SharedEnvironment {
+    /// Set a byte-valued variable. Names are matched case-insensitively, like ENV.
+    pub fn set(&self, name: &[u8], value: &[u8]) -> Result<(), StateError> {
+        if name.is_empty() || name.contains(&0) || name.contains(&b'=') || value.contains(&0) {
+            return Err(StateError::InvalidEnvironmentEntry);
+        }
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| StateError::EnvironmentPoisoned)?;
+        if let Some((_, existing)) = values
+            .iter_mut()
+            .find(|(key, _)| crate::variables::environment_names_match(key, name))
+        {
+            *existing = value.to_vec();
+        } else {
+            values.insert(name.to_vec(), value.to_vec());
+        }
+        Ok(())
+    }
+
+    /// Read a value by name.
+    pub fn get(&self, name: &[u8]) -> Result<Option<Vec<u8>>, StateError> {
+        let values = self
+            .values
+            .read()
+            .map_err(|_| StateError::EnvironmentPoisoned)?;
+        Ok(values
+            .iter()
+            .find(|(key, _)| crate::variables::environment_names_match(key, name))
+            .map(|(_, value)| value.clone()))
+    }
+
+    /// Remove a value by name, returning whether it existed.
+    pub fn remove(&self, name: &[u8]) -> Result<bool, StateError> {
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| StateError::EnvironmentPoisoned)?;
+        let key = values
+            .keys()
+            .find(|key| crate::variables::environment_names_match(key, name))
+            .cloned();
+        Ok(key.is_some_and(|key| values.remove(&key).is_some()))
+    }
+}
+
+#[cfg(test)]
+mod shared_environment_tests {
+    use super::SharedEnvironment;
+
+    #[test]
+    fn clones_share_safe_host_owned_values_and_validate_entries() {
+        let env = SharedEnvironment::default();
+        let other = env.clone();
+        env.set(b"PATH", b"first").unwrap();
+        other.set(b"PATH", b"second").unwrap();
+        assert_eq!(env.get(b"PATH").unwrap().as_deref(), Some(&b"second"[..]));
+        assert!(env.remove(b"PATH").unwrap());
+        assert_eq!(other.get(b"PATH").unwrap(), None);
+        assert!(!env.remove(b"PATH").unwrap());
+        assert!(env.set(b"bad=name", b"x").is_err());
+        assert!(env.set(b"X", b"bad\0value").is_err());
+    }
+}
+
 type MatchedContext<'a> = Option<(&'a [u8], &'a [u8])>;
 
 /// Classification of a PCRE execution failure for transaction marker state.
@@ -389,6 +462,10 @@ pub enum TxValue<'a> {
 /// Failures in supported TX reference or action syntax.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StateError {
+    /// A host-provided environment entry has an invalid name or value.
+    InvalidEnvironmentEntry,
+    /// The shared host environment lock was poisoned after a panic.
+    EnvironmentPoisoned,
     InvalidName(String),
     InvalidMacro(String),
     /// A request variable failed while resolving a textual macro.
@@ -424,6 +501,8 @@ pub(crate) struct AssignmentMacroContext<'a> {
 impl std::fmt::Display for StateError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::InvalidEnvironmentEntry => f.write_str("invalid host environment entry"),
+            Self::EnvironmentPoisoned => f.write_str("host environment lock poisoned"),
             Self::InvalidName(name) => write!(f, "invalid TX variable name `{name}`"),
             Self::InvalidMacro(macro_text) => write!(f, "invalid macro `{macro_text}`"),
             Self::VariableResolution { reference, source } => {
