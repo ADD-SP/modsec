@@ -127,7 +127,7 @@ fn unselected_h_stays_absent_and_other_sections_still_error() {
         tx.process_request_headers().unwrap();
         tx.process_logging().unwrap();
         let error = if format == "Native" {
-            tx.serialize_audit_serial(serial_context())
+            tx.serialize_audit_text(text_context())
         } else {
             tx.serialize_audit_json(text_context())
         }

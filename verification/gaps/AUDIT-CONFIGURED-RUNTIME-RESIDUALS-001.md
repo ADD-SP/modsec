@@ -51,6 +51,18 @@
 - Closure requires separately scoped implementation and independent native evidence
   for remaining runtime behavior; no unrelated audit gap is closed by T-2722.
 
+## T-2817 selected Native placeholder increment (independent verification pending)
+
+- Baseline be2847dcc4b1294b7461e124f4f28122ef41f6be accepts H already, but
+  recommended ABIJDEFHZ serial output fails with UnsupportedSection(D).
+- Native public observations and permanent regressions now preserve D/G/I/J/K
+  empty framed sections, canonical ordering and the unconditional post-F separator.
+  This narrows the earlier general-Native-section limitation; it does not close
+  the original H or runtime residual record. Legacy text/JSON limits remain.
+- Evidence/commands/raw results: verification/audit-parts/REPORT.md. Fix production
+  commit d8f75e702842f2752c02ecbae40b71f834f7c9a9. Status: implemented,
+  independent re-verification pending, not closed. No destination setup fix here.
+
 ## T-2818: initialization-error generalization (Open; independent recheck pending)
 
 - Discovery baseline: `be2847dcc4b1294b7461e124f4f28122ef41f6be` (#1346).

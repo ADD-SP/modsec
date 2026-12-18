@@ -867,6 +867,49 @@ fn configured_h_persists_zero_rule_and_matched_records() {
 }
 
 #[test]
+fn configured_recommended_and_placeholder_parts_have_byte_exact_readback() {
+    let scratch = Scratch::new();
+    let rules = configured_rules(&scratch.0, "SecAuditLogParts AKJIHGFEDCBZ\n")
+        .with_configured_audit(&scratch.0)
+        .unwrap();
+    let mut tx = rules.transaction(
+        configured_request(b"pear")
+            .with_response_headers(&[])
+            .with_response_protocol(b"HTTP/1.1")
+            .with_response_status(200)
+            .with_request_body(b"pear\x00\xff"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let records = indexed_records(&scratch.0, "index.log");
+    assert_eq!(records.len(), 1);
+    let bytes = std::fs::read(&records[0].0).unwrap();
+    assert_eq!(bytes.len(), records[0].1);
+    assert!(bytes.windows(8).any(|part| part == b"pear\x00\xff\n\n"));
+    let markers = [
+        b"---D--\n\n".as_slice(),
+        b"---G--\n\n",
+        b"---H--\n\n",
+        b"---I--\n\n",
+        b"---J--\n\n",
+        b"---K--\n\n",
+        b"---Z--\n\n",
+    ];
+    let mut previous = 0;
+    for marker in markers {
+        let position = bytes
+            .windows(marker.len())
+            .position(|part| part == marker)
+            .unwrap();
+        assert!(position > previous);
+        previous = position;
+    }
+    tx.process_logging().unwrap();
+    assert_eq!(indexed_records(&scratch.0, "index.log").len(), 1);
+    assert_eq!(std::fs::read(&records[0].0).unwrap(), bytes);
+}
+
+#[test]
 fn configured_initialization_failures_are_nonfatal_and_retain_typed_diagnostics() {
     for case in [
         "directory-primary",
