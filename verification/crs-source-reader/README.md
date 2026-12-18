@@ -196,3 +196,10 @@ inputs/results and exact commands are archived in
 safety inventory are indexed in `../gaps/CRS-HOST-MATERIALIZATION-001.md`.
 These are local functional results, not official assertion passes or a safety
 proof. All remaining scope above stays HELD.
+
+Main integration refresh: measured tree
+`58889c16b08e57c10ababfd1c1c623cc208343fb` passed a clean locked backend
+build, 19 adapter/reader methods, 9 backend controls, locked workspace tests,
+nightly fmt and affected all-target Clippy. Separate logs and the baseline Geo
+indirect-safety inventory delta are indexed in the gap record. No new official
+assertion or Safety conclusion is claimed; existing merge blockers remain open.

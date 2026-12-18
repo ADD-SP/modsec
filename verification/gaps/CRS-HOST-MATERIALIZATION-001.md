@@ -182,3 +182,53 @@ GET absent-body *official* semantics are still unresolved despite the declared
 local empty-body condition. Direct/indirect §6 inventory above is unchanged.
 Independent review and current-head dedicated Safety remain merge conditions;
 self-tests neither close this gap nor establish official suite compatibility.
+
+## Main integration refresh — measured 58889c16b08e57c10ababfd1c1c623cc208343fb
+
+Integrated main `f2487b672b79874205ccfd4354fa2d1fdec50e63` without adapter
+code changes. Job `job-0000000000004837` ran the following separately on this
+integrated revision with inherited Cargo settings; each exited 0:
+
+| Check | Command / scope | Raw artifact |
+| --- | --- | --- |
+| Provision | Pinned wheel SHA-256 check; offline `pip install --no-index --find-links=/tmp --no-deps --require-hashes -r verification/crs-source-reader/requirements.lock` in fresh venv | `825de938-eaad-45dd-9a8e-dbd4c1a8d8ab` |
+| Adapter | `PYTHONPATH=verification/crs_offline /tmp/T2789-venv/bin/python -m unittest discover -s verification/crs-source-reader -p 'test*.py' -v`, 19 methods | `752912f6-01bc-4dc4-b986-7c07800dc533` |
+| Backend | Same environment, `-s verification/crs_offline -p test_explicit_execution.py -v`, 9 methods | `dd2281e6-4f25-4d1c-b0d6-35acdda2e526` |
+| Regression | `cargo test --workspace --locked`, includes §2.1 | `763b5566-ec63-4efe-ad7c-51e59df1ac28` |
+| Format | `cargo +nightly fmt --all -- --check` | `343a6a9a-01b8-488a-b55f-e0b921bd00e6` |
+| Clippy | `cargo clippy --locked -p modsec-unit-replay --all-targets -- -D warnings` | `d424f411-af23-4c02-a5ea-aa4fff1839db` |
+
+Status artifact `708aceb5-b27b-4071-a6a8-ab228135511e`; exact revision artifact
+`4debaee3-60d8-46f7-bf4f-2da60d8016cd`. A separate `clean=true` container
+(no preheat/shared sccache), whose HEAD was verified as this revision, passed
+`cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution`.
+Raw clean build log `c781f19d-d869-4d36-b889-8a40f9051178`, SHA-256
+`a1598b7ab2143383eafb403030984c3e153642b61000694720be172f560c0f97`.
+Earlier retry job 4835 failed provision (ruamel unavailable); 4836 failed artifact
+restoration before commands. Neither counts as a test result. Restoring the wheel
+to flat `/tmp/ruamel.yaml-0.18.6-py3-none-any.whl` and hash-locked offline
+installation resolved the environment failure; no adapter change was needed.
+Historical raw ordinary replay above remains historical, not a new official
+assertion result. All unexecuted/uncertain scope remains HELD.
+
+### Inventory delta from integrated main
+
+The earlier statement that the indirect inventory was unchanged applies only to
+the earlier measured tree. Integrated main now also contains the existing local
+MaxMind path: `modsec::geo::GeoDatabase::{open,lookup}`, `Drop::drop`, unsafe
+`Send` and `Sync` implementations for `GeoDatabase`, private extern declarations
+`modsec_geo_{open,lookup,close}`, their C definitions in `crates/modsec/geo_abi.c`,
+and the `lookup` borrowed-field `from_raw_parts` conversion. Native libmaxminddb
+open/lookup/close and mapping lifetime are dependency-internal paths; build.rs
+compiles the bridge and links maxminddb. These are baseline additions, not new
+adapter objects. The declared ordinary profile supplies no Geo database and
+makes no Geo execution claim; workspace tests exercise baseline Geo coverage.
+Conservatively retain these objects in the indirect review inventory rather than
+asserting that every loaded capability was exercised by the two ordinary cases.
+The previous detector, regex (also `captures_iter`), and native-runner inventory
+still applies. No direct adapter unsafe/FFI object or dependency change.
+
+Existing exact-old-head Safety reports and Merger blockers remain unresolved;
+functional tests are not substitutes. Current-head independent review and
+itemwise dedicated Safety evidence are still required before merge. No UB,
+upstream-default, official-assertion or compatibility pass is inferred here.
