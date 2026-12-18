@@ -2639,6 +2639,7 @@ impl RuleSet {
                 .map(|_| std::time::SystemTime::now()),
             configured_audit_delivered: false,
             configured_audit_attempted: false,
+            configured_audit_runtime_diagnostics: Vec::new(),
             configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             host_state_event_count: 0,
@@ -5480,6 +5481,7 @@ pub struct Transaction<'s, 'r> {
     configured_audit_started: Option<std::time::SystemTime>,
     configured_audit_delivered: bool,
     configured_audit_attempted: bool,
+    configured_audit_runtime_diagnostics: Vec<concurrent_audit::ConcurrentAuditError>,
     configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
     host_state_event_count: u64,
@@ -9089,15 +9091,31 @@ impl<'s, 'r> Transaction<'s, 'r> {
             // Mark before I/O: a failed append may already have committed bytes.
             // Repeated logging must never blindly retry a partial delivery.
             if self.configured_audit_attempted {
+                if !self.configured_audit_runtime_diagnostics.is_empty() {
+                    return Ok(outcome);
+                }
                 return Err(TransactionError::ConfiguredAudit(
                     concurrent_audit::ConfiguredAuditError::PreviousFailure,
                 ));
             }
             self.configured_audit_attempted = true;
-            store
-                .persist(self)
-                .map_err(TransactionError::ConfiguredAudit)?;
-            self.configured_audit_delivered = true;
+            match store.persist(self) {
+                Ok(()) => self.configured_audit_delivered = true,
+                Err(concurrent_audit::ConfiguredAuditError::Storage(
+                    error @ concurrent_audit::ConcurrentAuditError::Io {
+                        operation: "create record directory" | "create record",
+                        ..
+                    },
+                )) => {
+                    // Native reports these pre-delivery filesystem failures as
+                    // diagnostics, not phase failures. Preserve the typed cause;
+                    // the shared writer remains available to later transactions.
+                    let event = format!("Cannot save the audit log: {error}");
+                    self.configured_audit_runtime_diagnostics.push(error);
+                    self.write_debug_event_at(1, &event)?;
+                }
+                Err(error) => return Err(TransactionError::ConfiguredAudit(error)),
+            }
         }
         Ok(outcome)
     }
