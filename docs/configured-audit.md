@@ -50,8 +50,8 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
   retained in `Transaction::configured_audit_runtime_diagnostics()` and reported at
   debug level 1. Repeated logging succeeds without retry or duplicate diagnostics;
   later transactions can still use the writer. Other failed attempts are sticky
-  and never blindly retried; subsequent calls return `PreviousFailure`. An index failure retains the
-  completed record and disables that store. Drop all users and inspect the private
+  and never blindly retried; subsequent calls return `PreviousFailure`. An index
+  failure retains the completed record and disables that store. Drop all users and inspect the private
   tree before recovery. Initializing multiple paths is not atomic.
 
 ## Limits and errors

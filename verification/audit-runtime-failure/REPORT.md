@@ -104,8 +104,10 @@ Appendix A archive SHA-256 is
 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
 `pkg-config` and runtime `whoAmI()` identify `/usr/local` v3.0.17, Linux.
 456 release src C++ headers/sources byte-compare unchanged against the archive.
+Pristine-source/optional-configuration receipt: artifact
+`734cf070-eff3-4699-a170-35019044015f`.
 Runtime dependencies/configuration are retained; optional linked libraries include
-PCRE2, libxml2, YAJL, LMDB, curl, ssdeep and MaxMindDB. No native instrumentation
+PCRE2, libxml2, YAJL, curl, GeoIP, Lua, ssdeep and MaxMindDB. LMDB is not enabled. No native instrumentation
 or source/input/expectation modification. Rust coverage below is a separate,
 mandated developer check, not a native behavioral oracle.
 
