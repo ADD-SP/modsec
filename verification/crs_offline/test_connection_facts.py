@@ -7,6 +7,20 @@ from connection_facts import connection_facts
 
 
 class ConnectionFactsKAT(unittest.TestCase):
+    def test_crs_955100_original_input_is_not_the_nginx_socket(self):
+        # First request input in CRS 4.31.0's 955100.yaml; remaining request
+        # fields are immaterial to connection facts.
+        facts = connection_facts({
+            "dest_addr": "127.0.0.1", "port": 80,
+            "headers": {"Host": "localhost"}, "method": "POST",
+            "version": "HTTP/1.1", "uri": "/reflect",
+        }, server_port=8080).as_mapping()
+        self.assertEqual(facts["request_host"].value, "localhost")
+        self.assertEqual(facts["request_host"].certainty, "fixture")
+        self.assertEqual(facts["server_port"].value, 8080)
+        self.assertEqual(facts["server_name"].certainty, "dynamic")
+        self.assertEqual(facts["remote_addr"].value, None)
+
     def test_fixture_host_is_not_server_name_or_destination_port(self):
         facts = connection_facts(
             {"dest_addr": "localhost", "port": 80,
