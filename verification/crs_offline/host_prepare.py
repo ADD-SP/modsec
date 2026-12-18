@@ -93,11 +93,15 @@ def prepare(root):
         if 'sort -V' in line or 'find "/docker-entrypoint.d/"' in line or 'exec "$@"' in line]
     transform_source = ('\n'.join((root / name).read_text() for name in verified_startup)
                         if startup_complete else '')
-    referenced = (sorted(set(re.findall(r'\$\{([A-Z][A-Z0-9_]*)\}', transform_source)))
+    referenced = (sorted({braced or plain for braced, plain in re.findall(
+        r'\$\{([A-Z][A-Z0-9_]*)\}|\$([A-Z][A-Z0-9_]*)', transform_source)})
                   if startup_complete else None)
     # Shell locals written in uppercase are not process inputs.
     if referenced is not None:
-        referenced = [name for name in referenced if name not in {'CRS_VERSION'}]
+        # These are shell-local values established by the startup program,
+        # not inputs supplied by the container environment.
+        referenced = [name for name in referenced
+                      if name not in {'CRS_VERSION', 'DIRECTORY', 'ME'}]
     missing_from_profile = (sorted(set(referenced) - set(env)) if referenced is not None else None)
     config_facts = {}
     ordered_directives = []

@@ -33,6 +33,10 @@ class HostPrepareTests(unittest.TestCase):
         self.assertTrue(all(x['manifest_match'] for x in report['source_files'].values()))
         self.assertTrue(report['manifest']['verified'])
         self.assertTrue(report['unresolved'])
+        self.assertNotIn('DIRECTORY', facts['startup_references_missing_from_profile'])
+        self.assertIn('CRS_DISABLE_PLUGINS', facts['startup_references_missing_from_profile'])
+        self.assertIn('MODSEC_DEFAULT_PHASE1_ACTION', facts['startup_references_missing_from_profile'])
+        self.assertIn('CONFIG_FILE', facts['startup_references_missing_from_profile'])
 
     def test_source_and_manifest_substitution_are_both_rejected(self):
         source = Path('/opt/crs-reference')
