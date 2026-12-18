@@ -63,3 +63,66 @@ fn multimatch_arguments_and_unsupported_conditions_still_reject() {
         assert!(Engine.load(&source).is_err());
     }
 }
+
+#[test]
+fn original_collection_tx_six_executes_all_changed_header_rounds() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/ordinary-multimatch/evidence/original.conf"
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"Cookie",
+            value: b"PHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120 - cookie I",
+        },
+        Header {
+            name: b"Cookie2",
+            value: b"PHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120 - cookie II",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/test.pl?param1=   test   &param2=test2")
+            .with_headers(&headers),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.tx_get("critical_anomaly_score").unwrap(),
+        Some(b"5".as_slice())
+    );
+    assert_eq!(tx.tx_get("anomaly_score").unwrap(), Some(b"40".as_slice()));
+}
+
+#[test]
+fn header_round_suppression_is_adjacent_and_per_physical_occurrence() {
+    for selector in [
+        "REQUEST_HEADERS",
+        "REQUEST_HEADERS:X-Fruit",
+        "REQUEST_HEADERS:/^X-Fruit$/",
+    ] {
+        // hexDecode returns to the original bytes: this is a new round, not
+        // a duplicate of the earlier nonadjacent value. The last lowercase
+        // leaves the bytes unchanged and must not execute another action.
+        let source = format!(
+            "SecAction \"id:281321,phase:1,pass,setvar:tx.rounds=0\"\nSecRule {selector} \"@unconditionalMatch\" \"id:281322,phase:1,pass,multimatch,t:none,t:hexEncode,t:hexDecode,t:lowercase,setvar:tx.rounds=+1\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let headers = [
+            Header {
+                name: b"X-Fruit",
+                value: b"pear",
+            },
+            Header {
+                name: b"X-Fruit",
+                value: b"pear",
+            },
+        ];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.tx_get("rounds").unwrap(),
+            Some(b"6".as_slice()),
+            "{selector}"
+        );
+    }
+}

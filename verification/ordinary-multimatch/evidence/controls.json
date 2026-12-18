@@ -1,0 +1,550 @@
+[
+  {
+    "title": "multiMatch/Pear",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multiMatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Pear"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multiMatch/PEAR",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multiMatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "PEAR"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multiMatch/P e a r",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multiMatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "P e a r"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multiMatch/Plum",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multiMatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Plum"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multiMatch/",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multiMatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": ""
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multiMatch/two physical headers",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multiMatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Pear",
+        "X-Other": "Pear"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multiMatch/invalid argument",
+    "enabled": 1,
+    "rules": [
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multiMatch:yes,setvar:tx.rounds=+1\""
+    ],
+    "expected": {
+      "parser_error": ".+"
+    }
+  },
+  {
+    "title": "multimatch/Pear",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multimatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Pear"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multimatch/PEAR",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multimatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "PEAR"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multimatch/P e a r",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multimatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "P e a r"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multimatch/Plum",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multimatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Plum"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multimatch/",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multimatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": ""
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multimatch/two physical headers",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multimatch,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Pear",
+        "X-Other": "Pear"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "multimatch/invalid argument",
+    "enabled": 1,
+    "rules": [
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,multimatch:yes,setvar:tx.rounds=+1\""
+    ],
+    "expected": {
+      "parser_error": ".+"
+    }
+  },
+  {
+    "title": "MULTIMATCH/Pear",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MULTIMATCH,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Pear"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MULTIMATCH/PEAR",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MULTIMATCH,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "PEAR"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MULTIMATCH/P e a r",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MULTIMATCH,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "P e a r"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MULTIMATCH/Plum",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MULTIMATCH,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Plum"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MULTIMATCH/",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MULTIMATCH,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": ""
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MULTIMATCH/two physical headers",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MULTIMATCH,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Pear",
+        "X-Other": "Pear"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MULTIMATCH/invalid argument",
+    "enabled": 1,
+    "rules": [
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MULTIMATCH:yes,setvar:tx.rounds=+1\""
+    ],
+    "expected": {
+      "parser_error": ".+"
+    }
+  },
+  {
+    "title": "MuLtImAtCh/Pear",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MuLtImAtCh,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Pear"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MuLtImAtCh/PEAR",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MuLtImAtCh,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "PEAR"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MuLtImAtCh/P e a r",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MuLtImAtCh,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "P e a r"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MuLtImAtCh/Plum",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MuLtImAtCh,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Plum"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MuLtImAtCh/",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MuLtImAtCh,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": ""
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MuLtImAtCh/two physical headers",
+    "enabled": 1,
+    "rules": [
+      "SecRuleEngine On",
+      "SecAction \"id:281301,phase:1,pass,setvar:tx.rounds=0\"",
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MuLtImAtCh,setvar:tx.rounds=+1\"",
+      "SecAction \"id:281305,phase:1,pass,log,msg:witness,logdata:%{tx.rounds}\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "http_version": 1.1,
+      "headers": {
+        "X-Fruit": "Pear",
+        "X-Other": "Pear"
+      }
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "title": "MuLtImAtCh/invalid argument",
+    "enabled": 1,
+    "rules": [
+      "SecRule REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Other \"@contains ear\" \"id:281302,phase:1,pass,t:none,t:lowercase,t:removeWhitespace,MuLtImAtCh:yes,setvar:tx.rounds=+1\""
+    ],
+    "expected": {
+      "parser_error": ".+"
+    }
+  }
+]
