@@ -180,3 +180,151 @@ fn original_query_pattern_rejects_empty_message_target_update() {
         "{error}"
     );
 }
+
+#[test]
+fn original_query_pattern_retains_final_name_without_changing_tx_replay() {
+    use modsec::{LogDeliveryObservation, Observer, PhaseEvent};
+    use std::sync::{Arc, Mutex};
+
+    type DeliveredLog = (u64, Option<String>);
+    #[derive(Clone, Debug, Default)]
+    struct Logs(Arc<Mutex<Vec<DeliveredLog>>>);
+    impl Observer for Logs {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+            self.0
+                .lock()
+                .unwrap()
+                .push((event.rule_id, event.message.logdata.clone()));
+        }
+    }
+
+    // Fresh public-API native observations, including reverse URI order,
+    // duplicate occurrences and absent literal/pattern appended targets.
+    for update in ["ARGS_GET:willow", "ARGS_GET:/^willow_/", ""] {
+        let mut source = concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:82100,phase:1,pass,nolog,setvar:TX.name=none,setvar:TX.hits=0,setvar:TX.path=seed\"\n",
+            "SecRule ARGS_GET:/^fern_/ \"@streq pear\" \"id:82101,phase:1,pass,log,msg:'fern-label',logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VAR_NAME}|%{MATCHED_VARS}|%{MATCHED_VAR}',setvar:TX.name=%{MATCHED_VAR_NAME},setvar:TX.hits=+1,setvar:TX.path=%{TX.path}/%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:hits \"@ge 0\" \"id:82102,phase:2,pass,log,msg:'willow-label',logdata:'%{TX.hits}|%{TX.name}|%{TX.path}'\"\n",
+        ).to_owned();
+        if !update.is_empty() {
+            source.push_str(&format!(
+                "SecRuleUpdateTargetByMsg 'fern-label' \"{update}\"\n"
+            ));
+        }
+        let logs = Logs::default();
+        let rules = Engine
+            .load(&source)
+            .unwrap()
+            .with_phase_observer(logs.clone());
+        let mut cases = vec![
+            (
+                "fern_a=pear&fern_b=pear",
+                "fern_a",
+                "fern_b",
+                vec!["fern_a", "fern_b"],
+            ),
+            (
+                "fern_b=pear&fern_a=pear",
+                "fern_b",
+                "fern_a",
+                vec!["fern_b", "fern_a"],
+            ),
+            ("fern_a=fig&fern_b=pear", "fern_b", "fern_b", vec!["fern_b"]),
+            ("fern_%61=pear", "fern_a", "fern_a", vec!["fern_a"]),
+            (
+                "fern_a=pear&fern_a=pear&fern_b=pear",
+                "fern_a",
+                "fern_b",
+                vec!["fern_a", "fern_a", "fern_b"],
+            ),
+            ("fern_a=fig", "", "", vec![]),
+            ("", "", "", vec![]),
+        ];
+        let appended = match update {
+            "ARGS_GET:willow" => Some("willow"),
+            "ARGS_GET:/^willow_/" => Some("willow_c"),
+            _ => None,
+        };
+        let mut both_path = vec!["fern_a", "fern_b"];
+        if let Some(key) = appended {
+            both_path.push(key);
+        }
+        cases.push((
+            "fern_a=pear&fern_b=pear&willow=pear&willow_c=pear",
+            "fern_a",
+            appended.unwrap_or("fern_b"),
+            both_path,
+        ));
+        let varied = Engine
+            .load(&source.replace("@streq pear", "@rx ^(?:pear|plum)$"))
+            .unwrap();
+        for (query, data, name) in [
+            (
+                "fern_a=pear&fern_b=plum",
+                "ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum",
+                "ARGS_GET:fern_b",
+            ),
+            (
+                "fern_b=plum&fern_a=pear",
+                "ARGS_GET:fern_b|ARGS_GET:fern_a|plum|pear",
+                "ARGS_GET:fern_a",
+            ),
+        ] {
+            let uri = format!("/grove?{query}");
+            let mut tx = varied.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some(data));
+            assert_eq!(
+                tx.readback(b"TX:name").unwrap().unwrap()[0].bytes.as_ref(),
+                name.as_bytes()
+            );
+        }
+        for (query, first, last, path) in cases {
+            logs.0.lock().unwrap().clear();
+            let uri = format!("/grove?{query}");
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            let expected =
+                (!path.is_empty()).then(|| format!("ARGS_GET:{first}|ARGS_GET:{last}|pear|pear"));
+            assert_eq!(tx.messages().len(), usize::from(expected.is_some()));
+            if let Some(expected) = &expected {
+                assert_eq!(
+                    tx.messages()[0].logdata.as_ref(),
+                    Some(expected),
+                    "{update} {query}"
+                );
+            }
+            let name = if last.is_empty() {
+                "none".to_owned()
+            } else {
+                format!("ARGS_GET:{last}")
+            };
+            let mut saved_path = "seed".to_owned();
+            for key in &path {
+                saved_path.push_str(&format!("/ARGS_GET:{key}"));
+            }
+            for (key, value) in [
+                (b"TX:name".as_slice(), name.clone()),
+                (b"TX:hits", path.len().to_string()),
+                (b"TX:path", saved_path.clone()),
+            ] {
+                let got = tx.readback(key).unwrap().unwrap();
+                assert_eq!(got[0].bytes.as_ref(), value.as_bytes(), "{update} {query}");
+            }
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            let witness = format!("{}|{name}|{saved_path}", path.len());
+            assert_eq!(
+                tx.messages().last().unwrap().logdata.as_ref(),
+                Some(&witness)
+            );
+            let retained: Vec<_> = tx
+                .messages()
+                .iter()
+                .map(|m| (m.rule_id, m.logdata.clone()))
+                .collect();
+            assert_eq!(*logs.0.lock().unwrap(), retained, "{update} {query}");
+        }
+    }
+}

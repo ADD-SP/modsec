@@ -1,0 +1,51 @@
+CASE fern_a=pear&fern_b=plum
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+CASE fern_b=plum&fern_a=pear
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|plum|pear
+callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	1	1
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|plum|pear
+retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+accepted
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|plum|pear
+callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|plum|pear
+retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+CASE fern_a=pear&fern_b=plum&fern_a=pear
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum
+callback	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum
+retained	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum
+callback	willow-label	3|ARGS_GET:fern_a|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|plum
+retained	willow-label	3|ARGS_GET:fern_a|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:fern_a
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+readback	TX:hits	Some([Value { key: None, bytes: [51] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
