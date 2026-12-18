@@ -51,8 +51,12 @@
       "root_cause": "SecRule control compilation has no executable ruleRemoveTargetById branch; native accepts, Rust reports unsupported or malformed ctl.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 2,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author reproduction is not independent closure",
+      "fix_sha": null,
+      "implementation_task": "T-2806",
+      "candidate_fix_sha": "ef7f82041112dc4cb3e2b4c9afd58cc6502f7736",
+      "candidate_fix_evidence": "verification/ctl-targets/README.md",
+      "remaining_scope": "Ordinary nonempty ID/tag controls and resolved member filtering implemented; native permissive control-token parsing and chained/dynamic tag matching not claimed complete. Original REG diagnostic assertion holds are separate observations work."
     },
     {
       "id": "REG-CTL-TARGET-TAG-MEMBER-001",
@@ -65,8 +69,12 @@
       "root_cause": "evaluate.rs compares whole selector against removed target. ARGS does not equal ARGS:pwd, so a member of a bare collection remains eligible. Native HTTP 200, Rust 403.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 3,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author reproduction is not independent closure",
+      "fix_sha": null,
+      "implementation_task": "T-2806",
+      "candidate_fix_sha": "ef7f82041112dc4cb3e2b4c9afd58cc6502f7736",
+      "candidate_fix_evidence": "verification/ctl-targets/README.md",
+      "remaining_scope": "Ordinary nonempty ID/tag controls and resolved member filtering implemented; native permissive control-token parsing and chained/dynamic tag matching not claimed complete. Original REG diagnostic assertion holds are separate observations work."
     },
     {
       "id": "REG-MACRO-TERMINAL-PERCENT-001",
