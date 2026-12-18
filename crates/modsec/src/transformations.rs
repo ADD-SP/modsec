@@ -145,7 +145,7 @@ pub(crate) fn apply_prepared_sequence_failure<'a>(
     transformations: &[PreparedTransformation],
     map: Option<&UnicodeMap>,
 ) -> Result<Cow<'a, [u8]>, crate::extension::TransformationFailure> {
-    apply_prepared_sequence_observed(input, transformations, map, |_, _, _, _| {})
+    apply_prepared_sequence_observed(input, transformations, map, |_, _, _, _, _| {})
 }
 
 /// Runs the same sequence once; callbacks report only successfully completed steps.
@@ -153,7 +153,7 @@ pub(crate) fn apply_prepared_sequence_observed<'a>(
     input: &'a [u8],
     transformations: &[PreparedTransformation],
     map: Option<&UnicodeMap>,
-    mut completed: impl FnMut(usize, &PreparedTransformation, &[u8], &[u8]),
+    mut completed: impl FnMut(usize, &PreparedTransformation, &[u8], &[u8], bool),
 ) -> Result<Cow<'a, [u8]>, crate::extension::TransformationFailure> {
     let start = transformations
         .iter()
@@ -171,10 +171,37 @@ pub(crate) fn apply_prepared_sequence_observed<'a>(
             )
             .into_owned(),
         };
-        completed(index, transformation, current, &next);
+        let changed = native_change_status(transformation, current, &next);
+        completed(index, transformation, current, &next, changed);
         value = Some(next);
     }
     Ok(value.map_or(Cow::Borrowed(input), Cow::Owned))
+}
+
+/// Report the transformation's native application/change flag, which is not
+/// universally equivalent to byte inequality (notably hashes and length).
+/// Custom providers expose no such flag, so their successful invocation is
+/// reported as applied by the established extension contract.
+fn native_change_status(
+    transformation: &PreparedTransformation,
+    before: &[u8],
+    after: &[u8],
+) -> bool {
+    match transformation {
+        PreparedTransformation::BuiltIn(
+            Transformation::Length | Transformation::Md5 | Transformation::Sha1,
+        ) => true,
+        PreparedTransformation::BuiltIn(
+            Transformation::ParityEven7bit
+            | Transformation::ParityOdd7bit
+            | Transformation::ParityZero7bit,
+        ) => !before.is_empty(),
+        PreparedTransformation::BuiltIn(
+            Transformation::CmdLine | Transformation::CompressWhitespace,
+        ) => before.len() != after.len(),
+        PreparedTransformation::Custom(_) => true,
+        PreparedTransformation::BuiltIn(_) => before != after,
+    }
 }
 
 #[cfg(test)]
@@ -826,26 +853,7 @@ fn prepared_rounds(
             .into_owned(),
             PreparedTransformation::Custom(_) => apply_prepared_failure(&current, transformation)?,
         };
-        let applied = match transformation {
-            // These native transformations report application even when the
-            // resulting bytes equal the input (e.g. length("1") == "1").
-            PreparedTransformation::BuiltIn(
-                Transformation::Length | Transformation::Md5 | Transformation::Sha1,
-            ) => true,
-            PreparedTransformation::BuiltIn(
-                Transformation::ParityEven7bit
-                | Transformation::ParityOdd7bit
-                | Transformation::ParityZero7bit,
-            ) => !current.is_empty(),
-            // Native reports only length changes here, even if spelling changes.
-            PreparedTransformation::BuiltIn(
-                Transformation::CmdLine | Transformation::CompressWhitespace,
-            ) => current.len() != next.len(),
-            // Extensions expose bytes, not the native application flag. Preserve
-            // their existing one-round-per-successful-call contract.
-            PreparedTransformation::Custom(_) => true,
-            PreparedTransformation::BuiltIn(_) => current != next,
-        };
+        let applied = native_change_status(transformation, &current, &next);
         // Even an unreported application feeds its output to the next transform.
         current = next;
         if !applications_only || applied {

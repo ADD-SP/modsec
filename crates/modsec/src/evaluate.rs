@@ -2536,7 +2536,7 @@ pub(super) fn request_headers(
                                                 &combined_size_match_bytes(selector, &value.bytes),
                                                 transformations,
                                                 unicode_map,
-                                                |transformation_index, transformation, before, after| {
+                                                |transformation_index, transformation, _before, after, changed| {
                                                     if is_chain || !matches!(transformation,
                                                         crate::transformations::PreparedTransformation::BuiltIn(crate::Transformation::Trim)) {
                                                         return;
@@ -2548,7 +2548,7 @@ pub(super) fn request_headers(
                                                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| observer.on_trim(crate::TrimObservation {
                                                                 transaction_id, phase, rule_id: diagnostic_id,
                                                                 selector, key: value.key, candidate_index: value_index,
-                                                                transformation_index, changed: before != after, value: after,
+                                                                transformation_index, changed, value: after,
                                                             })));
                                                         }
                                                     }
