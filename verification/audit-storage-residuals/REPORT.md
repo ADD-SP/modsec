@@ -69,3 +69,17 @@ known-input native comparisons with present/absent headers and nonempty response
 bodies. Preserve current TSV API and synchronization/failure behavior. This is
 a bounded design decision, not an assertion that compatibility is impossible.
 No index compatibility or whole concurrent-gap closure is claimed.
+
+### Fresh native index receipt
+
+`native-storage.txt` is a fresh run of the already retained
+`verification/concurrent-audit-storage/reference.cc` public-API consumer, compiled
+with C++17, -Wall -Wextra -Werror and pkg-config flags in a private mktemp tree.
+It uses independent synthetic apple/pear IDs and GET /garden, creates only its
+private native output tree and removes it after all native objects are dropped.
+Both zero-rule load and connection/URI/header/logging calls succeeded.
+The On-equivalent AZ rows explicitly show method/URI/version/status metadata,
+101.000000 byte lengths and per-record MD5 associations. This confirms the schema
+inventory above without depending solely on historical receipts. No Rust-index
+parity is claimed. The scanner and transaction source files compared byte-equal
+to their entries in the Appendix A archive via tar -xOf | cmp.
