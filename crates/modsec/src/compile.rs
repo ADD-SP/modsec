@@ -1879,6 +1879,8 @@ pub(super) fn compile(
                         "ARGS_GET_NAMES",
                         "ARGS_POST",
                         "ARGS_POST_NAMES",
+                        "MSC_PCRE_ERROR",
+                        "MSC_PCRE_LIMITS_EXCEEDED",
                         "REQBODY_ERROR",
                         "REQBODY_PROCESSOR",
                         "REQBODY_PROCESSOR_ERROR",
@@ -3031,6 +3033,8 @@ pub(super) fn compile(
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"
+                                    | "MSC_PCRE_ERROR"
+                                    | "MSC_PCRE_LIMITS_EXCEEDED"
                                     | "REQBODY_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
                                     | "INBOUND_DATA_ERROR"
