@@ -109,9 +109,8 @@ fn absent_header_expands_empty_between_literals_but_malformed_macros_error() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("value").unwrap(), Some(b"leftright".as_slice()));
 
-    let malformed = Engine.load("SecRuleEngine On\nSecAction \"id:91204,phase:1,pass,setvar:TX.value=%{REQUEST_HEADERS.}\"\n").unwrap();
-    let mut malformed_tx = malformed.transaction(Request::new("GET"));
-    assert!(malformed_tx.process_request_headers().is_err());
+    let malformed = Engine.load("SecRuleEngine On\nSecAction \"id:91204,phase:1,pass,setvar:TX.value=%{REQUEST_HEADERS.}\"\n").unwrap_err();
+    assert_eq!(malformed.line(), 2);
     let unknown = Engine.load("SecRuleEngine On\nSecAction \"id:91208,phase:1,pass,setvar:TX.value=left%{UNKNOWN}right\"\n").unwrap_err();
     assert_eq!(unknown.line(), 2);
 
@@ -125,6 +124,24 @@ fn absent_header_expands_empty_between_literals_but_malformed_macros_error() {
         missing_tx.tx_get("value").unwrap(),
         Some(b"leftright".as_slice())
     );
+}
+
+#[test]
+fn malformed_known_header_macro_is_rejected_at_load_for_tx_and_resource_assignments() {
+    let tx = Engine.load(
+        "SecRuleEngine On\nSecAction \"id:295800,phase:1,pass,nolog,setvar:TX.value=%{REQUEST_HEADERS.}\"\n",
+    ).unwrap_err();
+    assert_eq!(tx.line(), 2);
+
+    let resource = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:295820,phase:1,pass,nolog,initcol:resource=orchard\"\n",
+        "SecAction \"id:295821,phase:1,pass,nolog,setvar:RESOURCE.payload=%{REQUEST_HEADERS.}\"\n",
+    )).unwrap_err();
+    assert_eq!(resource.line(), 3);
+
+    // Well-formed keyed macros and bare TX values remain accepted.
+    Engine.load("SecRuleEngine On\nSecAction \"id:295822,phase:1,pass,nolog,setvar:TX.value=%{REQUEST_HEADERS.X-Fruit}\"\n").unwrap();
 }
 
 #[test]
