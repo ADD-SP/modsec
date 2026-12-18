@@ -120,3 +120,12 @@ in the linked engine is not new coverage or a new safety proof. Reviewer and
 Merger must independently recheck this affected-object assessment.
 
 §6.2: no new or upgraded direct, transitive, build or dev dependencies; Cargo.lock unchanged. §6.4 direct and indirect affected inventory is empty: only Python fixture conversion, process dispatch, result judgment and shell evidence capture changed. Existing native client and Rust factory/component implementations are unchanged. No unsafe/FFI contract or invariant changes; no new safety proof is claimed.
+
+### T-2808 residual conversion review
+
+The original `escapeSeqDecode.json#5` hold is now protected by a source-checksum-
+bound no-dispatch regression and minimized conversion input, not guessed bytes.
+Both original input and output conversions remain independently indeterminate.
+See `verification/gaps/UNIT-RESIDUAL-ADAPTATION-001.md` and the residual follow-up
+in `PAIRED-OPERATORS.md`. Eleven transformation tests pass with real clients and
+no skips; no transformation compatibility/deviation record is overwritten.

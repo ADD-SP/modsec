@@ -1,0 +1,4 @@
+{
+  "debug_log": "Setting SecRuleEngine to Enabled as requested by a ctl:ruleEngine action",
+  "http_code": 302
+}

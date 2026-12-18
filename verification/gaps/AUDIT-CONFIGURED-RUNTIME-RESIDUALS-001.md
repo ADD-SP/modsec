@@ -62,3 +62,28 @@
 - Evidence/commands/raw results: verification/audit-parts/REPORT.md. Fix production
   commit d8f75e702842f2752c02ecbae40b71f834f7c9a9. Status: implemented,
   independent re-verification pending, not closed. No destination setup fix here.
+
+## T-2818: initialization-error generalization (Open; independent recheck pending)
+
+- Discovery baseline: `be2847dcc4b1294b7461e124f4f28122ef41f6be` (#1346).
+- Category: semantic difference; same writer-initialization promotion root cause
+  as the retained missing-parent observation, but affecting additional errno paths.
+- Minimal originals: zero-rule AZ Concurrent config and inert GET /garden in a
+  private tree; directory-as-primary/secondary and missing/file-blocked StorageDir
+  parent. Native accepts, diagnoses and disables persistence; baseline Rust returns
+  fatal authorization Storage errors. Existing missing-index-parent cases remain
+  preserved and are rerun as controls.
+- Original author raw artifact: `a9f9d6cd-3b8e-44d2-a32a-f59316eebaaa`.
+  Fixed-author matrix, complete snapshots/programs/commands/environment and
+  limitations: `06a441e8-faa6-4dbd-a3c0-e27192357b58` and
+  `verification/audit-index-init/REPORT.md`.
+- Fix: `98a5d2cd1`, tested source checkpoint
+  `c860c46de440c1434b9224b10af6acac83f7aa8e`; general nonfatal index-open and
+  storage-mkdir initialization diagnostics, no installed writer/no silent retry.
+  No recursive parent creation or authorization widening beyond the owned tree.
+- Permanent regression:
+  `audit_harness::concurrent::configured_initialization_failures_are_nonfatal_and_retain_typed_diagnostics`;
+  existing missing-parent, explicit retry, outside-root and healthy index regressions
+  retained. Runtime typed/sticky failures and other held scopes above remain.
+- Status: implemented, author paired seven cases; **not independently confirmed or
+  closed**. Original T-2795 evidence and all remaining parent scopes stay Open.
