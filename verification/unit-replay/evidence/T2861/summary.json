@@ -1,0 +1,32 @@
+{
+  "total": 4,
+  "states": {
+    "executed": 4
+  },
+  "reasons": {},
+  "initialization_scopes": {
+    "public_engine_load": 1,
+    "public_component_constructor": 3
+  },
+  "compatible": 4,
+  "incompatible": 0,
+  "initialization_compared": 4,
+  "assertions": {
+    "native": {
+      "boolean_assertion": {
+        "pass": 4
+      },
+      "capture_assertion": {
+        "not_declared": 4
+      }
+    },
+    "rust": {
+      "boolean_assertion": {
+        "pass": 4
+      },
+      "capture_assertion": {
+        "not_declared": 4
+      }
+    }
+  }
+}

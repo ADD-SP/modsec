@@ -196,6 +196,14 @@ pub struct TargetDescriptor {
     pub collection: bool,
 }
 impl Compiled {
+    pub(crate) fn empty() -> Self {
+        Self {
+            rules: Vec::new(),
+            targets: Vec::new(),
+            update_regex_exclusions: Vec::new(),
+        }
+    }
+
     /// Append compiled collection selectors while preserving their final rule-target positions.
     pub(crate) fn append_positioned(
         &mut self,

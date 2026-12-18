@@ -1,0 +1,93 @@
+LOAD|OK
+TX|0|/
+P1RET|1
+CALL|885701|count|0|0|0
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|885701|count|0|0|0
+META|2|885701|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS_POST:mango' (Value: `0' )|o0,1o0,1
+TXREAD|0|0
+TXREAD|1|0
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|0
+IDENTITY|OWNED
+TX|1|/?mango=0
+P1RET|1
+CALL|885701|count|1|1|1
+CALL|885702|downstream|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|885701|count|1|1|1
+META|2|885701|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS_POST:mango' (Value: `1' )|o0,1o0,1
+KEEP|2|885702|downstream|1
+META|2|885702|0|
+REASON|Matched "Operator `Rx' with parameter `^[12]$' against variable `TX:snap' (Value: `1' )|o0,1
+TXREAD|0|1
+TXREAD|1|1
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|1
+IDENTITY|OWNED
+TX|2|/?mango=27&mango=other
+P1RET|1
+CALL|885701|count|2|2|2
+CALL|885702|downstream|2
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|885701|count|2|2|2
+META|2|885701|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS_POST:mango' (Value: `2' )|o0,1o0,1
+KEEP|2|885702|downstream|2
+META|2|885702|0|
+REASON|Matched "Operator `Rx' with parameter `^[12]$' against variable `TX:snap' (Value: `2' )|o0,1
+TXREAD|0|2
+TXREAD|1|2
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|2
+IDENTITY|OWNED
+TX|3|/?mango=8&mango=9
+P1RET|1
+CALL|885701|count|2|2|2
+CALL|885702|downstream|2
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|885701|count|2|2|2
+META|2|885701|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS_POST:mango' (Value: `2' )|o0,1o0,1
+KEEP|2|885702|downstream|2
+META|2|885702|0|
+REASON|Matched "Operator `Rx' with parameter `^[12]$' against variable `TX:snap' (Value: `2' )|o0,1
+TXREAD|0|2
+TXREAD|1|2
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|2
+IDENTITY|OWNED
+TX|4|/?other=a
+P1RET|1
+CALL|885701|count|0|0|0
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|885701|count|0|0|0
+META|2|885701|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS_POST:mango' (Value: `0' )|o0,1o0,1
+TXREAD|0|0
+TXREAD|1|0
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|0
+IDENTITY|OWNED
