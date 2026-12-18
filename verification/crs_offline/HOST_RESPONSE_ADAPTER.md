@@ -52,3 +52,24 @@ executions and contribute zero to the original-stage tally. No Rust, unsafe,
 FFI, production dependency, or network path changed. Reference environment
 validation via `/opt/crs-reference/verify.py` confirmed installed
 ModSecurity v3.0.17; it reported its source/suite check only, not a suite run.
+
+## Connector intervention adapter (T-2954 follow-up)
+
+`host_connector.py` models only the result branch in the pinned nginx connector
+`src/connector/src/ngx_http_modsecurity_module.c`, function
+`ngx_http_modsecurity_process_intervention` (see initialization and branches
+around lines 140-235). No intervention and status 200 without URL pass through;
+a URL produces status + Location; non-200 without URL returns a status
+response; attempting either disruptive branch after headers were sent is a
+fault. Missing request context and malformed adapter values are explicit
+faults. This deliberately does not infer a denial's response body, execute a
+transaction, or emulate nginx phases. Status/header behavior is source-derived;
+there is no paired native connector run, and this contributes zero original
+CRS stages.
+
+Known-answer tests:
+
+```sh
+python3 -m unittest discover -s verification/crs_offline -p 'test_host_connector.py' -v
+python3 -m unittest discover -s verification/crs_offline -p 'test_host_response.py' -v
+```
