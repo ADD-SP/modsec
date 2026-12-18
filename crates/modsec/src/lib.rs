@@ -6586,13 +6586,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        self.serialize_audit_json_with_protocol(context, self.protocol())
+        self.serialize_audit_json_inner(context, self.protocol(), false)
     }
 
-    pub(crate) fn serialize_audit_json_with_protocol(
+    pub(crate) fn serialize_configured_audit_json(
+        &self,
+        context: AuditTextContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        self.serialize_audit_json_inner(
+            context,
+            self.protocol()
+                .map(|p| p.strip_prefix(b"HTTP/").unwrap_or(p)),
+            true,
+        )
+    }
+
+    fn serialize_audit_json_inner(
         &self,
         context: AuditTextContext<'_>,
         protocol: Option<&[u8]>,
+        native_initial_facts: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
         if self.ruleset.audit_log_format != AuditLogFormat::Json {
             return Err(AuditTextError::UnsupportedFormatSelection(
@@ -6610,11 +6623,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         // Native JSON has no fields for D/G/I/J/K. These selections are
         // intentionally inert, unlike Native's framed empty sections.
+        // Configured writers mirror v3.0.17's constructor state when the host
+        // omitted processConnection: empty addresses and zero ports. Do not
+        // replace present (even invalid) facts or relax the explicit-context API.
         let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
-            self.remote_addr(),
-            self.remote_port(),
-            self.server_addr(),
-            self.server_port(),
+            self.remote_addr().or(native_initial_facts.then_some(b"")),
+            self.remote_port().or(native_initial_facts.then_some(b"0")),
+            self.server_addr().or(native_initial_facts.then_some(b"")),
+            self.server_port().or(native_initial_facts.then_some(b"0")),
         ) else {
             return Err(AuditTextError::IncompleteConnectionFacts);
         };
@@ -6781,6 +6797,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let headers = self
                 .request
                 .response_headers()
+                // Native's response-header collection starts empty, even when
+                // the host never adds a header. Explicit-context calls remain strict.
+                .or(native_initial_facts.then_some(&[]))
                 .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::F))?;
             out.push_str(",\"headers\":{");
             for (index, header) in native_header_order(headers).iter().enumerate() {
@@ -6880,10 +6899,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         native_f_protocol: bool,
         serial_parts: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        // This initial serializer contract excludes transactions for which the
-        // request-header phase already requested host intervention. Audit
-        // selection alone does not make an intervened transaction eligible.
-        if self.request_headers_intervened || self.processing_failed {
+        // The legacy text view retains its ordinary-only contract. Native
+        // Serial logging also records intervened transactions once the host has
+        // supplied the selected section facts; intervention is not a failure.
+        if (self.request_headers_intervened && !serial_parts) || self.processing_failed {
             return Ok(None);
         }
         let Some(facts) = self.finalized_audit_record() else {
@@ -6991,7 +7010,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
-                        section.response_protocol,
+                        if native_f_protocol {
+                            self.protocol()
+                        } else {
+                            section.response_protocol
+                        },
                         section.response_status,
                         section.response_headers,
                     ) else {
@@ -7040,6 +7063,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// section contract. Uses this transaction's effective identity, never a
     /// separately supplied mutable ID. An explicitly supplied unique ID takes
     /// precedence; otherwise use `transaction_with_correlation`.
+    /// Finalized selected records remain available after a header intervention;
+    /// the host must still supply every required selected section fact. F uses
+    /// the request protocol bytes, matching Native v3, not response protocol.
+    /// This does not resume rules or alter the intervention. Legacy text and
+    /// JSON serializer eligibility remain unchanged.
     /// The timestamp and offset remain explicit host facts. No clock is sampled
     /// and no timezone is guessed. Native-shaped delimiters and blank lines
     /// follow the bounded native observation; the boundary is caller supplied.
@@ -7064,10 +7092,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditSerialContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        if self.request_headers_intervened
-            || self.processing_failed
-            || self.finalized_audit_record().is_none()
-        {
+        if self.processing_failed || self.finalized_audit_record().is_none() {
             return Ok(None);
         }
         let Some(identity) = self.correlation_id() else {
@@ -7085,7 +7110,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 boundary: context.boundary,
                 timestamp: &iso_timestamp,
             },
-            false,
+            true,
             true,
         )?;
         let Some(_validated_legacy_projection) = base else {
@@ -7244,7 +7269,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
-                        section.response_protocol,
+                        self.protocol(),
                         section.response_status,
                         section.response_headers,
                     ) else {

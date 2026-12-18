@@ -296,5 +296,22 @@
       }
     },
     "remaining": "Server-error rendering unavailable; semantic full audit normalization absent; 772 originals unexecuted in this slice; no Gap closure"
+  },
+  "follow_up_T2907": {
+    "gap_id": "REG-ACTUAL-AUDIT-RECORD-004",
+    "status": "open",
+    "baseline_sha": "72a6711b58d7353cdafdbf7d7ab3dac61b101c69",
+    "integrated_base": "e004aee19701ef9de863d23c588474fc4e8ffa43",
+    "root_cause": "Native Serial and shared text validation exclude request_headers_intervened, rejecting all six selected phase-one-denied records before selected facts are read. Separate unmasked F request-vs-response protocol discrepancy and REG host protocol projection repaired.",
+    "scope": "Native Serial only; legacy text/JSON intervention guards unchanged; H unsupported explanation/provenance remains outstanding",
+    "evidence": "verification/audit-record-availability/REPORT.md",
+    "independent_retest": "pending; author evidence only",
+    "fix_sha": "d41525360efaa86961cde946115cb017e4b915d3",
+    "author_measurement_sha": "5704c1c1de6cb5f644912950738d14032ff9d523",
+    "author_results": "Eight unchanged ordinary audit predicates pass on both sides; six formerly unavailable configured records nonempty, no serializer errors; empty-file and separate UnsupportedSection(C) candidate controls retained. Full semantics held.",
+    "paired_evidence": "verification/audit-record-availability/final-pairs.tar.gz",
+    "summary": "verification/audit-record-availability/final-summary.json",
+    "integrated_author_measurement_sha": "54ed8ef6b813fe0d6dce1c170501e1a91882447c",
+    "integrated_paired_evidence": "verification/audit-record-availability/checks/current-main.tar.gz"
   }
 }
