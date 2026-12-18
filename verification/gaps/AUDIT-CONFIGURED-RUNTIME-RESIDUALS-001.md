@@ -12,6 +12,15 @@
   rust-after.txt, comparison.txt. Original missing automatic writer distinction is
   preserved in baseline receipts; no claim of complete storage parity follows.
 - Remaining / held (not executed as native pairs in this task):
+  - T-2795 preserved two additional public-API observations in shared evidence
+    `88ef17fc-1ea9-49b8-991c-aa455e38f5b5` (integrated report) and
+    `d4848042-a5e1-46a7-8f5a-70794c9c31e7` (raw archive): Native Concurrent
+    AHZ persists while Rust returns `Serialization(UnsupportedSection(H))`;
+    with an absent configured index parent native load returns zero with a
+    diagnostic and later phases succeed without files, whereas explicit Rust
+    authorization returns `Io(NotFound)`. These are preserved observations,
+    not reproduced or independently verified on this revision. They remain
+    open; neither is evidence to weaken the host authorization boundary.
   - Serial/JSON automatic configured writers and general Native serializer sections
     beyond A/B/C/E/F/Z, default selected unsupported sections, intervened/failed
     inspection. Existing serializer exclusions are returned as typed errors rather
