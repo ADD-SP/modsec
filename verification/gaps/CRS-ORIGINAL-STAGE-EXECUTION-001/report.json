@@ -251,35 +251,29 @@
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
                   "observed": [],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 no-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
                   "observed": [],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 no-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             }
           },
           "paired_stored_ids_equal": true,
@@ -1461,35 +1455,29 @@
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
                   "observed": [],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 no-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
                   "observed": [],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 no-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             }
           },
           "paired_stored_ids_equal": true,
@@ -2671,35 +2659,29 @@
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
                   "observed": [],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 no-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
                   "observed": [],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 no-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             }
           },
           "paired_stored_ids_equal": true,
@@ -3884,35 +3866,29 @@
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
                   "observed": [],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 no-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
                   "observed": [],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 no-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             }
           },
           "paired_stored_ids_equal": true,
@@ -5125,7 +5101,7 @@
               "predicates": [
                 {
                   "predicate": "log.expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
@@ -5133,19 +5109,16 @@
                     911100,
                     949110
                   ],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 all-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.expect_ids",
-                  "result": "held",
+                  "result": "passed",
                   "expected": [
                     911100
                   ],
@@ -5153,13 +5126,10 @@
                     911100,
                     949110
                   ],
-                  "per_id": [
-                    true
-                  ],
-                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
+                  "reason": "pinned go-ftw 2.3.0 all-members ID predicate"
                 }
               ],
-              "outcome": "held"
+              "outcome": "pass"
             }
           },
           "paired_stored_ids_equal": true,
@@ -6218,5 +6188,5 @@
     "host_body_policy": "--ftw-host follows verified pinned connector pre-access call, including empty body",
     "stored_channel": "per-phase ordered stored snapshots; callback channel excluded"
   },
-  "assertion_semantics": "All five original decoded source log-ID predicates are nonempty plural *_ids assertions and are held because original combination semantics are unresolved. Per-ID observations are retained only as diagnostics. The third Rust stage stream also matches both explicit clients. This does not report an upstream FTW/server test result or a compatibility pass."
+  "assertion_semantics": "Original nonempty log ID predicates re-evaluated from retained per-stage observations using pinned go-ftw 2.3.0 semantics: expect_ids requires all IDs; no_expect_ids requires none. Source runner/check_logs.go SHA256 8a84893640cd974f03e971787740733b61674c31da0918ad5677f2535d42938d; tests SHA256 6179b8e60bffa56910a427362b62e681943fe9890c1a39db338e4bd5daa69614; go-ftw archive SHA256 e5f94d980cd6d75e1f9ba07b6bc81126f4725b92ee37ef94c80877fdd3bbdd98. Engine observations, inputs, and engine SHA are unchanged. This is not an upstream server test or a reliable compatibility-stage pass."
 }
