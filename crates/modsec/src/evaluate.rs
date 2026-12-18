@@ -1116,6 +1116,7 @@ pub(super) fn request_headers(
         let mut tx_selector_effect_order = Vec::new();
         let mut tx_selector_plural_contexts = Vec::new();
         let mut ordinary_query_capture_replay = false;
+        let mut argument_count_update_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_pattern_argument_effects = false;
         let mut updated_argument_context_indices = Vec::new();
@@ -1298,9 +1299,14 @@ pub(super) fn request_headers(
                     && matches!(condition,
                     RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
                     if !updated_target_indices.is_empty() && selectors.iter().all(|selector| {
-                        let (family, _) = selector.split_once(':').unwrap_or((selector, ""));
+                        let plain = selector.trim_start_matches('&');
+                        let (family, _) = plain.split_once(':').unwrap_or((plain, ""));
                         ["ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|name| family.eq_ignore_ascii_case(name))
                     }));
+                let updated_argument_count = updated_argument_values
+                    && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.first().is_some_and(|selector| selector.starts_with('&')));
+                argument_count_update_capture_replay |= updated_argument_count && member_capture;
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -1691,14 +1697,19 @@ pub(super) fn request_headers(
                             if let Some(name) = selector
                                 .strip_prefix("GLOBAL.")
                                 .or_else(|| selector.strip_prefix("GLOBAL:"))
+                                .or_else(|| selector.strip_prefix("SESSION:"))
+                                .or_else(|| selector.strip_prefix("SESSION."))
                             {
-                                if let Some(value) = global_binding
-                                    .get_for(
+                                let value = if selector.starts_with("SESSION") {
+                                    global_binding.get_session(&name.to_ascii_lowercase())
+                                } else {
+                                    global_binding.get_for(
                                         global_collection_key.as_deref().unwrap_or(""),
                                         &name.to_ascii_lowercase(),
                                     )
-                                    .map_err(StateError::from)?
-                                {
+                                }
+                                .map_err(StateError::from)?;
+                                if let Some(value) = value {
                                     has_candidate = true;
                                     let transformed = apply_rule_transformations(
                                         &value,
@@ -1815,8 +1826,41 @@ pub(super) fn request_headers(
                             let geo_selector =
                                 geo_selectors.get(selector_index).and_then(Option::as_ref);
                             let geo_snapshot = geo_selector.map(|_| state.geo_values.clone());
-                            let candidate_values = if let Some((family, name)) =
-                                selector.split_once(':')
+                            let candidate_values = if let Some(count_selector) =
+                                selector.strip_prefix('&').filter(|target| {
+                                    let family = target.split(':').next().unwrap_or("");
+                                    ["ARGS", "ARGS_GET", "ARGS_POST"]
+                                        .iter()
+                                        .any(|name| family.eq_ignore_ascii_case(name))
+                                }) {
+                                let count =
+                                    if count_selector.split_once(':').is_some_and(|(_, name)| {
+                                        name.starts_with('/') && name.ends_with('/')
+                                    }) {
+                                        crate::target_list::Compiled::new(count_selector)
+                                            .and_then(|targets| {
+                                                targets.select(request).map(|values| values.len())
+                                            })
+                                            .map_err(|error| match error {
+                                                crate::target_list::SelectionError::Regex(
+                                                    error,
+                                                ) => TransactionError::Regex(error),
+                                                _ => TransactionError::InvalidTxSelector(
+                                                    error.to_string(),
+                                                ),
+                                            })?
+                                    } else {
+                                        crate::RequestVariables::resolve(
+                                            request,
+                                            count_selector.as_bytes(),
+                                        )
+                                        .map_or(0, |values| values.len())
+                                    };
+                                Some(vec![crate::variables::Value {
+                                    key: None,
+                                    bytes: std::borrow::Cow::Owned(count.to_string().into_bytes()),
+                                }])
+                            } else if let Some((family, name)) = selector.split_once(':')
                                 && family.eq_ignore_ascii_case("TX")
                                 && updated_target_indices.contains(&selector_index)
                             {
@@ -2414,6 +2458,7 @@ pub(super) fn request_headers(
                                                 && matched
                                                 && (ordinary_query_effects
                                                     || has_tx_target_updates
+                                                    || updated_argument_count
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
                                                     || argument_value_pattern_effects
@@ -2472,6 +2517,12 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
+                                            None if updated_argument_count && selector.starts_with('&') => {
+                                                let plain = &selector[1..];
+                                                plain.split_once(':').and_then(|(family, name)| {
+                                                    (name.starts_with('/') && name.ends_with('/')).then(|| format!("{}:regex({})", family.to_ascii_uppercase(), &name[1..name.len()-1]).into_bytes())
+                                                }).unwrap_or_else(|| plain.as_bytes().to_vec())
+                                            }
                                             Some(key) if updated_argument_values => {
                                                 let family = selector.split_once(':').map_or(selector.as_str(), |(family, _)| family);
                                                 [family.as_bytes(), b":", key].concat()
@@ -4448,80 +4499,13 @@ pub(super) fn request_headers(
                         {
                             continue;
                         }
-                        // Chain-member collection writes are observable before the
-                        // next member is evaluated (and survive a later link miss).
-                        let global_setvar =
-                            [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
-                                .into_iter()
-                                .find_map(|prefix| {
-                                    expression
-                                        .get(..prefix.len())
-                                        .filter(|p| p.eq_ignore_ascii_case(prefix))
-                                        .map(|_| &expression[prefix.len()..])
-                                });
-                        if let Some(rest) = global_setvar {
-                            let separator =
-                                rest.iter().position(|b| *b == b'=').ok_or_else(|| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?;
-                            let name = std::str::from_utf8(&rest[..separator]).map_err(|_| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
-                            if name.is_empty()
-                                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                            {
-                                return Err(StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                                .into());
-                            }
-                            let value = state.expand_global_setvar_value(
-                                &rest[separator + 1..],
-                                matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
-                                Some(request.method()),
-                                Some(request),
-                                global_binding,
-                                global_collection_key.as_deref().unwrap_or(""),
-                            )?;
-                            global_binding
-                                .set_for(
-                                    global_collection_key.as_deref().unwrap_or(""),
-                                    name.to_ascii_lowercase(),
-                                    value,
-                                )
-                                .map_err(StateError::from)?;
-                            continue;
-                        }
-                        let global_delete = expression
-                            .get(..15)
-                            .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
-                            .map(|_| &expression[15..]);
-                        if let Some(name) = global_delete {
-                            let name = std::str::from_utf8(name).map_err(|_| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
-                            if name.is_empty()
-                                || !name
-                                    .bytes()
-                                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
-                            {
-                                return Err(StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                                .into());
-                            }
-                            global_binding
-                                .delete_for(
-                                    global_collection_key.as_deref().unwrap_or(""),
-                                    &name.to_ascii_lowercase(),
-                                )
-                                .map_err(StateError::from)?;
+                        if state.apply_persistent_setvar(
+                            expression,
+                            matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                            request,
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
+                        )? {
                             continue;
                         }
                         if !is_ordinary_tx_setvar(expression) {
@@ -5060,7 +5044,11 @@ pub(super) fn request_headers(
                 }
                 // Retain the final replay-order capture even when no TX assignment
                 // needs replay. Keyed and bare selectors keep their own order.
-                let final_query_capture = if ordinary_combined_query_capture_replay {
+                let final_query_capture = if argument_count_update_capture_replay {
+                    updated_argument_context_indices
+                        .last()
+                        .and_then(|index| query_round_captures.get(*index))
+                } else if ordinary_combined_query_capture_replay {
                     // Combined values keep physical provenance in this vector.
                     // Select the grouped winner without reordering snapshots;
                     // TX replay uses the same source projection below.
@@ -5070,7 +5058,7 @@ pub(super) fn request_headers(
                 } else {
                     query_round_captures.last()
                 };
-                if ordinary_query_capture_replay
+                if (ordinary_query_capture_replay || argument_count_update_capture_replay)
                     && let Some((final_captures, final_subject)) = final_query_capture
                 {
                     captures = final_captures.clone();
@@ -5535,6 +5523,7 @@ pub(super) fn request_headers(
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.
                     if (ordinary_query_capture_replay
+                        || argument_count_update_capture_replay
                         || ordinary_post_capture_replay
                         || header_projection.is_some()
                         || (pattern_named_argument_effects
@@ -5653,6 +5642,38 @@ pub(super) fn request_headers(
                             removed_rule_ids.push((ids.clone(), ranges.clone()))
                         }
                         RuleAction::SetVar { expression } => {
+                            // Chain actions were already applied at their matching member.
+                            if is_chain
+                                && [
+                                    b"setvar:GLOBAL.".as_slice(),
+                                    b"setvar:GLOBAL:",
+                                    b"setvar:!GLOBAL.",
+                                    b"setvar:!GLOBAL:",
+                                    b"setvar:SESSION.",
+                                    b"setvar:SESSION:",
+                                    b"setvar:!SESSION.",
+                                    b"setvar:!SESSION:",
+                                ]
+                                .iter()
+                                .any(|p| {
+                                    expression
+                                        .get(..p.len())
+                                        .is_some_and(|v| v.eq_ignore_ascii_case(p))
+                                })
+                            {
+                                continue;
+                            }
+                            if !is_chain
+                                && state.apply_persistent_setvar(
+                                    expression,
+                                    matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                                    request,
+                                    global_binding,
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                )?
+                            {
+                                continue;
+                            }
                             // TX scalar assignments may consume the currently selected
                             // GLOBAL member, as used by ordinary message/readback rules.
                             if let Some(rest) = expression
@@ -5664,7 +5685,12 @@ pub(super) fn request_headers(
                                     crate::action_list::assignment_separator(text)
                             {
                                 let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
-                                if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
+                                if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL."))
+                                    || rhs.windows(10).any(|w| {
+                                        w.eq_ignore_ascii_case(b"%{SESSION.")
+                                            || w.eq_ignore_ascii_case(b"%{SESSION:")
+                                    })
+                                {
                                     let name = std::str::from_utf8(name).map_err(|_| {
                                         StateError::InvalidSetVar(
                                             String::from_utf8_lossy(expression).into_owned(),
@@ -5714,87 +5740,6 @@ pub(super) fn request_headers(
                             } else {
                                 None
                             };
-                            let global_delete = expression
-                                .get(..15)
-                                .filter(|p| p.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
-                                .map(|_| &expression[15..]);
-                            if let Some(name) = global_delete {
-                                if is_chain {
-                                    continue;
-                                }
-                                let name = std::str::from_utf8(name).map_err(|_| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?;
-                                if name.is_empty()
-                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                                {
-                                    return Err(StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                    .into());
-                                }
-                                global_binding
-                                    .delete_for(
-                                        global_collection_key.as_deref().unwrap_or(""),
-                                        &name.to_ascii_lowercase(),
-                                    )
-                                    .map_err(StateError::from)?;
-                                continue;
-                            }
-                            let global_setvar =
-                                [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
-                                    .into_iter()
-                                    .find_map(|prefix| {
-                                        expression
-                                            .get(..prefix.len())
-                                            .filter(|p| p.eq_ignore_ascii_case(prefix))
-                                            .map(|_| &expression[prefix.len()..])
-                                    });
-                            if let Some(rest) = global_setvar {
-                                if is_chain {
-                                    continue;
-                                }
-                                let separator =
-                                    rest.iter().position(|b| *b == b'=').ok_or_else(|| {
-                                        StateError::InvalidSetVar(
-                                            String::from_utf8_lossy(expression).into_owned(),
-                                        )
-                                    })?;
-                                let name =
-                                    std::str::from_utf8(&rest[..separator]).map_err(|_| {
-                                        StateError::InvalidSetVar(
-                                            String::from_utf8_lossy(expression).into_owned(),
-                                        )
-                                    })?;
-                                if name.is_empty()
-                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                                {
-                                    return Err(StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                    .into());
-                                }
-                                let value = state.expand_global_setvar_value(
-                                    &rest[separator + 1..],
-                                    matched
-                                        .as_ref()
-                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                    Some(request.method()),
-                                    Some(request),
-                                    global_binding,
-                                    global_collection_key.as_deref().unwrap_or(""),
-                                )?;
-                                global_binding
-                                    .set_for(
-                                        global_collection_key.as_deref().unwrap_or(""),
-                                        name.to_ascii_lowercase(),
-                                        value,
-                                    )
-                                    .map_err(StateError::from)?;
-                                continue;
-                            }
                             // A negative literal RESOURCE member removes that member
                             // from the retained binding; it is distinct from assigning
                             // an empty value and from the TX/GLOBAL deletion paths.

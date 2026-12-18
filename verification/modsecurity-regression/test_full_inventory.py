@@ -93,6 +93,47 @@ int main() {
         finally:
             runner.close()
 
+    def test_named_timezone_present_and_missing_are_distinct_real_results(self):
+        runner = full_inventory.IsolatedRunner(self.output, [BINARY.resolve(), self.native])
+        try:
+            case = fixture(['SecRuleEngine On',
+                            'SecRule TIME_HOUR "@contains test" "id:856,phase:3,pass"'])
+            original = record(case)
+            good = paired.replay(original, BINARY.resolve(), self.native, pcre=lambda p,s:p in s, full=runner)
+            self.assertEqual(good['sides']['rust']['actual']['kind'], 'acceptance')
+            utc = runner.template / 'usr/share/zoneinfo/UTC'
+            self.assertEqual(full_inventory.digest(utc.read_bytes()),
+                             runner.environment_files['/usr/share/zoneinfo/UTC']['sha256'])
+            utc.unlink()
+            bad = paired.replay(original, BINARY.resolve(), self.native, pcre=lambda p,s:p in s, full=runner)
+            actual = bad['sides']['rust']['actual']
+            self.assertEqual(actual['kind'], 'stage_execution_error')
+            self.assertEqual(actual['error_observation']['type'], 'TransactionError::VariableResolution')
+            self.assertIn('InvalidTimeZone("UTC")', actual['error_observation']['debug'])
+            self.assertEqual(bad['comparison']['rust_execution_evidence']['termination'], 'typed_engine_error_observed')
+            self.assertEqual(bad['sides']['rust']['checks']['http_code']['outcome'], 'held')
+        finally:
+            runner.close()
+
+    def test_public_retained_metadata_projection_and_negative_control(self):
+        runner = full_inventory.IsolatedRunner(self.output, [BINARY.resolve(), self.native])
+        try:
+            case = fixture(['SecRuleEngine On',
+                            "SecRule REQUEST_METHOD \"@streq GET\" \"id:856,phase:1,pass,log,msg:'pear',ver:'fruit',rev:'2',severity:'NOTICE',accuracy:'3',maturity:'4'\""])
+            result = paired.replay(record(case), BINARY.resolve(), self.native, pcre=lambda p,s:p in s, full=runner)
+            native = result['sides']['native']['actual']
+            rust = result['sides']['rust']['actual']
+            rows = [f for f in native['public_host_observations'] if f[:2] == ['message_metadata', 'logging']]
+            self.assertEqual(rows, [['message_metadata', 'logging', '856', '5', b'fruit'.hex(), b'2'.hex(), '3', '4']])
+            self.assertEqual(result['comparison']['public_host_channels']['message_metadata']['logging'], 'same')
+            mutated = copy.deepcopy(rust)
+            for row in mutated['public_host_observations']:
+                if row[:2] == ['message_metadata', 'logging']:
+                    row[3] = '4'
+            self.assertEqual(paired.compare_host_channels(native, mutated)['message_metadata']['logging'], 'different')
+        finally:
+            runner.close()
+
     def test_actual_bodies_headers_audit_and_wrong_status_not_fabricated(self):
         runner=full_inventory.IsolatedRunner(self.output,[BINARY.resolve(),self.native])
         try:

@@ -303,3 +303,33 @@ compose with the new main count branch. GEO objects remain unaffected, not
 certified. Exact-head incremental independent reviews and dedicated per-object
 Safety reassessment must address this integration; old reports are not silently
 relabelled. Original evidence, exclusions and open Gaps remain unchanged.
+
+## Conflict-aware integration: main 40020e2d
+
+Imported complete-history main bundle (SHA-256
+`da040c3696ceb5706797259d66a197db79e82ea723f1c373a46a8afa9ce2fe22`),
+verified using `git bundle verify`, and verified main commit
+`40020e2d6116b3ef74dfcc33df7f792d57ee235e`. The actual merge conflict
+was final regex capture selection in `request_headers`. Resolution preserves
+main's new `argument_count_update_capture_replay` first branch and its updated
+argument context indices, then retains this contribution's complete combined
+`argument_context_indices(..., "ARGS")` projection for ordinary bare ARGS.
+These are separate predicates: updated count targets cannot satisfy the ordinary
+unmodified single-bare-ARGS predicate. No snapshots or inputs were changed.
+Main's SESSION collection reads and count-target processing are retained.
+
+Contribution exclusions and all open Gaps remain unchanged. §6.2 contribution
+inventory: no added/upgraded direct, transitive, build, development or native
+dependencies; no contribution manifest/lockfile change. §6.4 contribution direct
+safe objects remain `modsec::evaluate::{request_headers,
+ordinary_bare_combined_values}` and reused `argument_context_indices`. The
+conflict resolution composes capture selection with main's safe updated-count
+branch; no project unsafe function/block/impl, contract, ABI, ownership or
+threading change is introduced. Indirect changed TX/capture bytes can reach
+`modsec::detector::{detect_sqli,detect_xss}`, extern declarations
+`modsec_detect_sqli/modsec_detect_xss`, detector_abi.c and libinjection.
+Existing PCRE2/XML/nix contracts remain unchanged; main's SESSION lookup uses
+its existing collection binding and does not modify this contribution's index
+projection. GEO wrappers and unsafe Send/Sync remain outside this contribution.
+Prior independent reports are historical only; incremental exact-head review
+and Safety reassessment are required after this executable integration.
