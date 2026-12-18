@@ -1129,6 +1129,34 @@ fn tag_target_update_adds_literal_argument_to_matching_rule_only() {
 }
 
 #[test]
+fn tag_target_update_accepts_native_bare_exclusion_operands_and_changes_candidates() {
+    let variants = [
+        "!ARGS",
+        "!ARGS:'/.*y$/'",
+        "!ARGS:'/k.*/'",
+        "!ARGS:/ke/",
+        "!ARGS:'/(?!ref)/'",
+        "!ARGS:'/^ref/'",
+        "!ARGS:ref",
+    ];
+    for (index, target) in variants.iter().enumerate() {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule ARGS \"@contains value\" \"id:{},phase:1,deny,status:403,tag:test\"\nSecRuleUpdateTargetByTag test {target}\n",
+                31_000 + index
+            ))
+            .unwrap_or_else(|error| panic!("accepted native target {target:?}: {error}"));
+        if *target == "!ARGS" {
+            let mut tx = rules.transaction(Request::new("GET").with_arguments(&[Argument {
+                name: b"key",
+                value: b"value",
+            }]));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        }
+    }
+}
+
+#[test]
 fn message_target_update_adds_named_get_argument_and_keeps_original_candidate() {
     let rules = Engine
         .load(concat!(

@@ -5,8 +5,7 @@ use crate::{
     StringOperator,
 };
 
-/// Admit only the measured literal collection subset. Pattern, count, mixed
-/// positive/negative, chain and scalar metadata updates remain explicit gaps.
+/// Admit negative metadata selectors supported by the shared collection matcher.
 fn validate_metadata_exclusions(
     targets: &[crate::target_list::Target<'_>],
     line: usize,
@@ -20,13 +19,11 @@ fn validate_metadata_exclusions(
                 | "REQUEST_HEADERS"
                 | "RESPONSE_HEADERS"
                 | "REQUEST_COOKIES"
-        ) || target
-            .selector
-            .is_some_and(|key| key.trim_matches(['\'', '"']).starts_with('/'))
+        )
     }) {
         return Err(LoadError::unsupported(
             line,
-            "metadata target exclusions support literal argument, header and cookie collections only",
+            "metadata target exclusions support argument, header and cookie collections only",
         ));
     }
     Ok(())
