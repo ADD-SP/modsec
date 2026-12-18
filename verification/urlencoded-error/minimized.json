@@ -1,0 +1,628 @@
+[
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 1",
+    "request": {
+      "method": "POST",
+      "uri": "/?fruit=apple",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 2",
+    "request": {
+      "method": "POST",
+      "uri": "/?fruit=%",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 3",
+    "request": {
+      "method": "POST",
+      "uri": "/?fruit=%2",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 4",
+    "request": {
+      "method": "POST",
+      "uri": "/?fruit=%GG",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 5",
+    "request": {
+      "method": "POST",
+      "uri": "/?fruit=%25",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 6",
+    "request": {
+      "method": "POST",
+      "uri": "/?fr%uit=apple",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 7",
+    "request": {
+      "method": "POST",
+      "uri": "/?fr%uit",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 8",
+    "request": {
+      "method": "POST",
+      "uri": "/path%?fruit=apple",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 9",
+    "request": {
+      "method": "POST",
+      "uri": "/",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+        "fruit=%"
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 10",
+    "request": {
+      "method": "POST",
+      "uri": "/",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+        "fruit=%25"
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 11",
+    "request": {
+      "method": "POST",
+      "uri": "/",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+        "fr%uit=apple"
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 12",
+    "request": {
+      "method": "POST",
+      "uri": "/?fruit=%",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+        "fruit=apple"
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "URL encoding scalar 13",
+    "request": {
+      "method": "POST",
+      "uri": "/",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "fruit=%"
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "pear"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRequestBodyAccess On",
+      "SecResponseBodyAccess On",
+      "SecResponseBodyMimeType text/plain",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281501,phase:1,pass,log,msg:'p1=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281511,phase:1,pass,log,msg:'tx1=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281502,phase:2,pass,log,msg:'p2=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281512,phase:2,pass,log,msg:'tx2=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281503,phase:3,pass,log,msg:'p3=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281513,phase:3,pass,log,msg:'tx3=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281504,phase:4,pass,log,msg:'p4=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281514,phase:4,pass,log,msg:'tx4=%{TX.value}'\"",
+      "SecRule URLENCODED_ERROR \"@rx ^[01]$\" \"id:281505,phase:5,pass,log,msg:'p5=%{URLENCODED_ERROR}',setvar:tx.value=%{URLENCODED_ERROR}\"",
+      "SecRule TX:value \"@rx ^[01]$\" \"id:281515,phase:5,pass,log,msg:'tx5=%{TX.value}'\"",
+      "SecRule &URLENCODED_ERROR \"@eq 1\" \"id:281520,phase:1,pass,log,msg:'count=1'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Scalar selector URLENCODED_ERROR:key",
+    "request": {
+      "method": "GET",
+      "uri": "/",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule URLENCODED_ERROR:key \"@rx .*\" \"id:281550,phase:1,pass,log,msg:'selected'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Scalar selector &URLENCODED_ERROR:key",
+    "request": {
+      "method": "GET",
+      "uri": "/",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule &URLENCODED_ERROR:key \"@rx .*\" \"id:281550,phase:1,pass,log,msg:'selected'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Scalar selector URLENCODED_ERROR:",
+    "request": {
+      "method": "GET",
+      "uri": "/",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule URLENCODED_ERROR: \"@rx .*\" \"id:281550,phase:1,pass,log,msg:'selected'\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Scalar selector URLENCODED_ERROR./x/",
+    "request": {
+      "method": "GET",
+      "uri": "/",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule URLENCODED_ERROR./x/ \"@rx .*\" \"id:281550,phase:1,pass,log,msg:'selected'\""
+    ]
+  }
+]
