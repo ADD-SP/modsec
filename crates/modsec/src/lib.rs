@@ -284,6 +284,8 @@ pub mod regex;
 pub mod request_body;
 pub mod request_body_buffer;
 pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
+mod request_body_append;
+pub use request_body_append::RequestBodyAppend;
 pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError, RequestBodySegments};
 mod retained_text;
 pub mod source_map;
@@ -5622,7 +5624,7 @@ impl Error for ResponseSegmentError {
     }
 }
 
-/// Result of submitting one complete request-body chunk before phase two.
+/// Result of a request-body append or single submission before phase two.
 /// A rejection is a host decision, not a request to run subsequent phases.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RequestBodySubmission {
@@ -5630,7 +5632,7 @@ pub struct RequestBodySubmission {
     pub append_succeeded: bool,
     /// Independent host intervention requested at submission.
     pub intervention_status: Option<u16>,
-    /// Bytes retained from this complete chunk for subsequent processing.
+    /// Cumulative bytes retained for subsequent processing.
     pub retained_len: usize,
 }
 
@@ -7462,6 +7464,71 @@ impl<'s, 'r> Transaction<'s, 'r> {
             byte_len: body.len(),
         });
         Ok(())
+    }
+
+    /// Open an exclusive multi-chunk host-input session before phase two.
+    ///
+    /// The first retained chunk is borrowed; additional bytes use reusable caller
+    /// storage. Opening a session clears storage only after lifecycle validation.
+    /// Dropping or finishing the session attaches retained bytes, but does not run
+    /// phase two. No append leaves the body absent and permits another session.
+    /// Existing whole-body attachment and single-submission semantics are unchanged.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request, RequestBodyBuffer};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRequestBodyLimit 8\nSecRequestBodyLimitAction Reject\n")?;
+    /// let mut storage = RequestBodyBuffer::new();
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// let mut input = tx.begin_request_body_append(&mut storage)?;
+    /// input.append(b"bana")?;
+    /// let crossing = input.append(b"naaaa")?;
+    /// assert_eq!(crossing.intervention_status, Some(403));
+    /// assert_eq!(input.body(), Some(b"bana".as_slice()));
+    /// input.finish();
+    /// // Stop on intervention unless intentionally continuing for retained readback.
+    /// assert_eq!(tx.request_body(), Some(b"bana".as_slice()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// # Errors
+    /// Returns a typed attachment error for a present body, unprocessed headers,
+    /// a phase-one intervention, a failed transaction, or any body/later phase call.
+    /// Engine Off is allowed, as with [`Self::submit_request_body`].
+    pub fn begin_request_body_append<'t>(
+        &'t mut self,
+        storage: &'r mut RequestBodyBuffer,
+    ) -> Result<RequestBodyAppend<'t, 's, 'r>, TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
+            || self.request_headers_intervened
+            || self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        storage.clear();
+        Ok(RequestBodyAppend {
+            tx: self,
+            storage: Some(storage),
+            first: None,
+            coalesced: false,
+        })
     }
 
     /// Submit one complete borrowed request-body chunk, separating append policy
