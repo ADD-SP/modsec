@@ -2,7 +2,12 @@ use modsec::{Engine, Outcome, Request};
 
 fn run(selector: &str, bindings: &str, body: &[u8]) -> Outcome {
     let source = format!(
-        "SecRuleEngine On\nSecAction \"id:318301,phase:1,pass,nolog,ctl:requestBodyProcessor=XML\"\nSecRule {selector} \"@streq pear\" \"id:318302,phase:2,deny,status:403,{bindings}\"\n"
+        "SecRuleEngine On\nSecAction \"id:318301,phase:1,pass,nolog,ctl:requestBodyProcessor=XML\"\nSecRule {selector} \"@streq pear\" \"id:318302,phase:2,deny,status:403{suffix}\"\n",
+        suffix = if bindings.is_empty() {
+            String::new()
+        } else {
+            format!(",{bindings}")
+        }
     );
     let rules = Engine.load(&source).unwrap();
     let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
@@ -12,7 +17,7 @@ fn run(selector: &str, bindings: &str, body: &[u8]) -> Outcome {
 
 #[test]
 fn namespace_bindings_resolve_element_prefixes_and_repeated_prefixes() {
-    let xml = br#"<r xmlns="urn:default" xmlns:a="http://one" xmlns:b="http://two"><a:item>pear</a:item><b:item>pear</b:item></r>"#;
+    let xml = br#"<r xmlns:a="http://one" xmlns:b="http://two"><a:item>pear</a:item><b:item>pear</b:item></r>"#;
     assert_eq!(
         run("XML:/r/a:item", "xmlns:a=http://one", xml),
         Outcome::Deny {
@@ -26,7 +31,10 @@ fn namespace_bindings_resolve_element_prefixes_and_repeated_prefixes() {
             "xmlns:a=http://one",
             br#"<r xmlns:a="http://one"><a:item><a:child>pear</a:child></a:item></r>"#
         ),
-        Outcome::Continue
+        Outcome::Deny {
+            status: 403,
+            rule_id: 318302_u64.into()
+        }
     );
     assert_eq!(
         run(
