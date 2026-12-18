@@ -28,6 +28,21 @@ runtime library linkage and allowlisted non-sensitive build metadata. Each nativ
 result includes `whoAmI()`; non-v3.0.17 runtime results are faults. Reproduction
 requires the pinned offline Appendix A image and recorded repository SHA.
 
+## Explicit in-memory includes
+
+For synthetic adapter KATs only, a replay record may add `include_source_map`:
+`{"allowed":["rules/a.conf"],"sources":{"rules/a.conf":"..."}}`.
+Only exact `Include logical/name` lines are expanded, recursively, from these
+caller-provided strings; no path is opened or normalized. Names must be safe
+relative logical names and explicitly allowlisted. A missing source or a name
+outside the map rejects the record before either engine is invoked. Successful
+reads are emitted as `include_source_map.receipts` in encounter order. The
+resulting resolved rule list is framed identically for the native and Rust
+replayers. The field is optional and does not alter existing official records,
+their source hashes, assertions, or held-row inventory. These KATs do not claim
+that arbitrary upstream include semantics or the seven historically held rows
+are implemented.
+
 ## Semantics
 
 Both sides use only public APIs, in-memory logs and synthetic local transactions;

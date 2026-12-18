@@ -1,6 +1,25 @@
 use modsec::{Engine, Header, LoadErrorKind, Outcome, Request};
 
 #[test]
+fn transformed_multi_match_arguments_then_positive_geo_lookup_keep_geo_rule_path() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET \"@detectSQLi\" \"id:277810,phase:1,pass,multiMatch,t:urlDecodeUni\"\n",
+            "SecRule ARGS_GET \"@detectXSS\" \"id:277811,phase:1,pass,multiMatch,t:urlDecodeUni\"\n",
+            "SecRule ARGS_GET \"@geoLookup\" \"id:277812,phase:1,pass\"\n",
+            "SecRule GEO:COUNTRY_CODE \"!@streq ZZ\" \"id:277813,phase:1,deny,status:409\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/search?first=plain&second=still-plain",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn unconfigured_database_is_a_nonmatch_for_present_byte_values() {
     for value in [b"linen".as_slice(), b"", b"\xff\0cloth"] {
         let headers = [Header {
