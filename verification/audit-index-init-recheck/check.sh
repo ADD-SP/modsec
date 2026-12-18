@@ -26,7 +26,8 @@ cargo clippy -p modsec --all-targets --locked --offline -- -D warnings
 probe=verification/audit-index-init-recheck
 c++ -std=c++17 -Wall -Wextra -Werror "$probe/reference.cc" $(pkg-config --cflags --libs modsecurity) -o "$out/reference"
 c++ -std=c++17 "$probe/archived-reference.cpp" $(pkg-config --cflags --libs modsecurity) -o "$out/archived-reference"
-rustc --edition=2024 -D warnings "$probe/client.rs" --extern modsec="$out/target/debug/libmodsec.rlib" -L dependency="$out/target/debug/deps" -o "$out/client"
+cargo build -p modsec --example audit_index_init_recheck --locked --offline
+cp "$out/target/debug/examples/audit_index_init_recheck" "$out/client"
 python3 "$probe/run.py" "$out/paired" "$out/reference" "$out/client"
 python3 "$probe/check.py" "$out/paired"
 python3 "$probe/replay-archived.py" "$out/archived-replay" "$out/archived-reference"
