@@ -2608,7 +2608,14 @@ fn normalize_assignment_name(name: &str, allow_rule_hyphen: bool) -> Result<Stri
 // equals supplied by a macro must not be parsed again as an operation.
 // Keep the public host API and literal assignment admission separate.
 fn normalize_resolved_rule_name(name: &str) -> Result<String, StateError> {
-    if name.is_empty() {
+    // Expanded members are data (so punctuation such as `=` is retained),
+    // but they still obey the native printable-name boundary. In particular,
+    // macro values must not smuggle controls or non-ASCII bytes into TX keys.
+    if name.is_empty()
+        || !name
+            .bytes()
+            .all(|byte| byte.is_ascii_graphic() || byte == b' ')
+    {
         return Err(StateError::InvalidName(name.to_owned()));
     }
     Ok(name.to_ascii_lowercase())
