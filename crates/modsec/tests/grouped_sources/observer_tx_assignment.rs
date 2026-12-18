@@ -81,9 +81,12 @@ fn deny_and_ordinary_message_callbacks_follow_rule_results() {
     tx.process_request_headers().unwrap();
     assert_eq!(
         *observer.0.lock().unwrap(),
-        ["rule:610", "message:610", "rule:611", "message:611"]
+        ["rule:610", "message:610", "rule:611"]
     );
     assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.retained_messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [610, 611]);
+    assert_eq!(tx.message_contexts().iter().map(|c| c.decision).collect::<Vec<_>>(), [modsec::RuleMessageDecision::Ordinary, modsec::RuleMessageDecision::Deny]);
+    assert_eq!(tx.message_visibility().map(|(m, v)| (m.rule_id, v.server_log, v.audit_retained)).collect::<Vec<_>>(), [(610, true, true), (611, false, true)]);
 }
 
 #[test]
