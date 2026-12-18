@@ -842,3 +842,37 @@ fn configured_missing_secondary_parent_disables_writer_but_other_io_errors_propa
         }))
     ));
 }
+
+#[test]
+fn configured_h_persists_zero_rule_and_matched_records() {
+    for extra in [
+        "",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:279506,phase:1,pass,log,msg:'garden',logdata:'%{UNIQUE_ID}'\"\n",
+    ] {
+        let scratch = Scratch::new();
+        let rules = configured_rules(&scratch.0, &format!("SecAuditLogParts AHZ\n{extra}"))
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        let mut tx = rules.transaction(configured_request(b"h-garden"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        tx.process_logging().unwrap();
+        let rows = indexed_records(&scratch.0, "index.log");
+        assert_eq!(rows.len(), 1);
+        let record = std::fs::read(&rows[0].0).unwrap();
+        assert_eq!(record.len(), rows[0].1);
+        let record = String::from_utf8(record).unwrap();
+        assert!(record.contains("---H--\n"));
+        if !extra.is_empty() {
+            for field in [
+                "[id \"279506\"]",
+                "[msg \"garden\"]",
+                "[data \"h-garden\"]",
+                "[uri \"/garden\"]",
+                "[unique_id \"h-garden\"]",
+            ] {
+                assert!(record.contains(field), "{field}: {record}");
+            }
+        }
+    }
+}

@@ -54,13 +54,13 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
 ## Limits and errors
 
 This integration deliberately does not enable filesystem access merely by loading
-rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/Z),
+rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/H/Z),
 not arbitrary native audit sections or JSON/Serial configured writers. Supply
 complete connection and request protocol facts. Unsupported selected sections,
 incomplete facts, clock projection and storage failures return structured
 `ConfiguredAuditError` (wrapped in `TransactionError::ConfiguredAudit` at logging),
 not silently dropped records. Error causes are preserved. Native success integers
-and its diagnostic-only persistence failures are not emulated as Rust error types.
+and most diagnostic-only persistence failures are not emulated as Rust error types. The missing-index-parent exception is described below.
 
 The existing clock policy restricts process timezone lookup; native arbitrary TZ
 paths and locale-specific month names are not claimed. No parity claim covers
@@ -85,3 +85,5 @@ re-authorization retries initialization. An already opened primary index can rem
 empty if secondary initialization fails. Parsing alone still performs no I/O.
 Outside/mismatched paths and all other I/O failures remain errors; runtime write
 failures retain their existing typed/sticky behavior.
+
+Selected H support and limits: [audit-section-h.md](audit-section-h.md).

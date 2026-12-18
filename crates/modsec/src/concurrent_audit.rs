@@ -876,14 +876,14 @@ mod configured_tests {
     #[test]
     fn unsupported_selected_section_is_explicit_not_silently_discarded() {
         let scratch = Scratch::new();
-        let rules = scratch.rules("SecAuditLogParts AHZ\n");
+        let rules = scratch.rules("SecAuditLogParts AGZ\n");
         let mut tx = rules.transaction(request());
         tx.process_request_headers().unwrap();
         assert!(matches!(
             tx.process_logging(),
             Err(crate::TransactionError::ConfiguredAudit(
                 ConfiguredAuditError::Serialization(crate::AuditTextError::UnsupportedSection(
-                    crate::AuditLogPart::H
+                    crate::AuditLogPart::G
                 ))
             ))
         ));
