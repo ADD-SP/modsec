@@ -26,5 +26,6 @@
     "ctl ruleEngine On/Off",
     "multiple disruptive defaults",
     "full CRS and random compatibility"
-  ]
+  ],
+  "original_regression_evidence": "Immutable original input bytes and per-case records archived; selected by local-functional-files.json"
 }

@@ -27,5 +27,6 @@
     "ctl ruleEngine On/Off",
     "multiple disruptive defaults",
     "full CRS and random compatibility"
-  ]
+  ],
+  "original_regression_evidence": "Original two-case action-block source and raw observations archived; selected for recurring paired runs"
 }

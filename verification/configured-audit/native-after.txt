@@ -1,0 +1,277 @@
+ModSecurity v3.0.17 (Linux)
+CASE plain
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-native-4FsGzC/plain/records
+SecAuditLog /tmp/modsec-configured-native-4FsGzC/plain/index.log
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+TX pear connection=1 uri=1 headers=1 logging=1
+MODE index.log 666
+FILE index.log
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-native-4FsGzC/plain/records/20261218/20261218-0355/20261218-035524-apple 0 101.000000 md5:e80eac8435aca24742be73ded1d57a25
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-native-4FsGzC/plain/records/20261218/20261218-0355/20261218-035524-pear 0 100.000000 md5:635cad722bda28a0b4ac483ad7fc07f2
+END_FILE
+MODE records 750
+MODE records/20261218 750
+MODE records/20261218/20261218-0355 750
+MODE records/20261218/20261218-0355/20261218-035524-pear 640
+FILE records/20261218/20261218-0355/20261218-035524-pear
+---pG8itqMW---A--
+[18/Dec/2026:03:55:24 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---pG8itqMW---Z--
+
+END_FILE
+MODE records/20261218/20261218-0355/20261218-035524-apple 640
+FILE records/20261218/20261218-0355/20261218-035524-apple
+---RaPeHJxC---A--
+[18/Dec/2026:03:55:24 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---RaPeHJxC---Z--
+
+END_FILE
+END_CASE
+CASE repeat
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-native-4FsGzC/repeat/records
+SecAuditLog /tmp/modsec-configured-native-4FsGzC/repeat/index.log
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+TX apple connection=1 uri=1 headers=1 logging=1
+MODE index.log 666
+FILE index.log
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-native-4FsGzC/repeat/records/20261218/20261218-0355/20261218-035524-apple 0 101.000000 md5:c1e1cafc95cf11a0bb7f09b3945db08b
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-native-4FsGzC/repeat/records/20261218/20261218-0355/20261218-035524-apple 0 101.000000 md5:512179ff0e68e8e39b4956c885023b7f
+END_FILE
+MODE records 750
+MODE records/20261218 750
+MODE records/20261218/20261218-0355 750
+MODE records/20261218/20261218-0355/20261218-035524-apple 640
+FILE records/20261218/20261218-0355/20261218-035524-apple
+---YCXkkECk---A--
+[18/Dec/2026:03:55:24 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---YCXkkECk---Z--
+
+---RXKOO2yn---A--
+[18/Dec/2026:03:55:24 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---RXKOO2yn---Z--
+
+END_FILE
+END_CASE
+CASE reopen
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-native-4FsGzC/reopen/records
+SecAuditLog /tmp/modsec-configured-native-4FsGzC/reopen/index.log
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+MODE index.log 666
+FILE index.log
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-native-4FsGzC/reopen/records/20261218/20261218-0355/20261218-035524-apple 0 101.000000 md5:3aa202fef6106f81b41a66442c620bb1
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-native-4FsGzC/reopen/records/20261218/20261218-0355/20261218-035524-apple 0 101.000000 md5:f616f2f3d6919c0f164ebf536f12463b
+END_FILE
+MODE records 750
+MODE records/20261218 750
+MODE records/20261218/20261218-0355 750
+MODE records/20261218/20261218-0355/20261218-035524-apple 640
+FILE records/20261218/20261218-0355/20261218-035524-apple
+---aLRpfP1U---A--
+[18/Dec/2026:03:55:24 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---aLRpfP1U---Z--
+
+---f9DWyZ0U---A--
+[18/Dec/2026:03:55:24 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---f9DWyZ0U---Z--
+
+END_FILE
+END_CASE
+CASE secondary
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-native-4FsGzC/secondary/records
+SecAuditLog /tmp/modsec-configured-native-4FsGzC/secondary/index.log
+SecAuditLog2 /tmp/modsec-configured-native-4FsGzC/secondary/secondary.log
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+TX pear connection=1 uri=1 headers=1 logging=1
+MODE secondary.log 666
+FILE secondary.log
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-native-4FsGzC/secondary/records/20261218/20261218-0355/20261218-035524-apple 0 101.000000 md5:fc679ae31602b8ca1a82cfd43af69fc1
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-native-4FsGzC/secondary/records/20261218/20261218-0355/20261218-035524-pear 0 100.000000 md5:45172b993f43998fba715a31ade2fcd5
+END_FILE
+MODE index.log 666
+FILE index.log
+END_FILE
+MODE records 750
+MODE records/20261218 750
+MODE records/20261218/20261218-0355 750
+MODE records/20261218/20261218-0355/20261218-035524-pear 640
+FILE records/20261218/20261218-0355/20261218-035524-pear
+---vVYJXV47---A--
+[18/Dec/2026:03:55:24 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---vVYJXV47---Z--
+
+END_FILE
+MODE records/20261218/20261218-0355/20261218-035524-apple 640
+FILE records/20261218/20261218-0355/20261218-035524-apple
+---jXETjODA---A--
+[18/Dec/2026:03:55:24 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---jXETjODA---Z--
+
+END_FILE
+END_CASE
+CASE secondary-only
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-native-4FsGzC/secondary-only/records
+SecAuditLog2 /tmp/modsec-configured-native-4FsGzC/secondary-only/secondary.log
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+TX pear connection=1 uri=1 headers=1 logging=1
+MODE secondary.log 666
+FILE secondary.log
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-native-4FsGzC/secondary-only/records/20261218/20261218-0355/20261218-035524-apple 0 101.000000 md5:cd246601295e8c1766860824d54dde65
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-native-4FsGzC/secondary-only/records/20261218/20261218-0355/20261218-035524-pear 0 100.000000 md5:5b2c16dae1856f78731fd8145e094f47
+END_FILE
+MODE records 750
+MODE records/20261218 750
+MODE records/20261218/20261218-0355 750
+MODE records/20261218/20261218-0355/20261218-035524-pear 640
+FILE records/20261218/20261218-0355/20261218-035524-pear
+---5921g2VQ---A--
+[18/Dec/2026:03:55:24 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---5921g2VQ---Z--
+
+END_FILE
+MODE records/20261218/20261218-0355/20261218-035524-apple 640
+FILE records/20261218/20261218-0355/20261218-035524-apple
+---qWuTtwyW---A--
+[18/Dec/2026:03:55:24 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---qWuTtwyW---Z--
+
+END_FILE
+END_CASE
+CASE storage-only
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-native-4FsGzC/storage-only/records
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+TX pear connection=1 uri=1 headers=1 logging=1
+MODE records 750
+MODE records/20261218 750
+MODE records/20261218/20261218-0355 750
+MODE records/20261218/20261218-0355/20261218-035524-pear 640
+FILE records/20261218/20261218-0355/20261218-035524-pear
+---ayH6TMBI---A--
+[18/Dec/2026:03:55:24 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---ayH6TMBI---Z--
+
+END_FILE
+MODE records/20261218/20261218-0355/20261218-035524-apple 640
+FILE records/20261218/20261218-0355/20261218-035524-apple
+---YjtH75S0---A--
+[18/Dec/2026:03:55:24 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---YjtH75S0---Z--
+
+END_FILE
+END_CASE
+CASE modes
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-native-4FsGzC/modes/records
+SecAuditLog /tmp/modsec-configured-native-4FsGzC/modes/index.log
+SecAuditLogFileMode 0600
+SecAuditLogDirMode 0700
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+TX pear connection=1 uri=1 headers=1 logging=1
+MODE index.log 666
+FILE index.log
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-native-4FsGzC/modes/records/20261218/20261218-0355/20261218-035524-apple 0 101.000000 md5:382ce98d3b29f05f090d126ef250cea6
+- 192.0.2.1 - [18/Dec/2026:03:55:24 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-native-4FsGzC/modes/records/20261218/20261218-0355/20261218-035524-pear 0 100.000000 md5:0b50c8bae14d3f9f2c037b9c72fb6f15
+END_FILE
+MODE records 700
+MODE records/20261218 700
+MODE records/20261218/20261218-0355 700
+MODE records/20261218/20261218-0355/20261218-035524-pear 600
+FILE records/20261218/20261218-0355/20261218-035524-pear
+---qH7XHcxp---A--
+[18/Dec/2026:03:55:24 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---qH7XHcxp---Z--
+
+END_FILE
+MODE records/20261218/20261218-0355/20261218-035524-apple 600
+FILE records/20261218/20261218-0355/20261218-035524-apple
+---s6ll2hH5---A--
+[18/Dec/2026:03:55:24 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---s6ll2hH5---Z--
+
+END_FILE
+END_CASE
+CASE off
+CONFIG
+SecRuleEngine On
+SecAuditEngine Off
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-native-4FsGzC/off/records
+SecAuditLog /tmp/modsec-configured-native-4FsGzC/off/index.log
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+TX pear connection=1 uri=1 headers=1 logging=1
+END_CASE
+CASE relevant
+CONFIG
+SecRuleEngine On
+SecAuditEngine RelevantOnly
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-native-4FsGzC/relevant/records
+SecAuditLog /tmp/modsec-configured-native-4FsGzC/relevant/index.log
+LOAD 0
+TX apple connection=1 uri=1 headers=1 logging=1
+TX pear connection=1 uri=1 headers=1 logging=1
+MODE index.log 666
+FILE index.log
+END_FILE
+MODE records 750
+END_CASE
+CLEANED 1
