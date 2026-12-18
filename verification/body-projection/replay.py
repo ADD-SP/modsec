@@ -12,6 +12,8 @@ cases = [(name, config, req_type, res_type, req, res)
         ('unselected', 'normal', 'text/plain', 'application/octet-stream', 'apple', 'apple'),
         ('disabled', 'disabled', 'text/plain', 'text/plain', 'apple', 'apple'),
         ('partial', 'partial', 'text/plain', 'text/plain', 'apple', 'apple'),
+        ('partial-enabled', 'partial-enabled', 'text/plain', 'text/plain', 'apple', 'apple'),
+        ('reject-enabled', 'reject-enabled', 'text/plain', 'text/plain', 'apple', 'apple'),
         ('reject', 'reject', 'text/plain', 'text/plain', 'apple', 'apple'),
     ]]
 for path in sorted((root / 'verification/body-projection').glob('load-*.conf')):
