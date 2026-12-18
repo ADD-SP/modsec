@@ -2,7 +2,8 @@
 //!
 //! Implements a small local XPath subset: absolute child paths, `/*`, `//@*`
 //! and named attributes. Predicates, axes other than child/attribute and
-//! namespace prefixes are intentionally unsupported.
+//! namespace prefixes and namespace bindings are intentionally unsupported;
+//! prefixed QNames are rejected rather than treated as unmatched local names.
 
 use roxmltree::{Document, Node};
 use std::error::Error;
@@ -157,7 +158,7 @@ fn valid_name(name: &str) -> bool {
     !name.is_empty()
         && name
             .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.' | b':'))
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.'))
 }
 
 #[cfg(test)]
@@ -196,6 +197,7 @@ mod tests {
         assert_eq!(select(xml, "//@color").unwrap()[0].value, "red");
         assert!(select(xml, "//@ripeness").unwrap().is_empty());
         assert_eq!(select(xml, "//@*").unwrap()[0].value, "red");
+        assert!(select("<fruit p:color='red' xmlns:p='urn:test'/>", "//@p:color").is_err());
     }
 
     #[test]
@@ -210,6 +212,13 @@ mod tests {
         assert_eq!(select(xml, "/root/item/b").unwrap()[0].value, " nested");
         assert!(select("<root/>", "/root/").is_err());
         assert!(select(xml, "/root/item[1]").is_err());
+        assert!(
+            select(
+                "<root xmlns:p='urn:test'><p:item>value</p:item></root>",
+                "/root/p:item"
+            )
+            .is_err()
+        );
     }
 
     #[test]
