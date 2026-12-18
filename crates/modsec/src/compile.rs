@@ -1149,6 +1149,7 @@ pub(super) fn compile(
                             | "ARGS_GET"
                             | "ARGS_POST"
                             | "MULTIPART_NAME"
+                            | "MULTIPART_FILENAME"
                             | "ARGS_NAMES"
                             | "ARGS_COUNT"
                             | "ARGS_GET_NAMES"
@@ -2329,6 +2330,7 @@ pub(super) fn compile(
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "MULTIPART_NAME",
+                        "MULTIPART_FILENAME",
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
@@ -3204,8 +3206,12 @@ pub(super) fn compile(
                         if member.is_some_and(str::is_empty) {
                             return Err(LoadError::new(line, "empty IP count member"));
                         }
-                        if family.contains(['|', ','])
-                            || member.is_some_and(|name| name.contains(['/', '%', '{', '}']))
+                        let regex_member = member.is_some_and(|name| {
+                            name.starts_with('/') && name.ends_with('/') && name.len() >= 2
+                        });
+                        if (family.contains(['|', ',']) && !regex_member)
+                            || member.is_some_and(|name| name.contains(['%', '{', '}']))
+                            || (member.is_some_and(|name| name.contains('/')) && !regex_member)
                         {
                             return Err(LoadError::unsupported(
                                 line,
@@ -3664,6 +3670,7 @@ pub(super) fn compile(
                                     | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
                                     | "MULTIPART_NAME"
+                                    | "MULTIPART_FILENAME"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_BOUNDARY_WHITESPACE"
@@ -3695,6 +3702,7 @@ pub(super) fn compile(
                                         | "ARGS_GET"
                                         | "ARGS_POST"
                                         | "MULTIPART_NAME"
+                                        | "MULTIPART_FILENAME"
                                         | "ARGS_NAMES"
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"

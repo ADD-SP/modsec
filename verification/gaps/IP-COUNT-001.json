@@ -2,7 +2,7 @@
   "id": "IP-COUNT-001",
   "category": "missing_functionality",
   "status": "open",
-  "scope": "Ordinary IP collection count target loading and evaluation",
+  "scope": "Ordinary and regex-keyed IP collection count target loading and evaluation",
   "discovered_sha": "e004aee19701ef9de863d23c588474fc4e8ffa43",
   "task": "T-2918",
   "case_ids": [
@@ -13,14 +13,14 @@
   "expected": "Pristine native v3.0.17 accepts the three complete original inputs and evaluates &IP:member as a decimal presence count",
   "actual": "Original Rust rejects with unsupported count target before evaluating; author repair loads and matches the three inputs in the bounded observed channels",
   "root_cause": "IP absent from ordinary count compiler admission and persistent member resolver",
-  "fix_sha": "5507297a9",
-  "author_verification": "15 paired inputs on original and repaired source: three original counterexamples; nine fresh executable controls; two mutually rejected malformed targets; one explicitly retained regex-key load discrepancy. Five permanent regression tests cover literal/bare/quoted/case/dot forms, host expiry/deletion, chains, capture, transformation and errors. Follow-up adds two permanent combined GeoLookup caller tests (serial and concurrent), plus three pristine native/Rust local known-answer comparisons; no safety-clearance claim.",
+  "fix_sha": "8c6f6b8c0843af0487d558d0496c0b643c15714b",
+  "author_verification": "15 paired inputs on original and repaired source: three original counterexamples; nine fresh executable controls; two mutually rejected malformed targets; one explicitly retained regex-key load discrepancy. Five permanent regression tests cover literal/bare/quoted/case/dot forms, host expiry/deletion, chains, capture, transformation and errors. Follow-up adds two permanent combined GeoLookup caller tests (serial and concurrent), plus three pristine native/Rust local known-answer comparisons; no safety-clearance claim. Implementation in T-3019 accepts slash-delimited regex IP selectors and counts live matching members only in the bound namespace; test `regex_ip_count_selects_live_members_in_bound_namespace` exercises two matching keys. IP-COUNT-001 remains open pending independent re-verification.",
   "independent_reverification": "pending; T-3009 ran bounded paired original/reduced inputs and local geo known answers on current main 00b7c8e8157936cb7abd0bc8e87f732201116268; tests/tooling pass, but regex-key discrepancy persists and full equivalence/safety scopes remain unverified",
   "remaining": [
-    "Regex-keyed &IP counts accepted natively remain explicitly unsupported in Rust",
     "Count unions/exclusions, multiMatch and additional operator families remain outside this bounded repair",
     "No claim of complete debug/server/audit log equivalence, all persistent namespaces or cross-transaction native persistence",
-    "Native unquoted dynamic count target in preserved control is rejected; arbitrary dynamic spellings not covered"
+    "Native unquoted dynamic count target in preserved control is rejected; arbitrary dynamic spellings not covered",
+    "Regex count selector behavior has implementation regression coverage but is not independently reverified; additional regex boundaries and native paired cases remain pending"
   ],
   "evidence": [
     {
