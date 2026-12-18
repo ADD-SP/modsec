@@ -16,6 +16,7 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CRS = Path('/opt/owasp-crs-4.31.0')
+RECOMMENDED = Path('/opt/modsecurity-3.0.17/modsecurity.conf-recommended')
 PHASES = ['CONNECTION', 'REQUEST_HEADERS', 'REQUEST_BODY',
           'RESPONSE_HEADERS', 'RESPONSE_BODY', 'LOGGING']
 FIELDS = {'method', 'uri', 'protocol', 'remote_addr', 'remote_port',
@@ -108,18 +109,70 @@ def observe(raw, count):
     return result
 
 
-def sources(profile, full_crs):
+def recommended_profile(profile):
+    """Recognize only the documented fixed recommended startup graph, not arbitrary includes."""
+    from identity_manifest import DIRECTIVES
+    from profile import RULES
+    expected = [f'Include {RECOMMENDED}', f'Include {CRS}/crs-setup.conf.example']
+    expected += [f'Include {CRS}/rules/{name}' for name in RULES]
+    return profile.read_text().splitlines() == expected + list(DIRECTIVES)
+
+
+
+CONFIG_KEYS = {'rule_engine_mode', 'request_body_access', 'response_body_access', 'request_body_limit',
+               'request_body_no_files_limit', 'response_body_limit', 'json_depth_limit',
+               'arguments_limit', 'pcre_match_limit'}
+TX_KEYS = {'crs_setup_version', 'blocking_paranoia_level', 'detection_paranoia_level',
+           'inbound_anomaly_score_threshold', 'outbound_anomaly_score_threshold',
+           'sampling_percentage', 'inbound_anomaly_score', 'outbound_anomaly_score'}
+
+
+def effective_readbacks(raw, transactions):
+    """Validate finite public readbacks, not engine equality or complete effective scope."""
+    config, values = {}, [{} for _ in transactions]
+    try:
+        for row in raw.decode('ascii').splitlines():
+            fields = row.split('\t')
+            if fields[0] == 'CONFIG':
+                _, name, value = fields
+                if name not in CONFIG_KEYS or name in config or not re.fullmatch(r'[0-9]+|unset', value):
+                    raise ValueError('invalid or duplicate CONFIG')
+                config[name] = value
+            elif fields[0] == 'TX_VALUE':
+                _, ordinal, token, name, value = fields
+                if not re.fullmatch(r'0|[1-9][0-9]*', ordinal):
+                    raise ValueError('invalid TX_VALUE ordinal')
+                index = int(ordinal)
+                if index >= len(values) or transactions[index]['transaction_ids'] != [token]:
+                    raise ValueError('unassociated TX_VALUE')
+                if name not in TX_KEYS or name in values[index] or not re.fullmatch(r'-|(?:[0-9a-f]{2})*', value):
+                    raise ValueError('invalid or duplicate TX_VALUE')
+                values[index][name] = None if value == '-' else value
+        if set(config) != CONFIG_KEYS or any(set(value) != TX_KEYS for value in values):
+            raise ValueError('incomplete effective readbacks')
+        return {'status': 'observed', 'configuration': config, 'tx_hex': values,
+                'scope': 'nine public settings and eight final TX members only; unset is not an effective default'}
+    except (ValueError, UnicodeError) as error:
+        return {'status': 'held', 'reason': str(error), 'configuration': config, 'tx_hex': values}
+
+
+def sources(profile, full_crs, recommended=False):
     paths = [profile]
+    if recommended:
+        paths.append(RECOMMENDED)
     if full_crs:
         rules = sorted((CRS / 'rules').glob('*.conf'))
         if len(rules) != 27:
             raise ValueError('expected exactly 27 official CRS rule files')
-        expected = [f'Include {CRS}/crs-setup.conf.example'] + [f'Include {p}' for p in rules]
+        expected = ([f'Include {RECOMMENDED}'] if recommended else []) + [f'Include {CRS}/crs-setup.conf.example'] + [f'Include {p}' for p in rules]
         actual = [line for line in profile.read_text().splitlines() if line.startswith('Include ')]
         if actual != expected:
             raise ValueError('profile does not include the complete unaltered ordered graph')
         paths += [CRS / 'crs-setup.conf.example', *rules, *sorted((CRS / 'rules').glob('*.data'))]
-    return [{'path': str(p.resolve()), 'sha256': digest(p.read_bytes()), 'size': p.stat().st_size}
+    if recommended:
+        paths.append(RECOMMENDED.parent / 'unicode.mapping')
+    return [{'path': str(p.resolve()), 'sha256': digest(p.read_bytes()), 'size': p.stat().st_size,
+             'role': 'auxiliary' if p.suffix == '.data' or p.name == 'unicode.mapping' else 'configuration'}
             for p in paths]
 
 
@@ -145,7 +198,7 @@ def rust_read_receipts(raw, snapshots, full_crs):
             observed.append(path)
         except (ValueError, KeyError, OSError, UnicodeError) as error:
             errors.append(str(error))
-    required = [row['path'] for row in snapshots if not row['path'].endswith('.data')]
+    required = [row['path'] for row in snapshots if row.get('role', 'configuration') == 'configuration' and not row['path'].endswith('.data')]
     if full_crs and observed[:len(required)] != required:
         # Data-file reads may occur between rule-file reads; preserve their order
         # while checking the official declaration sequence separately.
@@ -162,8 +215,9 @@ def execute(raw, output, rust, native, profile=None):
     output.mkdir(parents=True, exist_ok=False)
     (output / 'records.json').write_bytes(raw)
     profile = Path(profile) if profile else HERE / 'fixed-startup-profile.conf'
-    full_crs = profile.resolve() == (HERE / 'fixed-startup-profile.conf').resolve()
-    before = sources(profile, full_crs)
+    recommended = recommended_profile(profile)
+    full_crs = recommended or profile.resolve() == (HERE / 'fixed-startup-profile.conf').resolve()
+    before = sources(profile, full_crs, recommended)
     (output / 'profile.conf').write_bytes(profile.read_bytes())
     def unique(pairs):
         result = {}
@@ -209,7 +263,8 @@ def execute(raw, output, rust, native, profile=None):
         clients[name] = {'dispatch': state, 'argv': argv, 'returncode': code,
                          'stdout': blob(stdout), 'stderr': blob(stderr),
                          'transactions': observe(stdout, len(frames))}
-    after = sources(profile, full_crs)
+        clients[name]['effective_readbacks'] = effective_readbacks(stdout, clients[name]['transactions'])
+    after = sources(profile, full_crs, recommended)
     unchanged = before == after
     receipts = rust_read_receipts((output / 'rust.stdout').read_bytes(), before, full_crs) if frames else {'status': 'held', 'errors': ['no execution']}
     def tool(argv):
@@ -231,7 +286,9 @@ def execute(raw, output, rust, native, profile=None):
                            for name, client in [('rust', rust), ('native', native)]],
               'input': blob(raw), 'transport': blob(frame), 'sources_before': before,
               'sources_after': after, 'source_snapshot_unchanged': unchanged,
-              'full_crs_graph_selected': full_crs, 'rust_read_receipts': receipts,
+              'full_crs_graph_selected': full_crs,
+              'profile_scope': 'recommended-plus-crs' if recommended else ('minimal-crs' if full_crs else 'custom'),
+              'rust_read_receipts': receipts,
               'observation_limits': [
                   'Rust messages use public Debug and indexed byte projections, not native formatted log bytes',
                   'Retained Rust messages outside legacy message/context view lack public per-entry transaction/phase association',
@@ -261,8 +318,9 @@ def main():
     parser.add_argument('output', type=Path)
     parser.add_argument('--rust', required=True, type=Path)
     parser.add_argument('--native', required=True, type=Path)
+    parser.add_argument('--profile', type=Path)
     args = parser.parse_args()
-    report = execute(args.records.read_bytes(), args.output, args.rust, args.native)
+    report = execute(args.records.read_bytes(), args.output, args.rust, args.native, args.profile)
     print(json.dumps({'report': str(args.output / 'report.json'), 'records': report['records']}))
 
 
