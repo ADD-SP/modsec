@@ -1,0 +1,49 @@
+ModSecurity v3.0.17 (Linux)
+CASE log /garden?PoT=seedling
+uri-return=1
+phase-return=1
+producer data=ARGS:PoT reference=o0,4v16,8
+match=Matched "Operator `Contains' with parameter `seed' against variable `ARGS:PoT' (Value: `seedling' )
+physical data=ARGS:PoT reference=
+match=Matched "Operator `StrEq' with parameter `ARGS:PoT' against variable `TX:label' (Value: `ARGS:PoT' )
+readback data=ARGS:PoT reference=
+match=
+intervention=0
+CASE log /garden?pot=seedling
+uri-return=1
+phase-return=1
+producer data=ARGS:pot reference=o0,4v16,8
+match=Matched "Operator `Contains' with parameter `seed' against variable `ARGS:pot' (Value: `seedling' )
+selector data=ARGS:pot reference=
+match=Matched "Operator `StrEq' with parameter `ARGS:pot' against variable `TX:label' (Value: `ARGS:pot' )
+readback data=ARGS:pot reference=
+match=
+intervention=0
+CASE log /garden?PoT=leaf
+uri-return=1
+phase-return=1
+readback data= reference=
+match=
+intervention=0
+CASE nolog /garden?PoT=seedling
+uri-return=1
+phase-return=1
+physical data=ARGS:PoT reference=
+match=Matched "Operator `StrEq' with parameter `ARGS:PoT' against variable `TX:label' (Value: `ARGS:PoT' )
+readback data=ARGS:PoT reference=
+match=
+intervention=0
+CASE nolog /garden?pot=seedling
+uri-return=1
+phase-return=1
+selector data=ARGS:pot reference=
+match=Matched "Operator `StrEq' with parameter `ARGS:pot' against variable `TX:label' (Value: `ARGS:pot' )
+readback data=ARGS:pot reference=
+match=
+intervention=0
+CASE nolog /garden?PoT=leaf
+uri-return=1
+phase-return=1
+readback data= reference=
+match=
+intervention=0

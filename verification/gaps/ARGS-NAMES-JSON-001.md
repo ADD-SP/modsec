@@ -1,6 +1,6 @@
 # ARGS-NAMES-JSON-001 — named selector behavior for JSON arguments
 
-- **Category/status:** confirmed native-versus-Rust behavior difference; unresolved.
+- **Category/status:** JSON argument-name selector compatibility investigation; tested scalar selectors agree, boundary/error cases remain untested.
 - **Reference:** unmodified installed ModSecurity v3.0.17 (`pkg-config --modversion modsecurity` => `3.0.17`; `pkg-config --cflags --libs modsecurity` => `-I/usr/local/include -lmodsecurity`). The C++ public-API reproducer is `ARGS-NAMES-JSON-001-probe.cpp`.
 - **Scope:** benign synthetic query and JSON inputs only. No CRS transactions, attack inputs, or external traffic.
 
@@ -35,12 +35,33 @@ json-prefixed-name load=2 body=1 hit=0 status=0
 json-nested-value load=2 body=1 hit=0 status=0
 ```
 
-Thus the native query named selector and ordinary query value selector both work. For JSON, aggregate `ARGS_NAMES` and aggregate `ARGS` positive controls match the submitted names/values, but the corresponding `ARGS_NAMES:<key>` selector misses for top-level `fruit` and nested `grove.plum`. A prefixed `ARGS_NAMES:JSON.grove.plum` candidate also misses; this miss alone does not establish selector key-prefix semantics.
+Historical result (superseded below): Thus the native query named selector and ordinary query value selector both work. The initial JSON selector interpretation was incorrect; its raw observations and caveat are retained only as historical output.
 
-The Rust-side cases are preserved as the public-API test `crates/modsec/tests/args_names_json_probe.rs`; rerun with `cargo test -p modsec --test args_names_json_probe --locked`. The existing query selector control is `cargo test -p modsec --test request_fields named_argument_names_select_names_without_changing_aggregate_or_values --locked`. Both targeted commands passed. On the same revision, the Rust public `Engine`/`Transaction` API was exercised with JSON activated in phase 1 and rule predicates on the resulting argument names. With `{"fruit":"ripe"}`, `ARGS_NAMES:fruit @streq fruit` intervened (403). With `{"grove":{"plum":"ripe"}}`, `ARGS_NAMES:grove.plum @streq grove.plum` intervened (403), while `ARGS_NAMES:JSON.grove.plum @streq JSON.grove.plum` continued. The regular query public-Engine selector test `named_argument_names_select_names_without_changing_aggregate_or_values` passes (`cargo test -p modsec --test request_fields named_argument_names_select_names_without_changing_aggregate_or_values --locked`). These Rust observations match the native query control but differ on JSON named selection.
+Historical Rust-side observations and their initial interpretation are superseded by the fresh paired selector semantics below.
 
-The Rust extractor exposes nested key `grove.plum` (not `JSON.grove.plum`); native source `src/request_body_processor/json.cc` constructs `path + data` and calls `addArgument("JSON", ...)`. The public native aggregate positive control observes `grove.plum` in `ARGS_NAMES`. Still, named native selector misses for both unprefixed and prefixed nested candidates mean the native prefix-specific selector behavior is **not** established. Do not infer that the native key has a `JSON.` prefix from these misses.
+The raw native extraction key and public selector spelling are distinct; conclusions are limited to the observed public selector behavior below.
+
+## Follow-up: corrected selector semantics (2026-12-18)
+
+Fresh native rerun on source checkout `ce2ace480e65aad1dc8fee13a05b2c7f72cf98b9`:
+
+```sh
+g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/ARGS-NAMES-JSON-001-probe.cpp -o /tmp/fresh_names $(pkg-config --libs modsecurity)
+/tmp/fresh_names
+```
+
+Installed unmodified reference reports version 3.0.17. Raw observations: query-name/query-value `load=1 body=0 hit=1 status=403`; JSON top unprefixed aggregate and `ARGS_NAMES:fruit` `load=2 body=1 hit=0 status=0`; prefixed aggregate positive control `load=2 body=1 hit=1 status=403`; nested `ARGS_NAMES` unprefixed aggregate `hit=0`, prefixed aggregate `hit=1`; nested bare selector `ARGS_NAMES:grove.plum` `hit=0`, lowercase and uppercase prefixed selectors `hit=1`; aggregate nested ARGS value `hit=1`, bare nested value selector `ARGS:grove.plum` `hit=0`. Thus prior report incorrectly described unprefixed aggregate names as hits and falsely identified a Rust/native difference. JSON argument names exposed in this fixture are `json.fruit` and `json.grove.plum`; both named prefixed selectors match. Rust public-API regression `cargo test -p modsec --test request_count arguments::args_names_json_probe --locked` passes, asserting matching prefixed selection. Also `cargo test -p modsec --test request_body_contracts --locked` passes (47 tests).
+
+The requested full paired boundary/error matrix (arrays, duplicate names, multiple nesting, non-JSON, absent field, empty body) was not completed. These runs do not support conclusions for those inputs; this record remains limited to top-level/nested scalar keys and the listed positive/negative selector cases. Native probe output was printed above in the terminal session; no raw-output artifact was saved. Do not treat this as closing any broader JSON argument gap.
 
 ## Limits
 
-This is a narrow public-API comparison for one query name/value, one top-level JSON key and one nested JSON scalar. It does not establish behavior for arrays, duplicate/empty keys, arbitrary nesting, malformed JSON, or all selector spellings. Preserve the gap as open until the native selector behavior and any compatible Rust resolution are independently confirmed. The current observations do establish a Rust/native difference for the tested JSON named selector cases, with native aggregate controls and a successful Rust named-selector result.
+This is a narrow public-API comparison for one query name/value, one top-level JSON key and one nested JSON scalar. It does not establish behavior for arrays, duplicate/empty keys, arbitrary nesting, malformed JSON, or all selector spellings. Keep the broader gap open: only the tested scalar selector behavior is resolved; the listed array, duplicate/empty-key, arbitrary-depth, malformed-JSON, and other selector cases remain untested. Historical (superseded) interpretation: the then-current observations were mistakenly read as establishing a Rust/native difference for the tested JSON named-selector cases. The corrected paired scalar-selector evidence below establishes agreement for those cases, not a difference.
+
+## Reconciliation: tested scalar selectors (2026-12-18)
+
+**Status:** The fresh paired evidence above establishes no Rust/native difference for the tested top-level and nested scalar `ARGS_NAMES` selectors. Native aggregate names are `json.fruit` and `json.grove.plum`; corresponding prefixed named selectors match, and bare selectors do not. The Rust public-API regression matches prefixed selectors. This supersedes earlier interpretations in this record, including any claim of a current difference. Historical outputs remain historical observations only.
+
+The fresh native command and summarized raw outcomes are recorded above; Rust command: `cargo test -p modsec --test request_count arguments::args_names_json_probe --locked` (passed). Additional Rust body contract check: `cargo test -p modsec --test request_body_contracts --locked` (47 passed). The evidence available in this record preserves native output as text, not a separate raw-output artifact.
+
+Limits remain explicit: no fresh paired tests for arrays, duplicate JSON names, deeper nesting beyond `grove.plum`, non-JSON content, missing body field, or empty body. No conclusion is made for those cases or for broader JSON compatibility.
