@@ -16,7 +16,10 @@ int main(int argc, char **argv) {
         std::cout << "delivery|" << message.m_rule.m_ruleId << '|' << message.m_message << '|' << message.m_data << '\n';
     }, modsecurity::RuleMessageLogProperty);
     modsecurity::RulesSet rules;
-    if (rules.load(source.c_str(), "chain-member-context") < 0) return 3;
+    if (rules.load(source.c_str(), "chain-member-context") < 0) {
+        std::cerr << rules.getParserError() << "\n";
+        return 3;
+    }
     for (const char *uri : {"/garden?bloom=Orchid&gate=open", "/garden?bloom=Orchid&gate=closed", "/garden?bloom=orchid&gate=open", "/garden?bloom=Orchid&bloom=orchid&gate=open", "/garden?bloom=Fern&gate=open", "/garden?gate=open", "/garden?bloom=ORCHID&gate=open", "/garden?bloom=Orchid&gate=open"}) {
         std::cout << "transaction|" << uri << '\n';
         modsecurity::Transaction tx(&engine, &rules, nullptr);

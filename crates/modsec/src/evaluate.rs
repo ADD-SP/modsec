@@ -1067,6 +1067,7 @@ pub(super) fn request_headers(
             let mut starter_commit = None;
             let mut interior_commit = None;
             let mut round_metadata = None;
+            let mut query_round_commit = false;
             let mut uri_member_commit = false;
             let mut saved_chain_matches = None;
             for (
@@ -4032,6 +4033,7 @@ pub(super) fn request_headers(
                     starter.actions =
                         member_actions.map_or_else(Vec::new, |(actions, _, _)| actions.to_vec());
                     starter.chain = false;
+                    query_round_commit = early_query_rounds;
                     round_metadata = member_actions.map(|(_, _, metadata)| metadata);
                     if let Some(metadata) = round_metadata {
                         // Early starter records must not borrow a descendant's
@@ -4044,6 +4046,7 @@ pub(super) fn request_headers(
                 }
                 if query_member_rounds || interior_uri_rounds {
                     uri_member_commit = interior_uri_rounds;
+                    query_round_commit = query_member_rounds;
                     // Reuse round action dispatch without replaying earlier members.
                     // These native records belong to the starter but contain no
                     // completed-chain message/data. The final parent still commits
@@ -4595,8 +4598,7 @@ pub(super) fn request_headers(
                 || uri_member_commit)
                 && !is_chain;
             let ordinary_delivery_log = rule.delivery_log
-                || ((standalone_round_delivery || starter_commit.is_some())
-                    && execute_count_rounds);
+                || ((standalone_round_delivery || query_round_commit) && execute_count_rounds);
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
             } else {
@@ -6682,7 +6684,9 @@ pub(super) fn request_headers(
                 if interior_commit.is_some() {
                     // Continue the chain from the last committed round, not the
                     // first operator success collected before action dispatch.
-                    matched = matched_values.last().cloned().or(matched);
+                    if query_round_commit {
+                        matched = matched_values.last().cloned().or(matched);
+                    }
                     if let Some((mut prior_matches, mut prior_captures)) = saved_chain_matches {
                         prior_matches.append(&mut matched_values);
                         prior_captures.append(&mut query_round_captures);
