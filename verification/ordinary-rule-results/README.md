@@ -47,3 +47,8 @@ Existing regex/validation FFI paths still execute once with identical arguments;
 the new event consumes only their existing boolean. Independent safety scope
 assessment is requested, not replaced by author tests. Final acceptance coverage
 thresholds are not claimed by this focused delivery.
+
+See [checks.md](checks.md) for separately scoped command outcomes, clean-build
+cache recovery, artifact IDs, synthetic phase variants and a failing control.
+`before/` and `after/` retain complete selected records; their manifests describe
+the full inventory, including held cases which are not claimed as verified.

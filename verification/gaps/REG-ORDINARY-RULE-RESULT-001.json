@@ -20,5 +20,8 @@
   "related": [
     "HOST-DEBUG-OBSERVATION-001"
   ],
-  "limits": "No complete diagnostic compatibility, internal tracing, subject-value output, chains, multiMatch or other action policy claims; no parent gap closure"
+  "limits": "No complete diagnostic compatibility, internal tracing, subject-value output, chains, multiMatch or other action policy claims; no parent gap closure",
+  "repair_revision": "1626a2321fbeccfc714d5b1bdc85815c0a324939",
+  "self_test_report": "verification/ordinary-rule-results/checks.md",
+  "independent_confirmation": "pending"
 }

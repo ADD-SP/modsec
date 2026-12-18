@@ -1,0 +1,312 @@
+[
+  {
+    "enabled": 1,
+    "title": "ordinary phase 1 BLOOM",
+    "request": {
+      "method": "BLOOM",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 1",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81001,phase:1,pass,nolog\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "ordinary phase 1 DRIFT",
+    "request": {
+      "method": "DRIFT",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 0",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81001,phase:1,pass,nolog\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "ordinary phase 2 BLOOM",
+    "request": {
+      "method": "BLOOM",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 1",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81002,phase:2,pass,nolog\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "ordinary phase 2 DRIFT",
+    "request": {
+      "method": "DRIFT",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 0",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81002,phase:2,pass,nolog\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "ordinary phase 3 BLOOM",
+    "request": {
+      "method": "BLOOM",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 1",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81003,phase:3,pass,nolog\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "ordinary phase 3 DRIFT",
+    "request": {
+      "method": "DRIFT",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 0",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81003,phase:3,pass,nolog\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "ordinary phase 4 BLOOM",
+    "request": {
+      "method": "BLOOM",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 1",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81004,phase:4,pass,nolog\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "ordinary phase 4 DRIFT",
+    "request": {
+      "method": "DRIFT",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 0",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81004,phase:4,pass,nolog\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "ordinary phase 5 BLOOM",
+    "request": {
+      "method": "BLOOM",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 1",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81005,phase:5,pass,nolog\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "ordinary phase 5 DRIFT",
+    "request": {
+      "method": "DRIFT",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 0",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecResponseBodyAccess On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81005,phase:5,pass,nolog\""
+    ]
+  }
+]
