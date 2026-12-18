@@ -14,7 +14,7 @@ static void delivery(void*, const void* p) {
               << "\nSELECTED=" << m.m_data << "\nLOG=" << m.errorLog() << '\n';
 }
 int main(int argc, char** argv) {
-    if (argc != 2) return 1;
+    if (argc != 2 && argc != 3) return 1;
     modsecurity::ModSecurity engine;
     std::cout << engine.whoAmI() << '\n';
     engine.setServerLogCb(delivery, modsecurity::RuleMessageLogProperty);
@@ -30,6 +30,10 @@ int main(int argc, char** argv) {
         std::string rule = "SecRuleEngine On\nSecRule " + fields[1]
             + " \"@contains guava\" \"id:266601,phase:1,"
             + fields[2] + ",log,t:none,msg:'garden label',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n";
+        if (argc == 3) {
+            rule = "SecRuleEngine On\nSecRule ARGS:leaf \"@contains mint\" \"id:266600,phase:1,pass,log,t:none\"\n" + rule
+                + "SecRule ARGS:tail \"@contains sage\" \"id:266602,phase:1,pass,log,t:none\"\n";
+        }
         modsecurity::RulesSet rules;
         int load = rules.load(rule.c_str());
         std::cout << "CASE=" << fields[0] << "\nRULE=" << rule

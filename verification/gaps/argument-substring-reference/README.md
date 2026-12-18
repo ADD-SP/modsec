@@ -96,3 +96,12 @@ selection. See [the follow-up record](multiple-lowercase/README.md) for fresh pa
 inputs, before/after observations, permanent tests, ordering rationale and limits.
 The earlier equal-pear unsupported assertion is now a positive permanent regression;
 all other earlier assertions remain. General omitted ranges remain open.
+
+## T-2666 follow-up: immediate deny retention
+
+A distinct early-return propagation defect is recorded as
+[T2664-DENY-REASON-001](immediate-deny/README.md). Fresh public API garden-label
+measurements show native retains substring references on deny without a server-log
+callback. The fix shares existing reason projection with continuing actions,
+retaining status, association and reference order. Independent confirmation remains
+pending; this does not close the parent gap or expand supported origin inputs.

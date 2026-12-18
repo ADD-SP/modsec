@@ -106,7 +106,7 @@ fn immediate_deny_keeps_query_reason_without_warning_delivery() {
             }
             assert_eq!(tx.message_match_reason(usize::from(matched)), None);
             // Repeated phase and logging cannot duplicate or erase retained facts.
-            assert_eq!(tx.process_request_headers().unwrap(), outcome);
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
             tx.process_logging().unwrap();
             assert_eq!(tx.messages().len(), usize::from(matched));
             if matched {
@@ -120,4 +120,66 @@ fn immediate_deny_keeps_query_reason_without_warning_delivery() {
             );
         }
     }
+}
+
+#[test]
+fn immediate_deny_preserves_prior_occurrences_and_stops_following_rules() {
+    let trace = Trace::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS:leaf \"@contains mint\" \"id:266600,phase:1,pass,log,t:none\"\n",
+        "SecRule ARGS:FrUiT \"@contains guava\" \"id:266601,phase:1,deny,status:409,log,t:none\"\n",
+        "SecRule ARGS:tail \"@contains sage\" \"id:266602,phase:1,pass,log,t:none\"\n",
+    )).unwrap().with_phase_observer(trace.clone());
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/garden?leaf=mint&fruit=guava&tail=sage",
+    ));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 266601
+        }
+    );
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [266600, 266601]
+    );
+    let references: Vec<_> = (0..2)
+        .map(|i| reference(tx.message_match_reason(i).unwrap()))
+        .collect();
+    assert_eq!(references, ["o0,4v17,4", "o0,5v28,5"]);
+    let messages = trace.messages.lock().unwrap();
+    assert_eq!(messages.len(), 2);
+    for (index, record) in messages.iter().enumerate() {
+        assert_eq!(record.0, tx.message_contexts()[index].transaction_id);
+        assert_eq!(record.1, index);
+        assert_eq!(record.2, tx.messages()[index].rule_id);
+    }
+    assert_eq!(trace.deliveries.lock().unwrap().len(), 1);
+    assert_eq!(
+        reference(trace.deliveries.lock().unwrap()[0].as_ref().unwrap()),
+        references[0]
+    );
+}
+
+#[test]
+fn immediate_deny_does_not_invent_unsupported_or_failed_query_origins() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:FrUiT \"@contains guava\" \"id:266601,phase:1,deny,status:409,log,t:none\"\n").unwrap();
+    let mut encoded = rules.transaction(Request::with_uri(b"GET", b"/garden?fruit=gu%61va"));
+    assert_eq!(
+        encoded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 266601
+        }
+    );
+    assert_eq!(encoded.messages().len(), 1);
+    assert_eq!(encoded.message_match_reason(0), None);
+    let huge = format!("/garden?fruit={}", "g".repeat(1_048_577));
+    let mut failed = rules.transaction(Request::with_uri(b"GET", huge.as_bytes()));
+    assert!(failed.process_request_headers().is_err());
+    assert!(failed.messages().is_empty());
+    assert_eq!(failed.message_match_reason(0), None);
 }
