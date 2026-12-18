@@ -4,7 +4,7 @@
   "status": "open",
   "task": "T-2898",
   "discovered_sha": "64959e3d4ecbd8db89079f006cc0b59e92613892",
-  "implementation_sha": "b22ba344c742b1fbca3d87b89d2d3fc63feb1479",
+  "implementation_sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
   "related": [
     "LOAD-MILESTONE-C9982818",
     "CRS-HOST-MATERIALIZATION-001",
@@ -36,5 +36,16 @@
     "commands": "3ae84154-ecc7-48b6-8507-4b59b233835c",
     "actual_input": "GET/HEAD/POST/GET; POST fruit=pear; four observed lifecycles; finite public readbacks agree",
     "outcome": "ten steps exit 0; scope and coverage limits in EFFECTIVE_STARTUP.md"
+  },
+  "current_head_evidence": {
+    "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "profile": "recommended-plus-crs; unchanged modsecurity.conf-recommended, unchanged crs-setup.conf.example, all 27 rules/*.conf lexically ordered, explicit tail overrides; CRS commit provenance is archive-backed only, extracted directory has no .git",
+    "native_public_loader_rule_count": 861,
+    "rust_loader_instruction_count": "see reproducible startup-receipt SOURCE rows; all 27 rules plus config load receipts",
+    "paired_transactions": "GET/HEAD/GET, both clients return 0, three lifecycles observed; finite output receipt available in run output; compatibility/expectations held",
+    "native_per_file_read_telemetry": "unavailable; digest inventory is not native read proof",
+    "unsupported_or_skipped": "No report from this load indicates explicit skips/errors; accepted instructions are not proof every directive effect is implemented. Native SecTmpDir, SecDataDir, SecStatusEngine, SecPcreMatchLimitRecursion are inert per existing evidence.",
+    "reproduction": "See current-head command block in EFFECTIVE_STARTUP.md",
+    "assessment": "Candidate criterion-1 bounded evidence only; independent verification pending. Gap remains open; implementation/evidence fixed does not close semantic parity."
   }
 }

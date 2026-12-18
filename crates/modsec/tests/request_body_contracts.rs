@@ -17,6 +17,8 @@ mod request_body_phase_snapshot;
 mod full_request;
 #[path = "request_body_contracts/host_metadata.rs"]
 mod host_metadata;
+#[path = "request_body_contracts/multipart_filenames.rs"]
+mod multipart_filenames;
 #[path = "request_body_contracts/multipart_names.rs"]
 mod multipart_names;
 #[path = "request_body_contracts/paired_json_fruit.rs"]
@@ -61,3 +63,5 @@ mod attached_submission;
 
 #[path = "request_body_contracts/access_control.rs"]
 mod access_control;
+#[path = "request_body_contracts/multipart_no_files_limit.rs"]
+mod multipart_no_files_limit;

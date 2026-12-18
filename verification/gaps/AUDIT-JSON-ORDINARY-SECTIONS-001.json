@@ -1,12 +1,13 @@
 {
-  "status": "open",
+  "status": "verified",
   "task": "T-2883",
   "discovered_sha": "960803a7f41c46230d80b8ed88a07e58c821bc21",
   "implemented_sha": "4ad5cafaf16aac581306e1db61a98595cd4b0e76",
-  "verification": "Author verified; independent verification pending; not closed",
+  "verification": "Independently verified on current main 00b7c8e8157936cb7abd0bc8e87f732201116268; paired native/Rust public API fixtures and permanent regressions passed. See verification/audit-json-sections/INDEPENDENT-VERIFICATION.md",
   "evidence": [
     "verification/audit-json-sections/REPORT.md",
-    "verification/audit-json-sections/baseline.txt"
+    "verification/audit-json-sections/baseline.txt",
+    "verification/audit-json-sections/INDEPENDENT-VERIFICATION.md"
   ],
   "parent": "AUDIT-CONFIGURED-RUNTIME-RESIDUALS-001",
   "id": "AUDIT-JSON-ORDINARY-SECTIONS-001",

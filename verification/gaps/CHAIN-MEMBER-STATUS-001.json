@@ -36,5 +36,10 @@
     "Original 1-3 nonempty Rust error-log expectations remain held by existing adapter.",
     "Standalone/cross-rule status effects, redirect status, broader chain actions/messages and invalid native status-range admission are not claimed."
   ],
-  "independent_verification": "pending"
+  "independent_verification": {
+    "status": "verified within declared bounded scope; gap remains open",
+    "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "report": "../chain-member-status/independent-verification-T3011.md",
+    "evidence": "Independent run confirms the six permanent member_status regressions and 16 native control configurations. On unchanged issue-2423 originals, native/Rust HTTP statuses are 437/437 for cases 1-3 and 437/200 for case 4. Full observable assertions remain held/failed as described in the report; this does not close the gap."
+  }
 }
