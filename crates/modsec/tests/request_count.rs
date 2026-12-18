@@ -9,6 +9,8 @@ mod count_addition_prototype;
 mod host_selectors;
 #[path = "request_count/readback.rs"]
 mod readback;
+#[path = "request_count/regex_admission.rs"]
+mod regex_admission;
 #[path = "request_count/request_variable_rules.rs"]
 mod request_variable_rules;
 #[path = "request_count/scalar_inputs.rs"]
