@@ -69,7 +69,21 @@ python3 verification/modsecurity-regression/paired.py \
   --output /tmp/T2907-pairs # output must not exist
 ```
 
-Complete checks and final original measurements will be appended after execution.
+### Clean locked affected build
+
+At `d41525360efaa86961cde946115cb017e4b915d3`, a `clean=true` scratch
+container (no preheat/shared sccache) passed
+`CARGO_NET_OFFLINE=true cargo build -p modsec -p modsec-reference-regression-replay --locked`.
+The initial offline attempt failed because its empty Cargo cache lacked
+`json-event-parser`; copying the existing local registry cache, without changing
+Cargo.lock or contacting a registry, resolved that environment failure. Build
+output and tool versions are under `checks/`. Inherited target warning flags were
+not overridden; no production dependency was added or upgraded.
+
+Re-executed native known answers: four cases pass (normal/denied × `1.0`/empty),
+actual record sizes 223/217/593/587 bytes. Missing argument and nonexistent-root
+fault controls each return 2, distinct from known-answer failure 1. Other final
+checks and original paired measurements will be appended after execution.
 
 ## §6 scope and limits
 
