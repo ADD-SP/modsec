@@ -1,0 +1,98 @@
+# T-2918 ordinary IP count repair: design and self-comparison
+
+Rapid iteration; §2.2 NOT met. Gap IP-COUNT-001 stays open. This is a bounded
+literal-member repair, not complete collection compatibility. User guidance:
+[ip-counts.md](../../ip-counts.md), [中文](../../ip-counts.zh-CN.md).
+
+## Design
+
+Use the existing compiled RequestCount path, which owns decimal subjects,
+transformations, numeric/string/non-global-regex operators, capture, chain
+metadata and negation. Admit IP literal and bare targets, normalize only family
+and dot delimiter, preserve member spelling for MATCHED_VAR_NAME, and resolve
+presence through CollectionStore::get (therefore preserving expiry and errors).
+No source/test IDs or values affect production behavior. No new dependencies,
+public API, generated grammar, unsafe code, global storage or locks are added.
+Existing per-store synchronization is reused. No Cargo.lock changes; §6.2 age
+checks for added/upgraded dependencies are not applicable.
+
+Native bare &IP is an empty-member lookup, not bucket cardinality. In a bound
+populated bucket it returns 0 unless an empty member exists. Native quoted
+member text stays literal (including single quotes); lookup is case-insensitive.
+Native defers initcol binding until the end of the rule, so a single rule with
+both initcol and setvar writes to its old namespace. Fresh controls separate
+them. Same-family literal counts do not require a new persistence model.
+Regex-keyed count enumeration needs that separate design; reject explicitly
+rather than claim a zero or enumerate the wrong namespace. Unions, exclusions,
+multiMatch and additional operators are also not claimed repaired.
+
+Concrete overlap checks: T-2915 changes default-action insertion, T-2917 changes
+value multiMatch loop only; neither owns count admission/resolution. T-2919
+changes revision parsing, outside these edits. Main e5b0e08cb00186f22fab5a7136c9457b0077ad15
+was merged cleanly before final checks.
+
+## Preserved input and reproduction
+
+`original-count-inputs.json` contains the three *complete unchanged* inputs from
+T-2914 artifact a1b0ada6-be17-4996-9762-aac41d7ceb9a (SHA256
+863894a979be6ad63b82a030162c7f523c480df274f83820395ea7ac4a8b7b07).
+The repair author independently ran these plus fresh controls against Rust at
+original main e004aee19701ef9de863d23c588474fc4e8ffa43 in a clean default scratch
+checkout and repaired source at 56f9351d7c096b61c7172e67dbf3b73b1837ed12.
+Final integrated checks are recorded separately; no old result is relabelled.
+
+```sh
+CARGO_NET_OFFLINE=true cargo build -p modsec-reference-regression-replay --locked --offline
+c++ -std=c++17 verification/modsecurity-regression/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/ip-full-native
+python3 verification/ip-count/reproduce.py /tmp/ip-count-pairs target/debug/modsec-reference-regression-replay /tmp/ip-full-native
+CARGO_NET_OFFLINE=true cargo test -p modsec --test collection_state ip_count --locked --offline
+```
+
+Output directory must not exist. To reproduce old Rust, stage only this
+reproduction script and original JSON into a pristine checkout at the original
+SHA; do not copy production changes. The script uses existing public API
+clients and existing isolated runner, not a new production verifier. No native
+patches, instrumentation, hooks, external inputs or network traffic. Synthetic
+transactions and screened ordinary fixture inputs only. Known answers include
+stored/empty = 1, absent = 0; two malformed targets are rejected by both; the
+regex-key count discrepancy is deliberately kept as a negative control, not
+reported as compatible. Collector exit zero is not a compatibility verdict.
+
+## Actual paired outcome and limits
+
+15 inputs before and after. Before: 13 native-accepted IP count targets rejected
+by Rust, two malformed cases rejected by both. After: 12 both-executed cases
+agree in observed intervention/status and retained ordinary message sequence
+(phase, rule ID, payload); two rejected by both; regex-key count still differs
+at load. All subprocesses completed without adapter faults. The three original
+complete inputs are among the 12 repaired executions. Fresh tests cover dot and
+case aliases, empty/missing/populated/quoted/hyphenated literal keys, bare IP,
+negation, unconditional operator, transformed regex capture and chained readback.
+
+Adapters preserve all phase returns, messages, logs and host snapshots in raw
+frames. Integer native returns are not equated with Rust typed outcomes.
+Full debug/server/audit rendering, captures/state not exposed via later rules,
+expiry timing and native cross-transaction persistence are held, not passes.
+Original body-staging adapter differences are not erased. Existing matcher
+comparison/normalization is used without modification; no random-count claim.
+
+Initial self-test failures were an incorrect test import, a missing dot-alias
+string-operator admission, and an attempted preexisting unsupported rule-language
+IP deletion action. The import/admission were repaired. IP deletion was not
+silently accepted or implemented here: final regression explicitly exercises the
+supported host delete API instead. Count regression assertions remain explicit.
+An initial source provenance command used the archive root as the installed
+path; preserved failed metadata is superseded by corrected root mapping.
+
+## §6.4 proposed affected scope (independent evidence required)
+
+No direct unsafe objects changed. Newly admitted decimal count regex matching
+uses existing PcreRegex compilation/capture/matching safe APIs and their unsafe
+Send/Sync implementations; transformations and optional registered extension
+callbacks use existing count paths. Existing GEO lookup admission also applies
+as for other counts. The independent safety reviewer must map reachable PCRE2,
+transformation/geo FFI objects and concurrency markers to exact head, and either
+report tested coverage or identify exclusions/blockers. Ordinary tests are not
+a substitute for that evidence. CollectionStore::get is safe Rust with existing
+RwLock; no raw references escape it. No unsafe contract or dependency invariant
+is intentionally changed. No final safety or coverage-threshold claim here.
