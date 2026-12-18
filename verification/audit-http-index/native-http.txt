@@ -1,0 +1,30 @@
+ModSecurity v3.0.17 (Linux)
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLog /tmp/modsec-native-garden-4JZ2Fk/index.log
+SecAuditLogStorageDir /tmp/modsec-native-garden-4JZ2Fk/records
+LOAD 0 
+TX absent connection=1 uri=1 response_headers=1 body=1 headers=1 logging=1
+TX present connection=1 uri=1 response_headers=1 body=1 headers=1 logging=1
+FILE index.log
+- 192.0.2.9 - [17/Dec/2026:23:32:19 -0330] "PATCH /orchard?q=pear HTTP/1.1" 207 4 - "-" absent - /tmp/modsec-native-garden-4JZ2Fk/records/20261217/20261217-2332/20261217-233219-absent 0 102.000000 md5:86c7fef19607852f5f7018715365f05f
+garden.test 192.0.2.9 apple [17/Dec/2026:23:32:19 -0330] "PATCH /orchard?q=pear HTTP/1.1" 207 4 /seed "garden agent" present /seed /tmp/modsec-native-garden-4JZ2Fk/records/20261217/20261217-2332/20261217-233219-present 0 103.000000 md5:132f407ca996f121b107cd473b4db896
+END_FILE
+FILE records/20261217/20261217-2332/20261217-233219-present
+---vS8OzNMa---A--
+[17/Dec/2026:23:32:19 -0330] present 192.0.2.9 1234 192.0.2.2 80
+
+---vS8OzNMa---Z--
+
+END_FILE
+FILE records/20261217/20261217-2332/20261217-233219-absent
+---H9vFMpjy---A--
+[17/Dec/2026:23:32:19 -0330] absent 192.0.2.9 1234 192.0.2.2 80
+
+---H9vFMpjy---Z--
+
+END_FILE
+CLEANED 1
