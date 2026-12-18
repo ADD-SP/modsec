@@ -32,3 +32,14 @@ fn literal_get_regex_keeps_physical_name_in_context_tx_and_log() {
     assert!(miss.messages().is_empty());
     assert_eq!(miss.readback(b"TX:name").unwrap(), None);
 }
+
+#[test]
+fn literal_get_regex_reports_invalid_operator_at_load_time() {
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit \"@rx [\" \"id:263402,phase:1,pass,nolog\"\n",
+        ))
+        .expect_err("invalid ordinary regex is rejected while loading");
+    assert!(!error.to_string().is_empty());
+}
