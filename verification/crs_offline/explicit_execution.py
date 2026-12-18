@@ -248,9 +248,20 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
         except (OSError, UnicodeError):
             candidate = False
         if candidate:
-            host_profile['full_original_profile_candidate'] = True
-            host_profile['classification'] = 'full_original_host_profile'
-            full_crs = True
+            expected_sources = [profile.resolve(), RECOMMENDED.resolve(),
+                                (CRS / 'crs-setup.conf.example').resolve()]
+            expected_sources += [(CRS / 'rules' / name).resolve()
+                                 for name in __import__('profile').RULES]
+            source_paths = [Path(row.get('path', '')).resolve()
+                            for row in sources_in_receipt if isinstance(row, dict)]
+            # Materialization provenance must identify the actual full graph;
+            # it remains distinct from the runtime loader's SOURCE receipts.
+            if source_paths == expected_sources:
+                host_profile['full_original_profile_candidate'] = True
+                host_profile['classification'] = 'full_original_host_profile'
+                full_crs = True
+            else:
+                host_profile['reason'] = 'receipt source identity/order is not the full original graph'
     before = sources(profile, full_crs, recommended)
     (output / 'profile.conf').write_bytes(profile.read_bytes())
     def unique(pairs):
