@@ -1,0 +1,98 @@
+{
+  "assertions": {
+    "native": {
+      "boolean_assertion:pass": 3943,
+      "capture_assertion:not_declared": 3943,
+      "output_assertion:fail": 11,
+      "output_assertion:pass": 369
+    },
+    "rust": {
+      "boolean_assertion:pass": 3943,
+      "capture_assertion:not_declared": 3943,
+      "output_assertion:fail": 11,
+      "output_assertion:pass": 369
+    }
+  },
+  "categories": {
+    "operators": 3955,
+    "transformations": 381
+  },
+  "compatible": 4323,
+  "full_UNIT_completed": false,
+  "incompatible": 0,
+  "indexed_occurrences": 4336,
+  "internal_metadata": {
+    "internal_metadata_not_read_or_asserted_by_upstream_unit_cc": 25,
+    "internal_not_asserted_by_upstream": 381,
+    "not_declared": 3930
+  },
+  "observations_sha256": "1e7a221e935d685a349a95246a4ca4d19ab9330cda8bd117505a5dd7719b25b9",
+  "omissions": {
+    "held_outside_bounded_ordinary_policy": 6,
+    "held_security_language_not_authorized": 6,
+    "unsupported_conversion:indeterminate_upstream_sscanf": 1
+  },
+  "revision": "9c2c5b7684b448a0501754a34494d690abd76f69",
+  "scope": "Adapted ordinary public component observations only, not full section 5.3 engine compatibility",
+  "states": {
+    "omitted": 13,
+    "paired": 4323
+  },
+  "unexpected_official": [
+    {
+      "category": "transformations",
+      "ordinal": 2,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 3,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 4,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 5,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 6,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 7,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 8,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 9,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 10,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 11,
+      "path": "transformations/phpArgsNames.json"
+    },
+    {
+      "category": "transformations",
+      "ordinal": 12,
+      "path": "transformations/phpArgsNames.json"
+    }
+  ]
+}
