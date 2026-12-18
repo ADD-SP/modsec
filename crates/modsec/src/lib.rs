@@ -1685,9 +1685,28 @@ enum MethodOperator {
     },
 }
 
+/// Transaction-local native allow progression, separate from engine mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum AllowScope {
+    Phase,
+    Request,
+    All,
+}
+impl AllowScope {
+    fn parse(argument: Option<&str>) -> Option<Self> {
+        match argument {
+            None => Some(Self::All),
+            Some(value) if value.eq_ignore_ascii_case("phase") => Some(Self::Phase),
+            Some(value) if value.eq_ignore_ascii_case("request") => Some(Self::Request),
+            _ => None,
+        }
+    }
+}
+
 /// Ordered executable action attached to a compiled rule.
 #[derive(Debug, Clone)]
 enum RuleAction {
+    Allow(AllowScope),
     /// Continue to the next action and rule.
     Pass,
     /// Invoke a registered caller-defined action.

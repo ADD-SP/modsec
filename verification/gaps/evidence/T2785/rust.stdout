@@ -1,0 +1,283 @@
+file	verification/gaps/evidence/T2785/act001-streq-block.conf
+load	accept
+stage	1	418	Deny { status: 418, rule_id: 301 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:301:Some("matched"):None
+file	verification/gaps/evidence/T2785/act001-streq-none.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:301:Some("matched"):None
+message	1:302:Some("after"):None
+file	verification/gaps/evidence/T2785/act001-validator-block.conf
+load	accept
+stage	1	418	Deny { status: 418, rule_id: 301 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:301:Some("matched"):None
+file	verification/gaps/evidence/T2785/act001-validator-none.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:301:Some("matched"):None
+message	1:302:Some("after"):None
+file	verification/gaps/evidence/T2785/allow-.conf
+load	reject	Syntax	line 2: invalid action list at byte 21 for action `allow`
+file	verification/gaps/evidence/T2785/allow-PHASE.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("allowed"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2785/allow-bogus.conf
+load	reject	Syntax	line 2: allow accepts only phase or request
+file	verification/gaps/evidence/T2785/allow-phase.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("allowed"):None
+message	2:202:Some("p2"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2785/allow-request.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("allowed"):None
+message	3:203:Some("p3"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2785/allow.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("allowed"):None
+message	5:205:Some("p5"):None
+file	verification/gaps/evidence/T2785/block-deny.conf
+load	accept
+stage	1	400	Deny { status: 400, rule_id: 5 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:5:None:None
+file	verification/gaps/evidence/T2785/block-pass.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:5:None:None
+file	verification/gaps/evidence/T2785/block.conf
+load	reject	Syntax	line 2: missing disruptive action (block alone is not disruptive) at byte 0
+file	verification/gaps/evidence/T2785/ctl-DetectionOnly.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2785/ctl-Off.conf
+load	reject	Syntax	line 2: unsupported or malformed ctl action
+file	verification/gaps/evidence/T2785/ctl-On.conf
+load	reject	Syntax	line 2: unsupported or malformed ctl action
+file	verification/gaps/evidence/T2785/deny-block.conf
+load	accept
+stage	1	400	Deny { status: 400, rule_id: 5 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:5:None:None
+file	verification/gaps/evidence/T2785/mixed-allow-deny.conf
+load	accept
+stage	1	417	Deny { status: 417, rule_id: 101 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2785/mixed-allow-pass.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2785/mixed-deny-allow.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2785/mixed-pass-allow.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2785/mode-DetectionOnly.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("allowed"):None
+message	1:102:Some("after"):None
+file	verification/gaps/evidence/T2785/mode-Off.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2785/mode-On.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("allowed"):None
+file	verification/gaps/evidence/T2785/original-action-allow-1.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:500065:Some("ALLOWED"):None
+file	verification/gaps/evidence/T2785/original-action-allow-2.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	500	Deny { status: 500, rule_id: 1 }
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:500065:Some("ALLOWED"):None
+message	3:1:None:None
+file	verification/gaps/evidence/T2785/original-action-allow-3.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	500	Deny { status: 500, rule_id: 1 }
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:500065:Some("ALLOWED"):None
+message	3:1:None:None
+file	verification/gaps/evidence/T2785/original-action-block-1.conf
+load	reject	Syntax	line 2: missing disruptive action (block alone is not disruptive) at byte 0
+file	verification/gaps/evidence/T2785/original-action-block-2.conf
+load	accept
+stage	1	400	Deny { status: 400, rule_id: 5 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:5:None:None
+file	verification/gaps/evidence/T2785/secrule-allow-phase.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("match"):None
+file	verification/gaps/evidence/T2785/secrule-allow-request.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("match"):None
+file	verification/gaps/evidence/T2785/secrule-allow.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("match"):None
+file	verification/gaps/evidence/T2785/secrule-block.conf
+load	accept
+stage	1	418	Deny { status: 418, rule_id: 101 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("match"):None
+file	verification/gaps/evidence/T2785/secrule-deny.conf
+load	accept
+stage	1	418	Deny { status: 418, rule_id: 101 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("match"):None
+file	verification/gaps/evidence/T2785/standalone-default-allow-phase.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2785/standalone-default-allow-request.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2785/standalone-default-block.conf
+load	accept
+stage	1	418	Deny { status: 418, rule_id: 101 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
+file	verification/gaps/evidence/T2785/standalone-default-deny.conf
+load	accept
+stage	1	418	Deny { status: 418, rule_id: 101 }
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:101:Some("first"):None
