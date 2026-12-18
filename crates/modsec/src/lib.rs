@@ -7021,6 +7021,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// section contract. Uses this transaction's effective identity, never a
     /// separately supplied mutable ID. An explicitly supplied unique ID takes
     /// precedence; otherwise use `transaction_with_correlation`.
+    /// Finalized selected records remain available after a header intervention;
+    /// the host must still supply every required selected section fact. F uses
+    /// the request protocol bytes, matching Native v3, not response protocol.
+    /// This does not resume rules or alter the intervention. Legacy text and
+    /// JSON serializer eligibility remain unchanged.
     /// The timestamp and offset remain explicit host facts. No clock is sampled
     /// and no timezone is guessed. Native-shaped delimiters and blank lines
     /// follow the bounded native observation; the boundary is caller supplied.
