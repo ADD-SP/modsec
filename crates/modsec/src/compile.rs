@@ -518,20 +518,21 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+/// Match the released scanner alphabet, then consume the first two fields as
+/// v3.0.17 does. Its getline-based split keeps interior empty fields but does
+/// not create a field after a final delimiter; further fields are ignored.
 fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
     let (name, value) = control.split_once('=')?;
-    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag") {
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag")
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
+    {
         return None;
     }
-    let (tag, target) = value.split_once(';')?;
-    let valid = |s: &str| {
-        !s.is_empty()
-            && s.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
-    };
-    if !valid(tag) || !valid(target) || target.contains(';') || target.contains('|') {
-        return None;
-    }
+    let mut fields = value.split_terminator(';');
+    let tag = fields.next()?;
+    let target = fields.next()?;
     Some((tag.to_owned(), target.to_owned()))
 }
 
@@ -2485,7 +2486,7 @@ pub(super) fn compile(
                                     .map_err(|message| LoadError::new(line, message))?,
                             ),
                         }
-                    } else if action == "multiMatch" {
+                    } else if action.eq_ignore_ascii_case("multiMatch") {
                         if value.is_some() {
                             return Err(LoadError::new(line, "multiMatch takes no argument"));
                         }
@@ -4026,6 +4027,25 @@ pub(super) fn compile(
                             line,
                             "literal TX message additions support ordinary positive query string or regex rules only",
                         ));
+                    }
+                    // A bare/literal original has no regex IR yet. Compile its
+                    // argument dictionary before appending a pattern, rather than
+                    // falling back to a literal slash-key lookup at execution.
+                    if compiled_targets.is_none()
+                        && ["ARGS", "ARGS_GET", "ARGS_POST"]
+                            .iter()
+                            .any(|family| parsed[0].variable.eq_ignore_ascii_case(family))
+                        && selectors.iter().all(|target| {
+                            let family = target.split(':').next().unwrap_or("");
+                            ["ARGS", "ARGS_GET", "ARGS_POST"]
+                                .iter()
+                                .any(|name| family.eq_ignore_ascii_case(name))
+                        })
+                    {
+                        *compiled_targets = Some(
+                            crate::target_list::Compiled::new(&selectors.join("|"))
+                                .map_err(|error| LoadError::new(line, error.to_string()))?,
+                        );
                     }
                     if !addition.starts_with("RESOURCE:")
                         && !addition.starts_with("TX:")

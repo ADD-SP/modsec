@@ -87,3 +87,26 @@
   retained. Runtime typed/sticky failures and other held scopes above remain.
 - Status: implemented, author paired seven cases; **not independently confirmed or
   closed**. Original T-2795 evidence and all remaining parent scopes stay Open.
+
+## T-2827: ordinary runtime record-creation failures (Open)
+
+- Discovery baseline: `805fc99e3aa21e535d4261e0041a30a066767040`, fetched main and
+  initial branch, containing #1346 and #1362.
+- Category: semantic difference. Successful initialization followed by a preexisting
+  ordinary-file day/minute component, or directory at an ordinary record filename,
+  makes native logging succeed with a level-1 diagnostic; baseline Rust returned a
+  fatal `ConfiguredAudit(Storage(Io))` phase error. No writer-live tree mutation,
+  permissions tricks, special files or external destinations are needed.
+- Minimized originals, commands, programs, raw baseline/fixed receipts and limits:
+  `verification/audit-runtime-failure/REPORT.md` and its immutable artifacts.
+- Implemented source checkpoint: `2175b6250e8629c5cd027583513af50175bd8555`.
+  Record directory/file creation errors now retain a typed transaction-local
+  diagnostic and level-1 debug event, without failing logging or disabling the
+  shared writer. Repeated calls stay idempotent without implicit retry. Explicit
+  host-owned sinks and all authorization remain unchanged.
+- Permanent regression:
+  `concurrent_audit::configured_tests::configured_runtime_creation_failures_are_nonfatal_and_transaction_local`.
+  Existing healthy/selection/authorization/serialization/index-failure regressions
+  remain. Author paired four cases; independent integrated recheck still required.
+- Not closed. Record/index write failures, partial writes, replay, unusual IDs,
+  independent writers, rotation and every other held scope above remain Open.

@@ -1,0 +1,14 @@
+LOAD|OK
+TX|0|/?BaSkEt=one
+CALL|879511|Birch|ARGS:BaSkEt~one
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|879511|Birch|ARGS:BaSkEt~one
+META|1|879511|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:BaSkEt' (Value: `one' )|o0,1v13,3
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
