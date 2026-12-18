@@ -25,8 +25,8 @@ fn standalone_action_has_execution_entry_diagnostic_and_later_readback() {
     let rules = Engine.load(source).unwrap().with_phase_observer(trace.clone())
         .with_debug_observation_level(DebugObservationLevel::Execution);
     let mut tx = rules.transaction(Request::new("GET"));
-    tx.process_request_headers().unwrap();
-    tx.process_response_headers().unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     let events = trace.0.lock().unwrap();
     assert!(events.iter().any(|e| e.2 == "rule_execution_started:phase:1:rule:732010:kind:unconditional"));
     assert!(events.iter().any(|e| e.2 == "rule_evaluated:phase:1:rule:732011:matched:true"));
