@@ -23,3 +23,6 @@ mod terminal_numeric_metadata;
 
 #[path = "default_action_groups/executable_block_allow.rs"]
 mod executable_block_allow;
+
+#[path = "default_action_groups/multimatch_spelling.rs"]
+mod multimatch_spelling;
