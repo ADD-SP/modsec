@@ -1,0 +1,276 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD config=/tmp/t2779-detection.conf result=5 error=""
+STATE case=whole stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=connection result=1 elapsed_ns=4228
+STATE case=whole stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=uri result=1 elapsed_ns=13992
+STATE case=whole stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=header-host result=1 elapsed_ns=16410
+STATE case=whole stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=header-content-type result=1 elapsed_ns=1770
+STATE case=whole stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=phase1 result=1 elapsed_ns=12366
+STATE case=whole stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=whole index=0 bytes=6 text="banana"
+CALL case=whole stage=append-0 result=1 elapsed_ns=9425
+STATE case=whole stage=append-0 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=whole stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783393.005043\"] [ref \"\"]"
+CALL case=whole stage=phase2 result=1 elapsed_ns=5791091
+STATE case=whole stage=phase2 body_length=6 logs=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=whole stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty= inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783393.005043\"] [ref \"\"]"
+CALL case=whole stage=phase3 result=1 elapsed_ns=36770
+STATE case=whole stage=phase3 body_length=6 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=whole stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783393.005043\"] [ref \"\"]"
+CALL case=whole stage=logging result=1 elapsed_ns=19340
+STATE case=whole stage=logging body_length=6 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=split stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=connection result=1 elapsed_ns=1565
+STATE case=split stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=uri result=1 elapsed_ns=4496
+STATE case=split stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=header-host result=1 elapsed_ns=4238
+STATE case=split stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=header-content-type result=1 elapsed_ns=1948
+STATE case=split stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=phase1 result=1 elapsed_ns=2032
+STATE case=split stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split index=0 bytes=2 text="ba"
+CALL case=split stage=append-0 result=1 elapsed_ns=856
+STATE case=split stage=append-0 body_length=2 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split index=1 bytes=2 text="na"
+CALL case=split stage=append-1 result=1 elapsed_ns=1185
+STATE case=split stage=append-1 body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split index=2 bytes=2 text="na"
+CALL case=split stage=append-2 result=1 elapsed_ns=177
+STATE case=split stage=append-2 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=split stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783363.707087\"] [ref \"\"]"
+CALL case=split stage=phase2 result=1 elapsed_ns=58044
+STATE case=split stage=phase2 body_length=6 logs=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=split stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty= inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783363.707087\"] [ref \"\"]"
+CALL case=split stage=phase3 result=1 elapsed_ns=29096
+STATE case=split stage=phase3 body_length=6 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=split stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783363.707087\"] [ref \"\"]"
+CALL case=split stage=logging result=1 elapsed_ns=20972
+STATE case=split stage=logging body_length=6 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=split-empty stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=connection result=1 elapsed_ns=1669
+STATE case=split-empty stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=uri result=1 elapsed_ns=3886
+STATE case=split-empty stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=header-host result=1 elapsed_ns=3701
+STATE case=split-empty stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=header-content-type result=1 elapsed_ns=1972
+STATE case=split-empty stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=phase1 result=1 elapsed_ns=3037
+STATE case=split-empty stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split-empty index=0 bytes=2 text="ba"
+CALL case=split-empty stage=append-0 result=1 elapsed_ns=506
+STATE case=split-empty stage=append-0 body_length=2 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split-empty index=1 bytes=0 text=""
+CALL case=split-empty stage=append-1 result=1 elapsed_ns=160
+STATE case=split-empty stage=append-1 body_length=2 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split-empty index=2 bytes=4 text="nana"
+CALL case=split-empty stage=append-2 result=1 elapsed_ns=94
+STATE case=split-empty stage=append-2 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=split-empty stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783352.244668\"] [ref \"\"]"
+CALL case=split-empty stage=phase2 result=1 elapsed_ns=41667
+STATE case=split-empty stage=phase2 body_length=6 logs=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=split-empty stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty= inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783352.244668\"] [ref \"\"]"
+CALL case=split-empty stage=phase3 result=1 elapsed_ns=21872
+STATE case=split-empty stage=phase3 body_length=6 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=split-empty stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783352.244668\"] [ref \"\"]"
+CALL case=split-empty stage=logging result=1 elapsed_ns=17879
+STATE case=split-empty stage=logging body_length=6 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=empty-only stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=connection result=1 elapsed_ns=1412
+STATE case=empty-only stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=uri result=1 elapsed_ns=2504
+STATE case=empty-only stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=header-host result=1 elapsed_ns=2128
+STATE case=empty-only stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=header-content-type result=1 elapsed_ns=1595
+STATE case=empty-only stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=phase1 result=1 elapsed_ns=1214
+STATE case=empty-only stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=empty-only index=0 bytes=0 text=""
+CALL case=empty-only stage=append-0 result=1 elapsed_ns=345
+STATE case=empty-only stage=append-0 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=empty-only stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"17975678335.869396\"] [ref \"\"]"
+LOG case=empty-only stage=phase2 text="ModSecurity: Warning. Matched \"Operator `Rx' with parameter `^$' against variable `REQUEST_BODY' (Value: `' ) [file \"<<reference missing or not informed>>\"] [line \"9\"] [id \"82792\"] [rev \"\"] [msg \"empty body\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"17975678335.869396\"] [ref \"o0,0\"]"
+CALL case=empty-only stage=phase2 result=1 elapsed_ns=1314273
+STATE case=empty-only stage=phase2 body_length=0 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=empty-only stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty=fruit inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"17975678335.869396\"] [ref \"\"]"
+CALL case=empty-only stage=phase3 result=1 elapsed_ns=62529
+STATE case=empty-only stage=phase3 body_length=0 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=empty-only stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"17975678335.869396\"] [ref \"\"]"
+CALL case=empty-only stage=logging result=1 elapsed_ns=23460
+STATE case=empty-only stage=logging body_length=0 logs=4 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=absent stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=connection result=1 elapsed_ns=1700
+STATE case=absent stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=uri result=1 elapsed_ns=3449
+STATE case=absent stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=header-host result=1 elapsed_ns=2890
+STATE case=absent stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=header-content-type result=1 elapsed_ns=1842
+STATE case=absent stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=phase1 result=1 elapsed_ns=2028
+STATE case=absent stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=absent stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783311.500126\"] [ref \"\"]"
+LOG case=absent stage=phase2 text="ModSecurity: Warning. Matched \"Operator `Rx' with parameter `^$' against variable `REQUEST_BODY' (Value: `' ) [file \"<<reference missing or not informed>>\"] [line \"9\"] [id \"82792\"] [rev \"\"] [msg \"empty body\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783311.500126\"] [ref \"o0,0\"]"
+CALL case=absent stage=phase2 result=1 elapsed_ns=45187
+STATE case=absent stage=phase2 body_length=0 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=absent stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty=fruit inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783311.500126\"] [ref \"\"]"
+CALL case=absent stage=phase3 result=1 elapsed_ns=21223
+STATE case=absent stage=phase3 body_length=0 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=absent stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783311.500126\"] [ref \"\"]"
+CALL case=absent stage=logging result=1 elapsed_ns=27445
+STATE case=absent stage=logging body_length=0 logs=4 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=boundary-whole stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=connection result=1 elapsed_ns=2249
+STATE case=boundary-whole stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=uri result=1 elapsed_ns=4241
+STATE case=boundary-whole stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=header-host result=1 elapsed_ns=3759
+STATE case=boundary-whole stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=header-content-type result=1 elapsed_ns=2028
+STATE case=boundary-whole stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=phase1 result=1 elapsed_ns=4367
+STATE case=boundary-whole stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=boundary-whole index=0 bytes=8 text="bananaaa"
+CALL case=boundary-whole stage=append-0 result=1 elapsed_ns=580
+STATE case=boundary-whole stage=append-0 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=boundary-whole stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783384.970571\"] [ref \"\"]"
+CALL case=boundary-whole stage=phase2 result=1 elapsed_ns=29411
+STATE case=boundary-whole stage=phase2 body_length=8 logs=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=boundary-whole stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty= inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783384.970571\"] [ref \"\"]"
+CALL case=boundary-whole stage=phase3 result=1 elapsed_ns=17160
+STATE case=boundary-whole stage=phase3 body_length=8 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=boundary-whole stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783384.970571\"] [ref \"\"]"
+CALL case=boundary-whole stage=logging result=1 elapsed_ns=11826
+STATE case=boundary-whole stage=logging body_length=8 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=boundary-split stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=connection result=1 elapsed_ns=1017
+STATE case=boundary-split stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=uri result=1 elapsed_ns=1913
+STATE case=boundary-split stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=header-host result=1 elapsed_ns=1757
+STATE case=boundary-split stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=header-content-type result=1 elapsed_ns=1252
+STATE case=boundary-split stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=phase1 result=1 elapsed_ns=7083
+STATE case=boundary-split stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=boundary-split index=0 bytes=4 text="bana"
+CALL case=boundary-split stage=append-0 result=1 elapsed_ns=824
+STATE case=boundary-split stage=append-0 body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=boundary-split index=1 bytes=4 text="naaa"
+CALL case=boundary-split stage=append-1 result=1 elapsed_ns=137
+STATE case=boundary-split stage=append-1 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=boundary-split stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783363.775627\"] [ref \"\"]"
+CALL case=boundary-split stage=phase2 result=1 elapsed_ns=34403
+STATE case=boundary-split stage=phase2 body_length=8 logs=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=boundary-split stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty= inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783363.775627\"] [ref \"\"]"
+CALL case=boundary-split stage=phase3 result=1 elapsed_ns=18302
+STATE case=boundary-split stage=phase3 body_length=8 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=boundary-split stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783363.775627\"] [ref \"\"]"
+CALL case=boundary-split stage=logging result=1 elapsed_ns=11378
+STATE case=boundary-split stage=logging body_length=8 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=beyond-whole stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=connection result=1 elapsed_ns=1404
+STATE case=beyond-whole stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=uri result=1 elapsed_ns=3246
+STATE case=beyond-whole stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=header-host result=1 elapsed_ns=3321
+STATE case=beyond-whole stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=header-content-type result=1 elapsed_ns=1785
+STATE case=beyond-whole stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=phase1 result=1 elapsed_ns=756
+STATE case=beyond-whole stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-whole index=0 bytes=9 text="bananaaaa"
+CALL case=beyond-whole stage=append-0 result=1 elapsed_ns=350
+STATE case=beyond-whole stage=append-0 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=beyond-whole stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=1 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783336.993839\"] [ref \"\"]"
+LOG case=beyond-whole stage=phase2 text="ModSecurity: Warning. Matched \"Operator `Rx' with parameter `^$' against variable `REQUEST_BODY' (Value: `' ) [file \"<<reference missing or not informed>>\"] [line \"9\"] [id \"82792\"] [rev \"\"] [msg \"empty body\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783336.993839\"] [ref \"o0,0\"]"
+CALL case=beyond-whole stage=phase2 result=1 elapsed_ns=38237
+STATE case=beyond-whole stage=phase2 body_length=0 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=beyond-whole stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty=fruit inbound=1 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783336.993839\"] [ref \"\"]"
+CALL case=beyond-whole stage=phase3 result=1 elapsed_ns=12028
+STATE case=beyond-whole stage=phase3 body_length=0 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=beyond-whole stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783336.993839\"] [ref \"\"]"
+CALL case=beyond-whole stage=logging result=1 elapsed_ns=10020
+STATE case=beyond-whole stage=logging body_length=0 logs=4 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=beyond-split stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=connection result=1 elapsed_ns=982
+STATE case=beyond-split stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=uri result=1 elapsed_ns=1768
+STATE case=beyond-split stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=header-host result=1 elapsed_ns=1607
+STATE case=beyond-split stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=header-content-type result=1 elapsed_ns=1143
+STATE case=beyond-split stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=phase1 result=1 elapsed_ns=696
+STATE case=beyond-split stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-split index=0 bytes=4 text="bana"
+CALL case=beyond-split stage=append-0 result=1 elapsed_ns=246
+STATE case=beyond-split stage=append-0 body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-split index=1 bytes=5 text="naaaa"
+CALL case=beyond-split stage=append-1 result=1 elapsed_ns=198
+STATE case=beyond-split stage=append-1 body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=beyond-split stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=1 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783375.644523\"] [ref \"\"]"
+CALL case=beyond-split stage=phase2 result=1 elapsed_ns=11775
+STATE case=beyond-split stage=phase2 body_length=4 logs=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=beyond-split stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty= inbound=1 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783375.644523\"] [ref \"\"]"
+CALL case=beyond-split stage=phase3 result=1 elapsed_ns=11641
+STATE case=beyond-split stage=phase3 body_length=4 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=beyond-split stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783375.644523\"] [ref \"\"]"
+CALL case=beyond-split stage=logging result=1 elapsed_ns=10058
+STATE case=beyond-split stage=logging body_length=4 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=beyond-after-boundary stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=connection result=1 elapsed_ns=909
+STATE case=beyond-after-boundary stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=uri result=1 elapsed_ns=1428
+STATE case=beyond-after-boundary stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=header-host result=1 elapsed_ns=1337
+STATE case=beyond-after-boundary stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=header-content-type result=1 elapsed_ns=948
+STATE case=beyond-after-boundary stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=phase1 result=1 elapsed_ns=665
+STATE case=beyond-after-boundary stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-after-boundary index=0 bytes=8 text="bananaaa"
+CALL case=beyond-after-boundary stage=append-0 result=1 elapsed_ns=210
+STATE case=beyond-after-boundary stage=append-0 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-after-boundary index=1 bytes=1 text="a"
+CALL case=beyond-after-boundary stage=append-1 result=1 elapsed_ns=174
+STATE case=beyond-after-boundary stage=append-1 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=beyond-after-boundary stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=1 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783344.517464\"] [ref \"\"]"
+CALL case=beyond-after-boundary stage=phase2 result=1 elapsed_ns=12435
+STATE case=beyond-after-boundary stage=phase2 body_length=8 logs=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=beyond-after-boundary stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty= inbound=1 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783344.517464\"] [ref \"\"]"
+CALL case=beyond-after-boundary stage=phase3 result=1 elapsed_ns=15241
+STATE case=beyond-after-boundary stage=phase3 body_length=8 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=beyond-after-boundary stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783344.517464\"] [ref \"\"]"
+CALL case=beyond-after-boundary stage=logging result=1 elapsed_ns=11378
+STATE case=beyond-after-boundary stage=logging body_length=8 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=fresh-whole stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=connection result=1 elapsed_ns=740
+STATE case=fresh-whole stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=uri result=1 elapsed_ns=1329
+STATE case=fresh-whole stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=header-host result=1 elapsed_ns=1322
+STATE case=fresh-whole stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=header-content-type result=1 elapsed_ns=979
+STATE case=fresh-whole stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=phase1 result=1 elapsed_ns=636
+STATE case=fresh-whole stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=fresh-whole index=0 bytes=6 text="banana"
+CALL case=fresh-whole stage=append-0 result=1 elapsed_ns=184
+STATE case=fresh-whole stage=append-0 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=fresh-whole stage=phase2 text="ModSecurity: Warning.  [file \"<<reference missing or not informed>>\"] [line \"8\"] [id \"82791\"] [rev \"\"] [msg \"body phase inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783378.239874\"] [ref \"\"]"
+CALL case=fresh-whole stage=phase2 result=1 elapsed_ns=11302
+STATE case=fresh-whole stage=phase2 body_length=6 logs=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=fresh-whole stage=phase3 text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"10\"] [id \"82793\"] [rev \"\"] [msg \"later body=fruit empty= inbound=0 error=0\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783378.239874\"] [ref \"\"]"
+CALL case=fresh-whole stage=phase3 result=1 elapsed_ns=10996
+STATE case=fresh-whole stage=phase3 body_length=6 logs=2 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+LOG case=fresh-whole stage=logging text="ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `fruit' against variable `TX:bodyphase' (Value: `fruit' ) [file \"<<reference missing or not informed>>\"] [line \"11\"] [id \"82794\"] [rev \"\"] [msg \"logging body=fruit\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/fruit\"] [unique_id \"179756783378.239874\"] [ref \"\"]"
+CALL case=fresh-whole stage=logging result=1 elapsed_ns=9585
+STATE case=fresh-whole stage=logging body_length=6 logs=3 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
