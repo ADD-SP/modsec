@@ -39,5 +39,5 @@
       "exit_code": 0
     }
   },
-  "limits": "Confirmed stale rejection and independently verified the listed isolated fixtures, Rust public API cases and native ModSecurity v3.0.17 comparisons only. Focused whole-TX test target and clean locked crate build passed. No full official regression driver, CRS, detector/security suite, or broad compatibility claim. Independent reviewer could not compare base diff locally because base commit object was absent; exact PR metadata confirmed declared base/head."
+  "limits": "Confirmed stale rejection and independently verified the listed isolated fixtures, Rust public API cases and native ModSecurity v3.0.17 comparisons only. Focused whole-TX test target and clean locked crate build passed. No full official regression driver, CRS, detector/security suite, or broad compatibility claim. The earlier reviewer could not compare the declared base diff because that commit object was absent in its checkout. This was resolved by merging refreshed main ef6e9b41b427c1f2c9091473ac29f71cad4be730: the merge-base delta from main is this gap-record update only. A two-dot comparison to the PR original base bf37af9123b72001f22a90d3dbdc87395e851b07 also includes unrelated mainline changes (ordinary-key-spelling work); these are not PR-authored changes."
 }
