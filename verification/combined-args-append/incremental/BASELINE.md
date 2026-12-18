@@ -60,3 +60,35 @@ Affected unsafe/FFI object inventory for this repair and integration: none.
 No specialized Safety evidence is asserted; independent reviewers and Merger
 must confirm impact. Prior approvals apply to unchanged fix scope, not an
 unreviewed claim of general compatibility.
+
+## Second incremental integration (requested after #1318)
+
+Prior reviewed head: `b30040a7426db4b14daee6e892037bda89e27c3d`.
+New actual main: `0a7b7ffcf4ed33d18b02a5bb3edc210acf525a09`.
+Clean merge commit: `111585af27119fb34145d01711d7eb83fb21c029`.
+
+Inspected full file/semantic delta `58df8578..0a7b7ff`, including first-parent
+merges #1317, #1318 and #1320. #1318 is the only production delta:
+`TransactionState` setvar expansion in state.rs now resolves the case-insensitive
+REQBODY_PROCESSOR_ERROR macro from the existing transaction-local optional bool
+(empty/0/1). It does not alter MATCHED_VAR expansion, candidate selection or
+query context policies, but shares the macro expansion loop used by our TX
+readbacks. Therefore target_update, message_logging, the complete
+ordinary_macro_setvars target (including #1318's new processor_error_copy module),
+request variables and section 2.1 are rerun on the integrated head, along with
+fresh query-only native/Rust clients, fmt and affected all-target Clippy.
+#1318 also adds its example, regressions and evidence; these are retained.
+#1317 changes only verification/reference-regression replay utilities and adds
+modsecurity-regression execution tooling/docs/tests. #1320 changes unit-replay
+transformation execution tooling and Gap/docs. Neither is imported by engine
+code or invoked by our public clients. No verification utility result is claimed
+for those tools in this integration.
+
+The interval changes no dependency, unsafe block/function/impl, FFI boundary or
+safety-dependent invariant. The new macro branch reads existing safe state and
+extends an owned output buffer; no affected unsafe/FFI objects identified.
+No conflicts occurred. Original repair evaluate.rs/compile.rs/target_update.rs
+remain unchanged. Earlier baseline evidence and original independent reviews
+remain attributable to their own revisions, not a substitute for this rerun.
+Body/form/phase-two and wider scopes remain HELD/open for T2754; a new
+workspace-wide run is HELD, not represented as passed on this head.
