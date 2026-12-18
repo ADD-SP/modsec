@@ -3689,6 +3689,7 @@ pub(super) fn compile(
                                         | "RESPONSE_HEADERS"
                                         | "RESPONSE_HEADERS_NAMES"
                                         | "REQUEST_COOKIES"
+                                        | "ENV"
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"

@@ -115,6 +115,7 @@ pub struct Request<'a> {
     unique_id: Option<&'a [u8]>,
     effective_unique_id: Option<&'a [u8]>,
     upload_metadata: Option<&'a [UploadMetadata<'a>]>,
+    environment: &'a [(&'a [u8], &'a [u8])],
 }
 impl<'a> Request<'a> {
     /// Construct a request from borrowed method and URI bytes.
@@ -154,6 +155,7 @@ impl<'a> Request<'a> {
             unique_id: None,
             effective_unique_id: None,
             upload_metadata: None,
+            environment: &[],
         }
     }
 
@@ -417,6 +419,17 @@ impl<'a> Request<'a> {
         self.remote_addr = Some(value);
         self
     }
+    /// Attach an explicit, transaction-local environment snapshot. No process environment is read.
+    pub fn with_environment(mut self, values: &'a [(&'a [u8], &'a [u8])]) -> Self {
+        self.environment = values;
+        self
+    }
+
+    /// Host-supplied environment entries; empty when omitted.
+    pub fn environment(&self) -> &'a [(&'a [u8], &'a [u8])] {
+        self.environment
+    }
+
     /// Attach the host-supplied client port as borrowed bytes.
     pub fn with_remote_port(mut self, value: &'a [u8]) -> Self {
         self.remote_port = Some(value);

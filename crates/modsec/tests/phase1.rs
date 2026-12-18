@@ -3288,3 +3288,32 @@ SecRule REQUEST_METHOD "@streq POST" "id:704,phase:1,pass,log,msg:sibling"
 }
 #[path = "phase1/ctl_targets.rs"]
 mod ctl_targets;
+
+#[test]
+fn explicit_environment_values_are_used_without_process_environment() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ENV:SAFE_SYNTHETIC \"@streq orchard\" \"id:302701,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let environment = [(b"SAFE_SYNTHETIC".as_slice(), b"orchard".as_slice())];
+    let request = Request::with_uri(b"GET", b"/").with_environment(&environment);
+    let mut named = rules.transaction(request);
+    assert_eq!(
+        named.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 302701
+        }
+    );
+
+    let mut absent = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    let other = [(b"SAFE_SYNTHETIC".as_slice(), b"different".as_slice())];
+    let mut isolated = rules.transaction(Request::with_uri(b"GET", b"/").with_environment(&other));
+    assert_eq!(
+        isolated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+}

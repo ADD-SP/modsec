@@ -346,6 +346,24 @@ impl RequestVariables {
         selector: &[u8],
         context: RequestVariableContext<'a>,
     ) -> Option<Vec<Value<'a>>> {
+        if let Some(key) = selector.strip_prefix(b"ENV:").or_else(|| {
+            selector
+                .get(..4)
+                .filter(|family| family.eq_ignore_ascii_case(b"ENV:"))
+                .map(|_| &selector[4..])
+        }) {
+            return Some(
+                request
+                    .environment()
+                    .iter()
+                    .filter(|(name, _)| name.eq_ignore_ascii_case(key))
+                    .map(|(name, value)| Value {
+                        key: Some(name),
+                        bytes: Cow::Borrowed(value),
+                    })
+                    .collect(),
+            );
+        }
         // ModSecurity dictionary variables accept a key after `:`. Keep the
         // key bytes untouched: only the variable family is case-insensitive.
         if let Some(colon) = selector.iter().position(|byte| *byte == b':') {
