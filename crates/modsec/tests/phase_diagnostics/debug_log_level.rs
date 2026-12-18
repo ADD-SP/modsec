@@ -174,6 +174,34 @@ fn level_five_reports_only_the_effective_disabled_audit_engine_once_per_transact
 }
 
 #[test]
+fn level_nine_associates_allow_skipped_rules_with_their_transaction() {
+    let directory = temp_path("allow-skip");
+    fs::create_dir(&directory).unwrap();
+    let path = directory.join("debug.log");
+    let rules = Engine
+        .load(&format!(
+            "SecDebugLogLevel 9\nSecDebugLog {}\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:51811,phase:1,allow\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:51812,phase:1,deny\"\n",
+            path.display()
+        ))
+        .unwrap();
+    let mut allowed = rules.transaction(Request::new("GET"));
+    let allowed_id = allowed.observer_transaction_id();
+    allowed.process_request_headers().unwrap();
+    let mut ordinary = rules.transaction(Request::new("POST"));
+    let ordinary_id = ordinary.observer_transaction_id();
+    ordinary.process_request_headers().unwrap();
+
+    let output = fs::read_to_string(&path).unwrap();
+    let skip = format!("transaction:{allowed_id} rule_skipped:phase:1:rule:51812:reason:allow");
+    assert!(output.contains(&skip), "missing {skip:?} in {output:?}");
+    assert!(!output.contains(&format!("transaction:{ordinary_id} rule_skipped:")));
+    assert!(output.contains(&format!(
+        "transaction:{ordinary_id} message_retained:phase:1:rule:51812:occurrence:0"
+    )));
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
 fn level_four_writes_measured_phase_events_for_matching_and_nonmatching_transactions() {
     let directory = temp_path("debug-level-four");
     fs::create_dir(&directory).unwrap();

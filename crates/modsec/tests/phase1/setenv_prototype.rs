@@ -1,0 +1,156 @@
+//! Synthetic-only temporary prototype coverage; no process environment access.
+use modsec::{Engine, Outcome, Request};
+
+#[test]
+fn update_is_seen_by_later_selectors_and_both_macro_spellings() {
+    let rules = Engine.load(r#"
+SecRuleEngine On
+SecAction "id:83101,phase:1,pass,setenv:PROTO_COLOR=pear"
+SecRule ENV:PROTO_COLOR "@streq pear" "id:83102,phase:1,pass,setvar:TX.dot=%{ENV.PROTO_COLOR},setvar:TX.colon=%{ENV:PROTO_COLOR}"
+SecRule TX:dot "@streq pear" "id:83103,phase:1,deny,status:418"
+"#).unwrap();
+    let host = [(b"PROTO_COLOR".as_slice(), b"plum".as_slice())];
+    let mut tx = rules.transaction(Request::new("GET").with_environment(&host));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 83103
+        }
+    );
+    assert_eq!(tx.tx_get("dot").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(tx.tx_get("colon").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(host[0].1, b"plum");
+}
+
+#[test]
+fn conditional_write_does_not_leak_across_transactions() {
+    let rules = Engine
+        .load(
+            r#"
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:83111,phase:1,pass,setenv:PROTO_LOCAL=written"
+SecRule ENV:PROTO_LOCAL "@streq written" "id:83112,phase:1,deny,status:419"
+"#,
+        )
+        .unwrap();
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        let outcome = tx.process_request_headers().unwrap();
+        assert_eq!(
+            outcome,
+            if method == "POST" {
+                Outcome::Deny {
+                    status: 419,
+                    rule_id: 83112,
+                }
+            } else {
+                Outcome::Continue
+            }
+        );
+    }
+}
+
+#[test]
+fn ordered_actions_expand_updated_values_and_macro_names() {
+    let rules = Engine.load(r#"
+SecRuleEngine On
+SecAction "id:83121,phase:1,pass,setvar:TX.key=PROTO_DEST,setenv:PROTO_SOURCE=seed,setenv:%{TX.key}=%{ENV.PROTO_SOURCE}=tail,setvar:TX.saved=%{ENV:PROTO_DEST}"
+SecRule ENV:PROTO_DEST "@streq seed=tail" "id:83122,phase:1,deny,status:420"
+"#).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 420,
+            rule_id: 83122
+        }
+    );
+    assert_eq!(tx.tx_get("saved").unwrap(), Some(b"seed=tail".as_slice()));
+}
+
+#[test]
+fn writes_survive_phase_boundaries_and_replace_previous_values() {
+    let rules = Engine
+        .load(
+            r#"
+SecRuleEngine On
+SecAction "id:83131,phase:1,pass,setenv:PROTO_PHASE=old,setenv:PROTO_PHASE=new"
+SecRule ENV:PROTO_PHASE "@streq new" "id:83132,phase:2,deny,status:421"
+"#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 421,
+            rule_id: 83132
+        }
+    );
+}
+
+#[test]
+fn missing_equals_means_present_empty_and_invalid_name_is_ignored() {
+    let rules = Engine
+        .load(
+            r#"
+SecRuleEngine On
+SecAction "id:83141,phase:1,pass,setenv:PROTO_EMPTY,setenv:=ignored"
+SecRule ENV:PROTO_EMPTY "@rx ^$" "id:83142,phase:1,deny,status:422"
+"#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 422,
+            rule_id: 83142
+        }
+    );
+}
+
+#[test]
+fn malformed_action_reports_load_error() {
+    assert!(
+        Engine
+            .load("SecAction \"id:83151,phase:1,pass,setenv\"\n")
+            .is_err()
+    );
+}
+
+#[test]
+fn binary_host_value_is_c_string_truncated_only_when_written() {
+    let rules = Engine
+        .load(
+            r#"
+SecRuleEngine On
+SecAction "id:83161,phase:1,pass,setenv:PROTO_OUT=%{ENV.PROTO_IN}"
+SecRule ENV:PROTO_OUT "@streq raw" "id:83162,phase:1,deny,status:423"
+"#,
+        )
+        .unwrap();
+    let host = [(b"PROTO_IN".as_slice(), b"raw\0tail\xff".as_slice())];
+    let mut tx = rules.transaction(Request::new("GET").with_environment(&host));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 83162
+        }
+    );
+}
+
+#[test]
+fn unsupported_scheduling_is_rejected_instead_of_silently_misapplied() {
+    for actions in [
+        "multiMatch,setenv:PROTO_SCOPE=value",
+        "chain,setenv:PROTO_SCOPE=value",
+    ] {
+        let source =
+            format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:83171,phase:1,pass,{actions}\"\n");
+        assert!(Engine.load(&source).is_err());
+    }
+}

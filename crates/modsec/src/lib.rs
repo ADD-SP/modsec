@@ -1796,6 +1796,10 @@ impl AllowScope {
 /// Ordered executable action attached to a compiled rule.
 #[derive(Debug, Clone)]
 enum RuleAction {
+    /// Update the synthetic transaction-local environment.
+    SetEnv {
+        expression: Vec<u8>,
+    },
     Allow(AllowScope),
     /// Continue to the next action and rule.
     Pass,
@@ -2843,6 +2847,7 @@ impl RuleSet {
             upload_extraction_attempted: false,
             request_body_file_sizes: None,
             request_body_file_metadata: None,
+            request_body_filename_parameters: None,
             query_arguments: None,
             query_origins: Vec::new(),
             collections: self.collections.clone(),
@@ -4379,6 +4384,18 @@ impl Engine {
                         };
                         continue;
                     }
+                    name if name.eq_ignore_ascii_case("SecDisableBackendCompression") => {
+                        // v3.0.17 accepts Off as a no-op. Its parser explicitly
+                        // rejects On as unsupported, so do not silently enable
+                        // a host behavior this engine cannot provide.
+                        if directive.body.trim().eq_ignore_ascii_case("Off") {
+                            continue;
+                        }
+                        return Err(LoadError::new(
+                            line,
+                            "SecDisableBackendCompression is not supported",
+                        ));
+                    }
                     "SecParseXmlIntoArgs" => {
                         parse_xml_into_args = match directive.body.trim() {
                             "Off" => request_body::XmlArgsMode::Off,
@@ -5735,6 +5752,7 @@ pub struct Transaction<'s, 'r> {
     upload_extraction_attempted: bool,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
     request_body_file_metadata: Option<Vec<UploadMetadata<'r>>>,
+    request_body_filename_parameters: Option<Vec<multipart::FilenameParameter<'r>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     query_origins: Vec<fields::ArgumentOrigin>,
@@ -9076,6 +9094,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.record_multipart_no_files_limit(&parsed)?;
                 self.request_body_file_sizes = Some(parsed.data.4);
                 self.request_body_file_metadata = Some(parsed.data.6);
+                self.request_body_filename_parameters = Some(parsed.data.8);
                 if let Some(error) = parsed.error {
                     // No phase-2 rules run, but parser failure remains
                     // observable to the host and subsequent phases.
@@ -9282,6 +9301,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 unmatched_boundary,
                 file_metadata,
                 strict_error,
+                filename_parameters,
             ) = data;
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
@@ -9292,6 +9312,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
             self.request_body_file_metadata = Some(file_metadata);
+            self.request_body_filename_parameters = Some(filename_parameters);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -9407,6 +9428,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let file_metadata = self.request_body_file_metadata.clone();
         let request = if let Some(labels) = file_metadata.as_deref() {
             request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
+        let filename_parameters = self.request_body_filename_parameters.clone();
+        let request = if let Some(values) = filename_parameters.as_deref() {
+            request.with_multipart_filename_parameters(values)
         } else {
             request
         };
@@ -10083,6 +10110,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .flatten();
         let request = if let Some(labels) = file_metadata.as_deref() {
             request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
+        let filename_parameters = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_filename_parameters.clone())
+            .flatten();
+        let request = if let Some(values) = filename_parameters.as_deref() {
+            request.with_multipart_filename_parameters(values)
         } else {
             request
         };
@@ -12005,6 +12040,18 @@ mod body_declaration_case_tests {
         let error = Engine.load("SecRequestBodyLimti 10\n").unwrap_err();
         assert_eq!(error.kind(), LoadErrorKind::Syntax);
         assert_eq!(error.line(), 1);
+    }
+
+    #[test]
+    fn backend_compression_matches_v3_off_support_boundary() {
+        assert!(Engine.load("SecDisableBackendCompression Off\n").is_ok());
+        assert!(Engine.load("sEcDiSaBlEbAcKeNdCoMpReSsIoN oFf\n").is_ok());
+        for value in ["On", "maybe", "Off extra"] {
+            let error = Engine
+                .load(&format!("SecDisableBackendCompression {value}\n"))
+                .expect_err("v3.0.17 rejects enabled and malformed forms");
+            assert_eq!(error.line(), 1);
+        }
     }
 }
 

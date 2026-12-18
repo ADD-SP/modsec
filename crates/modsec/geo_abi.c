@@ -5,24 +5,33 @@
 #include <string.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <GeoIP.h>
+#include <GeoIPCity.h>
+
+struct modsec_geo_handle { int kind; void *db; };
 
 struct modsec_geo_field { const unsigned char *data; size_t len; };
 struct modsec_geo_result {
     struct modsec_geo_field text[5];
+    /* Keeps legacy record strings alive until Rust has copied this result. */
+    unsigned char text_storage[5][256];
     double coordinates[2];
     unsigned int coordinate_mask;
 };
 
 void *modsec_geo_open(const char *path, int *status) {
+    struct modsec_geo_handle *handle = calloc(1, sizeof(*handle));
+    if (!handle) { *status = MMDB_OUT_OF_MEMORY_ERROR; return NULL; }
     MMDB_s *db = calloc(1, sizeof(*db));
-    if (!db) { *status = MMDB_OUT_OF_MEMORY_ERROR; return NULL; }
+    if (!db) { free(handle); *status = MMDB_OUT_OF_MEMORY_ERROR; return NULL; }
     /* Snapshot into an anonymous file: callers may replace/truncate the source
        safely after open. The mapped inode has no externally mutable pathname. */
     FILE *source = fopen(path, "rb");
     FILE *snapshot = source ? tmpfile() : NULL;
     if (!snapshot) {
         if (source) fclose(source);
-        free(db); *status = MMDB_FILE_OPEN_ERROR; return NULL;
+        free(db);
+        free(handle); *status = MMDB_FILE_OPEN_ERROR; return NULL;
     }
     unsigned char buffer[16384];
     size_t count;
@@ -36,13 +45,26 @@ void *modsec_geo_open(const char *path, int *status) {
     char private_path[64];
     snprintf(private_path, sizeof(private_path), "/proc/self/fd/%d", fileno(snapshot));
     *status = failed ? MMDB_IO_ERROR : MMDB_open(private_path, MMDB_MODE_MMAP, db);
+    if (*status != MMDB_SUCCESS) {
+        free(db);
+        /* Only try legacy parsing from the completed private snapshot. */
+        GeoIP *legacy = failed ? NULL : GeoIP_open(private_path, GEOIP_MEMORY_CACHE);
+        fclose(snapshot);
+        if (legacy && GeoIP_database_edition(legacy) == GEOIP_CITY_EDITION_REV1) {
+            handle->kind = 1; handle->db = legacy; *status = 0; return handle;
+        }
+        if (legacy) GeoIP_delete(legacy);
+        free(handle); return NULL;
+    }
     fclose(snapshot);
-    if (*status != MMDB_SUCCESS) { free(db); return NULL; }
-    return db;
+    handle->db = db;
+    return handle;
 }
 void modsec_geo_close(void *handle) {
-    MMDB_close(handle);
-    free(handle);
+    struct modsec_geo_handle *h = handle;
+    if (h->kind) GeoIP_delete(h->db);
+    else { MMDB_close(h->db); free(h->db); }
+    free(h);
 }
 int modsec_geo_lookup(const void *handle, const char *address,
                       struct modsec_geo_result *out) {
@@ -56,7 +78,31 @@ int modsec_geo_lookup(const void *handle, const char *address,
         v6->sin6_family = AF_INET6;
     } else { return 0; }
     int error = 0;
-    MMDB_lookup_result_s result = MMDB_lookup_sockaddr(handle,
+    struct modsec_geo_handle *h = (struct modsec_geo_handle *)handle;
+    memset(out, 0, sizeof(*out));
+    if (h->kind) {
+        GeoIPRecord *r = GeoIP_record_by_addr((GeoIP *)h->db, address);
+        if (!r) return 0;
+        const char *values[5] = {r->country_code, r->country_name,
+            r->continent_code, r->city, r->postal_code};
+        for (int i = 0; i < 5; ++i) if (values[i]) {
+            size_t len = strnlen(values[i], sizeof(out->text_storage[i]));
+            if (len == sizeof(out->text_storage[i])) {
+                GeoIPRecord_delete(r);
+                return -MMDB_INVALID_DATA_ERROR;
+            }
+            memcpy(out->text_storage[i], values[i], len);
+            out->text[i].data = out->text_storage[i];
+            out->text[i].len = len;
+        }
+        /* GeoIPRecord provides both numeric fields but no presence bits; zero
+           is valid data (notably the geographic origin), so preserve both. */
+        out->coordinates[0] = r->latitude; out->coordinates[1] = r->longitude;
+        out->coordinate_mask = 3;
+        GeoIPRecord_delete(r);
+        return 1;
+    }
+    MMDB_lookup_result_s result = MMDB_lookup_sockaddr(h->db,
         (const struct sockaddr *)&storage, &error);
     if (error) return -error;
     if (!result.found_entry) return 0;
@@ -66,7 +112,6 @@ int modsec_geo_lookup(const void *handle, const char *address,
         {"postal", "code", NULL}, {"location", "latitude", NULL},
         {"location", "longitude", NULL}
     };
-    memset(out, 0, sizeof(*out));
     for (unsigned int i = 0; i < 7; ++i) {
         MMDB_entry_data_s value;
         int status = MMDB_aget_value(&result.entry, &value, paths[i]);

@@ -43,3 +43,55 @@ fn multipart_filename_loads_and_resolves_bare_keyed_empty_and_missing() {
 
     assert!(Engine.load("SecRuleEngine On\nSecRule UNKNOWN_MULTIPART_FILENAME \"@rx .*\" \"id:304203,phase:2,pass\"\n").is_err());
 }
+
+#[test]
+fn multipart_filename_extended_charset_and_language_are_resolved_by_field() {
+    let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf-8'en'hello.txt\r\n\r\ndata\r\n--f--\r\n";
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_FILENAME_CHARSET:upload \"@streq utf-8\" \"id:304210,phase:2,pass\"\n",
+        "SecRule MULTIPART_FILENAME_LANGUAGE:upload \"@streq en\" \"id:304211,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 304211
+        }
+    );
+}
+
+#[test]
+fn filename_parameters_only_come_from_parsed_part_headers() {
+    let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"\r\n\r\nContent-Disposition: form-data; name=\"fake\"; filename*=fake'xx'bad\r\n--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf-8'en'file.txt\r\n\r\nx\r\n--f\r\nContent-Disposition: form-data; name=\"absent\"; filename*=broken\r\n\r\ny\r\n--f--\r\n";
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_FILENAME_CHARSET:fake \"@rx .+\" \"id:304212,phase:2,deny,status:403\"\n",
+        "SecRule MULTIPART_FILENAME_CHARSET:absent \"@rx .+\" \"id:304213,phase:2,deny,status:403\"\n",
+        "SecRule MULTIPART_FILENAME_CHARSET:upload \"@streq utf-8\" \"id:304214,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 304214
+        }
+    );
+}
+
+#[test]
+fn quoted_extended_filename_does_not_project_charset_or_language() {
+    let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=\"utf-8'en'quoted.txt\"\r\n\r\ndata\r\n--f--\r\n";
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_FILENAME_CHARSET:upload \"@rx .+\" \"id:304215,phase:2,deny,status:403\"\n",
+        "SecRule MULTIPART_FILENAME_LANGUAGE:upload \"@rx .+\" \"id:304216,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+}
