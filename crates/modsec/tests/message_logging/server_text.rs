@@ -92,3 +92,28 @@ fn unconditional_records_keep_real_empty_explanation_and_limit_data() {
         Err(ServerLogTextError::MissingFacts { occurrence: 0 })
     );
 }
+
+#[test]
+fn redirect_composition_preserves_unconditional_facts_without_partial_text() {
+    let rules = Engine.load_with_source(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:8740,phase:1,pass,log,msg:'before'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:8741,phase:1,redirect:'/basket',log,msg:'redirect'\"\n",
+    ), "garden.conf").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Redirect { rule_id: 8741, .. }
+    ));
+    assert_eq!(tx.retained_messages().len(), 2);
+    assert_eq!(
+        tx.ordinary_server_log_text(),
+        Err(ServerLogTextError::Disruptive { occurrence: 1 })
+    );
+    let mut other = rules.transaction(Request::new("POST"));
+    other.process_request_headers().unwrap();
+    let text = String::from_utf8(other.ordinary_server_log_text().unwrap()).unwrap();
+    assert!(text.starts_with("ModSecurity: Warning.  [file"));
+    assert!(text.contains("[msg \"before\"]"));
+    assert_eq!(text.lines().count(), 1);
+}
