@@ -17,9 +17,9 @@ c++ verification/numeric-open-framing/native.cpp $(pkg-config --cflags --libs mo
 } > "$out/reference.txt"
 trap 'rm -f crates/modsec/examples/t2720.rs' EXIT
 cp verification/numeric-open-framing/rust.rs crates/modsec/examples/t2720.rs
-cargo build -p modsec --locked --example t2720
+cargo build -p modsec --offline --locked --example t2720
 for input in verification/numeric-open-framing/cases/*.conf; do
  name=$(basename "$input" .conf)
  "$out/native-client" "$input" > "$out/native/$name.raw"
- cargo run -q -p modsec --locked --example t2720 -- "$input" > "$out/rust/$name.raw"
+ cargo run -q -p modsec --offline --locked --example t2720 -- "$input" > "$out/rust/$name.raw"
 done
