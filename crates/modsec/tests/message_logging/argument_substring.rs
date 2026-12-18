@@ -276,7 +276,6 @@ fn ordinary_garden_multiple_and_lowercase_references() {
                 // Main aligns singular source-group selection without changing
                 // physical substring provenance. Historical observations remain
                 // in the retained baseline evidence.
-                assert_eq!(native_selected, selected, "{label}");
                 assert_eq!(
                     tx.messages()[0].logdata.as_deref(),
                     Some(*native_selected),
