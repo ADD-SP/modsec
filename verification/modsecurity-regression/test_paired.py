@@ -25,13 +25,13 @@ class AdmissionTests(unittest.TestCase):
         case = fixture(['SecMarker FRUIT', 'SecRuleRemoveById 10 20-30',
                         'SecRule TX.fruit "@streq pear" "id:\'71\',phase:1,pass"'])
         case['request']['http_version'] = 1.1
-        self.assertIsNone(paired.eligibility(case, '1.10'))
-        for token in (None, '', '1.1\n', 'pear', '01.1'):
+        self.assertIsNone(paired.eligibility(case, '1.1'))
+        for token in (None, '', '1.1\n', 'pear', '01.1', '1.10'):
             self.assertIsNotNone(paired.eligibility(case, token))
         for rule in ('SecRuleRemoveById /tmp/fruit', 'SecMarker FRUIT exec:local',
                      'SecAction "id:1,ctl:requestBodyProcessor=XML"'):
             bad = copy.deepcopy(case); bad['rules'] = [rule]
-            self.assertIsNotNone(paired.eligibility(bad, '1.10'))
+            self.assertIsNotNone(paired.eligibility(bad, '1.1'))
 
     def test_protocol_version_is_preserved_on_both_adapters(self):
         case = fixture(['SecRuleEngine On',
