@@ -7,7 +7,30 @@ from typing import Any
 
 
 def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]], output: Path,
-              rust: Path, native: Path, stage_runner: Path, profile: Path, *, limit: int=100) -> dict[str,Any]:
+              rust: Path, native: Path, stage_runner: Path, profile: Path, *, host_receipt: Path | None=None, limit: int=100) -> dict[str,Any]:
+    receipt_digest = None
+    if host_receipt is not None:
+        # Receipt acceptance is deliberately byte-bound: a profile merely
+        # named in a receipt is not enough unless its current bytes match.
+        receipt_raw = host_receipt.read_bytes()
+        receipt = json.loads(receipt_raw)
+        if receipt.get('status') != 'observed':
+            raise ValueError('host profile receipt is not observed')
+        sources = receipt.get('ordered_configuration_sources')
+        rr = receipt.get('rust_read_receipt')
+        if (not isinstance(sources, list) or not sources or not isinstance(rr, dict)
+                or rr.get('status') != 'observed' or rr.get('errors') not in ([], None)):
+            raise ValueError('host profile receipt lacks ordered configuration/read evidence')
+        source_paths = []
+        for source in sources:
+            p = Path(source.get('path', ''))
+            if not p.is_file() or p.stat().st_size != source.get('size') or hashlib.sha256(p.read_bytes()).hexdigest() != source.get('sha256'):
+                raise ValueError('host profile source bytes differ from receipt')
+            source_paths.append(str(p.resolve()))
+        read_paths = rr.get('paths')
+        if read_paths != source_paths or str(profile.resolve()) not in source_paths:
+            raise ValueError('host profile receipt read order/profile binding mismatch')
+        receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     raw=manifest.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
     if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
     inventory=json.loads(raw)
@@ -101,13 +124,13 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
     status='complete' if expected and len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
-    return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'effective_host_claim':False},'completeness':completeness,'rows':rows}
+    return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'verified_host_binding':receipt_digest is not None,'effective_host_claim':receipt_digest is not None},'completeness':completeness,'rows':rows}
 
 
 def main():
- p=argparse.ArgumentParser(description=__doc__); p.add_argument('--manifest',type=Path,required=True); p.add_argument('--source-root',type=Path,required=True); p.add_argument('--selection',type=Path,required=True,help='JSON array of {source_path,ordinal}'); p.add_argument('--output',type=Path,required=True); p.add_argument('--rust',type=Path,required=True); p.add_argument('--native',type=Path,required=True); p.add_argument('--stage-runner',type=Path,required=True); p.add_argument('--profile',type=Path,required=True); p.add_argument('--limit',type=int,default=100); a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__); p.add_argument('--manifest',type=Path,required=True); p.add_argument('--source-root',type=Path,required=True); p.add_argument('--selection',type=Path,required=True,help='JSON array of {source_path,ordinal}'); p.add_argument('--output',type=Path,required=True); p.add_argument('--rust',type=Path,required=True); p.add_argument('--native',type=Path,required=True); p.add_argument('--stage-runner',type=Path,required=True); p.add_argument('--profile',type=Path,required=True); p.add_argument('--host-receipt',type=Path); p.add_argument('--limit',type=int,default=100); a=p.parse_args()
  selection=json.loads(a.selection.read_text()); pairs=[(x['source_path'],x['ordinal']) for x in selection]
- result=run_batch(a.manifest,a.source_root,pairs,a.output,a.rust,a.native,a.stage_runner,a.profile,limit=a.limit)
+ result=run_batch(a.manifest,a.source_root,pairs,a.output,a.rust,a.native,a.stage_runner,a.profile,host_receipt=a.host_receipt,limit=a.limit)
  a.output.mkdir(parents=True,exist_ok=True); (a.output/'batch-report.json').write_text(json.dumps(result,indent=2)+'\n')
  print(json.dumps({'status':result['status'],'rows':len(result['rows']),'report':str(a.output/'batch-report.json')}))
  if result['status']!='complete': raise SystemExit(1)

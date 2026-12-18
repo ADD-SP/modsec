@@ -93,4 +93,18 @@ class ActualBatchTests(unittest.TestCase):
  def test_empty_selection_is_not_a_completed_run(self):
   result=actual_batch.run_batch(self.manifest,self.d,[],self.d/'empty',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(result['status'],'incomplete')
+ def test_verified_receipt_binds_profile_bytes_and_ordered_reads(self):
+  import hashlib
+  receipt=self.d/'host.json'
+  digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
+  receipt.write_text(json.dumps({'status':'observed','ordered_configuration_sources':[
+   {'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}],
+   'rust_read_receipt':{'status':'observed','paths':[str(self.profile.resolve())],'errors':[]}}))
+  with patch.object(actual_batch.subprocess,'run',side_effect=OSError('not invoked for empty selection')):
+   result=actual_batch.run_batch(self.manifest,self.d,[],self.d/'receipt',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
+  self.assertTrue(result['profile']['verified_host_binding'])
+  self.assertEqual(result['profile']['host_receipt_sha256'],hashlib.sha256(receipt.read_bytes()).hexdigest())
+  self.profile.write_text('changed')
+  with self.assertRaisesRegex(ValueError,'source bytes'):
+   actual_batch.run_batch(self.manifest,self.d,[],self.d/'changed',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
 if __name__=='__main__': unittest.main()
