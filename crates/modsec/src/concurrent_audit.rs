@@ -217,3 +217,48 @@ impl AuditSink for ConcurrentAuditSink<'_> {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn index_failure_retains_record_and_stops_later_writes() {
+        let parent =
+            std::env::temp_dir().join(format!("modsec-garden-index-{}", std::process::id()));
+        directory(&parent).unwrap();
+        let root = parent.join("records");
+        let destination = AuditDestination {
+            log_type: AuditLogType::Concurrent,
+            format: crate::AuditLogFormat::Native,
+            path: "garden-route".into(),
+        };
+        let store = ConcurrentAuditStore::create(&root, destination.clone()).unwrap();
+        // Controlled local failure: only this test's freshly created index is opened.
+        store.index.lock().unwrap().file = File::open(root.join("index.tsv")).unwrap();
+        let mut sink = store.sink("apple", "20261218-120000").unwrap();
+        assert!(matches!(
+            sink.write_record(&destination, b"garden"),
+            Err(ConcurrentAuditError::Io {
+                operation: "write index (record retained)",
+                ..
+            })
+        ));
+        assert_eq!(
+            std::fs::read(root.join("20261218/20261218-1200/20261218-120000-apple")).unwrap(),
+            b"garden"
+        );
+        assert!(std::fs::read(root.join("index.tsv")).unwrap().is_empty());
+        let mut next = store.sink("pear", "20261218-120000").unwrap();
+        assert!(matches!(
+            next.write_record(&destination, b"pear"),
+            Err(ConcurrentAuditError::IndexUnavailable)
+        ));
+        assert!(
+            !root
+                .join("20261218/20261218-1200/20261218-120000-pear")
+                .exists()
+        );
+        drop(store);
+        std::fs::remove_dir_all(parent).unwrap();
+    }
+}
