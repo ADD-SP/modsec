@@ -544,6 +544,7 @@ fn validate_retained_text(
                 "UNIQUE_ID",
                 "MULTIPART_NAME",
                 "MULTIPART_STRICT_ERROR",
+                "MULTIPART_INVALID_QUOTING",
                 "MULTIPART_BOUNDARY_QUOTED",
                 "MULTIPART_BOUNDARY_WHITESPACE",
                 "MULTIPART_DATA_BEFORE",
@@ -1165,6 +1166,7 @@ pub(super) fn compile(
                             | "ARGS_POST_COUNT"
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
+                            | "MULTIPART_INVALID_QUOTING"
                             | "MULTIPART_LF_LINE"
                             | "MULTIPART_CRLF_LF_LINES"
                             | "MULTIPART_BOUNDARY_QUOTED"
@@ -3757,6 +3759,7 @@ pub(super) fn compile(
                                     | "MULTIPART_FILENAME_CHARSET"
                                     | "MULTIPART_FILENAME_LANGUAGE"
                                     | "MULTIPART_STRICT_ERROR"
+                                    | "MULTIPART_INVALID_QUOTING"
                                     | "MULTIPART_LF_LINE"
                                     | "MULTIPART_CRLF_LF_LINES"
                                     | "MULTIPART_BOUNDARY_QUOTED"

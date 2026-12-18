@@ -594,6 +594,10 @@ impl RequestVariables {
                 .multipart_strict_error()
                 .map(|error| one(if error { b"1" } else { b"0" }))
                 .unwrap_or(None),
+            b"MULTIPART_INVALID_QUOTING" => request
+                .multipart_invalid_quoting()
+                .map(|invalid| one(if invalid { b"1" } else { b"0" }))
+                .unwrap_or(None),
             b"MULTIPART_LF_LINE" => request
                 .multipart_lf_line()
                 .map(|v| one(if v { b"1" } else { b"0" }))

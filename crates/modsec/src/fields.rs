@@ -97,6 +97,7 @@ pub struct Request<'a> {
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
     multipart_boundary_quoted: Option<bool>,
     multipart_strict_error: Option<bool>,
+    multipart_invalid_quoting: Option<bool>,
     multipart_unmatched_boundary: Option<u8>,
     multipart_lf_line: Option<bool>,
     multipart_crlf_lf_lines: Option<bool>,
@@ -140,6 +141,7 @@ impl<'a> Request<'a> {
             multipart_part_headers: None,
             multipart_boundary_quoted: None,
             multipart_strict_error: None,
+            multipart_invalid_quoting: None,
             multipart_unmatched_boundary: None,
             multipart_lf_line: None,
             multipart_crlf_lf_lines: None,
@@ -338,6 +340,13 @@ impl<'a> Request<'a> {
     }
     pub(crate) fn with_multipart_strict_error(mut self, value: bool) -> Self {
         self.multipart_strict_error = Some(value);
+        self
+    }
+    pub(crate) fn multipart_invalid_quoting(&self) -> Option<bool> {
+        self.multipart_invalid_quoting
+    }
+    pub(crate) fn with_multipart_invalid_quoting(mut self, value: bool) -> Self {
+        self.multipart_invalid_quoting = Some(value);
         self
     }
     pub(crate) fn multipart_unmatched_boundary(&self) -> Option<u8> {
