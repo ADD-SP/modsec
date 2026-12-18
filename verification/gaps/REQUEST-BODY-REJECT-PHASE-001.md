@@ -24,3 +24,10 @@
 - Scope still HELD: native multi-chunk Rust equivalence; unconsumed intervention
   ordering; other processors; legacy attachment equivalence. Do not close before
   independent revalidation or treat selector projection as the producer fix.
+- Integration follow-up: merged current main 3fc87795 in
+  `4ccc806491e551a7b5ec453bc2737b9e6563c177`, preserving main form-error
+  scalar initialization and explicit submission state. Actual three-way conflicts,
+  resolution, 58 request-body tests, clean locked build, workspace tests, §2.1,
+  Clippy and corrected fmt results are recorded in the bilingual evidence README
+  and `checks/integration/`. Status remains PARTIAL; independent new-head
+  revalidation/Safety and all excluded scopes remain HELD.

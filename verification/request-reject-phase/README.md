@@ -97,3 +97,23 @@ ordinary text/plain, full official/CRS suites, random integration acceptance,
 coverage measurement and unmodified legacy attachment equivalence. T2772 owns
 selector/readback projection and T2766 owns form-error initialization; neither
 is duplicated. This slice does not close the overall Reject gap.
+
+## Current-main integration (2026-12-18)
+
+A real three-way check, `git merge-tree --write-tree 8025943def75f2304e621cf70a13e062a80048a5 3fc87795dfa61f4c24bdc4fa395b46a9a764e99b`, exited 1 (raw `checks/integration/merge.txt`). Merge commit
+`4ccc806491e551a7b5ec453bc2737b9e6563c177` integrates that main. The two
+conflicts were resolved by retaining both explicit submission/inbound state and
+main's conditional URLENCODED processor-error scalar assignment in `lib.rs`,
+and both `form_error_state` and `reject_submission` test modules. Other paths
+merged automatically. No official input/expectation was changed.
+
+At that merged revision:
+- `cargo test -p modsec --test request_body_contracts --locked --offline`: 58 passed (`checks/integration/contracts.log`).
+- Clean non-preheated, no-sccache container: `cargo build -p modsec --locked --offline`: passed (`checks/integration/clean-build.log`). Missing offline index was resolved using locked local source vendoring, no dependency upgrade. Source update: `git diff --binary 8025943def75f2304e621cf70a13e062a80048a5 4ccc806491e551a7b5ec453bc2737b9e6563c177 | git apply` on the old checkout. Source-only vendor archive SHA256 `d023ba5410380c38c8f81585874596181d74316b06684648e2403b4d92c51fd0`.
+- Job `job-0000000000004841`: `cargo test --workspace --locked` passed (raw artifact `39a39367-5764-45a2-ba9e-541e398304a8`); `cargo run -p modsec --locked --example three_transactions` passed, GET Continue / POST 403 / GET Continue (artifact `fc0e3974-53ab-4612-8cf1-05353048c1f8`); `cargo clippy -p modsec --all-targets --locked -- -D warnings` passed (artifact `69897029-275d-4cf8-8dc4-5754c0e4e7a6`).
+- `cargo +nightly fmt --all -- --check` initially failed only module declaration order. Formatting-only commit `f6101ab6e870b636fcc0e6a212cf56439290354d` fixes that; the same check now passes (`checks/integration/fmt.log`). Other results are reused: this only reorders independent test module declarations; production source and tests/assertions are identical.
+
+Inherited Cargo settings remain unchanged. This update adds no dependencies or
+direct unsafe objects; the indirect §6.4 inventory above is unchanged. New-head
+independent review/Safety remain HELD until reported. All previously HELD scope
+remains HELD; this is integration evidence, not a new compatibility claim.

@@ -33,3 +33,22 @@ Clippy 均通过。干净容器最初缺少离线 registry 索引，转移锁定
 处理器、完整官方/CRS、随机集成验收、覆盖率和旧附件 API 的原生等价。
 原生多块观察并不表示本次实现了流式 API。T2772 负责投影，T2766 负责表单
 错误初始化。本次仅交付明确范围，不关闭整个 Reject Gap。
+
+## 当前主线集成（2026-12-18）
+
+实际三方检查 `git merge-tree --write-tree 8025943def75f2304e621cf70a13e062a80048a5 3fc87795dfa61f4c24bdc4fa395b46a9a764e99b` 返回 1；原始输出见
+`checks/integration/merge.txt`。合并提交
+`4ccc806491e551a7b5ec453bc2737b9e6563c177` 集成该主线。两个冲突分别在
+`lib.rs`（同时保留显式提交/inbound 状态以及主线的 URLENCODED 处理器错误标量条件赋值）
+和测试模块清单（保留 `form_error_state` 与 `reject_submission`）；其余自动合并。
+未修改官方输入或预期。
+
+该合并版本的独立命令与结果：
+- `cargo test -p modsec --test request_body_contracts --locked --offline`：58 通过，见 `checks/integration/contracts.log`。
+- 无预热、无 sccache 的干净容器执行 `cargo build -p modsec --locked --offline`：通过，见 `checks/integration/clean-build.log`。缺失离线索引通过本地锁定源码 vendor 解决，没有升级依赖。旧检出应用 `git diff --binary 8025943def75f2304e621cf70a13e062a80048a5 4ccc806491e551a7b5ec453bc2737b9e6563c177 | git apply`；源码 vendor 包 SHA256 为 `d023ba5410380c38c8f81585874596181d74316b06684648e2403b4d92c51fd0`。
+- 作业 `job-0000000000004841`：`cargo test --workspace --locked` 通过（原始工件 `39a39367-5764-45a2-ba9e-541e398304a8`）；`cargo run -p modsec --locked --example three_transactions` 通过，GET Continue / POST 403 / GET Continue（`fc0e3974-53ab-4612-8cf1-05353048c1f8`）；`cargo clippy -p modsec --all-targets --locked -- -D warnings` 通过（`69897029-275d-4cf8-8dc4-5754c0e4e7a6`）。
+- `cargo +nightly fmt --all -- --check` 初次仅因测试模块顺序失败；纯格式提交 `f6101ab6e870b636fcc0e6a212cf56439290354d` 修复后同一检查通过（`checks/integration/fmt.log`）。其余结果复用：仅独立测试模块声明重排，生产代码和断言不变。
+
+沿用 Cargo 配置；无新增依赖或直接 unsafe 对象，上述间接 §6.4 清单不变。
+新 head 的独立审查及 Safety 仍为 HELD，等待独立报告。此前所有 HELD 范围保持
+HELD；本更新仅为集成证据，不扩大兼容性声明。
