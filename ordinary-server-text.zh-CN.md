@@ -54,3 +54,6 @@ error 谓词在两端通过。第六例的普通服务器日志两端均为空�
 在 Rust 端失败**，因此命令如实返回 1。该失败保留且未被屏蔽，对应仍开放的
 `REG-DEBUG-OBSERVABLE-COVERAGE-003`，不能把整例计作日志兼容通过。
 所有更广范围的对比仍属部分验证。
+
+## 主线 #1418 集成
+当前检查及原始结果见[中文报告](verification/modsecurity-regression/evidence/T2895/main1418/README.zh-CN.md)。不关闭Gap，不声明完整等价。

@@ -65,3 +65,6 @@ streams on both but its **original debug predicate fails on Rust**; the command
 therefore intentionally exits 1. This failure is preserved, not suppressed, and
 belongs to open `REG-DEBUG-OBSERVABLE-COVERAGE-003`. It is not an ordinary-server
 rendering success for the whole test. All broader comparisons remain partial.
+
+## Main #1418 integration
+Current checks and original results: [English report](verification/modsecurity-regression/evidence/T2895/main1418/README.md). No gap closure or full equivalence claim.
