@@ -654,6 +654,24 @@ mod assignment_prototype {
     }
 
     #[test]
+    fn phase_default_failure_preserves_completed_candidate_writes() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", BrokenFruit).unwrap();
+        let rules = Engine.load_with_config(
+            "SecDefaultAction \"phase:1,pass,setvar:tx.default=%{FRUIT}\"\nSecRule ARGS_GET:guava @streq pear \"id:292503,phase:1,pass,setvar:tx.hits=+1\"\nSecAction \"id:292504,phase:1,pass,setvar:tx.after=seen\"",
+            &c).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?guava=pear&GUAVA=pear"));
+        let modsec::TransactionError::Variable(error) = tx.process_request_headers().unwrap_err()
+        else {
+            panic!("expected typed provider error")
+        };
+        assert!(error.source().unwrap().is::<FruitFailure>());
+        assert_eq!(tx.tx_get("hits").unwrap(), Some(b"2".as_slice()));
+        assert_eq!(tx.tx_get("default").unwrap(), None);
+        assert_eq!(tx.tx_get("after").unwrap(), None);
+    }
+
+    #[test]
     fn effective_defaults_updates_and_repeated_query_slots_resolve_at_execution() {
         let calls = Arc::new(AtomicUsize::new(0));
         let default_calls = Arc::new(Mutex::new(Vec::new()));
