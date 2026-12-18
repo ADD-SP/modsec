@@ -2865,6 +2865,7 @@ impl RuleSet {
             request_body_part_headers: None,
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_strict_error: None,
+            request_body_multipart_invalid_quoting: None,
             request_body_multipart_unmatched_boundary: None,
             request_body_multipart_lf_line: None,
             request_body_multipart_crlf_lf_lines: None,
@@ -5805,6 +5806,7 @@ pub struct Transaction<'s, 'r> {
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     request_body_multipart_boundary_quoted: Option<bool>,
     request_body_multipart_strict_error: Option<bool>,
+    request_body_multipart_invalid_quoting: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_multipart_lf_line: Option<bool>,
     request_body_multipart_crlf_lf_lines: Option<bool>,
@@ -9392,6 +9394,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
             self.request_body_multipart_strict_error = Some(strict_error);
+            self.request_body_multipart_invalid_quoting = Some(parsed.invalid_quoting);
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
             self.request_body_file_metadata = Some(file_metadata);
@@ -9503,6 +9506,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_strict_error
             .map(|value| request.with_multipart_strict_error(value))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_invalid_quoting
+            .map(|value| request.with_multipart_invalid_quoting(value))
             .unwrap_or(request);
         let request = self
             .request_body_multipart_unmatched_boundary
@@ -10190,6 +10197,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self
             .request_body_multipart_strict_error
             .map(|value| request.with_multipart_strict_error(value))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_invalid_quoting
+            .map(|value| request.with_multipart_invalid_quoting(value))
             .unwrap_or(request);
         let request = self
             .request_body_multipart_unmatched_boundary
