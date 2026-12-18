@@ -4232,20 +4232,6 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    // Prototype scope is explicit: member/round commit scheduling is separate work.
-    for (rule, line) in rules.iter().zip(&rule_lines) {
-        if (rule.chain || rule.continuation_member || rule.multi_match)
-            && rule
-                .actions
-                .iter()
-                .any(|action| matches!(action, RuleAction::SetEnv { .. }))
-        {
-            return Err(LoadError::unsupported(
-                line.unwrap_or(1),
-                "prototype setenv does not support chains or multiMatch",
-            ));
-        }
-    }
     // Lower source chain members into one executable rule so predicates gate
     // all starter and continuation actions together.
     let mut grouped = Vec::with_capacity(rules.len());

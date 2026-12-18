@@ -144,13 +144,25 @@ SecRule ENV:PROTO_OUT "@streq raw" "id:83162,phase:1,deny,status:423"
 }
 
 #[test]
-fn unsupported_scheduling_is_rejected_instead_of_silently_misapplied() {
-    for actions in [
-        "multiMatch,setenv:PROTO_SCOPE=value",
-        "chain,setenv:PROTO_SCOPE=value",
-    ] {
-        let source =
-            format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:83171,phase:1,pass,{actions}\"\n");
-        assert!(Engine.load(&source).is_err());
-    }
+fn chained_setenv_runs_only_after_full_chain_success() {
+    let rules = Engine
+        .load(
+            r#"
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:83171,phase:1,pass,setenv:PROTO_CHAIN=written,chain"
+SecRule REQUEST_URI "@streq /ok" "setenv:PROTO_MEMBER=member"
+SecRule ENV:PROTO_CHAIN "@streq written" "id:83172,phase:1,deny,status:424"
+"#,
+        )
+        .unwrap();
+    let mut ok = rules.transaction(Request::with_uri(b"GET", b"/ok"));
+    assert_eq!(
+        ok.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 424,
+            rule_id: 83172
+        }
+    );
+    let mut failed = rules.transaction(Request::with_uri(b"GET", b"/no"));
+    assert_eq!(failed.process_request_headers().unwrap(), Outcome::Continue);
 }
