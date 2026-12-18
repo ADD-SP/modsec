@@ -1,0 +1,33 @@
+pre	duplicate	X-Plant:pear	X-Plant:plum
+pre	reverse	X-Plant:plum	X-Plant:pear
+pre	lower-first	x-plant:pear	X-Plant:plum
+pre	upper-first	X-Plant:plum	x-plant:pear
+pre	single	X-Plant:pear
+pre	empty	X-Plant:
+pre	lower	x-plant:pear
+pre	other	X-Pot:pear
+pre	missing	
+pre	fresh	
+pre	repeat	X-Plant:pear
+between	duplicate	X-Plant:pear	X-Plant:plum
+between	reverse	X-Plant:plum	X-Plant:pear
+between	lower-first	x-plant:pear	X-Plant:plum
+between	upper-first	X-Plant:plum	x-plant:pear
+between	single	X-Plant:pear
+between	empty	X-Plant:
+between	lower	x-plant:pear
+between	other	X-Pot:pear
+between	missing	
+between	fresh	
+between	repeat	X-Plant:pear
+late	duplicate	X-Plant:pear	X-Plant:plum
+late	reverse	X-Plant:plum	X-Plant:pear
+late	lower-first	x-plant:pear	X-Plant:plum
+late	upper-first	X-Plant:plum	x-plant:pear
+late	single	X-Plant:pear
+late	empty	X-Plant:
+late	lower	x-plant:pear
+late	other	X-Pot:pear
+late	missing	
+late	fresh	
+late	repeat	X-Plant:pear

@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+Rules error. File: verification/constant-tail/bad.conf. Line: 5. Column: 22. Invalid regular expression: @unconditionalMatch marigold[ 

@@ -14,7 +14,11 @@ pub(crate) fn parse<'a>(
     body: &'a [u8],
     content_type: &[u8],
 ) -> Result<Vec<OwnedArgument<'a>>, MultipartError> {
-    parse_with_headers(body, content_type).map(|(arguments, _, _, _, _, _)| arguments)
+    let parsed = parse_with_headers(body, content_type);
+    match parsed.error {
+        Some(error) => Err(error),
+        None => Ok(parsed.data.0),
+    }
 }
 
 type ParsedMultipart<'a> = (
@@ -26,10 +30,24 @@ type ParsedMultipart<'a> = (
     Vec<UploadMetadata<'a>>,
 );
 
-pub(crate) fn parse_with_headers<'a>(
+/// Completed parts and the independent reason parsing stopped. In particular,
+/// reaching the local field bound must not erase already parsed collections.
+pub(crate) struct MultipartParse<'a> {
+    pub(crate) data: ParsedMultipart<'a>,
+    pub(crate) error: Option<MultipartError>,
+}
+
+pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> MultipartParse<'a> {
+    let mut data = ParsedMultipart::default();
+    let error = parse_into(body, content_type, &mut data).err();
+    MultipartParse { data, error }
+}
+
+fn parse_into<'a>(
     body: &'a [u8],
     content_type: &[u8],
-) -> Result<ParsedMultipart<'a>, MultipartError> {
+    parsed: &mut ParsedMultipart<'a>,
+) -> Result<(), MultipartError> {
     let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
     let quoted_boundary = boundary.starts_with(b"\"");
     let boundary = match boundary.strip_prefix(b"\"") {
@@ -52,47 +70,43 @@ pub(crate) fn parse_with_headers<'a>(
     let mut data = body
         .strip_prefix(delimiter.as_slice())
         .ok_or(MultipartError::MalformedPart)?;
-    let mut result = Vec::new();
-    let mut part_headers = Vec::new();
-    let mut file_sizes = Vec::new();
-    let mut file_metadata = Vec::new();
+    let (result, part_headers, parsed_quoted, file_sizes, unmatched_boundary, file_metadata) =
+        parsed;
+    *parsed_quoted = quoted_boundary;
     if data.starts_with(b"--") {
         return if trim(data[2..].strip_prefix(b"\r\n").unwrap_or(&data[2..])).is_empty() {
-            Ok((
-                result,
-                part_headers,
-                quoted_boundary,
-                file_sizes,
-                0,
-                file_metadata,
-            ))
+            Ok(())
         } else {
             Err(MultipartError::MalformedPart)
         };
     }
-    data = data
-        .strip_prefix(b"\r\n")
-        .ok_or(MultipartError::MalformedPart)?;
+    data = strip_line_ending(data).ok_or(MultipartError::MalformedPart)?;
     loop {
-        let split = data
-            .windows(4)
-            .position(|w| w == b"\r\n\r\n")
-            .ok_or(MultipartError::MalformedPart)?;
-        let headers = &data[..split];
-        let value_start = split + 4;
+        let (headers, value_start) =
+            split_part_headers(data).ok_or(MultipartError::MalformedPart)?;
+        // Find boundary lines without normalizing or copying the borrowed body.
+        // Native accepts LF as well as CRLF framing; a preceding CR belongs to
+        // framing, not to the part's value.
         let marker = {
-            let mut m = b"\r\n--".to_vec();
+            let mut m = b"\n--".to_vec();
             m.extend_from_slice(boundary);
             m
         };
-        let end = data[value_start..]
+        let marker_start = data[value_start..]
             .windows(marker.len())
             .position(|w| w == marker)
             .ok_or(MultipartError::MalformedPart)?
             + value_start;
+        let end = if marker_start > value_start && data[marker_start - 1] == b'\r' {
+            marker_start - 1
+        } else {
+            marker_start
+        };
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
-        if headers.lines_contains(b"filename=") {
+        if name.is_empty() {
+            // Native finalization ignores parts with an empty field name.
+        } else if headers.lines_contains(b"filename=") {
             file_sizes.push((name.to_vec(), end - value_start));
             if let Some(file_name) = disposition_filename(headers) {
                 file_metadata.push(UploadMetadata {
@@ -110,24 +124,37 @@ pub(crate) fn parse_with_headers<'a>(
             });
             part_headers.push(Some(headers));
         }
-        let after = &data[end + marker.len()..];
+        let after = &data[marker_start + marker.len()..];
         if let Some(tail) = after.strip_prefix(b"--") {
-            let tail = tail.strip_prefix(b"\r\n").unwrap_or(tail);
+            let tail = strip_line_ending(tail).unwrap_or(tail);
             if !tail.is_empty() {
                 return Err(MultipartError::MalformedPart);
             }
-            return Ok((
-                result,
-                part_headers,
-                quoted_boundary,
-                file_sizes,
-                2,
-                file_metadata,
-            ));
+            *unmatched_boundary = 2;
+            return Ok(());
         }
-        data = after
-            .strip_prefix(b"\r\n")
-            .ok_or(MultipartError::MalformedPart)?;
+        data = strip_line_ending(after).ok_or(MultipartError::MalformedPart)?;
+    }
+}
+
+fn strip_line_ending(data: &[u8]) -> Option<&[u8]> {
+    data.strip_prefix(b"\r\n")
+        .or_else(|| data.strip_prefix(b"\n"))
+}
+
+fn split_part_headers(data: &[u8]) -> Option<(&[u8], usize)> {
+    let mut start = 0;
+    let mut headers_end = 0;
+    loop {
+        let end = start + data.get(start..)?.iter().position(|b| *b == b'\n')?;
+        let line = data[start..end]
+            .strip_suffix(b"\r")
+            .unwrap_or(&data[start..end]);
+        if line.is_empty() {
+            return Some((&data[..headers_end], end + 1));
+        }
+        headers_end = end - usize::from(data[end - 1] == b'\r');
+        start = end + 1;
     }
 }
 
@@ -165,7 +192,7 @@ fn disposition_name(headers: &[u8]) -> Option<&[u8]> {
                 let v = trim(v);
                 if k.trim_ascii().eq_ignore_ascii_case(b"name") {
                     let unquoted = v.strip_prefix(b"\"")?.strip_suffix(b"\"")?;
-                    return (!unquoted.is_empty()).then_some(unquoted);
+                    return Some(unquoted);
                 }
             }
         }
@@ -229,8 +256,7 @@ mod tests {
                 "--fruit\r\nContent-Disposition: form-data; name=\"fruit\"; filename=\"apricot.txt\"\r\n\r\n{label}\r\n--fruit--\r\n"
             );
             let (arguments, headers, _, sizes, _, metadata) =
-                parse_with_headers(body.as_bytes(), b"multipart/form-data; boundary=fruit")
-                    .unwrap();
+                parse_with_headers(body.as_bytes(), b"multipart/form-data; boundary=fruit").data;
             assert!(arguments.is_empty());
             assert!(headers.is_empty());
             assert_eq!(sizes, vec![(b"fruit".to_vec(), label.len())]);
@@ -245,6 +271,48 @@ mod tests {
             let end = start + body.len();
             assert!((start..end).contains(&(metadata[0].file_name.as_ptr() as usize)));
         }
+    }
+
+    #[test]
+    fn field_bound_preserves_completed_parts_and_reports_only_the_limit() {
+        for count in [10_000, 10_001] {
+            let mut body = String::from(
+                "--b\r\nContent-Disposition: form-data; name=\"label\"; filename=\"note.txt\"\r\n\r\nabc\r\n",
+            );
+            for _ in 0..count {
+                body.push_str("--b\r\nContent-Disposition: form-data; name=\"first\"\r\nX-Label: retained\r\n\r\nyes\r\n");
+            }
+            body.push_str("--b--\r\n");
+            let parsed =
+                parse_with_headers(body.as_bytes(), b"multipart/form-data; boundary=\"b\"");
+            assert_eq!(
+                parsed.error,
+                (count > 10_000).then_some(MultipartError::TooManyFields)
+            );
+            let (args, headers, quoted, sizes, _, metadata) = parsed.data;
+            assert_eq!(args.len(), 10_000);
+            assert_eq!(args[0].value.as_bytes(), b"yes");
+            assert_eq!(args[9_999].value.as_bytes(), b"yes");
+            assert_eq!(headers.len(), args.len());
+            assert!(
+                headers[0]
+                    .unwrap()
+                    .windows(17)
+                    .any(|w| w == b"X-Label: retained")
+            );
+            assert!(quoted);
+            assert_eq!(sizes, vec![(b"label".to_vec(), 3)]);
+            assert_eq!(metadata[0].file_name, b"note.txt");
+        }
+    }
+
+    #[test]
+    fn syntax_error_is_separate_from_completed_parts() {
+        let body = b"--b\r\nContent-Disposition: form-data; name=\"first\"\r\n\r\nyes\r\n--b\r\nincomplete";
+        let parsed = parse_with_headers(body, b"multipart/form-data; boundary=b");
+        assert_eq!(parsed.error, Some(MultipartError::MalformedPart));
+        assert_eq!(parsed.data.0.len(), 1);
+        assert_eq!(parsed.data.0[0].value.as_bytes(), b"yes");
     }
 
     #[test]

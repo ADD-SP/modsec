@@ -1,0 +1,59 @@
+CASE=lf
+transaction 0
+headers Ok(Continue)
+body Err(RequestBodyProcessing("multipart: MalformedPart"))
+response Ok(Continue)
+log 901 phase1=
+log 903 phase3=;names=
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 901 phase1=
+log 902 phase2=;names=
+log 903 phase3=;names=
+version ModSecurity v3.0.17 (Linux) load 3
+transaction 0
+log 901 phase1=
+headers 1
+log 902 phase2=leaf.txt;names=garden
+body 1
+log 903 phase3=leaf.txt;names=garden
+response 1
+transaction 1
+log 901 phase1=
+headers 1
+log 902 phase2=;names=
+body 1
+log 903 phase3=;names=
+response 1
+CASE=crlf
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 901 phase1=
+log 902 phase2=leaf.txt;names=garden
+log 903 phase3=leaf.txt;names=garden
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 901 phase1=
+log 902 phase2=;names=
+log 903 phase3=;names=
+version ModSecurity v3.0.17 (Linux) load 3
+transaction 0
+log 901 phase1=
+headers 1
+log 902 phase2=leaf.txt;names=garden
+body 1
+log 903 phase3=leaf.txt;names=garden
+response 1
+transaction 1
+log 901 phase1=
+headers 1
+log 902 phase2=;names=
+body 1
+log 903 phase3=;names=
+response 1

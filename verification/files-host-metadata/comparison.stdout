@@ -1,0 +1,27 @@
+MATCH case-duplicate.body 0
+MATCH case-duplicate.body 1
+MATCH duplicate.body 0
+MATCH duplicate.body 1
+MATCH empty-file.body 0
+MATCH empty-file.body 1
+MATCH empty-filename.body 0
+MATCH empty-filename.body 1
+MATCH empty-name.body 0
+MATCH empty-name.body 1
+MATCH empty.body 0
+MATCH empty.body 1
+KNOWN DIFFERENCE filename-star.body 0
+MATCH filename-star.body 1
+KNOWN DIFFERENCE incomplete.body 0
+MATCH incomplete.body 1
+MATCH ordinary.body 0
+MATCH ordinary.body 1
+MATCH same-filename.body 0
+MATCH same-filename.body 1
+MATCH text.body 0
+MATCH text.body 1
+MATCH disabled inspection FILES lifecycle, both transactions
+MATCH disabled inspection status ordinary 0
+KNOWN DIFFERENCE fresh GET processor-error default ordinary 1
+MATCH disabled inspection status incomplete 0
+KNOWN DIFFERENCE fresh GET processor-error default incomplete 1

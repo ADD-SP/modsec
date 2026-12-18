@@ -147,3 +147,51 @@ upload tools, or traffic were used.
   a paired Rust/native runtime comparison of all these cases.
 - **Limitations:** native fixture is one ordinary synthetic multipart case
   (1 passed); no regex, host metadata pairing, disk paths, file I/O, or traffic.
+
+## T-2659: populated public-API reproduction and bounded fix
+
+- **Status:** implemented locally; independent verification pending (not closed).
+- **Base:** `7d6a600250497289671bb560874c830789ce7d1f`.
+- **Evidence:** `verification/files-host-metadata/` contains the native C++
+  public-API runner, fixture generator, exact rules/bodies, raw before/after
+  output, reproduction commands and scope note. The Rust counterpart is
+  `crates/modsec/examples/files_metadata_probe.rs`.
+- **Confirmed:** native multipart FILES is absent at phase 1, populated at body
+  finalization, retained at response headers, and isolated across transactions.
+  Duplicate fields retain both filename occurrences; keyed readback chooses
+  the newest occurrence (ASCII-insensitive names), while bare readback in the
+  observed GNU environment chooses the first for the supplied fixtures.
+  Host labels previously leaked at phase 1 and were concatenated with parsed
+  labels at phase 2, changing counts, matches and macro readback.
+- **Fix scope:** raw multipart requests ignore explicit host labels, including
+  absent/disabled/failed processing; only parsed metadata becomes rule-visible.
+  With `SecRequestBodyAccess Off`, native still finalizes metadata while skipping
+  phase-2 rules; Rust now retains that borrowed metadata for phase 3 as well.
+  Parsed metadata is authoritative rather than additive; keyed duplicate
+  resolution uses newest-first, while bare resolution uses the existing GNU
+  collection-order model. Empty field-name parts are ignored, as native does.
+  Caller data remains borrowed; no new unsafe or production dependency.
+- **Preserved integration contract:** non-multipart host-only labels remain an
+  explicit integration facility, immediately available as before. Native has
+  no equivalent metadata injection API; this is not a native parity claim.
+- **Related limits:** incomplete-body typed-error/continuation differences are
+  independently tracked in `MULTIPART-TYPED-ERROR-001` (PR #1275). Extended
+  `filename*` precedence is a separate parser capability; the public probe
+  preserves the observed difference, not a claim this fix implements it.
+  No CRS execution, filesystem-backed upload behavior, detectors, external
+  traffic, or full multipart grammar coverage is claimed.
+
+### PR #1280 garden lifecycle review follow-up
+
+At 56b8e1392d567f5e1d0ae06bdb68da877be34313, reproducing public review
+#7827174449's ordinary garden rules/body with explicit LF versus CRLF exposed
+a parser framing limitation: LF fails in Rust but publishes filename/name in
+unmodified native; CRLF matches. The original archive was unavailable, so its
+exact bytes and reported all-Continue/empty-phase-2 trace remain unconfirmed.
+Evidence: verification/files-host-metadata/garden* and README follow-up.
+The parser now accepts both framing styles while preserving borrowed slices.
+Permanent regression covers normal/zero-content files, phase timing, outcomes,
+error status and isolation; existing malformed-input regressions remain.
+Disabled-path error continuation is explicitly asserted and supported by
+native integer return evidence. Independent review/verification and §6.4
+per-object evidence remain pending; this record is not closed.

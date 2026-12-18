@@ -1,0 +1,10 @@
+operator=@rx method=[pear] load=1 uri_ok=1 headers_ok=1 intervention=1 status=409 capture0=pear capture1=pear
+operator=@rx method=[fig] load=1 uri_ok=1 headers_ok=1 intervention=0 status=200 capture0=<absent> capture1=<absent>
+operator=@rx method=[] load=1 uri_ok=1 headers_ok=1 intervention=0 status=200 capture0=<absent> capture1=<absent>
+operator=@rx method=[plum] load=1 uri_ok=1 headers_ok=1 intervention=1 status=409 capture0=plum capture1=plum
+operator=@rx method=[pear] load=1 uri_ok=1 headers_ok=1 intervention=1 status=409 capture0=pear capture1=pear
+operator=@rxGlobal method=[pear] load=1 uri_ok=1 headers_ok=1 intervention=1 status=409 capture0=pear capture1=pear
+operator=@rxGlobal method=[fig] load=1 uri_ok=1 headers_ok=1 intervention=0 status=200 capture0=<absent> capture1=<absent>
+operator=@rxGlobal method=[] load=1 uri_ok=1 headers_ok=1 intervention=0 status=200 capture0=<absent> capture1=<absent>
+operator=@rxGlobal method=[plum] load=1 uri_ok=1 headers_ok=1 intervention=1 status=409 capture0=plum capture1=plum
+operator=@rxGlobal method=[pear] load=1 uri_ok=1 headers_ok=1 intervention=1 status=409 capture0=pear capture1=pear
