@@ -54,3 +54,126 @@ Implementation, fixed-head checks, independent validation, arbitrary JSON gramma
 Unicode, large/deep/duplicate objects, malformed partial JSON, chains, target
 updates, unions/exclusions, plural metadata, audit delivery, phase 5, official/CRS
 suites and formal random comparison are HELD, not passed or compatible.
+
+## Implemented slice and fixed-source result
+
+Fixed production and regression source: c8446a501b5c181d75aa1d1bb124c4c976e91ef8.
+This includes main da3a5173b552570f4a17e6f3c827643c5d0917cb via merge checkpoint
+2962f7761c0ccd3ce2e655a302b331e981ffc244. #1326's full-source name-group helper
+is reused and renamed argument_context_indices; admitting bare ARGS leaves every
+existing name-selector condition unchanged. T2754 author confirmed its ordinary
+slash/append changes are disjoint from this no-update bare selector slice.
+Contacting #1326's original author returned recipient unavailable; its merged
+source and preserved regressions were inspected, not another task's checkout.
+
+Root cause: the retained text path reused the first condition context instead of
+the final successful source dictionary context. The same issue affects dynamic
+msg and tag. A last-physical shortcut was rejected during development: source
+names, including nonmatches, anchor caseless groups. The shared source-index
+projection supplies a cloned final successful context solely to msg/logdata/tag
+expansion. Physical matches, capture provenance, candidate traversal, TX replay,
+operator invocation, controls and transformation execution remain unchanged.
+Eligibility is structural: ordinary single bare ARGS with no target updates;
+chains, multiMatch, unions and keyed/pattern selectors keep separate paths.
+
+The final expanded matrix has 336 completed paired fixtures and 268 equal
+callback/retained row projections. These are deterministic author fixtures, NOT
+random/official totals and NOT complete §5.3 compatibility. Of the original 144
+labels, 128 now agree versus 91 before (37 attribution differences repaired).
+The 68 unequal expanded rows remain visible and OPEN; stable subscopes and exact
+examples are in verification/gaps/T2782-ADJACENT-OBSERVATIONS.md. After-final raw
+uses a third semantic column for ordered tags (semicolon terminator on inert
+labels); baseline raw uses the older two-column msg/data format. Comparisons are
+within each schema, not an attempted diff of incompatible serialization formats.
+Final clients additionally call response body and logging, enabling phase-five
+controls. Only request header/body phase outcomes are printed in this probe;
+Rust errors in any invoked phase fail the client. Native later-phase return
+values are not independently asserted: that part of phase outcome parity is HELD.
+
+Permanent grouped regression uses 186 native-only full-row snapshots, including
+empty/missed/fresh transactions, scalar types, nested/array leaves, reversed keys,
+query/form mixtures, no-ctl/no-actions, uppercase, capture, negation, phases
+1/2/3/5, dynamic msg/tag, callbacks and later TX witness. Active interleaved TX
+scheduling cases are explicitly outside full-row assertions; no-action and phase-1
+controls retain source-group attribution coverage. The complete measured matrix
+retains those mismatches rather than weakening their observations. Invalid regex
+load then valid fresh rules exercises an error/recovery boundary. Neither official
+inputs nor official expected results were changed.
+
+## Checks and provenance
+
+All Cargo commands inherit supplied settings. Source/tests are the fixed-source
+revision above; report-only changes may follow without invalidating those checks.
+
+| Check | Command/configuration | Outcome |
+|---|---|---|
+| Focused regression | cargo test -p modsec --test request_count aggregate_args_retained --locked | 2 passed, including 186 transaction snapshots |
+| Affected suite | cargo test -p modsec --test request_count --locked | 185 passed, none ignored |
+| Shared helper | cargo test -p modsec --lib bare_name_context_tests --locked | 2 passed, 322 filtered |
+| Formatting | cargo +nightly fmt --all -- --check | passed |
+| Probe controls | python3 verification/evidence/T2782-args-json/run.py --self-test | known-answer, changed-value, rejected-load, failed-phase, failed-client controls passed |
+| Clean build | cargo --config 'source.crates-io.replace-with="vendored-sources"' --config 'source.vendored-sources.directory="/tmp/t2782-vendor"' build -p modsec --locked --offline | passed in clean=true scratch, no preheat/shared sccache |
+| Workspace, §2.1 example, all-target affected Clippy, exact-head fmt | background exact-head job (reported on PR) | HELD until terminal results |
+
+The clean container starts at assignment baseline, so a full git archive of
+c8446a501b5c181d75aa1d1bb124c4c976e91ef8 was extracted into a NEW empty directory,
+not over an old checkout. Archive SHA-256:
+3db673ca267492bf2c9b49cca3797f3f7d8f73aef3890adda0afaf271b65c9d8.
+Locked offline cargo vendor output was supplied separately (archive SHA-256
+106eb52f53c7de0952dc17263b5605ee29b64f729d622c05ddb9af483119abcd).
+Build completed in 33.27 seconds with rustc 1.100.1 (20ddd0171), cargo 1.100.1;
+clean log artifact is reported on PR. No warmed target was removed or reassigned.
+The vendor directory and source archives are temporary transport, not dependency
+changes or committed build artifacts. Reproduce with git archive of the exact
+revision, cargo vendor --locked --offline, and the command above in a clean image.
+
+Initial new regression compilation failed before its native snapshot was generated
+and because the test observer omitted required on_phase; both were fixed before
+successful tests. An intermediate Python edit command had a quoting SyntaxError;
+no engine result was inferred from it. Intermediate author measurements are
+retained in artifact f8547bb8-89c4-4f97-94dc-111dcb4f36b3,
+SHA-256 6d806c28ddd011387bff6c193692ffb3f4f18221af3c3582e3d64628bf1df711.
+These uncommitted prototype iterations are diagnostics, not revision-bound
+acceptance evidence. Baseline-source retains the exact original public clients
+and generator from the baseline-evidence commit; current sources are expanded.
+
+## §6.2 and complete §6.4 impact inventory
+
+No manifest, Cargo.lock, direct/transitive/build/dev dependency, native source or
+feature changes. No new dependency admission or version upgrade is requested.
+
+Changed production objects: evaluate::argument_context_indices (private safe
+helper renamed and extended), evaluate::request_headers (retained metadata and
+tag context selection). All new operations are safe Rust references, indices,
+clones and existing BTreeMap/stable index sorting. No unsafe block/fn/impl is
+added or modified; no pointer, ABI, resource lifetime, ownership or Send/Sync
+contract changes. Names-source callers differ only by helper rename.
+
+The complete project-owned unsafe inventory at this source is in detector.rs:
+unsafe extern declarations modsec_detect_sqli and modsec_detect_xss; safe wrappers
+modsec::detector::detect_sqli and detect_xss, each with one unsafe call. No unsafe
+impl exists in project Rust source. Both wrappers and native/detector_abi.c bridge
+functions, vendored libinjection entry paths, and all caller input slices/order
+are unchanged: detectors execute during candidate operator evaluation BEFORE
+retained-text projection. Thus none is directly or indirectly affected by this
+change. PCRE2 safe wrappers in regex.rs, XML/roxmltree parsing, process-clock/nix
+calls, transformation execution and their dependency FFI have unchanged inputs,
+invocation counts, capture storage and lifetimes. The former collection-order
+CXX bridge is absent; the reused source-index helper is pure safe Rust.
+Observer delivery gets corrected owned text through unchanged safe interfaces;
+no project unsafe operation consumes newly projected text. Existing regex calls
+used by fixture operators precede the changed selection. No dedicated Safety
+result or safety proof is claimed from ordinary tests; Driver/independent review
+must reassess this inventory if an affected object is identified.
+
+## Remaining HELD scope (supersedes initial pending list)
+
+The declared retained-text slice is implemented and author-tested; independent
+review/reproduction, broad JSON conformance (including malformed partial input,
+Unicode/duplicate keys/depth/limits), chains, multiMatch, unions/exclusions/updates,
+generalized plural/capture semantics, audit/persistence, full native phase-outcome
+parity, official/CRS suites, coverage percentages and formal random campaigns
+remain HELD. Adjacent recorded semantic differences remain OPEN. No gap is closed
+by author evidence, and no claim of full compatibility or safety certification is
+made. User-facing scope notes are bilingual aggregate-args-retained.md and its
+.zh-CN counterpart.
