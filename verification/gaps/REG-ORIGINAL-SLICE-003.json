@@ -176,6 +176,34 @@
       "fix_sha": null,
       "related_gaps": [
         "REG-UPDATE-ACTION-PASS-001",
+        "REG-UPDATE-ACTION-REDIRECT-001",
+        "REG-UPDATE-ACTIVE-REDIRECT-RETAINED-001"
+      ],
+      "implementation": {
+        "task": "T-2866",
+        "fix_sha": "90dafad7b9f95872694046e2ab4035daaaf45bb9",
+        "root_cause": "Flow lowering erased redirect message marking when a later pass cleared the pending intervention. Native Pass resets intervention but does not reset RuleMessage.m_isDisruptive; it retains the fully expanded message and suppresses server-log callback delivery.",
+        "scope": "Ordinary unchained redirect-to-pass updates; log and audit-only records, source ordering, repeated updates and DetectionOnly/nonmatch controls.",
+        "evidence": "verification/gaps/evidence/T2866/paired-evidence.tar.gz",
+        "regression": "crates/modsec/tests/target_update_group/action_update.rs::canceled_redirect_*",
+        "independent_retest": "pending; remain open until independent integrated retest"
+      }
+    },
+    {
+      "id": "REG-UPDATE-ACTIVE-REDIRECT-RETAINED-001",
+      "category": "semantic_difference",
+      "status": "open",
+      "discovered_sha": "9385a10be2f8fd8e0063cb26f201f387f6025399",
+      "case_ids": [
+        "T2866/cases.json#3"
+      ],
+      "observed_cause": "Active redirect returns before retaining the effective message; native retains its disruptive message with expanded text/data while Rust retains none. Distinct from canceled redirect marker.",
+      "evidence": "verification/gaps/evidence/T2866/paired-evidence.tar.gz:t2866-evidence/t2866-final/results.jsonl",
+      "reproduce": "See verification/gaps/evidence/T2866/REPORT.md",
+      "independent_retest": "pending; author observation only",
+      "fix_sha": null,
+      "related_gaps": [
+        "REG-UPDATE-ACTION-MESSAGE-001",
         "REG-UPDATE-ACTION-REDIRECT-001"
       ]
     }

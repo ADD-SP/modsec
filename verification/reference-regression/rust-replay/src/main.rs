@@ -2,7 +2,7 @@
 //! driver; it is deliberately separate from the production engine.
 use modsec::{
     DebugObservation, DebugObservationLevel, Engine, Header, LogDeliveryObservation, Observer,
-    Outcome, PhaseEvent, Request, RuleMessage, RuleMessageDecision,
+    Outcome, PhaseEvent, Request, RuleMessage,
 };
 use std::sync::{Arc, Mutex};
 
@@ -107,14 +107,12 @@ impl Observer for DebugCapture {
 }
 use std::io::{self, BufRead};
 
-// A missing or conflicting association is not evidence of ordinary delivery.
-fn classify_decisions(decisions: &[RuleMessageDecision]) -> &'static str {
-    match decisions.first() {
-        Some(first) if decisions.iter().all(|decision| decision == first) => match first {
-            RuleMessageDecision::Ordinary => "0\n",
-            RuleMessageDecision::Deny => "1\n",
-        },
-        _ => "?\n",
+// Missing per-occurrence evidence must remain unknown, not ordinary.
+fn classify_disruptive(marker: Option<bool>) -> &'static str {
+    match marker {
+        Some(true) => "1\n",
+        Some(false) => "0\n",
+        None => "?\n",
     }
 }
 
@@ -427,26 +425,17 @@ fn process_with_full_observations(
                     _ => 5,
                 };
                 if let Ok(mut messages) = capture.1.lock() {
-                    for message in tx.retained_messages().iter().skip(ordinary_seen) {
-                        // Legacy contexts are parallel to messages(), NOT retained_messages().
-                        // Associate by complete record and phase, refusing ambiguous decisions.
-                        let mut decisions = tx
-                            .messages()
-                            .iter()
-                            .zip(tx.message_contexts())
-                            .filter(|(legacy, context)| {
-                                *legacy == message && context.phase == phase
-                            })
-                            .map(|(_, context)| context.decision)
-                            .collect::<Vec<_>>();
-                        if let Ok(deliveries) = capture.2.lock()
-                            && deliveries
-                                .iter()
-                                .any(|(p, delivered)| *p == phase && delivered == message)
-                        {
-                            decisions.push(RuleMessageDecision::Ordinary);
-                        }
-                        let classification = classify_decisions(&decisions);
+                    for (index, message) in tx
+                        .retained_messages()
+                        .iter()
+                        .enumerate()
+                        .skip(ordinary_seen)
+                    {
+                        // Retained occurrences have their own public marker, including
+                        // audit-only and canceled-intervention records. Never infer it
+                        // from duplicate payloads or callback delivery.
+                        let classification =
+                            classify_disruptive(tx.retained_message_is_disruptive(index));
                         if let Ok(mut classifications) = capture.3.lock() {
                             classifications.push_str(classification);
                         }
@@ -731,12 +720,10 @@ mod tests {
         )
     }
     #[test]
-    fn observation_contract_preserves_legacy_and_ambiguous_decisions() {
-        use modsec::RuleMessageDecision::{Deny, Ordinary};
-        assert_eq!(super::classify_decisions(&[]), "?\n");
-        assert_eq!(super::classify_decisions(&[Deny, Ordinary]), "?\n");
-        assert_eq!(super::classify_decisions(&[Deny, Deny]), "1\n");
-        assert_eq!(super::classify_decisions(&[Ordinary]), "0\n");
+    fn observation_contract_preserves_legacy_and_unknown_markers() {
+        assert_eq!(super::classify_disruptive(None), "?\n");
+        assert_eq!(super::classify_disruptive(Some(true)), "1\n");
+        assert_eq!(super::classify_disruptive(Some(false)), "0\n");
         let input = frame(
             "SecRuleEngine On\nSecDebugLogLevel 9\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71,phase:1,pass,log,msg:'pear'\"",
             "GET",
@@ -753,6 +740,25 @@ mod tests {
         let result = super::process_with_contract(&denied, true, true, true);
         let classes = result.rsplit_once('\t').unwrap().1;
         assert_eq!(super::decode(classes).unwrap(), b"1\n");
+    }
+
+    #[test]
+    fn canceled_redirect_classification_includes_audit_only_records() {
+        for logging in ["log", "nolog,auditlog"] {
+            let source = format!(
+                concat!(
+                    "SecRuleEngine On\nSecRuleUpdateActionById 286621 \"redirect:'/fruit/pear',pass\"\n",
+                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:286621,phase:1,deny,{},msg:'pear'\"\n",
+                    "SecAction \"id:286622,phase:1,pass,log,msg:'pear'\"\n",
+                ),
+                logging
+            );
+            let input = frame(&source, "GET");
+            let result = super::process_with_contract(&input, true, true, true);
+            assert!(result.starts_with("observed\taccepted=true;stages=request_headers=continue"));
+            let classes = result.rsplit_once('\t').unwrap().1;
+            assert_eq!(super::decode(classes).unwrap(), b"1\n0\n");
+        }
     }
 
     #[test]
@@ -783,8 +789,10 @@ mod tests {
     }
     #[test]
     fn typed_phase_error_retains_cause_and_never_calls_later_phases() {
+        // Unbound session writes are now accepted. Unbound RESOURCE expiry still
+        // returns a typed state error without requiring binary or external input.
         let input = frame(
-            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,setvar:session.score=+1\"",
+            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,expirevar:resource.score=1\"",
             "GET",
         );
         let output = super::process_with_contract(&input, true, true, true);

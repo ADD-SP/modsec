@@ -4882,6 +4882,7 @@ pub(super) fn request_headers(
                 || standalone_uri_rounds
                 || uri_member_commit)
                 && !is_chain;
+            let canceled_redirect = rule.canceled_update_redirect && *mode == RuleEngineMode::On;
             let ordinary_delivery_log = rule.delivery_log
                 || ((standalone_round_delivery || query_round_commit) && execute_count_rounds);
             let count_rounds: Vec<_> = if execute_count_rounds {
@@ -6863,7 +6864,7 @@ pub(super) fn request_headers(
                                 .push(crate::audit_message::RetainedFacts {
                                     origin: rule.message_origin.clone(),
                                     phase,
-                                    disruptive: false,
+                                    disruptive: canceled_redirect,
                                     text: retained_message_bytes.clone(),
                                     tags: retained_tags_bytes.clone(),
                                     reason: retained_match_reason(
@@ -6873,7 +6874,7 @@ pub(super) fn request_headers(
                                         &argument_substring_matches,
                                     ),
                                 });
-                            state.ordinary_server_log.push(true);
+                            state.ordinary_server_log.push(!canceled_redirect);
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }
                         if !rule.log {
@@ -6881,6 +6882,7 @@ pub(super) fn request_headers(
                             // rounds, without restoring the legacy message observation.
                             // Use the retained stream's occurrence, not that legacy view.
                             if ordinary_delivery_log
+                                && !canceled_redirect
                                 && !rule.chain
                                 && !rule.continuation_member
                                 && let Some(observer) = observer
@@ -6935,7 +6937,11 @@ pub(super) fn request_headers(
                         message_contexts.push(crate::RuleMessageContext {
                             transaction_id,
                             phase,
-                            decision: crate::RuleMessageDecision::Ordinary,
+                            decision: if canceled_redirect {
+                                crate::RuleMessageDecision::CanceledRedirect
+                            } else {
+                                crate::RuleMessageDecision::Ordinary
+                            },
                             status: None,
                             origin: rule.message_origin.clone(),
                         });
@@ -6978,6 +6984,7 @@ pub(super) fn request_headers(
                             // final save gate as native-compatible retention, independently
                             // of the legacy message view. Keep chain paths unchanged.
                             if rule.log
+                                && !canceled_redirect
                                 && (ordinary_delivery_log || rule.chain || rule.continuation_member)
                             {
                                 let event = crate::LogDeliveryObservation {
@@ -7293,6 +7300,7 @@ mod tests {
                 delivery_log: true,
                 message: None,
                 action_update_message: None,
+                canceled_update_redirect: false,
                 logdata: None,
                 assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
@@ -7336,6 +7344,7 @@ mod tests {
                 delivery_log: true,
                 message: None,
                 action_update_message: None,
+                canceled_update_redirect: false,
                 logdata: None,
                 assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
@@ -7379,6 +7388,7 @@ mod tests {
                 delivery_log: true,
                 message: None,
                 action_update_message: None,
+                canceled_update_redirect: false,
                 logdata: None,
                 assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
@@ -7559,6 +7569,7 @@ mod tests {
             delivery_log: true,
             message: None,
             action_update_message: None,
+            canceled_update_redirect: false,
             logdata: None,
             assignment_variables: Default::default(),
             logdata_variables: Default::default(),
