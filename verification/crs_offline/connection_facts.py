@@ -51,7 +51,9 @@ def _header(input_data: Mapping[str, object], name: str) -> str | None:
                 raise ValueError("header name and value must be text")
             if key.casefold() == name.casefold():
                 values.append(value)
-        return ", ".join(values) if values else None
+        if len(values) > 1:
+            raise ValueError("multiple Host fields require nginx parser semantics")
+        return values[0] if values else None
     headers = input_data.get("headers") or {}
     if not isinstance(headers, Mapping):
         raise ValueError("headers must be a mapping")
@@ -59,7 +61,9 @@ def _header(input_data: Mapping[str, object], name: str) -> str | None:
                if isinstance(key, str) and key.casefold() == name.casefold()]
     if any(not isinstance(value, str) for value in matches):
         raise ValueError("header values must be text")
-    return ", ".join(matches) if matches else None
+    if len(matches) > 1:
+        raise ValueError("multiple Host fields require nginx parser semantics")
+    return matches[0] if matches else None
 
 
 def connection_facts(input_data: Mapping[str, object], *,

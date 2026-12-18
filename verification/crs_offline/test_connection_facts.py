@@ -49,13 +49,16 @@ class ConnectionFactsKAT(unittest.TestCase):
         self.assertEqual(facts["request_scheme"].value, "http")
         self.assertEqual(facts["request_scheme"].certainty, "default")
 
-    def test_ordered_host_header_wins_and_duplicate_values_remain_ordered(self):
+    def test_ordered_host_header_is_exact_and_duplicates_hold(self):
         facts = connection_facts({"ordered_headers": [
-            ["X-Test", "ignored"], ["host", "first.test"],
-            ["Host", "second.test"]]}, server_port=8080).as_mapping()
-        self.assertEqual(facts["request_host"].value, "first.test, second.test")
+            ["X-Test", "ignored"], ["host", "first.test"]]},
+            server_port=8080).as_mapping()
+        self.assertEqual(facts["request_host"].value, "first.test")
         self.assertEqual(facts["request_host"].certainty, "fixture")
         self.assertIsNone(facts["server_name"].value)
+        with self.assertRaisesRegex(ValueError, "multiple Host"):
+            connection_facts({"ordered_headers": [
+                ["Host", "a"], ["Host", "b"]]})
 
     def test_bad_config_and_fixture_types_fail_closed(self):
         for kwargs in ({"server_port": 0}, {"server_name": ""}):
