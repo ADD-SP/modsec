@@ -40,3 +40,13 @@ cargo clippy -p modsec --all-targets --locked -- -D warnings
 ~~~
 
 Initial local development errors were a missing newly declared module before its file existed, incorrect public Request constructor argument types, and referring to the old request_variable_rules test binary after it had been grouped under request_count. These were corrected; none is reported as a passed check. The first attempted family assertion assumed phase-4 readback execution with response-body access off; native raw output showed that assumption wrong too. Final own synthetic follower uses phase 3, retaining the same target inputs and substantive readback assertions.
+
+## Final implementation evidence
+
+Checks ran on 3c0d84b6da0fa676201005aebf03261c4d1f197d. Final native-families.raw, native-families.stderr and rust-families.raw replace the initial family run, retaining the corrected phase-3 follower. All 69 finite valid configurations loaded on both engines; message-ID sequences agree for 138 fresh transactions. Stage calls completed successfully in these observations. Native stderr and Rust readback/message details remain raw, not asserted byte-identical. These observations do not cover all logs, selectors or directive combinations.
+
+Job job-0000000000004866 passed the three affected regression targets (122 + 156 + 185 tests; one pre-existing ignored extension test), the three_transactions example (GET Continue / POST 403 / GET Continue), all-target affected Clippy with -D warnings, and the reference-replay build. Artifact b9a5ad5b-8f53-4555-93b6-d21c51bc7090 retains exact commands, stdout/stderr, versions and source manifests. The unchanged upstream five-case JSON was inventoried by paired.py but **all five were held outside that tool's inert subset**: zero paired attempts. Its successful exit is not execution or parity evidence. The retained minimized original and finite public-API matrix supply execution evidence instead; full upstream execution remains outstanding.
+
+Earlier focused tests passed 329 library + 139 target_update + 123 phase1 + 171 request_fields tests (artifact dabf3334-73f8-4e8b-858d-41e0cd8e50ae). A clean=true scratch checkout with inherited Cargo settings passed cargo build -p modsec --locked on the same implementation (artifact 97c5ac84-8d12-4a37-b630-01d67a0af6d2). Nightly formatting passed separately (artifact e004fe02-6492-4865-a0ff-d54868126e5f). The final commit after this implementation changes raw evidence/documentation only; those code results are reused, not rerun as workspace tests.
+
+Current main was refreshed as 555bbe01d3969ea4c4f3a624aa8cc1267e7765bf before publication; the implementation branch remains based on be2847dcc4b1294b7461e124f4f28122ef41f6be. No claim of testing current integrated main is made.
