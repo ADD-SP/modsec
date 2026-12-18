@@ -1,0 +1,34 @@
+{
+  "id": "T3024-ARGS-COLLISION-ORDER-001",
+  "category": "semantic difference",
+  "status": "OPEN: author repair complete; independent verification pending",
+  "task": "T-3024",
+  "discovered_sha": "9419df14c62b5433df9147227a55cc1d7c428857",
+  "scope": "Observable order of successful transformation rounds, captures, and per-round log data for named combined ARGS multiMatch when query and form candidates collide",
+  "related": [
+    "T2906-ARGS-UNCHANGED-MM-001",
+    "PHASE-DEFAULT-CANDIDATE-REPLAY-001",
+    "T2148-repeated-query-multimatch-order"
+  ],
+  "evidence_source": "T-3020 checkout at 0ec7f9af1d48a58b2a49f944d3f648c71648039a; immutable harness and residual fixtures in verification/value-transformation-rounds/",
+  "reproduction": {
+    "command": "CARGO_NET_OFFLINE=true cargo build -p modsec --lib --locked; compile checked-out verification/value-transformation-rounds/{client.rs,native.cpp} against the built Rust library and pkg-config modsecurity; python3 verification/value-transformation-rounds/replay.py --native /tmp/t3024-native --rust /tmp/t3024-rust --out /tmp/t3024-before",
+    "oracle": "pkg-config modsecurity 3.0.17",
+    "result": "151/156 equal; precisely case-045..case-049 differ",
+    "actuals": "Exact per-case rules and pristine native/Rust outputs are in the checked-out T-3020 residuals/case-045..049.* fixtures. All five retain matching result/event cardinalities, but observable event sequence differs; for case-045 native begins CLOVER then clover, whereas Rust begins Clover then clover. Case-046 native begins CLOVER then Clover; Rust begins Clover then CLOVER. Cases 047-049 likewise differ in the ordering of the same successful candidate-round observations. The harness asserts full output stream equality, not just intervention or match counts.",
+    "matrix": "The complete 156-case paired matrix was rerun; untouched original test inputs and native snapshots were not edited. This is author reproduction only."
+  },
+  "root_cause": "Candidate visitation order, distinct from the prior unapplied-transformation emission defect: named combined ARGS multiMatch candidates were consumed in query-before-form order. Native replays the form candidate before query. Reversing the flattened round list is wrong because it also reverses transformations within each candidate; the correct boundary is the selector's candidate list before each candidate's rounds are expanded.",
+  "adjacent_evidence": "PHASE-DEFAULT-CANDIDATE-REPLAY-001 reports a multiMatch collision-order/capture residual but does not expose exact overlapping fixtures in the available checked-out files; overlap and whether it shares this cause remain unconfirmed. Header behavior from #1455 was not modified.",
+  "attempts": [
+    "A local experimental reversal of flattened leaf match contexts was rejected: it reversed within-candidate transformation rounds as well as candidate order and reduced agreement to 145/156 (case-031,034,036,039,041,044 and 045-049 divergent). That experiment was reverted."
+  ],
+  "repair": "Reverse candidates for one literal named ARGS selector when multiMatch is active, before expanding transformations; preserve the transformation-round and associated capture order inside each candidate. The focused residual regression reads all five original configs and native callback snapshots unchanged.",
+  "repair_checkpoint": "PENDING",
+  "paired_after": "The identical checked-out 156-case harness rerun after the repair reports 156/156 equal, with no divergent case. Output is in /tmp/t3024-after3 for this author run; independent verification remains required.",
+  "remaining": [
+    "Verify adjacent PHASE-DEFAULT collision variants; overlap remains unconfirmed.",
+    "Run required clean affected build, request_fields and §2.1 regressions, workspace tests, nightly fmt and targeted Clippy; obtain independent review and verification."
+  ],
+  "closure": "OPEN; no repair checkpoint or independent verification is claimed."
+}

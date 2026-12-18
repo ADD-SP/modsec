@@ -104,6 +104,60 @@ fn value_transformation_rounds_match_native_callbacks_state_and_retained_records
 }
 
 #[test]
+fn named_combined_multimatch_collision_residuals_replay_native_candidate_order() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../verification/value-transformation-rounds/residuals");
+    for case in ["case-045", "case-046", "case-047", "case-048", "case-049"] {
+        let source = std::fs::read_to_string(root.join(format!("{case}.conf"))).unwrap();
+        let expected = std::fs::read_to_string(root.join(format!("{case}.native.stdout"))).unwrap();
+        let expected_calls = expected
+            .lines()
+            .filter(|line| line.starts_with("CALL\t291701\t"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let delivery = Delivery::default();
+        let rules = Engine
+            .load(&source)
+            .unwrap()
+            .with_phase_observer(delivery.clone());
+        let headers = [
+            Header {
+                name: b"Host",
+                value: b"orchard.local",
+            },
+            Header {
+                name: b"Content-Type",
+                value: b"application/x-www-form-urlencoded",
+            },
+            Header {
+                name: b"Content-Length",
+                value: b"11",
+            },
+        ];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/meadow?fern=Clover")
+                .with_headers(&headers)
+                .with_request_body(b"fern=CLOVER")
+                .with_response_status(200),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        let actual_calls = delivery
+            .0
+            .lock()
+            .unwrap()
+            .lines()
+            .filter(|line| line.starts_with("CALL\t291701\t"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_eq!(
+            actual_calls, expected_calls,
+            "native callback order for {case}"
+        );
+    }
+}
+
+#[test]
 fn value_transformation_rounds_reject_unknown_transformations() {
     assert!(
         Engine
