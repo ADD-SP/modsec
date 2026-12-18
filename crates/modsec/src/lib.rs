@@ -10811,6 +10811,29 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     }
 
     #[test]
+    fn ip_collection_message_macros_read_the_selected_collection_after_expirevar() {
+        let later = Engine.load("SecRuleEngine On\nSecAction \"initcol:ip='127.0.0.1',id:9500,phase:1\"\nSecRule ARGS \"@rx value\" \"id:9501,phase:2,setvar:ip.mycount1=100,expirevar:ip.mycount1=60,pass\"\nSecRule &IP:mycount1 \"@eq 1\" \"id:9502,phase:2,pass,log,msg:'mycount1 is %{ip.mycount1}'\"\n").unwrap();
+        let mut tx = later.transaction(Request::with_uri(b"GET", b"/?key=value"));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|message| { message.message.as_deref() == Some("mycount1 is 100") })
+        );
+
+        let immediate = Engine.load("SecRuleEngine On\nSecAction \"initcol:ip='127.0.0.1',id:9510,phase:1\"\nSecRule ARGS \"@rx value\" \"id:9511,phase:2,setvar:ip.mycount1=100,expirevar:ip.mycount1=0,pass\"\nSecRule &IP:mycount1 \"@eq 0\" \"id:9512,phase:2,pass,log,msg:'mycount1 is %{ip.mycount1}'\"\n").unwrap();
+        let mut tx = immediate.transaction(Request::with_uri(b"GET", b"/?key=value"));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|message| { message.message.as_deref() == Some("mycount1 is ") })
+        );
+    }
+
+    #[test]
     fn expirevar_expires_bound_global_and_resource_members_across_transactions() {
         let global_store = crate::collections::GlobalCollection::new();
         let global = Engine.load("SecRuleEngine On\nSecAction \"id:900080,phase:1,setvar:GLOBAL.color=green,setvar:GLOBAL.shape=round,pass,nolog\"\nSecAction \"id:900082,phase:1,expirevar:global.color=0,pass,nolog\"\n").unwrap().with_global_state(&global_store);

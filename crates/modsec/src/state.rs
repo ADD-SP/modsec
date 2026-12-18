@@ -774,19 +774,73 @@ impl TransactionState {
             &crate::collections::CollectionStore,
             &crate::collections::ResourceCollection,
             Option<&str>,
+            Option<&str>,
         )>,
     ) -> Result<Vec<u8>, StateError> {
         crate::retained_text::expand(input, |input| {
+            let expanded_ip = if let Some((collections, _, key, _)) = resource {
+                Self::expand_ip_collection_macros(input, collections, key)?
+            } else {
+                input.to_vec()
+            };
             self.expand_bytes_with_context_inner(
-                input,
+                &expanded_ip,
                 matched,
                 request_method,
                 Some(request),
                 (true, true),
                 Some((global, scope)),
-                resource,
+                resource.map(|(collections, resources, _, key)| (collections, resources, key)),
             )
         })
+    }
+
+    fn expand_ip_collection_macros(
+        input: &[u8],
+        collections: &crate::collections::CollectionStore,
+        ip_key: Option<&str>,
+    ) -> Result<Vec<u8>, StateError> {
+        let mut output = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(start) = rest.windows(2).position(|pair| pair == b"%{") {
+            output.extend_from_slice(&rest[..start]);
+            let after = &rest[start + 2..];
+            let end = after.iter().position(|byte| *byte == b'}').ok_or_else(|| {
+                StateError::InvalidMacro(String::from_utf8_lossy(&rest[start..]).into_owned())
+            })?;
+            let selector = &after[..end];
+            if let Some(member) = selector
+                .get(..3)
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case(b"IP:") || prefix.eq_ignore_ascii_case(b"IP.")
+                })
+                .map(|_| &selector[3..])
+            {
+                if member.is_empty()
+                    || !member
+                        .iter()
+                        .all(|byte| byte.is_ascii_alphanumeric() || *byte == b'_')
+                {
+                    return Err(StateError::InvalidMacro(
+                        String::from_utf8_lossy(selector).into_owned(),
+                    ));
+                }
+                let member = std::str::from_utf8(member)
+                    .map_err(|_| StateError::InvalidMacro("non-UTF-8 IP member".to_owned()))?;
+                let key = crate::collections::ip_storage_key(ip_key.unwrap_or(""), member);
+                if let Some(value) = collections
+                    .get(crate::collections::Collection::Ip, &key)
+                    .map_err(StateError::from)?
+                {
+                    output.extend_from_slice(&value);
+                }
+            } else {
+                output.extend_from_slice(&rest[start..start + end + 3]);
+            }
+            rest = &after[end + 1..];
+        }
+        output.extend_from_slice(rest);
+        Ok(output)
     }
 
     /// Apply native v3.0.17's empty expansion for revision selectors in
