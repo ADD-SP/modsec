@@ -1,5 +1,14 @@
 {
   "engine_revision": "workspace at tested_sha",
+  "environment": {
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "pkg_config_modsecurity": "3.0.17",
+    "python": "Python 3.13.5",
+    "reference_library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0",
+    "reference_source_tarball_sha256": "f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "unmodified_reference_library": "/usr/local/lib/libmodsecurity.so.3"
+  },
   "paired_observation": {
     "boolean_compatible": true,
     "capture_compatible": true,
