@@ -1634,3 +1634,13 @@ fn original_action_update_rules_keep_their_load_and_phase_three_host_contract() 
         );
     }
 }
+
+#[test]
+fn flow_updates_reject_mode_changing_rules_instead_of_reordering_effects() {
+    let error = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:283910,phase:1,deny,ctl:ruleEngine=DetectionOnly\"\n",
+        "SecRuleUpdateActionById 283910 \"allow\"\n",
+    )).unwrap_err();
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Unsupported);
+}

@@ -246,10 +246,12 @@ fn parse_stoi_prefix(value: &str) -> Option<i32> {
     i32::try_from(sign * magnitude).ok()
 }
 
-/// Reject keyed references to scalar DURATION in retained rule text.
-///
-/// DURATION is an unkeyed scalar; the native v3.0.17 compiler rejects the
-/// keyed spellings while accepting other macros and literal text.
+enum ActionUpdateFlow {
+    Allow(crate::AllowScope),
+    Pass,
+    Redirect(String),
+}
+
 // Update redirects precede declared runtime actions in native. Admit only
 // request-immutable macros here, so lowering after non-disruptive actions does
 // not change expansion timing. Other macro families remain typed load errors.
@@ -286,6 +288,10 @@ fn validate_update_redirect(destination: &str, line: usize) -> Result<(), LoadEr
     Ok(())
 }
 
+/// Reject keyed references to scalar DURATION in retained rule text.
+///
+/// DURATION is an unkeyed scalar; the native v3.0.17 compiler rejects the
+/// keyed spellings while accepting other macros and literal text.
 fn validate_retained_text(
     value: &str,
     line: usize,
@@ -1220,7 +1226,7 @@ pub(super) fn compile(
                 for entry in parsed {
                     if entry.name.eq_ignore_ascii_case("allow") {
                         let argument = entry.argument.map(strip_matching_action_quotes);
-                        updated_flow.push(RuleAction::Allow(
+                        updated_flow.push(ActionUpdateFlow::Allow(
                             crate::AllowScope::parse(argument).ok_or_else(|| {
                                 LoadError::new(line, "allow accepts only phase or request")
                             })?,
@@ -1229,7 +1235,7 @@ pub(super) fn compile(
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "pass takes no argument"));
                         }
-                        updated_flow.push(RuleAction::Pass);
+                        updated_flow.push(ActionUpdateFlow::Pass);
                     } else if entry.name.eq_ignore_ascii_case("redirect") {
                         let destination = entry
                             .argument
@@ -1241,11 +1247,7 @@ pub(super) fn compile(
                         validate_update_redirect(destination, line)?;
                         // This is inert host metadata, not a URL to fetch. Ordinary
                         // redirect admission remains separate from this update path.
-                        updated_flow.push(RuleAction::Redirect {
-                            path: destination.to_owned(),
-                            status: 302,
-                            expand: true,
-                        });
+                        updated_flow.push(ActionUpdateFlow::Redirect(destination.to_owned()));
                     } else if entry.name.eq_ignore_ascii_case("msg") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.is_empty() {
@@ -3762,7 +3764,7 @@ pub(super) fn compile(
         }
     }
     let mut transforms_by_id = std::collections::HashMap::new();
-    let mut flow_by_id = std::collections::HashMap::<_, Vec<RuleAction>>::new();
+    let mut flow_by_id = std::collections::HashMap::<_, Vec<ActionUpdateFlow>>::new();
     for (
         rule_id,
         transformations,
@@ -3836,10 +3838,9 @@ pub(super) fn compile(
             let mut redirect = None;
             for action in flow {
                 match action {
-                    RuleAction::Allow(scope) => allow = Some(scope),
-                    RuleAction::Pass => redirect = None,
-                    RuleAction::Redirect { path, .. } => redirect = Some(path),
-                    _ => unreachable!("only admitted flow actions enter flow_by_id"),
+                    ActionUpdateFlow::Allow(scope) => allow = Some(scope),
+                    ActionUpdateFlow::Pass => redirect = None,
+                    ActionUpdateFlow::Redirect(path) => redirect = Some(path),
                 }
             }
             rule.actions.retain(|action| {
