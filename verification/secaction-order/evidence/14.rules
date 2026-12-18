@@ -1,0 +1,4 @@
+SecRuleEngine On
+SecDefaultAction "phase:1,pass,nolog,setvar:TX.fruit=pear,setvar:TX.count=+1"
+SecAction "id:83100,phase:1,allow:phase,setvar:TX.fruit=apple"
+SecAction "id:83101,phase:5,pass,log,msg:'fruit=%{TX.fruit};count=%{TX.count}'"

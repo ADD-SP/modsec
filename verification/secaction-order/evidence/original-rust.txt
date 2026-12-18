@@ -1,0 +1,8 @@
+CASE /tmp/assessment.conf
+load=ok
+fresh=0 headers=Ok(Deny { status: 403, rule_id: 289302 }) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)
+fresh=1 headers=Ok(Deny { status: 403, rule_id: 289302 }) body=Ok(Continue) response=Ok(Continue) response_body=Ok(Continue)
+messages=[]
+readback=Ok(None)

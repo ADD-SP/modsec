@@ -310,3 +310,47 @@ fn later_default_applies_to_prior_rule_and_ordinary_secaction() {
     tx.process_request_headers().unwrap();
     assert_eq!(tx.tx_get("TX.fruit").unwrap(), Some(&b"apple"[..]));
 }
+
+#[test]
+fn secaction_default_assignments_precede_effective_disruption() {
+    for action in [
+        "deny,status:418",
+        "drop,status:409",
+        "redirect:/local-safe,status:307",
+        "allow",
+        "allow:phase",
+        "allow:request",
+    ] {
+        for late in [false, true] {
+            let default =
+                "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.fruit=pear,setvar:TX.count=+1\"\n";
+            let declaration =
+                format!("SecAction \"id:83100,phase:1,{action},setvar:TX.fruit=apple\"\n");
+            let source = if late {
+                format!("SecRuleEngine On\n{declaration}{default}")
+            } else {
+                format!("SecRuleEngine On\n{default}{declaration}")
+            };
+            let rules = Engine.load(&source).unwrap();
+            for _ in 0..2 {
+                let mut tx = rules.transaction(Request::new("POST"));
+                let outcome = tx.process_request_headers().unwrap();
+                if action.starts_with("deny") {
+                    assert!(matches!(outcome, Outcome::Deny { status: 418, .. }));
+                } else if action.starts_with("drop") {
+                    assert!(matches!(outcome, Outcome::Deny { status: 409, .. }));
+                } else if action.starts_with("redirect") {
+                    assert!(matches!(outcome, Outcome::Redirect { status: 307, .. }));
+                } else {
+                    assert_eq!(outcome, Outcome::Continue);
+                }
+                assert_eq!(
+                    tx.tx_get("TX.fruit").unwrap(),
+                    Some(&b"pear"[..]),
+                    "{action}, late={late}"
+                );
+                assert_eq!(tx.tx_get("TX.count").unwrap(), Some(&b"1"[..]));
+            }
+        }
+    }
+}

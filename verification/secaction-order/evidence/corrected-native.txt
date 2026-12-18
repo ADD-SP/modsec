@@ -1,0 +1,18 @@
+version	ModSecurity v3.0.17 (Linux)
+load	1
+transaction	0
+stage	connection	1	0	200	0	
+stage	uri	1	0	200	0	
+stage	request_headers	1	1	403	1	
+stage	request_body	1	0	200	0	
+stage	response_headers	1	0	200	0	
+stage	response_body	1	0	200	0	
+stage	logging	1	0	200	0	
+transaction	1
+stage	connection	1	0	200	0	
+stage	uri	1	0	200	0	
+stage	request_headers	1	1	403	1	
+stage	request_body	1	0	200	0	
+stage	response_headers	1	0	200	0	
+stage	response_body	1	0	200	0	
+stage	logging	1	0	200	0	

@@ -30,9 +30,13 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
   record destination. Indexes are optional. `SecAuditLog` and `SecAuditLog2` open for
   append at authorization; existing parent directories are required. When both are
   configured both initialize, but only the secondary receives rows, matching native.
-- An initially Off audit engine initializes no writer or paths. RelevantOnly opens
-  the writer but only selected transactions produce records. Existing rule/ctl
-  selection and audit-part controls are reused.
+- An initially Off audit engine initializes no writer or paths unless a loaded
+  `ctl:auditEngine=on` or `relevantonly` action can enable auditing. Such controls
+  prepare the writer at authorization, even in unmatched, chained or removed rules;
+  they do not select transactions until executed. An `off` control alone does not
+  prepare it. RelevantOnly opens the writer but only selected transactions produce
+  records. Overrides remain transaction-local. Authorization and typed logging
+  errors still apply; an empty/absent file is not evidence of successful logging.
 - Concurrent records use `YYYYMMDD/YYYYMMDD-HHMM/YYYYMMDD-HHMMSS-ID`, using the transaction's
   creation instant projected through the existing local timezone policy. Missing
   IDs receive an engine-owned process-local correlation label; explicit IDs win.
@@ -63,8 +67,9 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
 
 This integration deliberately does not enable filesystem access merely by loading
 rules. Native supports A/B/C/E/F/H/Z and the existing empty D/G/I/J/K placeholders.
-JSON retains the existing bounded A/C/E/H/Z serializer; other selected parts return
-typed errors, including default parts not in that subset. Supply complete
+JSON supports ordinary A/B/C/E/F/H/Z and inert D/G/I/J/K selections, including
+default ABCFHZ and recommended ABIJDEFHZ. B/F preserve ordered duplicate header
+members. Selected F requires an explicit response-header slice (empty is valid). Supply complete
 connection/protocol facts, and for JSON a Host header and response status.
 Configured JSON strips the HTTP/ prefix from the protocol, uses the transaction
 creation clock in C-locale %c form, and supplies the effective transaction identity.
@@ -72,7 +77,7 @@ The explicit host-context serializer API is unchanged. JSON server_id is a stabl
 process-scoped label, not native's machine fingerprint; restart/machine identity
 parity remains held. Hostname follows the Rust host-supplied Host projection; paired
 native probes explicitly supply the same request hostname. Independent native
-default-hostname projection remains held. Unsupported selected sections,
+default-hostname projection remains held. Other serialization errors,
 incomplete facts, clock projection and record/index write failures return structured
 `ConfiguredAuditError` (wrapped in `TransactionError::ConfiguredAudit` at logging),
 not silently dropped records. Error causes are preserved. Record creation failures
