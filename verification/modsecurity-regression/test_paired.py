@@ -39,6 +39,18 @@ class AdmissionTests(unittest.TestCase):
         self.assertIn('706561726170706c65',frame)
         self.assertEqual(r,before)
 
+    def test_native_binary_diagnostics_are_lossless_pcre_subjects(self):
+        raw = b'fruit \xff pear'
+        frame = 'runtime\t' + b'ModSecurity v3.0.17'.hex() + '\nload\t-1\t\ndebug\t' + raw.hex() + '\nerror\t\n'
+        actual = paired.native_observation(frame)
+        self.assertEqual(actual['debug'].encode('utf-8', 'surrogateescape'), raw)
+        actual.update(kind='execution', http_code=200)
+        subjects=[]
+        checks=paired.assertions({'debug_log':'pear'}, actual, 'native',
+            lambda p,s: subjects.append(s) or p in s)
+        self.assertEqual(checks['debug_log']['outcome'], 'passed')
+        self.assertIn(raw,subjects)
+
     def test_partial_and_malformed_native_frames_rejected(self):
         for raw in ['', 'load\t1\t\n', 'unknown\tx\n', 'load\t1\t\ndebug\t\nerror\t\n']:
             with self.assertRaises(ValueError):paired.native_observation(raw)

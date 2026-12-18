@@ -105,9 +105,9 @@ def native_observation(stdout):
     for line in stdout.splitlines():
         f = line.split('\t')
         if f[0] == 'load':
-            result.update(kind='load_rejection' if int(f[1]) < 0 else 'execution', load_return=int(f[1]), parser_error=bytes.fromhex(f[2]).decode())
+            result.update(kind='load_rejection' if int(f[1]) < 0 else 'execution', load_return=int(f[1]), parser_error=bytes.fromhex(f[2]).decode('utf-8', 'surrogateescape'))
         elif f[0] == 'stage':
-            result['stages'].append({'stage': f[1], 'return': int(f[2]), 'status': int(f[3]), 'url': bytes.fromhex(f[4]).decode()})
+            result['stages'].append({'stage': f[1], 'return': int(f[2]), 'status': int(f[3]), 'url': bytes.fromhex(f[4]).decode('utf-8', 'surrogateescape')})
         elif f[0] == 'status':
             result['http_code'] = int(f[1])
         elif f[0] == 'message':
@@ -118,9 +118,9 @@ def native_observation(stdout):
             if parts[2] == '0':
                 result['messages'].append(':'.join(parts[:2] + parts[3:]))
         elif f[0] == 'runtime':
-            result['runtime'] = bytes.fromhex(f[1]).decode()
+            result['runtime'] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
         elif f[0] in ('debug', 'error'):
-            result[f[0]] = bytes.fromhex(f[1]).decode()
+            result[f[0]] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
         else:
             raise ValueError('native_unknown_frame')
     if result.get('kind') not in ('load_rejection', 'execution') or 'debug' not in result or 'error' not in result:
@@ -145,7 +145,7 @@ def assertions(expected, actual, side, pcre):
                 check.update(outcome='not_reached', reason='upstream_load_branch_not_reached')
                 continue
             subject = actual.get('parser_error', actual.get('reason', ''))
-            check.update(observed=subject, outcome='passed' if value and pcre(value.encode(), subject.encode()) else 'failed')
+            check.update(observed=subject, outcome='passed' if value and pcre(value.encode('utf-8', 'surrogateescape'), subject.encode('utf-8', 'surrogateescape')) else 'failed')
             continue
         if actual['kind'] not in ('execution', 'acceptance', 'rejection'):
             check['reason'] = 'execution_incomplete'
@@ -158,7 +158,7 @@ def assertions(expected, actual, side, pcre):
             if subject is None:
                 check.update(outcome='passed' if not value else 'held', reason='empty_predicate' if not value else 'server_log_rendering_unavailable')
                 continue
-            matched = pcre(value.encode(), subject.encode())
+            matched = pcre(value.encode('utf-8', 'surrogateescape'), subject.encode('utf-8', 'surrogateescape'))
             check.update(observed=subject, predicate_matched=matched, predicate_outcome='passed' if matched else 'failed', outcome='passed' if matched else 'failed')
             if side == 'rust' and key == 'debug_log' and value:
                 check.update(outcome='held', reason='bounded_debug_not_complete_native_contract')
@@ -175,7 +175,7 @@ def comparison(native, rust):
     if rust['kind'] not in ('acceptance', 'rejection'):
         return {'coverage': 'incomplete_execution', 'outcome': 'held'}
     ns = [(s['stage'], s.get('status', 0), s.get('url', '')) for s in native['stages'][2:]]
-    rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_hex', '')).decode()) for s in rust['stages']]
+    rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_hex', '')).decode('utf-8', 'surrogateescape')) for s in rust['stages']]
     # The Rust retained-message API currently mixes disruptive records into its
     # documented ordinary view. Do not turn that contract boundary into a false
     # ordinary-message engine mismatch. Keep all raw records for investigation.
@@ -226,7 +226,7 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
                 if status not in parsers:
                     raise ValueError('rust_frame_error')
                 actual = parsers[status](observation)
-                actual.update(debug=bytes.fromhex(debug_hex).decode(), error=None, messages=bytes.fromhex(messages_hex).decode().splitlines())
+                actual.update(debug=bytes.fromhex(debug_hex).decode('utf-8', 'surrogateescape'), error=None, messages=bytes.fromhex(messages_hex).decode('utf-8', 'surrogateescape').splitlines())
                 if actual['kind'] in ('acceptance', 'rejection'):
                     actual['http_code'] = next((s['status'] for s in reversed(actual['stages']) if 'status' in s), 200)
             entry['actual'] = actual
