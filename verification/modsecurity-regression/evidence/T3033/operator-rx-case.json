@@ -1,0 +1,369 @@
+[
+  {
+    "run": "results.jsonl",
+    "case_id": "operator-rx.json#9",
+    "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+    "input": {
+      "rules": [
+        "SecRuleEngine On",
+        "SecRule ARGS:subject \"@rx %{ARGS:patt}\" \"id:4001,phase:2,pass\""
+      ],
+      "client": {
+        "ip": "200.249.12.31",
+        "port": 123
+      },
+      "server": {
+        "ip": "200.249.12.31",
+        "port": 80
+      },
+      "request": {
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ],
+          [
+            "User-Agent",
+            "curl/7.38.0"
+          ],
+          [
+            "Accept",
+            "*/*"
+          ],
+          [
+            "Content-Length",
+            "27"
+          ],
+          [
+            "Content-Type",
+            "application/x-www-form-urlencoded"
+          ]
+        ],
+        "uri": "/?patt=%28",
+        "method": "POST",
+        "body": [
+          "subject=wwww"
+        ]
+      },
+      "response": {
+        "headers": [
+          [
+            "Date",
+            "Mon, 13 Jul 2015 20:02:41 GMT"
+          ],
+          [
+            "Last-Modified",
+            "Sun, 26 Oct 2014 22:33:37 GMT"
+          ],
+          [
+            "Content-Type",
+            "text/html"
+          ],
+          [
+            "Content-Length",
+            "8"
+          ]
+        ],
+        "body": [
+          "no need."
+        ]
+      }
+    },
+    "native": {
+      "stages": [
+        {
+          "stage": "connection",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "uri",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "request_headers",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "request_body",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "response_headers",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "response_body",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "logging",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        }
+      ],
+      "messages": [],
+      "runtime": "ModSecurity v3.0.17 (Linux)",
+      "kind": "execution",
+      "load_return": 1,
+      "parser_error": "",
+      "http_code": 200,
+      "audit": "",
+      "debug": "[179760437370.517726] [] [4] Initializing transaction\n[179760437370.517726] [] [4] Transaction context created.\n[179760437370.517726] [] [4] Starting phase CONNECTION. (SecRules 0)\n[179760437370.517726] [] [9] This phase consists of 0 rule(s).\n[179760437370.517726] [] [4] Starting phase URI. (SecRules 0 + 1/2)\n[179760437370.517726] [/?patt=%28] [4] Adding request argument (GET): name \"patt\", value \"(\"\n[179760437370.517726] [/?patt=%28] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)\n[179760437370.517726] [/?patt=%28] [9] This phase consists of 0 rule(s).\n[179760437370.517726] [/?patt=%28] [9] Appending request body: 12 bytes. Limit set to: 0\n[179760437370.517726] [/?patt=%28] [4] Starting phase REQUEST_BODY. (SecRules 2)\n[179760437370.517726] [/?patt=%28] [4] Adding request argument (POST): name \"subject\", value \"wwww\"\n[179760437370.517726] [/?patt=%28] [9] This phase consists of 1 rule(s).\n[179760437370.517726] [/?patt=%28] [4] (Rule: 4001) Executing operator \"Rx\" with param \"(\" Was: \"\" against ARGS:subject.\n[179760437370.517726] [/?patt=%28] [9] Target value: \"wwww\" (Variable: ARGS:subject)\n[179760437370.517726] [/?patt=%28] [1] Error with regular expression: \"(\"\n[179760437370.517726] [/?patt=%28] [4] Rule returned 0.\n[179760437370.517726] [/?patt=%28] [9] Matched vars cleaned.\n[179760437370.517726] [/?patt=%28] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)\n[179760437370.517726] [/?patt=%28] [9] This phase consists of 0 rule(s).\n[179760437370.517726] [/?patt=%28] [9] Appending response body: 8 bytes. Limit set to: 0\n[179760437370.517726] [/?patt=%28] [4] Starting phase RESPONSE_BODY. (SecRules 4)\n[179760437370.517726] [/?patt=%28] [4] Response body is disabled, returning... 2\n[179760437370.517726] [/?patt=%28] [4] Starting phase LOGGING. (SecRules 5)\n[179760437370.517726] [/?patt=%28] [9] This phase consists of 0 rule(s).\n[179760437370.517726] [/?patt=%28] [8] Checking if this request is suitable to be saved as an audit log.\n[179760437370.517726] [/?patt=%28] [8] Checking if this request is relevant to be part of the audit logs.\n[179760437370.517726] [/?patt=%28] [5] Audit log engine was not set.\n[179760437370.517726] [/?patt=%28] [8] Request was relevant to be saved. Parts: 4430\n",
+      "error": ""
+    },
+    "rust": {
+      "kind": "stage_execution_error",
+      "attempted": "request_body",
+      "completed": [
+        {
+          "stage": "request_headers",
+          "result": "continue"
+        }
+      ],
+      "failed": "request_body:PCRE2: error compiling pattern at offset 20: missing closing parenthesis",
+      "skipped": [
+        "response_headers",
+        "response_body",
+        "logging"
+      ],
+      "diagnostic": "attempted=request_body;completed_hex=726571756573745f686561646572733d636f6e74696e7565;failed=request_body:PCRE2: error compiling pattern at offset 20: missing closing parenthesis;failure_origin=engine_phase;error_type=TransactionError::Regex;error_debug_hex=52656765782852656765784572726f72284572726f72207b206b696e643a20436f6d70696c652c20636f64653a203131342c206f66667365743a20536f6d65283230292c206d6573736167653a20226d697373696e6720636c6f73696e6720706172656e74686573697322207d2929;skipped=response_headers,response_body,logging",
+      "error_observation": {
+        "origin": "engine_phase",
+        "type": "TransactionError::Regex",
+        "debug": "Regex(RegexError(Error { kind: Compile, code: 114, offset: Some(20), message: \"missing closing parenthesis\" }))"
+      },
+      "debug": "[4] phase_started:1\n[4] phase_finished:1\n[4] phase_started:2\n",
+      "error": null,
+      "messages": [],
+      "message_classifications": []
+    },
+    "assertions": {
+      "native": "passed",
+      "rust": "held"
+    },
+    "comparison": {
+      "coverage": "incomplete_execution",
+      "outcome": "held",
+      "load_acceptance": "same",
+      "rust_execution_evidence": {
+        "termination": "typed_engine_error_observed",
+        "attempted": "request_body",
+        "completed": [
+          {
+            "stage": "request_headers",
+            "result": "continue"
+          }
+        ],
+        "continuation": "unobserved",
+        "skipped": [
+          "response_headers",
+          "response_body",
+          "logging"
+        ],
+        "error": {
+          "origin": "engine_phase",
+          "type": "TransactionError::Regex",
+          "debug": "Regex(RegexError(Error { kind: Compile, code: 114, offset: Some(20), message: \"missing closing parenthesis\" }))"
+        }
+      }
+    }
+  },
+  {
+    "run": "results.jsonl",
+    "case_id": "operator-rx.json#9",
+    "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+    "input": {
+      "rules": [
+        "SecRuleEngine On",
+        "SecRule ARGS:subject \"@rx %{ARGS:patt}\" \"id:4001,phase:2,pass\""
+      ],
+      "client": {
+        "ip": "200.249.12.31",
+        "port": 123
+      },
+      "server": {
+        "ip": "200.249.12.31",
+        "port": 80
+      },
+      "request": {
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ],
+          [
+            "User-Agent",
+            "curl/7.38.0"
+          ],
+          [
+            "Accept",
+            "*/*"
+          ],
+          [
+            "Content-Length",
+            "27"
+          ],
+          [
+            "Content-Type",
+            "application/x-www-form-urlencoded"
+          ]
+        ],
+        "uri": "/?patt=%28",
+        "method": "POST",
+        "body": [
+          "subject=wwww"
+        ]
+      },
+      "response": {
+        "headers": [
+          [
+            "Date",
+            "Mon, 13 Jul 2015 20:02:41 GMT"
+          ],
+          [
+            "Last-Modified",
+            "Sun, 26 Oct 2014 22:33:37 GMT"
+          ],
+          [
+            "Content-Type",
+            "text/html"
+          ],
+          [
+            "Content-Length",
+            "8"
+          ]
+        ],
+        "body": [
+          "no need."
+        ]
+      }
+    },
+    "native": {
+      "stages": [
+        {
+          "stage": "connection",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "uri",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "request_headers",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "request_body",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "response_headers",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "response_body",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        },
+        {
+          "stage": "logging",
+          "return": 1,
+          "status": 0,
+          "url": ""
+        }
+      ],
+      "messages": [],
+      "runtime": "ModSecurity v3.0.17 (Linux)",
+      "kind": "execution",
+      "load_return": 1,
+      "parser_error": "",
+      "http_code": 200,
+      "audit": "",
+      "debug": "[179760452693.770449] [] [4] Initializing transaction\n[179760452693.770449] [] [4] Transaction context created.\n[179760452693.770449] [] [4] Starting phase CONNECTION. (SecRules 0)\n[179760452693.770449] [] [9] This phase consists of 0 rule(s).\n[179760452693.770449] [] [4] Starting phase URI. (SecRules 0 + 1/2)\n[179760452693.770449] [/?patt=%28] [4] Adding request argument (GET): name \"patt\", value \"(\"\n[179760452693.770449] [/?patt=%28] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)\n[179760452693.770449] [/?patt=%28] [9] This phase consists of 0 rule(s).\n[179760452693.770449] [/?patt=%28] [9] Appending request body: 12 bytes. Limit set to: 0\n[179760452693.770449] [/?patt=%28] [4] Starting phase REQUEST_BODY. (SecRules 2)\n[179760452693.770449] [/?patt=%28] [4] Adding request argument (POST): name \"subject\", value \"wwww\"\n[179760452693.770449] [/?patt=%28] [9] This phase consists of 1 rule(s).\n[179760452693.770449] [/?patt=%28] [4] (Rule: 4001) Executing operator \"Rx\" with param \"(\" Was: \"\" against ARGS:subject.\n[179760452693.770449] [/?patt=%28] [9] Target value: \"wwww\" (Variable: ARGS:subject)\n[179760452693.770449] [/?patt=%28] [1] Error with regular expression: \"(\"\n[179760452693.770449] [/?patt=%28] [4] Rule returned 0.\n[179760452693.770449] [/?patt=%28] [9] Matched vars cleaned.\n[179760452693.770449] [/?patt=%28] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)\n[179760452693.770449] [/?patt=%28] [9] This phase consists of 0 rule(s).\n[179760452693.770449] [/?patt=%28] [9] Appending response body: 8 bytes. Limit set to: 0\n[179760452693.770449] [/?patt=%28] [4] Starting phase RESPONSE_BODY. (SecRules 4)\n[179760452693.770449] [/?patt=%28] [4] Response body is disabled, returning... 2\n[179760452693.770449] [/?patt=%28] [4] Starting phase LOGGING. (SecRules 5)\n[179760452693.770449] [/?patt=%28] [9] This phase consists of 0 rule(s).\n[179760452693.770449] [/?patt=%28] [8] Checking if this request is suitable to be saved as an audit log.\n[179760452693.770449] [/?patt=%28] [8] Checking if this request is relevant to be part of the audit logs.\n[179760452693.770449] [/?patt=%28] [5] Audit log engine was not set.\n[179760452693.770449] [/?patt=%28] [8] Request was relevant to be saved. Parts: 4430\n",
+      "error": ""
+    },
+    "rust": {
+      "kind": "acceptance",
+      "stages": [
+        {
+          "stage": "request_headers",
+          "result": "continue"
+        },
+        {
+          "stage": "request_body",
+          "result": "continue"
+        },
+        {
+          "stage": "response_headers",
+          "result": "continue"
+        },
+        {
+          "stage": "response_body",
+          "result": "continue"
+        },
+        {
+          "stage": "logging",
+          "result": "continue"
+        }
+      ],
+      "debug": "[4] phase_started:1\n[4] phase_finished:1\n[4] phase_started:2\n[4] rule_result:phase:2:rule:4001: Rule returned 0.\n[4] rule_evaluated:phase:2:rule:4001:matched:false\n[5] Audit log engine was not set.\n",
+      "error": null,
+      "messages": [],
+      "message_classifications": [],
+      "http_code": 200
+    },
+    "assertions": {
+      "native": "passed",
+      "rust": "failed"
+    },
+    "comparison": {
+      "load_acceptance": "same",
+      "phase_interventions": "same",
+      "http_status": "same",
+      "ordinary_retained_message_phase_ids_and_payloads": "same",
+      "ordinary_message_mapping": "public_effective_decision_and_full_record_phase_association",
+      "classified_retained_messages": "same",
+      "native_phase_returns": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+      "coverage": "partial",
+      "uncompared": [
+        "complete debug/error/audit semantics",
+        "captures and collections not exposed to later rules or host",
+        "severity/version/revision metadata and disruptive message records",
+        "connection/URI separate return values"
+      ]
+    }
+  }
+]

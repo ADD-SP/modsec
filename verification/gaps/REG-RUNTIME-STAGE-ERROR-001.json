@@ -1,0 +1,35 @@
+{
+  "id": "REG-RUNTIME-STAGE-ERROR-001",
+  "category": "runtime_semantic_difference",
+  "status": "partially_fixed_pending_independent_recheck",
+  "scope": "Dynamically expanded @rx and @rxGlobal operands whose expanded pattern fails PCRE compilation; original REG phase execution observations.",
+  "found_on": "9419df14c62b5433df9147227a55cc1d7c428857",
+  "original_evidence": {
+    "artifact_id": "7a3ae3ff-8acb-4210-b879-4f020610e084",
+    "artifact_sha256": "3febcee3782b833d37e09e78436201e3b92f00772e3ca7f66e05f828e77d72ca",
+    "record": "reg-pairs/results.jsonl",
+    "record_count": 780,
+    "rust_stage_execution_errors": 15,
+    "stage_and_type_counts": {
+      "request_headers/TransactionError::Regex": 4,
+      "request_body/TransactionError::Regex": 4,
+      "request_body/TransactionError::State": 7
+    }
+  },
+  "confirmed_case": {
+    "id": "operator-rx.json#9",
+    "stage": "request_body",
+    "rust_error": "TransactionError::Regex: PCRE2 compile error code 114 at offset 20 (missing closing parenthesis)",
+    "native_observation": "v3.0.17 completed all seven stages; HTTP 200",
+    "evidence": "verification/modsecurity-regression/evidence/T3033/operator-rx-case.json"
+  },
+  "root_cause": "A PCRE compile failure while compiling a transaction-expanded operator pattern propagated as a fatal phase error, aborting later stages. The native reference completes this benign rule evaluation and continues the phase.",
+  "fix": {
+    "sha": "c3bddcbf97f4f02b9920135385687b2f23cb1c83",
+    "behavior": "Only a compile-kind error from dynamic operator pattern compilation yields no match; later rules and phases continue. Other regex failures remain structured errors.",
+    "permanent_regression": "crates/modsec/tests/phase1.rs::malformed_expanded_regex_does_not_abort_phase_execution",
+    "bounded_recheck": "46 paired cases across operator-rx.json, operator-rxGlobal.json, variable-MULTIPART_STRICT_ERROR.json, and variable-XML.json; zero Rust stage_execution_error after fix. Overall original assertion exit remains 1 and is not claimed fixed."
+  },
+  "residual": "The other 14 stage errors from the earlier artifact were not asserted fixed by this change; multipart/XML runtime failures and remaining original fixture mismatches need case-specific investigation. Independent recheck is pending. Do not close this record.",
+  "reproduction": "See verification/modsecurity-regression/evidence/T3033/REPORT.md for exact commands, source/runtime scope, actuals, verification and limits."
+}

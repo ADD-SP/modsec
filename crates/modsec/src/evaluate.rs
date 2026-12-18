@@ -304,7 +304,13 @@ fn match_regex_operand(
         match_regex_operator(operator, compiled, subject)?
     } else {
         let pattern = String::from_utf8_lossy(expanded);
-        let regex = compiled.with_pattern(&pattern)?;
+        let regex = match compiled.with_pattern(&pattern) {
+            Ok(regex) => regex,
+            // ModSecurity treats a transaction-expanded invalid @rx operand
+            // as a rule non-match; it must not abort the remaining phase.
+            Err(error) if error.is_compile_error() => return Ok(None),
+            Err(error) => return Err(error.into()),
+        };
         match_regex_operator(operator, &regex, subject)?
     };
     // Native verification operators publish TX.0 during successful checksum

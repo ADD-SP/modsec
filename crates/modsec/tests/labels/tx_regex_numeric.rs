@@ -239,12 +239,20 @@ fn dynamic_regex_operand_uses_transaction_pattern_and_preserves_literal_control(
 }
 
 #[test]
-fn malformed_expanded_regex_is_a_runtime_error() {
+fn malformed_expanded_regex_is_a_nonmatch_and_execution_continues() {
     let rules = Engine
-        .load("SecRuleEngine On\nSecAction \"id:9245,phase:1,pass,nolog,setvar:TX.pattern=[,setvar:TX.label=apple\"\nSecRule TX:label \"@rx %{TX.pattern}\" \"id:9246,phase:1,deny,status:403\"\n")
+        .load("SecRuleEngine On\nSecAction \"id:9245,phase:1,pass,nolog,setvar:TX.pattern=[,setvar:TX.label=apple\"\nSecRule TX:label \"@rx %{TX.pattern}\" \"id:9246,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9247,phase:1,deny,status:418\"\n")
         .unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
-    assert!(tx.process_request_headers().is_err());
+    // Native v3 treats a malformed dynamically expanded PCRE as a non-match;
+    // execution continues to later rules rather than aborting the phase.
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 9247,
+        }
+    );
 }
 
 #[test]
