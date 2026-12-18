@@ -1,7 +1,7 @@
 {
   "id": "CTL-REQUEST-BODY-ACCESS-001",
   "category": "missing_functionality",
-  "status": "implemented_awaiting_independent_review",
+  "status": "closed",
   "task": "T-2967",
   "discovered_sha": "dec73c2b93e33a1a92050b6922a83998cacdfb9a",
   "implementation_sha": "2c61124b3fdee5a8a8bcc0b034110f76c1d4ab5b",
@@ -14,6 +14,12 @@
   "root_cause": "Missing ctl compiler action and transaction-local policy override",
   "regression": "crates/modsec/tests/request_body_contracts/access_control.rs",
   "evidence": "../T2967/README.md",
-  "independent_retest": null,
+  "independent_retest": {
+    "sha": "1ba1e3260f0199a04d83e922c5c8452991d1a428",
+    "native": "Unmodified /usr/local ModSecurity 3.0.17; pkg-config reports 3.0.17. Public-API helper accepted original.conf (load=2), reduced.conf (load=1), and its ordinary controls. On/Off POST phase-two message count=0; Off/On POST count=1; subsequent/fresh-transaction counts matched the helper matrix. Invalid values rejected.",
+    "rust": "cargo test -p modsec --test request_body_contracts access_control --offline --locked -- --nocapture: 3 passed; public API regression module covers conditional and unconditional controls, isolation, boundaries, and invalid/unimplemented controls.",
+    "raw_artifact": "820f24b5-0cd9-4d99-8185-9908187fa177 (SHA-256 1884ae7c1c8aead1a8550b288256658c691b305a1b1dbebd577b7060fd975849)",
+    "limits": "Bounded ordinary phase-one transaction-local requestBodyAccess On/Off slice only; no processor-specific, later-phase, repeated-call, logging, or broad ctl compatibility claim."
+  },
   "remaining": "Independent review/Safety scope assessment and native verification; processor-specific/later-phase/repeated-call compatibility unclaimed"
 }
