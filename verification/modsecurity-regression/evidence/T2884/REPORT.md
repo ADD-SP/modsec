@@ -106,3 +106,23 @@ stdout/stderr, isolation and version manifests, plus affected/clean build logs
 and initial failing attempts. No executable from an external artifact was used.
 Reproduction commands are in `verification/resource-key-members/README.md`.
 English/Chinese user notes: `resource-key-members.md`, `resource-key-members.zh-CN.md`.
+
+## Final author check results
+
+Background job `job-0000000000005002` tested source
+`bc2f538fcdd3cd4474072f090d2245fe0036ef9e`; all five commands exited 0.
+Inherited Cargo flags were retained and Cargo checks used
+`CARGO_NET_OFFLINE=true`. This final update changes documentation only.
+
+| Scope | Command | Outcome | Immutable log artifact |
+| --- | --- | --- | --- |
+| Workspace regressions, including §2.1 | `cargo test --workspace --locked --offline` | pass | `1f835818-326f-41be-90ed-b4537f992159` |
+| Workspace/all targets Clippy | `cargo clippy --workspace --all-targets --locked --offline -- -D warnings` | pass | `6f681d18-ca01-499b-b1a6-ca57f4c32586` |
+| Workspace formatting | `cargo +nightly fmt --all -- --check` | pass | `ee605619-d035-4793-9dae-5dbcc1c34b4b` |
+| Probe KATs/faults | `python3 -m unittest discover -s verification/resource-key-members -p 'test_*.py'` | 7 pass | `8ecd3045-6107-41a1-92b3-a00f228beb3e` |
+| Existing adapter regressions | `python3 -m unittest discover -s verification/modsecurity-regression -p 'test_*.py'` | 63 pass | `611074dc-4917-493c-abdd-ad4a6e8f0728` |
+
+Machine-readable exit status artifact:
+`9b8c47a9-a510-4bc5-b5a6-f6d6d5ddba8f`. The clean affected build is
+recorded separately above; the workspace job was a normal cached build/test
+environment, not a claim of another clean build.
