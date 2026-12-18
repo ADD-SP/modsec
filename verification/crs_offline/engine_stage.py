@@ -120,11 +120,17 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
             continue
         if predicate.endswith("_ids") and isinstance(value, list) and value and state == "supported":
             actual = assessment.get("stored_log_ids", {}).get(stage_index)
+            positive = predicate == "expect_ids"
+            # go-ftw's plural predicates describe the whole list: every
+            # expected ID must be present (and no forbidden ID may be present).
+            # Evaluating each member independently incorrectly passes a partly
+            # satisfied positive predicate.
+            all_matched = (isinstance(actual, list) and
+                           all(expected in actual for expected in value))
             for ordinal, expected in enumerate(value):
                 if complete and isinstance(actual, list):
-                    positive = predicate == "expect_ids"
                     matched = expected in actual
-                    passed = matched if positive else not matched
+                    passed = all_matched if positive else not matched
                     disposition = "passed" if passed else "failed"
                     reason = "matched complete original plural ID predicate" if matched else "ID absent from stage-local stored rule records"
                 else:
