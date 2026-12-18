@@ -23,9 +23,9 @@ CARGO_TARGET_DIR="$out/target" CFLAGS="${CFLAGS-} -fsanitize=address,undefined -
 # Show both bridge archives really have sanitizer instrumentation.
 find "$out/target/debug/build" -path '*/out/libmodsec_geo.a' -o -path '*/out/liblibinjection.a' | sort > "$out/archives.txt"
 while IFS= read -r archive; do
-    nm -u "$archive" > "$archive.symbols"
-    grep -E '__asan_|__ubsan_' "$archive.symbols" > "$archive.sanitizer-symbols"
-    cat "$archive.sanitizer-symbols"
+    nm -u "$archive" > "$out/$(basename "$archive").symbols"
+    grep -E '__asan_|__ubsan_' "$out/$(basename "$archive").symbols" > "$out/$(basename "$archive").sanitizer-symbols"
+    cat "$out/$(basename "$archive").sanitizer-symbols"
 done < "$out/archives.txt"
 binary=$(find "$out/target/debug" -type f -name 'request_body_contracts-*' -executable | head -1)
 test -n "$binary"
