@@ -1055,6 +1055,29 @@ fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value
             bytes: Cow::Borrowed(upload.file_name),
         })
         .collect();
+    if let Some(parameters) = request.multipart_filename_parameters() {
+        for parameter in parameters {
+            if !values.iter().any(|value| {
+                value
+                    .key
+                    .is_some_and(|key| key.eq_ignore_ascii_case(parameter.field_name))
+            }) {
+                values.push(Value {
+                    key: Some(parameter.field_name),
+                    bytes: Cow::Owned(parameter.filename.clone()),
+                });
+            }
+        }
+        for value in &mut values {
+            if let Some(parameter) = parameters.iter().rev().find(|parameter| {
+                parameter
+                    .field_name
+                    .eq_ignore_ascii_case(value.key.unwrap_or_default())
+            }) {
+                value.bytes = Cow::Owned(parameter.filename.clone());
+            }
+        }
+    }
     if parsed.is_some() {
         if wanted.is_some() {
             // Native equal_range/resolveFirst observes newest duplicate first;
@@ -1086,9 +1109,14 @@ fn filename_parameter_values<'a>(
         .unwrap_or(&[])
         .iter()
         .filter(|item| wanted.is_none_or(|key| key.eq_ignore_ascii_case(item.field_name)))
+        .filter(|item| charset || !item.language.is_empty())
         .map(|item| Value {
             key: Some(item.field_name),
-            bytes: Cow::Borrowed(if charset { item.charset } else { item.language }),
+            bytes: Cow::Borrowed(if charset {
+                &item.charset
+            } else {
+                &item.language
+            }),
         })
         .collect()
 }
