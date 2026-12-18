@@ -4339,6 +4339,18 @@ impl Engine {
                         };
                         continue;
                     }
+                    "SecDisableBackendCompression" => {
+                        // v3.0.17 accepts Off as a no-op. Its parser explicitly
+                        // rejects On as unsupported, so do not silently enable
+                        // a host behavior this engine cannot provide.
+                        if directive.body.trim().eq_ignore_ascii_case("Off") {
+                            continue;
+                        }
+                        return Err(LoadError::new(
+                            line,
+                            "SecDisableBackendCompression is not supported",
+                        ));
+                    }
                     "SecParseXmlIntoArgs" => {
                         parse_xml_into_args = match directive.body.trim() {
                             "Off" => request_body::XmlArgsMode::Off,
@@ -11911,6 +11923,22 @@ mod body_declaration_case_tests {
         let error = Engine.load("SecRequestBodyLimti 10\n").unwrap_err();
         assert_eq!(error.kind(), LoadErrorKind::Syntax);
         assert_eq!(error.line(), 1);
+    }
+
+    #[test]
+    fn backend_compression_matches_v3_off_support_boundary() {
+        assert!(Engine
+            .load("SecDisableBackendCompression Off\n")
+            .is_ok());
+        assert!(Engine
+            .load("sEcDiSaBlEbAcKeNdCoMpReSsIoN oFf\n")
+            .is_ok());
+        for value in ["On", "maybe", "Off extra"] {
+            let error = Engine
+                .load(&format!("SecDisableBackendCompression {value}\n"))
+                .expect_err("v3.0.17 rejects enabled and malformed forms");
+            assert_eq!(error.line(), 1);
+        }
     }
 }
 

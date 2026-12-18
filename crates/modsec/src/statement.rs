@@ -220,6 +220,7 @@ peg::parser! {
             "SecRuleRemoveById" /
             "SecRuleUpdateActionById" /
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
+            "SecDisableBackendCompression" /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / component_signature_keyword() /
             "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" / audit_log_format_keyword() /
