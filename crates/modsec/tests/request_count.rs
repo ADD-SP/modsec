@@ -2143,3 +2143,38 @@ fn combined_args_pattern_count_selects_matching_query_members() {
         assert!(tx.messages().is_empty());
     }
 }
+
+#[test]
+fn combined_args_single_pattern_count_retains_public_metadata() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS:/^fruit$/ \"@ge 0\" \"id:220133,phase:1,pass,log,msg:'single-combined-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.count=%{MATCHED_VAR}\"\n",
+            "SecRule TX:count \"@streq 1\" \"id:220134,phase:1,pass,log,msg:'single-count-readback'\"\n",
+        ))
+        .expect("single combined patterned count rules load");
+    let args = [
+        Argument {
+            name: b"other",
+            value: b"plum",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"apple",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [220133, 220134]
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("1;ARGS:regex(^fruit$)")
+    );
+    assert_eq!(
+        tx.readback(b"TX:count").unwrap().unwrap()[0].bytes.as_ref(),
+        b"1"
+    );
+}
