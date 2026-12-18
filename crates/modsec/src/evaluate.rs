@@ -298,16 +298,15 @@ fn match_regex_operand(
     original: &[u8],
     expanded: &[u8],
     subject: &[u8],
-    mut capture_state: Option<&mut TransactionState>,
+    state: &mut TransactionState,
+    publish_capture: bool,
 ) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
     let found = if original == expanded {
         match match_regex_operator(operator, compiled, subject) {
             Ok(found) => found,
             Err(TransactionError::Regex(error)) => {
                 if let Some(class) = error.failure_class() {
-                    if let Some(state) = capture_state.as_deref_mut() {
-                        state.record_pcre_failure(class);
-                    }
+                    state.record_pcre_failure(class);
                     return Ok(None);
                 }
                 return Err(TransactionError::Regex(error));
@@ -327,9 +326,7 @@ fn match_regex_operand(
             Ok(found) => found,
             Err(TransactionError::Regex(error)) => {
                 if let Some(class) = error.failure_class() {
-                    if let Some(state) = capture_state.as_deref_mut() {
-                        state.record_pcre_failure(class);
-                    }
+                    state.record_pcre_failure(class);
                     return Ok(None);
                 }
                 return Err(TransactionError::Regex(error));
@@ -341,7 +338,7 @@ fn match_regex_operand(
     // evaluation, before SecRule negation or chain success is considered.
     // Ordinary @rx keeps its existing rule-level capture policy.
     if compiled.is_verification()
-        && let Some(state) = capture_state
+        && publish_capture
         && let Some(ranges) = &found
         && let Some(Some(range)) = ranges.first()
     {
@@ -1698,7 +1695,8 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
-                                            Some(&mut *state),
+                                            &mut *state,
+                                            member_capture,
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture && yes && (chain_member || captures.is_none())
@@ -1812,7 +1810,8 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
-                                            Some(&mut *state),
+                                            &mut *state,
+                                            member_capture,
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture
@@ -1906,7 +1905,8 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
-                                            Some(&mut *state),
+                                            &mut *state,
+                                            member_capture,
                                         )?;
                                         let matched = found.is_some();
                                         if member_capture
@@ -2643,7 +2643,8 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 operator_parameter,
                                                 candidate,
-                                                Some(&mut *state),
+                                                &mut *state,
+                                            member_capture,
                                             )?;
                                             let matched = found.is_some();
                                             if member_capture && header_projection.is_some() {
@@ -3607,7 +3608,8 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 &rhs,
                                                 subject,
-                                                Some(&mut *state),
+                                                &mut *state,
+                                            member_capture,
                                             )?;
                                             let found_matches = found.is_some();
                                             if member_capture
@@ -3626,7 +3628,8 @@ pub(super) fn request_headers(
                                                     parameter.as_bytes(),
                                                     &rhs,
                                                     subject,
-                                                    Some(&mut *state),
+                                                    &mut *state,
+                                            member_capture,
                                                 )?
                                                 .is_some(),
                                                 *op_negated,
@@ -3843,7 +3846,8 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             &rhs,
                                             subject,
-                                            Some(&mut *state),
+                                            &mut *state,
+                                            member_capture,
                                         )?;
                                         regex_captures.is_some()
                                     }
@@ -3857,7 +3861,8 @@ pub(super) fn request_headers(
                                         parameter.as_bytes(),
                                         &rhs,
                                         subject,
-                                        Some(&mut *state),
+                                        &mut *state,
+                                        member_capture,
                                     )?
                                     .is_some(),
                                 };
@@ -4017,7 +4022,8 @@ pub(super) fn request_headers(
                                         parameter.as_bytes(),
                                         &rhs,
                                         &context.0,
-                                        Some(&mut *state),
+                                        &mut *state,
+                                        member_capture,
                                     )?;
                                     // Native publishes captures when the underlying regex
                                     // succeeds, even if condition negation rejects the rule.
@@ -4384,7 +4390,8 @@ pub(super) fn request_headers(
                                         parameter.as_bytes(),
                                         &rhs,
                                         transformed,
-                                        Some(&mut *state),
+                                        &mut *state,
+                                        member_capture,
                                     )?;
                                     let current = found.is_some();
                                     if member_capture && current {
@@ -4482,7 +4489,8 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     parameter.as_bytes(),
                                     value,
-                                    Some(&mut *state),
+                                    &mut *state,
+                                    member_capture,
                                 )?
                                 .is_some(),
                             },
@@ -4563,7 +4571,8 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     &rhs,
                                     value,
-                                    Some(&mut *state),
+                                    &mut *state,
+                                    member_capture,
                                 )?
                                 .is_some(),
                             },
