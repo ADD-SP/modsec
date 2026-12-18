@@ -83,17 +83,31 @@ fn immediate_deny_keeps_query_reason_without_warning_delivery() {
                 assert_eq!(context.phase, 1);
                 assert_eq!(
                     *trace.messages.lock().unwrap(),
-                    [(
-                        context.transaction_id,
-                        0,
-                        266601,
-                        if denied {
-                            RuleMessageDecision::Deny
-                        } else {
-                            RuleMessageDecision::Ordinary
-                        },
-                        denied.then_some(409)
-                    )]
+                    if denied {
+                        Vec::new()
+                    } else {
+                        vec![(
+                            context.transaction_id,
+                            0,
+                            266601,
+                            RuleMessageDecision::Ordinary,
+                            None,
+                        )]
+                    }
+                );
+                assert_eq!(tx.retained_messages().len(), 1);
+                assert_eq!(tx.retained_messages()[0].rule_id, 266601);
+                let (retained, visibility) = tx.message_visibility().next().unwrap();
+                assert_eq!(retained.rule_id, 266601);
+                assert_eq!(visibility.server_log, !denied);
+                assert!(visibility.audit_retained);
+                assert_eq!(
+                    context.decision,
+                    if denied {
+                        RuleMessageDecision::Deny
+                    } else {
+                        RuleMessageDecision::Ordinary
+                    }
                 );
                 let deliveries = trace.deliveries.lock().unwrap();
                 assert_eq!(deliveries.len(), usize::from(!denied));
@@ -151,12 +165,24 @@ fn immediate_deny_preserves_prior_occurrences_and_stops_following_rules() {
         .collect();
     assert_eq!(references, ["o0,4v17,4", "o0,5v28,5"]);
     let messages = trace.messages.lock().unwrap();
-    assert_eq!(messages.len(), 2);
-    for (index, record) in messages.iter().enumerate() {
-        assert_eq!(record.0, tx.message_contexts()[index].transaction_id);
-        assert_eq!(record.1, index);
-        assert_eq!(record.2, tx.messages()[index].rule_id);
-    }
+    assert_eq!(messages.len(), 1);
+    assert_eq!(messages[0].0, tx.message_contexts()[0].transaction_id);
+    assert_eq!(messages[0].1, 0);
+    assert_eq!(messages[0].2, 266600);
+    assert_eq!(
+        tx.retained_messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [266600, 266601]
+    );
+    assert_eq!(
+        tx.message_visibility()
+            .map(|(m, v)| (m.rule_id, v.server_log))
+            .collect::<Vec<_>>(),
+        [(266600, true), (266601, false)]
+    );
+    assert_eq!(tx.message_contexts()[1].decision, RuleMessageDecision::Deny);
     assert_eq!(trace.deliveries.lock().unwrap().len(), 1);
     assert_eq!(
         reference(trace.deliveries.lock().unwrap()[0].as_ref().unwrap()),
