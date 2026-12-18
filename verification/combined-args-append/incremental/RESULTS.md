@@ -43,3 +43,48 @@ are HELD. Prior workspace results remain attributed to their earlier revision.
 Independent incremental review and merge assessment are still required;
 prior approvals 6404401501/6404401754 cover unchanged repair scope only.
 The affected unsafe/FFI inventory remains empty as explained in BASELINE.md.
+
+## Shared macro integration results
+
+Tested integrated revision: `9c40edf73c5ebdd193cb2c5a798af5bb8ae826d1`.
+Actual main `0a7b7ffcf4ed33d18b02a5bb3edc210acf525a09` was merged cleanly;
+see BASELINE.md for actual file/semantic impact, especially #1318's shared
+setvar macro loop. The subsequent results-record commit is documentation only.
+
+Job `job-0000000000004788` completed with exit 0. Exact commands:
+`0e777dac-6913-44df-a8ce-1ae0458d4f92`; raw run log:
+`a9db047d-cee9-4c3d-bd82-73a017eafbc3`; public client sources, lockfile,
+compiled clients and raw paired output bundle:
+`56fa6723-df7e-4b50-ab3e-d2bcc1a99425` (SHA256
+`4e3e05eb4d5beaf39cda9130caafaa5da09b3198b13aacdddd9af5d467e62afe`).
+The committed inputs and clients were used unchanged; only ordinary offline
+query fixtures were selected. Native version 3.0.17 and official tarball hash
+were verified in the run log. Inherited Cargo settings were unchanged.
+
+- `cargo test -p modsec --test target_update --locked --offline`: 128 passed.
+- `cargo test -p modsec --test message_logging --test ordinary_macro_setvars --test phase1 --test request_fields --test request_count --locked --offline`:
+  respectively 282, 118, 114, 181, 171 passed, none failed/ignored. Includes
+  query_pattern_source_order, the new processor-error macro regression, and
+  section 2.1 transaction isolation.
+- `cargo +nightly fmt --all -- --check`: passed.
+- `cargo clippy -p modsec --all-targets --locked --offline -- -D warnings`:
+  passed.
+- Fresh native/Rust public-client LOAD/TX/CALL/KEEP/TXREAD/IDENTITY rows agree
+  for nine query configurations with eight transactions each and six disclosed
+  variants with sixteen each. No reference behavior was simulated.
+
+Clean=true exact-revision locked offline production build passed after local
+registry-only copying resolved the clean image's missing json-event-parser
+cache. Initial environment failure is retained, not counted as passing.
+No target artifacts or compiler cache were copied, and no external traffic
+was used. Registry archive SHA256:
+`8c8768d94995904035c1ab8d18e3ec6dacb616f24154b9461587f6da189dbece`.
+
+Body/form/phase-two remain HELD/open for T2754, not executed in this incremental
+run and not passed/completed/compatible. Broader chains/multiMatch, official,
+CRS, random, and a new workspace-wide run are HELD. Earlier wider results remain
+bound to their original revisions. Gap remains implemented/pending independent
+verification, not closed. No dependency or affected unsafe/FFI object changes;
+independent exact-head incremental reviews/merge assessment remain required.
+Clean build log: `af3bd66e-12fa-45d6-812b-9e2e007b1fe2`.
+Initial missing-cache log: `bff5d2c5-9ef1-46f5-9836-2f6147f78ebf`.
