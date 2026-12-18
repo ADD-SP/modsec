@@ -14,14 +14,18 @@ import adapt
 
 # This is a bounded admission grammar, not a sandbox for arbitrary SecLang.
 # No includes, file operators, hooks, persistent collections or body processors.
-VARIABLES = set('REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY'.split())
+VARIABLES = set('URLENCODED_ERROR REQBODY_PROCESSOR REQBODY_PROCESSOR_ERROR INBOUND_DATA_ERROR OUTBOUND_DATA_ERROR AUTH_TYPE REMOTE_HOST REMOTE_USER REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY'.split())
 OPERATORS = set('rx contains containsWord streq strmatch beginsWith endsWith within eq ge gt le lt pm unconditionalMatch'.lower().split())
 TRANSFORMS = set('none lowercase uppercase trim trimLeft trimRight length urlDecode urlDecodeUni urlEncode compressWhitespace removeWhitespace replaceComments removeNulls replaceNulls hexEncode hexDecode base64Encode base64Decode'.lower().split())
 
 
-def eligibility(case):
+def eligibility(case, http_version_token=None):
     probe = copy.deepcopy(case)
     probe['rules'] = []
+    if 'http_version' in probe.get('request', {}):
+        if http_version_token is None or not re.fullmatch(r'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?', http_version_token):
+            return 'http_version_lexical_token_not_staged'
+        del probe['request']['http_version']
     reason = execute.eligibility(probe)
     if reason:
         return reason
@@ -45,11 +49,19 @@ def eligibility(case):
             continue
         if re.fullmatch(r'SecResponseBodyMimeType [a-zA-Z0-9 /*.+-]+', rule, re.I):
             continue
-        m = re.fullmatch(r'SecRule ([A-Za-z0-9_!:&|.\-/]+) "([^"\\]*)" "([^"\\]*)"', rule, re.I)
-        a = re.fullmatch(r'Sec(?:Action|DefaultAction) "([^"\\]*)"', rule, re.I)
+        if re.fullmatch(r'Sec(?:Request|Response)BodyLimit(?:Action)? (?:[0-9]+|Reject|ProcessPartial)', rule, re.I):
+            continue
+        if re.fullmatch(r'SecMarker [A-Za-z0-9_-]+', rule, re.I):
+            continue
+        if re.fullmatch(r'SecRuleRemoveById [0-9 -]+', rule, re.I):
+            continue
+        if re.fullmatch(r'SecRuleRemoveBy(?:Msg|Tag) [A-Za-z0-9_-]+', rule, re.I):
+            continue
+        m = re.fullmatch(r'SecRule ([A-Za-z0-9_!:&|.\-/]+) "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)"', rule, re.I)
+        a = re.fullmatch(r'Sec(?:Action|DefaultAction) "((?:[^"\\]|\\.)*)"', rule, re.I)
         if m:
             for variable in m[1].split('|'):
-                if variable.lstrip('!&').split(':', 1)[0] not in VARIABLES:
+                if variable.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() not in VARIABLES:
                     return 'variable_outside_inert_subset'
             op = m[2].lstrip('!')
             if op.startswith('@') and op.split(' ', 1)[0][1:].lower() not in OPERATORS:
@@ -60,7 +72,12 @@ def eligibility(case):
         else:
             return 'rule_outside_paired_inert_subset'
         for action in re.split(r",(?=(?:[^']*'[^']*')*[^']*$)", actions):
-            if re.fullmatch(r'(?:id:[0-9]+|phase:(?:[1-5]|request|response|logging)|status:[1-5][0-9]{2}|pass|deny|block|allow(?::(?:phase|request))?|log|nolog|auditlog|noauditlog|capture|chain|multiMatch|skip:[0-9]+)', action, re.I):
+            action = action.strip()
+            if not action:
+                continue
+            if re.fullmatch(r"(?:id:[0-9'\-]+|phase:(?:[1-5]|request|response|logging)|status:[1-5][0-9]{2}|pass|deny|block|allow(?::(?:phase|request))?|log|nolog|auditlog|noauditlog|capture|chain|multiMatch|skip:[0-9]+|skipAfter:[A-Za-z0-9_-]+)", action, re.I):
+                continue
+            if re.fullmatch(r'ctl:(?:ruleEngine=(?:On|Off|DetectionOnly)|requestBodyAccess=(?:On|Off)|ruleRemoveById=[0-9-]+|ruleRemoveByTag=[A-Za-z0-9_-]+|ruleRemoveTargetById=[0-9-]+;[A-Za-z0-9_:.-]+|ruleRemoveTargetByTag=[A-Za-z0-9_-]+;[A-Za-z0-9_:.-]+)', action, re.I):
                 continue
             if action.lower().startswith('t:') and action[2:].lower() in TRANSFORMS:
                 continue
@@ -175,12 +192,14 @@ def comparison(native, rust):
 def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search):
     result = copy.deepcopy(record)
     result.update(actual={'status': 'held'}, assertion='held', held_reasons=[], sides={})
-    reason = eligibility(record['metadata'])
+    reason = eligibility(record['metadata'], record.get('request_http_version_token'))
     if reason:
         result['held_reasons'].append(reason)
         return result
     try:
         case = execute.prepared_case(record)
+        if record.get('request_http_version_token') is not None:
+            case['request']['http_version'] = record['request_http_version_token']
         frames = {'native': native_frame(case, record['source']), 'rust': execute.bridge.frame(case) + '\n'}
     except (ValueError, TypeError, KeyError, AttributeError) as error:
         result.update(fault='harness_fault', diagnostic=str(error))
