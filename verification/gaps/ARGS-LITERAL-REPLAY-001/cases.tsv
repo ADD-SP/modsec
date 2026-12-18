@@ -1,0 +1,10 @@
+distinct	/fruit?fruit=pear&fruit=peach
+reverse	/fruit?fruit=peach&fruit=pear
+duplicate	/fruit?fruit=pear&fruit=pear
+interleaved	/fruit?fruit=pear&berry=peach&fruit=peach
+mixed	/fruit?fruit=pear&fruit=plum&fruit=peach
+single	/fruit?fruit=pear
+miss	/fruit?fruit=plum
+empty	/fruit?fruit=
+absent	/fruit?berry=pear
+none	/fruit?

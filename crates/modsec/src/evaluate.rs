@@ -115,28 +115,38 @@ fn is_rule_logdata_selector(selector: &str) -> bool {
         .is_some_and(|(family, member)| family.eq_ignore_ascii_case("RULE") && member == "logdata")
 }
 
-fn group_bare_argument_candidates<'a>(
+// Resolve the complete query dictionary before filtering candidates. Distinct
+// names do not in general retain encounter order in the selected GNU policy.
+// Reuse the safe collection model on raw names (not ARGS_GET-prefixed labels),
+// including unmatched/excluded neighbors and every repeated physical field.
+// Occurrence queues preserve provenance without comparing argument values.
+fn order_bare_query_candidates<'a>(
     values: Vec<crate::variables::Value<'a>>,
+    request: &Request<'_>,
 ) -> Vec<crate::variables::Value<'a>> {
-    let mut names: Vec<&[u8]> = Vec::new();
-    for value in &values {
-        if let Some(name) = value.key
-            && !names.contains(&name)
-        {
-            names.push(name);
-        }
+    let arguments = request.query_arguments().unwrap_or(&[]);
+    let names = arguments.iter().map(|arg| arg.name).collect::<Vec<_>>();
+    let Some(order) = crate::variables::collection_indices(&names) else {
+        return values;
+    };
+    let mut ranks: std::collections::BTreeMap<&[u8], std::collections::VecDeque<usize>> =
+        std::collections::BTreeMap::new();
+    for (rank, index) in order.into_iter().enumerate() {
+        ranks.entry(names[index]).or_default().push_back(rank);
     }
-    let mut grouped = Vec::with_capacity(values.len());
-    for name in names {
-        grouped.extend(
-            values
-                .iter()
-                .filter(|value| value.key == Some(name))
-                .cloned(),
-        );
-    }
-    grouped.extend(values.into_iter().filter(|value| value.key.is_none()));
-    grouped
+    let mut ordered = values
+        .into_iter()
+        .map(|value| {
+            let rank = value
+                .key
+                .and_then(|name| ranks.get_mut(name))
+                .and_then(std::collections::VecDeque::pop_front)
+                .unwrap_or(usize::MAX);
+            (rank, value)
+        })
+        .collect::<Vec<_>>();
+    ordered.sort_by_key(|(rank, _)| *rank);
+    ordered.into_iter().map(|(_, value)| value).collect()
 }
 
 pub(super) struct EvaluationStage<'a> {
@@ -481,6 +491,16 @@ impl<'a> RuleDebugTrace<'a> {
             ),
         );
     }
+
+    fn unconditional_started(&mut self, id: u64) {
+        self.emit(
+            4,
+            &format!(
+                "rule_execution_started:phase:{}:rule:{id}:kind:unconditional",
+                self.phase
+            ),
+        );
+    }
 }
 
 pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
@@ -787,6 +807,9 @@ pub(super) fn request_headers(
     }) {
         if let Some(trace) = rule_outcomes.as_deref_mut() {
             trace.before_rule(index, phase);
+            if matches!(rule.condition, RuleCondition::Always) {
+                trace.unconditional_started(rule.id);
+            }
         }
         // Plural textual macro context is per top-level rule, unlike the
         // transaction's retained singular MATCHED_VAR state.
@@ -1840,14 +1863,13 @@ pub(super) fn request_headers(
                                 {
                                     values.reverse();
                                 }
-                                // v3.0.17's bare query collection evaluator groups
-                                // repeated names at the first occurrence of each
-                                // name, while preserving values within each group.
+                                // v3.0.17 resolves the whole bare query dictionary,
+                                // not merely first-seen distinct-name groups.
                                 // Keep this projection local to rule evaluation: the
                                 // request's stored arguments and host readback remain
                                 // in their original order.
                                 let values = if selector.eq_ignore_ascii_case("ARGS_GET") {
-                                    group_bare_argument_candidates(values)
+                                    order_bare_query_candidates(values, request)
                                 } else {
                                     values
                                 };
@@ -4529,6 +4551,21 @@ pub(super) fn request_headers(
                                 })
                             })
                     );
+                // A literal combined query lookup traverses duplicate occurrences
+                // in reverse for ordinary TX actions. Do not reverse matched_values:
+                // singular context, references and occurrence metadata have their
+                // own projections. Patterns and bare collections are distinct.
+                let reverse_literal_combined_query_effects = !rule.multi_match
+                    && !has_target_updates
+                    && phase == 1
+                    && request.form_arguments().is_none()
+                    && matches!(
+                        &rule.condition,
+                        RuleCondition::RequestVariables { selectors, negated: false, .. }
+                            if selectors.len() == 1 && selectors[0].split_once(':')
+                                .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS")
+                                    && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))
+                    );
                 let form_value_pattern_effects =
                     !is_chain && !rule.multi_match && form_value_pattern(&rule.condition);
                 let replay_query = !is_chain
@@ -4611,7 +4648,9 @@ pub(super) fn request_headers(
                                     .into_iter()
                                     .map(|index| (index, &matched_values[index]))
                                     .collect();
-                        } else if reverse_named_argument_effects {
+                        } else if reverse_named_argument_effects
+                            || reverse_literal_combined_query_effects
+                        {
                             candidate_contexts.reverse();
                         } else if bare_named_argument_effects
                             || pattern_named_argument_effects
