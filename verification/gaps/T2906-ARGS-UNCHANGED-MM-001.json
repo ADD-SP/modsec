@@ -1,0 +1,35 @@
+{
+  "id": "T2906-ARGS-UNCHANGED-MM-001",
+  "category": "semantic difference",
+  "status": "OPEN: author repair; independent verification pending",
+  "task": "T-2917",
+  "discovered_sha": "72a6711b58d7353cdafdbf7d7ab3dac61b101c69",
+  "reproduced_sha": "e004aee19701ef9de863d23c588474fc4e8ffa43",
+  "scope": "Unapplied transformation rounds in generic value/name selector multiMatch evaluation",
+  "minimal_rule": "SecRuleEngine On\nSecRule ARGS:cedar \"@rx .+\" \"id:290631,phase:1,pass,log,multiMatch,t:lowercase,setvar:tx.hits=+1,msg:'round',logdata:'%{TX.hits}|%{MATCHED_VAR}'\"\n",
+  "request": {
+    "method": "POST",
+    "uri": "/grove?cedar=maple",
+    "body": ""
+  },
+  "native": "one callback/retained round: 1|maple; no intervention; five successful phases",
+  "rust_before": "two callback/retained rounds: 1|maple, 2|maple; TX:hits=2; no intervention; five successful phases",
+  "rust_after": "one callback/retained round: 1|maple; matches native in author paired replay",
+  "root_cause": "Unconditionally emitted transformation results and incomplete selector-specific dedup, instead of transformation application-aware emission before operator evaluation.",
+  "repair_checkpoint": "bab33b8af48918f940fc10cbf70dc2344aae3390",
+  "integrated_checkpoint": "63dd2864990c3f8f0840ed1804c9c996ce5d0a98",
+  "evidence": "../value-transformation-rounds/REPORT.md",
+  "paired_archive": "162112b0-1c50-43c8-a3a7-628eeb9258e4",
+  "regression": "request_fields::value_transformation_rounds (151 matching snapshots; residuals retained separately)",
+  "remaining": [
+    "Independent current-head review and \u00a76.4 evidence",
+    "Independent merged-main verification before closure",
+    "Five existing selected value multiMatch query/body visitation-order residuals preserved in ../value-transformation-rounds/residuals/",
+    "Specialized scalar, TX and count paths not repaired by this task",
+    "Known bare ARGS_GET phase-2 multiMatch name-label gap distinct"
+  ],
+  "related": [
+    "T2782-ADJACENT-OBSERVATIONS.md"
+  ],
+  "closure": "OPEN; author evidence does not close this Gap."
+}
