@@ -21,6 +21,7 @@ from explicit_execution import execute
 from engine_stage import assess_stage_output, encode_stage_records
 from host_response import plan_stages
 from stored_observations import ObservationError, parse_stored_snapshots
+from source_provenance import inspect as inspect_source_provenance
 
 
 INVENTORY_SHA256 = "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391"
@@ -447,6 +448,11 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                          "dispatch": "executed_but_observation_unavailable",
                          "holds": detail["hold_reasons"] + ["complete stored-channel trace unavailable"]}
                         for detail in details]
+    try:
+        source_provenance = inspect_source_provenance(source_root)
+    except (OSError, ValueError) as error:
+        source_provenance = {"status": "held_source_unavailable", "reason": str(error),
+                             "authorized_path": str(source_root)}
     result = {"schema": "crs-original-stage-pair/1",
         "manifest": {"path": str(manifest_path), "sha256": hashlib.sha256(manifest_bytes).hexdigest(),
                      "expected_sha256": INVENTORY_SHA256},
@@ -474,8 +480,9 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                                                           for row in observations),
         "fully_observed_original_stage_count": sum(row.get("evidence_complete") is True
                                                    for row in observations),
-        "source_provenance": {"declared_commit": "af4996c059bb1bdfc269f685b5c816d33027f242",
-            "status": "held", "reason": "installed source tree has no .git or pinned CRS archive; profile and SHA256SUMS corroborate but do not bind tree to commit"},
+        "source_provenance": source_provenance,
+        "source_identity": {"path": source_path, "sha256": test["identity"]["sha256"],
+                            "ordinal": ordinal, "stage_count": len(test["stages"])},
         "pair_report": pair}
     report_path = output / "original-stage-pair.json"
     report_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
