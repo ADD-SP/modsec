@@ -12,6 +12,8 @@ mod resource_binding_action;
 mod resource_selector;
 #[path = "collection_state/resource_transaction_binding.rs"]
 mod resource_transaction_binding;
+#[path = "collection_state/rule_msg_ip.rs"]
+mod rule_msg_ip;
 #[path = "collection_state/setrsc.rs"]
 mod setrsc;
 #[path = "collection_state/web_app_id.rs"]

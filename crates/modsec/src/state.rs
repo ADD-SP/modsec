@@ -2006,6 +2006,28 @@ impl TransactionState {
         }
     }
 
+    /// Expand a persistent IP operand using native runtime-string boundaries
+    /// and the effective metadata of the executing rule. Expanded bytes are
+    /// data, never a new template (including the optional closing percent).
+    pub(crate) fn expand_ip_assignment_value(
+        &self,
+        input: &[u8],
+        matched: MatchedContext<'_>,
+        request: &crate::Request<'_>,
+        macro_context: AssignmentMacroContext<'_>,
+    ) -> Result<Vec<u8>, StateError> {
+        crate::retained_text::expand(input, |token| {
+            self.expand_bytes_with_rule_revision(
+                token,
+                matched,
+                Some(request.method()),
+                Some(request),
+                macro_context,
+                false,
+            )
+        })
+    }
+
     fn expand_bytes_with_rule_revision(
         &self,
         input: &[u8],
