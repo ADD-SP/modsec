@@ -44,3 +44,29 @@ fn quoted_operator_and_incomplete_controls() {
         );
     }
 }
+
+#[test]
+fn adjacent_quoted_operator_and_actions_load_and_execute() {
+    // Official variable-MULTIPART_FILENAME_CHARSET regression uses this
+    // lexical boundary: two complete quoted arguments with no intervening WS.
+    let adjacent = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"\"id:71004,phase:1,pass,log,msg:'fruit adjacent'\"\n";
+    let rules = Engine
+        .load(adjacent)
+        .expect("native accepts adjacent quoted arguments");
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/fruit"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 71004);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit adjacent"));
+
+    // Adjacency must not turn malformed or incomplete envelopes into valid
+    // argument boundaries.
+    for bad in [
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"junk\"id:71004,phase:1,pass,log\"\n",
+    ] {
+        assert!(
+            Engine.load(bad).is_err(),
+            "accepted malformed arguments: {bad}"
+        );
+    }
+}
