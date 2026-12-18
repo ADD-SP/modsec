@@ -56,7 +56,7 @@ The requested full paired boundary/error matrix (arrays, duplicate names, multip
 
 ## Limits
 
-This is a narrow public-API comparison for one query name/value, one top-level JSON key and one nested JSON scalar. It does not establish behavior for arrays, duplicate/empty keys, arbitrary nesting, malformed JSON, or all selector spellings. Preserve the gap as open until the native selector behavior and any compatible Rust resolution are independently confirmed. The current observations do establish a Rust/native difference for the tested JSON named selector cases, with native aggregate controls and a successful Rust named-selector result.
+This is a narrow public-API comparison for one query name/value, one top-level JSON key and one nested JSON scalar. It does not establish behavior for arrays, duplicate/empty keys, arbitrary nesting, malformed JSON, or all selector spellings. Keep the broader gap open: only the tested scalar selector behavior is resolved; the listed array, duplicate/empty-key, arbitrary-depth, malformed-JSON, and other selector cases remain untested. Historical (superseded) interpretation: the then-current observations were mistakenly read as establishing a Rust/native difference for the tested JSON named-selector cases. The corrected paired scalar-selector evidence below establishes agreement for those cases, not a difference.
 
 ## Reconciliation: tested scalar selectors (2026-12-18)
 
@@ -64,4 +64,4 @@ This is a narrow public-API comparison for one query name/value, one top-level J
 
 The fresh native command and summarized raw outcomes are recorded above; Rust command: `cargo test -p modsec --test request_count arguments::args_names_json_probe --locked` (passed). Additional Rust body contract check: `cargo test -p modsec --test request_body_contracts --locked` (47 passed). The evidence available in this record preserves native output as text, not a separate raw-output artifact.
 
-Limits remain explicit: no fresh paired tests for arrays, duplicate JSON names, deeper nesting beyond `grove.plum`, non-JSON content, missing body field, or empty body. No conclusion is made for those cases or for broader JSON compatibility. The earlier “Limits” section's statement that a difference is established is superseded by this status correction.
+Limits remain explicit: no fresh paired tests for arrays, duplicate JSON names, deeper nesting beyond `grove.plum`, non-JSON content, missing body field, or empty body. No conclusion is made for those cases or for broader JSON compatibility. The historical wording in the “Limits” section explicitly records the mistaken past interpretation; it is not the operative conclusion.
