@@ -11013,10 +11013,9 @@ mod secaction_numeric_framing_tests {
 
     #[test]
     fn invalid_bare_numeric_operand_reports_secaction_load_error() {
-        // This is an error path after the changed SecAction framing branch has
-        // recognized accuracy:7 and absorbed the action-looking suffix. The
-        // independently malformed action remains a load error rather than
-        // being hidden by the free-text operand framing.
+        // An unrelated unsupported action before the numeric operand remains
+        // an error. This is a general rejection control, not a discriminator
+        // for the numeric framing change.
         let error = Engine
             .load("SecRuleEngine On\nSecAction \"id:265102,phase:1,pass,not-an-action,accuracy:7,nolog\"\n")
             .unwrap_err();
@@ -11024,6 +11023,52 @@ mod secaction_numeric_framing_tests {
         assert_eq!(error.line(), 2);
         assert!(error.to_string().contains("not-an-action"));
         assert!(error.action_list_cause().is_none());
+    }
+
+    #[test]
+    fn numeric_framing_reports_operand_error_not_swallowed_suffix_syntax() {
+        for (field, value) in [("accuracy", "2147483648"), ("maturity", "-2147483649")] {
+            let action = format!("SecAction \"id:265105,phase:1,pass,{field}:{value},id:\"");
+            // Prove initial statement recognition succeeds and the modified
+            // branch has a boundary. The incomplete id belongs to the native
+            // numeric operand, not to the lowered action list.
+            let parsed = super::statement::parse_action(&action).unwrap();
+            let actions = parsed.actions.trim_matches('"');
+            let end = super::action_list::terminal_numeric_end(actions).unwrap();
+            assert!(!actions[end..].contains('\''));
+            assert!(super::action_list::parse(actions).is_err());
+            assert!(super::action_list::parse(&actions[..end]).is_ok());
+
+            let error = Engine
+                .load(&format!("SecRuleEngine On\n{action}\n"))
+                .unwrap_err();
+            assert_eq!(error.kind(), super::LoadErrorKind::Syntax);
+            assert_eq!(error.line(), 2);
+            assert!(error.action_list_cause().is_none());
+            assert!(error.rule_id_cause().is_none());
+            assert_eq!(error.to_string(), format!("line 2: invalid {field}"));
+        }
+    }
+
+    #[test]
+    fn numeric_framing_consumes_invalid_id_suffix_but_retains_numeric_boundary() {
+        for (field, value) in [("accuracy", "2147483647"), ("maturity", "-2147483648")] {
+            let source = format!(
+                "SecRuleEngine On\nSecAction \"id:265106,phase:1,pass,msg:'pear',{field}:{value},id:pear\"\n"
+            );
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages().len(), 1);
+            let message = &tx.messages()[0];
+            assert_eq!(message.rule_id, 265106);
+            assert_eq!(message.message.as_deref(), Some("pear"));
+            if field == "accuracy" {
+                assert_eq!(message.accuracy, Some(i32::MAX));
+            } else {
+                assert_eq!(message.maturity, Some(i32::MIN));
+            }
+        }
     }
 }
 
