@@ -1,5 +1,8 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[path = "load_selector_compat.rs"]
+mod load_selector_compat;
+
 #[test]
 fn section_2_1_get_post_get_ruleset_is_transaction_local() {
     let rules = Engine
