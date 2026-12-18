@@ -41,6 +41,76 @@ fn run_ftw_host(input: &str) -> std::process::Output {
     child.wait_with_output().expect("FTW stage bridge exits")
 }
 
+fn run_file_profile(root: &std::path::Path, input: &str) -> std::process::Output {
+    let binary = std::env::var_os("CARGO_BIN_EXE_modsec-unit-replay")
+        .or_else(|| std::env::var_os("CARGO_BIN_EXE_modsec_unit_replay"))
+        .expect("Cargo supplies the stage-bridge binary path");
+    let mut child = Command::new(binary)
+        .args(["--stage", "--file-profile"])
+        .arg(root)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("file-profile stage bridge starts");
+    child
+        .stdin
+        .take()
+        .expect("stdin exists")
+        .write_all(input.as_bytes())
+        .unwrap();
+    child
+        .wait_with_output()
+        .expect("file-profile stage bridge exits")
+}
+
+#[test]
+fn file_profile_stage_loads_geo_database_and_evaluates_real_rules() {
+    let root = std::env::temp_dir().join(format!("modsec-profile-kat-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let database = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../crates/modsec/tests/fixtures/geo-city.mmdb");
+    let profile = format!(
+        "SecRuleEngine On\nSecGeoLookupDb {}\nSecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:73061,phase:1,pass\"\nSecRule GEO:CITY \"@streq Recife\" \"id:73062,phase:1,pass\"\nSecRule REQUEST_HEADERS:X-Private \"!@geoLookup\" \"id:73065,phase:1,pass\"\nSecRule REQUEST_HEADERS:X-Synthetic \"!@detectSQLi\" \"id:73063,phase:1,pass\"\nSecRule REQUEST_HEADERS:X-Synthetic \"!@detectXSS\" \"id:73064,phase:1,pass\"\n",
+        database.display()
+    );
+    std::fs::write(root.join("profile.conf"), profile).unwrap();
+    let input = "STAGE\tgeo\t474554\t2f\t485454502f312e31\nHEADER\tgeo\t582d41646472657373\t3230302e3234392e31322e3331\nHEADER\tgeo\t582d50726976617465\t31302e32332e34322e35\nHEADER\tgeo\t582d53796e746865746963\t68656c6c6f\n";
+    let output = run_file_profile(&root.join("profile.conf"), input);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("LOAD\tok\t1"), "{stdout}");
+    assert!(
+        stdout.contains("STAGE\tgeo\tHEADERS\tContinue\t73061,73062,73065,73063,73064"),
+        "{stdout}"
+    );
+    assert!(stdout.contains("SOURCE\t0\t"), "{stdout}");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn file_profile_stage_reports_invalid_geo_configuration_as_load_failure() {
+    let root = std::env::temp_dir().join(format!("modsec-profile-invalid-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(
+        root.join("profile.conf"),
+        "SecRuleEngine On\nSecGeoLookupDb missing.mmdb\n",
+    )
+    .unwrap();
+    let output = run_file_profile(&root.join("profile.conf"), "STAGE\tno-run\t474554\t2f\t\n");
+    assert!(!output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("LOAD\terror\t"), "{stdout}");
+    assert!(!stdout.contains("STAGE\tno-run\tHEADERS"), "{stdout}");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
 #[test]
 fn ftw_host_policy_processes_empty_request_body_when_connector_does() {
     let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:73041,phase:2,pass,log,msg:'empty-body-host'\"\n";
