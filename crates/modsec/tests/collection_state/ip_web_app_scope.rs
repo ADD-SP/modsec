@@ -75,6 +75,8 @@ fn empty_id_keeps_legacy_storage_and_scoped_operations_persist_and_expire() {
         "SecRule &IP:count \"@eq 1\" \"id:281021,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
     )).unwrap();
     assert_eq!(transaction(&rules, "GET"), vec!["IP:count=1"]);
+    // A new transaction against the same compiled rules observes persisted IP state.
+    assert_eq!(transaction(&rules, "GET"), vec!["IP:count=1"]);
     assert_eq!(
         rules
             .collections()
