@@ -5,7 +5,7 @@
   "scope": "REMOTE_USER variable resolution",
   "discovered_sha": "4e5526a977e8348b2e1430319cc6048821a04636",
   "expected": "Match the observable REMOTE_USER behavior of pristine ModSecurity v3.0.17 for allowed, non-credential metadata inputs.",
-  "actual": "No production resolution or populated-value behavior is implemented or claimed. Prior worker's benign native public-API probe loaded with no headers and with an unrelated header (load=1), but both cases emitted zero rule messages; this did not distinguish absent value from empty or unsupported observation and is inconclusive.",
+  "actual": "Native accepts the rule (load=1); for both retained benign cases\u2014no request header and an unrelated X-Ordinary header\u2014the request-header phase produced no intervention (status=0), no rule-message records, and no rule 1001 match. Rust rejects the same rule at load with 'remote-user.conf: line 2: unsupported variable'; therefore no Rust transaction results exist and these are not equivalent paired executions.",
   "source": {
     "version": "ModSecurity v3.0.17",
     "path": "/opt/modsecurity-3.0.17/src/variables/remote_user.cc",
@@ -13,12 +13,41 @@
     "behavior": "REMOTE_USER resolves the authorization request header, accepts only a Basic prefix, base64-decodes it, and assigns the bytes before the first colon. No separate host identity setter is present in this implementation."
   },
   "evidence": {
-    "paired_probe": "Prior worker native observation only; exact command and raw outputs were not retained, so it is not accepted as a reproducible paired result.",
+    "native_absence_probe": {
+      "artifact": "b621a2d6-de73-4d59-8aed-a64c79249168",
+      "source": "Native C++ program using ModSecurity, RulesSet, Transaction and rule_message headers; pristine installed /usr/local library (runtime version not independently confirmed).",
+      "rule": "SecRuleEngine On; SecRule REMOTE_USER \"@streq x\" \"id:1001,phase:1,deny,status:403,log,msg:'remote user matched',logdata:'remote user data'\"",
+      "command": "c++ -std=c++17 -I/usr/local/include /tmp/remote_user_probe.cpp -L/usr/local/lib -lmodsecurity -Wl,-rpath,/usr/local/lib -o /tmp/remote_user_probe && /tmp/remote_user_probe",
+      "observations": [
+        {
+          "case": "no-header",
+          "load": 1,
+          "intervention": 0,
+          "status": 0,
+          "records": 0
+        },
+        {
+          "case": "unrelated-header (X-Ordinary: value)",
+          "load": 1,
+          "intervention": 0,
+          "status": 0,
+          "records": 0
+        }
+      ],
+      "meaning": "For these inputs only: no intervention, no rule match/message; not a comprehensive absent-versus-empty semantic characterization."
+    },
+    "rust_load_probe": {
+      "artifact": "b621a2d6-de73-4d59-8aed-a64c79249168",
+      "command": "mkdir -p crates/modsec/examples; cp /tmp/remote_user_probe.rs crates/modsec/examples/remote_user_probe.rs; cargo run -p modsec --example remote_user_probe; remove temporary example",
+      "result": "load rejected: remote-user.conf: line 2: unsupported variable",
+      "meaning": "No Rust transaction was formed; no paired transaction comparison is possible."
+    },
     "limitations": [
-      "No retained Rust public-API observation was available for comparison.",
-      "No populated REMOTE_USER cases were tested or are permitted under this assignment's no-credential constraint.",
-      "No reliable production semantics have been established for absent, empty, or unrelated-header cases."
+      "Native runtime/package version was not independently confirmed.",
+      "Empty Authorization and populated/Basic values were held; no credentials or accounts were used.",
+      "Native observations do not establish behavior for empty values or general REMOTE_USER semantics.",
+      "Rust rejects at load, so transaction behavior cannot be compared."
     ]
   },
-  "resolution": "Open: obtain independently reproducible benign absence-case observations before implementing. Populated behavior remains held because the source derives it from Basic Authorization and credential-bearing tests are prohibited."
+  "resolution": "Open: retained native benign absence observations and Rust load rejection establish the current capability gap, not full paired semantics. Do not infer unsupported cases or claim production resolution. Populated behavior remains held because source derives it from Basic Authorization and credential-bearing tests are prohibited."
 }
