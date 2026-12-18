@@ -42,6 +42,12 @@ pub(crate) fn ip_storage_key(namespace: &str, member: &str) -> String {
     format!("{namespace}:{member}").to_ascii_lowercase()
 }
 
+/// Encode a WebAppId into an injective, legacy-compatible IP namespace.
+pub(crate) fn scoped_ip_namespace(web_app_id: &str) -> String {
+    let normalized = web_app_id.to_ascii_lowercase();
+    format!("{}:{normalized}", normalized.len())
+}
+
 /// Collection names supported by the persistent collection component.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Collection {
