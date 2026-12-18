@@ -145,7 +145,7 @@ pub(crate) fn apply_prepared_sequence_failure<'a>(
     transformations: &[PreparedTransformation],
     map: Option<&UnicodeMap>,
 ) -> Result<Cow<'a, [u8]>, crate::extension::TransformationFailure> {
-    apply_prepared_sequence_observed(input, transformations, map, |_, _, _, _| {})
+    apply_prepared_sequence_observed(input, transformations, map, |_, _, _, _, _| {})
 }
 
 /// Runs the same sequence once; callbacks report only successfully completed steps.
@@ -153,7 +153,7 @@ pub(crate) fn apply_prepared_sequence_observed<'a>(
     input: &'a [u8],
     transformations: &[PreparedTransformation],
     map: Option<&UnicodeMap>,
-    mut completed: impl FnMut(usize, &PreparedTransformation, &[u8], &[u8]),
+    mut completed: impl FnMut(usize, &PreparedTransformation, &[u8], &[u8], Option<bool>),
 ) -> Result<Cow<'a, [u8]>, crate::extension::TransformationFailure> {
     let start = transformations
         .iter()
@@ -171,10 +171,70 @@ pub(crate) fn apply_prepared_sequence_observed<'a>(
             )
             .into_owned(),
         };
-        completed(index, transformation, current, &next);
+        let changed = match native_change_status(transformation, current, &next) {
+            NativeChangeStatus::Changed => Some(true),
+            NativeChangeStatus::Unchanged => Some(false),
+            NativeChangeStatus::Unknown => None,
+        };
+        completed(index, transformation, current, &next, changed);
         value = Some(next);
     }
     Ok(value.map_or(Cow::Borrowed(input), Cow::Owned))
+}
+
+/// Report the transformation's native application/change flag, which is not
+/// universally equivalent to byte inequality (notably hashes and length).
+/// Custom providers expose no such flag, so their successful invocation is
+/// reported as applied by the established extension contract.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum NativeChangeStatus {
+    Changed,
+    Unchanged,
+    Unknown,
+}
+
+fn native_change_status(
+    transformation: &PreparedTransformation,
+    before: &[u8],
+    after: &[u8],
+) -> NativeChangeStatus {
+    match transformation {
+        PreparedTransformation::BuiltIn(
+            Transformation::Length
+            | Transformation::Md5
+            | Transformation::Sha1
+            | Transformation::Base64Encode
+            | Transformation::Base64Decode
+            | Transformation::Base64DecodeExt,
+        ) => NativeChangeStatus::Changed,
+        PreparedTransformation::BuiltIn(
+            Transformation::ParityEven7bit
+            | Transformation::ParityOdd7bit
+            | Transformation::ParityZero7bit,
+        ) => {
+            if before.is_empty() {
+                NativeChangeStatus::Unchanged
+            } else {
+                NativeChangeStatus::Changed
+            }
+        }
+        PreparedTransformation::BuiltIn(
+            Transformation::Trim
+            | Transformation::CmdLine
+            | Transformation::CompressWhitespace
+            | Transformation::HtmlEntityDecode,
+        ) => {
+            if before.len() != after.len() {
+                NativeChangeStatus::Changed
+            } else {
+                NativeChangeStatus::Unchanged
+            }
+        }
+        PreparedTransformation::Custom(_) => NativeChangeStatus::Changed,
+        // The generic Rust transform output is not evidence of every native
+        // transform's `ret` semantics. Keep the status explicitly unknown.
+        PreparedTransformation::BuiltIn(_) => NativeChangeStatus::Unknown,
+    }
 }
 
 #[cfg(test)]
@@ -182,6 +242,152 @@ mod prepared_extension_tests {
     use super::*;
     use crate::extension::TransformationError;
     use std::error::Error as _;
+
+    #[test]
+    fn native_change_status_is_not_inferred_from_output_bytes() {
+        let same_length = PreparedTransformation::BuiltIn(Transformation::Length);
+        assert_eq!(
+            native_change_status(&same_length, b"1", b"1"),
+            NativeChangeStatus::Changed
+        );
+        let empty_parity = PreparedTransformation::BuiltIn(Transformation::ParityZero7bit);
+        assert_eq!(
+            native_change_status(&empty_parity, b"", b""),
+            NativeChangeStatus::Unchanged
+        );
+        let spelling = PreparedTransformation::BuiltIn(Transformation::CmdLine);
+        assert_eq!(
+            native_change_status(&spelling, b"A", b"a"),
+            NativeChangeStatus::Unchanged
+        );
+        let ordinary = PreparedTransformation::BuiltIn(Transformation::Lowercase);
+        assert_eq!(
+            native_change_status(&ordinary, b"abc", b"abc"),
+            NativeChangeStatus::Unknown
+        );
+        assert_eq!(
+            native_change_status(&ordinary, b"ABC", b"abc"),
+            NativeChangeStatus::Unknown
+        );
+        // ModSecurity v3.0.17 html_entity_decode::inplace returns d != end:
+        // its native ret flag is whether the resulting string length differs.
+        let html = PreparedTransformation::BuiltIn(Transformation::HtmlEntityDecode);
+        assert_eq!(
+            native_change_status(&html, b"&amp;", b"&"),
+            NativeChangeStatus::Changed
+        );
+        assert_eq!(
+            native_change_status(&html, b"&unknown;", b"&unknown;"),
+            NativeChangeStatus::Unchanged
+        );
+    }
+
+    #[test]
+    fn observed_status_comes_from_invoked_native_transformations() {
+        use Transformation::*;
+        type ObservedCase<'a> = (&'a [u8], Transformation, &'a [u8], Option<bool>);
+        let cases: &[ObservedCase<'_>] = &[
+            (b"AbC", Lowercase, b"abc", Option::None),
+            (b"abc", Lowercase, b"abc", Option::None),
+            (b"  leaf  ", Trim, b"leaf", Some(true)),
+            (b"leaf", Trim, b"leaf", Some(false)),
+            (b"FERN", CmdLine, b"fern", Some(false)),
+            (b"leaf", Length, b"4", Some(true)),
+            // The v3.0.17 UNIT fixture declares ret=1 for all five rows in
+            // transformation-hash-base64.json, including invalid decode.
+            (
+                b"abc",
+                Sha1,
+                b"\xa9\x99\x3e\x36\x47\x06\x81\x6a\xba\x3e\x25\x71\x78\x50\xc2\x6c\x9c\xd0\xd8\x9d",
+                Some(true),
+            ),
+            (
+                b"abc",
+                Md5,
+                b"\x90\x01\x50\x98\x3c\xd2\x4f\xb0\xd6\x96\x3f\x7d\x28\xe1\x7f\x72",
+                Some(true),
+            ),
+            (b"hello", Base64Encode, b"aGVsbG8=", Some(true)),
+            (b"aGVsbG8=", Base64Decode, b"hello", Some(true)),
+            (b"!!!!", Base64Decode, b"!!!!", Some(true)),
+        ];
+        for &(input, transformation, expected, status) in cases {
+            let prepared = [PreparedTransformation::BuiltIn(transformation)];
+            let mut observation: Option<(Vec<u8>, Vec<u8>, Option<bool>)> = Option::None;
+            let output = apply_prepared_sequence_observed(
+                input,
+                &prepared,
+                Option::None,
+                |_, _, before, after, changed| {
+                    observation = Some((before.to_vec(), after.to_vec(), changed));
+                },
+            )
+            .unwrap();
+            assert_eq!(output.as_ref(), expected);
+            assert_eq!(
+                observation,
+                Some((input.to_vec(), expected.to_vec(), status))
+            );
+        }
+    }
+
+    #[test]
+    fn original_v3017_html_entity_decode_unit_rows_replay_with_native_status() {
+        use Transformation::HtmlEntityDecode;
+        let cases: &[(&[u8], &[u8], bool)] = &[
+            (b"javascript&colon;alert(1)", b"javascript:alert(1)", true),
+            (b"it&apos;s", b"it's", true),
+            (b"&num;&dollar;&percnt;&lpar;&rpar;&ast;&plus;&comma;&period;&sol;&semi;&equals;&quest;&commat;&excl;", b"#$%()*+,./;=?@!", true),
+            (b"&lbrack;&bsol;&rbrack;&lowbar;&grave;&lbrace;&verbar;&rbrace;&Hat;", b"[\\]_`{|}^", true),
+            (b"&lcub;&rcub;&lsqb;&rsqb;&vert;&VerticalLine;&midast;&UnderBar;&DiacriticalGrave;", b"{}[]||*_`", true),
+            (b"&NewLine;&Tab;&shy;&NonBreakingSpace;", b"\n\t\xad\xa0", true),
+            (b"&dollar;&lcub;jndi&colon;ldap&rcub;", b"${jndi:ldap}", true),
+            (b"&caret;&hyphen;&tilde;", b"&caret;&hyphen;&tilde;", false),
+            (b"&ltest;&amped;&gtfoo;", b"&ltest;&amped;&gtfoo;", false),
+            (b"&COLON;&Apos;", b":'", true),
+            (b"&ltest;", b"&ltest;", false),
+            (b"&amped;", b"&amped;", false),
+            (b"&gtfoo;", b"&gtfoo;", false),
+            (b"&unknown;", b"&unknown;", false),
+        ];
+        for (index, &(input, expected, native_changed)) in cases.iter().enumerate() {
+            let plan = [PreparedTransformation::BuiltIn(HtmlEntityDecode)];
+            let mut observed = None;
+            let output =
+                apply_prepared_sequence_observed(input, &plan, None, |_, _, _, _, status| {
+                    observed = status
+                })
+                .unwrap();
+            assert_eq!(output.as_ref(), expected, "original row {}", index + 1);
+            assert_eq!(
+                observed,
+                Some(native_changed),
+                "native status row {}",
+                index + 1
+            );
+        }
+        // The official fixture's ret is 1 for rows 11-14 despite native
+        // v3.0.17 returning false when decoded output length is unchanged.
+    }
+
+    #[test]
+    fn multimatch_status_controls_actual_round_emission_and_keeps_outputs() {
+        use Transformation::*;
+        let transforms = [Lowercase, Lowercase, Length, ParityZero7bit]
+            .into_iter()
+            .map(PreparedTransformation::BuiltIn)
+            .collect::<Vec<_>>();
+        let rounds =
+            prepared_multimatch_rounds_with_map(b"leaf", &transforms, Option::None).unwrap();
+        assert_eq!(rounds, [b"leaf".to_vec(), b"4".to_vec(), b"4".to_vec()]);
+        let transforms = [CmdLine, Uppercase]
+            .into_iter()
+            .map(PreparedTransformation::BuiltIn)
+            .collect::<Vec<_>>();
+        let rounds =
+            prepared_multimatch_rounds_with_map(b"FERN", &transforms, Option::None).unwrap();
+        assert_eq!(rounds, [b"FERN".to_vec(), b"FERN".to_vec()]);
+    }
 
     #[derive(Debug)]
     struct Prefix;
@@ -826,31 +1032,20 @@ fn prepared_rounds(
             .into_owned(),
             PreparedTransformation::Custom(_) => apply_prepared_failure(&current, transformation)?,
         };
-        let applied = match transformation {
-            // These native transformations report application even when the
-            // resulting bytes equal the input (e.g. length("1") == "1").
-            PreparedTransformation::BuiltIn(
-                Transformation::Length | Transformation::Md5 | Transformation::Sha1,
-            ) => true,
-            PreparedTransformation::BuiltIn(
-                Transformation::ParityEven7bit
-                | Transformation::ParityOdd7bit
-                | Transformation::ParityZero7bit,
-            ) => !current.is_empty(),
-            // Native reports only length changes here, even if spelling changes.
-            PreparedTransformation::BuiltIn(
-                Transformation::CmdLine | Transformation::CompressWhitespace,
-            ) => current.len() != next.len(),
-            // Extensions expose bytes, not the native application flag. Preserve
-            // their existing one-round-per-successful-call contract.
-            PreparedTransformation::Custom(_) => true,
-            PreparedTransformation::BuiltIn(_) => current != next,
+        let status = native_change_status(transformation, &current, &next);
+        // Round emission and native status observation are separate concerns:
+        // Round collection is not the native status observation. For unknown
+        // built-ins, preserve the established output-based round behavior,
+        // without passing that inference to the observer as native status.
+        let applied = match status {
+            NativeChangeStatus::Changed => true,
+            NativeChangeStatus::Unchanged => false,
+            NativeChangeStatus::Unknown => current != next,
         };
-        // Even an unreported application feeds its output to the next transform.
-        current = next;
         if !applications_only || applied {
-            rounds.push(current.clone());
+            rounds.push(next.clone());
         }
+        current = next;
     }
     Ok(rounds)
 }
@@ -1826,7 +2021,8 @@ mod tests {
             PreparedTransformation::BuiltIn(Transformation::Lowercase),
             PreparedTransformation::Custom(Arc::new(Failure)),
         ];
-        let error = prepared_multimatch_rounds_with_map(b"fern", &transforms, None).unwrap_err();
+        let error =
+            prepared_multimatch_rounds_with_map(b"fern", &transforms, Option::None).unwrap_err();
         assert!(error.to_string().contains("round failure"));
     }
 

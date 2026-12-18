@@ -10,7 +10,7 @@ struct Seen {
     key: Option<Vec<u8>>,
     candidate: usize,
     step: usize,
-    changed: bool,
+    changed: Option<bool>,
     value: Vec<u8>,
 }
 #[derive(Debug, Clone, Default)]
@@ -86,8 +86,8 @@ fn original_reduced_case_reports_actual_trim_before_nonmatching_rule() {
     assert_eq!((seen[0].step, seen[1].step), (0, 0));
     assert_eq!(seen[0].value, b"test");
     assert_eq!(seen[1].value, b"test2");
-    assert!(seen[0].changed);
-    assert!(!seen[1].changed);
+    assert_eq!(seen[0].changed, Some(true));
+    assert_eq!(seen[1].changed, Some(false));
     assert_eq!(seen[0].tx, seen[1].tx);
     assert_eq!(*trace.order.lock().unwrap(), ["trim", "trim", "rule"]);
 }
