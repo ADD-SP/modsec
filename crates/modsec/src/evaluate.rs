@@ -2330,6 +2330,21 @@ pub(super) fn request_headers(
                                 )
                             };
                             if let Some(mut values) = candidate_values {
+                                // Native named combined-ARGS multiMatch replays the
+                                // physical form candidate before the query candidate.
+                                // Reverse only candidate order before expanding each
+                                // candidate's transformation rounds, keeping round and
+                                // capture order within a value intact.
+                                if rule.multi_match
+                                    && selector.split_once(':').is_some_and(|(family, key)| {
+                                        family.eq_ignore_ascii_case("ARGS")
+                                            && !key.is_empty()
+                                            && !key.starts_with('/')
+                                            && !key.ends_with('/')
+                                    })
+                                {
+                                    values.reverse();
+                                }
                                 if selector.split_once(':').is_some_and(|(family, key)| {
                                     family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                         && key.starts_with('/')
