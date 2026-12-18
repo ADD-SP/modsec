@@ -116,6 +116,7 @@ pub struct Request<'a> {
     server_addr: Option<&'a [u8]>,
     server_port: Option<&'a [u8]>,
     unique_id: Option<&'a [u8]>,
+    remote_user: Option<&'a [u8]>,
     effective_unique_id: Option<&'a [u8]>,
     upload_metadata: Option<&'a [UploadMetadata<'a>]>,
     environment: &'a [(&'a [u8], &'a [u8])],
@@ -159,6 +160,7 @@ impl<'a> Request<'a> {
             server_addr: None,
             server_port: None,
             unique_id: None,
+            remote_user: None,
             effective_unique_id: None,
             upload_metadata: None,
             environment: &[],
@@ -483,6 +485,18 @@ impl<'a> Request<'a> {
     pub fn with_unique_id(mut self, value: &'a [u8]) -> Self {
         self.unique_id = Some(value);
         self
+    }
+
+    /// Attach an inert, host-supplied `REMOTE_USER` label for this transaction.
+    /// The engine does not inspect credentials or derive this value from headers.
+    pub fn with_remote_user(mut self, value: &'a [u8]) -> Self {
+        self.remote_user = Some(value);
+        self
+    }
+
+    /// Host-supplied `REMOTE_USER`, or `None` when omitted.
+    pub fn remote_user(&self) -> Option<&'a [u8]> {
+        self.remote_user
     }
 
     /// Opt in to a host-selected effective `UNIQUE_ID` while retaining the
