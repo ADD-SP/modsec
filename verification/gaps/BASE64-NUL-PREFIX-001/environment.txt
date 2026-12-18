@@ -1,0 +1,14 @@
+f01ff1226ac16a6b73ac362e895ec2bd850ba140
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+3.0.17
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  Cargo.lock
+730a9eadb1a055f7b0a6be44f5bb61223fbedb232a3078f2d28f2aa8889700df  /opt/modsecurity-3.0.17/src/utils/base64.cc
+b685c435bf043b5a2039b1f2ff1f6c311a9791bfefd4a6152eeb6f23aed80331  /opt/modsecurity-3.0.17/src/actions/transformations/base64_decode.cc

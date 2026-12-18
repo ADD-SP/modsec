@@ -1039,6 +1039,13 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if input.is_empty() {
         return value;
     }
+    // v3.0.17's strict decoder passes strlen(data.c_str()) to mbedtls.
+    // Only the prefix before the first NUL is decoded; a rejected prefix
+    // must still return the entire original value, including its suffix.
+    let input = &input[..input
+        .iter()
+        .position(|&byte| byte == 0)
+        .unwrap_or(input.len())];
     // The released decoder permits spaces at the end of a line or buffer,
     // but not between digits on the same line. Keep the original input as
     // the fallback for rejected layouts.
@@ -1821,6 +1828,48 @@ mod tests {
         assert_eq!(
             apply_transformations(b"YXBw\nbGU=", &[Transformation::Base64DecodeExt]).as_ref(),
             b"apple"
+        );
+    }
+
+    #[test]
+    fn base64_decode_nul_prefix_and_full_value_fallback() {
+        for (input, expected) in [
+            (
+                b"VGVzdENhc2U=\0VGVzdENhc2U=".as_slice(),
+                b"TestCase".as_slice(),
+            ),
+            (b"\0YXBwbGU=", b""),
+            (b"Zmln\0!", b"fig"),
+            (b"YXBwbGU=  \0!", b"apple"),
+            (b"YXBwbGU=\0\0", b"apple"),
+            (b"YXBwbGU\0=", b"YXBwbGU\0="),
+            (b"YXBw!\0YXBwbGU=", b"YXBw!\0YXBwbGU="),
+            (b"YXBwbGU=\x01", b"YXBwbGU=\x01"),
+            (b"YXBwbGU=\xff", b"YXBwbGU=\xff"),
+            (b"AP8=\0ignored", b"\0\xff"),
+        ] {
+            for value in [Cow::Borrowed(input), Cow::Owned(input.to_vec())] {
+                let actual = base64_decode(value);
+                assert_eq!(actual.len(), expected.len(), "{input:?}");
+                assert_eq!(actual.as_ref(), expected, "{input:?}");
+            }
+        }
+        assert_eq!(
+            apply_transformations(
+                b"YXBwbGU=\0cGVhcg==",
+                &[
+                    Transformation::Base64Decode,
+                    Transformation::Uppercase,
+                    Transformation::HexEncode
+                ]
+            )
+            .as_ref(),
+            b"4150504c45"
+        );
+        // The forgiving decoder remains length-aware and consumes both groups.
+        assert_eq!(
+            apply_transformations(b"Zmln\0cGVhcg==", &[Transformation::Base64DecodeExt]).as_ref(),
+            b"figpear"
         );
     }
 
