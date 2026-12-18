@@ -1,9 +1,9 @@
 //! Safe, bounded XPath-like selectors used by the supported CRS XML targets.
 //!
 //! Implements a small local XPath subset: absolute child paths, `/*`, `//@*`
-//! and named attributes. Predicates, axes other than child/attribute and
-//! namespace prefixes and namespace bindings are intentionally unsupported;
-//! prefixed QNames are rejected rather than treated as unmatched local names.
+//! and named attributes. Prefixed element QNames are resolved from the
+//! caller-supplied namespace table (never implicitly from document bindings).
+//! Predicates and axes other than child/attribute remain unsupported.
 
 use roxmltree::{Document, Node};
 use std::collections::BTreeMap;
@@ -285,7 +285,28 @@ mod tests {
                 .contains("prefix")
         );
         assert!(select_with_namespaces(xml, "/r/x:item", &BTreeMap::new()).is_err());
-        assert!(select_with_namespaces(xml, "/r/item", &bindings).unwrap()[0].value == "plain");
+        assert_eq!(
+            select_with_namespaces(xml, "/r/item", &bindings).unwrap()[0].value,
+            "plain"
+        );
+        // Prefix spelling is immaterial: the supplied mapping, not the
+        // document's chosen prefixes, determines expanded-name matching.
+        assert_eq!(
+            select_with_namespaces(xml, "/r/x:item/x:item", &bindings)
+                .unwrap()
+                .len(),
+            0
+        );
+        assert!(select_with_namespaces(xml, "/r/x:", &bindings).is_err());
+        assert!(
+            select_with_namespaces(
+                xml,
+                "/r/x:item",
+                &BTreeMap::from([("x".to_owned(), "urn:absent".to_owned())])
+            )
+            .unwrap()
+            .is_empty()
+        );
     }
 
     #[test]
