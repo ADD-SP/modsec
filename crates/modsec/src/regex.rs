@@ -60,10 +60,16 @@ impl Regex {
         // Native zero leaves the match context at its backend default; it must
         // not become a zero-budget pattern. Retain Some(0) so expanded operands
         // still take the same JIT-enabled ruleset compilation path.
+        // PCRE2's decimal pattern-option parser conservatively rejects the
+        // very top of u32, unlike its match-context setter. A pattern option
+        // cannot raise the backend default in any case. Use a representable
+        // upper bound for that option while retaining the exact requested u32
+        // in metadata; raising the context ceiling remains unsupported.
+        let pattern_limit = limit.min(i32::MAX as u32);
         let budgeted = if limit == 0 {
             pattern.to_owned()
         } else {
-            format!("(*LIMIT_MATCH={limit}){pattern}")
+            format!("(*LIMIT_MATCH={pattern_limit}){pattern}")
         };
         pcre2::bytes::RegexBuilder::new()
             .jit_if_available(true)
