@@ -90,3 +90,6 @@ mod memory_garden;
 
 #[path = "message_logging/operator_dispatch.rs"]
 mod operator_dispatch;
+
+#[path = "message_logging/empty_message_reconcile.rs"]
+mod empty_message_reconcile;
