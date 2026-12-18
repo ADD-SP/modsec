@@ -4,6 +4,7 @@ use std::io::{self, BufRead};
 
 #[path = "factory_binding.rs"]
 mod factory_binding;
+mod file_profile;
 mod operators;
 mod paired_operators;
 
@@ -128,7 +129,7 @@ fn main() {
             }
             [_, flag, root] if flag == "--file-profile" => (
                 Some(std::path::PathBuf::from(root)),
-                false,
+                true,
                 false,
                 false,
                 false,
@@ -142,14 +143,14 @@ fn main() {
             ),
             [_, flag, root, host] if flag == "--file-profile" && host == "--ftw-host" => (
                 Some(std::path::PathBuf::from(root)),
-                false,
+                true,
                 false,
                 false,
                 true,
             ),
             [_, host, flag, root] if host == "--ftw-host" && flag == "--file-profile" => (
                 Some(std::path::PathBuf::from(root)),
-                false,
+                true,
                 false,
                 false,
                 true,
@@ -222,32 +223,19 @@ fn run_stage_stream(
         eprintln!("file_profile\t{}", root.display());
         let loaded = if evidence {
             Engine.load_file_with_receipt(root).map(|(set, reads)| {
-                use std::os::unix::ffi::OsStrExt;
                 for (index, read) in reads.iter().enumerate() {
-                    let hex_path = |path: &std::path::Path| -> String {
-                        path.as_os_str()
-                            .as_bytes()
-                            .iter()
-                            .map(|b| format!("{b:02x}"))
-                            .collect()
-                    };
-                    let requested = hex_path(&read.requested_path);
-                    let path = hex_path(&read.resolved_path);
+                    let requested = file_profile::path_hex(&read.requested_path);
+                    let path = file_profile::path_hex(&read.resolved_path);
                     let ancestry = read
                         .ancestry
                         .iter()
-                        .map(|p| hex_path(p))
+                        .map(|p| file_profile::path_hex(p))
                         .collect::<Vec<_>>()
                         .join(",");
                     // FNV-1a is a compact, deterministic byte identity, not a
                     // cryptographic integrity claim. It is computed from the
                     // exact successful read retained by the loader.
-                    let digest = read
-                        .bytes
-                        .iter()
-                        .fold(0xcbf29ce484222325_u64, |hash, byte| {
-                            (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
-                        });
+                    let digest = file_profile::fnv1a64(&read.bytes);
                     println!(
                         "SOURCE\t{index}\t{requested}\t{path}\t{ancestry}\t{}\t{digest:016x}",
                         read.bytes.len()

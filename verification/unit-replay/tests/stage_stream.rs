@@ -612,6 +612,11 @@ fn explicit_file_profile_loads_in_include_order_and_reports_missing_include() {
         stdout.contains("STAGE\tfruit\tHEADERS\tContinue\t73021,73022"),
         "{stdout}"
     );
+    assert!(
+        stdout.lines().any(|line| line.starts_with("SOURCE\t")),
+        "{stdout}"
+    );
+    assert!(stdout.contains("LOAD\tok\t1"), "{stdout}");
     write(
         "main.conf",
         "SecRuleEngine On\nInclude second.conf\nInclude first.conf\n",
