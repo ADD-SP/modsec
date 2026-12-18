@@ -535,6 +535,32 @@ fn negated_pattern_selected_tx_regex_matches_a_concrete_nonmatching_value() {
 }
 
 #[test]
+fn negated_pattern_selected_tx_regex_capture_probe_fruit() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9300,phase:1,pass,nolog,setvar:TX.fruit_apple=apple,setvar:TX.fruit_pear=pear\"\n",
+        "SecRule TX:/^fruit_/ \"!@rx ^(kiwi)$\" \"id:9301,phase:1,pass,log,capture,msg:'negated selector',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}|%{TX.0}|%{TX.1}',setvar:TX.selected=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule TX:1 \"@streq kiwi\" \"id:9302,phase:2,pass,log,msg:'capture witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+        "SecRule TX:selected \"@streq TX:fruit_pear\" \"id:9303,phase:2,pass,log,msg:'selected witness'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:fruit_pear|pear||")
+    );
+    assert_eq!(
+        tx.tx_get("selected").unwrap(),
+        Some(b"TX:fruit_pear".as_slice())
+    );
+    assert_eq!(tx.tx_get("1").unwrap(), None);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[1].rule_id, 9303);
+}
+
+#[test]
 fn pattern_selected_tx_regex_without_capture_preserves_previous_capture() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -584,4 +610,57 @@ fn absent_pattern_selected_tx_regex_does_not_replace_capture() {
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(tx.messages()[1].rule_id, 208832);
     assert_eq!(tx.messages()[1].logdata.as_deref(), Some("TX:1|APRICOT"));
+}
+
+#[test]
+fn tx_gm_selector_positive_and_negated_controls_preserve_selected_context() {
+    for (order, singleton) in [(false, false), (true, false), (false, true)] {
+        let declarations = if singleton {
+            "SecAction \"id:9310,phase:1,pass,nolog,setvar:TX.mango=kiwi\"\n"
+        } else if order {
+            "SecAction \"id:9310,phase:1,pass,nolog,setvar:TX.mango=kiwi,setvar:TX.grape=plum\"\n"
+        } else {
+            "SecAction \"id:9310,phase:1,pass,nolog,setvar:TX.grape=plum,setvar:TX.mango=kiwi\"\n"
+        };
+        for (op, expected, id) in [
+            ("!@rx ^(kiwi)$", "TX:grape|plum", 9311),
+            ("@rx ^(kiwi)$", "TX:mango|kiwi", 9312),
+        ] {
+            let rule = format!(
+                "SecRule TX:/^[gm]/ \"{op}\" \"id:{id},phase:1,pass,log,capture,msg:'selector',logdata:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VAR}}|%{{TX.0}}|%{{TX.1}}',setvar:TX.selected=%{{MATCHED_VAR_NAME}}\"\nSecRule TX:selected \"@streq {name}\" \"id:{},phase:2,pass,log,msg:'readback'\"\n",
+                id + 10,
+                name = expected.split('|').next().unwrap()
+            );
+            let rules = Engine
+                .load(&format!("SecRuleEngine On\n{declarations}{rule}"))
+                .unwrap();
+            let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            let should_match = !singleton || !op.starts_with("!");
+            assert_eq!(
+                tx.messages().len(),
+                usize::from(should_match),
+                "order={order} singleton={singleton} op={op}"
+            );
+            if !should_match {
+                continue;
+            }
+            let capture = if op.starts_with("!") {
+                "||"
+            } else {
+                "|kiwi|kiwi"
+            };
+            assert_eq!(
+                tx.messages()[0].logdata.as_deref(),
+                Some(format!("{expected}{capture}").as_str())
+            );
+            assert_eq!(
+                tx.tx_get("selected").unwrap(),
+                Some(expected.split('|').next().unwrap().as_bytes())
+            );
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), 2);
+            assert_eq!(tx.messages()[1].rule_id, id + 10);
+        }
+    }
 }
