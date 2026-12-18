@@ -5,12 +5,16 @@
   "scope": "Ordinary IP collection count target loading and evaluation",
   "discovered_sha": "e004aee19701ef9de863d23c588474fc4e8ffa43",
   "task": "T-2918",
-  "case_ids": ["chain-True", "chain-False", "distinct-key-and-readback"],
+  "case_ids": [
+    "chain-True",
+    "chain-False",
+    "distinct-key-and-readback"
+  ],
   "expected": "Pristine native v3.0.17 accepts the three complete original inputs and evaluates &IP:member as a decimal presence count",
   "actual": "Original Rust rejects with unsupported count target before evaluating; author repair loads and matches the three inputs in the bounded observed channels",
   "root_cause": "IP absent from ordinary count compiler admission and persistent member resolver",
   "fix_sha": "5507297a9",
-  "author_verification": "15 paired inputs on original and repaired source: three original counterexamples; nine fresh executable controls; two mutually rejected malformed targets; one explicitly retained regex-key load discrepancy. Four permanent regression tests cover literal/bare/quoted/case/dot forms, host expiry/deletion, chains, capture, transformation and errors.",
+  "author_verification": "15 paired inputs on original and repaired source: three original counterexamples; nine fresh executable controls; two mutually rejected malformed targets; one explicitly retained regex-key load discrepancy. Five permanent regression tests cover literal/bare/quoted/case/dot forms, host expiry/deletion, chains, capture, transformation and errors.",
   "independent_reverification": "pending; keep open until merged and independently reverified",
   "remaining": [
     "Regex-keyed &IP counts accepted natively remain explicitly unsupported in Rust",
@@ -19,7 +23,16 @@
     "Native unquoted dynamic count target in preserved control is rejected; arbitrary dynamic spellings not covered"
   ],
   "evidence": [
-    {"id": "a1b0ada6-be17-4996-9762-aac41d7ceb9a", "sha256": "863894a979be6ad63b82a030162c7f523c480df274f83820395ea7ac4a8b7b07", "scope": "T-2914 original discovery on main, also public PR #1402 comment"}
+    {
+      "id": "a1b0ada6-be17-4996-9762-aac41d7ceb9a",
+      "sha256": "863894a979be6ad63b82a030162c7f523c480df274f83820395ea7ac4a8b7b07",
+      "scope": "T-2914 original discovery on main, also public PR #1402 comment"
+    },
+    {
+      "id": "cff152db-0221-4a36-abf6-62c5ba2d4022",
+      "sha256": "152c4581886117cef8590831f3d61c7a50b2d2ca076875806df8a3fda330d9f4",
+      "scope": "Author pristine baseline and repaired paired raw frames, inputs, provenance, targeted tests; includes remaining regex-key discrepancy"
+    }
   ],
   "reproduce": "verification/ip-count/README.md"
 }

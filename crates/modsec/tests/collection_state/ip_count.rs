@@ -119,3 +119,39 @@ fn malformed_or_unimplemented_ip_counts_fail_explicitly() {
         );
     }
 }
+
+#[test]
+fn counts_follow_rebinding_and_later_phase_readback() {
+    assert_eq!(
+        observed(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:291800,phase:1,pass,nolog,initcol:ip=first\"\n",
+            "SecAction \"id:291801,phase:1,pass,nolog,setvar:IP.fruit=pear\"\n",
+            "SecAction \"id:291802,phase:1,pass,nolog,initcol:ip=second\"\n",
+            "SecRule &IP:fruit \"@eq 0\" \"id:291803,phase:1,pass,log,logdata:second-absent\"\n",
+            "SecAction \"id:291804,phase:1,pass,nolog,initcol:ip=first\"\n",
+            "SecRule &IP:fruit \"@eq 1\" \"id:291805,phase:1,pass,log,logdata:first-present\"\n",
+        )),
+        vec![
+            (291803, Some("second-absent".into())),
+            (291805, Some("first-present".into()))
+        ]
+    );
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:291800,phase:1,pass,nolog,setvar:IP.fruit=pear\"\n",
+            "SecRule &IP:fruit \"@eq 1\" \"id:291801,phase:3,deny,status:409,log,msg:present\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 291801
+        }
+    );
+}

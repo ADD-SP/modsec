@@ -58,6 +58,13 @@ stored/empty = 1, absent = 0; two malformed targets are rejected by both; the
 regex-key count discrepancy is deliberately kept as a negative control, not
 reported as compatible. Collector exit zero is not a compatibility verdict.
 
+Evidence archive: `cff152db-0221-4a36-abf6-62c5ba2d4022`, SHA256
+`152c4581886117cef8590831f3d61c7a50b2d2ca076875806df8a3fda330d9f4`.
+It preserves old/new raw pairs, environment, minimal native experiments, and
+initial/final targeted-test logs. Corrected native provenance compared 481
+source/header files to the release tar: none changed or missing; runtime and
+pkg-config report 3.0.17 and release SHA256 matches Appendix A.
+
 ## Actual paired outcome and limits
 
 15 inputs before and after. Before: 13 native-accepted IP count targets rejected
@@ -86,13 +93,18 @@ path; preserved failed metadata is superseded by corrected root mapping.
 
 ## §6.4 proposed affected scope (independent evidence required)
 
-No direct unsafe objects changed. Newly admitted decimal count regex matching
-uses existing PcreRegex compilation/capture/matching safe APIs and their unsafe
-Send/Sync implementations; transformations and optional registered extension
-callbacks use existing count paths. Existing GEO lookup admission also applies
-as for other counts. The independent safety reviewer must map reachable PCRE2,
-transformation/geo FFI objects and concurrency markers to exact head, and either
-report tested coverage or identify exclusions/blockers. Ordinary tests are not
-a substitute for that evidence. CollectionStore::get is safe Rust with existing
+No direct unsafe objects changed. Project-owned indirect scope is
+`modsec::geo::GeoDatabase::open`, `GeoDatabase::lookup`,
+`<GeoDatabase as Drop>::drop`, `unsafe impl Send for GeoDatabase`, and
+`unsafe impl Sync for GeoDatabase`: the preexisting count `@geoLookup`
+admission now reaches lookup with decimal IP-count subjects. Native MMDB open,
+lookup, borrowed field copying, close, and concurrent ownership/sharing need
+independent coverage or explicit scope/blocker reasoning on the exact head.
+The safe public module reexport is `modsec::GeoDatabase`. Regex/transformations
+here are safe project Rust; PCRE2 is a dependency, not a project-owned unsafe
+wrapper or marker implementation. Registered callbacks introduce no new
+project-owned unsafe objects. Detector functions are not admitted for counts
+and their paths are unchanged. CollectionStore::get is safe Rust with existing
 RwLock; no raw references escape it. No unsafe contract or dependency invariant
-is intentionally changed. No final safety or coverage-threshold claim here.
+is intentionally changed. Ordinary tests do not replace independent per-object
+evidence; no final safety or coverage-threshold claim here.
