@@ -54,13 +54,13 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
 ## Limits and errors
 
 This integration deliberately does not enable filesystem access merely by loading
-rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/Z),
+rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/H/Z),
 not arbitrary native audit sections or JSON/Serial configured writers. Supply
 complete connection and request protocol facts. Unsupported selected sections,
 incomplete facts, clock projection and storage failures return structured
 `ConfiguredAuditError` (wrapped in `TransactionError::ConfiguredAudit` at logging),
 not silently dropped records. Error causes are preserved. Native success integers
-and its diagnostic-only persistence failures are not emulated as Rust error types.
+and most diagnostic-only persistence failures are not emulated as Rust error types. Initialization diagnostics are described below.
 
 The existing clock policy restricts process timezone lookup; native arbitrary TZ
 paths and locale-specific month names are not claimed. No parity claim covers
@@ -73,3 +73,24 @@ or cross-process locking. These are **held**, not passed. See
 The older `ConcurrentAuditStore::create` remains unchanged by default: independently
 chosen fresh root, exclusive files, 0700/0600 and safe TSV index. Its HTTP index
 sink remains separately opt-in. See [concurrent-audit.md](concurrent-audit.md).
+
+### Nonfatal writer initialization diagnostics
+
+After explicit authorization, index-open and storage-directory creation failures
+are nonfatal native-compatible initialization failures. This includes missing
+index/storage parents, directory-as-index destinations and a regular-file storage
+parent. Authorization succeeds; inspect `RuleSet::configured_audit_diagnostics()`
+for the path, operation and original `io::Error`. Display distinguishes
+`Failed to open file` from `Not able to create directory`. Initialization does not
+recursively create missing parents.
+
+The writer remains disabled: all phases can run, but no records are stored, even
+if the destination becomes available later. Explicit re-authorization retries
+initialization. An already opened index can remain empty if secondary-index or
+storage initialization fails. Parsing alone still performs no I/O. Configuration,
+path-authorization and path-inspection failures remain fatal; an ordinary file
+blocking an authorized descendant path is an initialization failure, not an escape.
+Runtime write failures retain their existing typed/sticky behavior; native runtime
+diagnostic-only reporting is still outside this implementation scope.
+
+Selected H support and limits: [audit-section-h.md](audit-section-h.md).
