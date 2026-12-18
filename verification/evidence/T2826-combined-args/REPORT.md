@@ -158,3 +158,41 @@ the separate GEO path; this patch changes no database/resource/thread contract o
 lookup input source. Driver was notified early for dedicated Safety/second-review
 assessment of indirect scope; ordinary functional tests do not replace that gate.
 No author Safety certification or self-approval is claimed.
+
+## Follow-up: composed detector diagnostics
+
+In response to independent Safety evidence identifying insufficient composed-path
+coverage, commit `5cd91e6233456ea404f97d10b137d4db03b82377` adds
+`arguments::bare_argument_context::bare_combined_args_projected_tx_reaches_native_detectors`
+to the existing `request_count` test target. This public-API test feeds projected
+ordinary combined ARGS TX and capture values into both native detectors. Inert
+local subjects cover normal, empty, and 4096-byte values. Negated detector rules
+produce four observable witness messages per transaction; retained logdata checks
+the source-group-selected value rather than physical-last value. No production,
+foreign source, input fixture, expectation, contract or dependency was changed.
+
+Job `job-0000000000004907` at that exact revision passed each separate check:
+
+- `cargo build -p modsec --locked`.
+- `cargo test -p modsec --test request_count --locked`: 189 passed, none ignored.
+- `cargo run -p modsec --example three_transactions --locked`: §2.1 passed.
+- `cargo +nightly fmt --all -- --check`: passed (empty log artifact
+  `42b8edac-19c4-4f18-9e83-0008442a0516`).
+- `cargo clippy -p modsec --all-targets --locked -- -D warnings`: passed.
+- `bash verification/evidence/T2826-combined-args/safety/run-sanitized.sh`:
+  one composed test passed, no ASan/UBSan diagnostic. Rust nightly 1.102.0
+  (cb1dc3302 2026-12-11), cc Debian 14.2.0-19; script records flags and options.
+  Rust ASan and C ASan+UBSan cover the project detector bridge and vendored
+  libinjection translation units; system native libraries are not rebuilt.
+
+Raw logs are retained in `safety/{normal,clippy,sanitized}.log`; full command and
+sanitizer configuration are in `safety/run-sanitized.sh`. The diagnostic uses its
+own target directory and extends inherited target flags; the warmed target is
+untouched. This is local memory-diagnostic instrumentation only, not modification
+or instrumentation of the official behavioral reference. It is not differential
+evidence or a safety proof; untested inputs/schedules and uninstrumented system
+libraries remain limitations. No Miri or full workspace rerun. Previous clean
+locked build remains applicable to unchanged production/dependencies. The final
+evidence-only commit does not change executable code or the tested configuration.
+Independent exact-head review and per-object Safety disposition remain required;
+this author evidence does not close the Safety finding or any Gap.
