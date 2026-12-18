@@ -151,3 +151,78 @@ fn standalone_deny_and_last_disruptive_allow_controls() {
         assert_eq!(tx.messages().iter().any(|m| m.rule_id == 102), after);
     }
 }
+
+#[test]
+fn original_rule_texts_preserve_native_ordinary_phase_results() {
+    for (source, expected) in [
+        (
+            include_str!(
+                "../../../../verification/gaps/evidence/T2785/original-action-allow-1.conf"
+            ),
+            [0, 0, 0, 0, 0],
+        ),
+        (
+            include_str!(
+                "../../../../verification/gaps/evidence/T2785/original-action-allow-2.conf"
+            ),
+            [0, 0, 500, 0, 0],
+        ),
+        (
+            include_str!(
+                "../../../../verification/gaps/evidence/T2785/original-action-allow-3.conf"
+            ),
+            [0, 0, 500, 0, 0],
+        ),
+        (
+            include_str!(
+                "../../../../verification/gaps/evidence/T2785/original-action-block-2.conf"
+            ),
+            [400, 0, 0, 0, 0],
+        ),
+    ] {
+        let rules = Engine.load(source).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/path1?key=value"));
+        let outcomes = [
+            tx.process_request_headers().unwrap(),
+            tx.process_request_body().unwrap(),
+            tx.process_response_headers().unwrap(),
+            tx.process_response_body().unwrap(),
+            tx.process_logging().unwrap(),
+        ];
+        assert_eq!(
+            outcomes.map(|outcome| match outcome {
+                Outcome::Deny { status, .. } => status,
+                _ => 0,
+            }),
+            expected
+        );
+    }
+}
+
+#[test]
+fn act001_absent_disruption_and_explicit_block_remain_distinct() {
+    for operator in ["@streq GET", "@validateByteRange 65-70"] {
+        for block in ["", ",block"] {
+            let source = format!(
+                "SecRuleEngine On\nSecDefaultAction \"phase:1,deny,status:418,log\"\nSecRule REQUEST_METHOD \"{operator}\" \"id:301,phase:1{block},msg:'matched'\"\nSecAction \"id:302,phase:1,pass,msg:'after'\"\n"
+            );
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                if block.is_empty() {
+                    Outcome::Continue
+                } else {
+                    Outcome::Deny {
+                        status: 418,
+                        rule_id: 301,
+                    }
+                }
+            );
+            assert_eq!(
+                tx.messages().iter().any(|m| m.rule_id == 302),
+                block.is_empty()
+            );
+        }
+    }
+}

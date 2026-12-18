@@ -39,3 +39,7 @@ for filename in ["action-allow.json", "action-block.json"]:
     for index, case in enumerate(json.loads(original.read_text()),1):
         run("original-"+filename.removesuffix(".json")+f"-{index}", "\n".join(case["rules"])+"\n")
         (root/("original-"+filename.removesuffix(".json")+f"-{index}.expected.json")).write_text(json.dumps(case["expected"],indent=2)+"\n")
+for operator in ["@streq GET", "@validateByteRange 65-70"]:
+    for block in ["", ",block"]:
+        run("act001-"+("streq" if "streq" in operator else "validator")+("-block" if block else "-none"),
+            f'SecRuleEngine On\nSecDefaultAction "phase:1,deny,status:418,log"\nSecRule REQUEST_METHOD "{operator}" "id:301,phase:1{block},msg:\'matched\'"\nSecAction "id:302,phase:1,pass,msg:\'after\'"\n')

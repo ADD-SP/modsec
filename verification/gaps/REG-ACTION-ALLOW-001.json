@@ -1,0 +1,30 @@
+{
+  "id": "REG-ACTION-ALLOW-001",
+  "category": "functionality_missing",
+  "status": "open",
+  "scope": "SecAction allow, allow:request, allow:phase",
+  "discovered_sha": "b93c1fa7de77ba30d866b6e4c1e9f2d18b7d0bd6",
+  "expected": "Pristine native accepts original rules and applies allow progression",
+  "actual": "Rust Engine.load rejects unsupported action allow; native accepts all three original records",
+  "cases": [
+    "action-allow.json#1",
+    "action-allow.json#2",
+    "action-allow.json#3"
+  ],
+  "evidence": "verification/modsecurity-regression/evidence/T2774/paired-evidence.tar.gz",
+  "regression": "cargo test -p modsec --test default_action_groups executable_block_allow --locked",
+  "independent_retest": "pending",
+  "task": "T-2785",
+  "implementation": "c3d0a71e3d85b38738275eea1f0a6b737b9853e0",
+  "follow_up_evidence": "verification/gaps/evidence/T2785/REPORT.md",
+  "root_cause": "No typed runtime allow flow state; standalone compiler lacked deny needed by original control.",
+  "author_retest": "Ordinary public-API loading/phase/message projections agree; independent retest pending, no closure.",
+  "held": [
+    "Unchanged-original transaction/predicate adapter rerun",
+    "debug/error/audit streams",
+    "allow defaults and action updates",
+    "ctl ruleEngine On/Off",
+    "multiple disruptive defaults",
+    "full CRS and random compatibility"
+  ]
+}
