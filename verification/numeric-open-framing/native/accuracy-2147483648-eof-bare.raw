@@ -1,0 +1,5 @@
+ModSecurity v3.0.17 (Linux)
+load=-1
+Rules error. File: numeric-fruit. Line: 3. Column: 9. Accuracy: The input "2147483648
+# pear
+SecRule REQUEST_METHOD "@streq HEAD" "id:252102,phase:1,deny,status:418,setvar:tx.fruit=pear,msg:pear"" is not a number. 
