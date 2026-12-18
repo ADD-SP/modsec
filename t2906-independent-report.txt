@@ -1,0 +1,6 @@
+T-2906 residual independent paired replay
+Baseline: current main d29268e9367c13dc75c16c753508a669be9bdbb9 (task checkout based on d29a4fc8; replayed unchanged tree prior to merged-head refresh).
+Command: OUT=/tmp/t3133-t2906 WORK=/tmp/t3133-t2906-work bash verification/value-transformation-rounds/reproduce.sh
+Result: equal 156 / 156; different: (none). Native v3.0.17 and Rust public API. Existing full suite includes original ARGS case and five selected query/body visitation residuals.
+Regression: CARGO_NET_OFFLINE=true cargo test -p modsec --test request_fields value_transformation_rounds --locked; exit 0, 3 passed, 175 filtered.
+Limit: task branch was not rebased to d29268 during test; evidence valid only for checkout SHA 1a594fac7b6cd99b3e307bf37dbfbce067235e61, based on d29a4fc8128a0810684e1b00bb9f1bd6bb9af162. Need rerun on d29268 before claiming latest head.
