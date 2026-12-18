@@ -23,10 +23,17 @@
 列表、字符串、布尔值及非规范数字保持待定。失败项不会掩盖待定的兄弟项；
 此时整个阶段待定，不能标为完整通过或失败。
 
-本地没有版本匹配的 go-ftw 实现或 schema。因此多项正向 `expect_ids` 的
-AND/OR 组合语义、正则和文本匹配及其他未知预期族保持待定，不作猜测。
-CRS 回归 README 及未修改的元数据只说明预期族，不能补齐这些匹配器细节。
-这是一项有意声明范围的部分实现。
+固定的 `/opt/crs-reference` 配置提供 go-ftw 2.3.0 源码
+（`profile.json` 固定归档 SHA-256：
+`e5f94d980cd6d75e1f9ba07b6bc81126f4725b92ee37ef94c80877fdd3bbdd98`）。
+`runner/check_logs.go` 的 SHA-256 为
+`8a84893640cd974f03e971787740733b61674c31da0918ad5677f2535d42938d`，测试文件
+SHA-256 为 `6179b8e60bffa56910a427362b62e681943fe9890c1a39db338e4bd5daa69614`
+（对照 `/opt/crs-reference/SHA256SUMS`）。实现对 `expect_ids` 使用
+`ContainsAllIds`，对 `no_expect_ids` 使用 `ContainsAnyId`；固定版本测试覆盖多 ID
+及缺失成员。因此非空正向列表采用全部成员语义，而非逐项独立断言。正则/文本
+匹配器及其他不支持的预期族仍保持待定。固定源码证据解决此前组合语义待定项，
+但不解决其他观测与报告限制。
 
 ## 真实通道边界
 

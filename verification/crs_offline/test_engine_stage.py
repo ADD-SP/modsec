@@ -107,6 +107,22 @@ class EngineStageTests(unittest.TestCase):
                 self.assertEqual(result[0]["disposition"], "passed")
                 self.assertEqual(result[0]["expected"], [])
 
+    def test_nonempty_plural_original_id_predicates_use_pinned_all_none_semantics(self):
+        from engine_stage import stage_predicate_dispositions
+        result = stage_predicate_dispositions(
+            {"log": {"expect_ids": [911100]}}, True,
+            {"complete": True, "stored_log_ids": {0: [911100]}}, 0)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["disposition"], "passed")
+        missing_member = stage_predicate_dispositions(
+            {"log": {"expect_ids": [911100, 911101]}}, True,
+            {"complete": True, "stored_log_ids": {0: [911100]}}, 0)
+        self.assertEqual(missing_member[0]["disposition"], "failed")
+        absent = stage_predicate_dispositions(
+            {"log": {"no_expect_ids": [911100, 911101]}}, True,
+            {"complete": True, "stored_log_ids": {0: [911100]}}, 0)
+        self.assertEqual(absent[0]["disposition"], "failed")
+
     def test_unsupported_fields_and_assertions_are_not_hidden(self):
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "fixture.yaml"

@@ -21,6 +21,66 @@ fn run(input: &str) -> std::process::Output {
     child.wait_with_output().expect("stage bridge exits")
 }
 
+fn run_ftw_host(input: &str) -> std::process::Output {
+    let binary = std::env::var_os("CARGO_BIN_EXE_modsec-unit-replay")
+        .or_else(|| std::env::var_os("CARGO_BIN_EXE_modsec_unit_replay"))
+        .expect("Cargo supplies the stage-bridge binary path");
+    let mut child = Command::new(binary)
+        .args(["--stage", "--ftw-host"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("FTW stage bridge starts");
+    child
+        .stdin
+        .take()
+        .expect("stdin exists")
+        .write_all(input.as_bytes())
+        .unwrap();
+    child.wait_with_output().expect("FTW stage bridge exits")
+}
+
+#[test]
+fn ftw_host_policy_processes_empty_request_body_when_connector_does() {
+    let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:73041,phase:2,pass,log,msg:'empty-body-host'\"\n";
+    let hex: String = rules.bytes().map(|byte| format!("{byte:02x}")).collect();
+    let input = format!("RULES\t{hex}\nSTAGE\t0\t474554\t2f\t485454502f312e31\n");
+
+    let legacy = run(&input);
+    assert!(
+        legacy.status.success(),
+        "{}",
+        String::from_utf8_lossy(&legacy.stdout)
+    );
+    let legacy = String::from_utf8(legacy.stdout).unwrap();
+    assert!(
+        !legacy
+            .lines()
+            .any(|line| line.starts_with("STAGE\t0\tBODY\t"))
+    );
+
+    let ftw = run_ftw_host(&input);
+    assert!(
+        ftw.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ftw.stdout)
+    );
+    let ftw = String::from_utf8(ftw.stdout).unwrap();
+    assert!(
+        ftw.lines()
+            .any(|line| line.starts_with("STAGE\t0\tBODY\tContinue\t73041")),
+        "{ftw}"
+    );
+    assert!(
+        ftw.lines().any(
+            |line| line.starts_with("STAGE\t0\tLOGGING\tContinue\taudit=")
+                && line.ends_with("\t73041")
+        ),
+        "{ftw}"
+    );
+}
+
 fn run_retained(input: &str) -> std::process::Output {
     let binary = std::env::var_os("CARGO_BIN_EXE_modsec-unit-replay")
         .or_else(|| std::env::var_os("CARGO_BIN_EXE_modsec_unit_replay"))

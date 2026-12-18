@@ -176,6 +176,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                             .map(|tags| tags.iter().map(|tag| hex(tag)).collect::<Vec<_>>())
                     );
                 }
+                let stored_ids = tx
+                    .messages()
+                    .iter()
+                    .map(|message| message.rule_id.to_string())
+                    .collect::<Vec<_>>();
+                println!(
+                    "STORED\t{ordinal}\t{}\t{}\t{}\t{}",
+                    tx.observer_transaction_id(),
+                    $name,
+                    stored_ids.len(),
+                    stored_ids.join(",")
+                );
             }};
         }
         phase!("CONNECTION", tx.process_connection());
