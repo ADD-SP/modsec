@@ -15,7 +15,7 @@
   "root_cause": "IP absent from ordinary count compiler admission and persistent member resolver",
   "fix_sha": "5507297a9",
   "author_verification": "15 paired inputs on original and repaired source: three original counterexamples; nine fresh executable controls; two mutually rejected malformed targets; one explicitly retained regex-key load discrepancy. Five permanent regression tests cover literal/bare/quoted/case/dot forms, host expiry/deletion, chains, capture, transformation and errors. Follow-up adds two permanent combined GeoLookup caller tests (serial and concurrent), plus three pristine native/Rust local known-answer comparisons; no safety-clearance claim.",
-  "independent_reverification": "pending; keep open until merged and independently reverified",
+  "independent_reverification": "pending; T-3009 ran bounded paired original/reduced inputs and local geo known answers on current main 00b7c8e8157936cb7abd0bc8e87f732201116268; tests/tooling pass, but regex-key discrepancy persists and full equivalence/safety scopes remain unverified",
   "remaining": [
     "Regex-keyed &IP counts accepted natively remain explicitly unsupported in Rust",
     "Count unions/exclusions, multiMatch and additional operator families remain outside this bounded repair",
@@ -37,6 +37,11 @@
       "id": "eb64b2ff-b343-416d-8d84-74dd284585e0",
       "sha256": "45ff1580483a970d04a4fd8a6aa9d26dc0534aef6d9bb50a658b66a024530ae4",
       "scope": "Integrated 05fc98f579714753872fc42f5433b4bd7376538b source-clean locked build, collection/workspace tests, Clippy, formatting, paired rerun, targeted coverage"
+    },
+    {
+      "id": "T-3009-current-main-00b7c8e8157936cb7abd0bc8e87f732201116268",
+      "sha256": "report in verification/ip-count/README.md at verification PR head",
+      "scope": "Independent current-main test, paired native/Rust replay, geo known answers, clippy and fmt; bounded evidence; preserves known discrepancy"
     }
   ],
   "reproduce": "verification/ip-count/README.md"

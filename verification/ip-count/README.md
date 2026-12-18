@@ -165,3 +165,19 @@ exercise FFI/copying concurrently with those misses. These regressions do not
 claim a count-derived successful native lookup, backend corruption coverage,
 Miri evidence, or §6.4 clearance. Independent current-head safety assessment
 remains required; IP-COUNT-001 stays open.
+
+## Independent verification on current main
+
+Independent verifier T-3009 ran on unmodified checkout `00b7c8e8157936cb7abd0bc8e87f732201116268` (branch `kon-swarm/75036c3e782b4ba58cb1becd09261d21/T-3009`; clean before this report edit). `pkg-config --modversion modsecurity` reported `3.0.17`. Rebuilt the native adapter from `verification/modsecurity-regression/native.cpp` against installed pkg-config flags, and built the Rust replay adapter with locked offline dependencies. Commands:
+
+```sh
+CARGO_NET_OFFLINE=true cargo test -p modsec --test collection_state ip_count --locked --offline
+c++ -std=c++17 verification/modsecurity-regression/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/ip-full-native
+CARGO_NET_OFFLINE=true cargo build -p modsec-reference-regression-replay --locked --offline
+python3 verification/ip-count/reproduce.py /tmp/ip-count-pairs target/debug/modsec-reference-regression-replay /tmp/ip-full-native
+python3 verification/ip-count/reproduce_geo.py /tmp/ip-count-geo target/debug/modsec-reference-regression-replay /tmp/ip-full-native
+CARGO_NET_OFFLINE=true cargo clippy -p modsec --all-targets --locked --offline -- -D warnings
+cargo +nightly fmt --all -- --check
+```
+
+Results: all seven IP-count integration tests passed; paired original-input/control runner completed with zero adapter faults and retained the known regex-key discrepancy (native accepts `&IP:/fruit/`, Rust rejects it), as well as known limited-channel/held comparisons described above. Geo runner's three synthetic local known-answer comparisons passed (configured seeded, configured unseeded and unconfigured unseeded), including intervention/message expectations. Clippy and fmt passed. This confirms current-main code and selected outcomes, not full semantic equivalence or safety clearance. In particular the regex-key discrepancy is a concrete unresolved incompatibility; scope limits include full audit/server/error logs, cross-transaction native persistence, all count target forms/operators, and unsafe GeoDatabase scope. Therefore IP-COUNT-001 remains open/pending, not independently verified/closed. No native source patches or external traffic were used.
