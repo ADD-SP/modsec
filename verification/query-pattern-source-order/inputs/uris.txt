@@ -1,0 +1,16 @@
+/field?reed_b=copper&reed_a=silver
+/field?reed_a=silver&reed_b=copper
+/field?reed_b=copper&reed_a=amber
+/field?reed_b=skip&reed_a=silver&reed_b=copper
+/field?reed_b=copper&reed_b=amber&reed_a=silver
+/field?reed_b=copper&reed_a=silver&reed_b=amber
+/field?REED_B=copper&reed_a=silver
+/field?reed_%62=copper&reed_a=silver
+/field?reed_b=copper&reed_a=copper
+/field?parcel=amber&reed_a=copper&reed_b=silver
+/field?reed_a=copper&parcel=amber
+/field?reed_a=copper&parcel_x=amber
+/field?reed_a=skip
+/field
+/field?reed_a=amber
+/field

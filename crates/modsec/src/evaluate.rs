@@ -120,7 +120,7 @@ fn is_rule_logdata_selector(selector: &str) -> bool {
 // Reuse the safe collection model on raw names (not ARGS_GET-prefixed labels),
 // including unmatched/excluded neighbors and every repeated physical field.
 // Occurrence queues preserve provenance without comparing argument values.
-fn order_bare_query_candidates<'a>(
+fn order_query_candidates<'a>(
     values: Vec<crate::variables::Value<'a>>,
     request: &Request<'_>,
 ) -> Vec<crate::variables::Value<'a>> {
@@ -2087,16 +2087,30 @@ pub(super) fn request_headers(
                                 {
                                     values.reverse();
                                 }
-                                // v3.0.17 resolves the whole bare query dictionary,
+                                // v3.0.17 resolves the whole query dictionary before
+                                // filtering member-name patterns or operator matches,
                                 // not merely first-seen distinct-name groups.
                                 // Keep this projection local to rule evaluation: the
                                 // request's stored arguments and host readback remain
                                 // in their original order.
-                                let values = if selector.eq_ignore_ascii_case("ARGS_GET") {
-                                    order_bare_query_candidates(values, request)
-                                } else {
-                                    values
-                                };
+                                let query_pattern = phase == 1
+                                    && request.form_arguments().is_none()
+                                    && !is_chain
+                                    && !multi_match
+                                    && !*negated
+                                    && selector.split_once(':').is_some_and(|(family, key)| {
+                                        (family.eq_ignore_ascii_case("ARGS_GET")
+                                            || family.eq_ignore_ascii_case("ARGS"))
+                                            && key.len() >= 2
+                                            && key.starts_with('/')
+                                            && key.ends_with('/')
+                                    });
+                                let values =
+                                    if selector.eq_ignore_ascii_case("ARGS_GET") || query_pattern {
+                                        order_query_candidates(values, request)
+                                    } else {
+                                        values
+                                    };
                                 // The native named-query lookup traverses the selected
                                 // physical occurrences in reverse order. Keep this local
                                 // to one ordinary named ARGS_GET selector in non-chain
