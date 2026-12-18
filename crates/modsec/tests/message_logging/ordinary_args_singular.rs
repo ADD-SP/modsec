@@ -4,7 +4,8 @@ use modsec::{Engine, Outcome, Request};
 fn bare_query_singular_context_and_candidate_effects() {
     // Native 3.0.17: bare collections retain the final successful physical
     // name-group candidate; literal-key lookup retains the first. The separate
-    // keyed effect-order gap is deliberately left unchanged.
+    // keyed TX replay order is independently reversed without changing singular
+    // selection or physical match occurrence storage.
     let cases: &[(&str, &[(&str, &str)])] = &[
         (
             "/garden?a=rose&b=rosemary",
@@ -49,12 +50,13 @@ fn bare_query_singular_context_and_candidate_effects() {
             let mut expected = matches.to_vec();
             if target == "ARGS:a" {
                 expected.retain(|(name, _)| *name == "a");
-                // The keyed TX replay discrepancy is independently retained as
-                // ARGS-KEYED-TX-ORDER-001; this singular-context fix leaves those
-                // existing effects untouched.
             }
             let family = target.split(':').next().unwrap();
-            let path: String = expected
+            let mut effects = expected.clone();
+            if target == "ARGS:a" {
+                effects.reverse();
+            }
+            let path: String = effects
                 .iter()
                 .map(|(name, value)| format!("/{family}:{name}:{value}"))
                 .collect();
