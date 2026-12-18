@@ -4377,10 +4377,34 @@ pub(super) fn request_headers(
             .then(|| tx_regex_matches.last().cloned())
             .flatten()
         });
+            // Appended targets do not turn an original query pattern into a
+            // scalar lookup. Retain its final successful dictionary candidate for
+            // text expansion, independently of the first condition context and
+            // per-candidate TX replay. A successful appended target still wins.
+            let updated_query_pattern_metadata = (phase == 1
+                && !is_chain
+                && !rule.multi_match
+                && matches!(&rule.condition,
+                    RuleCondition::RequestVariables { selectors, updated_target_indices, negated: false, .. }
+                    if !updated_target_indices.is_empty()
+                        && selectors.iter().enumerate()
+                            .filter(|(index, _)| !updated_target_indices.contains(index))
+                            .all(|(_, selector)| selector.split_once(':').is_some_and(|(family, key)|
+                                family.eq_ignore_ascii_case("ARGS_GET")
+                                    && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')))))
+                .then(|| {
+                    updated_target_context.clone().or_else(|| {
+                        bare_name_context_indices(&matched_values)
+                            .last()
+                            .and_then(|index| matched_values.get(*index))
+                            .cloned()
+                    })
+                })
+                .flatten();
             let retained_metadata_match = if ordinary_mixed_effects {
                 matched_values.last().cloned()
             } else {
-                legacy_retained_metadata_match
+                updated_query_pattern_metadata.or(legacy_retained_metadata_match)
             };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
