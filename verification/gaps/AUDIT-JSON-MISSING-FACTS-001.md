@@ -55,3 +55,51 @@ missing connection+F, exactly-once logging, strict public API errors and malform
 present facts with sticky typed failure and zero output. Existing Native and JSON
 strict API regressions are retained. Gap stays open for independent integrated
 confirmation; §2.2 transition has not been met.
+
+## Extension: omitted response status and server name (T-3282)
+
+The initial record omitted connection processing and response facts but still
+contained a phase-1 rule message. On integrated 826e016, Rust configured JSON
+logging failed with `Serialization(MissingSectionFacts(A))` and produced no
+record. The native T-3255 client had supplied a Host header and response headers,
+so it did not isolate this omission. A public-API C++ v3.0.17 client was therefore
+run with the same Serial JSON configuration and rule, calling connection,
+URI, request headers/body, and logging only: it deliberately omitted Host,
+response headers, and all response status/protocol calls. Native logging succeeded
+and serialized its constructor/current values (hostname from server IP,
+http_code 200, empty response body and headers) plus the rule message.
+
+Native implementation evidence: `src/audit_log/writer/serial.cc` calls
+`Transaction::toJSON(parts)`; `src/transaction.cc:1567` emits transaction values
+without checking these optional host facts. Evidence artifacts: native minimal
+client `b8fd1a52-4506-44be-8a3e-11c2dd18e21d`, rules
+`77da5c5c-fe39-46c3-b50d-3dcc6058fc9b`, output
+`f724e26a-c142-4aba-83b0-10c830eca35a`; prior Rust raw evidence
+`0186c7a7-b804-4c83-8563-b19f2ecd9841`.
+
+Configured JSON now applies the same transaction initial values only where
+facts are absent: request protocol empty, hostname from server address, response
+status 200, and empty selected response-header collection. Supplied values are
+retained; explicit in-memory serialization remains strict. The regression
+`configured_json_uses_native_initial_response_facts_when_host_omits_them` covers
+a serial POST deny and asserts the emitted record fields/message. This extends the
+existing bounded repair; independent integrated confirmation remains outstanding.
+
+Follow-up T-3282 verification explicitly removed the facts from the earlier
+T-3255 native client's sequence (the earlier client did supply Host and
+`processResponseHeaders(200, "HTTP/1.1")`, as its source/report record). In
+v3.0.17, compiling the minimally modified client with `g++ -std=c++17` and
+`pkg-config --cflags --libs modsecurity`, then running it against the same local
+rules, still wrote both Serial JSON records. The POST record contained the
+synthetic deny message, `is_interrupted:false`, `request.hostname:"127.0.0.1"`,
+`response.http_code:200`, and empty response body/headers; GET had no messages.
+It supplied neither Host nor response headers/status/protocol. The client and
+raw output are artifacts `faef79a3-faae-4a93-bccc-058cfc30dfba` and
+`75e439ba-e582-49be-9982-c71f41f7c0ec`. Native source inspected in
+`/opt/modsecurity-3.0.17/src/transaction.cc` (`Transaction::toJSON`, part A and
+following fields): it emits transaction members directly from current state,
+not conditionally on response callbacks. On the updated Rust head, the specific
+regression above passes and its configured JSON path uses the same initial
+values only for absent facts. A client providing response status/protocol,
+Host/server name and response headers continues to serialize its supplied
+values (covered by the configured missing-facts matrix's complete-facts cases).

@@ -1480,22 +1480,9 @@ mod configured_tests {
             .unwrap().with_configured_audit(&scratch.0).unwrap();
         let mut tx = rules.transaction(request());
         tx.process_request_headers().unwrap();
-        assert!(matches!(
-            tx.process_logging(),
-            Err(crate::TransactionError::ConfiguredAudit(
-                ConfiguredAuditError::Serialization(crate::AuditTextError::MissingSectionFacts(
-                    crate::AuditLogPart::A
-                ))
-            ))
-        ));
-        assert!(matches!(
-            tx.process_logging(),
-            Err(crate::TransactionError::ConfiguredAudit(
-                ConfiguredAuditError::PreviousFailure
-            ))
-        ));
+        tx.process_logging().unwrap();
         assert!(
-            std::fs::read(scratch.0.join("audit.log"))
+            !std::fs::read(scratch.0.join("audit.log"))
                 .unwrap()
                 .is_empty()
         );
