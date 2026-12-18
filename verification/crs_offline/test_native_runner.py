@@ -47,6 +47,31 @@ class NativeRunnerTests(unittest.TestCase):
             result.stdout=result.stdout.decode(); result.stderr=result.stderr.decode()
             return result
 
+    def test_encoded_binary_body_reaches_native_transaction(self):
+        import base64, sys
+        sys.path.insert(0, str(ROOT))
+        from adapter import parse_fixture
+        from engine_stage import encode
+        raw = b'POST /binary HTTP/1.1\r\nContent-Length: 3\r\n\r\n\xff\x00A'
+        fixture = b'tests:\n- test_id: binary\n  stages:\n  - input:\n      encoded_request: ' + base64.b64encode(raw) + b'\n'
+        rules = b'SecRuleEngine On\nSecRule REQUEST_BODY "@contains A" "id:919991,phase:2,pass,log,msg:\'binary body\'"\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'rules.conf'
+            fixture_path = Path(tmp) / 'fixture.yaml'
+            fixture_path.write_bytes(fixture)
+            case = parse_fixture(fixture_path.read_bytes(), fixture_path.as_posix())[0]
+            wire, unsupported = encode(rules, fixture_path, 'binary')
+            self.assertEqual(unsupported, [])
+            fields = [line.split('\t') for line in wire.decode().splitlines()]
+            stage = next(row for row in fields if row[0] == 'STAGE')
+            headers = [(bytes.fromhex(row[2]), bytes.fromhex(row[3])) for row in fields if row[0] == 'HEADER']
+            body = bytes.fromhex(next(row[2] for row in fields if row[0] == 'BODY'))
+            request = self.frame(bytes.fromhex(stage[2]), bytes.fromhex(stage[3]), headers, body)
+            path.write_bytes(rules)
+            result = subprocess.run([str(self.binary), str(path)], input=request, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b'919991', result.stdout)
+
     def test_match_logs_exact_identifier_and_disrupts(self) -> None:
         result = self.run_rules('''SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:910001,phase:1,deny,status:403,log,msg:'known match'"

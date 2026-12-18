@@ -200,9 +200,9 @@ def invocation_ledger(case: object, output: str, fixture_path: str = "",
         from adapter import materialize_request, header_string
         values = materialize_request(stage.input)
         candidates = [("HEADERS", True, "host always invokes request headers"),
-            ("BODY", bool(values.get("data", values.get("body", ""))),
-             ("host skips request body: body field is absent" if "data" not in values and "body" not in values else
-              "host skips request body: body bytes are empty") if values.get("data", values.get("body", "")) == ""
+            ("BODY", bool(values.get("data_bytes", values.get("data", values.get("body", "")))),
+             ("host skips request body: body field is absent" if not any(k in values for k in ("data_bytes", "data", "body")) else
+              "host skips request body: body bytes are empty") if values.get("data_bytes", values.get("data", values.get("body", ""))) == b"" or values.get("data_bytes", values.get("data", values.get("body", ""))) == ""
              else "host invokes request body only for non-empty bytes"),
                       ("RESPONSE_HEADERS", values.get("response_status") is not None,
                        "response status absent"),
@@ -429,7 +429,7 @@ def encode_stage_records(rules: bytes, case: object) -> tuple[bytes, list[str]]:
         method = values["method"]
         if not isinstance(method, str):
             raise ValueError(f"stage {index}: method is not text")
-        allowed = {"method", "uri", "version", "headers", "data", "body", "encoded_request", "response_status", "response_headers", "response_body"}
+        allowed = {"method", "uri", "version", "headers", "data", "body", "data_bytes", "encoded_request", "response_status", "response_headers", "response_body"}
         unsupported.extend(f"stage_{index}:{field}" for field in sorted(set(values) - allowed))
         uri = values.get("uri", "")
         version = values.get("version", "")
