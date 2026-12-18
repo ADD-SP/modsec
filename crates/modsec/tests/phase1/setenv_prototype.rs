@@ -151,18 +151,17 @@ fn chained_setenv_runs_only_after_full_chain_success() {
 SecRuleEngine On
 SecRule REQUEST_METHOD "@streq GET" "id:83171,phase:1,pass,setenv:PROTO_CHAIN=written,chain"
 SecRule REQUEST_URI "@streq /ok" "setenv:PROTO_MEMBER=member"
-SecRule ENV:PROTO_CHAIN "@streq written" "id:83172,phase:1,deny,status:424"
+SecRule ENV:PROTO_CHAIN "@streq written" "id:83172,phase:1,pass,setvar:TX.root_seen=1"
+SecRule ENV:PROTO_MEMBER "@streq member" "id:83173,phase:1,pass,setvar:TX.member_seen=1"
 "#,
         )
         .unwrap();
     let mut ok = rules.transaction(Request::with_uri(b"GET", b"/ok"));
-    assert_eq!(
-        ok.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 424,
-            rule_id: 83172
-        }
-    );
+    assert_eq!(ok.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(ok.tx_get("root_seen").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(ok.tx_get("member_seen").unwrap(), Some(b"1".as_slice()));
     let mut failed = rules.transaction(Request::with_uri(b"GET", b"/no"));
     assert_eq!(failed.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(failed.tx_get("root_seen").unwrap(), None);
+    assert_eq!(failed.tx_get("member_seen").unwrap(), None);
 }
