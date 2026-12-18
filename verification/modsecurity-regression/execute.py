@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Offline, opt-in execution of immutable staged regression records.
+
+No native engine is run. Results are Rust assertion evidence, never a claim of
+reference compatibility. Unselected and unsupported records remain held by ID.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+import adapt
+
+SHARED = Path(__file__).resolve().parents[1] / "reference-regression"
+sys.path.insert(0, str(SHARED))
+import run_rust_batch as bridge  # noqa: E402
+import run_batch as matcher  # noqa: E402
+
+PRELUDE = "SecDebugLogLevel 9\n"
+PHASES = ["request_headers", "request_body", "response_headers", "response_body", "logging"]
+LIMITATIONS = [
+    "Rust host debug stream is bounded, not native CustomDebugLog: negative regex results are held",
+    "No native error/server or audit byte stream adapter; nonempty predicates are held",
+    "No reference execution or compatibility conclusion",
+    "Connection and URI setup use Request, not separately returning native phase calls",
+]
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def eligibility(case):
+    """Conservative inert grammar, not a general SecLang safety validator."""
+    if not isinstance(case, dict):
+        return "case_not_object"
+    if case.get("enabled", 1) != 1:
+        return "upstream_disabled"
+    if case.get("resource"):
+        return "resource_condition_unmapped"
+    if set(case) - {"enabled", "version_min", "version_max", "title", "client", "server",
+                    "request", "response", "expected", "rules", "url", "github_issue"}:
+        return "unknown_case_control"
+    # Version fields are retained but not silently interpreted as Rust versions.
+    if case.get("version_min", 0) > 300017 or case.get("version_max", 0) not in (None, 0) and case["version_max"] < 300017:
+        return "version_condition_not_v3_0_17"
+    for name in ("client", "server", "request", "response"):
+        if not isinstance(case.get(name, {}), dict):
+            return "invalid_" + name
+    if set(case.get("client", {})) - {"ip", "port"} or set(case.get("server", {})) - {"ip", "port"}:
+        return "connection_or_hostname_unmapped"
+    if set(case.get("request", {})) - {"method", "uri", "headers", "body", "http_version"}:
+        return "request_field_unmapped"
+    if "http_version" in case.get("request", {}):
+        return "http_version_lexical_token_not_staged"
+    if set(case.get("response", {})) - {"headers", "body", "protocol"}:
+        return "response_field_unmapped"
+    if not isinstance(case.get("rules"), list) or not all(isinstance(r, str) for r in case["rules"]):
+        return "invalid_rules"
+    for rule in case["rules"]:
+        if re.fullmatch(r"(?i:SecRuleEngine) (?:On|Off|DetectionOnly)", rule):
+            continue
+        # Only ordinary, bounded rules: no includes, hooks, persistence, files,
+        # external resources, body processors, chains, or action expansion.
+        m = re.fullmatch(r'(?i:SecRule) (REQUEST_METHOD|REQUEST_HEADERS|TX) "@(contains|streq) [a-zA-Z0-9 _-]*" "([^"\n]*)"', rule)
+        if not m:
+            return "rule_outside_inert_subset"
+        for action in m[3].split(","):
+            if not re.fullmatch(r"(?:id:[0-9]+|phase:[1-5]|t:(?:none|lowercase)|pass|deny|nolog|log|status:[1-5][0-9]{2}|msg:'[a-zA-Z0-9 _.,%{}:!-]*')", action):
+                return "action_outside_inert_subset"
+    return None
+
+
+def prepared_case(record):
+    """Apply only upstream harness defaults, keeping original record untouched."""
+    case = copy.deepcopy(record["metadata"])
+    case["rules"] = [PRELUDE.rstrip("\n"), *case["rules"]]
+    for name in ("client", "server"):
+        obj = case.setdefault(name, {})
+        obj.setdefault("ip", "")
+        obj.setdefault("port", 0)
+    request = case.setdefault("request", {})
+    for key, default in (("method", ""), ("uri", ""), ("headers", []), ("body", [])):
+        request.setdefault(key, default)
+    # from_yajl_node's absent HTTP version and protocol are empty strings.
+    request["http_version"] = ""
+    response = case.setdefault("response", {})
+    response.setdefault("headers", [])
+    response["body"] = [bridge.upstream_body_bytes(response.get("body", [])).decode("utf-8")]
+    response.setdefault("protocol", "")
+    response["status"] = 200
+    return case
+
+
+def evaluate(expected, actual, debug, pcre=matcher.pcre_search):
+    """Preserve each original predicate and exact subject; never pass a hold."""
+    checks = {}
+    completed = actual.get("kind") == "observed" and [s.get("stage") for s in actual.get("stages", [])] == PHASES
+    defaults = {"debug_log": "", "http_code": 200, "error_log": "", "audit_log": "", "parser_error": ""}
+    if not isinstance(expected, dict):
+        return {"expected": {"expected": expected, "observed": None, "outcome": "held", "reason": "invalid_expected_object"}}
+    for key, value in {**defaults, **expected}.items():
+        check = {"expected": value, "explicit": key in expected, "observed": None, "outcome": "held"}
+        checks[key] = check
+        if not completed:
+            check["reason"] = "execution_incomplete"
+            continue
+        if key == "http_code" and type(value) is int:
+            statuses = [s["status"] for s in actual["stages"] if "status" in s]
+            check["observed"] = statuses[-1] if statuses else 200
+            check["outcome"] = "passed" if value == check["observed"] else "failed"
+        elif key == "debug_log" and isinstance(value, str):
+            check["observed"] = debug
+            try:
+                check["predicate_matched"] = pcre(value.encode(), debug.encode())
+                check["outcome"] = "passed" if check["predicate_matched"] else "held"
+                check["reason"] = "bounded_public_debug_not_native_CustomDebugLog"
+            except (ValueError, RuntimeError) as error:
+                check["reason"] = "predicate_error: " + str(error)
+        elif key == "parser_error" and isinstance(value, str):
+            check.update(observed="", outcome="passed" if not value else "failed")
+        elif key in ("error_log", "audit_log") and value == "":
+            # Empty PCRE2 search matches any stream; audit predicate is skipped
+            # upstream when empty. This does not assert that logs are empty.
+            check.update(outcome="passed", reason="upstream_empty_predicate", observed=None)
+        else:
+            check["reason"] = "assertion_stream_or_mapping_unavailable"
+    return checks
+
+
+def replay(record, executable, pcre=matcher.pcre_search):
+    result = copy.deepcopy(record)
+    result.update(assertion="held", held_reasons=[], checks={})
+    reason = eligibility(record["metadata"])
+    if reason:
+        result["held_reasons"].append(reason)
+        result["actual"] = {"status": "held"}
+        return result
+    try:
+        case = prepared_case(record)
+        frame = bridge.frame(case)
+        result["execution"] = {"prelude": PRELUDE, "rules_source": bridge.engine_rule_source(case["rules"]), "frame": frame}
+        child = subprocess.run([str(executable), "--debug-observations"], input=frame + "\n", text=True,
+                               capture_output=True, timeout=30, check=False)
+        result["raw"] = {"stdout": child.stdout, "stderr": child.stderr, "returncode": child.returncode}
+        lines = child.stdout.splitlines()
+        if child.returncode or len(lines) != 1 or len(lines[0].split("\t")) != 3:
+            raise ValueError("bridge_process_or_framing_fault")
+        status, observation, debug_hex = lines[0].split("\t")
+        debug = bytes.fromhex(debug_hex).decode("utf-8")
+        if status == "observed":
+            actual = bridge.parse_observation(observation)
+        elif status == "load_error":
+            actual = bridge.parse_load_error(observation)
+        elif status == "execution_error":
+            actual = bridge.parse_stage_error(observation)
+        else:
+            raise ValueError("bridge_frame_fault: " + observation)
+        result["actual"] = actual
+        result["logs"] = {"debug": debug, "debug_source": "public bounded Observer stream", "error": None, "audit": None}
+        result["checks"] = evaluate(record["expected"], actual, debug, pcre)
+        # The old bridge supplies response status in advance. A request-stage
+        # intervention changes the upstream r.status: never score that case.
+        if any("status" in s for s in actual.get("stages", [])[:2]):
+            result["held_reasons"].append("intervention_response_status_feedback_unmapped")
+            for check in result["checks"].values():
+                check["outcome"] = "held"
+        outcomes = [c["outcome"] for c in result["checks"].values()]
+        result["assertion"] = "failed" if "failed" in outcomes else "held" if "held" in outcomes else "passed"
+        if actual.get("kind") != "observed":
+            result["held_reasons"].append("engine_load_or_execution_gap; not_harness_success")
+    except (ValueError, TypeError, KeyError, OSError, subprocess.SubprocessError) as error:
+        result["actual"] = {"status": "harness_fault", "diagnostic": str(error)}
+        result["held_reasons"].append("harness_fault")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--execute", action="append", default=[], help="Explicit staged case ID; all others are held")
+    parser.add_argument("--bridge", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True, help="New evidence directory")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=False)
+    (args.output / "inputs").mkdir()
+    # Build the unchanged, source-pinned PCRE2 helper locally, never reuse a
+    # process-global /tmp executable whose provenance is unknown.
+    flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "libpcre2-8"], text=True).split()
+    command = ["g++", "-std=c++17", str(matcher.PCRE_HELPER), *flags, "-o", str(args.output / "pcre-match")]
+    subprocess.run(command, check=True)
+    matcher._pcre_binary = (args.output / "pcre-match").resolve()
+    files, results, selected = [], [], set(args.execute)
+    seen = set()
+    for path in sorted(args.root.rglob("*.json")):
+        entry = adapt.stage(path, args.root)
+        records = entry.pop("records", [])
+        files.append(entry)
+        for record in records:
+            seen.add(record["case_id"])
+            if record["case_id"] in selected:
+                destination = args.output / "inputs" / record["source"]
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(path.read_bytes())
+                results.append(replay(record, args.bridge.resolve()))
+            else:
+                record.update(actual={"status": "held"}, assertion="held", held_reasons=["not_selected_offline_scope"])
+                results.append(record)
+    manifest = {"command": sys.argv, "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                "environment": {k: v for k, v in os.environ.items() if k.startswith(("CARGO", "RUST", "CC", "CXX"))},
+                "rustc": subprocess.check_output(["rustc", "-Vv"], text=True), "python": sys.version,
+                "bridge_sha256": digest(args.bridge), "matcher_command": command,
+                "client_sources": {str(p.relative_to(Path(__file__).resolve().parents[2])): digest(p)
+                                   for p in [Path(__file__).resolve(), Path(adapt.__file__).resolve(), SHARED / "run_rust_batch.py", SHARED / "rust-replay/src/main.rs", matcher.PCRE_HELPER]},
+                "limitations": LIMITATIONS, "unknown_selected_ids": sorted(selected - seen), "files": files}
+    (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (args.output / "results.jsonl").write_text("".join(json.dumps(r, ensure_ascii=True) + "\n" for r in results))
+    return int(bool(selected - seen) or any(r["actual"].get("status") == "harness_fault" for r in results))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
