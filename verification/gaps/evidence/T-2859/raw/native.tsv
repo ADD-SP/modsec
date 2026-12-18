@@ -1,0 +1,185 @@
+LOAD	session	OK
+RETURN	session	1	connection	1
+URI	session	1	1
+RETURN	session	1	1	1
+MSG	session	1	1	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	1	2	1
+MSG	session	1	2	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	1	3	1
+MSG	session	1	3	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	1	4	1
+MSG	session	1	4	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	1	5	1
+MSG	session	1	5	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	2	connection	1
+URI	session	2	1
+RETURN	session	2	1	1
+MSG	session	2	1	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	2	2	1
+MSG	session	2	2	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	2	3	1
+MSG	session	2	3	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	2	4	1
+MSG	session	2	4	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	2	5	1
+MSG	session	2	5	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	session	3	connection	1
+URI	session	3	1
+RETURN	session	3	1	1
+MSG	session	3	1	880110	read	color=pear;number=4;shape=round;flag=
+RETURN	session	3	2	1
+MSG	session	3	2	880110	read	color=pear;number=4;shape=round;flag=
+RETURN	session	3	3	1
+MSG	session	3	3	880110	read	color=pear;number=4;shape=round;flag=
+RETURN	session	3	4	1
+MSG	session	3	4	880110	read	color=pear;number=4;shape=round;flag=
+RETURN	session	3	5	1
+MSG	session	3	5	880110	read	color=pear;number=4;shape=round;flag=
+LOAD	global	OK
+RETURN	global	1	connection	1
+URI	global	1	1
+RETURN	global	1	1	1
+MSG	global	1	1	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	1	2	1
+MSG	global	1	2	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	1	3	1
+MSG	global	1	3	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	1	4	1
+MSG	global	1	4	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	1	5	1
+MSG	global	1	5	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	2	connection	1
+URI	global	2	1
+RETURN	global	2	1	1
+MSG	global	2	1	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	2	2	1
+MSG	global	2	2	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	2	3	1
+MSG	global	2	3	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	2	4	1
+MSG	global	2	4	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	2	5	1
+MSG	global	2	5	880110	read	color=pear;number=2;shape=round;flag=
+RETURN	global	3	connection	1
+URI	global	3	1
+RETURN	global	3	1	1
+MSG	global	3	1	880110	read	color=pear;number=4;shape=round;flag=
+RETURN	global	3	2	1
+MSG	global	3	2	880110	read	color=pear;number=4;shape=round;flag=
+RETURN	global	3	3	1
+MSG	global	3	3	880110	read	color=pear;number=4;shape=round;flag=
+RETURN	global	3	4	1
+MSG	global	3	4	880110	read	color=pear;number=4;shape=round;flag=
+RETURN	global	3	5	1
+MSG	global	3	5	880110	read	color=pear;number=4;shape=round;flag=
+LOAD	global-one	OK
+RETURN	global-one	1	connection	1
+URI	global-one	1	1
+RETURN	global-one	1	1	1
+MSG	global-one	1	1	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	1	2	1
+MSG	global-one	1	2	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	1	3	1
+MSG	global-one	1	3	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	1	4	1
+MSG	global-one	1	4	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	1	5	1
+MSG	global-one	1	5	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	2	connection	1
+URI	global-one	2	1
+RETURN	global-one	2	1	1
+MSG	global-one	2	1	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	2	2	1
+MSG	global-one	2	2	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	2	3	1
+MSG	global-one	2	3	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	2	4	1
+MSG	global-one	2	4	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	2	5	1
+MSG	global-one	2	5	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	3	connection	1
+URI	global-one	3	1
+RETURN	global-one	3	1	1
+MSG	global-one	3	1	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	3	2	1
+MSG	global-one	3	2	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	3	3	1
+MSG	global-one	3	3	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	3	4	1
+MSG	global-one	3	4	880110	read	color=;number=;shape=;flag=1
+RETURN	global-one	3	5	1
+MSG	global-one	3	5	880110	read	color=;number=;shape=;flag=1
+LOAD	session-delete	OK
+RETURN	session-delete	1	connection	1
+URI	session-delete	1	1
+RETURN	session-delete	1	1	1
+MSG	session-delete	1	1	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	1	2	1
+MSG	session-delete	1	2	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	1	3	1
+MSG	session-delete	1	3	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	1	4	1
+MSG	session-delete	1	4	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	1	5	1
+MSG	session-delete	1	5	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	2	connection	1
+URI	session-delete	2	1
+RETURN	session-delete	2	1	1
+MSG	session-delete	2	1	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	2	2	1
+MSG	session-delete	2	2	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	2	3	1
+MSG	session-delete	2	3	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	2	4	1
+MSG	session-delete	2	4	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	2	5	1
+MSG	session-delete	2	5	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	3	connection	1
+URI	session-delete	3	1
+RETURN	session-delete	3	1	1
+MSG	session-delete	3	1	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	3	2	1
+MSG	session-delete	3	2	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	3	3	1
+MSG	session-delete	3	3	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	3	4	1
+MSG	session-delete	3	4	880110	read	color=;number=;shape=;flag=
+RETURN	session-delete	3	5	1
+MSG	session-delete	3	5	880110	read	color=;number=;shape=;flag=
+LOAD	global-delete	OK
+RETURN	global-delete	1	connection	1
+URI	global-delete	1	1
+RETURN	global-delete	1	1	1
+MSG	global-delete	1	1	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	1	2	1
+MSG	global-delete	1	2	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	1	3	1
+MSG	global-delete	1	3	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	1	4	1
+MSG	global-delete	1	4	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	1	5	1
+MSG	global-delete	1	5	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	2	connection	1
+URI	global-delete	2	1
+RETURN	global-delete	2	1	1
+MSG	global-delete	2	1	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	2	2	1
+MSG	global-delete	2	2	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	2	3	1
+MSG	global-delete	2	3	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	2	4	1
+MSG	global-delete	2	4	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	2	5	1
+MSG	global-delete	2	5	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	3	connection	1
+URI	global-delete	3	1
+RETURN	global-delete	3	1	1
+MSG	global-delete	3	1	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	3	2	1
+MSG	global-delete	3	2	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	3	3	1
+MSG	global-delete	3	3	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	3	4	1
+MSG	global-delete	3	4	880110	read	color=;number=;shape=;flag=
+RETURN	global-delete	3	5	1
+MSG	global-delete	3	5	880110	read	color=;number=;shape=;flag=
