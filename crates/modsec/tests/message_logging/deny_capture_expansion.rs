@@ -79,3 +79,83 @@ fn capture_expansion_precedes_deny_and_preserves_later_reads() {
         }
     }
 }
+
+#[test]
+fn missing_prior_capture_and_capture_disabled_keep_distinct_expansions() {
+    for (edit, capture) in [("unseeded", "Fern"), ("disabled", "clover")] {
+        let mut source =
+            include_str!("../../../../verification/gaps/DENY-CAPTURE-EXPANSION-001/case.conf")
+                .to_owned();
+        if edit == "unseeded" {
+            source = source.replace(",setvar:TX.1=clover", "");
+        } else {
+            source = source.replace(",capture", "");
+        }
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("Fern"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 409,
+                rule_id: 268702
+            }
+        );
+        tx.process_logging().unwrap();
+        let rows: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|m| (m.message.clone(), m.logdata.clone()))
+            .collect();
+        println!("{edit}|{rows:?}");
+        assert_eq!(
+            rows[0].1.as_deref(),
+            Some(if edit == "unseeded" {
+                "one=[]"
+            } else {
+                "one=[clover]"
+            })
+        );
+        assert_eq!(
+            rows[1],
+            (
+                Some(format!("match=[{capture}]")),
+                Some(format!("one=[{capture}]"))
+            )
+        );
+        assert_eq!(
+            rows[2].1.as_deref(),
+            Some(format!("one=[{capture}]").as_str())
+        );
+    }
+}
+
+#[test]
+fn capture_assignment_remains_visible_to_later_phase() {
+    let source = include_str!("../../../../verification/gaps/DENY-CAPTURE-EXPANSION-001/case.conf")
+        .replace(",capture", ",capture,setvar:TX.saved=%{TX.1}")
+        .replace(
+            "msg:final,logdata:'one=[%{TX.1}]'",
+            "msg:final,logdata:'saved=[%{TX.saved}]'",
+        );
+    let rules = Engine.load(&source).unwrap();
+    let mut tx = rules.transaction(Request::new("Fern"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 268702
+        }
+    );
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.messages().last().unwrap().logdata.as_deref(),
+        Some("saved=[Fern]")
+    );
+}
+
+#[test]
+fn invalid_capture_expression_is_a_load_error() {
+    let source = include_str!("../../../../verification/gaps/DENY-CAPTURE-EXPANSION-001/case.conf")
+        .replace("^(Fern)$", "(");
+    assert!(Engine.load(&source).is_err());
+}

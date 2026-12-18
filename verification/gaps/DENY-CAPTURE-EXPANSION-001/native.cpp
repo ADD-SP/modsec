@@ -4,6 +4,7 @@
 #include <modsecurity/transaction.h>
 #include <modsecurity/rule_message.h>
 #include <modsecurity/rule_with_actions.h>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -32,13 +33,14 @@ int main(int argc, char **argv) {
         modsecurity::Transaction tx(&engine, &rules, nullptr);
         if (tx.processURI(uri, method, "1.1") != 1) return 4;
         const int headers = tx.processRequestHeaders();
-        const int body = tx.processRequestBody();
-        const int responseHeaders = tx.processResponseHeaders(200, "HTTP/1.1");
-        const int responseBody = tx.processResponseBody();
-        const int logging = tx.processLogging();
         modsecurity::ModSecurityIntervention intervention{};
         const bool disrupted = tx.intervention(&intervention);
-        std::cout << "phases|" << headers << '|' << body << '|' << responseHeaders << '|' << responseBody << '|' << logging << "|intervention|" << disrupted << '\n';
+        std::cout << "headers|" << headers << "|intervention|" << disrupted
+                  << "|status|" << intervention.status << '\n';
+        std::free(intervention.log);
+        std::free(intervention.url);
+        const int logging = tx.processLogging();
+        std::cout << "logging|" << logging << '\n';
         for (const auto &message : tx.m_rulesMessages) row("retained", message);
     }
 }

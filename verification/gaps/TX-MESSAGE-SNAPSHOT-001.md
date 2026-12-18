@@ -34,3 +34,12 @@
 - **Permanent public regression:** `crates/modsec/tests/rule_messages.rs::metadata_expansion_distinguishes_surviving_and_deleted_tx_labels` contrasts a surviving ordinary TX label with a label deleted using the native `!TX.fruit` operation; GET/POST method selectors ensure the setup/method control is real. It asserts public logdata and tags. This is a Rust regression, not a native parity claim.
 - **Verification fault kept distinct:** PR #333 comment `7722586253` is invalidated because its native probe used an invalidated `DELETE` method; corrected method is documented in `7722657494`, with original control reference `7722361007`. Do not pair that invalid observation with valid Rust outcomes. No compatibility conclusion is drawn from the invalidated probe; corrected exact equivalent raw observations are not present here, so the relevant comparison remains unverified.
 - **Status:** #306 logdata integrated evidence is preserved but not closed. #333 verification fault is corrected at the method-selection level, while equivalent verified input/result evidence is missing. No broad closure or claim of logdata/tag parity follows.
+
+## Capture-specific synchronous deny boundary (T-2687)
+
+Fresh ordinary single-match evidence is recorded separately in
+[DENY-CAPTURE-EXPANSION-001](DENY-CAPTURE-EXPANSION-001.md).
+Pass reprojects metadata after actions, whereas synchronous deny retained an
+initial pre-capture projection. The capture-publication/initial-expansion fix
+preserves the existing capture writes and is not a closure of the broader
+same-rule setvar history above. Independent confirmation remains pending.

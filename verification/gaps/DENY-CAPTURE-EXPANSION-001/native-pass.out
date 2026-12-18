@@ -3,8 +3,9 @@ input|Fern
 delivery|268701|before|one=[clover]
 delivery|268702|match=[Fern]|one=[Fern]
 delivery|268703|after|one=[Fern]
+headers|1|intervention|0|status|0
 delivery|268705|final|one=[Fern]
-phases|1|1|1|1|1|intervention|0
+logging|1
 retained|268701|before|one=[clover]
 retained|268702|match=[Fern]|one=[Fern]
 retained|268703|after|one=[Fern]
@@ -12,8 +13,9 @@ retained|268705|final|one=[Fern]
 input|Moss
 delivery|268701|before|one=[clover]
 delivery|268703|after|one=[clover]
+headers|1|intervention|0|status|0
 delivery|268705|final|one=[clover]
-phases|1|1|1|1|1|intervention|0
+logging|1
 retained|268701|before|one=[clover]
 retained|268703|after|one=[clover]
 retained|268705|final|one=[clover]
@@ -21,8 +23,9 @@ input|Fern
 delivery|268701|before|one=[clover]
 delivery|268702|match=[Fern]|one=[Fern]
 delivery|268703|after|one=[Fern]
+headers|1|intervention|0|status|0
 delivery|268705|final|one=[Fern]
-phases|1|1|1|1|1|intervention|0
+logging|1
 retained|268701|before|one=[clover]
 retained|268702|match=[Fern]|one=[Fern]
 retained|268703|after|one=[Fern]
