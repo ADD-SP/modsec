@@ -1884,6 +1884,8 @@ pub(super) fn compile(
                         "REQBODY_ERROR",
                         "REQBODY_PROCESSOR",
                         "REQBODY_PROCESSOR_ERROR",
+                        "REQBODY_ERROR_MSG",
+                        "REQBODY_PROCESSOR_ERROR_MSG",
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
                         "REQUEST_HEADERS_NAMES",
