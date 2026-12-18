@@ -3258,7 +3258,7 @@ SecRule REQUEST_METHOD "@streq POST" "id:704,phase:1,pass,log,msg:sibling"
                     let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/fruit"));
                     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
                     let ids = tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>();
-                    let expected: &[u32] = if method != "POST" {
+                    let expected: &[u64] = if method != "POST" {
                         &[]
                     } else if removed {
                         &[704]
