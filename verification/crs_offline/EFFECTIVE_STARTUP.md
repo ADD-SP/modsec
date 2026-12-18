@@ -1,0 +1,129 @@
+# Effective pinned CRS startup (T-2898)
+
+## Design and distinct scope
+
+Starting main: `64959e3d4ecbd8db89079f006cc0b59e92613892`.
+Implementation: `b22ba344c742b1fbca3d87b89d2d3fc63feb1479`.
+This extends actual loading evidence, not the official test-host provenance work.
+The earlier `fixed-startup-profile.conf` includes CRS setup and 27 rules, then
+five overrides; it does **not** include ModSecurity's recommended configuration.
+The separate profile documented in `docs/crs-load-identity.md` does include it.
+These are different configurations and their observations must not be conflated.
+
+The newly executed profile is, in this exact order:
+
+1. `/opt/modsecurity-3.0.17/modsecurity.conf-recommended`, unchanged;
+2. `/opt/owasp-crs-4.31.0/crs-setup.conf.example`, unchanged;
+3. all 27 original `rules/*.conf`, in lexical order (REQUEST-901 through
+   RESPONSE-980), matching `profile.RULES` without exclusions;
+4. `SecRuleEngine On`, `SecRequestBodyAccess On`, `SecResponseBodyAccess On`,
+   `SecRequestBodyLimit 13107200`, `SecRequestBodyNoFilesLimit 131072`.
+
+The tail intentionally overrides recommended `DetectionOnly`. The recommended
+configuration adds seven ordinary configuration rules; the pristine native
+public loader returns **861**, versus **854** for the earlier minimal graph.
+Counts are native loader results, not Rust enrollment-count equivalence.
+All original rule/configuration bytes remain unchanged. Referenced rule data
+and `unicode.mapping` are hashed before and after. This is our declared local
+configuration, not a claim to reproduce a particular upstream connector config.
+
+## Repair and observations
+
+The execution tool previously treated every custom profile as a single source.
+Consequently genuine Rust receipts for included recommended/CRS files became
+unknown-source errors and the successful paired execution was held. Recognition
+now accepts only the exact fixed recommended profile, inventories its includes
+and auxiliary files, validates configuration receipt order, and labels the scope
+`recommended-plus-crs`. Reordering includes or adding a later override does not
+receive that label. Arbitrary custom profiles are not promoted to full CRS.
+Ancillary mapping/data snapshots are not fabricated loader read receipts.
+
+Both public clients now emit nine named configuration readbacks and eight final
+TX member readbacks. Missing (`-`) and present-empty hex remain distinct. Native
+unset numeric configuration is emitted as `unset`, **not** treated as a zero or
+an effective default. Engine mode is normalized explicitly: Off=0, On=1,
+DetectionOnly=2. The report validates cardinality, names, hex and transaction
+association separately from raw lifecycle completeness. These are finite public
+observations, not native instrumentation or a compatibility oracle.
+
+For ordinary explicit GET/HEAD/GET with a reused ruleset, both clients actually
+load the complete recommended graph and emit six phases per transaction. The
+nine explicit settings agree: engine On, both body access On, request limit
+13107200, no-files limit 131072, response limit 524288, JSON depth 512,
+argument limit 1000 and PCRE match limit 1000. Final TX members agree:
+`crs_setup_version=4310`, both paranoia levels 1, inbound threshold 5,
+outbound threshold 4, sampling 100; `inbound_anomaly_score` and
+`outbound_anomaly_score` are absent (not asserted to be zero).
+
+No production-engine discrepancy was established in this bounded observation;
+therefore no speculative engine patch is included. The actual repair is the
+verification omission above. A synthetic different-value/empty/missing control
+establishes that readbacks are not constants reconstructed from expected CRS
+values. Invalid/incomplete/duplicate/misassociated producer records are held.
+Existing GET/POST/GET 403 isolation, body/logging and load/transport/launch failure
+controls remain in the same shared test suite.
+
+## Reproduce
+
+Use the isolated offline development image. No sockets, hooks or external inputs.
+Preserve inherited Cargo settings; no shared-target cleanup or flag replacement.
+
+```sh
+export CARGO_NET_OFFLINE=true
+cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution
+c++ -std=c++17 -Wall -Wextra -Werror verification/crs_offline/explicit_native.cpp \
+  $(pkg-config --cflags --libs modsecurity) -o /tmp/effective-native
+PYTHONPATH=verification/crs_offline python3 - <<'PY'
+from pathlib import Path
+from identity_manifest import write_startup_profile
+write_startup_profile(Path('/tmp/effective-startup.conf'),
+    Path('/opt/owasp-crs-4.31.0'),
+    Path('/opt/modsecurity-3.0.17/modsecurity.conf-recommended'))
+PY
+python3 verification/crs_offline/explicit_execution.py \
+  verification/crs_offline/fixtures/explicit-execution/ordinary.json \
+  /tmp/effective-results --profile /tmp/effective-startup.conf \
+  --rust target/debug/modsec-explicit-execution --native /tmp/effective-native
+python3 -m unittest discover -s verification/crs_offline -p test_explicit_execution.py -v
+python3 -m unittest discover -s verification/crs_offline -p test_identity_manifest.py -v
+cargo test --locked -p modsec-unit-replay
+cargo test --locked -p modsec --test phase1
+cargo clippy --locked -p modsec-unit-replay --all-targets -- -D warnings
+cargo +nightly fmt --all -- --check
+```
+
+Use fresh output directories. The actual report retains input, MEX1 bytes,
+source revision, argv, allowlisted tool versions, source/binary hashes,
+configuration/source identities and both raw streams. Independent reviewers
+must reproduce rather than treating author observations as independent evidence.
+
+## Remaining scope and engineering inventory
+
+`CRS-EFFECTIVE-CONFIG-2898` remains OPEN. Nine settings and eight TX members do
+not establish all loaded rules' behavior, all directive effects, logging/audit
+sinks, body/MIME/processor error paths, Unicode transformation behavior, PCRE
+resource behavior, exclusions, persistent state, or full configuration parity.
+Native parser source explicitly leaves `SecTmpDir`, `SecDataDir`,
+`SecStatusEngine` and `SecPcreMatchLimitRecursion` inert; accepting them is not
+proof of storage, telemetry or recursion enforcement. Existing gaps, including
+`PCRE-LIMIT-001`, are not closed. Native source reads are not instrumented.
+No official test case, original assertion, full-suite completion, random campaign,
+coverage threshold, or §2.2 switch is claimed. Host provenance remains separate.
+
+No dependency/lockfile, production API, production engine or project unsafe code
+changes. §6.2 admission ages are inapplicable: no added/upgraded direct,
+transitive, build or development dependency. Existing advisory/license scope is
+unchanged, not newly certified. Tests use Python stdlib and existing local tools.
+
+Direct §6.4 changed object: native client `main` now reads public RulesSet
+properties and `Transaction::m_collections.m_tx_collection->resolveFirst` after
+logging. The transaction retains the rules/engine and collection for the entire
+read; each returned owning string is consumed before destruction. No borrowed
+pointer is retained. Existing `callback`/`phase` are not modified but their
+lifecycle is exercised. Indirect project-owned objects remain engine detector
+safe wrappers `modsec::detector::{detect_sqli,detect_xss}` and their C bridge
+boundaries; ordinary full CRS traversal also reaches safe `modsec::regex::Regex`
+construction/matching/capture wrappers and native PCRE2/libinjection. No project
+unsafe impl is added. Independent per-object Safety evidence for the current
+head is still required; ordinary tests are not a safety proof. Miri cannot
+qualify the real C++/PCRE2/libinjection paths.
