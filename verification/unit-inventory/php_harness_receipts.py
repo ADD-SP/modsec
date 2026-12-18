@@ -75,6 +75,7 @@ def main():
         receipt = receipts[0][ordinal]
         if pair['compatible'] is not True or any(pair[side]['output_assertion'] != receipt['original_assertion'] for side in ('native', 'rust')):
             raise ValueError('paired actual/assertion disagrees with original runner receipt')
+        pair['selection_identity'] = selection.select(files, SOURCE)[ordinal]
         pair['original_harness_receipt'] = receipt
         pairs.append(pair)
     command = [str(args.harness), str(path)]

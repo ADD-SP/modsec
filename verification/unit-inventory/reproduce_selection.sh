@@ -11,6 +11,18 @@ g++ --version
 rustc --version
 cargo --version
 pkg-config --modversion modsecurity
+python3 - <<'PYENV'
+import json, os
+allow = ('RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS', 'RUSTUP_TOOLCHAIN', 'CARGO_BUILD_TARGET', 'LANG', 'LC_ALL', 'LC_CTYPE')
+print(json.dumps({key: os.environ[key] for key in allow if key in os.environ}, sort_keys=True))
+PYENV
+cat > "$out/runtime-version.cpp" <<'CPP'
+#include <iostream>
+#include <modsecurity/modsecurity.h>
+int main() { modsecurity::ModSecurity m; std::cout << m.whoAmI() << '\n'; }
+CPP
+g++ "$out/runtime-version.cpp" -I/usr/local/include -L/usr/local/lib -lmodsecurity -Wl,-rpath,/usr/local/lib -o "$out/runtime-version"
+"$out/runtime-version"
 sha256sum /usr/local/lib/libmodsecurity.so.3 Cargo.lock
 python3 verification/unit-inventory/selection_crosswalk.py --output "$out/crosswalk"
 # Archive authenticated by crosswalk before extracting. No archive hooks run.
