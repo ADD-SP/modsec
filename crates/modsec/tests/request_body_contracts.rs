@@ -21,6 +21,8 @@ mod host_metadata;
 mod multipart_names;
 #[path = "request_body_contracts/paired_json_fruit.rs"]
 mod paired_json_fruit;
+#[path = "request_body_contracts/xml_empty_early_phase.rs"]
+mod xml_empty_early_phase;
 #[path = "request_body_contracts/xml_origin_trial.rs"]
 mod xml_origin_trial;
 
