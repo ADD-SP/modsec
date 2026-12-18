@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authenticated, bounded offline UNIT transformation execution (verification only)."""
+"""Authenticated offline UNIT transformation execution (verification only)."""
 import argparse
 import base64
 from collections import Counter
@@ -13,9 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'verification/unit-inventory/sources.json'
 INVENTORY = ROOT / 'verification/unit-inventory/cases.jsonl'
 SOURCE = Path('/opt/modsecurity-3.0.17')
-# Deliberately narrow execution policy: original ordinary text/empty fixtures only.
-# All other source occurrences still receive terminal held rows.
-ORDINARY_NAMES = {'base64Encode', 'hexEncode', 'length', 'lowercase', 'trim'}
+# Names are passed unchanged to the upstream factory and the reviewed Rust
+# factory binding model. No fixture output or name list grants execution credit.
 
 
 def digest(raw):
@@ -33,7 +32,7 @@ def json2bin(value):
     raw = value.encode('utf-8').split(b'\0', 1)[0]
     for token, width in ((b'x', 2), (b'u', 4)):
         pattern = re.compile(rb'\\' + token + rb'([a-zA-Z0-9]{' + str(width).encode() + rb'})')
-        for _ in range(10000):
+        while True:
             match = pattern.search(raw)
             if match is None:
                 break
@@ -41,8 +40,6 @@ def json2bin(value):
             if prefix is None:
                 raise ValueError('indeterminate_upstream_sscanf')
             raw = raw.replace(match[0], bytes([int(prefix[0], 16) & 255]))
-        else:
-            raise ValueError('conversion_limit')
     return raw
 
 
@@ -100,10 +97,15 @@ def bind_snapshot(snapshot):
 
 
 def ordinary(case):
-    return (case.get('type') == 'tfn' and case.get('name') in ORDINARY_NAMES
+    """All original byte fixtures with a representable factory protocol name.
+
+    This validates the request shape, not transformation support or compatibility.
+    Unknown factory names must actually execute the native generic-base path.
+    """
+    return (case.get('type') == 'tfn' and isinstance(case.get('name'), str)
+            and bool(case['name']) and not any(c in case['name'] for c in '\t\r\n\0')
             and isinstance(case.get('input'), str)
-            and re.fullmatch(r'[A-Za-z0-9 ]{0,128}', case['input']) is not None
-            and set(case) <= {'type', 'name', 'input', 'output', 'ret'})
+            and isinstance(case.get('output', ''), str))
 
 
 def invoke(argv, request):
@@ -139,30 +141,32 @@ def execute(row, raw, rust, native, call=invoke):
     identity = f"transformations:{row['source']}#{row['ordinal']}"
     out = {'id': identity, 'source': row['source'], 'source_position': row['ordinal'],
            'legacy_ordinal': row['ordinal'] + 1, 'source_sha256': digest(raw),
-           'source_case': case, 'execution_state': 'held', 'reason': 'outside_ordinary_execution_policy',
+           'source_case': case, 'execution_state': 'held', 'reason': 'unsupported_fixture_shape',
            'conversion': 'unit_test.cc repeated replaceAll: x then u; low byte',
            'input_hex': None, 'expected_output_hex': None,
            'fixture_ret': case.get('ret'), 'ret_assertion': 'internal_not_asserted_by_upstream',
+           'upstream_harness_result_ret': 1,
+           'output_assertion_kind': 'observable_bytes',
            'component_return': None, 'component_return_state': 'not_observed_by_client_or_UNIT',
            'rust': None, 'native': None, 'compatible': None}
     # Conversion is metadata processing, not engine execution. Keep even held inputs traceable.
     try:
         out['input_hex'] = json2bin(case.get('input', '')).hex()
         out['expected_output_hex'] = json2bin(case.get('output', '')).hex()
-    except (ValueError, AttributeError, UnicodeError) as error:
+    except (ValueError, TypeError, AttributeError, UnicodeError) as error:
         out['reason'] = f'unsupported_conversion:{error}'
         return out
     if not ordinary(case):
         if case.get('type') != 'tfn':
             out['reason'] = 'unsupported_fixture_type'
-        elif case.get('name') not in ORDINARY_NAMES:
-            out['reason'] = 'unsupported_by_scoped_adapter'
+        else:
+            out['reason'] = 'unsupported_fixture_shape'
         return out
     out.update(execution_state='executed', reason=None)
     correlation = 'transform-' + digest(identity.encode())
     for side, argv in (('rust', rust), ('native', native)):
         if side == 'rust':
-            request = f"transform-{case['name']}\t{out['input_hex']}\n".encode()
+            request = f"factory-transform-{case['name']}\t{out['input_hex']}\n".encode()
         else:
             fields = [correlation.encode(), b'tfn', case['name'].encode(), b'',
                       bytes.fromhex(out['input_hex']), b'0', bytes.fromhex(out['input_hex'])]
