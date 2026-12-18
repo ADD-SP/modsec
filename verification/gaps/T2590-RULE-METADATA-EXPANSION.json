@@ -21,6 +21,16 @@
   "evidence": "verification/rule-metadata-expansion/REPORT.md and sibling source/config/raw output files",
   "reproduce": "bash verification/rule-metadata-expansion/reproduce.sh",
   "regressions": "message_logging::rule_metadata_garden (select each full test name individually with --exact)",
-  "related": ["RULE-REV-SETVAR-001", "T908-current-rule-revision-logdata", "COMPILED-RULE-METADATA-001"],
-  "limits": "Seven accepted synthetic configurations, one invalid severity, fresh GET/POST/GET; no general compatibility or internal storage equivalence claim"
+  "related": [
+    "RULE-REV-SETVAR-001",
+    "T908-current-rule-revision-logdata",
+    "COMPILED-RULE-METADATA-001"
+  ],
+  "limits": "Seven accepted synthetic configurations, one invalid severity, fresh GET/POST/GET; no general compatibility or internal storage equivalence claim",
+  "T3014_independent_replay": {
+    "base_sha": "e529ffba5f1b8b533653401adcd6ba7c6d779c84",
+    "report": "verification/batch-T3014/REPORT.md",
+    "disposition": "pending; not independently verified",
+    "note": "T-3014 replay passed seven accepted configs and native invalid-severity rejection; named regression result and exact fix-SHA provenance not verified, so pending."
+  }
 }
