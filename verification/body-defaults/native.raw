@@ -1,0 +1,19 @@
+version=ModSecurity v3.0.17 (Linux)
+On/omitted/total load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body= messages=1
+On/omitted/nofiles load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body=a=pear messages=1
+On/Reject/total load=1 headers=1 append=1 append_status=403 phase=1 phase_status=0 body= messages=1
+On/Reject/nofiles load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body=a=pear messages=1
+On/ProcessPartial/total load=1 headers=1 append=0 append_status=0 phase=1 phase_status=0 body=a=pe messages=1
+On/ProcessPartial/nofiles load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body=a=pear messages=1
+DetectionOnly/omitted/total load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body= messages=1
+DetectionOnly/omitted/nofiles load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body=a=pear messages=1
+DetectionOnly/Reject/total load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body= messages=1
+DetectionOnly/Reject/nofiles load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body=a=pear messages=1
+DetectionOnly/ProcessPartial/total load=1 headers=1 append=0 append_status=0 phase=1 phase_status=0 body=a=pe messages=1
+DetectionOnly/ProcessPartial/nofiles load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body=a=pear messages=1
+Off/omitted/total load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body= messages=0
+Off/omitted/nofiles load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body=a=pear messages=0
+Off/Reject/total load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body= messages=0
+Off/Reject/nofiles load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body=a=pear messages=0
+Off/ProcessPartial/total load=1 headers=1 append=0 append_status=0 phase=1 phase_status=0 body=a=pe messages=0
+Off/ProcessPartial/nofiles load=1 headers=1 append=1 append_status=0 phase=1 phase_status=0 body=a=pear messages=0

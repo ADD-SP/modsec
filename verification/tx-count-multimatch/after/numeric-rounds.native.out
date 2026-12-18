@@ -1,0 +1,64 @@
+LOAD|OK
+TX|0|/
+CALL|285351|count|0|TX:Bloom|seedzero|seedone|seedtwo|1
+CALL|285351|count|30|TX:Bloom|seedzero|seedone|seedtwo|2
+P1RET|1
+CALL|285352|readback|2|seedzero|seedone|>0:seedzero:seedone>30:seedzero:seedone|seedzero|seedone|seedtwo
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|285351|count|0|TX:Bloom|seedzero|seedone|seedtwo|1
+META|1|285351|0|garden,
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:Bloom' (Value: `0' )|
+KEEP|1|285351|count|30|TX:Bloom|seedzero|seedone|seedtwo|2
+META|1|285351|0|garden,
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:Bloom' (Value: `0' )|t:hexEncode
+KEEP|2|285352|readback|2|seedzero|seedone|>0:seedzero:seedone>30:seedzero:seedone|seedzero|seedone|seedtwo
+META|2|285352|0|
+REASON||
+TXREAD|count|2
+TXREAD|last|seedzero|seedone
+TXREAD|walk|>0:seedzero:seedone>30:seedzero:seedone
+TXREAD|snap|
+IDENTITY|OWNED
+TX|1|/garden?petal=Rose
+CALL|285351|count|0|TX:Bloom|seedzero|seedone|seedtwo|1
+CALL|285351|count|30|TX:Bloom|seedzero|seedone|seedtwo|2
+P1RET|1
+CALL|285352|readback|2|seedzero|seedone|>0:seedzero:seedone>30:seedzero:seedone|seedzero|seedone|seedtwo
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|285351|count|0|TX:Bloom|seedzero|seedone|seedtwo|1
+META|1|285351|0|garden,
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:Bloom' (Value: `0' )|
+KEEP|1|285351|count|30|TX:Bloom|seedzero|seedone|seedtwo|2
+META|1|285351|0|garden,
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:Bloom' (Value: `0' )|t:hexEncode
+KEEP|2|285352|readback|2|seedzero|seedone|>0:seedzero:seedone>30:seedzero:seedone|seedzero|seedone|seedtwo
+META|2|285352|0|
+REASON||
+TXREAD|count|2
+TXREAD|last|seedzero|seedone
+TXREAD|walk|>0:seedzero:seedone>30:seedzero:seedone
+TXREAD|snap|
+IDENTITY|OWNED
+TX|2|/
+CALL|285351|count|0|TX:Bloom|seedzero|seedone|seedtwo|1
+CALL|285351|count|30|TX:Bloom|seedzero|seedone|seedtwo|2
+P1RET|1
+CALL|285352|readback|2|seedzero|seedone|>0:seedzero:seedone>30:seedzero:seedone|seedzero|seedone|seedtwo
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|285351|count|0|TX:Bloom|seedzero|seedone|seedtwo|1
+META|1|285351|0|garden,
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:Bloom' (Value: `0' )|
+KEEP|1|285351|count|30|TX:Bloom|seedzero|seedone|seedtwo|2
+META|1|285351|0|garden,
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:Bloom' (Value: `0' )|t:hexEncode
+KEEP|2|285352|readback|2|seedzero|seedone|>0:seedzero:seedone>30:seedzero:seedone|seedzero|seedone|seedtwo
+META|2|285352|0|
+REASON||
+TXREAD|count|2
+TXREAD|last|seedzero|seedone
+TXREAD|walk|>0:seedzero:seedone>30:seedzero:seedone
+TXREAD|snap|
+IDENTITY|OWNED

@@ -172,7 +172,12 @@ pub enum BodyAccess {
 /// Action configured for a body larger than its nonzero limit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BodyLimitAction {
+    /// No request action was declared. Oversized input is not rejected, but
+    /// unlike ProcessPartial it is not exposed as a truncated prefix.
+    Unspecified,
+    /// Reject oversized input when the engine is enabled.
     Reject,
+    /// Retain the prefix that fits the configured limit.
     ProcessPartial,
 }
 /// Rule engine mode relevant to disruptive body-limit rejection.
@@ -196,6 +201,7 @@ pub struct BodyPolicy {
     /// Configured value, or `None` when omitted.
     pub declared_no_files_limit: Option<usize>,
     /// Behavior when the byte count exceeds a nonzero limit.
+    /// An omitted request action is [BodyLimitAction::Unspecified], not Reject.
     pub action: BodyLimitAction,
     /// Engine mode; reject intervention only occurs in `On` mode.
     pub engine: EngineMode,

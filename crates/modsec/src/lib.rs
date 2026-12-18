@@ -1819,6 +1819,8 @@ struct Rule {
     message: Option<String>,
     /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
     action_update_message: Option<String>,
+    /// An update redirect ran before a later pass cleared only the intervention.
+    canceled_update_redirect: bool,
     logdata: Option<String>,
     assignment_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
     logdata_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
@@ -3895,7 +3897,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut declared_request_body_limit = None;
         let mut declared_request_body_no_files_limit = None;
-        let mut request_body_action = request_body::BodyLimitAction::Reject;
+        let mut request_body_action = request_body::BodyLimitAction::Unspecified;
         let mut request_body_json_depth_limit = 512usize;
         let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
         let mut pcre_match_limit = 1000u32;
@@ -5697,8 +5699,14 @@ pub struct RuleMessageVisibility {
 /// Effective action attribution for a retained rule message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RuleMessageDecision {
+    /// A non-disruptive retained match.
     Ordinary,
+    /// A match with an effective deny intervention.
     Deny,
+    /// A redirect update marked the message disruptive before a later pass
+    /// canceled the intervention. No status or redirect is requested. Native
+    /// retains this message but does not deliver it to the server-log callback.
+    CanceledRedirect,
 }
 
 /// Reported source location of the declaration associated with a rule message.
@@ -6310,6 +6318,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     },
                 )
             })
+    }
+
+    /// Whether a retained occurrence was marked disruptive by a runtime action.
+    ///
+    /// The index is into [`Self::retained_messages`], not [`Self::messages`].
+    /// A later `pass` update can cancel an intervention without clearing this
+    /// marker. It does not imply a current intervention or server-log delivery.
+    /// Returns `None` for an out-of-range index.
+    pub fn retained_message_is_disruptive(&self, index: usize) -> Option<bool> {
+        self.state
+            .audit_message_facts
+            .get(index)
+            .map(|facts| facts.disruptive)
     }
 
     /// Ordered ordinary records saved for the native-compatible host channels.
@@ -7401,7 +7422,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Submit one complete borrowed request-body chunk, separating append policy
     /// from phase-two evaluation. Unlike [`Self::set_request_body`], this applies
-    /// the ordinary size limit immediately. Reject discards the entire chunk;
+    /// the ordinary size limit immediately. Reject and an omitted action discard
+    /// the entire oversized chunk; only explicit Reject requests intervention.
     /// ProcessPartial retains the bounded prefix. No rules execute here.
     ///
     /// The host must honor `intervention_status`. If it explicitly elects to
@@ -7470,7 +7492,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         });
         Ok(RequestBodySubmission {
             append_succeeded: !exceeds || !partial,
-            intervention_status: (exceeds && !partial && self.mode == RuleEngineMode::On)
+            intervention_status: (exceeds
+                && policy.action == request_body::BodyLimitAction::Reject
+                && self.mode == RuleEngineMode::On)
                 .then_some(403),
             retained_len,
         })
@@ -7657,7 +7681,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_LINE`,
     /// `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_HEADERS[:name]`,
-    /// `URLENCODED_ERROR`, `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
+    /// `REQUEST_BODY`, `RESPONSE_BODY`, `URLENCODED_ERROR`,
+    /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
     /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
@@ -7682,6 +7707,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// bytes. An empty supplied protocol is present, unlike `None`. These are
     /// host-field readbacks, not a claim that native ModSecurity exposes an
     /// equivalent Rust host API. `STATUS` and `STATUS_LINE` are not aliases.
+    /// Body selectors always return one unkeyed borrowed scalar: empty before
+    /// publication, then the inspected request or retained response bytes after
+    /// its body phase. Disabled/rejected processing exposes an empty scalar,
+    /// and partial processing exposes only the retained prefix. Keyed body
+    /// selectors are unsupported. The original attachments remain available
+    /// separately through [`Self::request_body`] and [`Self::response_body`].
     /// This readback does not run a
     /// phase. Header values and names retain caller-provided bytes and order.
     /// `ARGS_NAMES`, `ARGS_GET_NAMES`, and `ARGS_POST_NAMES` project effective
@@ -7772,6 +7803,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // typed field accessors: None is unavailable, while an empty protocol
         // is a present value. Status is exposed as decimal ASCII for the
         // ordinary SecLang scalar representation; protocol remains raw bytes.
+        // Body readback is the published rule-facing scalar, not the host
+        // attachment. Before the body phase it is present but empty; processing
+        // publishes only the inspected/retained view, without copying bytes.
+        if upper == b"REQUEST_BODY" || upper == b"RESPONSE_BODY" {
+            let body = if upper == b"REQUEST_BODY" {
+                self.request_body_decision
+                    .filter(|_| self.body_processed)
+                    .map_or(b"".as_slice(), |decision| decision.inspected_body())
+            } else if self.response_body_processed {
+                self.response_body_snapshot.unwrap_or_default()
+            } else {
+                b""
+            };
+            return Ok(Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(body),
+            }]));
+        }
         if upper == b"URLENCODED_ERROR" {
             return Ok(Some(vec![VariableValue {
                 key: None,
@@ -9521,11 +9570,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // Phase 2 computes a bounded inspected view retained by the transaction.
         // Rebind only this rule-facing snapshot in subsequent stages; the public
         // request and caller-owned bytes continue to borrow the original input.
-        let request = if phase > 2 && self.body_processed {
-            self.request_body_decision
-                .filter(|decision| decision.inspection_enabled())
-                .map(|decision| request.with_request_body(decision.inspected_body()))
-                .unwrap_or(request)
+        let request = if phase > 2 {
+            let body = self
+                .request_body_decision
+                .filter(|_| self.body_processed)
+                .map_or(b"".as_slice(), |decision| decision.inspected_body());
+            request.with_request_body(body)
         } else {
             request
         };

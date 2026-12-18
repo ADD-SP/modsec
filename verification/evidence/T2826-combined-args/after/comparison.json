@@ -1,0 +1,3216 @@
+[
+  {
+    "case": "phase1--original_query",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase1--original_form",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase1--combined",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase1--anchored",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase1--form_anchor",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase1--cross_case",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|lime|ARGS:citrus|lime|2|>ARGS:apple~pear>ARGS:citrus~lime||\t",
+      "callback\tlater\tARGS:citrus|lime|2|>ARGS:apple~pear>ARGS:citrus~lime||\t",
+      "retained\thit\tARGS:citrus|lime|ARGS:citrus|lime|2|>ARGS:apple~pear>ARGS:citrus~lime||\t",
+      "retained\tlater\tARGS:citrus|lime|2|>ARGS:apple~pear>ARGS:citrus~lime||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|lime|ARGS:citrus|lime|2|>ARGS:apple~pear>ARGS:citrus~lime||\t",
+      "callback\tlater\tARGS:citrus|lime|2|>ARGS:apple~pear>ARGS:citrus~lime||\t",
+      "retained\thit\tARGS:citrus|lime|ARGS:citrus|lime|2|>ARGS:apple~pear>ARGS:citrus~lime||\t",
+      "retained\tlater\tARGS:citrus|lime|2|>ARGS:apple~pear>ARGS:citrus~lime||\t"
+    ]
+  },
+  {
+    "case": "phase1--distinct",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase1--equal_values",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|pear|ARGS:berry|pear|3|>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear||\t",
+      "callback\tlater\tARGS:berry|pear|3|>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear||\t",
+      "retained\thit\tARGS:berry|pear|ARGS:berry|pear|3|>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear||\t",
+      "retained\tlater\tARGS:berry|pear|3|>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|pear|ARGS:berry|pear|3|>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear||\t",
+      "callback\tlater\tARGS:berry|pear|3|>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear||\t",
+      "retained\thit\tARGS:berry|pear|ARGS:berry|pear|3|>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear||\t",
+      "retained\tlater\tARGS:berry|pear|3|>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear||\t"
+    ]
+  },
+  {
+    "case": "phase1--empty_key",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|lime|ARGS:citrus|lime|2|>ARGS:~pear>ARGS:citrus~lime||\t",
+      "callback\tlater\tARGS:citrus|lime|2|>ARGS:~pear>ARGS:citrus~lime||\t",
+      "retained\thit\tARGS:citrus|lime|ARGS:citrus|lime|2|>ARGS:~pear>ARGS:citrus~lime||\t",
+      "retained\tlater\tARGS:citrus|lime|2|>ARGS:~pear>ARGS:citrus~lime||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|lime|ARGS:citrus|lime|2|>ARGS:~pear>ARGS:citrus~lime||\t",
+      "callback\tlater\tARGS:citrus|lime|2|>ARGS:~pear>ARGS:citrus~lime||\t",
+      "retained\thit\tARGS:citrus|lime|ARGS:citrus|lime|2|>ARGS:~pear>ARGS:citrus~lime||\t",
+      "retained\tlater\tARGS:citrus|lime|2|>ARGS:~pear>ARGS:citrus~lime||\t"
+    ]
+  },
+  {
+    "case": "phase1--encoded",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase1--one",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase1--empty",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase1--miss",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase1--text_control",
+    "rule": "inputs/phase1.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ]
+  },
+  {
+    "case": "phase2--original_query",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase2--original_form",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase2--combined",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "phase2--anchored",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "phase2--form_anchor",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase2--cross_case",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase2--distinct",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ]
+  },
+  {
+    "case": "phase2--equal_values",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ]
+  },
+  {
+    "case": "phase2--empty_key",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase2--encoded",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "phase2--one",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "phase2--empty",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase2--miss",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase2--text_control",
+    "rule": "inputs/phase2.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ]
+  },
+  {
+    "case": "phase3--original_query",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase3--original_form",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase3--combined",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "phase3--anchored",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "phase3--form_anchor",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase3--cross_case",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase3--distinct",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ]
+  },
+  {
+    "case": "phase3--equal_values",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ]
+  },
+  {
+    "case": "phase3--empty_key",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase3--encoded",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "phase3--one",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "phase3--empty",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase3--miss",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase3--text_control",
+    "rule": "inputs/phase3.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ]
+  },
+  {
+    "case": "phase5--original_query",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase5--original_form",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase5--combined",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "phase5--anchored",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "phase5--form_anchor",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase5--cross_case",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase5--distinct",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ]
+  },
+  {
+    "case": "phase5--equal_values",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ]
+  },
+  {
+    "case": "phase5--empty_key",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "phase5--encoded",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "phase5--one",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "phase5--empty",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase5--miss",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "phase5--text_control",
+    "rule": "inputs/phase5.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ]
+  },
+  {
+    "case": "lower--original_query",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "lower--original_form",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "lower--combined",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "lower--anchored",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "lower--form_anchor",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "lower--cross_case",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "lower--distinct",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ]
+  },
+  {
+    "case": "lower--equal_values",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ]
+  },
+  {
+    "case": "lower--empty_key",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "lower--encoded",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "lower--one",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "lower--empty",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "lower--miss",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "lower--text_control",
+    "rule": "inputs/lower.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ]
+  },
+  {
+    "case": "capture--original_query",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture--original_form",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture--combined",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t"
+    ]
+  },
+  {
+    "case": "capture--anchored",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t"
+    ]
+  },
+  {
+    "case": "capture--form_anchor",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum|plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture--cross_case",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture--distinct",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig|fig|fig\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig|fig|fig\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig|fig|fig\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig|fig|fig\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig|fig|fig\t",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig|fig|fig\t",
+      "retained\thit\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig|fig|fig\t",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig|fig|fig\t"
+    ]
+  },
+  {
+    "case": "capture--equal_values",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear|pear|pear\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear|pear|pear\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear|pear|pear\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear|pear|pear\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear|pear|pear\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear|pear|pear\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear|pear|pear\t"
+    ]
+  },
+  {
+    "case": "capture--empty_key",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum|plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture--encoded",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange|orange|orange\t"
+    ]
+  },
+  {
+    "case": "capture--one",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear|pear|pear\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear|pear|pear\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear|pear|pear\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear|pear|pear\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear|pear|pear\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear|pear|pear\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear|pear|pear\t"
+    ]
+  },
+  {
+    "case": "capture--empty",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "capture--miss",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "capture--text_control",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince|quince|quince\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince|quince|quince\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince|quince|quince\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince|quince|quince\t",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince|quince|quince\t",
+      "retained\thit\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince|quince|quince\t",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince|quince|quince\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--original_query",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--original_form",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--combined",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--anchored",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--form_anchor",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--cross_case",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--distinct",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|fig|||||fig|fig\t",
+      "retained\thit\tARGS:date|fig|||||fig|fig\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|fig|||||fig|fig\t",
+      "retained\thit\tARGS:date|fig|||||fig|fig\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--equal_values",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear|||||pear|pear\t",
+      "retained\thit\tARGS:citrus|pear|||||pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear|||||pear|pear\t",
+      "retained\thit\tARGS:citrus|pear|||||pear|pear\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--empty_key",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--encoded",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--one",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|||||pear|pear\t",
+      "retained\thit\tARGS:apple|pear|||||pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|||||pear|pear\t",
+      "retained\thit\tARGS:apple|pear|||||pear|pear\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--empty",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "capture_noactions--miss",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "capture_noactions--text_control",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|quince|||||quince|quince\t",
+      "retained\thit\tARGS:apple|quince|||||quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|quince|||||quince|quince\t",
+      "retained\thit\tARGS:apple|quince|||||quince|quince\t"
+    ]
+  },
+  {
+    "case": "upper_capture--original_query",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ]
+  },
+  {
+    "case": "upper_capture--original_form",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ]
+  },
+  {
+    "case": "upper_capture--combined",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "callback\tlater\tARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\tlater\tARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "callback\tlater\tARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\tlater\tARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t"
+    ]
+  },
+  {
+    "case": "upper_capture--anchored",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "callback\tlater\tARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\tlater\tARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "callback\tlater\tARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\tlater\tARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t"
+    ]
+  },
+  {
+    "case": "upper_capture--form_anchor",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ]
+  },
+  {
+    "case": "upper_capture--cross_case",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ]
+  },
+  {
+    "case": "upper_capture--distinct",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|FIG|ARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG|FIG|FIG\t",
+      "callback\tlater\tARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG|FIG|FIG\t",
+      "retained\thit\tARGS:date|FIG|ARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG|FIG|FIG\t",
+      "retained\tlater\tARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG|FIG|FIG\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|FIG|ARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG|FIG|FIG\t",
+      "callback\tlater\tARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG|FIG|FIG\t",
+      "retained\thit\tARGS:date|FIG|ARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG|FIG|FIG\t",
+      "retained\tlater\tARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG|FIG|FIG\t"
+    ]
+  },
+  {
+    "case": "upper_capture--equal_values",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|PEAR|ARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR|PEAR|PEAR\t",
+      "callback\tlater\tARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR|PEAR|PEAR\t",
+      "retained\thit\tARGS:citrus|PEAR|ARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR|PEAR|PEAR\t",
+      "retained\tlater\tARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR|PEAR|PEAR\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|PEAR|ARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR|PEAR|PEAR\t",
+      "callback\tlater\tARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR|PEAR|PEAR\t",
+      "retained\thit\tARGS:citrus|PEAR|ARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR|PEAR|PEAR\t",
+      "retained\tlater\tARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR|PEAR|PEAR\t"
+    ]
+  },
+  {
+    "case": "upper_capture--empty_key",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "callback\tlater\tARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t",
+      "retained\tlater\tARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM|PLUM|PLUM\t"
+    ]
+  },
+  {
+    "case": "upper_capture--encoded",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "callback\tlater\tARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\tlater\tARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "callback\tlater\tARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t",
+      "retained\tlater\tARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE\t"
+    ]
+  },
+  {
+    "case": "upper_capture--one",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|1|>ARGS:apple~PEAR|PEAR|PEAR\t",
+      "callback\tlater\tARGS:apple|PEAR|1|>ARGS:apple~PEAR|PEAR|PEAR\t",
+      "retained\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|1|>ARGS:apple~PEAR|PEAR|PEAR\t",
+      "retained\tlater\tARGS:apple|PEAR|1|>ARGS:apple~PEAR|PEAR|PEAR\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|1|>ARGS:apple~PEAR|PEAR|PEAR\t",
+      "callback\tlater\tARGS:apple|PEAR|1|>ARGS:apple~PEAR|PEAR|PEAR\t",
+      "retained\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|1|>ARGS:apple~PEAR|PEAR|PEAR\t",
+      "retained\tlater\tARGS:apple|PEAR|1|>ARGS:apple~PEAR|PEAR|PEAR\t"
+    ]
+  },
+  {
+    "case": "upper_capture--empty",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "upper_capture--miss",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "upper_capture--text_control",
+    "rule": "inputs/upper_capture.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|QUINCE|ARGS:apple|QUINCE|1|>ARGS:apple~QUINCE|QUINCE|QUINCE\t",
+      "callback\tlater\tARGS:apple|QUINCE|1|>ARGS:apple~QUINCE|QUINCE|QUINCE\t",
+      "retained\thit\tARGS:apple|QUINCE|ARGS:apple|QUINCE|1|>ARGS:apple~QUINCE|QUINCE|QUINCE\t",
+      "retained\tlater\tARGS:apple|QUINCE|1|>ARGS:apple~QUINCE|QUINCE|QUINCE\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|QUINCE|ARGS:apple|QUINCE|1|>ARGS:apple~QUINCE|QUINCE|QUINCE\t",
+      "callback\tlater\tARGS:apple|QUINCE|1|>ARGS:apple~QUINCE|QUINCE|QUINCE\t",
+      "retained\thit\tARGS:apple|QUINCE|ARGS:apple|QUINCE|1|>ARGS:apple~QUINCE|QUINCE|QUINCE\t",
+      "retained\tlater\tARGS:apple|QUINCE|1|>ARGS:apple~QUINCE|QUINCE|QUINCE\t"
+    ]
+  },
+  {
+    "case": "upper--original_query",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t"
+    ]
+  },
+  {
+    "case": "upper--original_form",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM||\t"
+    ]
+  },
+  {
+    "case": "upper--combined",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "callback\tlater\tARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\tlater\tARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "callback\tlater\tARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\tlater\tARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t"
+    ]
+  },
+  {
+    "case": "upper--anchored",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "callback\tlater\tARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\tlater\tARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "callback\tlater\tARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\tlater\tARGS:citrus|ORANGE|4|>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t"
+    ]
+  },
+  {
+    "case": "upper--form_anchor",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|2|>ARGS:apple~LIME>ARGS:berry~PLUM||\t"
+    ]
+  },
+  {
+    "case": "upper--cross_case",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|4|>ARGS:apple~PEAR>ARGS:APPLE~MELON>ARGS:citrus~LIME>ARGS:berry~PLUM||\t"
+    ]
+  },
+  {
+    "case": "upper--distinct",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|FIG|ARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG||\t",
+      "callback\tlater\tARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG||\t",
+      "retained\thit\tARGS:date|FIG|ARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG||\t",
+      "retained\tlater\tARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|FIG|ARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG||\t",
+      "callback\tlater\tARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG||\t",
+      "retained\thit\tARGS:date|FIG|ARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG||\t",
+      "retained\tlater\tARGS:date|FIG|4|>ARGS:apple~PEAR>ARGS:berry~PLUM>ARGS:citrus~ORANGE>ARGS:date~FIG||\t"
+    ]
+  },
+  {
+    "case": "upper--equal_values",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|PEAR|ARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR||\t",
+      "callback\tlater\tARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR||\t",
+      "retained\thit\tARGS:citrus|PEAR|ARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR||\t",
+      "retained\tlater\tARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|PEAR|ARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR||\t",
+      "callback\tlater\tARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR||\t",
+      "retained\thit\tARGS:citrus|PEAR|ARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR||\t",
+      "retained\tlater\tARGS:citrus|PEAR|6|>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:apple~PEAR>ARGS:berry~PEAR>ARGS:citrus~PEAR||\t"
+    ]
+  },
+  {
+    "case": "upper--empty_key",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "callback\tlater\tARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM||\t",
+      "retained\tlater\tARGS:berry|PLUM|5|>ARGS:~PEAR>ARGS:~MELON>ARGS:~GRAPE>ARGS:citrus~LIME>ARGS:berry~PLUM||\t"
+    ]
+  },
+  {
+    "case": "upper--encoded",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "callback\tlater\tARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\tlater\tARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "callback\tlater\tARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\thit\tARGS:citrus|ORANGE|ARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t",
+      "retained\tlater\tARGS:citrus|ORANGE|5|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:berry~PLUM>ARGS:citrus~ORANGE||\t"
+    ]
+  },
+  {
+    "case": "upper--one",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|1|>ARGS:apple~PEAR||\t",
+      "callback\tlater\tARGS:apple|PEAR|1|>ARGS:apple~PEAR||\t",
+      "retained\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|1|>ARGS:apple~PEAR||\t",
+      "retained\tlater\tARGS:apple|PEAR|1|>ARGS:apple~PEAR||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|1|>ARGS:apple~PEAR||\t",
+      "callback\tlater\tARGS:apple|PEAR|1|>ARGS:apple~PEAR||\t",
+      "retained\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|1|>ARGS:apple~PEAR||\t",
+      "retained\tlater\tARGS:apple|PEAR|1|>ARGS:apple~PEAR||\t"
+    ]
+  },
+  {
+    "case": "upper--empty",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "upper--miss",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "upper--text_control",
+    "rule": "inputs/upper.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|QUINCE|ARGS:apple|QUINCE|1|>ARGS:apple~QUINCE||\t",
+      "callback\tlater\tARGS:apple|QUINCE|1|>ARGS:apple~QUINCE||\t",
+      "retained\thit\tARGS:apple|QUINCE|ARGS:apple|QUINCE|1|>ARGS:apple~QUINCE||\t",
+      "retained\tlater\tARGS:apple|QUINCE|1|>ARGS:apple~QUINCE||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|QUINCE|ARGS:apple|QUINCE|1|>ARGS:apple~QUINCE||\t",
+      "callback\tlater\tARGS:apple|QUINCE|1|>ARGS:apple~QUINCE||\t",
+      "retained\thit\tARGS:apple|QUINCE|ARGS:apple|QUINCE|1|>ARGS:apple~QUINCE||\t",
+      "retained\tlater\tARGS:apple|QUINCE|1|>ARGS:apple~QUINCE||\t"
+    ]
+  },
+  {
+    "case": "message--original_query",
+    "rule": "inputs/message.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "message--original_form",
+    "rule": "inputs/message.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:apple~pear>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "message--combined",
+    "rule": "inputs/message.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "callback\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "retained\tlater\tARGS:citrus|orange|6|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:apple~grape>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "message--anchored",
+    "rule": "inputs/message.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "callback\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "retained\tlater\tARGS:citrus|orange|4|>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "message--form_anchor",
+    "rule": "inputs/message.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "message--cross_case",
+    "rule": "inputs/message.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|4|>ARGS:apple~pear>ARGS:APPLE~melon>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "message--distinct",
+    "rule": "inputs/message.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:date:fig\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\ttag-ARGS:date-fig;",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit:ARGS:date:fig\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\ttag-ARGS:date-fig;",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:date:fig\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\ttag-ARGS:date-fig;",
+      "callback\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t",
+      "retained\thit:ARGS:date:fig\tARGS:date|fig|ARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\ttag-ARGS:date-fig;",
+      "retained\tlater\tARGS:date|fig|4|>ARGS:apple~pear>ARGS:berry~plum>ARGS:citrus~orange>ARGS:date~fig||\t"
+    ]
+  },
+  {
+    "case": "message--equal_values",
+    "rule": "inputs/message.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:citrus:pear\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\ttag-ARGS:citrus-pear;",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit:ARGS:citrus:pear\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\ttag-ARGS:citrus-pear;",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:citrus:pear\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\ttag-ARGS:citrus-pear;",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit:ARGS:citrus:pear\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\ttag-ARGS:citrus-pear;",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ]
+  },
+  {
+    "case": "message--empty_key",
+    "rule": "inputs/message.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "callback\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t",
+      "retained\thit:ARGS:berry:plum\tARGS:berry|plum|ARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\ttag-ARGS:berry-plum;",
+      "retained\tlater\tARGS:berry|plum|5|>ARGS:~pear>ARGS:~melon>ARGS:~grape>ARGS:citrus~lime>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "message--encoded",
+    "rule": "inputs/message.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "callback\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t",
+      "retained\thit:ARGS:citrus:orange\tARGS:citrus|orange|ARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\ttag-ARGS:citrus-orange;",
+      "retained\tlater\tARGS:citrus|orange|5|>ARGS:Apple~pear>ARGS:apple~lime>ARGS:apple~melon>ARGS:berry~plum>ARGS:citrus~orange||\t"
+    ]
+  },
+  {
+    "case": "message--one",
+    "rule": "inputs/message.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:apple:pear\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\ttag-ARGS:apple-pear;",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit:ARGS:apple:pear\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\ttag-ARGS:apple-pear;",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:apple:pear\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\ttag-ARGS:apple-pear;",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit:ARGS:apple:pear\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\ttag-ARGS:apple-pear;",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "message--empty",
+    "rule": "inputs/message.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "message--miss",
+    "rule": "inputs/message.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "message--text_control",
+    "rule": "inputs/message.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit:ARGS:apple:quince\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\ttag-ARGS:apple-quince;",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit:ARGS:apple:quince\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\ttag-ARGS:apple-quince;",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ],
+    "rust": [
+      "callback\thit:ARGS:apple:quince\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\ttag-ARGS:apple-quince;",
+      "callback\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t",
+      "retained\thit:ARGS:apple:quince\tARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince||\ttag-ARGS:apple-quince;",
+      "retained\tlater\tARGS:apple|quince|1|>ARGS:apple~quince||\t"
+    ]
+  },
+  {
+    "case": "noactions--original_query",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--original_form",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--combined",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange||||||\t",
+      "retained\thit\tARGS:citrus|orange||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange||||||\t",
+      "retained\thit\tARGS:citrus|orange||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--anchored",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange||||||\t",
+      "retained\thit\tARGS:citrus|orange||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange||||||\t",
+      "retained\thit\tARGS:citrus|orange||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--form_anchor",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--cross_case",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--distinct",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|fig||||||\t",
+      "retained\thit\tARGS:date|fig||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|fig||||||\t",
+      "retained\thit\tARGS:date|fig||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--equal_values",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear||||||\t",
+      "retained\thit\tARGS:citrus|pear||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear||||||\t",
+      "retained\thit\tARGS:citrus|pear||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--empty_key",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum||||||\t",
+      "retained\thit\tARGS:berry|plum||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--encoded",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange||||||\t",
+      "retained\thit\tARGS:citrus|orange||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange||||||\t",
+      "retained\thit\tARGS:citrus|orange||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--one",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear||||||\t",
+      "retained\thit\tARGS:apple|pear||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear||||||\t",
+      "retained\thit\tARGS:apple|pear||||||\t"
+    ]
+  },
+  {
+    "case": "noactions--empty",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noactions--miss",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noactions--text_control",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|quince||||||\t",
+      "retained\thit\tARGS:apple|quince||||||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|quince||||||\t",
+      "retained\thit\tARGS:apple|quince||||||\t"
+    ]
+  },
+  {
+    "case": "onehit--original_query",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "onehit--original_form",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "onehit--combined",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:Apple|pear|ARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "callback\tlater\tARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "retained\thit\tARGS:Apple|pear|ARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "retained\tlater\tARGS:Apple|pear|1|>ARGS:Apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:Apple|pear|ARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "callback\tlater\tARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "retained\thit\tARGS:Apple|pear|ARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "retained\tlater\tARGS:Apple|pear|1|>ARGS:Apple~pear||\t"
+    ]
+  },
+  {
+    "case": "onehit--anchored",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "onehit--form_anchor",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "onehit--cross_case",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "onehit--distinct",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "onehit--equal_values",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ]
+  },
+  {
+    "case": "onehit--empty_key",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:|pear|ARGS:|pear|1|>ARGS:~pear||\t",
+      "callback\tlater\tARGS:|pear|1|>ARGS:~pear||\t",
+      "retained\thit\tARGS:|pear|ARGS:|pear|1|>ARGS:~pear||\t",
+      "retained\tlater\tARGS:|pear|1|>ARGS:~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:|pear|ARGS:|pear|1|>ARGS:~pear||\t",
+      "callback\tlater\tARGS:|pear|1|>ARGS:~pear||\t",
+      "retained\thit\tARGS:|pear|ARGS:|pear|1|>ARGS:~pear||\t",
+      "retained\tlater\tARGS:|pear|1|>ARGS:~pear||\t"
+    ]
+  },
+  {
+    "case": "onehit--encoded",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:Apple|pear|ARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "callback\tlater\tARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "retained\thit\tARGS:Apple|pear|ARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "retained\tlater\tARGS:Apple|pear|1|>ARGS:Apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:Apple|pear|ARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "callback\tlater\tARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "retained\thit\tARGS:Apple|pear|ARGS:Apple|pear|1|>ARGS:Apple~pear||\t",
+      "retained\tlater\tARGS:Apple|pear|1|>ARGS:Apple~pear||\t"
+    ]
+  },
+  {
+    "case": "onehit--one",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "onehit--empty",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "onehit--miss",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "onehit--text_control",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "contains--original_query",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "contains--original_form",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "contains--combined",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~grape>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~grape>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~grape>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~grape>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~grape>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~grape>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~grape>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:Apple~pear>ARGS:apple~grape>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "contains--anchored",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|1|>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|1|>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "contains--form_anchor",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|1|>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|1|>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|1|>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "contains--cross_case",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "contains--distinct",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:apple~pear>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "contains--equal_values",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "callback\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\thit\tARGS:citrus|pear|ARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t",
+      "retained\tlater\tARGS:citrus|pear|6|>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:apple~pear>ARGS:berry~pear>ARGS:citrus~pear||\t"
+    ]
+  },
+  {
+    "case": "contains--empty_key",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:~pear>ARGS:~grape>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:~pear>ARGS:~grape>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:~pear>ARGS:~grape>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:~pear>ARGS:~grape>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:~pear>ARGS:~grape>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|3|>ARGS:~pear>ARGS:~grape>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3|>ARGS:~pear>ARGS:~grape>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|3|>ARGS:~pear>ARGS:~grape>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "contains--encoded",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:Apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:Apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:Apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:Apple~pear>ARGS:berry~plum||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:Apple~pear>ARGS:berry~plum||\t",
+      "callback\tlater\tARGS:berry|plum|2|>ARGS:Apple~pear>ARGS:berry~plum||\t",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2|>ARGS:Apple~pear>ARGS:berry~plum||\t",
+      "retained\tlater\tARGS:berry|plum|2|>ARGS:Apple~pear>ARGS:berry~plum||\t"
+    ]
+  },
+  {
+    "case": "contains--one",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "callback\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1|>ARGS:apple~pear||\t",
+      "retained\tlater\tARGS:apple|pear|1|>ARGS:apple~pear||\t"
+    ]
+  },
+  {
+    "case": "contains--empty",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "contains--miss",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "contains--text_control",
+    "rule": "inputs/contains.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [],
+    "rust": []
+  }
+]

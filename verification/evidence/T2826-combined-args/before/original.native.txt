@@ -1,0 +1,7 @@
+accepted
+uri	1
+callback	hit	ARGS:citrus|orange|ARGS:citrus|orange|6	
+callback	later	ARGS:citrus|orange|6	
+phases	1	1
+retained	hit	ARGS:citrus|orange|ARGS:citrus|orange|6	
+retained	later	ARGS:citrus|orange|6	

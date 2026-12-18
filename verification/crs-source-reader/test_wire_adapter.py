@@ -182,6 +182,31 @@ class PairedMappingTests(unittest.TestCase):
         self.assertEqual(mapping['official_execution'], 'held')
         self.assertEqual(result['records'][0]['expectations'], 'held')
 
+    def test_additional_original_ordinary_methods_preserve_provenance(self):
+        path = Path('/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml')
+        raw = path.read_bytes()
+        original = ingest(raw, 'REQUEST-911-METHOD-ENFORCEMENT/911100.yaml')
+        bindings = json.loads((Path(__file__).parent / 'fixtures/local-method-provenance-bindings.json').read_bytes())
+        mapping, records = bind(original, bindings, encode)
+        self.assertEqual([r['identity']['test_ordinal'] for r in records], [1, 2])
+        self.assertEqual([r['input']['method'] for r in records], [b'OPTIONS'.hex(), b'HEAD'.hex()])
+        self.assertEqual(len(mapping['tests']), len(original['tests']))
+        for ordinal in (1, 2):
+            row = mapping['tests'][ordinal]['stages'][0]
+            self.assertEqual(row['field_provenance']['body']['presence'], 'absent')
+            self.assertEqual(row['field_provenance']['body']['local_value_origin'], 'explicit_local_binding')
+            self.assertEqual(row['field_provenance']['method']['local_value_origin'], 'declared_projection')
+        result = execute(json.dumps(records).encode(), Path(self.tmp.name) / 'additional-methods',
+                         self.rust, self.native)
+        self.assertTrue(result['source_snapshot_unchanged'])
+        self.assertEqual(result['rust_read_receipts']['status'], 'observed')
+        for client in result['clients'].values():
+            self.assertEqual(client['returncode'], 0)
+            self.assertEqual(len(client['transactions']), 2)
+            self.assertTrue(all(t['raw_lifecycle_complete'] for t in client['transactions']))
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertEqual(mapping['official_execution'], 'held')
+
     def test_cli_failure_archives_original_and_exact_bad_bindings(self):
         source = Path(self.tmp.name) / 'ordinary.yaml'
         bindings = Path(self.tmp.name) / 'bad.json'

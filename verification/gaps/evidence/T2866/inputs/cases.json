@@ -1,0 +1,266 @@
+[
+  {
+    "enabled": 1,
+    "title": "ordering-0",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear'\"",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "ordering-1",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "ordering-2",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear'\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "ordering-3",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/apple'\"",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear'\"",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "ordering-4",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear'\"",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "ordering-5",
+    "rules": [
+      "SecRuleEngine DetectionOnly",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear'\"",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "ordering-6",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear'\"",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "ordering-7",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear'\"",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,nolog,auditlog,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "original-dc536386-redirect-then-pass",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 73103 \"redirect:'/first'\"",
+      "SecRuleUpdateActionById 73103 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:73103,phase:1,deny,status:418,log,msg:'declared-73103'\"",
+      "SecAction \"id:73603,phase:1,pass,log,msg:'neighbor-73103'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/ordinary",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "post-declaration",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\"",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear'\"",
+      "SecRuleUpdateActionById 286601 \"pass\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "single-update",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear',pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',logdata:'value=%{TX.fruit}',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  },
+  {
+    "enabled": 1,
+    "title": "empty-payload",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRuleUpdateActionById 286601 \"redirect:'/fruit/pear'\"",
+      "SecRuleUpdateActionById 286601 \"pass\"",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:286601,phase:1,deny,status:418,log,msg:'',logdata:'',setvar:TX.fruit=pear\"",
+      "SecAction \"id:286602,phase:1,pass,log,msg:'after-%{TX.fruit}'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/fruit",
+      "headers": [],
+      "body": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {}
+  }
+]

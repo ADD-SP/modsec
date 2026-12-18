@@ -17,6 +17,11 @@ libmaxminddb. Subsequent replacement/truncation of the original is safe. Linux
 /proc/self/fd and writable temporary storage are required. Each compiled
 ruleset owns its database; cloning shares an immutable handle. Existing
 transactions retain that ruleset's snapshot. Concurrent lookup has no global lock.
+A per-database mutex serializes native lookup and copying of record bytes on
+the same handle; separate databases remain independent. This preserves Send +
+Sync without relying on libmaxminddb concurrent lookup support. A poisoned mutex
+is recovered: unwinding Rust code cannot leave an in-progress native call or
+change the immutable snapshot. Returned fields are owned and outlive the database.
 
 Only numeric IPv4/IPv6 inputs are accepted; names/invalid bytes are misses and
 never trigger resolution or traffic. This deliberately excludes native hostname

@@ -432,7 +432,10 @@ impl Transaction<'_, '_> {
                 crate::request_body::BodyLimitAction::ProcessPartial => {
                     self.ruleset.response_body_limit
                 }
-                crate::request_body::BodyLimitAction::Reject => 0,
+                // Response configuration always resolves an action; Unspecified
+                // is request-only and has no retained oversized prefix.
+                crate::request_body::BodyLimitAction::Reject
+                | crate::request_body::BodyLimitAction::Unspecified => 0,
             };
         }
         let protocol = self.protocol().unwrap_or_default();
