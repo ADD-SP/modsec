@@ -2185,6 +2185,53 @@ mod standalone_count_rounds {
     use super::*;
 
     #[test]
+    fn original_public_rounds_reach_callbacks_retained_records_and_downstream() {
+        use std::sync::{Arc, Mutex};
+        #[derive(Debug)]
+        struct Logs(Arc<Mutex<Vec<String>>>);
+        impl modsec::Observer for Logs {
+            fn on_message_with_metadata(
+                &self,
+                event: modsec::MessageObservation<'_>,
+                _: modsec::MessageByteMetadata<'_>,
+            ) {
+                if event.message.rule_id == 885701 {
+                    self.0
+                        .lock()
+                        .unwrap()
+                        .push(event.message.logdata.clone().unwrap());
+                }
+            }
+        }
+        let logs = Arc::new(Mutex::new(Vec::new()));
+        let rules = Engine
+            .load(include_str!(
+                "../../../verification/count-multimatch-rounds/original/multi.conf"
+            ))
+            .unwrap()
+            .with_phase_observer(Logs(logs.clone()));
+        for (uri, expected) in [
+            (&b"/?mango=a"[..], vec!["1|1|1"]),
+            (&b"/?mango=a&mango=b"[..], vec!["2|2|2", "1|1|1"]),
+        ] {
+            logs.lock().unwrap().clear();
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+            tx.process_request_headers().unwrap();
+            assert_eq!(*logs.lock().unwrap(), expected);
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .filter(|m| m.rule_id == 885701)
+                    .map(|m| m.logdata.as_deref().unwrap())
+                    .collect::<Vec<_>>(),
+                expected
+            );
+            assert_eq!(tx.tx_get("tx.snap").unwrap(), Some(&b"1"[..]));
+            assert!(tx.messages().iter().any(|m| m.rule_id == 885702));
+        }
+    }
+
+    #[test]
     fn regex_rounds_publish_captures_before_actions_and_records() {
         let rules = Engine
             .load(include_str!(
@@ -2221,6 +2268,12 @@ mod standalone_count_rounds {
         for (operator, transforms, multimatch, expected) in [
             ("!@rx ^2$", "t:hexEncode,t:hexEncode", true, 2),
             ("@ge 0", "t:hexEncode,t:hexEncode", true, 3),
+            (
+                "@rx ([0-9]+)",
+                "t:hexEncode,t:hexDecode,t:hexEncode",
+                true,
+                4,
+            ),
             ("@rx ([0-9]+)", "t:lowercase,t:lowercase", true, 1),
             ("@rx ([0-9]+)", "t:hexEncode,t:none,t:hexEncode", true, 2),
             ("@rx ^(33[0-9]+)$", "t:hexEncode,t:hexEncode", true, 1),

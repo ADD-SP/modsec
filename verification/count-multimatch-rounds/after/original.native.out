@@ -1,0 +1,43 @@
+LOAD|OK
+TX|0|/basket?mango=a&mango=b
+CALL|885701|count|2|2|2
+CALL|885701|count|1|1|1
+CALL|885702|downstream|1
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|885701|count|2|2|2
+META|1|885701|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS_GET:mango' (Value: `2' )|o0,1o0,1
+KEEP|1|885701|count|1|1|1
+META|1|885701|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS_GET:mango' (Value: `2' )|o0,1o0,1t:length
+KEEP|1|885702|downstream|1
+META|1|885702|0|
+REASON|Matched "Operator `Rx' with parameter `^[12]$' against variable `TX:snap' (Value: `1' )|o0,1
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|1
+IDENTITY|OWNED
+TX|1|/basket
+CALL|885701|count|0|0|0
+CALL|885701|count|1|1|1
+CALL|885702|downstream|1
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|885701|count|0|0|0
+META|1|885701|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS_GET:mango' (Value: `0' )|o0,1o0,1
+KEEP|1|885701|count|1|1|1
+META|1|885701|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS_GET:mango' (Value: `0' )|o0,1o0,1t:length
+KEEP|1|885702|downstream|1
+META|1|885702|0|
+REASON|Matched "Operator `Rx' with parameter `^[12]$' against variable `TX:snap' (Value: `1' )|o0,1
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|1
+IDENTITY|OWNED
