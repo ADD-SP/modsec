@@ -1,0 +1,1 @@
+rejected kind=Syntax line=2 id_cause=false action_list_cause=false display=line 2: invalid accuracy

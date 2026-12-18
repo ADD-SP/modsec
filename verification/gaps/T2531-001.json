@@ -56,7 +56,7 @@
     "mixed-190",
     "mixed-191"
   ],
-  "evidence": "../mixed-numeric-projection/REPORT.md; raw matrix archive referenced there",
+  "evidence": "../mixed-numeric-projection/REPORT.md; raw matrix archive referenced there; ../secaction-numeric-framing/REPORT.md (paired changed-path typed errors and boundary admission, independent verification pending)",
   "reproduce": "bash verification/mixed-numeric-projection/reproduce.sh /tmp/t2531; python3 verification/mixed-numeric-projection/summarize.py /tmp/t2531",
   "limits": "46 existing SecAction source-framing differences retained after projection repair. No conditional-rule difference remains in this 334-case matrix. Do not infer general scanner compatibility.",
   "related": [

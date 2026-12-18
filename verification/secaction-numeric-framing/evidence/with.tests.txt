@@ -1,0 +1,6 @@
+running 2 tests
+test secaction_numeric_framing_tests::numeric_framing_reports_operand_error_not_swallowed_suffix_syntax ... ok
+test secaction_numeric_framing_tests::numeric_framing_consumes_invalid_id_suffix_but_retains_numeric_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 314 filtered out; finished in 0.00s
+

@@ -1,0 +1,4 @@
+ModSecurity v3.0.17 (Linux)
+load=-1
+Rules error. File: numeric-framing. Line: 2. Column: 9. Maturity: The input "-2147483649,id:"
+" is not a number. 

@@ -1,0 +1,25 @@
+running 2 tests
+test secaction_numeric_framing_tests::numeric_framing_reports_operand_error_not_swallowed_suffix_syntax ... FAILED
+test secaction_numeric_framing_tests::numeric_framing_consumes_invalid_id_suffix_but_retains_numeric_boundary ... FAILED
+
+failures:
+
+---- secaction_numeric_framing_tests::numeric_framing_reports_operand_error_not_swallowed_suffix_syntax stdout ----
+
+thread 'secaction_numeric_framing_tests::numeric_framing_reports_operand_error_not_swallowed_suffix_syntax' (16720) panicked at crates/modsec/src/lib.rs:11036:13:
+assertion failed: error.action_list_cause().is_none()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- secaction_numeric_framing_tests::numeric_framing_consumes_invalid_id_suffix_but_retains_numeric_boundary stdout ----
+
+thread 'secaction_numeric_framing_tests::numeric_framing_consumes_invalid_id_suffix_but_retains_numeric_boundary' (16719) panicked at crates/modsec/src/lib.rs:11048:46:
+called `Result::unwrap()` on an `Err` value: LoadError { line: 2, message: "invalid id", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: Some(ParseIntError { kind: InvalidDigit }) }
+
+
+failures:
+    secaction_numeric_framing_tests::numeric_framing_consumes_invalid_id_suffix_but_retains_numeric_boundary
+    secaction_numeric_framing_tests::numeric_framing_reports_operand_error_not_swallowed_suffix_syntax
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 314 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --lib`
