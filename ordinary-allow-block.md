@@ -20,7 +20,7 @@ not implicitly deny. SecAction supports ordinary allow, deny, block and status.
 
 Invalid allow parameters return a typed Syntax LoadError.
 This slice does not claim complete ModSecurity compatibility:
-default allow, action updates, multiple disruptive defaults, ctl On/Off,
+default allow, unimplemented action updates, multiple disruptive defaults, ctl On/Off,
 complete log streams, and unmeasured phase/body/chain combinations are HELD.
 See verification/gaps/evidence/T2785/REPORT.md for inputs, commands, measured
 results and limits; Gap closure requires independent verification.
@@ -41,3 +41,17 @@ The matching request denies with status 418; `--method GET` continues and emits
 `after`. The public #1339 report accidentally compared different request inputs;
 see `verification/gaps/evidence/T2821/REPORT.md` for preserved originals,
 current paired results and limitations. This is not a general parity claim.
+
+## Load-time action replacement
+
+`SecRuleUpdateActionById` accepts `allow`, `allow:phase`, `allow:request`,
+`pass`, and bounded `redirect` updates. Updates suppress the declared disruption
+(including executable `block`) while preserving non-disruptive effects. Updates
+are accumulated in source order: later allow replaces the scope; pass cancels a
+pending redirect without clearing an earlier allow. Updates apply regardless of
+their position relative to the declaration. Ordinary redirect admission is unchanged.
+
+Flow updates combined with `ctl:ruleEngine` remain typed Unsupported load errors.
+Other unimplemented update actions remain errors rather than silently ignored.
+The redirect-then-pass message classification still differs from native. See
+`verification/gaps/evidence/T2839/REPORT.md` for measured scope and open residuals.
