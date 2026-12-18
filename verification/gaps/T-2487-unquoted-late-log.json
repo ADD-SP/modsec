@@ -14,5 +14,11 @@
   ],
   "independent_retest": "pending on published T-2514 head; not closed by author self-checks",
   "repair": "T-2514; generated terminal numeric grammar and source suffix framing, initial product commit a7a1ffdb5",
-  "scope_limits": "Conditional SecRule terminal apostrophe-free path only; no general scanner, SecAction/default numeric framing, nonterminal apostrophe recovery or composed physical-source EOF claim."
+  "scope_limits": "Conditional SecRule terminal apostrophe-free path only; no general scanner, SecAction/default numeric framing, nonterminal apostrophe recovery or composed physical-source EOF claim.",
+  "T3014_independent_replay": {
+    "base_sha": "e529ffba5f1b8b533653401adcd6ba7c6d779c84",
+    "report": "verification/batch-T3014/REPORT.md",
+    "disposition": "pending; not independently verified",
+    "note": "T-3014 metadata-defaults paired replay exited 0; permanent regression result and exact integrated fix-SHA provenance not verified; pending."
+  }
 }

@@ -92,5 +92,11 @@
     "indexed": 4336,
     "omitted": 13,
     "interpretation": "Current adapted public-component observations; no full UNIT or section 5.3 claim; no automatic gap closure."
+  },
+  "T3014_independent_replay": {
+    "base_sha": "e529ffba5f1b8b533653401adcd6ba7c6d779c84",
+    "report": "verification/batch-T3014/REPORT.md",
+    "disposition": "pending; not independently verified",
+    "note": "No T-3014 paired residual replay; geoLookup/validateByteRange pairs, initialization receipt and exact regression result still required; held rows out of scope."
   }
 }
