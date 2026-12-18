@@ -1,0 +1,528 @@
+CASE	1	verification/evidence/T2680-pattern-retained/inputs/literal.conf	/grove?fern_a=pear&fern_b=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+--- verification/evidence/T2680-pattern-retained/before/matrix/1.native.rows	2026-12-18 02:04:22.277161780 +0000
++++ verification/evidence/T2680-pattern-retained/before/matrix/1.rust.rows	2026-12-18 02:04:22.282161859 +0000
+@@ -1,4 +1,4 @@
+-callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+-retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+CASE	2	verification/evidence/T2680-pattern-retained/inputs/literal.conf	/grove?fern_b=pear&fern_a=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	1	1
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+DIFF
+--- verification/evidence/T2680-pattern-retained/before/matrix/2.native.rows	2026-12-18 02:04:22.370163257 +0000
++++ verification/evidence/T2680-pattern-retained/before/matrix/2.rust.rows	2026-12-18 02:04:22.379163400 +0000
+@@ -1,4 +1,4 @@
+-callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
++callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+ callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+-retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
++retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+ retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+CASE	3	verification/evidence/T2680-pattern-retained/inputs/literal.conf	/grove?fern_a=fig&fern_b=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+callback	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+retained	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+callback	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+retained	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [49] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+identical callback and retained rows
+CASE	4	verification/evidence/T2680-pattern-retained/inputs/literal.conf	/grove?fern_a=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+readback	TX:hits	Some([Value { key: None, bytes: [49] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+DIFF
+identical callback and retained rows
+CASE	5	verification/evidence/T2680-pattern-retained/inputs/literal.conf	/grove?fern_a=pear&fern_b=pear&willow=pear&willow_c=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:willow|pear|pear
+callback	willow-label	3|ARGS_GET:willow|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:willow|pear|pear
+retained	willow-label	3|ARGS_GET:willow|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:willow|pear|pear
+callback	willow-label	3|ARGS_GET:willow|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:willow|pear|pear
+retained	willow-label	3|ARGS_GET:willow|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 119, 105, 108, 108, 111, 119] }])
+readback	TX:hits	Some([Value { key: None, bytes: [51] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 119, 105, 108, 108, 111, 119] }])
+DIFF
+identical callback and retained rows
+CASE	6	verification/evidence/T2680-pattern-retained/inputs/literal.conf	/grove?fern_a=pear&fern_a=pear&fern_b=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [51] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+--- verification/evidence/T2680-pattern-retained/before/matrix/6.native.rows	2026-12-18 02:04:22.753169342 +0000
++++ verification/evidence/T2680-pattern-retained/before/matrix/6.rust.rows	2026-12-18 02:04:22.755169374 +0000
+@@ -1,4 +1,4 @@
+-callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ callback	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+-retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ retained	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+CASE	7	verification/evidence/T2680-pattern-retained/inputs/literal.conf	/grove?fern_a=fig
+NATIVE
+accepted
+uri	1
+callback	willow-label	0|none|seed
+phases	1	1
+retained	willow-label	0|none|seed
+RUST
+accepted
+callback	willow-label	0|none|seed
+phases	Continue	Continue
+retained	willow-label	0|none|seed
+readback	TX:name	Some([Value { key: None, bytes: [110, 111, 110, 101] }])
+readback	TX:hits	Some([Value { key: None, bytes: [48] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100] }])
+DIFF
+identical callback and retained rows
+CASE	8	verification/evidence/T2680-pattern-retained/inputs/literal.conf	/grove?
+NATIVE
+accepted
+uri	1
+callback	willow-label	0|none|seed
+phases	1	1
+retained	willow-label	0|none|seed
+RUST
+accepted
+callback	willow-label	0|none|seed
+phases	Continue	Continue
+retained	willow-label	0|none|seed
+readback	TX:name	Some([Value { key: None, bytes: [110, 111, 110, 101] }])
+readback	TX:hits	Some([Value { key: None, bytes: [48] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100] }])
+DIFF
+identical callback and retained rows
+CASE	9	verification/evidence/T2680-pattern-retained/inputs/pattern.conf	/grove?fern_a=pear&fern_b=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+--- verification/evidence/T2680-pattern-retained/before/matrix/9.native.rows	2026-12-18 02:04:22.984173013 +0000
++++ verification/evidence/T2680-pattern-retained/before/matrix/9.rust.rows	2026-12-18 02:04:22.986173044 +0000
+@@ -1,4 +1,4 @@
+-callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+-retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+CASE	10	verification/evidence/T2680-pattern-retained/inputs/pattern.conf	/grove?fern_b=pear&fern_a=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	1	1
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+DIFF
+--- verification/evidence/T2680-pattern-retained/before/matrix/10.native.rows	2026-12-18 02:04:23.057174173 +0000
++++ verification/evidence/T2680-pattern-retained/before/matrix/10.rust.rows	2026-12-18 02:04:23.060174220 +0000
+@@ -1,4 +1,4 @@
+-callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
++callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+ callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+-retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
++retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+ retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+CASE	11	verification/evidence/T2680-pattern-retained/inputs/pattern.conf	/grove?fern_a=fig&fern_b=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+callback	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+retained	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+callback	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+retained	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [49] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+identical callback and retained rows
+CASE	12	verification/evidence/T2680-pattern-retained/inputs/pattern.conf	/grove?fern_a=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+readback	TX:hits	Some([Value { key: None, bytes: [49] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+DIFF
+identical callback and retained rows
+CASE	13	verification/evidence/T2680-pattern-retained/inputs/pattern.conf	/grove?fern_a=pear&fern_b=pear&willow=pear&willow_c=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:willow_c|pear|pear
+callback	willow-label	3|ARGS_GET:willow_c|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow_c
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:willow_c|pear|pear
+retained	willow-label	3|ARGS_GET:willow_c|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow_c
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:willow_c|pear|pear
+callback	willow-label	3|ARGS_GET:willow_c|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow_c
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:willow_c|pear|pear
+retained	willow-label	3|ARGS_GET:willow_c|seed/ARGS_GET:fern_a/ARGS_GET:fern_b/ARGS_GET:willow_c
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 119, 105, 108, 108, 111, 119, 95, 99] }])
+readback	TX:hits	Some([Value { key: None, bytes: [51] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 119, 105, 108, 108, 111, 119, 95, 99] }])
+DIFF
+identical callback and retained rows
+CASE	14	verification/evidence/T2680-pattern-retained/inputs/pattern.conf	/grove?fern_a=pear&fern_a=pear&fern_b=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [51] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+--- verification/evidence/T2680-pattern-retained/before/matrix/14.native.rows	2026-12-18 02:04:23.334178575 +0000
++++ verification/evidence/T2680-pattern-retained/before/matrix/14.rust.rows	2026-12-18 02:04:23.336178606 +0000
+@@ -1,4 +1,4 @@
+-callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ callback	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+-retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
++retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+ retained	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+CASE	15	verification/evidence/T2680-pattern-retained/inputs/pattern.conf	/grove?fern_a=fig
+NATIVE
+accepted
+uri	1
+callback	willow-label	0|none|seed
+phases	1	1
+retained	willow-label	0|none|seed
+RUST
+accepted
+callback	willow-label	0|none|seed
+phases	Continue	Continue
+retained	willow-label	0|none|seed
+readback	TX:name	Some([Value { key: None, bytes: [110, 111, 110, 101] }])
+readback	TX:hits	Some([Value { key: None, bytes: [48] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100] }])
+DIFF
+identical callback and retained rows
+CASE	16	verification/evidence/T2680-pattern-retained/inputs/pattern.conf	/grove?
+NATIVE
+accepted
+uri	1
+callback	willow-label	0|none|seed
+phases	1	1
+retained	willow-label	0|none|seed
+RUST
+accepted
+callback	willow-label	0|none|seed
+phases	Continue	Continue
+retained	willow-label	0|none|seed
+readback	TX:name	Some([Value { key: None, bytes: [110, 111, 110, 101] }])
+readback	TX:hits	Some([Value { key: None, bytes: [48] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100] }])
+DIFF
+identical callback and retained rows
+CASE	17	verification/evidence/T2680-pattern-retained/inputs/original.conf	/grove?fern_a=pear&fern_b=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+identical callback and retained rows
+CASE	18	verification/evidence/T2680-pattern-retained/inputs/original.conf	/grove?fern_b=pear&fern_a=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	1	1
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+callback	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_a|pear|pear
+retained	willow-label	2|ARGS_GET:fern_a|seed/ARGS_GET:fern_b/ARGS_GET:fern_a
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+DIFF
+identical callback and retained rows
+CASE	19	verification/evidence/T2680-pattern-retained/inputs/original.conf	/grove?fern_a=fig&fern_b=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+callback	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+retained	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+callback	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_b|ARGS_GET:fern_b|pear|pear
+retained	willow-label	1|ARGS_GET:fern_b|seed/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [49] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+identical callback and retained rows
+CASE	20	verification/evidence/T2680-pattern-retained/inputs/original.conf	/grove?fern_a=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+callback	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_a|pear|pear
+retained	willow-label	1|ARGS_GET:fern_a|seed/ARGS_GET:fern_a
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+readback	TX:hits	Some([Value { key: None, bytes: [49] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97] }])
+DIFF
+identical callback and retained rows
+CASE	21	verification/evidence/T2680-pattern-retained/inputs/original.conf	/grove?fern_a=pear&fern_b=pear&willow=pear&willow_c=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	2|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [50] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+identical callback and retained rows
+CASE	22	verification/evidence/T2680-pattern-retained/inputs/original.conf	/grove?fern_a=pear&fern_a=pear&fern_b=pear
+NATIVE
+accepted
+uri	1
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	1	1
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+RUST
+accepted
+callback	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+callback	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+phases	Continue	Continue
+retained	fern-label	ARGS_GET:fern_a|ARGS_GET:fern_b|pear|pear
+retained	willow-label	3|ARGS_GET:fern_b|seed/ARGS_GET:fern_a/ARGS_GET:fern_a/ARGS_GET:fern_b
+readback	TX:name	Some([Value { key: None, bytes: [65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+readback	TX:hits	Some([Value { key: None, bytes: [51] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 97, 47, 65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 101, 114, 110, 95, 98] }])
+DIFF
+identical callback and retained rows
+CASE	23	verification/evidence/T2680-pattern-retained/inputs/original.conf	/grove?fern_a=fig
+NATIVE
+accepted
+uri	1
+callback	willow-label	0|none|seed
+phases	1	1
+retained	willow-label	0|none|seed
+RUST
+accepted
+callback	willow-label	0|none|seed
+phases	Continue	Continue
+retained	willow-label	0|none|seed
+readback	TX:name	Some([Value { key: None, bytes: [110, 111, 110, 101] }])
+readback	TX:hits	Some([Value { key: None, bytes: [48] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100] }])
+DIFF
+identical callback and retained rows
+CASE	24	verification/evidence/T2680-pattern-retained/inputs/original.conf	/grove?
+NATIVE
+accepted
+uri	1
+callback	willow-label	0|none|seed
+phases	1	1
+retained	willow-label	0|none|seed
+RUST
+accepted
+callback	willow-label	0|none|seed
+phases	Continue	Continue
+retained	willow-label	0|none|seed
+readback	TX:name	Some([Value { key: None, bytes: [110, 111, 110, 101] }])
+readback	TX:hits	Some([Value { key: None, bytes: [48] }])
+readback	TX:path	Some([Value { key: None, bytes: [115, 101, 101, 100] }])
+DIFF
+identical callback and retained rows
