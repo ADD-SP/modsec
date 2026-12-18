@@ -1,0 +1,66 @@
+transaction|/garden?bloom=Orchid&gate=open
+delivery|274801||
+delivery|274801||
+delivery|274801|starter open|starter n=2
+delivery|274802|readback|n=2;path=/Orchid/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=2
+phases|1|1|1|1|1|0
+retained|274801||
+retained|274801||
+retained|274801|starter open|starter n=2
+retained|274802|readback|n=2;path=/Orchid/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=2
+transaction|/garden?bloom=Orchid&gate=closed
+delivery|274801||
+delivery|274801||
+delivery|274802|readback|n=2;path=/Orchid/orchid;child=0;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=;d2=
+phases|1|1|1|1|1|0
+retained|274801||
+retained|274801||
+retained|274802|readback|n=2;path=/Orchid/orchid;child=0;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=;d2=
+transaction|/garden?bloom=orchid&gate=open
+delivery|274801||
+delivery|274801|starter open|starter n=1
+delivery|274802|readback|n=1;path=/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=1
+phases|1|1|1|1|1|0
+retained|274801||
+retained|274801|starter open|starter n=1
+retained|274802|readback|n=1;path=/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=1
+transaction|/garden?bloom=Orchid&bloom=orchid&gate=open
+delivery|274801||
+delivery|274801||
+delivery|274801||
+delivery|274801|starter open|starter n=3
+delivery|274802|readback|n=3;path=/orchid/Orchid/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=3
+phases|1|1|1|1|1|0
+retained|274801||
+retained|274801||
+retained|274801||
+retained|274801|starter open|starter n=3
+retained|274802|readback|n=3;path=/orchid/Orchid/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=3
+transaction|/garden?bloom=Fern&gate=open
+delivery|274802|readback|n=0;path=;child=0;capture=;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=;d2=
+phases|1|1|1|1|1|0
+retained|274802|readback|n=0;path=;child=0;capture=;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=;d2=
+transaction|/garden?gate=open
+delivery|274802|readback|n=0;path=;child=0;capture=;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=;d2=
+phases|1|1|1|1|1|0
+retained|274802|readback|n=0;path=;child=0;capture=;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=;d2=
+transaction|/garden?bloom=ORCHID&gate=open
+delivery|274801||
+delivery|274801||
+delivery|274801|starter open|starter n=2
+delivery|274802|readback|n=2;path=/ORCHID/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=2
+phases|1|1|1|1|1|0
+retained|274801||
+retained|274801||
+retained|274801|starter open|starter n=2
+retained|274802|readback|n=2;path=/ORCHID/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=2
+transaction|/garden?bloom=Orchid&gate=open
+delivery|274801||
+delivery|274801||
+delivery|274801|starter open|starter n=2
+delivery|274802|readback|n=2;path=/Orchid/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=2
+phases|1|1|1|1|1|0
+retained|274801||
+retained|274801||
+retained|274801|starter open|starter n=2
+retained|274802|readback|n=2;path=/Orchid/orchid;child=1;capture=orchid;method=Prune;m0=starter Prune;d0=starter n=0;m1=;d1=;m2=starter open;d2=starter n=2
