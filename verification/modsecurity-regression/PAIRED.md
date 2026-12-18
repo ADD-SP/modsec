@@ -35,8 +35,11 @@ no HTTP, shell hooks, file operators, persistent collections, audit destinations
 remote rules, includes or explicit body processors are admitted. This grammar is
 not a general SecLang sandbox. All multipart requests are held to exclude possible
 processor file effects; environment macros and unknown variables/actions/operators
-are held. HTTP numeric version tokens remain held, not converted or defaulted.
-Missing values use the documented upstream empty/zero defaults only.
+are held. For selected fixtures, numeric HTTP versions use the source-preserved
+JSON number lexeme on both sides, without numeric reformatting or defaulting. An
+explicit version with an absent, unsafe or unavailable numeric token remains held.
+Original metadata and expectations remain unchanged. Missing fields use the
+documented upstream empty/zero defaults only.
 
 Native loads the upstream debug prelude separately and the exact LF-joined rules
 with the original basename as the source label. Request/response ordered duplicate
