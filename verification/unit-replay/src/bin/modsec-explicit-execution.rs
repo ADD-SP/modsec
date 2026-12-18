@@ -1,0 +1,195 @@
+//! Offline explicit-byte public lifecycle client; no HTTP server or fixture inference.
+use modsec::{Engine, Header, LogDeliveryObservation, Observer, PhaseEvent, Request};
+use std::io::{self, Read};
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+#[derive(Debug)]
+struct Logs;
+impl Observer for Logs {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+        println!(
+            "CALLBACK\t{}\t{}\t{}\t{}\t{}",
+            event.transaction_id,
+            event.phase,
+            event.rule_id,
+            event.occurrence,
+            hex(format!("{event:?}").as_bytes())
+        );
+    }
+}
+fn number(input: &mut impl Read) -> io::Result<u32> {
+    let mut bytes = [0; 4];
+    input.read_exact(&mut bytes)?;
+    Ok(u32::from_be_bytes(bytes))
+}
+fn bytes(input: &mut impl Read) -> io::Result<Vec<u8>> {
+    let size = number(input)?;
+    if size > 16 * 1024 * 1024 {
+        return Err(io::Error::other("field too large"));
+    }
+    let mut value = vec![0; size as usize];
+    input.read_exact(&mut value)?;
+    Ok(value)
+}
+fn headers(input: &mut impl Read) -> io::Result<Vec<(Vec<u8>, Vec<u8>)>> {
+    let count = number(input)?;
+    if count > 10000 {
+        return Err(io::Error::other("too many headers"));
+    }
+    (0..count)
+        .map(|_| Ok((bytes(input)?, bytes(input)?)))
+        .collect()
+}
+fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let profile = std::env::args_os()
+        .nth(1)
+        .ok_or("missing explicit profile file")?;
+    let mut input = io::stdin().lock();
+    let mut magic = [0; 4];
+    input.read_exact(&mut magic)?;
+    if &magic != b"MEX1" {
+        return Err("invalid magic".into());
+    }
+    let count = number(&mut input)?;
+    if count == 0 || count > 10000 {
+        return Err("invalid transaction count".into());
+    }
+    let (set, reads) = match Engine.load_file_with_receipt(profile) {
+        Ok(value) => value,
+        Err(error) => {
+            println!("LOAD\terror\t{}", hex(format!("{error:?}").as_bytes()));
+            return Err(error.into());
+        }
+    };
+    println!("LOAD\tok");
+    for (i, read) in reads.iter().enumerate() {
+        use std::os::unix::ffi::OsStrExt;
+        let digest = read.bytes.iter().fold(0xcbf29ce484222325_u64, |h, b| {
+            (h ^ u64::from(*b)).wrapping_mul(0x100000001b3)
+        });
+        println!(
+            "SOURCE\t{i}\t{}\t{}\t{digest:016x}",
+            hex(read.resolved_path.as_os_str().as_bytes()),
+            read.bytes.len()
+        );
+    }
+    let set = set.with_phase_observer(Logs);
+    for ordinal in 0..count {
+        let method = bytes(&mut input)?;
+        let uri = bytes(&mut input)?;
+        let protocol = bytes(&mut input)?;
+        let remote = bytes(&mut input)?;
+        let remote_port = bytes(&mut input)?;
+        let server = bytes(&mut input)?;
+        let server_port = bytes(&mut input)?;
+        let raw_headers = headers(&mut input)?;
+        let body = bytes(&mut input)?;
+        let status = u16::try_from(number(&mut input)?)?;
+        if !(100..=599).contains(&status) {
+            return Err("invalid response status".into());
+        }
+        let response_protocol = bytes(&mut input)?;
+        let raw_response_headers = headers(&mut input)?;
+        let response_body = bytes(&mut input)?;
+        let headers: Vec<_> = raw_headers
+            .iter()
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        let response_headers: Vec<_> = raw_response_headers
+            .iter()
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        let request = Request::with_uri(&method, &uri)
+            .with_protocol(&protocol)
+            .with_remote_addr(&remote)
+            .with_remote_port(&remote_port)
+            .with_server_addr(&server)
+            .with_server_port(&server_port)
+            .with_headers(&headers);
+        let mut tx = set.transaction(request);
+        println!("TX\t{ordinal}\t{}", tx.observer_transaction_id());
+        // Host policy: run each phase exactly once even when the preceding phase
+        // returned an intervention/error; preserve the engine's own rejection.
+        macro_rules! phase {
+            ($name:literal, $call:expr) => {{
+                let result = $call;
+                println!(
+                    "PHASE\t{ordinal}\t{}\t{}\t{}",
+                    tx.observer_transaction_id(),
+                    $name,
+                    hex(format!("{result:?}").as_bytes())
+                );
+                for (position, (message, context)) in
+                    tx.messages().iter().zip(tx.message_contexts()).enumerate()
+                {
+                    println!(
+                        "MESSAGE\t{ordinal}\t{}\t{}\t{position}\t{}\t{}\t{}",
+                        context.transaction_id,
+                        $name,
+                        message.rule_id,
+                        context.phase,
+                        hex(format!("message={message:?}; context={context:?}").as_bytes())
+                    );
+                    let optional =
+                        |value: Option<&[u8]>| value.map(hex).unwrap_or_else(|| "-".to_owned());
+                    println!(
+                        "MESSAGE_BYTES\t{ordinal}\t{}\t{}\t{position}\t{}\t{}\t{:?}",
+                        context.transaction_id,
+                        $name,
+                        optional(tx.message_text_bytes(position)),
+                        optional(tx.message_logdata_bytes(position)),
+                        tx.message_tag_bytes(position)
+                            .map(|tags| tags.iter().map(|tag| hex(tag)).collect::<Vec<_>>())
+                    );
+                }
+            }};
+        }
+        phase!("CONNECTION", tx.process_connection());
+        phase!("REQUEST_HEADERS", tx.process_request_headers());
+        println!(
+            "SUBMIT_REQUEST_BODY\t{ordinal}\t{}",
+            hex(format!("{:?}", tx.set_request_body(&body)).as_bytes())
+        );
+        phase!("REQUEST_BODY", tx.process_request_body());
+        // Response metadata is attached only at the host response boundary.
+        for (name, result) in [
+            ("headers", tx.attach_response_headers(&response_headers)),
+            ("status", tx.attach_response_status(status)),
+            ("protocol", tx.attach_response_protocol(&response_protocol)),
+        ] {
+            println!(
+                "ATTACH\t{ordinal}\t{name}\t{}",
+                hex(format!("{result:?}").as_bytes())
+            );
+        }
+        phase!("RESPONSE_HEADERS", tx.process_response_headers());
+        println!(
+            "SUBMIT_RESPONSE_BODY\t{ordinal}\t{}",
+            hex(format!("{:?}", tx.submit_response_body(&response_body)).as_bytes())
+        );
+        phase!("RESPONSE_BODY", tx.process_response_body());
+        phase!("LOGGING", tx.process_logging());
+        for (position, message) in tx.retained_messages().iter().enumerate() {
+            println!(
+                "RETAINED\t{ordinal}\t{}\t{position}\t{}",
+                tx.observer_transaction_id(),
+                hex(format!("{message:?}").as_bytes())
+            );
+        }
+        println!("END\t{ordinal}\t{}", tx.observer_transaction_id());
+    }
+    let mut trailing = [0];
+    if input.read(&mut trailing)? != 0 {
+        return Err("trailing bytes".into());
+    }
+    Ok(())
+}
+fn main() {
+    if let Err(error) = run() {
+        eprintln!("ERROR\t{error}");
+        std::process::exit(2);
+    }
+}
