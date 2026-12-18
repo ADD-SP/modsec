@@ -16,6 +16,16 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         receipt = json.loads(receipt_raw)
         if receipt.get('status') != 'observed':
             raise ValueError('host profile receipt is not observed')
+        # effective_host_profile emits the materialized profile separately
+        # from the ordered source files. Bind both independently: rewritten
+        # Include paths in the effective profile are not themselves source
+        # read receipts.
+        effective_path = receipt.get('effective_profile_path')
+        effective_sha = receipt.get('effective_profile_sha256')
+        if (not isinstance(effective_path, str) or not isinstance(effective_sha, str)
+                or len(effective_sha) != 64 or Path(effective_path).resolve() != profile.resolve()
+                or hashlib.sha256(profile.read_bytes()).hexdigest() != effective_sha):
+            raise ValueError('host profile receipt does not bind effective profile bytes')
         sources = receipt.get('ordered_configuration_sources')
         rr = receipt.get('rust_read_receipt')
         if (not isinstance(sources, list) or not sources or not isinstance(rr, dict)
@@ -28,8 +38,8 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                 raise ValueError('host profile source bytes differ from receipt')
             source_paths.append(str(p.resolve()))
         read_paths = rr.get('paths')
-        if read_paths != source_paths or str(profile.resolve()) not in source_paths:
-            raise ValueError('host profile receipt read order/profile binding mismatch')
+        if read_paths != source_paths:
+            raise ValueError('host profile receipt read order mismatch')
         receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     raw=manifest.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
     if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
@@ -124,7 +134,7 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
     status='complete' if expected and len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
-    return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'verified_host_binding':receipt_digest is not None,'effective_host_claim':receipt_digest is not None},'completeness':completeness,'rows':rows}
+    return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'verified_host_binding':receipt_digest is not None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
 
 
 def main():

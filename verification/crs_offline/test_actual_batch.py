@@ -97,14 +97,25 @@ class ActualBatchTests(unittest.TestCase):
   import hashlib
   receipt=self.d/'host.json'
   digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
-  receipt.write_text(json.dumps({'status':'observed','ordered_configuration_sources':[
+  receipt.write_text(json.dumps({'status':'observed','effective_profile_path':str(self.profile.resolve()),
+   'effective_profile_sha256':digest,'ordered_configuration_sources':[
    {'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}],
    'rust_read_receipt':{'status':'observed','paths':[str(self.profile.resolve())],'errors':[]}}))
   with patch.object(actual_batch.subprocess,'run',side_effect=OSError('not invoked for empty selection')):
    result=actual_batch.run_batch(self.manifest,self.d,[],self.d/'receipt',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
   self.assertTrue(result['profile']['verified_host_binding'])
+  self.assertFalse(result['profile']['effective_host_claim'])
   self.assertEqual(result['profile']['host_receipt_sha256'],hashlib.sha256(receipt.read_bytes()).hexdigest())
   self.profile.write_text('changed')
-  with self.assertRaisesRegex(ValueError,'source bytes'):
+  with self.assertRaisesRegex(ValueError,'effective profile'):
    actual_batch.run_batch(self.manifest,self.d,[],self.d/'changed',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
+ def test_receipt_cannot_substitute_sources_for_effective_profile(self):
+  import hashlib
+  digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
+  receipt=self.d/'host.json'
+  receipt.write_text(json.dumps({'status':'observed','ordered_configuration_sources':[
+   {'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}],
+   'rust_read_receipt':{'status':'observed','paths':[str(self.profile.resolve())],'errors':[]}}))
+  with self.assertRaisesRegex(ValueError,'effective profile'):
+   actual_batch.run_batch(self.manifest,self.d,[],self.d/'reject',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
 if __name__=='__main__': unittest.main()
