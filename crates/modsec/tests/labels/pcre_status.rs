@@ -76,3 +76,23 @@ fn malformed_status_selectors_and_unknown_names_are_not_silently_accepted() {
         );
     }
 }
+
+#[test]
+fn invalid_transaction_expanded_regex_sets_error_and_continues_phase() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\n\
+             SecRule ARGS:subject \"@rxGlobal %{ARGS:patt}\" \"id:74103,phase:2,pass,nolog\"\n\
+             SecRule MSC_PCRE_ERROR \"@streq 1\" \"id:74104,phase:2,deny,status:409,nolog\"\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/?patt=%28&subject=wwww"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 74104,
+        }
+    );
+}
