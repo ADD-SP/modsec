@@ -74,6 +74,31 @@ class EffectiveHostProfileTests(unittest.TestCase):
             with self.assertRaisesRegex(MaterializationError, 'outside captured virtual root'):
                 materialize_effective_profile(Path(tmp) / 'out', root)
 
+    def test_copies_rule_data_and_unicode_map_without_changing_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'ref'
+            host = root / 'host/modsecurity'
+            host.mkdir(parents=True)
+            crs = Path(tmp) / 'crs'
+            rules = crs / 'rules'
+            rules.mkdir(parents=True)
+            (host / 'setup.conf').write_text('Include /etc/modsecurity.d/modsecurity.conf\n')
+            (host / 'modsecurity.conf').write_text('SecUnicodeMapFile unicode.mapping 20127\n')
+            unicode = b'example-unicode-map\0bytes'
+            (host / 'unicode.mapping').write_bytes(unicode)
+            (host / 'crs-setup.conf').write_text('SecRuleEngine On\n')
+            (rules / 'one.conf').write_text('SecRule ARGS "@pmFromFile words.data" "id:1,phase:1,pass"\n')
+            data = b'first\nsecond\n'
+            (rules / 'words.data').write_bytes(data)
+            # Exercise nested CRS mapping and runtime non-Include resources.
+            (host / 'setup.conf').write_text('Include /etc/modsecurity.d/owasp-crs/rules/one.conf\n')
+            receipt = materialize_effective_profile(Path(tmp) / 'out', root, crs_root=crs)
+            output = Path(tmp) / 'out'
+            self.assertEqual((output / 'etc/modsecurity.d/owasp-crs/rules/words.data').read_bytes(), data)
+            self.assertEqual((output / 'etc/modsecurity.d/unicode.mapping').read_bytes(), unicode)
+            self.assertEqual(len(receipt['ordered_data_resources']), 2)
+            self.assertTrue(all(len(item['sha256']) == 64 for item in receipt['ordered_data_resources']))
+
 
 if __name__ == '__main__':
     unittest.main()

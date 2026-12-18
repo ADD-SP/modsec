@@ -34,6 +34,7 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
     sources = []
     active = set()
     ordered = []
+    resources = []
 
     def resolve_virtual(spec):
         if not spec.startswith(virtual_base):
@@ -68,6 +69,19 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
         ordered.append(str(source))
         text = original.decode('utf-8')
         rewritten = []
+        # CRS loads data files referenced by operators at rule-load time, not
+        # through Include. Preserve these relative to their owning rule file.
+        for resource in re.findall(r'@pmFromFile\s+([^\s"\\]+\.data)', text):
+            resource_source = source.parent / resource
+            resource_target = target.parent / resource
+            if not resource_source.is_file():
+                raise MaterializationError(f'missing referenced data resource: {virtual} -> {resource}')
+            resource_bytes = resource_source.read_bytes()
+            resource_target.parent.mkdir(parents=True, exist_ok=True)
+            resource_target.write_bytes(resource_bytes)
+            resources.append({'path': str(resource_source), 'virtual_path': virtual,
+                              'resource': resource, 'size': len(resource_bytes),
+                              'sha256': hashlib.sha256(resource_bytes).hexdigest()})
         for line_no, line in enumerate(text.splitlines(), 1):
             match = re.match(r'^(\s*Include\s+)(\S+)(\s*)$', line, re.I)
             if not match:
@@ -93,10 +107,26 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
     entry_virtual = virtual_base + 'setup.conf'
     profile = destination / entry_virtual.lstrip('/')
     visit(entry, entry_virtual, profile)
+    # SecUnicodeMapFile is relative to the ModSecurity root configuration.
+    modsec_source = root / 'host/modsecurity/modsecurity.conf'
+    for line in (modsec_source.read_text().splitlines() if modsec_source.is_file() else []):
+        match = re.match(r'^\s*SecUnicodeMapFile\s+(\S+)', line, re.I)
+        if match:
+            name = match.group(1)
+            src = modsec_source.parent / name
+            if not src.is_file():
+                raise MaterializationError(f'missing referenced ModSecurity resource: {src}')
+            data = src.read_bytes()
+            dst = destination / 'etc/modsecurity.d' / name
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+            resources.append({'path': str(src), 'virtual_path': '/etc/modsecurity.d/' + name,
+                              'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
     # Bind source identity, order and exact emitted profile bytes.
     receipt = {
         'status': 'materialized', 'effective_profile_path': str(profile),
         'ordered_configuration_sources': sources,
+        'ordered_data_resources': resources,
         'materialization_receipt': {'status': 'materialized', 'paths': ordered, 'errors': []},
         'tree_fingerprint': hashlib.sha256(json.dumps(sources, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
         'effective_profile_sha256': hashlib.sha256(profile.read_bytes()).hexdigest(),
