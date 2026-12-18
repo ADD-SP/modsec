@@ -456,16 +456,6 @@ impl Compiled {
             ),
         ] {
             for item in items {
-                let mut update_excluded = false;
-                for exclusion in &self.update_regex_exclusions {
-                    if exclusion.matches(item.name)? {
-                        update_excluded = true;
-                        break;
-                    }
-                }
-                if update_excluded {
-                    continue;
-                }
                 let mut included_at = None;
                 let mut excluded = false;
                 for rule in self
@@ -486,7 +476,16 @@ impl Compiled {
                     }
                 }
                 if let Some(position) = included_at.filter(|_| !excluded) {
-                    out.push(Candidate { position, ..item });
+                    let mut update_excluded = false;
+                    for exclusion in &self.update_regex_exclusions {
+                        if exclusion.matches(item.name)? {
+                            update_excluded = true;
+                            break;
+                        }
+                    }
+                    if !update_excluded {
+                        out.push(Candidate { position, ..item });
+                    }
                 }
             }
         }

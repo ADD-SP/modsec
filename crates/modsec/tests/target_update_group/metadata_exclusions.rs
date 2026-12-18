@@ -218,3 +218,86 @@ fn original_reg_reduction_byid_regex_exclusion_on_argument_names() {
         }
     );
 }
+
+#[test]
+fn retained_native_family_fixtures_cover_literal_exclusions_and_readback() {
+    let headers = [
+        Header {
+            name: b"apple",
+            value: b"apple",
+        },
+        Header {
+            name: b"X-Apple",
+            value: b"red",
+        },
+        Header {
+            name: b"X-Pear",
+            value: b"green",
+        },
+        Header {
+            name: b"Cookie",
+            value: b"apple=red; pear=green",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+    ];
+    let response = [
+        Header {
+            name: b"X-Apple",
+            value: b"red",
+        },
+        Header {
+            name: b"X-Pear",
+            value: b"green",
+        },
+    ];
+    for kind in ["Id", "Tag", "Msg"] {
+        for family in [
+            "ARGS",
+            "ARGS_GET",
+            "ARGS_POST",
+            "REQUEST_HEADERS",
+            "RESPONSE_HEADERS",
+            "REQUEST_COOKIES",
+        ] {
+            for label in ["none", "exact", "all"] {
+                let path = format!(
+                    "{}/../../verification/gaps/LOAD-TARGET-EXCLUSION-001/families/{kind}-{family}-{label}.conf",
+                    env!("CARGO_MANIFEST_DIR")
+                );
+                let config = std::fs::read_to_string(&path).unwrap();
+                let rules = Engine.load(&config).unwrap();
+                for _ in 0..2 {
+                    let request = Request::with_uri(b"POST", b"/fruit?apple=red&pear=green")
+                        .with_headers(&headers)
+                        .with_request_body(b"apple=red&pear=green")
+                        .with_response_headers(&response)
+                        .with_response_status(200)
+                        .with_response_protocol(b"HTTP/1.1");
+                    let mut tx = rules.transaction(request);
+                    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+                    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+                    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+                    let ids = tx
+                        .messages()
+                        .iter()
+                        .map(|message| message.rule_id)
+                        .collect::<Vec<_>>();
+                    if label == "none" {
+                        assert_eq!(ids, [281641, 281642], "{path}");
+                        assert_eq!(
+                            tx.readback(b"TX:hit").unwrap().unwrap()[0].bytes.as_ref(),
+                            b"red"
+                        );
+                    } else {
+                        assert!(ids.is_empty(), "{path}");
+                        assert!(tx.readback(b"TX:hit").unwrap().is_none(), "{path}");
+                    }
+                }
+            }
+        }
+    }
+}
