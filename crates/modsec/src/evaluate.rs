@@ -2114,6 +2114,37 @@ pub(super) fn request_headers(
                                             Some(key)
                                                 if phase == 1
                                                     && !chain_member
+                                                    && !is_chain
+                                                    && !multi_match
+                                                    && !has_target_updates
+                                                    && !*negated
+                                                    && custom_resolved.is_none()
+                                                    && request.form_arguments().is_none()
+                                                    && selectors.len() == 1
+                                                    && matches!(
+                                                        operator,
+                                                        MethodOperator::String(
+                                                            crate::operators::StringOperator::Contains
+                                                        )
+                                                    )
+                                                    && selector.split_once(':').is_some_and(
+                                                        |(family, member)| {
+                                                            family.eq_ignore_ascii_case("ARGS")
+                                                                && !member.is_empty()
+                                                                && !member.starts_with('/')
+                                                                && !member.ends_with('/')
+                                                        },
+                                                    ) =>
+                                            {
+                                                // Literal lookup is case-insensitive, but identity
+                                                // belongs to this physical query occurrence.
+                                                // Use its borrowed key, never a value-based search:
+                                                // equal-valued mixed-case fields remain distinct.
+                                                [b"ARGS:".as_slice(), key].concat()
+                                            }
+                                            Some(key)
+                                                if phase == 1
+                                                    && !chain_member
                                                     && !multi_match
                                                     && !*negated
                                                     && !has_target_updates
@@ -2136,7 +2167,22 @@ pub(super) fn request_headers(
                                             }
                                             Some(key)
                                                 if standalone_query_value_pattern
-                                                    || standalone_form_value_pattern =>
+                                                    || standalone_form_value_pattern
+                                                    // An original query pattern keeps its physical
+                                                    // key even when target updates append selectors.
+                                                    // Project metadata only; do not change candidate
+                                                    // selection, scheduling, counts or captures.
+                                                    || (phase == 1
+                                                        && !is_chain
+                                                        && !multi_match
+                                                        && !*negated
+                                                        && !updated_target_indices.is_empty()
+                                                        && !updated_target_indices.contains(&selector_index)
+                                                        && selector.split_once(':').is_some_and(|(family, key)|
+                                                            family.eq_ignore_ascii_case("ARGS_GET")
+                                                                && key.len() >= 2
+                                                                && key.starts_with('/')
+                                                                && key.ends_with('/'))) =>
                                             {
                                                 let family = selector
                                                     .split_once(':')

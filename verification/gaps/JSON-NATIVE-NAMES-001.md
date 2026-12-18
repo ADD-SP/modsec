@@ -27,6 +27,8 @@
 
 ## Follow-up: ordinary keyed ARGS lookup on vanilla v3.0.17
 
+**Correction, 2026-12-18:** the earlier ARGS_NAMES claims in this file that aggregate unprefixed names matched, and that named prefixed JSON selectors missed, are superseded by the fresh run recorded in `ARGS-NAMES-JSON-001.md`. On the fresh corrected probe, aggregate `ARGS_NAMES` matches `json.fruit` / `json.grove.plum`; bare strings `fruit` / `grove.plum` do not. Named selectors `ARGS_NAMES:json.fruit` and `ARGS_NAMES:json.grove.plum` match; unprefixed named selectors do not. This agrees with current Rust tests. Arrays, duplicate names and error/body boundary cases were not freshly paired and remain outside the conclusion.
+
 The previous conclusion above describes the raw key passed to `Transaction::addArgument`; it does not establish the public SecRule selector spelling for keyed `ARGS`. The fresh ordinary-selector probe below resolves that distinction without inspecting internal state. Environment: unmodified installed `pkg-config --modversion modsecurity` reports `3.0.17`. Reproduction:
 
 ```sh
@@ -45,3 +47,9 @@ nested complete path selector=ARGS:json.grove.fruit expected=1 load=2 body=1 hit
 ```
 
 Thus on this vanilla public API, keyed `ARGS` lookup for JSON uses the `json.` prefix, and nested lookup uses the complete dot-joined path after that prefix. The expected-match cases are positive controls with the identical literal predicate; bare and incomplete selectors miss. Each ruleset reports two loaded rules and body processing succeeds. This is selector behavior, not evidence that `JSON` was included in the raw `addArgument` key. No production behavior conclusion is drawn for Rust here; existing Rust test coverage must remain intact. Synthetic ordinary fruit labels only; no corpus or external traffic.
+
+## Reconciliation: selector conclusion and limits (2026-12-18)
+
+The fresh paired evidence recorded in `ARGS-NAMES-JSON-001.md` supersedes this record's earlier tentative “no named-key semantic difference established” conclusion where it concerned selector spelling: on the tested scalar fixtures, native selector spelling is prefixed (`json.fruit`, `json.grove.plum`), while raw native argument construction remains the dotted unprefixed path passed with origin `JSON`. Rust matches those tested prefixed named selectors. There is no confirmed Rust/native difference for those tested top-level and nested scalar selectors. The fresh native output and Rust public test command are documented in the linked record.
+
+No fresh paired boundary/error matrix was run. Arrays, duplicate names, nesting beyond the tested nested scalar, non-JSON input, absent body field, and empty body remain untested; this record makes no claim about their behavior or broader compatibility.

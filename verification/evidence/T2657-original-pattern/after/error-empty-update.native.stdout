@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 bytes=141 error=Rules error. File: /tmp/t2657/fixtures/error-empty-update.conf. Line: 3. Column: 39. syntax error, unexpected QUOTATION_MARK 

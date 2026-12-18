@@ -1,0 +1,15 @@
+ARGS:pot none /plot?POT=thyme
+ARGS:pot none /plot?pot=thyme
+ARGS:pot none /plot?PoT=thyme
+ARGS:POT none /plot?pot=thyme
+ARGS:PoT none /plot?pOt=thyme
+ARGS:pot none /plot?POT=thyme&POT=thyme
+ARGS:pot none /plot?POT=thyme&pot=thymebud
+ARGS:pot none /plot?pot=thymebud&POT=thyme
+ARGS:pot none /plot?POT=plum&PoT=thyme
+ARGS:pot none /plot?POT=&pot=thyme
+ARGS:pot none /plot?POT=plum
+ARGS:pot none /plot?POT=
+ARGS:pot none /plot
+ARGS:pot lowercase /plot?POT=THYME
+ARGS:pot lowercase /plot?PoT=thyme
