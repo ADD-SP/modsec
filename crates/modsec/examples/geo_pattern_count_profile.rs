@@ -6,8 +6,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok_or("expected local database path")?;
     let target = std::env::args().nth(2).ok_or("expected GEO selector")?;
     let operand = std::env::args().nth(3).ok_or("expected operand")?;
+    let operator = std::env::args()
+        .nth(4)
+        .unwrap_or_else(|| "@streq".to_owned());
     let mut source = format!(
-        "SecRuleEngine On\nSecGeoLookupDb {path}\nSecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:279301,phase:1,pass,setvar:tx.hit=1\"\nSecRule {target} \"@streq {operand}\" \"id:279302,phase:2,deny,status:409,msg:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}',setvar:tx.name=%{{MATCHED_VAR_NAME}},setvar:tx.value=%{{MATCHED_VAR}}\"\n"
+        "SecRuleEngine On\nSecGeoLookupDb {path}\nSecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:279301,phase:1,pass,setvar:tx.hit=1\"\nSecRule {target} \"{operator} {operand}\" \"id:279302,phase:2,deny,status:409,setvar:tx.times=+1,msg:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}',setvar:tx.name=%{{MATCHED_VAR_NAME}},setvar:tx.value=%{{MATCHED_VAR}}\"\n"
     );
     source.push_str("SecRule REQUEST_METHOD \"@geoLookup\" \"id:279303,phase:1,pass\"\n");
     print!("INPUT\n{source}");
@@ -50,7 +53,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 println!("MESSAGE [{message}]");
             }
         }
-        for key in ["name", "value"] {
+        for key in ["name", "value", "times"] {
             println!(
                 "TX:{key}=[{}]",
                 String::from_utf8_lossy(tx.tx_get(key)?.unwrap_or_default())

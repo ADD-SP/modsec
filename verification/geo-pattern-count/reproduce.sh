@@ -12,10 +12,10 @@ tar xOf /opt/modsecurity-v3.0.17.tar.gz modsecurity-v3.0.17/test/test-cases/data
 c++ -std=c++17 verification/geo-pattern-count/native.cpp $(pkg-config --cflags --libs modsecurity) -o "$out/native"
 cargo build -p modsec --example geo_pattern_count_profile --offline --locked
 index=0
-while IFS=$'\t' read -r target operand; do
+while IFS=$'\t' read -r target operand operator; do
   index=$((index+1))
-  "$out/native" crates/modsec/tests/fixtures/geo-city.mmdb "$target" "$operand" >"$out/native-$index.raw" 2>"$out/native-$index.stderr"
-  cargo run -q -p modsec --example geo_pattern_count_profile --offline --locked -- crates/modsec/tests/fixtures/geo-city.mmdb "$target" "$operand" >"$out/rust-$index.raw" 2>"$out/rust-$index.stderr"
+  "$out/native" crates/modsec/tests/fixtures/geo-city.mmdb "$target" "$operand" "${operator:-@streq}" >"$out/native-$index.raw" 2>"$out/native-$index.stderr"
+  cargo run -q -p modsec --example geo_pattern_count_profile --offline --locked -- crates/modsec/tests/fixtures/geo-city.mmdb "$target" "$operand" "${operator:-@streq}" >"$out/rust-$index.raw" 2>"$out/rust-$index.stderr"
   diff -u "$out/native-$index.raw" "$out/rust-$index.raw"
 done <verification/geo-pattern-count/cases.tsv
 # Known answer, no-record and rejection controls must all be observed.

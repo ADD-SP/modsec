@@ -475,3 +475,49 @@ fn geo_count_and_pattern_survive_a_later_miss_and_phase_boundary() {
         );
     }
 }
+
+#[test]
+fn geo_multi_field_patterns_retain_dictionary_order_and_all_actions() {
+    for (target, expected_name, expected_value, times) in [
+        (
+            "GEO:/country/",
+            "GEO:COUNTRY_CONTINENT",
+            "South America",
+            "3",
+        ),
+        ("GEO", "GEO:LONGITUDE", "-34.874919", "7"),
+        (
+            "GEO:/country/|!GEO:COUNTRY_CODE",
+            "GEO:COUNTRY_CONTINENT",
+            "South America",
+            "2",
+        ),
+        (
+            "&GEO:'/^(CITY|POSTAL_CODE)$/'",
+            "GEO:regex(^(CITY|POSTAL_CODE)$)",
+            "2",
+            "1",
+        ),
+    ] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecGeoLookupDb {}\nSecRule REQUEST_METHOD \"@geoLookup\" \"id:280508,phase:1,pass\"\nSecRule {target} \"@rx .\" \"id:280509,phase:1,pass,setvar:tx.times=+1,setvar:tx.name=%{{MATCHED_VAR_NAME}},setvar:tx.value=%{{MATCHED_VAR}}\"\n", fixture().display()
+        )).unwrap();
+        let mut tx = rules.transaction(Request::new("200.249.12.31"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.tx_get("name").unwrap(),
+            Some(expected_name.as_bytes()),
+            "{target}"
+        );
+        assert_eq!(
+            tx.tx_get("value").unwrap(),
+            Some(expected_value.as_bytes()),
+            "{target}"
+        );
+        assert_eq!(
+            tx.tx_get("times").unwrap(),
+            Some(times.as_bytes()),
+            "{target}"
+        );
+    }
+}

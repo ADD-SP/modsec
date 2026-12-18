@@ -32,3 +32,7 @@ GEO:CITY|&GEO:CITY	1
 GEO:	0
 &GEO:	0
 GEO:'/^(?:CITY|POSTAL_CODE)$/'	Recife
+GEO:/country/	.	@rx
+GEO	.	@rx
+GEO:/country/|!GEO:COUNTRY_CODE	.	@rx
+&GEO:'/^(CITY|POSTAL_CODE)$/'	2

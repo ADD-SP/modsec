@@ -1,0 +1,29 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+1.12.2
+10.46
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+baa6a240034b4e97b4223d8f8737ab7c1529c797413223b40626c29429bef794  crates/modsec/tests/fixtures/geo-city.mmdb
+RUSTFLAGS=
+CARGO_ENCODED_RUSTFLAGS=''
+CFLAGS = -O1 -g0
+CXXFLAGS = -O1 -g0
+GEOIP_CFLAGS = -DWITH_GEOIP -I/usr/include/ 
+GEOIP_DISPLAY = -lGeoIP , -I/usr/include/ 
+GEOIP_FOUND = 1
+GEOIP_LDADD = -lGeoIP 
+GEOIP_LDFLAGS = 
+GEOIP_VERSION = 1.6.12
+LIBS = 
+MAXMIND_CFLAGS = -DWITH_MAXMIND -I/usr/include/x86_64-linux-gnu 
+MAXMIND_DISPLAY = -lmaxminddb , -I/usr/include/x86_64-linux-gnu 
+MAXMIND_FOUND = 1
+MAXMIND_LDADD = -lmaxminddb 
+MAXMIND_LDFLAGS = 
+MAXMIND_VERSION = 1.12.2
+PCRE2_CFLAGS =  
+PCRE2_DISPLAY = -lpcre2-8 , 
+PCRE2_FOUND = 1

@@ -5210,6 +5210,8 @@ pub(super) fn request_headers(
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
+                        || matches!(&rule.condition, RuleCondition::RequestVariables { geo_selectors, .. }
+                            if geo_selectors.iter().any(Option::is_some))
                         || pattern_named_argument_effects
                         || ordinary_pattern_argument_effects
                         || form_value_pattern_effects

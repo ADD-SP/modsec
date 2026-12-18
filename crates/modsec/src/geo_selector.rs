@@ -71,8 +71,32 @@ impl GeoSelector {
         if self.suppressed {
             return Ok(Vec::new());
         }
+        // The reference MaxMind backend inserts fields in this schema order.
+        // Its anchored dictionary resolves in the same selected GNU policy as
+        // headers. Project the complete dictionary before filtering, so absent
+        // or excluded fields cannot reorder the retained physical candidates.
+        const FIELD_ORDER: [&str; 7] = [
+            "COUNTRY_CODE",
+            "COUNTRY_NAME",
+            "COUNTRY_CONTINENT",
+            "CITY",
+            "POSTAL_CODE",
+            "LATITUDE",
+            "LONGITUDE",
+        ];
+        let mut fields: Vec<_> = fields.iter().collect();
+        fields.sort_by_key(|(name, _)| {
+            FIELD_ORDER
+                .iter()
+                .position(|field| field == name)
+                .unwrap_or(usize::MAX)
+        });
+        let names: Vec<_> = fields.iter().map(|(name, _)| name.as_bytes()).collect();
+        let order = crate::variables::collection_indices(&names)
+            .unwrap_or_else(|| (0..fields.len()).collect());
         let mut values = Vec::new();
-        for (name, bytes) in fields {
+        for index in order {
+            let (name, bytes) = fields[index];
             if !self.name.matches(name.as_bytes())? {
                 continue;
             }

@@ -7,13 +7,14 @@
 #include <iostream>
 #include <string>
 int main(int argc, char **argv) {
-    if (argc != 4) return 2;
+    if (argc < 4 || argc > 5) return 2;
     modsecurity::ModSecurity engine;
     std::cerr << engine.whoAmI() << '\n';
     modsecurity::RulesSet rules;
+    std::string op = argc == 5 ? argv[4] : "@streq";
     std::string source = "SecRuleEngine On\nSecGeoLookupDb " + std::string(argv[1]) + "\n"
         "SecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:279301,phase:1,pass,setvar:tx.hit=1\"\n"
-        "SecRule " + std::string(argv[2]) + " \"@streq " + std::string(argv[3]) + "\" \"id:279302,phase:2,deny,status:409,msg:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.name=%{MATCHED_VAR_NAME},setvar:tx.value=%{MATCHED_VAR}\"\n";
+        "SecRule " + std::string(argv[2]) + " \"" + op + " " + std::string(argv[3]) + "\" \"id:279302,phase:2,deny,status:409,setvar:tx.times=+1,msg:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.name=%{MATCHED_VAR_NAME},setvar:tx.value=%{MATCHED_VAR}\"\n";
     source += "SecRule REQUEST_METHOD \"@geoLookup\" \"id:279303,phase:1,pass\"\n";
     std::cout << "INPUT\n" << source;
     int loaded = rules.load(source.c_str(), "geo-configured");
@@ -33,7 +34,7 @@ int main(int argc, char **argv) {
         for (const auto &message : tx.m_rulesMessages) {
             if (!message.m_message.empty()) std::cout << "MESSAGE [" << message.m_message << "]\n";
         }
-        for (const std::string key : {"name", "value"}) {
+        for (const std::string key : {"name", "value", "times"}) {
             auto field = tx.m_collections.m_tx_collection->resolveFirst(key);
             std::cout << "TX:" << key << "=[" << (field ? *field : "") << "]\n";
         }
