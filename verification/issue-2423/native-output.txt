@@ -1,0 +1,3 @@
+Transfer-Encoding=deflate intervention=1 status=437
+Transfer-Encoding=identity intervention=1 status=437
+Transfer-Encoding=gzip intervention=1 status=437
