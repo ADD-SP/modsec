@@ -1324,4 +1324,7 @@ fn multimatch_setenv_runs_for_each_successful_round_and_later_reads_local_overla
         value.windows(4).any(|part| part == b"Pear")
             && value.windows(4).any(|part| part == b"Plum")
     );
+    let mut miss = rules.transaction(Request::with_uri(b"GET", b"/?fruit=Apple"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.tx_get("read").unwrap(), None);
 }
