@@ -3377,3 +3377,16 @@ fn explicit_environment_values_are_used_without_process_environment() {
 
 #[path = "phase1/setenv_prototype.rs"]
 mod setenv_prototype;
+
+#[test]
+fn issue_2296_case_10_excludes_matching_tx_key_from_union() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"phase:1,setvar:'tx.a=10'\"\n",
+            "SecRule TX|!TX:/a/ \"10\" \"id:229610,deny,status:500\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
