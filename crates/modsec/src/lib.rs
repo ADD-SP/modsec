@@ -8202,13 +8202,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 file_sizes,
                 unmatched_boundary,
                 file_metadata,
-            ) = match multipart::parse_with_headers(decision.inspected_body(), content_type) {
-                Ok(parsed) => parsed,
-                // v3.0.17 treats malformed multipart as a completed body
-                // inspection. Its strict-error variable is zero for this
-                // observed malformed-body case; it does not fail the phase.
-                Err(_) => (Vec::new(), Vec::new(), false, Vec::new(), 0, Vec::new()),
-            };
+            ) = multipart::parse_with_headers(decision.inspected_body(), content_type)
+                // v3.0.17 treats malformed multipart as completed body
+                // inspection rather than failing the transaction phase.
+                .unwrap_or_default();
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);

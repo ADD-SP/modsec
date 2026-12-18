@@ -590,7 +590,10 @@ fn multipart_status_is_derived_per_transaction_and_malformed_body_completes() {
     malformed.process_request_headers().unwrap();
     assert_eq!(
         malformed.process_request_body().unwrap(),
-        Outcome::Deny { status: 403, rule_id: 209952 }
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209952
+        }
     );
 }
 
@@ -726,7 +729,10 @@ fn files_combined_size_counts_only_uploaded_file_payload_bytes_per_transaction()
             .with_request_body(b"not multipart"),
     );
     malformed.process_request_headers().unwrap();
-    assert!(malformed.process_request_body().is_err());
+    assert_eq!(
+        malformed.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
 }
 
 #[test]
@@ -935,7 +941,10 @@ fn multipart_rejects_malformed_quoted_boundary() {
             .with_request_body(b"--fruit-boundary--\r\n"),
     );
     tx.process_request_headers().unwrap();
-    assert!(tx.process_request_body().is_err());
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
 }
 
 #[test]
