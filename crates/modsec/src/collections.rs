@@ -39,7 +39,19 @@ fn legacy_storage_key(collection: Collection, key: &str) -> StorageKey {
 /// Construct the legacy IP storage identity. Native IP collection names fold
 /// the complete namespace/member spelling as ASCII, not only the member.
 pub(crate) fn ip_storage_key(namespace: &str, member: &str) -> String {
-    format!("{namespace}:{member}").to_ascii_lowercase()
+    // Escape the namespace delimiter (and escape marker) before joining. A
+    // plain delimiter join aliases ("a:b", "c") with ("a", "b:c").
+    // ASCII folding is applied after escaping to retain native IP key lookup
+    // behavior for ordinary spellings.
+    let mut encoded = String::with_capacity(namespace.len());
+    for byte in namespace.bytes() {
+        match byte {
+            b'%' => encoded.push_str("%25"),
+            b':' => encoded.push_str("%3a"),
+            _ => encoded.push(char::from(byte)),
+        }
+    }
+    format!("{encoded}:{member}").to_ascii_lowercase()
 }
 
 /// Collection names supported by the persistent collection component.
@@ -1071,6 +1083,18 @@ mod tests {
             store.get(Collection::Ip, "fruit::orchard::plum").unwrap(),
             None
         );
+    }
+
+    #[test]
+    fn ip_storage_identity_delimits_namespace_without_pair_collisions() {
+        let store = CollectionStore::default();
+        let left = ip_storage_key("a:b", "c");
+        let right = ip_storage_key("a", "b:c");
+        assert_ne!(left, right);
+        store.store(Collection::Ip, &left, b"left".as_slice()).unwrap();
+        store.store(Collection::Ip, &right, b"right".as_slice()).unwrap();
+        assert_eq!(store.get(Collection::Ip, &left).unwrap(), Some(b"left".to_vec()));
+        assert_eq!(store.get(Collection::Ip, &right).unwrap(), Some(b"right".to_vec()));
     }
 
     #[test]
