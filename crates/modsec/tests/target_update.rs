@@ -2,6 +2,8 @@
 mod action_update;
 #[path = "target_update_group/bare_id_target.rs"]
 mod bare_id_target;
+#[path = "target_update_group/literal_percent_assignment.rs"]
+mod literal_percent_assignment;
 #[path = "target_update_group/metadata_exclusions.rs"]
 mod metadata_exclusions;
 #[path = "target_update_group/outer_quoted_targets.rs"]
@@ -10,8 +12,6 @@ mod outer_quoted_targets;
 mod query_tx_append;
 #[path = "target_update_group/target_exclusions.rs"]
 mod target_exclusions;
-#[path = "target_update_group/literal_percent_assignment.rs"]
-mod literal_percent_assignment;
 
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 

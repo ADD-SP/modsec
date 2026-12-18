@@ -12,9 +12,26 @@ fn ordinary_assignment_keeps_literal_percent_and_runtime_macros_expand() {
         ))
         .expect("literal percent assignment configuration loads");
     let mut tx = engine.transaction(Request::new("POST"));
-    tx.process_request_headers().expect("assignment phase completes");
-    assert_eq!(tx.readback(b"TX:payload").unwrap().unwrap()[0].bytes.as_ref(), b"100% literal");
-    assert_eq!(tx.readback(b"TX:runtime").unwrap().unwrap()[0].bytes.as_ref(), b"POST");
-    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [294204, 294206]);
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("left/100% literal/right"));
+    tx.process_request_headers()
+        .expect("assignment phase completes");
+    assert_eq!(
+        tx.readback(b"TX:payload").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"100% literal"
+    );
+    assert_eq!(
+        tx.readback(b"TX:runtime").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"POST"
+    );
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [294204, 294206]
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("left/100% literal/right")
+    );
 }
