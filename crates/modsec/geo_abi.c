@@ -95,10 +95,9 @@ int modsec_geo_lookup(const void *handle, const char *address,
             out->text[i].data = out->text_storage[i];
             out->text[i].len = len;
         }
-        int country_id = r->country_code ? GeoIP_id_by_code(r->country_code) : 0;
-        const char *country_code3 = country_id > 0 && country_id < 256
-            ? GeoIP_country_code3[country_id] : NULL;
-        const char *region = GeoIP_region_name_by_code(r->country_code, r->region);
+        const char *country_code3 = r->country_code3;
+        const char *region = r->country_code && r->region
+            ? GeoIP_region_name_by_code(r->country_code, r->region) : NULL;
         const char *extra[2] = {country_code3, region};
         for (int i = 0; i < 2; ++i) if (extra[i]) {
             size_t len = strnlen(extra[i], sizeof(out->text_storage[i + 5]));
@@ -121,10 +120,15 @@ int modsec_geo_lookup(const void *handle, const char *address,
             out->text[i + 7].data = out->text_storage[i + 7];
             out->text[i + 7].len = (size_t)len;
         }
-        /* GeoIPRecord provides both numeric fields but no presence bits; zero
-           is valid data (notably the geographic origin), so preserve both. */
-        out->coordinates[0] = r->latitude; out->coordinates[1] = r->longitude;
-        out->coordinate_mask = 3;
+        /* v3.0.17 publishes these scalars only when nonzero. */
+        if (r->latitude != 0) {
+            out->coordinates[0] = r->latitude;
+            out->coordinate_mask |= 1U;
+        }
+        if (r->longitude != 0) {
+            out->coordinates[1] = r->longitude;
+            out->coordinate_mask |= 2U;
+        }
         GeoIPRecord_delete(r);
         return 1;
     }
