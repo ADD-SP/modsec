@@ -56,3 +56,48 @@ ARGS_POST 追加及第二阶段 ARGS 查询也有差异。基线已有矩阵 30 
 原因及引用偏移、审计、持久化、完整官方/CRS 测试、正式随机验证和覆盖率统计均标记 HELD，
 不是通过或兼容。已有第一阶段 GET+TX 回归继续保护，不据此宣称表单或后续阶段 TX 追加已修复。
 无最终验收或阶段切换声明。英文报告是精确技术命令与清单的补充。
+
+## 当前主线集成复测（2026-12-18）
+
+实测实现 SHA：`7c0201cb9eab341e915ab2661767cca2a9059d96`，合入主线
+`5074789f3`（含 #1329、#1338、#1341）。元数据冲突保留主线聚合参数
+元数据优先，其次为更新的参数模式元数据，再次为旧元数据；主线独立的
+名称上下文分支也保留。未修改夹具、预期、依赖、unsafe 契约或 FFI。
+后续仅文档证据提交复用这些结果，不声称重新执行。
+
+独立记录各检查（rustc/Cargo 1.100.1，继承 Cargo 设置）：
+
+- `cargo test -p modsec --test target_update --locked`：131 通过。
+- `cargo test -p modsec --test ordinary_macro_setvars --test request_body_contracts
+  --test chained_rules --locked`：分别 120、55、122 通过；chained_rules
+  原有一个忽略测试，不计通过。
+- `cargo test --workspace --locked`：退出 0，含 §2.1 回归及文档测试。
+  作业 `job-0000000000004827`，原始记录
+  `cc1373de-abdf-4e4d-820a-2dd9ca7e08a8`。
+- `cargo +nightly fmt --all -- --check`：退出 0，记录
+  `03fe33e6-d6e3-4dfc-9896-4f7b4c213ed3`。
+- `cargo clippy -p modsec --all-targets --locked -- -D warnings`：退出 0，记录
+  `4eb495ef-0f87-46ed-a414-cbdc848281a2`。
+- `create_container(clean=true)` 的检出与上述 SHA 一致。首次离线锁定构建
+  因干净索引缺少 json-event-parser 在编译前失败，记录
+  `7c4e1dae-3f86-4ce8-abb4-25dfdb5cff8a`。使用已有本地缓存执行
+  `cargo vendor --locked --offline /tmp/t2754-vendor`，复制归档后执行
+  `cargo build -p modsec --locked --offline --config
+  'source.crates-io.replace-with="vendored"' --config
+  'source.vendored.directory="/tmp/t2754-vendor"'` 成功。无预热、sccache、
+  target 覆盖或标志替换。vendor 归档 SHA256：
+  `1572fabee287a1bee60788f839b13ff140b8075090d2337e6e3636b89c3f2fc9`；
+  构建原始日志 `4709cc3a-83bd-49a5-81cf-a87645fc5a8b`。
+- 执行 `WORK=/tmp/t2754-refresh-client OUT=/tmp/t2754-refresh-pairs bash
+  verification/phase-two-argument-pattern/reproduce.sh`，然后
+  `python3 verification/phase-two-argument-pattern/compare.py
+  /tmp/t2754-refresh-pairs`：36 文件、540 对事务一致；三个错误控制均被两端
+  拒绝；比较器已知答案及负控制通过。原始双方输出、stderr、构建日志归档：
+  `b134830b-55f9-41f6-80af-b780c640ab32`，SHA256：
+  `e663c803520cb97177919faf57a265c2d1e23b5cdd7e3996ac0529099a281887`。
+  使用已跟踪的输入和客户端，以及未修改的本地 ModSecurity v3.0.17；
+  无网络测试流量。
+
+以上仅为实现者结果，不代替独立审查或 Safety 证据。§6.2/§6.4 清单及全部
+HELD 范围仍适用。旧独立报告绑定旧 head；合并前请求增量精确 head 审查及
+Safety 复核，由独立 Merger 决定。Gap 保持开放。

@@ -1,0 +1,23 @@
+Baseline 41cff9b5cf085e21558c2c60fd06121aecac5431
+Implementation 25a218a6183075ddf42e7f79e44beb9380f8e0eb (later evidence-only changes tracked by PR head)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+1.6.12
+1.12.2
+-I/usr/local/include -lmodsecurity 
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+baa6a240034b4e97b4223d8f8737ab7c1529c797413223b40626c29429bef794  /opt/modsecurity-3.0.17/test/test-cases/data/GeoIP2-City-Test.mmdb
+53a17782d60818a1860fb9a8a140dc6fc6807f02b01aef6f75c15e0f8bfa1583  /opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat
+GEOIP_CFLAGS='-DWITH_GEOIP -I/usr/include/ '
+GEOIP_FOUND='1'
+GEOIP_VERSION='1.6.12'
+MAXMIND_CFLAGS='-DWITH_MAXMIND -I/usr/include/x86_64-linux-gnu '
+MAXMIND_FOUND='1'
+MAXMIND_VERSION='1.12.2'
+CARGO_TARGET_DIR=<unset>
+CARGO_ENCODED_RUSTFLAGS=<unset>
+RUSTFLAGS=<unset>

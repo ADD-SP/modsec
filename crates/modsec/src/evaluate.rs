@@ -33,18 +33,20 @@ fn bare_name_context_indices(contexts: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
     groups.into_iter().flatten().collect()
 }
 
-// Name collections rank successful contexts by the complete source dictionary.
+// Bare combined values and name collections rank successful contexts by the complete
+// source dictionary.
 // An earlier spelling that fails the operator still anchors its caseless group.
 // Keep physical indices intact so captures and plural metadata retain provenance.
 // Literal lookups and GET-name patterns have separate native traversal semantics.
-fn argument_name_context_indices(
+fn argument_context_indices(
     contexts: &[(Vec<u8>, Vec<u8>)],
     request: &Request<'_>,
     selector: &str,
 ) -> Vec<usize> {
     let (family, key) = selector.split_once(':').unwrap_or((selector, ""));
     let pattern = key.starts_with('/') && key.ends_with('/');
-    let combined = family.eq_ignore_ascii_case("ARGS_NAMES");
+    let combined = family.eq_ignore_ascii_case("ARGS_NAMES")
+        || (family.eq_ignore_ascii_case("ARGS") && key.is_empty());
     let query = family.eq_ignore_ascii_case("ARGS_GET_NAMES");
     let form = family.eq_ignore_ascii_case("ARGS_POST_NAMES");
     if !(combined || query || form) || (!key.is_empty() && (!pattern || query)) {
@@ -272,13 +274,26 @@ fn match_regex_operand(
     original: &[u8],
     expanded: &[u8],
     subject: &[u8],
+    capture_state: Option<&mut TransactionState>,
 ) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
-    if original == expanded {
-        return match_regex_operator(operator, compiled, subject);
+    let found = if original == expanded {
+        match_regex_operator(operator, compiled, subject)?
+    } else {
+        let pattern = String::from_utf8_lossy(expanded);
+        let regex = compiled.with_pattern(&pattern)?;
+        match_regex_operator(operator, &regex, subject)?
+    };
+    // Native verification operators publish TX.0 during successful checksum
+    // evaluation, before SecRule negation or chain success is considered.
+    // Ordinary @rx keeps its existing rule-level capture policy.
+    if compiled.is_verification()
+        && let Some(state) = capture_state
+        && let Some(ranges) = &found
+        && let Some(Some(range)) = ranges.first()
+    {
+        state.set_bytes("0", subject[range.clone()].to_vec())?;
     }
-    let pattern = String::from_utf8_lossy(expanded);
-    let regex = compiled.with_pattern(&pattern)?;
-    match_regex_operator(operator, &regex, subject)
+    Ok(found)
 }
 
 fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_>> + '_> {
@@ -610,6 +625,7 @@ impl<'a> RuleDebugTrace<'a> {
             MethodOperator::Custom(_) => "custom".to_owned(),
             MethodOperator::UnconditionalMatch => "unconditional".to_owned(),
             MethodOperator::NoMatch => "no_match".to_owned(),
+            MethodOperator::GeoLookup => "geo_lookup".to_owned(),
             MethodOperator::Phrase(_) => "phrase".to_owned(),
             MethodOperator::ValidateByteRange(_) => "byte_range".to_owned(),
             MethodOperator::ValidateUrlEncoding => "url_encoding".to_owned(),
@@ -991,6 +1007,14 @@ pub(super) fn request_headers(
     if *mode == RuleEngineMode::Off {
         return Ok(Outcome::Continue);
     }
+    // Allow is a transaction flow decision, not an intervention or engine-mode
+    // override. Logging always resumes; request allow expires at response phases.
+    if matches!(state.allow_scope, Some(crate::AllowScope::All)) && phase != 5
+        || matches!(state.allow_scope, Some(crate::AllowScope::Request)) && phase <= 2
+    {
+        return Ok(Outcome::Continue);
+    }
+    state.allow_scope = None;
     let mut skip_remaining = state.skip_remaining();
     let mut skip_to_marker: Option<String> = None;
     'rules: for (index, rule) in rules.iter().enumerate().filter(|(_, rule)| {
@@ -1017,6 +1041,9 @@ pub(super) fn request_headers(
         if skip_remaining > 0 {
             skip_remaining -= 1;
             state.set_skip_remaining(skip_remaining);
+            continue;
+        }
+        if state.allow_scope.is_some() {
             continue;
         }
         if rule
@@ -1439,6 +1466,7 @@ pub(super) fn request_headers(
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1469,6 +1497,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture && yes && (chain_member || captures.is_none())
@@ -1548,6 +1577,7 @@ pub(super) fn request_headers(
                                     let matched = match operator {
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1581,6 +1611,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         let yes = found.is_some();
                                         if member_capture
@@ -1638,6 +1669,7 @@ pub(super) fn request_headers(
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1668,6 +1700,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             operator_parameter,
                                             candidate,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         let matched = found.is_some();
                                         if member_capture
@@ -1755,6 +1788,25 @@ pub(super) fn request_headers(
                                             bytes: std::borrow::Cow::Owned(bytes.to_vec()),
                                         }]
                                     })
+                            } else if selector.eq_ignore_ascii_case("GEO")
+                                || selector
+                                    .get(..4)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:"))
+                            {
+                                let member = selector.get(4..);
+                                Some(
+                                    state
+                                        .geo_values
+                                        .iter()
+                                        .filter(|(name, _)| {
+                                            member.is_none_or(|m| name.eq_ignore_ascii_case(m))
+                                        })
+                                        .map(|(_, value)| crate::variables::Value {
+                                            key: None,
+                                            bytes: std::borrow::Cow::Owned(value.clone()),
+                                        })
+                                        .collect(),
+                                )
                             } else if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") {
                                 Some(vec![crate::variables::Value {
                                     key: None,
@@ -2270,6 +2322,7 @@ pub(super) fn request_headers(
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
                                         }
@@ -2304,6 +2357,7 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 operator_parameter,
                                                 candidate,
+                                                member_capture.then_some(&mut *state),
                                             )?;
                                             let matched = found.is_some();
                                             if member_capture && header_projection.is_some() {
@@ -3045,7 +3099,9 @@ pub(super) fn request_headers(
                             crate::operators::negate(any, *negated)
                         } else if matches!(
                             operator,
-                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                            MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                         ) && !has_candidate
                         {
                             false
@@ -3081,7 +3137,7 @@ pub(super) fn request_headers(
                             let indices = if is_chain {
                                 bare_name_context_indices(&leaf_matched_contexts)
                             } else {
-                                argument_name_context_indices(
+                                argument_context_indices(
                                     &leaf_matched_contexts,
                                     request,
                                     &selectors[0],
@@ -3226,6 +3282,7 @@ pub(super) fn request_headers(
                                     )?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                                     MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(subject)?,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -3257,6 +3314,7 @@ pub(super) fn request_headers(
                                                 parameter.as_bytes(),
                                                 &rhs,
                                                 subject,
+                                                member_capture.then_some(&mut *state),
                                             )?;
                                             let found_matches = found.is_some();
                                             if member_capture
@@ -3275,6 +3333,7 @@ pub(super) fn request_headers(
                                                     parameter.as_bytes(),
                                                     &rhs,
                                                     subject,
+                                                    member_capture.then_some(&mut *state),
                                                 )?
                                                 .is_some(),
                                                 *op_negated,
@@ -3457,6 +3516,7 @@ pub(super) fn request_headers(
                                         crate::operators::unconditional_match()
                                     }
                                     MethodOperator::NoMatch => crate::operators::no_match(),
+                                    MethodOperator::GeoLookup => state.lookup_geo(subject)?,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -3487,6 +3547,7 @@ pub(super) fn request_headers(
                                             parameter.as_bytes(),
                                             &rhs,
                                             subject,
+                                            member_capture.then_some(&mut *state),
                                         )?;
                                         regex_captures.is_some()
                                     }
@@ -3500,6 +3561,7 @@ pub(super) fn request_headers(
                                         parameter.as_bytes(),
                                         &rhs,
                                         subject,
+                                        member_capture.then_some(&mut *state),
                                     )?
                                     .is_some(),
                                 };
@@ -3572,7 +3634,9 @@ pub(super) fn request_headers(
                             has_candidate && has_nonmatching_candidate
                         } else if matches!(
                             operator,
-                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                            MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                         ) && !has_candidate
                         {
                             false
@@ -3623,6 +3687,7 @@ pub(super) fn request_headers(
                             false,
                         )?;
                         let matched_result = match operator {
+                            MethodOperator::GeoLookup => state.lookup_geo(&tx_match.0)?,
                             MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
                             MethodOperator::String(op) => op.evaluate(&tx_match.0, &rhs),
                             MethodOperator::Regex { regex, negated, .. } => {
@@ -3858,6 +3923,7 @@ pub(super) fn request_headers(
                                 MethodOperator::UnconditionalMatch => {
                                     crate::operators::unconditional_match()
                                 }
+                                MethodOperator::GeoLookup => state.lookup_geo(transformed)?,
                                 MethodOperator::Numeric(operator) => {
                                     operator.evaluate(transformed, &rhs)
                                 }
@@ -3956,6 +4022,7 @@ pub(super) fn request_headers(
                                     crate::operators::unconditional_match()
                                 }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
+                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -3975,13 +4042,16 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     parameter.as_bytes(),
                                     value,
+                                    member_capture.then_some(&mut *state),
                                 )?
                                 .is_some(),
                             },
                         };
                         let yes = if matches!(
                             operator,
-                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                            MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                         ) && value.is_none()
                         {
                             false
@@ -4033,6 +4103,7 @@ pub(super) fn request_headers(
                                     crate::operators::unconditional_match()
                                 }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
+                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -4052,6 +4123,7 @@ pub(super) fn request_headers(
                                     parameter.as_bytes(),
                                     &rhs,
                                     value,
+                                    member_capture.then_some(&mut *state),
                                 )?
                                 .is_some(),
                             },
@@ -4777,13 +4849,34 @@ pub(super) fn request_headers(
                     })
                 })
                 .flatten();
+            // Ordinary aggregate arguments retain the final successful source
+            // dictionary context in text. This is not necessarily the last physical
+            // occurrence: repeated caseless names remain in their first-seen group.
+            // Keep condition/capture context, physical matches and TX replay intact.
+            let aggregate_argument_rule = !is_chain
+                && !rule.multi_match
+                && matches!(&rule.condition,
+                    RuleCondition::RequestVariables { selectors, updated_target_indices, .. }
+                        if selectors.len() == 1
+                            && selectors[0].eq_ignore_ascii_case("ARGS")
+                            && updated_target_indices.is_empty());
+            let aggregate_argument_metadata = aggregate_argument_rule
+                .then(|| {
+                    argument_context_indices(&matched_values, request, "ARGS")
+                        .last()
+                        .and_then(|index| matched_values.get(*index))
+                        .cloned()
+                })
+                .flatten();
             let retained_metadata_match =
                 if let Some(index) = updated_argument_context_indices.last() {
                     matched_values.get(*index).cloned()
                 } else if ordinary_mixed_effects {
                     matched_values.last().cloned()
                 } else {
-                    updated_argument_pattern_metadata.or(legacy_retained_metadata_match)
+                    aggregate_argument_metadata
+                        .or(updated_argument_pattern_metadata)
+                        .or(legacy_retained_metadata_match)
                 };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
@@ -5275,11 +5368,7 @@ pub(super) fn request_headers(
                                 if let RuleCondition::RequestVariables { selectors, .. } =
                                     &rule.condition
                                 {
-                                    argument_name_context_indices(
-                                        matched_values,
-                                        request,
-                                        &selectors[0],
-                                    )
+                                    argument_context_indices(matched_values, request, &selectors[0])
                                 } else {
                                     bare_name_context_indices(matched_values)
                                 }
@@ -5353,6 +5442,11 @@ pub(super) fn request_headers(
                     }
                     match action {
                         RuleAction::Pass => {}
+                        RuleAction::Allow(scope) => {
+                            if *mode == RuleEngineMode::On {
+                                state.allow_scope = Some(*scope);
+                            }
+                        }
                         RuleAction::Custom { action, argument } => {
                             let phase = match phase {
                                 1 => crate::defaults::Phase::RequestHeaders,
@@ -6546,10 +6640,12 @@ pub(super) fn request_headers(
                                 state
                                     .expand_message_with_request(
                                         template.as_bytes(),
-                                        if matches!(
-                                            &rule.condition,
-                                            RuleCondition::TxSelected { negated: false, .. }
-                                        ) {
+                                        if aggregate_argument_rule
+                                            || matches!(
+                                                &rule.condition,
+                                                RuleCondition::TxSelected { negated: false, .. }
+                                            )
+                                        {
                                             retained_metadata_match.as_ref().or(matched.as_ref())
                                         } else {
                                             matched.as_ref()
@@ -7498,19 +7594,24 @@ mod bare_name_context_tests {
         ]
         .map(|name| (b"fruit".to_vec(), name.to_vec()));
         assert_eq!(
-            super::argument_name_context_indices(&contexts, &request, "ARGS_NAMES"),
+            super::argument_context_indices(&contexts, &request, "ARGS_NAMES"),
             [1, 0, 2]
         );
         assert_eq!(
-            super::argument_name_context_indices(&contexts, &request, "args_get_names"),
+            super::argument_context_indices(&contexts, &request, "args"),
+            [1, 0, 2]
+        );
+        assert!(super::argument_context_indices(&[], &request, "ARGS").is_empty());
+        assert_eq!(
+            super::argument_context_indices(&contexts, &request, "args_get_names"),
             [1, 0, 2]
         );
         assert_eq!(
-            super::argument_name_context_indices(&contexts, &request, "ARGS_POST_NAMES"),
+            super::argument_context_indices(&contexts, &request, "ARGS_POST_NAMES"),
             [0, 2, 1]
         );
         assert_eq!(
-            super::argument_name_context_indices(&contexts, &request, "ARGS_NAMES:/^n/"),
+            super::argument_context_indices(&contexts, &request, "ARGS_NAMES:/^n/"),
             [1, 0, 2]
         );
         // Separate selector classes retain their successful-context grouping.
@@ -7521,16 +7622,16 @@ mod bare_name_context_tests {
             "MULTIPART_NAME",
         ] {
             assert_eq!(
-                super::argument_name_context_indices(&contexts, &request, selector),
+                super::argument_context_indices(&contexts, &request, selector),
                 [0, 2, 1]
             );
         }
         let bytes = [(b"\xff".to_vec(), b"ARGS_NAMES:\xff".to_vec())];
         assert_eq!(
-            super::argument_name_context_indices(&bytes, &request, "ARGS_NAMES"),
+            super::argument_context_indices(&bytes, &request, "ARGS_NAMES"),
             [0]
         );
-        assert!(super::argument_name_context_indices(&[], &request, "ARGS_NAMES").is_empty());
+        assert!(super::argument_context_indices(&[], &request, "ARGS_NAMES").is_empty());
         assert_eq!(contexts[1].1, b"ARGS_NAMES:nectarine");
     }
 

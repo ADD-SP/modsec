@@ -1,0 +1,276 @@
+{
+  "scope": "T2791 original REG slice; distinct root entries, not one merged engine issue",
+  "measured_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+  "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+  "entries": [
+    {
+      "id": "REG-CTL-RULEENGINE-DISPATCH-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "action-ctl_rule_engine.json#2",
+        "action-ctl_rule_engine.json#6",
+        "action-ctl_rule_engine.json#7"
+      ],
+      "root_cause": "SecRule control dispatch omits ctl_rule_engine despite the SecAction path calling it.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": 1,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-CTL-RULEENGINE-ON-OFF-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "action-ctl_rule_engine.json#1",
+        "action-ctl_rule_engine.json#3",
+        "action-ctl_rule_engine.json#4",
+        "action-ctl_rule_engine.json#5"
+      ],
+      "root_cause": "ctl_rule_engine only admits DetectionOnly, not On/Off; SecRule dispatch also omits this helper.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": 1,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-CTL-TARGET-ID-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "action-ctl_rule_remove_target_by_id.json#1",
+        "action-ctl_rule_remove_target_by_id.json#2",
+        "action-ctl_rule_remove_target_by_id.json#3",
+        "action-ctl_rule_remove_target_by_id.json#4",
+        "action-ctl_rule_remove_target_by_id.json#5"
+      ],
+      "root_cause": "SecRule control compilation has no executable ruleRemoveTargetById branch; native accepts, Rust reports unsupported or malformed ctl.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": 2,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-CTL-TARGET-TAG-MEMBER-001",
+      "category": "semantic_difference",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "action-ctl_rule_remove_target_by_tag.json#1"
+      ],
+      "root_cause": "evaluate.rs compares whole selector against removed target. ARGS does not equal ARGS:pwd, so a member of a bare collection remains eligible. Native HTTP 200, Rust 403.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": 3,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-MACRO-TERMINAL-PERCENT-001",
+      "category": "semantic_difference",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "action-msg.json#1",
+        "action-msg.json#2",
+        "action-tag.json#2",
+        "config-secdefaultaction.json#2",
+        "config-secdefaultaction.json#4"
+      ],
+      "root_cause": "Native consumes the percent immediately after a macro close in these labels; Rust retains byte 0x25. Reproduced with an ordinary method macro. Parser/expansion substep not instrumented; remediation scope remains open.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": 4,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-VARIABLE-AUTH-TYPE-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "offset-variable.json#23",
+        "offset-variable.json#24",
+        "variable-AUTH_TYPE.json#1",
+        "variable-AUTH_TYPE.json#2"
+      ],
+      "root_cause": "Rust compilation rejects AUTH_TYPE; pristine native accepts the same original rules. No equivalence inferred for unexecuted transactions.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": null,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-VARIABLE-REMOTE-USER-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "offset-variable.json#30",
+        "variable-REMOTE_USER.json#1"
+      ],
+      "root_cause": "Rust compilation rejects REMOTE_USER; pristine native accepts the same original rules. No equivalence inferred for unexecuted transactions.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": null,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-VARIABLE-OUTBOUND-DATA-ERROR-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "variable-OUTBOUND_DATA_ERROR.json#1"
+      ],
+      "root_cause": "Rust compilation rejects OUTBOUND_DATA_ERROR; pristine native accepts the same original rules. No equivalence inferred for unexecuted transactions.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": null,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-VARIABLE-URLENCODED-ERROR-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "variable-URLENCODED_ERROR.json#1",
+        "variable-URLENCODED_ERROR.json#2",
+        "variable-URLENCODED_ERROR.json#3",
+        "variable-URLENCODED_ERROR.json#4",
+        "variable-URLENCODED_ERROR.json#5",
+        "variable-URLENCODED_ERROR.json#6",
+        "variable-URLENCODED_ERROR.json#7"
+      ],
+      "root_cause": "Rust compilation rejects URLENCODED_ERROR; pristine native accepts the same original rules. No equivalence inferred for unexecuted transactions.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": null,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-SECRULE-MULTIMATCH-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "collection-tx.json#6"
+      ],
+      "root_cause": "SecRule rejects multimatch on this target/action combination; native accepts. Target-specific dispatch scope is not generalized to every multiMatch rule.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": null,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-SECACTION-STATUS-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "secruleengine.json#1"
+      ],
+      "root_cause": "SecAction rejects status on the original rule; native accepts. Different dispatch from the supported SecRule status action.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": null,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-SECACTION-BLOCK-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "secruleengine.json#2",
+        "secruleengine.json#3",
+        "secruleengine.json#4",
+        "secruleengine.json#5"
+      ],
+      "root_cause": "SecAction rejects block on these originals; native accepts. Existing REG-ACTION-BLOCK-DEFAULT-001 concerns a distinct default-action path.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": null,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    },
+    {
+      "id": "REG-HOST-ATTACHMENT-001",
+      "category": "under_investigation",
+      "status": "open",
+      "discovered_sha": "bf319accd993a3824c3943d7e07d502ef96e8221",
+      "case_ids": [
+        "config-body_limits.json#7",
+        "variable-ARGS_GET.json#6",
+        "variable-QUERY_STRING.json#2",
+        "variable-QUERY_STRING.json#3",
+        "variable-REQUEST_LINE.json#2",
+        "variable-REQUEST_LINE.json#3",
+        "variable-REQUEST_URI.json#2",
+        "variable-REQUEST_URI.json#3",
+        "variable-REQUEST_URI_RAW.json#2",
+        "variable-REQUEST_URI_RAW.json#3"
+      ],
+      "root_cause": "Original phase-by-phase host attachment calls return Rust TooLate after early request intervention. Native continues its original harness phases. Public API/host contract boundary prevents complete paired observations; do not preattach input earlier to conceal it.",
+      "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
+      "minimized_case": null,
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null
+    }
+  ],
+  "parser_diagnostic_investigations": [
+    {
+      "case_id": "action-block.json#1",
+      "status": "open_unadjudicated",
+      "classification": "original parser-error regex fails despite equal rejection; reason equivalence not decided"
+    },
+    {
+      "case_id": "action-id.json#1",
+      "status": "open_unadjudicated",
+      "classification": "original parser-error regex fails despite equal rejection; reason equivalence not decided"
+    },
+    {
+      "case_id": "action-id.json#2",
+      "status": "open_unadjudicated",
+      "classification": "original parser-error regex fails despite equal rejection; reason equivalence not decided"
+    },
+    {
+      "case_id": "action-id.json#5",
+      "status": "open_unadjudicated",
+      "classification": "original parser-error regex fails despite equal rejection; reason equivalence not decided"
+    },
+    {
+      "case_id": "action-id.json#6",
+      "status": "open_unadjudicated",
+      "classification": "original parser-error regex fails despite equal rejection; reason equivalence not decided"
+    },
+    {
+      "case_id": "config-secdefaultaction.json#3",
+      "status": "open_unadjudicated",
+      "classification": "original parser-error regex fails despite equal rejection; reason equivalence not decided"
+    },
+    {
+      "case_id": "config-secdefaultaction.json#5",
+      "status": "open_unadjudicated",
+      "classification": "original parser-error regex fails despite equal rejection; reason equivalence not decided"
+    },
+    {
+      "case_id": "config-secdefaultaction.json#6",
+      "status": "open_unadjudicated",
+      "classification": "original parser-error regex fails despite equal rejection; reason equivalence not decided"
+    }
+  ],
+  "existing_gap_reuse": {
+    "REG-ACTION-ALLOW-001": [
+      "action-allow.json#1",
+      "action-allow.json#2",
+      "action-allow.json#3"
+    ],
+    "REG-ACTION-BLOCK-DEFAULT-001": [
+      "action-block.json#2"
+    ]
+  }
+}

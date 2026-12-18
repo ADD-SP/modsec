@@ -63,3 +63,20 @@
   grouping remains #1326 scope. None are marked passed or compatible.
 - Independent revalidation and dedicated Safety are pending; do not close this
   record based on implementer evidence. PR publication/head recorded in task.
+
+### Current-main replay
+
+- Implementation SHA `7c0201cb9eab341e915ab2661767cca2a9059d96` integrates
+  main `5074789f3`; retained metadata conflict preserves aggregate-argument,
+  updated-pattern and legacy branches in priority order, plus main name context.
+- Original expanded paired matrix rerun: 36 files / 540 transactions agree,
+  three load-error controls rejected on both sides; known-answer/negative
+  comparator controls pass. Raw artifact `b134830b-55f9-41f6-80af-b780c640ab32`.
+- Targeted tests, workspace (§2.1), nightly fmt, affected all-target Clippy pass
+  in job `job-0000000000004827`; fresh uncached offline locked vendored build
+  passes (artifact `4709cc3a-83bd-49a5-81cf-a87645fc5a8b`). Initial clean index
+  failure and resolution are preserved in bilingual replay report.
+- Exact commands, versions, raw log IDs/hashes and limitations:
+  `verification/phase-two-argument-pattern/README{,.zh-CN}.md`.
+  These are implementer observations; independent exact-head review/Safety
+  reassessment pending. Status remains open; all prior HELD scope remains HELD.

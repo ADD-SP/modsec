@@ -218,3 +218,31 @@ regression remains passing in the final target. No independent/Safety result is
 claimed; those and original isolated-case linkage remain HELD. Added replay
 script is also exercised from the documented shell entry point, using ordinary
 synthetic data only. No additional dependency or unsafe reachability change.
+
+## Mainline refresh after publication
+
+Merge base advanced to `f2487b672b79874205ccfd4354fa2d1fdec50e63`.
+The sole textual conflict was retained argument metadata in evaluate.rs.
+Resolution preserves both selector-local appended ordering and mainline's
+standalone aggregate ARGS retained-context logic: appended contexts take
+precedence when present; otherwise the existing mixed/aggregate/legacy fallback
+remains intact. Mainline #1336, aggregate JSON/form behavior, executable action
+and GEO changes are retained, without changes to their tests or expectations.
+New validation is required; historical results above are not new-head results.
+
+Inventory correction/supplement: the historical statement that there are no
+project unsafe impls applies only to the earlier checkout, not this integrated
+revision. The integrated mainline contains geo::GeoDatabase's Send and Sync
+impls. Conservatively include the indirectly reachable GEO path in dedicated
+Safety scope: safe GeoDatabase::{open,lookup}, Drop::drop; unsafe declarations
+geo::{modsec_geo_open,modsec_geo_lookup,modsec_geo_close}; the corresponding
+three C bridge functions in crates/modsec/geo_abi.c; and unsafe impl Send and
+Sync for GeoDatabase. Selector changes may change which valid byte slices reach
+@geoLookup. No GEO contract, bridge, layout or dependency is modified by the
+conflict resolution. Detector objects and safe PCRE2 paths in the earlier
+inventory remain included. Native maxminddb/PCRE2/libinjection dependency paths
+are indirect foreign dependencies, not newly authored project unsafe objects.
+Dedicated exact-head review must reconcile this expanded inventory; no prior
+Safety conclusion is asserted to cover it. No Cargo dependency changes were
+introduced by this refresh. Independent verification and all excluded/HELD
+scope above remain open.

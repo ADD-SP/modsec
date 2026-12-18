@@ -1,0 +1,71 @@
+ModSecurity v3.0.17 (Linux)
+"id:278609,phase:1,passsource	SecRule REQUEST_METHOD "@verifySSN" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 0. syntax error, unexpected end of file 
+source	SecRule REQUEST_METHOD "@verifySSN " "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 47. syntax error, unexpected Id 
+source	SecRule REQUEST_METHOD "@verifySSN (" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifySSN [" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifySSN (?" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifySSN *" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifySSN garden" "id:278609,phase:1,pass"
+result	1	error	
+"id:278609,phase:1,passsource	SecRule REQUEST_METHOD "@verifyCPF" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 0. syntax error, unexpected end of file 
+source	SecRule REQUEST_METHOD "@verifyCPF " "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 47. syntax error, unexpected Id 
+source	SecRule REQUEST_METHOD "@verifyCPF (" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifyCPF [" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifyCPF (?" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifyCPF *" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifyCPF garden" "id:278609,phase:1,pass"
+result	1	error	
+"id:278609,phase:1,passsource	SecRule REQUEST_METHOD "@verifySVNR" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 0. syntax error, unexpected end of file 
+source	SecRule REQUEST_METHOD "@verifySVNR " "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 48. syntax error, unexpected Id 
+source	SecRule REQUEST_METHOD "@verifySVNR (" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifySVNR [" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifySVNR (?" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifySVNR *" "id:278609,phase:1,pass"
+result	1	error	
+source	SecRule REQUEST_METHOD "@verifySVNR garden" "id:278609,phase:1,pass"
+result	1	error	
+"id:278609,phase:1,passsource	SecRule REQUEST_METHOD "@verifyCC" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 0. syntax error, unexpected end of file 
+source	SecRule REQUEST_METHOD "@verifyCC " "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 46. syntax error, unexpected Id 
+source	SecRule REQUEST_METHOD "@verifyCC (" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 22. 
+source	SecRule REQUEST_METHOD "@verifyCC [" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 22. 
+source	SecRule REQUEST_METHOD "@verifyCC (?" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 22. 
+source	SecRule REQUEST_METHOD "@verifyCC *" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 22. 
+source	SecRule REQUEST_METHOD "@verifyCC garden" "id:278609,phase:1,pass"
+result	1	error	
+"id:278609,phase:1,passsource	SecRule REQUEST_METHOD "@rx" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 0. syntax error, unexpected end of file 
+source	SecRule REQUEST_METHOD "@rx " "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 40. syntax error, unexpected Id 
+source	SecRule REQUEST_METHOD "@rx (" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 22. Invalid regular expression: ( 
+source	SecRule REQUEST_METHOD "@rx [" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 22. Invalid regular expression: [ 
+source	SecRule REQUEST_METHOD "@rx (?" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 22. Invalid regular expression: (? 
+source	SecRule REQUEST_METHOD "@rx *" "id:278609,phase:1,pass"
+result	-1	error	Rules error. File: <<reference missing or not informed>>. Line: 1. Column: 22. Invalid regular expression: * 
+source	SecRule REQUEST_METHOD "@rx garden" "id:278609,phase:1,pass"
+result	1	error	

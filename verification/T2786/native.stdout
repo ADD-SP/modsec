@@ -1,0 +1,36 @@
+version	ModSecurity v3.0.17 (Linux)
+"id:278600,phase:1,passadmission	verifySSN		-1
+admission	verifySSN	 	-1
+admission	verifySSN	 (	1
+admission	verifySSN	 .*	1
+"id:278600,phase:1,passadmission	verifyCPF		-1
+admission	verifyCPF	 	-1
+admission	verifyCPF	 (	1
+admission	verifyCPF	 .*	1
+"id:278600,phase:1,passadmission	verifySVNR		-1
+admission	verifySVNR	 	-1
+admission	verifySVNR	 (	1
+admission	verifySVNR	 .*	1
+ssn-positive	@verifySSN .*	123-45-6788	1	1	1	1	409
+ssn-sequential	@verifySSN .*	123456789	1	1	1	0	200
+ssn-area	@verifySSN .*	740-12-3456	1	1	1	0	200
+ssn-extra	@verifySSN ^.*$	123-45-67880	1	1	1	1	409
+ssn-suffix-anchor	@verifySSN ^[0-9-]+$	x123-45-6788	1	1	1	1	409
+ssn-reverse	@verifySSN [0-9-]{11}	123-45-6788 123-45-6787	1	1	1	1	409
+cpf-positive	@verifyCPF .*	00000000191	1	1	1	1	409
+cpf-negative	@verifyCPF .*	00000000192	1	1	1	0	200
+cpf-repeated	@verifyCPF .*	00000000000	1	1	1	0	200
+cpf-extra	@verifyCPF ^.*$	000000001919	1	1	1	1	409
+svnr-positive	@verifySVNR .*	0006000001	1	1	1	1	409
+svnr-negative	@verifySVNR .*	0005000001	1	1	1	0	200
+svnr-repeated-eight	@verifySVNR ^.*$	8888888888	1	1	1	1	409
+svnr-repeated-nine	@verifySVNR ^.*$	9999999999	1	1	1	1	409
+svnr-repeated	@verifySVNR .*	0000000000	1	1	1	0	200
+svnr-extra	@verifySVNR ^.*$	00060000019	1	1	1	1	409
+empty	@verifyCPF .*		1	1	1	0	200
+case-negation	!@VeRiFyCpF .*	garden	1	1	1	1	409
+capture-reverse	@verifyCPF [0-9]{11}	00000000191 00000000272	00000000272	3	1	411
+capture-group	@verifyCPF (00000000191)x	00000000191x	00000000191	3	1	411
+capture-suffix-capture	@verifySSN ^.*$	123-45-67880	23-45-67880	3	1	411
+capture-trim-capture	@verifySVNR (.*)	 0006000001 	0006000001	3	1	411
+checks	passed

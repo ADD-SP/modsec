@@ -102,3 +102,24 @@ section_2_1_get_post_get_ruleset_is_transaction_local）通过；nightly fmt 通
 无弱化断言；468组配对回归仍通过。后续仅证据/文档/重放脚本变化，不影响引擎
 检查有效性；新增脚本按文档 shell 入口另行实跑。独立复验、Safety、原隔离用例
 关联仍 HELD，不声明兼容性证明；依赖与 unsafe 间接范围未扩大。
+
+## 发布后同步主线
+
+主线推进至 `f2487b672b79874205ccfd4354fa2d1fdec50e63`。
+唯一文本冲突位于 evaluate.rs 的保留参数元数据逻辑。解决方案同时保留
+追加选择器局部顺序与主线独立 ARGS 聚合上下文：存在追加上下文时优先使用，
+否则维持 mixed/aggregate/legacy 回退。保留主线 #1336、JSON/form 聚合、
+动作执行和 GEO 变更，不修改其断言或官方输入。新版本检查尚待执行，
+上文历史结果不代表新 head。
+
+清单修正：旧版“无项目 unsafe impl”仅适用于旧检出。
+集成版包含 geo::GeoDatabase 的 Send、Sync impl。保守纳入间接受影响的
+GEO 路径：安全方法 GeoDatabase::{open,lookup}、Drop::drop；
+unsafe 声明 geo::{modsec_geo_open,modsec_geo_lookup,modsec_geo_close}；
+crates/modsec/geo_abi.c 中对应三个 C 桥函数；GeoDatabase 的 Send、Sync
+两个 unsafe impl。选择器变更可能改变传给 @geoLookup 的合法字节切片。
+本次冲突解决未修改 GEO 契约、桥、布局或依赖。之前 detector 与安全 PCRE2
+路径清单仍适用；原生 maxminddb/PCRE2/libinjection 是间接外部依赖，
+不是新增项目 unsafe 对象。专职 Safety 须核对新完整 head 与扩展清单；
+不沿用旧结论作为本版覆盖。本次同步未引入 Cargo 依赖变更。所有排除、
+HELD 及独立验证范围保持开放。
