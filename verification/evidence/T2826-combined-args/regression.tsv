@@ -82,6 +82,20 @@ capture	inputs/one.body	/grove	application/x-www-form-urlencoded	hit	ARGS:apple|
 capture	inputs/empty.body	/grove	application/x-www-form-urlencoded						
 capture	inputs/miss.body	/grove?apple=&citrus=	application/x-www-form-urlencoded						
 capture	inputs/text_control.body	/grove?apple=quince	text/plain	hit	ARGS:apple|quince|ARGS:apple|quince|1|>ARGS:apple~quince|quince|quince		later	ARGS:apple|quince|1|>ARGS:apple~quince|quince|quince	
+capture_noactions	inputs/original_query.body	/grove?apple=pear&berry=plum&apple=lime	application/x-www-form-urlencoded	hit	ARGS:berry|plum|||||plum|plum				
+capture_noactions	inputs/original_form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|||||plum|plum				
+capture_noactions	inputs/combined.body	/grove?Apple=pear&berry=plum&apple=lime	application/x-www-form-urlencoded	hit	ARGS:citrus|orange|||||orange|orange				
+capture_noactions	inputs/anchored.body	/grove?Apple=&berry=plum&apple=lime	application/x-www-form-urlencoded	hit	ARGS:citrus|orange|||||orange|orange				
+capture_noactions	inputs/form_anchor.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|||||plum|plum				
+capture_noactions	inputs/cross_case.body	/grove?apple=pear&citrus=lime	application/x-www-form-urlencoded	hit	ARGS:berry|plum|||||plum|plum				
+capture_noactions	inputs/distinct.body	/grove?apple=pear&berry=plum	application/x-www-form-urlencoded	hit	ARGS:date|fig|||||fig|fig				
+capture_noactions	inputs/equal_values.body	/grove?apple=pear&berry=pear&apple=pear	application/x-www-form-urlencoded	hit	ARGS:citrus|pear|||||pear|pear				
+capture_noactions	inputs/empty_key.body	/grove?=pear&citrus=lime	application/x-www-form-urlencoded	hit	ARGS:berry|plum|||||plum|plum				
+capture_noactions	inputs/encoded.body	/grove?Apple=pear&berry=plum&apple=lime	application/x-www-form-urlencoded	hit	ARGS:citrus|orange|||||orange|orange				
+capture_noactions	inputs/one.body	/grove	application/x-www-form-urlencoded	hit	ARGS:apple|pear|||||pear|pear				
+capture_noactions	inputs/empty.body	/grove	application/x-www-form-urlencoded						
+capture_noactions	inputs/miss.body	/grove?apple=&citrus=	application/x-www-form-urlencoded						
+capture_noactions	inputs/text_control.body	/grove?apple=quince	text/plain	hit	ARGS:apple|quince|||||quince|quince				
 upper_capture	inputs/original_query.body	/grove?apple=pear&berry=plum&apple=lime	application/x-www-form-urlencoded	hit	ARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM		later	ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM	
 upper_capture	inputs/original_form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|PLUM|ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM		later	ARGS:berry|PLUM|3|>ARGS:apple~PEAR>ARGS:apple~LIME>ARGS:berry~PLUM|PLUM|PLUM	
 upper_capture	inputs/combined.body	/grove?Apple=pear&berry=plum&apple=lime	application/x-www-form-urlencoded	hit	ARGS:citrus|ORANGE|ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE		later	ARGS:citrus|ORANGE|6|>ARGS:Apple~PEAR>ARGS:apple~LIME>ARGS:apple~MELON>ARGS:apple~GRAPE>ARGS:berry~PLUM>ARGS:citrus~ORANGE|ORANGE|ORANGE	

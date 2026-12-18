@@ -56,6 +56,7 @@ variants = [(f"phase{p}", "ARGS", "@rx .+", p, "", False) for p in [1,2,3,5]]
 for label, target, op, extra in [
     ("lower", "args", "@rx .+", ""),
     ("capture", "ARGS", "@rx (.+)", ",capture"),
+    ("capture_noactions", "ARGS", "@rx (.+)", "CAPTURE_NOACTIONS"),
     ("upper_capture", "ARGS", "@rx (.+)", ",t:uppercase,capture"),
     ("upper", "ARGS", "@rx .+", ",t:uppercase"),
     ("message", "ARGS", "@rx .+", "MESSAGE"),
@@ -69,9 +70,9 @@ for variant,target,op,phase,extra,ctl in variants:
     conf = 'SecRuleEngine On\nSecRequestBodyAccess On\n'
     if ctl:
         conf += 'SecRule REQUEST_HEADERS:Content-Type "@contains application/json" "id:278201,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON"\n'
-    acts="" if extra=="NOACTIONS" else ",setvar:'tx.name=%{MATCHED_VAR_NAME}',setvar:'tx.path=%{MATCHED_VAR}',setvar:'tx.hits=+1',setvar:'tx.trail=%{TX:trail}>%{MATCHED_VAR_NAME}~%{MATCHED_VAR}'"
+    acts="" if extra in ("NOACTIONS", "CAPTURE_NOACTIONS") else ",setvar:'tx.name=%{MATCHED_VAR_NAME}',setvar:'tx.path=%{MATCHED_VAR}',setvar:'tx.hits=+1',setvar:'tx.trail=%{TX:trail}>%{MATCHED_VAR_NAME}~%{MATCHED_VAR}'"
     message = "hit:%{MATCHED_VAR_NAME}:%{MATCHED_VAR}" if extra=="MESSAGE" else "hit"
-    extra=",tag:'tag-%{MATCHED_VAR_NAME}-%{MATCHED_VAR}'" if extra=="MESSAGE" else ("" if extra=="NOACTIONS" else extra)
+    extra=",tag:'tag-%{MATCHED_VAR_NAME}-%{MATCHED_VAR}'" if extra=="MESSAGE" else ("" if extra=="NOACTIONS" else (",capture" if extra=="CAPTURE_NOACTIONS" else extra))
     conf += f'SecRule {target} "{op}" "id:278202,phase:{phase},pass,log,msg:\'{message}\',logdata:\'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VAR}}|%{{TX:name}}|%{{TX:path}}|%{{TX:hits}}|%{{TX:trail}}|%{{TX:0}}|%{{TX:1}}\'{acts}{extra}"\n'
     conf += f'SecRule TX:name "@rx .+" "id:278203,phase:{phase},pass,log,msg:\'later\',logdata:\'%{{TX:name}}|%{{TX:path}}|%{{TX:hits}}|%{{TX:trail}}|%{{TX:0}}|%{{TX:1}}\'"\n'
     rule = inputs / (variant+".conf")

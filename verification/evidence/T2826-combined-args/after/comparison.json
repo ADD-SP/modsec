@@ -1530,6 +1530,218 @@
     ]
   },
   {
+    "case": "capture_noactions--original_query",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/original_query.body",
+    "uri": "/grove?apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--original_form",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/original_form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--combined",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/combined.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--anchored",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/anchored.body",
+    "uri": "/grove?Apple=&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--form_anchor",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/form_anchor.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--cross_case",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/cross_case.body",
+    "uri": "/grove?apple=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--distinct",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/distinct.body",
+    "uri": "/grove?apple=pear&berry=plum",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:date|fig|||||fig|fig\t",
+      "retained\thit\tARGS:date|fig|||||fig|fig\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:date|fig|||||fig|fig\t",
+      "retained\thit\tARGS:date|fig|||||fig|fig\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--equal_values",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/equal_values.body",
+    "uri": "/grove?apple=pear&berry=pear&apple=pear",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|pear|||||pear|pear\t",
+      "retained\thit\tARGS:citrus|pear|||||pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|pear|||||pear|pear\t",
+      "retained\thit\tARGS:citrus|pear|||||pear|pear\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--empty_key",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/empty_key.body",
+    "uri": "/grove?=pear&citrus=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:berry|plum|||||plum|plum\t",
+      "retained\thit\tARGS:berry|plum|||||plum|plum\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--encoded",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/encoded.body",
+    "uri": "/grove?Apple=pear&berry=plum&apple=lime",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:citrus|orange|||||orange|orange\t",
+      "retained\thit\tARGS:citrus|orange|||||orange|orange\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--one",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/one.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|||||pear|pear\t",
+      "retained\thit\tARGS:apple|pear|||||pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|||||pear|pear\t",
+      "retained\thit\tARGS:apple|pear|||||pear|pear\t"
+    ]
+  },
+  {
+    "case": "capture_noactions--empty",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "capture_noactions--miss",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove?apple=&citrus=",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "capture_noactions--text_control",
+    "rule": "inputs/capture_noactions.conf",
+    "body": "inputs/text_control.body",
+    "uri": "/grove?apple=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|quince|||||quince|quince\t",
+      "retained\thit\tARGS:apple|quince|||||quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|quince|||||quince|quince\t",
+      "retained\thit\tARGS:apple|quince|||||quince|quince\t"
+    ]
+  },
+  {
     "case": "upper_capture--original_query",
     "rule": "inputs/upper_capture.conf",
     "body": "inputs/original_query.body",

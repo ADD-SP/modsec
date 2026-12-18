@@ -1,0 +1,160 @@
+# T2826 ordinary bare combined ARGS ordering
+
+Author evidence; independent review/confirmation and Gap closure remain pending.
+Actual fetched main and initial branch: 805fc99e3aa21e535d4261e0041a30a066767040,
+including merged T2804/#1351. Production implementation is unchanged since
+c626326b7daf2e5a2f7cefc0b0dc07e931526bd7. Later changes extend tests/docs/evidence.
+
+## Design, root cause and scope
+
+The complete combined dictionary already supplies first-seen caseless name ranks.
+Retained singular text used those ranks, but ordinary TX replay in phases 2/3/5
+still used physical query-then-form encounter order. Regex capture snapshots also
+needed the same final source-group winner and candidate-by-candidate association.
+
+The fix reuses `argument_context_indices` for positive, unmodified, single bare
+ARGS singular selection, final captures and ordinary candidate-major TX replay.
+An earlier nonmatching source member still anchors its caseless group. Indices,
+not physical vectors, are sorted; occurrence identity, capture subject/ranges and
+existing plural projection remain paired. Canonical ARGS family labels preserve
+physical member spelling, including lowercase selector input. No operator or
+transformation invocation is added/reordered. No test-specific production branch.
+
+The ordinary gate excludes negation, chains, multiMatch, unions, custom variable
+substitution/exclusions and startup target additions. Runtime target removal,
+appended targets, JSON/XML parsing, broad plural metadata semantics and multiMatch
+are not repaired or newly claimed. General combined source projection can also
+improve JSON observations without changing its parser. Existing residual Gaps stay
+OPEN. No new public API, ownership, lifetime or threading contract. Peers CtlParse,
+AuditWrite and CrsHostSemantics confirmed no concrete file/semantic overlap.
+
+## Original and minimized observations
+
+`T2782-ARGS-TX-GROUP-001` original `base--query_interleaved` remains permanently
+addressable in the original 336-fixture evidence. The new matrix includes the
+minimal query-only/form-only interleaved cases plus cross-source cases. With
+`inputs/phase2.conf`, URI `/grove?Apple=pear&berry=plum&apple=lime`, form body
+`inputs/combined.body`, native retains final TX ARGS:citrus/orange/6; baseline
+Rust retains ARGS:apple/grape/6 although singular text already says citrus/orange.
+`TX:trail` makes every successful candidate's order observable, not just the last.
+
+`before/` was executed in an isolated default container verified at the baseline
+SHA; only the unchanged public client was copied into a temporary example.
+`after/` uses the fixed public Rust API. These are 182 deterministic paired
+fixtures, not random/official-test counts: baseline 93 equal, fixed 182 equal
+ordered callback/retained projections. Native-only `regression.tsv` supplies
+permanent expectations in the existing grouped request_count binary. Existing
+T2804's 500 snapshots remain intact; the new matrix adds query/form combinations,
+interleaving, caseless cross-source keys, early nonmatches, equal values, empty
+keys/empty values/empty transactions, decoding, phases 1/2/3/5, lowercase family,
+captures with/without TX replay, uppercase, messages/tags, string operators and
+text/plain isolation. Rules are reused across fresh transactions. Invalid regex
+rejection followed by valid empty evaluation covers error recovery for ARGS/POST.
+
+`original-comparison.json` / `original-raw.json` retain the exact original T2782
+336-label replay on this fixed implementation: 313 equal, up from T2804's 278;
+no formerly equal fixture regresses. All 23 unequal observations are retained,
+including selected JSON/query collision, negation and multiMatch; none is hidden,
+reclassified as passing, or closed. Author results cannot self-close Gaps.
+
+## Reproduction and environment
+
+Reference: installed unmodified ModSecurity v3.0.17 under /usr/local, runtime
+`whoAmI()` in every native stderr record. Archive SHA-256 and compiler/pkg-config
+versions are in `versions.txt`; source archive matches Appendix A. Inherited Cargo
+settings are preserved (GNU target linker flags include -D warnings); no RUSTFLAGS
+override, instrumentation, official-source/input/expectation changes, external
+traffic or private data. Only inert local synthetic transactions and files.
+
+Unchanged clients: `../T2782-args-json/native.cpp` and `client.rs`.
+From repository root:
+
+```sh
+g++ -std=c++17 verification/evidence/T2782-args-json/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t2782-native
+cp verification/evidence/T2782-args-json/client.rs crates/modsec/examples/t2782_client.rs
+cargo build -p modsec --example t2782_client --locked
+python3 verification/evidence/T2826-combined-args/run.py /tmp/t2826-replay
+cmp verification/evidence/T2826-combined-args/after/comparison.json /tmp/t2826-replay/comparison.json
+python3 verification/evidence/T2782-args-json/run.py /tmp/t2826-original-replay
+rm crates/modsec/examples/t2782_client.rs
+```
+
+To reproduce before: run the same script/clients at baseline; optional script
+arguments 2/3 select native/Rust binaries. Its temporary root may differ in raw
+command paths, never in rule/transaction content. It checks known-answer row
+extraction, changed-value distinction, rejected-load and failed-phase rejection,
+and nonzero client status before comparing. An initial exploratory trail separator
+containing another '=' was rejected by native; changed to '~' for both clients
+before establishing the permanent fixtures. That run is not counted. Lowercase
+family comparisons initially failed, revealing the canonical-prefix issue; fixed
+and all 182 rerun. No failed checks are described as passing.
+
+Limitations: the reused clients validate header/body phase outcomes, not later
+phase integer/typed parity; they invoke all phases but compare only ordered
+callback/retained msg/data/tag fields, not byte-identical diagnostics, audit output,
+persistence or all §5.3 behavior. Rust raw readback is retained but not directly
+compared with native ABI representations. TX/captures/order are witnessed through
+identical later-rule log expansion. Results are not exhaustive compatibility or
+independent Safety evidence. No full official suite/random/platform claim.
+
+## Checks (tracked separately)
+
+At c626326b7daf2e5a2f7cefc0b0dc07e931526bd7, job
+`job-0000000000004874` succeeded, artifact
+`71f2f4a5-5441-4d0b-a6b1-d15ee9ec80b4`, raw `checks.log`:
+
+- `cargo test -p modsec --test request_count --locked`: 188 passed, none ignored.
+- `cargo test -p modsec --lib bare_name_context_tests --locked`: 2 passed.
+- `cargo run -p modsec --example three_transactions --locked`: GET Continue,
+  POST Deny 403 rule 1001, GET Continue (§2.1).
+- `cargo +nightly fmt --all -- --check`: passed.
+- `cargo clippy -p modsec --all-targets --locked -- -D warnings`: passed.
+
+The subsequent 14 capture-without-TX fixtures pass the targeted matrix test
+(1 test, all 182 snapshots); the restored original error-test selection passes
+its targeted test (1 test). Raw logs: `final-matrix-check.log` and
+`name-selection-check.log`. Nightly fmt and affected all-target Clippy are rerun
+after these test-only changes (`incremental-clippy.log`). Production/dependencies are
+unchanged; no workspace-wide checks are duplicated. Coverage thresholds apply at
+final acceptance; no coverage improvement/threshold claim is made here.
+
+Clean locked affected build at that production revision: a clean=true container
+(no preheat or shared sccache), source archive extracted into a new empty directory,
+locked offline vendor transport, 29.55 seconds, raw `clean-build.log`:
+
+```sh
+cargo --config 'source.crates-io.replace-with="vendored-sources"' --config 'source.vendored-sources.directory="/tmp/t2826-vendor"' build -p modsec --locked --offline
+```
+
+Source archive SHA-256: 0a9c48925a6e1c7f59fa559c428e14de8c8374817533092ad64dfb0f8215e0c4.
+Vendor archive SHA-256: 0a974329a996f24ddb9cd4e04782af6416b9754a105ac002a1b4ae542839f5a3.
+No warmed target is removed/redirected and no dependency version changes.
+
+## §6.2 direct and indirect dependency inventory
+
+No Cargo.toml, Cargo.lock, feature, build-script or native-source edits. No new or
+upgraded direct, transitive, build, development or native dependency. Existing
+source/license/admission/version inventory is unchanged; no new admission needed.
+Production remains independent of the public-client verification programs.
+
+## §6.4 direct and indirect affected inventory
+
+Changed safe private objects: `modsec::evaluate::ordinary_bare_combined_values`
+and `modsec::evaluate::request_headers` (candidate family label, singular/capture
+selection, ordinary TX replay scheduling). Existing `argument_context_indices`
+is reused unchanged. No project unsafe fn/block/impl is added/modified. No pointer,
+ABI, unsafe allocation/lifecycle, Send/Sync or caller obligation changes. Physical indices
+are bounds-checked safe Rust and never enter unsafe operations.
+
+Conservative indirect objects: later rules may consume changed TX/capture bytes
+through `modsec::detector::detect_sqli` and `modsec::detector::detect_xss`, safe
+wrappers containing existing calls to `modsec_detect_sqli` / `modsec_detect_xss`,
+`detector_abi.c` and pinned vendored libinjection. Their pointer/length/lifecycle
+contracts and code are unchanged; downstream operands may change. Existing PCRE2
+operator execution, XML parsing and nix clock paths likewise retain unchanged
+contracts/owned or borrowed byte-slice inputs; no new unsafe implementation.
+`modsec::geo::GeoDatabase` unsafe Send/Sync, open/lookup/drop wrappers remain on
+the separate GEO path; this patch changes no database/resource/thread contract or
+lookup input source. Driver was notified early for dedicated Safety/second-review
+assessment of indirect scope; ordinary functional tests do not replace that gate.
+No author Safety certification or self-approval is claimed.

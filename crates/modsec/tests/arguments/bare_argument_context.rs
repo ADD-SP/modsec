@@ -75,13 +75,14 @@ fn bare_combined_argument_context_and_tx_replay_share_source_groups() {
             "lower",
             "capture",
             "upper_capture",
+            "capture_noactions",
             "upper",
             "message",
             "noactions",
             "onehit",
             "contains",
         ],
-        168,
+        182,
     );
 }
 
@@ -150,7 +151,7 @@ fn assert_snapshots(root: &std::path::Path, snapshot: &str, variants: &[&str], c
 }
 
 #[test]
-fn invalid_bare_argument_regex_is_rejected_and_fresh_rules_still_load() {
+fn invalid_bare_form_regex_is_rejected_and_fresh_rules_still_load() {
     for family in ["ARGS", "ARGS_POST"] {
         assert!(
             Engine
