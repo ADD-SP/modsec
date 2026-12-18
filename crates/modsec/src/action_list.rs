@@ -40,6 +40,13 @@ peg::parser! {
         rule equals_escape() = !"\\" [_] ("\\\\")* "\\="
         rule assignment_macro() = "%{" (!("}" / "=") [_])* "}"
         pub rule assignment_equals() = (assignment_macro() / equals_escape() / !("=" / "%{") [_])* ![_]
+        // The same free-text tokens lex the destination before the operation.
+        // In `name=\=fruit`, the first equals anchors an escape token and is
+        // part of the name, not an assignment operation (native longest match).
+        pub rule assignment_separator() -> Option<usize> =
+            (assignment_macro() / equals_escape() / !("=" / "%{") [_])*
+            separator:position!() rest:$("=" [_]* / ![_])
+            { if rest.is_empty() { None } else { Some(separator) } }
         rule ws() = quiet!{[' ' | '\t' | '\r' | '\n']*}
         // Escape pairs must be recognized before ordinary characters; otherwise
         // the latter can consume the backslash and expose an escaped delimiter.
@@ -155,6 +162,14 @@ pub(crate) fn recover_terminal_resource(source: &str, ending: &str) -> Option<St
 
 pub(crate) fn incomplete_action(source: &str) -> Option<&str> {
     actions::incomplete_action(source).ok()
+}
+
+/// Locate the operation after native free-text destination tokens.
+/// An escaped equals can absorb its preceding equals into the destination.
+pub(crate) fn assignment_separator(value: &str) -> Result<Option<usize>, ParseError> {
+    actions::assignment_separator(value).map_err(|error| ParseError {
+        offset: error.location.offset,
+    })
 }
 
 /// Whether RHS equals are admitted by native ordinary setvar free-text tokens.

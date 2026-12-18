@@ -38,9 +38,13 @@ fn ordinary_tx_literal_has_extra_equals(expression: &str) -> bool {
     else {
         return false;
     };
-    let Some((_, value)) = tail.split_once('=') else {
+    let Ok(separator) = crate::action_list::assignment_separator(tail) else {
+        return true;
+    };
+    let Some(separator) = separator else {
         return false;
     };
+    let value = &tail[separator + 1..];
     value.contains('=') && !crate::action_list::assignment_equals_are_escaped(value)
 }
 
@@ -51,9 +55,8 @@ fn setvar_has_empty_rhs(expression: &str) -> bool {
         .get(..10)
         .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:TX."))
     {
-        expression
-            .split_once('=')
-            .is_some_and(|(_, value)| value.is_empty())
+        crate::action_list::assignment_separator(expression)
+            .is_ok_and(|separator| separator.is_some_and(|index| index + 1 == expression.len()))
     } else {
         expression.ends_with('=')
     }
