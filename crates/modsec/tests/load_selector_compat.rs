@@ -9,6 +9,14 @@ fn query_selector_alternation_matches_native_load_boundary() {
         )
     };
     assert!(engine.load(&rule("ARGS_GET:/^(apple|pear)$/")).is_err());
+    // The pristine v3.0.17 whole-rule loader also rejects these pipe forms;
+    // retain the compatibility boundary even when `|` is escaped or bracketed.
+    for native_rejected_pipe_form in ["ARGS_GET:/^apple\\|pear$/", "ARGS_GET:/^[a|b]$/"] {
+        assert!(
+            engine.load(&rule(native_rejected_pipe_form)).is_err(),
+            "{native_rejected_pipe_form}"
+        );
+    }
     for valid in [
         "ARGS_GET:'/^(apple|pear)$/'",
         "ARGS_GET:/^apple$/",

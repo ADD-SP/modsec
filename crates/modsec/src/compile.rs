@@ -1703,10 +1703,10 @@ pub(super) fn compile(
                 source_path,
             } => {
                 let raw_variable = variable.trim();
-                // Native 3.0.17's whole-rule loader does not admit an
-                // unquoted alternation in a query-argument name selector.
-                // Keep the standalone target-list grammar (and quoted
-                // selectors) expressive; this is a loader-boundary rule.
+                // Native 3.0.17's whole-rule loader rejects the observed
+                // unquoted pipe-bearing slash selector in ARGS_GET. Keep the
+                // standalone target-list grammar and quoted selectors
+                // expressive; this is a loader-boundary compatibility rule.
                 let native_query_alternation =
                     crate::target_list::parse(raw_variable).is_ok_and(|targets| {
                         targets.iter().any(|target| {
