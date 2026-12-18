@@ -23,7 +23,7 @@ from host_response import plan_stages
 from stored_observations import ObservationError, parse_stored_snapshots
 
 
-INVENTORY_SHA256 = "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391"
+INVENTORY_SHA256 = "4fbe915b529c34f70f5361052ecaec00bcf405016997bd7f4d152612619cb637"
 HOST_REFERENCE_FILES = (
     "/opt/crs-reference/src/go-ftw-2.3.0/test/defaults.go",
     "/opt/crs-reference/src/go-ftw-2.3.0/test/types.go",
@@ -66,6 +66,17 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
         raise SourceError("invalid inventory JSON") from error
     if not isinstance(inventory, dict) or inventory.get("root") != str(source_root):
         raise SourceError("inventory root does not match selected source root")
+    # A pinned digest alone only proves identity with a historical artifact.
+    # Re-run the repository's deterministic parser over the entire current tree
+    # and require byte-for-byte equality: this verifies completeness, ordering,
+    # parser output and formatting, not merely the selected row.
+    try:
+        from inventory import inventory as generate_inventory
+        current = json.dumps(generate_inventory(source_root), ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+    except (OSError, ValueError) as error:
+        raise SourceError("could not regenerate complete source inventory") from error
+    if raw != current:
+        raise SourceError("inventory does not match complete current generated inventory")
     matches = [row for row in inventory.get("files", [])
                if isinstance(row, dict) and row.get("path") == source_path]
     if len(matches) != 1 or matches[0].get("status") != "parsed":
