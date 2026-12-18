@@ -2381,9 +2381,22 @@ pub(super) fn request_headers(
                                     };
                                     let mut previous_candidate: Option<&[u8]> = None;
                                     // Compare only adjacent rounds within this physical candidate.
-                                    // Equal-valued headers remain independent subjects.
-                                    let distinct_adjacent_rounds = selector
-                                        .eq_ignore_ascii_case("REQUEST_METHOD")
+                                    // Equal-valued physical occurrences remain independent subjects.
+                                    // Argument names, like methods and headers, do not rerun
+                                    // an operator/action round when a transformation leaves
+                                    // the current subject unchanged. A later return to the
+                                    // same bytes after a changed round is still a new round.
+                                    let argument_name_rounds =
+                                        ["ARGS_NAMES", "ARGS_GET_NAMES", "ARGS_POST_NAMES"]
+                                            .iter()
+                                            .any(|family| {
+                                                selector
+                                                    .split_once(':')
+                                                    .map_or(selector.as_str(), |(family, _)| family)
+                                                    .eq_ignore_ascii_case(family)
+                                            });
+                                    let distinct_adjacent_rounds = argument_name_rounds
+                                        || selector.eq_ignore_ascii_case("REQUEST_METHOD")
                                         || selector
                                             .split_once(':')
                                             .map_or(selector.as_str(), |(family, _)| family)
