@@ -8,9 +8,9 @@
 
 ## Minimized case / regression
 
-`SecRule REQUEST_METHOD "@streq POST" "id:294202,phase:1,pass,nolog,setvar:TX.payload=100% literal"` followed by a rule matching `TX:payload` against `100% literal`.
+Original public reproducer (ordinal 3): `SecRule REQUEST_METHOD "@streq POST" "id:294202,phase:1,pass,nolog,setvar:IP.payload=100% literal"`, then `SecAction "id:294203,phase:1,pass,log,msg:ordinary,logdata:'left/%{IP.payload}/right'"` and `SecRule IP:payload "@streq 100% literal" "id:294204,phase:1,pass,log,msg:readback"`. Its request is POST /verifier with empty body and response empty, as recorded in the cited archive. Native v3.0.17 accepts (load return 4), completes phases with HTTP 200, logs data `left/100% literal/right`, and emits the readback message. Before the assignment-specific expansion fix, Rust accepted load then terminated during request_headers with typed `InvalidMacro("literal percent is not a runtime-string token")`.
 
-Permanent end-to-end regression: `crates/modsec/tests/target_update_group/literal_percent_assignment.rs::ordinary_assignment_keeps_literal_percent_and_runtime_macros_expand` (selected by existing `target_update` integration target). It asserts literal `%` survives assignment/readback and logdata while `%{REQUEST_METHOD}` still expands at runtime. Unit regression covers literal assignment expansion.
+Permanent end-to-end regression: `crates/modsec/tests/target_update_group/literal_percent_assignment.rs::ordinary_assignment_keeps_literal_percent_and_runtime_macros_expand` (selected by existing `target_update` integration target). It includes the exact public IP assignment/logdata/readback rules and checks their observed messages/data, plus a distinct TX runtime-macro assignment control. A temporary reversal to strict retained-text expansion produces the expected red failure at request_headers with the typed error above; restored implementation passes. The focused unit regression covers literal expansion independently.
 
 ## Root cause and fix
 
@@ -18,6 +18,6 @@ Assignment RHS incorrectly used retained-runtime text parsing, which rejects a b
 
 ## Paired evidence / status
 
-The reported public observations are recorded in the cited addendum/archive. This revision's Rust regression verifies the reduced case; native v3.0.17 pairing is not claimed here. Existing negative test comparison against native remains outstanding. Clean locked workspace test is queued as job `job-0000000000005118` for SHA `951c0a45c6342019498e5e00274eabed18065367`.
+The public native observations are from addendum `a4a73a40-4fd9-4653-b0ff-61f6418077c6` and archive `5d926295-e131-4ebb-8a55-d4505fc2248e`; no fresh native replay is claimed. Existing negative test comparison against native remains outstanding. Clean locked workspace test was queued as job `job-0000000000005118` for prior SHA `951c0a45c6342019498e5e00274eabed18065367`.
 
 Reproduction command: `cargo test --workspace --locked` (clean container, task revision). Findings remain open pending native paired checks and final verification; this record is not a compatibility closure.
