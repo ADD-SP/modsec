@@ -1340,6 +1340,7 @@ pub(super) fn request_headers(
                         msg_physical_identity_indices,
                         custom_variables,
                         custom_exclusions,
+                        geo_selectors,
                         compiled_targets,
                         operator,
                         parameter,
@@ -1763,11 +1764,9 @@ pub(super) fn request_headers(
                             // selector keeps an owned value while its candidates execute.
                             // Freeze candidate keys as well as values: @geoLookup may update
                             // the transaction while evaluating this same collection.
-                            let geo_snapshot = (selector.eq_ignore_ascii_case("GEO")
-                                || selector
-                                    .get(..4)
-                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:")))
-                            .then(|| state.geo_values.clone());
+                            let geo_selector =
+                                geo_selectors.get(selector_index).and_then(Option::as_ref);
+                            let geo_snapshot = geo_selector.map(|_| state.geo_values.clone());
                             let candidate_values = if let Some((family, name)) =
                                 selector.split_once(':')
                                 && family.eq_ignore_ascii_case("TX")
@@ -1783,33 +1782,15 @@ pub(super) fn request_headers(
                                             bytes: std::borrow::Cow::Owned(bytes.to_vec()),
                                         }]
                                     })
-                            } else if selector.eq_ignore_ascii_case("GEO")
-                                || selector
-                                    .get(..4)
-                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:"))
+                            } else if let (Some(geo), Some(fields)) =
+                                (geo_selector, geo_snapshot.as_ref())
                             {
-                                let member = selector.get(4..);
-                                Some(
-                                    geo_snapshot
-                                        .iter()
-                                        .flat_map(|fields| fields.iter())
-                                        .filter(|(name, _)| {
-                                            member.is_none_or(|m| name.eq_ignore_ascii_case(m))
-                                                && !custom_exclusions
-                                                    .get(selector_index)
-                                                    .into_iter()
-                                                    .flatten()
-                                                    .any(|excluded| {
-                                                        name.as_bytes()
-                                                            .eq_ignore_ascii_case(excluded)
-                                                    })
-                                        })
-                                        .map(|(name, value)| crate::variables::Value {
-                                            key: Some(name.as_bytes()),
-                                            bytes: std::borrow::Cow::Owned(value.clone()),
-                                        })
-                                        .collect(),
-                                )
+                                Some(geo.select(fields).map_err(|e| match e {
+                                    crate::target_list::SelectionError::Regex(e) => {
+                                        TransactionError::Regex(e)
+                                    }
+                                    _ => TransactionError::InvalidTxSelector(e.to_string()),
+                                })?)
                             } else if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") {
                                 Some(vec![crate::variables::Value {
                                     key: None,
@@ -2437,6 +2418,7 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
+                                            _ if geo_selector.and_then(|g| g.count_identity()).is_some() => geo_selector.and_then(|g| g.count_identity()).unwrap_or_default().to_vec(),
                                             Some(key) if selector.eq_ignore_ascii_case("GEO") || selector.get(..4).is_some_and(|family| family.eq_ignore_ascii_case("GEO:")) => {
                                                 [b"GEO:", key].concat()
                                             }
@@ -7081,6 +7063,7 @@ mod tests {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
+                    geo_selectors: Vec::new(),
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
                     msg_physical_identity_indices: Vec::new(),
@@ -7123,6 +7106,7 @@ mod tests {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
+                    geo_selectors: Vec::new(),
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
                     msg_physical_identity_indices: Vec::new(),
@@ -7165,6 +7149,7 @@ mod tests {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
+                    geo_selectors: Vec::new(),
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
                     msg_physical_identity_indices: Vec::new(),
@@ -7344,6 +7329,7 @@ mod tests {
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
                 custom_exclusions: vec![Vec::new()],
+                geo_selectors: Vec::new(),
                 selectors: vec!["REQUEST_METHOD".into()],
                 updated_target_indices: Vec::new(),
                 msg_physical_identity_indices: Vec::new(),

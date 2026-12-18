@@ -178,6 +178,7 @@ fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) ->
 pub mod clock;
 pub mod concurrent_audit;
 mod geo;
+mod geo_selector;
 pub use geo::{GeoDatabase, GeoError};
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -1588,6 +1589,7 @@ enum RuleCondition {
         msg_physical_identity_indices: Vec<usize>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         custom_exclusions: Vec<Vec<Vec<u8>>>,
+        geo_selectors: Vec<Option<geo_selector::GeoSelector>>,
         compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,

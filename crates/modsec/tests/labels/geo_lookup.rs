@@ -243,14 +243,15 @@ fn configured_database_and_rules_are_shareable_without_global_reload_state() {
 }
 
 #[test]
-fn held_geo_collection_selectors_are_explicit_not_silent() {
+fn patterned_geo_without_lookup_has_no_candidates() {
     for target in ["GEO:/CITY/", "GEO|!GEO:/CITY/"] {
-        let error = Engine
+        let rules = Engine
             .load(&format!(
-                "SecRule {target} \"@streq x\" \"id:279331,phase:1,pass\"\n"
+                "SecRuleEngine On\nSecRule {target} \"@streq x\" \"id:279331,phase:1,deny\"\n"
             ))
-            .unwrap_err();
-        assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{target}");
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     }
     assert!(Engine.load("SecGeoLookupDb \"missing\"\n").is_err());
 }
@@ -369,6 +370,107 @@ fn count_lookup_uses_transformations_and_preserves_transaction_reuse() {
                 status: 410,
                 rule_id: 277814
             }
+        );
+    }
+}
+
+#[test]
+fn geo_patterns_counts_and_exclusions_follow_native_selector_identity() {
+    for (target, operand, identity, hit, miss) in [
+        ("GEO:/city/", "Recife", "GEO:CITY", true, false),
+        (
+            "GEO:/^(?:CITY|POSTAL_CODE)$/",
+            "Recife",
+            "GEO:CITY",
+            true,
+            false,
+        ),
+        ("GEO:/(?-i)city/", "Recife", "", false, false),
+        ("GEO|!GEO:/city/", "Recife", "", false, false),
+        ("GEO:CITY|!GEO:/CITY/", "Recife", "GEO:CITY", true, false),
+        ("GEO:CITY|!GEO", "Recife", "GEO:CITY", true, false),
+        ("GEO:CITY|!GEO:city", "Recife", "GEO:CITY", true, false),
+        ("&GEO", "7", "GEO", true, false),
+        ("&geo:city", "1", "GEO:city", true, false),
+        ("&GEO:/country/", "3", "GEO:regex(country)", true, false),
+        ("&GEO|!GEO:CITY", "7", "GEO", true, false),
+        ("&GEO:/CITY/|!GEO", "1", "GEO:regex(CITY)", true, false),
+        ("&GEO:/CITY/|!GEO:/CITY/", "0", "", false, false),
+        ("&GEO:UNKNOWN", "0", "GEO:UNKNOWN", true, true),
+        ("&GEO:/unknown/", "0", "GEO:regex(unknown)", true, true),
+        ("GEO:CITY|&GEO:CITY", "1", "GEO:CITY", true, false),
+        ("&GEO:CITY|GEO:/city/", "Recife", "GEO:CITY", true, false),
+    ] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecGeoLookupDb {}\nSecRule REQUEST_METHOD \"@geoLookup\" \"id:280501,phase:1,pass\"\nSecRule {target} \"@streq {operand}\" \"id:280502,phase:1,pass,setvar:tx.name=%{{MATCHED_VAR_NAME}},setvar:tx.value=%{{MATCHED_VAR}},msg:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}'\"\n", fixture().display()
+        )).unwrap();
+        for (address, matched) in [("200.249.12.31", hit), ("192.0.2.1", miss)] {
+            let mut tx = rules.transaction(Request::new(address));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.tx_get("name").unwrap(),
+                matched.then_some(identity.as_bytes()),
+                "{target} {address}"
+            );
+            assert_eq!(
+                tx.tx_get("value").unwrap(),
+                matched.then_some(operand.as_bytes()),
+                "{target} {address}"
+            );
+            if matched {
+                assert_eq!(
+                    tx.messages().last().unwrap().message.as_deref(),
+                    Some(format!("{identity}={operand}").as_str()),
+                    "{target}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn geo_selector_errors_are_not_silently_ignored() {
+    for target in ["!&GEO", "&!GEO", "GEO:", "&GEO:"] {
+        assert!(
+            Engine
+                .load(&format!(
+                    "SecRule {target} \"@streq 0\" \"id:280503,phase:1,pass\"\n"
+                ))
+                .is_err(),
+            "{target}"
+        );
+    }
+}
+
+#[test]
+fn geo_count_and_pattern_survive_a_later_miss_and_phase_boundary() {
+    let rules = Engine.load(&format!(
+        "SecRuleEngine On\nSecGeoLookupDb {}\nSecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:280504,phase:1,pass\"\nSecRule REQUEST_METHOD \"@geoLookup\" \"id:280505,phase:1,pass\"\nSecRule &GEO:/country/ \"@eq 33\" \"id:280506,phase:1,pass,t:hexEncode,setvar:tx.count=%{{MATCHED_VAR}}\"\nSecRule GEO:/city/ \"@streq Recife\" \"id:280507,phase:2,deny,status:413,chain\"\nSecRule &GEO:CITY \"@streq 1\"\n", fixture().display()
+    )).unwrap();
+    let headers = [Header {
+        name: b"X-Address",
+        value: b"200.249.12.31",
+    }];
+    for present in [true, false, true] {
+        let request = Request::new("192.0.2.1");
+        let request = if present {
+            request.with_headers(&headers)
+        } else {
+            request
+        };
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        // Hexadecimal encoding turns the decimal count 3 into numeric 33.
+        assert_eq!(
+            tx.tx_get("count").unwrap(),
+            present.then_some(b"33".as_slice())
+        );
+        assert_eq!(
+            matches!(
+                tx.process_request_body().unwrap(),
+                Outcome::Deny { status: 413, .. }
+            ),
+            present
         );
     }
 }
