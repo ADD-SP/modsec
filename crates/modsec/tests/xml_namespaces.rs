@@ -22,7 +22,7 @@ fn namespace_bindings_resolve_element_prefixes_and_repeated_prefixes() {
         run("XML:/r/a:item", "xmlns:a=http://one", xml),
         Outcome::Deny {
             status: 403,
-            rule_id: 318302_u64.into()
+            rule_id: 318302_u64
         }
     );
     assert_eq!(
@@ -33,7 +33,7 @@ fn namespace_bindings_resolve_element_prefixes_and_repeated_prefixes() {
         ),
         Outcome::Deny {
             status: 403,
-            rule_id: 318302_u64.into()
+            rule_id: 318302_u64
         }
     );
     assert_eq!(
@@ -44,7 +44,7 @@ fn namespace_bindings_resolve_element_prefixes_and_repeated_prefixes() {
         ),
         Outcome::Deny {
             status: 403,
-            rule_id: 318302_u64.into()
+            rule_id: 318302_u64
         }
     );
     assert_eq!(
