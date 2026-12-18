@@ -97,7 +97,7 @@ int main() {
                 auto tx0 = transaction.m_collections.m_tx_collection->resolveFirst("0");
                 if (tx0 != nullptr) captured = *tx0;
             }
-            std::cout << prefix << (initialized ? "1" : "0") << '\t' << (matched ? "MATCH" : "NO_MATCH") << '\t' << hex(captured) << '\n';
+            std::cout << prefix << (initialized ? "1" : "0") << '\t' << (matched ? "MATCH" : "NO_MATCH") << '\t' << hex(captured) << '\t' << hex(error) << '\n';
         } else { std::cerr << "invalid kind\n"; return 2; }
     }
 }

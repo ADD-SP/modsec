@@ -66,7 +66,7 @@ def parse(result, side, correlation, inp, engine=False):
         raise ValueError('output_framing')
     fields = raw[:-1].decode('ascii').split('\t')
     if side == 'native':
-        if len(fields) != 5 or fields[:2] != [correlation, inp] or fields[2] not in ('0', '1') or fields[3] not in ('MATCH', 'NO_MATCH'):
+        if len(fields) != 6 or fields[:2] != [correlation, inp] or fields[2] not in ('0', '1') or fields[3] not in ('MATCH', 'NO_MATCH'):
             raise ValueError('native_correlation_or_status')
         initialized, matched, captured = fields[2] == '1', fields[3] == 'MATCH', fields[4]
     elif engine:
@@ -81,7 +81,10 @@ def parse(result, side, correlation, inp, engine=False):
         raise ValueError('rust_component_error:' + raw[:-1].decode('ascii'))
     if len(captured) % 2 or any(x not in '0123456789abcdef' for x in captured):
         raise ValueError('capture_hex')
-    return dict(initialized=initialized, matched=matched, captured_hex=captured)
+    error_hex = fields[5] if side == 'native' else None
+    if error_hex is not None and (len(error_hex) % 2 or any(x not in '0123456789abcdef' for x in error_hex)):
+        raise ValueError('initialization_error_hex')
+    return dict(initialized=initialized, matched=matched, captured_hex=captured, initialization_error_hex=error_hex)
 
 
 def execute(meta, case, rust, native, call=invoke):
@@ -92,8 +95,8 @@ def execute(meta, case, rust, native, call=invoke):
                initialization_compatible=None, compatible=None,
                re_groups='internal_metadata_not_read_or_asserted_by_upstream_unit_cc' if 're_groups' in case else 'not_declared')
     try:
-        row['effective_input_hex'] = json2bin(case['input']).hex()
-        row['effective_param_hex'] = bytes.fromhex(replay.encode(case['param'])).hex()
+        row['effective_input_hex'] = json2bin(case.get('input', '')).hex()
+        row['effective_param_hex'] = bytes.fromhex(replay.encode(case.get('param', ''))).hex()
         expected_capture = json2bin(case.get('output', '')).hex()
     except (KeyError, ValueError, TypeError, AttributeError, UnicodeError) as error:
         row['reason'] = 'unsupported_effective_bytes:' + str(error)

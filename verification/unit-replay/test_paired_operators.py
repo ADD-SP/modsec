@@ -22,7 +22,7 @@ class PairedOperators(unittest.TestCase):
         for raw in (b'wrong\t\t1\tMATCH\t\n', b'a\t00\t1\tMATCH\t\n', b'a\t\t1\tMATCH\t0\n'):
             with self.assertRaises(ValueError):
                 pair.parse(result(raw), 'native', 'a', '')
-        self.assertEqual(pair.parse(result(b'a\t\t0\tNO_MATCH\t\n'), 'native', 'a', '')['initialized'], False)
+        self.assertEqual(pair.parse(result(b'a\t\t0\tNO_MATCH\t\t\n'), 'native', 'a', '')['initialized'], False)
 
     def test_no_expectations_cross_boundary_and_disagreement_is_retained(self):
         meta = dict(source='operators/local-kat.json', original_ordinal_zero_based=0, source_sha256='kat')
@@ -32,7 +32,7 @@ class PairedOperators(unittest.TestCase):
             requests.append(request)
             if argv == ['native']:
                 correlation = bytes.fromhex(request.decode().split('\t')[0]).decode()
-                return result(f'{correlation}\t70656172\t1\tMATCH\t\n'.encode())
+                return result(f'{correlation}\t70656172\t1\tMATCH\t\t\n'.encode())
             return result(b'observed\t0\n')
         row = pair.execute(meta, case, ['rust'], ['native'], call)
         changed = pair.execute(meta, {**case, 'ret': 0}, ['rust'], ['native'], call)
