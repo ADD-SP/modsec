@@ -14,6 +14,23 @@ pub enum ResolveError {
     Missing(String),
 }
 
+impl std::fmt::Display for ResolveError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidName(name) => write!(f, "invalid logical source name: {name:?}"),
+            Self::OutsideMap(name) => {
+                write!(f, "logical source is outside the allowlist: {name:?}")
+            }
+            Self::Missing(name) => write!(
+                f,
+                "allowlisted logical source has no supplied content: {name:?}"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for ResolveError {}
+
 /// Resolves only explicitly allowed names backed by caller-provided memory.
 #[derive(Clone, Debug, Default)]
 pub struct SourceMap {
