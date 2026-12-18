@@ -134,3 +134,19 @@ HELD 及独立验证范围保持开放。
 主线 compile.rs、GEO 测试、base64 转换修复及证据原样保留。没有新增依赖或更改
 unsafe 对象/契约；上文扩展的直接/间接清单继续适用。新版本构建、测试、格式及
 Clippy 待执行，不沿用历史检查为新版本结论。独立复验、Safety 及已有 HELD 范围仍保留。
+
+集成检查已在源代码检查点 `6b1b622dfb440e8ae05fe84ebbe6e590f4044db8`
+完成（随后的记录提交不修改受测源码或配置）。`clean=true` 容器禁用预热及共享
+sccache，锁定依赖离线构建通过，证据 `ad607bcc-e92a-4b9a-a8e7-6a1b227357ee`；
+初始离线 Cargo 源缺失及本地 vendor 解决方案保留于
+`e7562f11-e110-4468-b31b-4b59acafe84f`，无需网络。
+
+作业 `job-0000000000004840` 全部通过：
+`cargo test -p modsec --test target_update --locked`（133 项通过）、
+`cargo test --workspace --locked`、
+`cargo run -p modsec --example three_transactions --locked`、
+`cargo +nightly fmt --all -- --check`、
+`cargo clippy -p modsec --all-targets --locked -- -D warnings`。
+保留继承的 Cargo 设置。逐项原始日志、命令、版本及三方合并冲突证据的不可变
+artifact ID 列于英文版本节，适用于相同范围。以上仅为实现者验证，不能替代独立
+审查或 Safety 结论。此前隔离用例关联、未关闭 Gap 和排除范围继续为 HELD/OPEN。

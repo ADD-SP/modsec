@@ -262,3 +262,29 @@ change; the expanded direct/indirect inventory immediately above still applies.
 New-head build, tests, fmt and Clippy results are pending execution, not inherited
 from the historical source checks. Independent/Safety conclusions and all prior
 HELD scope remain required.
+
+Integration checks completed at source checkpoint
+`6b1b622dfb440e8ae05fe84ebbe6e590f4044db8` (subsequent ledger-only
+commit does not change tested source/configuration):
+
+- Clean container (`clean=true`, no preheat/shared sccache), locked offline
+  affected build PASS: artifact `ad607bcc-e92a-4b9a-a8e7-6a1b227357ee`.
+  Initial missing offline Cargo source and its local-vendor resolution are
+  retained in `e7562f11-e110-4468-b31b-4b59acafe84f`; no network needed.
+- Job `job-0000000000004840` PASS, inherited Cargo settings unchanged:
+  `cargo test -p modsec --test target_update --locked` (133 passed),
+  `cargo test --workspace --locked`,
+  `cargo run -p modsec --example three_transactions --locked`,
+  `cargo +nightly fmt --all -- --check`, and
+  `cargo clippy -p modsec --all-targets --locked -- -D warnings`.
+- Raw logs respectively: `f7de687f-fea8-49f0-8e5a-77cc16e0c3c4`,
+  `31b2179e-df7a-40bf-a34f-47d5c5708177`,
+  `f89c6f62-4c93-429d-acdf-4a41be3ed72d`,
+  `30d74919-14ae-4e5f-be0e-298ee4ce1f8b`,
+  `82410017-d266-40fb-917c-f66f853a4f58`.
+  Command/version metadata: `47fc8202-0c92-42b0-aecb-b3102c2e2280`,
+  `36b2f4e2-9884-4fd8-974f-7276d68d677f`.
+- Three-way conflict evidence: `6ddcec53-eea6-44b6-99ec-4af5762f5207`.
+
+These are author validation results, not independent review or Safety approval.
+Prior isolated-case linkage, open gaps and excluded scopes remain HELD/OPEN.
