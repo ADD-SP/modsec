@@ -154,16 +154,21 @@ class ExecutionTests(unittest.TestCase):
             self.assertGreaterEqual(len(receipt['ordered_configuration_sources']), len(__import__('profile').RULES) + 3)
             record = ordinary()
             result = execute(json.dumps([record]).encode(), root / 'consumer',
-                             '/bin/true', '/bin/true', profile, receipt_path)
+                             self.rust, self.native, profile, receipt_path)
             recognition = result['host_profile_receipt']
             self.assertEqual(recognition['classification'], 'full_original_host_profile')
             self.assertTrue(recognition['full_original_profile_candidate'])
             self.assertTrue(recognition['provenance_only'])
-            # Fake consumers intentionally emit no read receipt: source
-            # provenance cannot be misreported as runtime reads or a pass.
-            self.assertNotEqual(result['rust_read_receipts']['status'], 'observed')
+            # Actual clients must produce their own observations. Provenance
+            # recognition above is independent of this runtime receipt.
+            self.assertEqual(result['rust_read_receipts']['status'], 'held')
+            self.assertEqual(result['rust_read_receipts']['paths'],
+                             [str(profile_root / 'etc/modsecurity.d/setup.conf')])
+            self.assertTrue(any('complete ordered CRS graph' in error
+                                for error in result['rust_read_receipts']['errors']))
             self.assertEqual(result['records'][0]['dispatch'], 'held_incomplete_execution')
-            self.assertTrue(result['comparison'].startswith('held:'))
+            self.assertTrue(result['comparison'].startswith('held:'),
+                            'raw observations are not a compatibility verdict')
 
     def test_actual_full_graph_ordinary_explicit_response(self):
         result, out = self.run_records([ordinary()])
