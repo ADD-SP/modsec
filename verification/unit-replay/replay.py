@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
-SUPPORTED = {"ipMatch", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding", "beginsWith", "contains", "containsWord", "strmatch", "endsWith", "within", "streq", "eq", "gt", "ge", "lt", "le", "pm", "rx", "unconditionalMatch"}
+SUPPORTED = {"ipMatch", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding", "beginsWith", "contains", "containsWord", "strmatch", "endsWith", "within", "streq", "eq", "gt", "ge", "lt", "le", "pm", "rx", "rxGlobal", "noMatch", "unconditionalMatch"}
 ADAPTER_ERRORS = {"invalid_hex_length", "invalid_hex", "adapter_field_count", "not_supported_operator", "invalid_byte_range_parameter", "invalid_ipmatch_parameter", "invalid_phrase_parameter", "invalid_regex_parameter", "regex_match_error"}
 
 
