@@ -1,0 +1,68 @@
+Base revision: d9b233fd2fbf4c16d2fc98b89b8d336120b01b0f plus order-regression delta in this commit
+Native compile: g++ -std=c++17 -Wall -Wextra -Werror verification/gaps/evidence/T2886/probes/native_order.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t2886-order
+Native execute: python3 verification/gaps/evidence/T2886/probes/order_controls.py /tmp/t2886-order
+Rust: CARGO_NET_OFFLINE=true cargo test -p modsec --test target_update active_redirect_same_rule_order --locked -- --nocapture
+3.0.17
+g++ (Debian 14.2.0-19) 14.2.0
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+	linux-vdso.so.1 (0x00007ffe5d197000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000073ddb5575000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000073ddb530b000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000073ddb52de000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000073ddb50ea000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000073ddb4ff8000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000073ddb4fba000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000073ddb4e02000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000073ddb4dbe000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000073ddb4d0f000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000073ddb4d08000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000073ddb4cff000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000073ddb4cf3000)
+	/lib64/ld-linux-x86-64.so.2 (0x000073ddb57f8000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000073ddb4c03000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000073ddb4bd9000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000073ddb4ba7000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000073ddb4b72000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000073ddb4b54000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000073ddb4b0b000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000073ddb4af7000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000073ddb49e7000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000073ddb43a9000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000073ddb4351000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000073ddb42ed000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000073ddb42dc000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000073ddb4212000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000073ddb4204000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000073ddb41e4000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000073ddb41b1000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000073ddb3fc9000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000073ddb3da0000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000073ddb3d55000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000073ddb3cff000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000073ddb3c73000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000073ddb3b9b000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000073ddb3b6d000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000073ddb3b67000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000073ddb3b59000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000073ddb3b3b000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000073ddb3b18000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000073ddb3977000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000073ddb3961000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000073ddb395a000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000073ddb3947000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000073ddb393a000)
+77705c7d91f004d50e73aeb32f28c99c712151203d6fdab63a293a1e2dff1efe  verification/gaps/evidence/T2886/order-inputs/declared-post-setvar.conf
+5601288c962fc77295441dd6a08faeaa16794451f8fa3aa36b79ac9d44a21caf  verification/gaps/evidence/T2886/order-inputs/multiple.conf
+f07d9309103b4b9e2373c18b77b8309ecb91a4f119e2837b1e9d91c16bb49ca7  verification/gaps/evidence/T2886/order-inputs/post-setvar.conf
+af783c6d316460ddd2be9c0352850fdf1098002ae635c95c266be2aaa023bde5  verification/gaps/evidence/T2886/order-inputs/pre-setvar.conf
+45ca119ac441426330e8b84bdf440dee5515c1c418c875739423a995f1e5e806  verification/gaps/evidence/T2886/order-inputs/two-redirects.conf
+4534a1e689eeab65ec733ada9683d38ab9e131882acf06368c260f6a367fa441  verification/gaps/evidence/T2886/probes/native_order.cpp
+7ba6d3117171fd793fe8053f3857f7e7dd03f369579531582da9d3fd0ed39720  verification/gaps/evidence/T2886/probes/order_controls.py

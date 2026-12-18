@@ -1,0 +1,55 @@
+[
+  {
+    "case": "multiple",
+    "returncode": 0,
+    "stdout": "method=GET;phase=1;intervention=1;status=418;url=/fruit/pear;fruit=seed;messages=1\nid=288631;msg=fruit-seed;data=value=seed;disruptive=1\nmethod=POST;phase=1;intervention=0;status=200;url=;fruit=;messages=1\nid=288632;msg=after-;data=;disruptive=0\nmethod=GET;phase=1;intervention=1;status=418;url=/fruit/pear;fruit=seed;messages=1\nid=288631;msg=fruit-seed;data=value=seed;disruptive=1\n",
+    "stderr": "Server log callback is not set -- [client ] ModSecurity: Warning.  [file \"order-control\"] [line \"4\"] [id \"288632\"] [rev \"\"] [msg \"after-\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957173.491707\"] [ref \"\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957173.491707\"]\n"
+  },
+  {
+    "case": "post-setvar",
+    "returncode": 0,
+    "stdout": "method=GET;phase=1;intervention=1;status=418;url=/fruit/pear;fruit=apple;messages=1\nid=288631;msg=fruit-apple;data=value=apple;disruptive=1\nmethod=POST;phase=1;intervention=0;status=200;url=;fruit=;messages=1\nid=288632;msg=after-;data=;disruptive=0\nmethod=GET;phase=1;intervention=1;status=418;url=/fruit/pear;fruit=apple;messages=1\nid=288631;msg=fruit-apple;data=value=apple;disruptive=1\n",
+    "stderr": "Server log callback is not set -- [client ] ModSecurity: Warning.  [file \"order-control\"] [line \"4\"] [id \"288632\"] [rev \"\"] [msg \"after-\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957140.156689\"] [ref \"\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957140.156689\"]\n"
+  },
+  {
+    "case": "pre-setvar",
+    "returncode": 0,
+    "stdout": "method=GET;phase=1;intervention=1;status=418;url=/fruit/pear;fruit=apple;messages=1\nid=288631;msg=fruit-apple;data=value=apple;disruptive=1\nmethod=POST;phase=1;intervention=0;status=200;url=;fruit=;messages=1\nid=288632;msg=after-;data=;disruptive=0\nmethod=GET;phase=1;intervention=1;status=418;url=/fruit/pear;fruit=apple;messages=1\nid=288631;msg=fruit-apple;data=value=apple;disruptive=1\n",
+    "stderr": "Server log callback is not set -- [client ] ModSecurity: Warning.  [file \"order-control\"] [line \"4\"] [id \"288632\"] [rev \"\"] [msg \"after-\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957184.913018\"] [ref \"\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957184.913018\"]\n"
+  },
+  {
+    "case": "declared-post-setvar",
+    "returncode": 0,
+    "stdout": "method=GET;phase=1;intervention=1;status=307;url=/fruit/pear;fruit=apple;messages=1\nid=288631;msg=fruit-apple;data=value=apple;disruptive=1\nmethod=POST;phase=1;intervention=0;status=200;url=;fruit=;messages=1\nid=288632;msg=after-;data=;disruptive=0\nmethod=GET;phase=1;intervention=1;status=307;url=/fruit/pear;fruit=apple;messages=1\nid=288631;msg=fruit-apple;data=value=apple;disruptive=1\n",
+    "stderr": "Server log callback is not set -- [client ] ModSecurity: Warning.  [file \"order-control\"] [line \"3\"] [id \"288632\"] [rev \"\"] [msg \"after-\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957162.592690\"] [ref \"\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957162.592690\"]\n"
+  },
+  {
+    "case": "two-redirects",
+    "returncode": 0,
+    "stdout": "method=GET;phase=1;intervention=1;status=418;url=/fruit/pear;fruit=;messages=1\nid=288631;msg=fruit-;data=value=;disruptive=1\nmethod=POST;phase=1;intervention=0;status=200;url=;fruit=;messages=1\nid=288632;msg=after-;data=;disruptive=0\nmethod=GET;phase=1;intervention=1;status=418;url=/fruit/pear;fruit=;messages=1\nid=288631;msg=fruit-;data=value=;disruptive=1\n",
+    "stderr": "Server log callback is not set -- [client ] ModSecurity: Warning.  [file \"order-control\"] [line \"4\"] [id \"288632\"] [rev \"\"] [msg \"after-\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957153.835329\"] [ref \"\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179758957153.835329\"]\n"
+  },
+  {
+    "control": [],
+    "returncode": 2,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "control": [
+      "/tmp/tmpe743cn75/missing.conf"
+    ],
+    "returncode": 3,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "control": [
+      "/tmp/tmpe743cn75/invalid.conf"
+    ],
+    "returncode": 1,
+    "stdout": "load=rejected\n",
+    "stderr": ""
+  }
+]
+PASS: five known answers, fifteen transactions, three fault controls
