@@ -1,0 +1,57 @@
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.5
+   Compiling jobserver v0.1.32
+   Compiling typenum v1.20.1
+   Compiling cc v1.2.40
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v2.0.119
+   Compiling cfg_aliases v0.2.2
+   Compiling regex-syntax v0.8.12
+   Compiling beef v0.5.2
+   Compiling cfg-if v1.0.5
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling logos-codegen v0.14.4
+   Compiling nix v0.29.0
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling logos-derive v0.14.4
+   Compiling peg-macros v0.8.4
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling sha1 v0.11.0
+   Compiling pcre2 v0.2.11
+   Compiling peg v0.8.4
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling roxmltree v0.20.0
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling json-event-parser v0.3.0
+   Compiling tz-rs v0.7.3
+   Compiling modsec-reference-regression-replay v0.1.0 (/workspace/verification/reference-regression/rust-replay)
+    Finished `test` profile [unoptimized] target(s) in 30.96s
+     Running unittests src/main.rs (target/debug/build/modsec-reference-regression-replay/d169bd4a2666536d/out/modsec_reference_regression_replay-d169bd4a2666536d)
+
+running 8 tests
+test tests::independently_absent_response_parts_are_allowed_and_truncation_is_rejected ... ok
+test tests::malformed_and_bad_frame_are_errors ... ok
+test tests::multiline_rules_and_separate_records_keep_framing ... ok
+test tests::observation_contract_preserves_legacy_and_ambiguous_decisions ... ok
+test tests::opt_in_debug_preserves_legacy_and_error_framing ... ok
+test tests::positive_negative_and_reused_rule_identity ... ok
+test tests::regression_host_feedback_precedes_phase_three_and_keeps_legacy ... ok
+test tests::synthetic_response_status_is_consumed_in_phase_three_and_result_is_effective ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

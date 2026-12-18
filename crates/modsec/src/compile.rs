@@ -350,13 +350,14 @@ fn validate_retained_text(
     variables: &crate::VariableRegistry,
     validate_macro_families: bool,
 ) -> Result<(), LoadError> {
-    let mut rest = value;
-    while let Some(start) = rest.find("%{") {
-        let after_open = &rest[start + 2..];
-        let Some(end) = after_open.find('}') else {
-            break;
+    for part in crate::retained_text::parts(value.as_bytes()) {
+        let part = part.map_err(|message| LoadError::new(line, message))?;
+        let crate::retained_text::Part::Macro(bytes) = part else {
+            continue;
         };
-        let variable = &after_open[..end];
+        // The input is UTF-8 and ASCII token boundaries preserve its validity.
+        let variable = std::str::from_utf8(&bytes[2..bytes.len() - 1])
+            .map_err(|_| LoadError::new(line, "non-UTF-8 retained macro"))?;
         // RULE is a recognized macro family only when it names a member or
         // is the bare scalar. The delimiters introduce a mandatory member;
         // native rejects either empty spelling while compiling retained text.
@@ -473,7 +474,6 @@ fn validate_retained_text(
                 "MODSEC_BUILD is a scalar and does not accept a key",
             ));
         }
-        rest = &after_open[end + 1..];
     }
     Ok(())
 }
@@ -677,6 +677,8 @@ fn ctl_rule_engine(control: &str) -> Option<RuleAction> {
         return None;
     }
     let mode = match value.to_ascii_lowercase().as_str() {
+        "on" => crate::RuleEngineMode::On,
+        "off" => crate::RuleEngineMode::Off,
         "detectiononly" => crate::RuleEngineMode::DetectionOnly,
         _ => return None,
     };
@@ -1271,6 +1273,7 @@ pub(super) fn compile(
                         if value.is_empty() {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
+                        validate_retained_text(value, line, variables, true)?;
                         message = Some(format!("{value}{ending}"));
                     } else if entry.name.eq_ignore_ascii_case("severity") {
                         let value = entry.argument.unwrap_or("");
@@ -1280,6 +1283,7 @@ pub(super) fn compile(
                         if value.is_empty() {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
+                        validate_retained_text(value, line, variables, true)?;
                         logdata = Some(value.to_owned());
                     } else if entry.name.eq_ignore_ascii_case("log") {
                         if entry.argument.is_some() {
@@ -1307,6 +1311,7 @@ pub(super) fn compile(
                         if tag.is_empty() {
                             return Err(LoadError::new(line, "tag requires a non-empty value"));
                         }
+                        validate_retained_text(tag, line, variables, false)?;
                         updated_tags.push(format!("{tag}{ending}"));
                     } else if entry.name.eq_ignore_ascii_case("setvar")
                         || entry
@@ -1493,6 +1498,7 @@ pub(super) fn compile(
                         let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
+                        validate_retained_text(tag, line, variables, false)?;
                         tags.push(tag.to_owned());
                     } else if action.eq_ignore_ascii_case("ver") {
                         let ver = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
@@ -1563,6 +1569,19 @@ pub(super) fn compile(
                         let Some(control) = argument else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
+                        // The released lexer permits separator whitespace before a
+                        // comma, but not a terminal whitespace token after this ctl.
+                        if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                            && !actions[entry.span.end..].is_empty()
+                            && actions[entry.span.end..].trim().is_empty()
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid terminal ctl ruleEngine whitespace",
+                            ));
+                        }
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
@@ -1586,6 +1605,11 @@ pub(super) fn compile(
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
                         {
                             return Err(LoadError::new(line, "invalid ctl auditEngine value"));
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                        {
+                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else if control
                             .split_once('=')
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditLogParts"))
@@ -2557,6 +2581,7 @@ pub(super) fn compile(
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
+                        validate_retained_text(tag, line, variables, false)?;
                         tags.push(tag.to_owned());
                     } else if action.eq_ignore_ascii_case("ver") {
                         let ver = value.filter(|v| !v.is_empty()).ok_or_else(|| {
@@ -2618,6 +2643,19 @@ pub(super) fn compile(
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
+                        // The released lexer permits separator whitespace before a
+                        // comma, but not a terminal whitespace token after this ctl.
+                        if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                            && !actions[entry.span.end..].is_empty()
+                            && actions[entry.span.end..].trim().is_empty()
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid terminal ctl ruleEngine whitespace",
+                            ));
+                        }
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
@@ -2632,6 +2670,8 @@ pub(super) fn compile(
                             compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled_actions.push(policy);
+                        } else if let Some(mode) = ctl_rule_engine(control) {
+                            compiled_actions.push(mode);
                         } else if let Some(parts) = ctl_audit_log_parts(control) {
                             compiled_actions.push(parts);
                         } else if control

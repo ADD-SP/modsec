@@ -1,0 +1,14 @@
+{
+  "source": "transformations/escapeSeqDecode.json",
+  "position": 5,
+  "source_sha256": "0686a357ee36f5b59af25305d036a82566331e801e56a0387095df4a2b44fe86",
+  "case": {
+    "input": "\\8\\9\\666\\xag\\xga\\0123",
+    "type": "tfn",
+    "name": "escapeSeqDecode",
+    "ret": 1,
+    "output": "89\\xb6\\xag\\xga\\x0a3"
+  },
+  "minimal_conversion_input": "\\xga",
+  "reason": "sscanf %3x assigns nothing; unsigned int p remains indeterminate in pristine unit_test.cc json2bin. Neither native nor Rust conversion output is trustworthy."
+}

@@ -1,0 +1,1034 @@
+[
+  {
+    "source": "operators/detectSQLi.json",
+    "position": 0,
+    "source_sha256": "41aa7876d3b398bf9e78298b89c18d14d244d879853f05cdc2a9213392577758",
+    "state": "held",
+    "reason": "held_security_language_not_authorized",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/detectSQLi.json",
+    "position": 1,
+    "source_sha256": "41aa7876d3b398bf9e78298b89c18d14d244d879853f05cdc2a9213392577758",
+    "state": "held",
+    "reason": "held_security_language_not_authorized",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/detectSQLi.json",
+    "position": 2,
+    "source_sha256": "41aa7876d3b398bf9e78298b89c18d14d244d879853f05cdc2a9213392577758",
+    "state": "held",
+    "reason": "held_security_language_not_authorized",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/detectXSS.json",
+    "position": 0,
+    "source_sha256": "8406364da2fea346be60ade75b5ecbcfe47068ef98e56c3875d500eab6ac9ab5",
+    "state": "held",
+    "reason": "held_security_language_not_authorized",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/detectXSS.json",
+    "position": 1,
+    "source_sha256": "8406364da2fea346be60ade75b5ecbcfe47068ef98e56c3875d500eab6ac9ab5",
+    "state": "held",
+    "reason": "held_security_language_not_authorized",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/detectXSS.json",
+    "position": 2,
+    "source_sha256": "8406364da2fea346be60ade75b5ecbcfe47068ef98e56c3875d500eab6ac9ab5",
+    "state": "held",
+    "reason": "held_security_language_not_authorized",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/geoLookup.json",
+    "position": 0,
+    "source_sha256": "1fdb9290df7145d8e7698311bcbbb3cbb2d45a23de9d07873ff7ec8b33633007",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/geoLookup.json",
+    "position": 1,
+    "source_sha256": "1fdb9290df7145d8e7698311bcbbb3cbb2d45a23de9d07873ff7ec8b33633007",
+    "state": "held",
+    "reason": "rust_public_engine_rejected_original_geo_operand",
+    "compatible": null,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": null,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": null,
+        "boolean_assertion": "held",
+        "adapter_error": "rust_engine_status",
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/geoLookup.json",
+    "position": 2,
+    "source_sha256": "1fdb9290df7145d8e7698311bcbbb3cbb2d45a23de9d07873ff7ec8b33633007",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/geoLookup.json",
+    "position": 3,
+    "source_sha256": "1fdb9290df7145d8e7698311bcbbb3cbb2d45a23de9d07873ff7ec8b33633007",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/geoLookup.json",
+    "position": 4,
+    "source_sha256": "1fdb9290df7145d8e7698311bcbbb3cbb2d45a23de9d07873ff7ec8b33633007",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/pmFromFile.json",
+    "position": 0,
+    "source_sha256": "140bf1e819821ff5f2745320dc850bb3ebef91e550549da700309777cfdbd641",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_component_constructor",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/pmFromFile.json",
+    "position": 1,
+    "source_sha256": "140bf1e819821ff5f2745320dc850bb3ebef91e550549da700309777cfdbd641",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_component_constructor",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/pmFromFile.json",
+    "position": 2,
+    "source_sha256": "140bf1e819821ff5f2745320dc850bb3ebef91e550549da700309777cfdbd641",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_component_constructor",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/pmFromFile.json",
+    "position": 3,
+    "source_sha256": "140bf1e819821ff5f2745320dc850bb3ebef91e550549da700309777cfdbd641",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_component_constructor",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/pmFromFile.json",
+    "position": 4,
+    "source_sha256": "140bf1e819821ff5f2745320dc850bb3ebef91e550549da700309777cfdbd641",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_component_constructor",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/pmFromFile.json",
+    "position": 5,
+    "source_sha256": "140bf1e819821ff5f2745320dc850bb3ebef91e550549da700309777cfdbd641",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_component_constructor",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/rx.json",
+    "position": 8,
+    "source_sha256": "5f577dfd0a99051db88b27a437a1aececef7874965db1db1637867e1531b8ab4",
+    "state": "held",
+    "reason": "held_outside_bounded_ordinary_policy",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/rx.json",
+    "position": 11,
+    "source_sha256": "5f577dfd0a99051db88b27a437a1aececef7874965db1db1637867e1531b8ab4",
+    "state": "held",
+    "reason": "held_outside_bounded_ordinary_policy",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/rx.json",
+    "position": 12,
+    "source_sha256": "5f577dfd0a99051db88b27a437a1aececef7874965db1db1637867e1531b8ab4",
+    "state": "held",
+    "reason": "held_outside_bounded_ordinary_policy",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/rxGlobal.json",
+    "position": 8,
+    "source_sha256": "f1a13264aa80db888fad1e348122c37f4a4d84befed67a6c34e4bfa50cb004de",
+    "state": "held",
+    "reason": "held_outside_bounded_ordinary_policy",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/rxGlobal.json",
+    "position": 11,
+    "source_sha256": "f1a13264aa80db888fad1e348122c37f4a4d84befed67a6c34e4bfa50cb004de",
+    "state": "held",
+    "reason": "held_outside_bounded_ordinary_policy",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/rxGlobal.json",
+    "position": 12,
+    "source_sha256": "f1a13264aa80db888fad1e348122c37f4a4d84befed67a6c34e4bfa50cb004de",
+    "state": "held",
+    "reason": "held_outside_bounded_ordinary_policy",
+    "compatible": null,
+    "initialization_scope": "not_observed",
+    "initialization_compatible": null,
+    "observations": {
+      "native": null,
+      "rust": null
+    }
+  },
+  {
+    "source": "operators/validateByteRange.json",
+    "position": 1,
+    "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+    "state": "held",
+    "reason": "rust_public_constructor_rejected_no_post_error_component",
+    "compatible": null,
+    "initialization_scope": "public_component_constructor",
+    "initialization_compatible": null,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "4e6f742061626c6520746f20636f6e7665727420272720696e746f2061206e756d626572",
+          "initialized": false,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": null,
+        "boolean_assertion": "held",
+        "adapter_error": "rust_component_error:invalid_byte_range_parameter",
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/validateByteRange.json",
+    "position": 2,
+    "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+    "state": "held",
+    "reason": "rust_public_constructor_rejected_no_post_error_component",
+    "compatible": null,
+    "initialization_scope": "public_component_constructor",
+    "initialization_compatible": null,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "4e6f742061626c6520746f20636f6e7665727420277878782720696e746f2061206e756d626572",
+          "initialized": false,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": null,
+        "boolean_assertion": "held",
+        "adapter_error": "rust_component_error:invalid_byte_range_parameter",
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/validateByteRange.json",
+    "position": 3,
+    "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+    "state": "held",
+    "reason": "rust_public_constructor_rejected_no_post_error_component",
+    "compatible": null,
+    "initialization_scope": "public_component_constructor",
+    "initialization_compatible": null,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "4e6f742061626c6520746f20636f6e7665727420277878782720696e746f2061206e756d626572",
+          "initialized": false,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": null,
+        "boolean_assertion": "held",
+        "adapter_error": "rust_component_error:invalid_byte_range_parameter",
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifycpf.json",
+    "position": 0,
+    "source_sha256": "2164954520fe3f1efff23fba50f5a1a8c3c4b5daf9ae0921f49d7fc8d46f5e93",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifycpf.json",
+    "position": 1,
+    "source_sha256": "2164954520fe3f1efff23fba50f5a1a8c3c4b5daf9ae0921f49d7fc8d46f5e93",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifycpf.json",
+    "position": 2,
+    "source_sha256": "2164954520fe3f1efff23fba50f5a1a8c3c4b5daf9ae0921f49d7fc8d46f5e93",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifyssn.json",
+    "position": 0,
+    "source_sha256": "bdcbe4d030305a670295b3be0ba8be5c3fd4ef915a6495a42713aa3dbe928f92",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifyssn.json",
+    "position": 1,
+    "source_sha256": "bdcbe4d030305a670295b3be0ba8be5c3fd4ef915a6495a42713aa3dbe928f92",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifyssn.json",
+    "position": 2,
+    "source_sha256": "bdcbe4d030305a670295b3be0ba8be5c3fd4ef915a6495a42713aa3dbe928f92",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifyssn.json",
+    "position": 3,
+    "source_sha256": "bdcbe4d030305a670295b3be0ba8be5c3fd4ef915a6495a42713aa3dbe928f92",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifyssn.json",
+    "position": 4,
+    "source_sha256": "bdcbe4d030305a670295b3be0ba8be5c3fd4ef915a6495a42713aa3dbe928f92",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifysvnr.json",
+    "position": 0,
+    "source_sha256": "499ac6ed3a0857f966f6a74ecbd870f9bf29b76193a295fd9878234f0f341503",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifysvnr.json",
+    "position": 1,
+    "source_sha256": "499ac6ed3a0857f966f6a74ecbd870f9bf29b76193a295fd9878234f0f341503",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifysvnr.json",
+    "position": 2,
+    "source_sha256": "499ac6ed3a0857f966f6a74ecbd870f9bf29b76193a295fd9878234f0f341503",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  },
+  {
+    "source": "operators/verifysvnr.json",
+    "position": 3,
+    "source_sha256": "499ac6ed3a0857f966f6a74ecbd870f9bf29b76193a295fd9878234f0f341503",
+    "state": "executed",
+    "reason": null,
+    "compatible": true,
+    "initialization_scope": "public_engine_load",
+    "initialization_compatible": true,
+    "observations": {
+      "native": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      },
+      "rust": {
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "boolean_assertion": "pass",
+        "adapter_error": null,
+        "returncode": 0
+      }
+    }
+  }
+]
