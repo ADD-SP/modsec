@@ -379,7 +379,23 @@ def _summary(outcomes: list[dict[str, Any]]) -> str:
 
 def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         rust: Path, native: Path, output: Path, profile: Path,
-        stage_runner: Path) -> dict[str, Any]:
+        stage_runner: Path, host_receipt: Path | None = None) -> dict[str, Any]:
+    receipt_evidence = None
+    if host_receipt is not None:
+        # Bind the stage-pair evidence to the same validated effective profile
+        # used by actual_batch. A path alone is not a host receipt.
+        try:
+            raw_receipt = host_receipt.read_bytes()
+            receipt = json.loads(raw_receipt)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise SourceError(f"host receipt is absent or invalid: {error}") from error
+        if (not isinstance(receipt, dict) or receipt.get("status") != "materialized"
+                or receipt.get("effective_profile_path") != str(profile.resolve())
+                or receipt.get("effective_profile_sha256") != hashlib.sha256(profile.read_bytes()).hexdigest()):
+            raise SourceError("host receipt is stale or unrelated to the effective profile")
+        receipt_evidence = {"sha256": hashlib.sha256(raw_receipt).hexdigest(),
+                            "effective_profile_sha256": receipt["effective_profile_sha256"],
+                            "tree_fingerprint": receipt.get("tree_fingerprint")}
     inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal)
     output.mkdir(parents=True, exist_ok=False)
     manifest_bytes = manifest_path.read_bytes()
@@ -409,7 +425,13 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
             "engine_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
             "stage_count": len(test["stages"]), "dispatch": "held_whole_test_no_partial_execution",
             "observations": details,
-            "fully_reliable_paired_original_stage_count": 0}
+            "paired_actual_stage_count": 0,
+            "fully_observed_original_stage_count": 0,
+            "fully_reliable_paired_original_stage_count": 0,
+            # Receipts bind configuration provenance only. In particular, a
+            # materialized profile is not evidence of a live host transaction.
+            "host_receipt": receipt_evidence,
+            "effective_host_claim": False}
         (output / "original-stage-pair.json").write_text(
             json.dumps(held, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return held
@@ -569,6 +591,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         "fully_observed_original_stage_count": sum(row.get("evidence_complete") is True
                                                    for row in observations),
         "source_provenance": source_provenance,
+        "host_receipt": receipt_evidence,
         "source_identity": {"path": source_path, "sha256": test["identity"]["sha256"],
                             "ordinal": ordinal, "stage_count": len(test["stages"])},
         "pair_report": pair}
@@ -589,9 +612,12 @@ def main() -> None:
     parser.add_argument("--stage-runner", type=Path, default=Path("target/debug/modsec-unit-replay"),
                         help="built modsec-unit-replay binary for --file-profile stage execution")
     parser.add_argument("--profile", type=Path, default=Path("verification/crs_offline/fixed-startup-profile.conf"))
+    parser.add_argument("--host-receipt", type=Path,
+                        help="validated host-profile receipt passed through by actual_batch")
     args = parser.parse_args()
     result = run(args.manifest, args.source_root, args.source_path, args.ordinal,
-                 args.rust, args.native, args.output, args.profile, args.stage_runner)
+                 args.rust, args.native, args.output, args.profile, args.stage_runner,
+                 args.host_receipt)
     print(json.dumps({"output": str(args.output / "original-stage-pair.json"),
                       "source": result["source"],
                       "stage_count": result["stage_count"],
