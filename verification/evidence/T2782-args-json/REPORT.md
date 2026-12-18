@@ -74,7 +74,8 @@ projection supplies a cloned final successful context solely to msg/logdata/tag
 expansion. Physical matches, capture provenance, candidate traversal, TX replay,
 operator invocation, controls and transformation execution remain unchanged.
 Eligibility is structural: ordinary single bare ARGS with no target updates;
-chains, multiMatch, unions and keyed/pattern selectors keep separate paths.
+chains, multiMatch, unions, appended targets and keyed/pattern selectors keep separate paths.
+Removal/exclusion controls are outside the measured scope, not claimed unchanged.
 
 The final expanded matrix has 336 completed paired fixtures and 268 equal
 callback/retained row projections. These are deterministic author fixtures, NOT
@@ -122,7 +123,8 @@ not over an old checkout. Archive SHA-256:
 Locked offline cargo vendor output was supplied separately (archive SHA-256
 106eb52f53c7de0952dc17263b5605ee29b64f729d622c05ddb9af483119abcd).
 Build completed in 33.27 seconds with rustc 1.100.1 (20ddd0171), cargo 1.100.1;
-clean log artifact is reported on PR. No warmed target was removed or reassigned.
+clean log artifact 2385794b-02ea-423c-b562-d4a5a6fe42c1 (SHA-256
+84883c011ed47f9ecb4334448a293d55ee606c846db5036ec9d6f17ce0159ab7). No warmed target was removed or reassigned.
 The vendor directory and source archives are temporary transport, not dependency
 changes or committed build artifacts. Reproduce with git archive of the exact
 revision, cargo vendor --locked --offline, and the command above in a clean image.
@@ -152,7 +154,7 @@ contract changes. Names-source callers differ only by helper rename.
 The complete project-owned unsafe inventory at this source is in detector.rs:
 unsafe extern declarations modsec_detect_sqli and modsec_detect_xss; safe wrappers
 modsec::detector::detect_sqli and detect_xss, each with one unsafe call. No unsafe
-impl exists in project Rust source. Both wrappers and native/detector_abi.c bridge
+impl exists in project Rust source. Both wrappers and crates/modsec/detector_abi.c bridge
 functions, vendored libinjection entry paths, and all caller input slices/order
 are unchanged: detectors execute during candidate operator evaluation BEFORE
 retained-text projection. Thus none is directly or indirectly affected by this
