@@ -1,0 +1,63 @@
+{
+  "checks": [
+    {
+      "kind": "build",
+      "command": "CARGO_TARGET_DIR=/tmp/T2856-final-clean cargo build -p modsec-reference-regression-replay --locked --offline",
+      "revision": "cfe384acf63987f805bd5974eee6d8e0226430db",
+      "configuration": "clean scratch container, no preheat/shared sccache, empty isolated target, locally cached locked dependencies",
+      "outcome": "passed",
+      "log": "T2856-final-clean-build.log"
+    },
+    {
+      "kind": "rust tests",
+      "command": "cargo test -p modsec-reference-regression-replay --locked",
+      "revision": "cfe384acf63987f805bd5974eee6d8e0226430db",
+      "configuration": "CARGO_NET_OFFLINE=true, inherited Cargo settings; 9 tests",
+      "outcome": "passed",
+      "log": "T2856-rust-final.log"
+    },
+    {
+      "kind": "adapter regression/KAT",
+      "command": "python3 -m unittest discover -s verification/modsecurity-regression -p test_*.py",
+      "revision": "cfe384acf63987f805bd5974eee6d8e0226430db",
+      "configuration": "CARGO_NET_OFFLINE=true; 63 tests",
+      "outcome": "passed",
+      "log": "T2856-python-metadata-final.log"
+    },
+    {
+      "kind": "bridge regression/KAT",
+      "command": "python3 -m unittest discover -s verification/reference-regression -p test_rust_batch.py",
+      "revision": "cfe384acf63987f805bd5974eee6d8e0226430db",
+      "configuration": "CARGO_NET_OFFLINE=true; 58 tests",
+      "outcome": "passed",
+      "log": "T2856-bridge-final.log"
+    },
+    {
+      "kind": "Clippy",
+      "command": "cargo clippy -p modsec-reference-regression-replay --all-targets --locked -- -D warnings",
+      "revision": "cfe384acf63987f805bd5974eee6d8e0226430db",
+      "configuration": "CARGO_NET_OFFLINE=true; inherited Cargo settings",
+      "outcome": "passed",
+      "log": "T2856-clippy-final.log"
+    },
+    {
+      "kind": "fmt",
+      "command": "cargo +nightly fmt --all -- --check",
+      "revision": "cfe384acf63987f805bd5974eee6d8e0226430db",
+      "configuration": "entire workspace formatter",
+      "outcome": "passed",
+      "log": "T2856-fmt-final.log"
+    },
+    {
+      "kind": "section 2.1 example",
+      "command": "cargo run -p modsec --example three_transactions --locked",
+      "revision": "54ddcb288f3979e535881782c801414b23ec2cf0",
+      "configuration": "production source identical to main 76eb and final measured cfe384; retained unaffected result",
+      "outcome": "passed",
+      "log": "T2856-example.log"
+    }
+  ],
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+  "source_tree": "423bb0cd96fb211afac4dd98acc56011704a6bff",
+  "production_unchanged": true
+}

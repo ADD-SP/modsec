@@ -111,6 +111,24 @@
 - Not closed. Record/index write failures, partial writes, replay, unusual IDs,
   independent writers, rotation and every other held scope above remain Open.
 
+## T-2846: bounded configured Serial/JSON delivery (Open)
+
+- Fresh baseline: `18cdda9eef2608c349c956f50ba6fffc28e1704b`;
+  integrated main `cc97d6ab82c8134017e0fa09f2a665bfe899afbe`.
+- Implemented: explicitly authorized Serial Native/JSON append and Concurrent JSON
+  delivery, ordinary complete transactions using existing serializer sections.
+  Typed serialization/runtime errors, idempotency and shared-clone complete writes
+  are preserved. Serial initialization uses retained nonfatal typed diagnostics;
+  T-2817 placeholder and T-2818 Concurrent initialization work are reused unchanged.
+- Author source/evidence, finite paired matrix, normalization, reproduction and
+  limitations: `verification/audit-configured-writers/REPORT.md`.
+  Permanent regressions: `concurrent_audit::configured_tests::configured_serial_*`.
+- JSON unsupported sections (including defaults), interrupted/failed inspection,
+  machine server identity persistence and default-hostname projection remain held.
+  All unrelated runtime/independent-process/recovery/replay scopes above remain Open.
+- Status: implemented in bounded scope; independent review and native recheck
+  pending, **not closed**. No prior evidence is replaced or promoted to closure.
+
 ## T-2845: corrected secondary-directory evidence and storage EEXIST (Open)
 
 - T-2833's secondary-directory finding on

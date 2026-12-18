@@ -640,6 +640,21 @@ class RustObservationTests(unittest.TestCase):
         self.assertEqual(failed["skipped"], ["response_body", "logging"])
         self.assertEqual(failed["failed"], "response_headers:bad state")
 
+    def test_explicit_type_is_additive_and_malformed_or_legacy_remains_untyped(self):
+        base = "attempted=request_headers;completed_hex=;failed=request_headers:oops;skipped=request_body,response_headers,response_body,logging"
+        typed = base + ";failure_origin=engine_phase;error_type=TransactionError::State;error_debug_hex=" + b'State(MissingVariable("pear"))'.hex()
+        result = MODULE.parse_stage_error(typed)
+        self.assertEqual(result['error_observation']['type'], 'TransactionError::State')
+        self.assertEqual(result['error_observation']['debug'], 'State(MissingVariable("pear"))')
+        self.assertEqual(result['completed'], [])
+        for invalid in (base, typed.replace('error_debug_hex=', 'absent='),
+                        typed.replace('error_debug_hex=', 'error_debug_hex=zz'),
+                        typed.replace('TransactionError::State', 'Display text'),
+                        typed.replace('attempted=request_headers', 'attempted=bogus')):
+            self.assertNotIn('error_observation', MODULE.parse_stage_error(invalid))
+        host = MODULE.parse_stage_error(base + ';failure_origin=host_attachment;error_display_hex=' + b'already attached'.hex())
+        self.assertEqual(host['error_observation'], dict(origin='host_attachment', display='already attached'))
+
     def test_inconsistent_failure_metadata_is_unknown(self):
         valid = "attempted=response_headers;completed_hex=726571756573745f686561646572733d636f6e74696e75657c726571756573745f626f64793d636f6e74696e7565;failed=response_headers:oops;skipped=response_body,logging"
         for diagnostic in (valid.replace("attempted=response_headers", "attempted=garbage"),

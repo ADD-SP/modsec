@@ -146,3 +146,7 @@ main `f0f4cdaf`, holding four forbidden remote-resource originals. Full observat
 mapping is still incomplete; **this is not suite completion or compatibility**.
 See [evidence/T2843/REPORT.md](evidence/T2843/REPORT.md) for reproduction, controls,
 per-case index, immutable raw evidence, failed assertions and outstanding limits.
+
+For the manually admitted incomplete-execution subset and typed error evidence,
+see [bounded follow-up](INCOMPLETE.md). Do not use complete inventory mode where
+current operator constraints exclude originals.

@@ -1,0 +1,1 @@
+LOAD|ERR|line 4: multiMatch is supported only for request-variable and scalar TX conditions, plus ARGS_GET/ARGS_POST count conditions

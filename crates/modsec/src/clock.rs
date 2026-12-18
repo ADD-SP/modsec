@@ -294,6 +294,28 @@ pub(crate) fn audit_stamp_at(instant: SystemTime) -> Result<(String, i16), Clock
     }
 }
 
+// Native JSON uses strftime("%c") in the ordinary C locale. Keep the existing
+// bounded timezone policy; arbitrary process locales are not supported.
+pub(crate) fn audit_json_stamp_at(instant: SystemTime) -> Result<String, ClockError> {
+    let (stamp, offset) = audit_stamp_at(instant)?;
+    let seconds = instant
+        .duration_since(UNIX_EPOCH)
+        .map_err(ClockError::SystemTime)?
+        .as_secs();
+    let seconds = i64::try_from(seconds).map_err(|_| ClockError::TimestampOutOfRange)?;
+    let local = seconds
+        .checked_add(i64::from(offset) * 60)
+        .ok_or(ClockError::TimestampOutOfRange)?;
+    let (_, _, day, weekday) = civil_date(local.div_euclid(86400))?;
+    let weekday = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][usize::from(weekday - 1)];
+    Ok(format!(
+        "{weekday} {} {day:2} {} {}",
+        &stamp[3..6],
+        &stamp[12..20],
+        &stamp[7..11]
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -355,6 +377,15 @@ mod tests {
                 assert_eq!(local_date_at(stamp).unwrap(), expected_date);
                 assert_eq!(local_time_at(stamp).unwrap(), expected_time);
             }
+            assert_eq!(
+                audit_json_stamp_at(UNIX_EPOCH + std::time::Duration::from_secs(1_704_067_200))
+                    .unwrap(),
+                if zone == ":UTC" {
+                    "Mon Jan  1 00:00:00 2024"
+                } else {
+                    "Sun Dec 31 16:00:00 2023"
+                }
+            );
             assert_eq!(
                 local_time_at(1_704_067_200).unwrap(),
                 if zone == ":UTC" {

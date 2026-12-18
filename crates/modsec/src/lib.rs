@@ -2160,7 +2160,7 @@ pub struct RuleSet {
     audit_secondary_path: Option<String>,
     audit_file_mode: u32,
     audit_directory_mode: u32,
-    configured_audit: Option<Arc<concurrent_audit::ConcurrentAuditStore>>,
+    configured_audit: Option<Arc<concurrent_audit::ConfiguredAuditWriter>>,
     configured_audit_diagnostics: Vec<concurrent_audit::ConfiguredAuditDiagnostic>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
@@ -6537,6 +6537,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        self.serialize_audit_json_with_protocol(context, self.protocol())
+    }
+
+    pub(crate) fn serialize_audit_json_with_protocol(
+        &self,
+        context: AuditTextContext<'_>,
+        protocol: Option<&[u8]>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
         if self.ruleset.audit_log_format != AuditLogFormat::Json {
             return Err(AuditTextError::UnsupportedFormatSelection(
                 self.ruleset.audit_log_format,
@@ -6572,7 +6580,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(AuditTextError::IncompleteConnectionFacts);
         };
         let (Some(protocol), Some(hostname), Some(status)) =
-            (self.protocol(), self.server_name(), self.response_status())
+            (protocol, self.server_name(), self.response_status())
         else {
             return Err(AuditTextError::MissingSectionFacts(AuditLogPart::A));
         };
