@@ -74,6 +74,10 @@ def build(startup: dict, reference: Path = REFERENCE_DEFAULT,
     # The startup source list may include profile and recommended ModSecurity first.
     if seen[-len(actual_profile_graph):] != actual_profile_graph:
         failures.append('startup source list does not end with exact local CRS setup/rules graph')
+    rust_receipt = startup.get('rust_read_receipt', {})
+    rust_paths = [path for path in rust_receipt.get('paths', []) if path in set(seen)]
+    if rust_receipt.get('status') != 'observed' or rust_paths != seen or rust_receipt.get('errors'):
+        failures.append('Rust ordered read receipt is absent, incomplete, or differs from startup source graph')
     if startup.get('status') != 'observed':
         failures.append('startup receipt is held; full-profile load/read evidence is incomplete')
     tree = startup.get('tree_fingerprint')

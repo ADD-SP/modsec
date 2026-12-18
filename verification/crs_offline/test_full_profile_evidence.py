@@ -19,6 +19,11 @@ class FullProfileEvidenceTests(unittest.TestCase):
         self.assertFalse(result['profile_provenance']['tree_to_commit_cryptographic_binding'])
         self.assertIn('not exposed', result['coverage']['native_per_file_reads'])
 
+    def test_missing_ordered_read_receipt_fails(self):
+        receipt = self.fixture()
+        receipt['rust_read_receipt']['paths'].pop()
+        self.assertEqual(build(receipt)['status'], 'held')
+
     def test_tampered_source_hash_fails(self):
         receipt = self.fixture()
         receipt['ordered_configuration_sources'][3]['sha256'] = '0' * 64
