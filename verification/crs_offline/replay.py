@@ -25,7 +25,7 @@ def parse_native_transaction_associations(output: str, expected_stages: int) -> 
     stages = {}
     problems = []
     for number in range(1, expected_stages + 1):
-        stages[number] = {"stage": number, "status": "missing", "transaction_id": None,
+        stages[number] = {"stage": number, "status": "missing", "transaction_id": None, "load_instance": None,
                           "engine_state": None, "binding": None}
     for line in output.splitlines():
         p = line.split("\t")
@@ -37,10 +37,11 @@ def parse_native_transaction_associations(output: str, expected_stages: int) -> 
                 raise ValueError("stage out of range")
             row = stages[n]
             if p[0] == "TX":
-                if len(p) != 5 or p[2] != "native.m_id" or not p[3]:
+                if len(p) != 6 or p[2] != "native.m_id" or not p[3]:
                     raise ValueError("malformed TX")
                 if row["transaction_id"] is not None: raise ValueError("duplicate TX")
                 row["transaction_id"] = p[3]
+                row["load_instance"] = p[5]
             elif p[0] == "ENGINE_STATE":
                 if len(p) != 6 or p[2:4] != ["initial", "native.getRuleEngineState"]:
                     raise ValueError("malformed ENGINE_STATE")
@@ -404,20 +405,42 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
 
 
 def _native_stage_association(output: str, stage: int, rules: Path) -> dict | None:
-    """Bind only the observed TX/state/BIND tuple; profile identity stays held.
-
-    The current native runner does not emit a producer-authenticated load
-    receipt. A hash of the caller's setup file is not proof of what it loaded.
-    Keep the transaction association useful without manufacturing that proof.
-    """
+    """Validate and bind producer-emitted load identity to each transaction."""
     parsed = parse_native_transaction_associations(output, stage)
     row = next((item for item in parsed["stages"] if item["stage"] == stage), None)
     if not row or row["status"] != "observed":
         return None
+    receipt = None
+    files = []
+    for line in output.splitlines():
+        p=line.split("\t")
+        try:
+            if p[0] == "PROFILE_RECEIPT" and len(p)==10:
+                receipt={"schema":int(p[1]),"argv_hex":p[2],"binary_path_hex":p[3],
+                         "binary_size":int(p[4]),"binary_sha256":p[5],"profile_path_hex":p[6],
+                         "startup_us":int(p[7]),"pid":int(p[8]),"load_instance":p[9]}
+            elif p[0] == "PROFILE_FILE" and len(p)==4:
+                files.append({"path_hex":p[1],"size":int(p[2]),"sha256":p[3]})
+            elif p[0] == "PROFILE_LOAD" and len(p)==4:
+                load={"returncode":int(p[1]),"startup_us":int(p[2]),"pid":int(p[3])}
+        except (ValueError,IndexError):
+            return None
+    try:
+        profile=Path(bytes.fromhex(receipt["profile_path_hex"]).decode())
+        expected=sorted(profile.rglob("*.conf")) if profile.is_dir() else sorted(profile.parent.glob("*.conf"))
+        actual={bytes.fromhex(f["path_hex"]).decode():f for f in files}
+        valid=(receipt is not None and receipt["schema"]==1 and load["returncode"]>=0
+               and load["pid"]==receipt["pid"] and load["startup_us"]==receipt["startup_us"]
+               and len(actual)==len(expected) and row.get("load_instance")==receipt["load_instance"]
+               and all(str(path.resolve()) in actual and actual[str(path.resolve())]["size"]==path.stat().st_size
+                       and actual[str(path.resolve())]["sha256"]==hashlib.sha256(path.read_bytes()).hexdigest()
+                       for path in expected))
+    except (OSError,ValueError,TypeError,KeyError): valid=False
     return {"transaction_id": row["transaction_id"],
+            "load_instance": row.get("load_instance"),
             "engine_state": row["engine_state"], "binding": row["binding"],
-            "profile_identity_status": "held",
-            "profile_identity_reason": "native producer emits no load receipt"}
+            "profile_identity_status": "observed" if valid else "invalid",
+            "profile_load_receipt": {"producer":receipt,"files":files,"load":locals().get("load")}}
 
 
 def main() -> None:

@@ -76,7 +76,8 @@ class StaticProfilePairTests(unittest.TestCase):
             rust_identity = {"path": fixture.name, "sha256": report["fixture_sha256"], "ordinal": 0}
 
             native_source = ROOT / "verification/crs_offline/native_runner.cpp"
-            flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split()
+            flags = (subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split() +
+                     subprocess.check_output(["pkg-config", "--libs", "openssl"], text=True).split())
             native = d / "native_runner"
             compiled = subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17",
                                        str(native_source), "-o", str(native), *flags],
@@ -85,6 +86,10 @@ class StaticProfilePairTests(unittest.TestCase):
             native_record = replay(fixture, d / "main.conf", native, "fruit", 0,
                                    root=d, file_profile_root=d / "main.conf")
             self.assertEqual(native_record["native_returncode"], 0, native_record)
+            native_assoc = native_record["native_transaction_association"]
+            self.assertEqual(native_assoc["status"], "observed")
+            self.assertTrue(all(row["transaction_association"]["profile_identity_status"] == "observed"
+                                for row in native_record["stage_observations"]))
             self.assertEqual(native_record["fixture_sha256"], report["fixture_sha256"])
             self.assertEqual(len(native_record["stage_observations"]), 2)
             native_rows = native_observations(native_record)
@@ -131,7 +136,8 @@ class StaticProfilePairTests(unittest.TestCase):
                 (d / name).write_bytes(data)
             fixture = d / "fruit.yaml"
             fixture.write_bytes(fixture_bytes)
-            flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split()
+            flags = (subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split() +
+                     subprocess.check_output(["pkg-config", "--libs", "openssl"], text=True).split())
             runner = d / "native_runner"
             compiled = real_run([os.environ.get("CXX", "c++"), "-std=c++17",
                                  str(ROOT / "verification/crs_offline/native_runner.cpp"),
