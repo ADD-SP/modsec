@@ -32,7 +32,8 @@ requires the pinned offline Appendix A image and recorded repository SHA.
 
 Both sides use only public APIs, in-memory logs and synthetic local transactions;
 no HTTP, shell hooks, file operators, persistent collections, audit destinations,
-remote rules, includes or explicit body processors are admitted. This grammar is
+remote rules, includes or XML/multipart body processors are admitted. Explicit JSON
+and form processor controls are admitted. This grammar is
 not a general SecLang sandbox. All multipart requests are held to exclude possible
 processor file effects; environment macros and unknown variables/actions/operators
 are held. For selected fixtures, numeric HTTP versions use the source-preserved
@@ -48,10 +49,11 @@ native runner follows connection, URI, request headers/body, response headers/bo
 logging; it polls interventions after every original poll point, not logging.
 Actual intervention status is fed into response-header processing. Rust's new
 opt-in mode defers request body, response metadata/body attachment to those same
-phase boundaries, using `set_request_body` and `attach_response_*`. It updates the
+phase boundaries, using `attach_request_body` and `attach_response_*`. It updates the
 host response status from actual request-phase outcomes. Errors preserve completed,
-attempted and skipped phases; notably a rejected late body attachment is a real
-public API capability failure, not a process or framing fault. Legacy mode and
+attempted and skipped phases; late host attachment errors remain public API failures, not process or framing
+faults. The distinct request attachment API permits host input after intervention
+or with the engine disabled without relaxing the legacy setter. Legacy mode and
 its existing entry points are unchanged.
 
 Each original/default assertion is independently accounted for, rather than
@@ -90,11 +92,12 @@ API/projection blockers and tool faults are reported separately.
 
 Controls cover real two-engine success and deliberately wrong original status,
 load rejection versus missing-process/predicate faults, incomplete native frames,
-actual early-intervention body-attachment rejection, original record/hash binding,
+actual early-intervention continuation and legacy setter rejection, original record/hash binding,
 immutable inputs, duplicate headers, chunk boundaries and unsafe-effect admission.
-No production engine, dependency or lockfile changes. No new/modified/indirectly
+The only production change is the safe borrowed host attachment API; dependencies
+and lockfile are unchanged. No new/modified/indirectly
 affected project-authored Rust unsafe function, safe-internal-unsafe entry point,
-or unsafe impl: the changed Rust client uses existing safe APIs; the standalone
+or unsafe impl: the changed Rust client uses safe APIs; the standalone
 C++ verifier calls the pristine public C++ API, not a Rust FFI wrapper. Existing
 engine FFI contracts and dependencies are unchanged.
 
@@ -102,6 +105,16 @@ engine FFI contracts and dependencies are unchanged.
 
 The measured 243-original-pair follow-up, preservation audit, lossless numeric
 HTTP-version/diagnostic-byte mapping, distinct open roots and checks are in
-[evidence/T2791/REPORT.md](evidence/T2791/REPORT.md). The committed selection now
-contains 79 functional files; only admitted records execute. Nonempty incomplete
+[evidence/T2791/REPORT.md](evidence/T2791/REPORT.md). That historical selection
+contained 79 functional files; only admitted records execute. Nonempty incomplete
 Rust logging predicates and all unexecuted originals remain HELD.
+
+## T2809 execution extension
+
+The current selection contains 108 functional files. A fixed-revision run executes
+**311 original pairs**, including all prior 243 plus 68 additional originals. All
+ten previously incomplete host continuations now reach five Rust phases. **469
+originals remain unexecuted**, and log/channel limitations remain explicit. See
+[evidence/T2809/REPORT.md](evidence/T2809/REPORT.md) for exact scope, original
+assertions, provenance, open roots, checks and reproduction. No suite completion,
+Gap closure or full compatibility is claimed.
