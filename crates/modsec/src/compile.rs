@@ -876,6 +876,7 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
 pub(super) struct CompiledRules {
     pub(super) mode: RuleEngineMode,
     pub(super) mode_was_configured: bool,
+    pub(super) audit_control_active: bool,
     pub(super) rules: Vec<Rule>,
     pub(super) debug_removed_rules: Vec<crate::evaluate::RemovedRuleDebug>,
     /// Combined-source declaration lines aligned with retained rules (None for markers).
@@ -923,6 +924,7 @@ pub(super) fn compile(
         }
     }
     let mut mode = None;
+    let mut audit_control_active = false;
     let mut rules = Vec::new();
     let mut rule_lines = Vec::new();
     let mut declaration_lines = std::collections::HashMap::new();
@@ -1773,6 +1775,12 @@ pub(super) fn compile(
                         } else if let Some(force) = ctl_force_request_body_variable(control) {
                             compiled.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
+                            // Native initializes an Off writer when a loaded control can
+                            // enable auditing, even if its rule never executes.
+                            audit_control_active |= !matches!(
+                                policy,
+                                RuleAction::SetAuditEngine(crate::AuditEngineMode::Off)
+                            );
                             compiled.push(policy);
                         } else if let Some(mode) = ctl_rule_engine(control) {
                             compiled.push(mode);
@@ -2872,6 +2880,12 @@ pub(super) fn compile(
                         } else if let Some(force) = ctl_force_request_body_variable(control) {
                             compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
+                            // Native initializes an Off writer when a loaded control can
+                            // enable auditing, even if its rule never executes.
+                            audit_control_active |= !matches!(
+                                policy,
+                                RuleAction::SetAuditEngine(crate::AuditEngineMode::Off)
+                            );
                             compiled_actions.push(policy);
                         } else if let Some(mode) = ctl_rule_engine(control) {
                             compiled_actions.push(mode);
@@ -4715,6 +4729,7 @@ pub(super) fn compile(
         // SecRuleEngine is omitted; only an explicit On enables intervention.
         mode: mode.unwrap_or(RuleEngineMode::DetectionOnly),
         mode_was_configured: mode.is_some(),
+        audit_control_active,
         rules: grouped,
         debug_removed_rules,
         rule_lines: retained_rule_lines,
