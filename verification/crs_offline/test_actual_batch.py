@@ -12,12 +12,18 @@ class ActualBatchTests(unittest.TestCase):
  def test_positive_complete_kat_and_benign_stage(self):
   def observed(compatibility, stage):
    ids=[911] if compatibility=='compatible' else [912]
+   native_ids=ids if compatibility=='compatible' else [913]
+   rust_rows=[{'ids':ids} for _ in range(6)]
+   native_rows=[{'ids':native_ids} for _ in range(6)]
+   equal=compatibility=='compatible'
    return {'evidence_complete':True,'compatibility':compatibility,
     'identity':{'path':'local.yaml','sha256':'a'*64,'ordinal':0,'stage_ordinal':stage},
-    'rust':{'stored_messages':[{'ids':ids}]},
-    'native':{'stored_messages':[{'ids':ids if compatibility=='compatible' else [913]}]},
-    'paired_stored_ids_equal':compatibility=='compatible','holds':[],
-    'original_assertions':{side:{'predicates':[{'predicate':'log.expect_id','result':result}]}
+    'rust':{'phase_returns':[0]*6,'stored_messages':rust_rows},
+    'native':{'phase_returns':[0]*6,'stored_messages':native_rows},
+    'engine_stage_file_profile':{'status':'observed','stored_log_ids':{stage:ids}},
+    'paired_stored_ids_equal':equal,'observable_results_equal':equal,'holds':[],
+    'original_assertions':{side:{'predicates':[{'predicate':'log.expect_id','result':result}],
+      'outcome':'fail' if result=='fail' else 'pass'}
      for side,result in [('rust','fail'),('native','pass')]}}
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
@@ -58,6 +64,30 @@ class ActualBatchTests(unittest.TestCase):
   with patch.object(actual_batch.subprocess,'run',invoke):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'badassert',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete')
+ def test_phase_disagreement_with_equal_ids_is_reliable_and_not_compatible(self):
+  def invoke(cmd,**kw):
+   dest=Path(cmd[6]); dest.mkdir(parents=True)
+   ident={'path':'local.yaml','sha256':'a'*64,'ordinal':0}
+   rows=[]
+   for i in range(2):
+    rid={'ids':[911]}; nid={'ids':[911]}
+    rows.append({'identity':{**ident,'stage_ordinal':i},'evidence_complete':True,
+     'compatibility':'disagreement','paired_stored_ids_equal':True,
+     'observable_results_equal':False,'holds':[],
+     'rust':{'phase_returns':[0]*6,'stored_messages':[rid]*6},
+     'native':{'phase_returns':[0,0,1,0,0,0],'stored_messages':[nid]*6},
+     'engine_stage_file_profile':{'status':'observed','stored_log_ids':{i:[911]}},
+     'original_assertions':{side:{'predicates':[{'predicate':'expected absence','result':result}],
+      'outcome':result} for side,result in [('rust','fail'),('native','fail')]}})
+   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
+    'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,
+    'fully_observed_original_stage_count':2,'observations':rows}
+   (dest/'original-stage-pair.json').write_text(json.dumps(report))
+   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
+  with patch.object(actual_batch.subprocess,'run',invoke):
+   r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'phase-diff',Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(r['status'],'complete')
+  self.assertEqual(r['rows'][0]['status'],'observed')
  def test_bound(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'o',Path('r'),Path('n'),Path('s'),self.profile,limit=0)
  def test_empty_selection_is_not_a_completed_run(self):

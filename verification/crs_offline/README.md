@@ -65,9 +65,9 @@ python3 verification/crs_offline/original_stage_pair.py \
   --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native
 ```
 
-The inventory SHA-256 must be the pinned `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391` unless the caller deliberately updates the source-binding contract. Reports include actual per-engine stage results and original assertion outcomes, but compatibility remains held for missing native read receipts, local connection metadata, generated host response headers/connector details, or unbound CRS commit provenance. Only a row with no explicit holds counts as a fully reliable paired original stage.
+The inventory SHA-256 must be the pinned `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391` unless the caller deliberately updates the source-binding contract. Reports include actual per-engine stage results and original assertion outcomes. Evidence completeness is distinct from assertion success and from agreement: complete failing assertions and observed disagreements remain reliable observations; missing native read receipts, local connection metadata, generated host response headers/connector details, unbound CRS commit provenance, or other explicit holds remain unresolved. The comparison scope is engine-stage versus explicit-Rust ordered IDs, six phase returns, and ordered stored-message snapshots; it does not claim comparison of every §5.3 result class.
 
-The runner also consumes these pre-parsed inputs through `engine_stage.encode_stage_records` and launches `modsec-unit-replay --stage --file-profile … --ftw-host`. This host mode follows the pinned connector's request-body processing call after reading a request even when its body chain is empty (`ngx_http_modsecurity_pre_access.c`). The legacy generic stage policy is unchanged by default. The report keeps this file-profile result separate from the six-phase explicit paired-client observations; any disagreement remains visible and held.
+The runner also consumes these pre-parsed inputs through `engine_stage.encode_stage_records` and launches `modsec-unit-replay --stage --file-profile … --ftw-host`. This host mode follows the pinned connector's request-body processing call after reading a request even when its body chain is empty (`ngx_http_modsecurity_pre_access.c`). The legacy generic stage policy is unchanged by default. The report keeps this file-profile result separate from the six-phase explicit paired-client observations; observed disagreements are reported as disagreements, not converted to holds solely because the outcomes differ.
 
 ### Rust public-API lifecycle control (partial)
 
@@ -701,7 +701,10 @@ retained, and duplicate selections, missing/unparsed identities, incomplete
 reports, nonzero exit and any held child make the batch incomplete. The bound
 `--limit` prevents accidental corpus-wide execution. `effective_host_claim` is
 always false: the profile supplied is configuration provenance, not evidence
-of effective host state.
+of effective host state. Batch `complete` means every selected original stage
+has attributable complete observations, not that fixture assertions passed or
+that clients agreed. Complete disagreements and failing assertions are kept as
+evidence distinct from holds and execution faults.
 
 KATs: `python3 -m unittest discover -s verification/crs_offline -p 'test_actual_batch.py'`.
 A batch invocation takes a JSON selection array and explicit executables/profile;
