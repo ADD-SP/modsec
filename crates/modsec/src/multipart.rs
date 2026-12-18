@@ -194,10 +194,10 @@ fn disposition_parameter<'a>(headers: &'a [u8], wanted: &[u8]) -> Option<&'a [u8
 }
 
 fn extended_prefix(value: &[u8]) -> Option<(&[u8], &[u8])> {
-    let value = value
-        .strip_prefix(b"\"")
-        .and_then(|v| v.strip_suffix(b"\""))
-        .unwrap_or(value);
+    // v3.0.17 does not expose quoted extended filename values as charset or language.
+    if value.starts_with(b"\"") || value.ends_with(b"\"") {
+        return None;
+    }
     let mut pieces = value.splitn(3, |b| *b == b'\'');
     let charset = pieces.next()?;
     let language = pieces.next()?;

@@ -82,3 +82,16 @@ fn filename_parameters_only_come_from_parsed_part_headers() {
         }
     );
 }
+
+#[test]
+fn quoted_extended_filename_does_not_project_charset_or_language() {
+    let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=\"utf-8'en'quoted.txt\"\r\n\r\ndata\r\n--f--\r\n";
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_FILENAME_CHARSET:upload \"@rx .+\" \"id:304215,phase:2,deny,status:403\"\n",
+        "SecRule MULTIPART_FILENAME_LANGUAGE:upload \"@rx .+\" \"id:304216,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+}
