@@ -173,3 +173,16 @@ fn body_readback_preserves_ordinary_non_utf8_and_nul_bytes() {
     assert_eq!(scalar(&tx, b"REQUEST_BODY"), bytes);
     assert_eq!(scalar(&tx, b"RESPONSE_BODY"), bytes);
 }
+
+#[test]
+fn attached_request_body_is_not_published_when_request_body_phase_is_skipped() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_BODY \"@rx ^$\" \"id:1,phase:3,pass,setvar:tx.empty=1\"\nSecRule REQUEST_BODY \"@streq apple\" \"id:2,phase:5,pass,setvar:tx.leaked=1\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"apple"));
+    tx.process_request_headers().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(scalar(&tx, b"REQUEST_BODY"), b"");
+    assert_eq!(tx.tx_get("empty").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(tx.tx_get("leaked").unwrap(), None);
+    assert_eq!(tx.request_body(), Some(b"apple".as_slice()));
+}

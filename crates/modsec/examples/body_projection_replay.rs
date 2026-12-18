@@ -3,7 +3,7 @@ use modsec::{Engine, Header, Request};
 use std::{env, fs};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
-    if args.len() != 6 {
+    if args.len() != 6 && !(args.len() == 7 && args[6] == "--skip-request-body") {
         return Err("usage: body_projection_replay CONFIG REQUEST_MIME RESPONSE_MIME REQUEST_BODY RESPONSE_BODY".into());
     }
     let rules = match Engine.load(&fs::read_to_string(&args[1])?) {
@@ -27,8 +27,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let p1 = tx.process_request_headers();
     report(&tx, "p1", &p1);
     tx.set_request_body(args[4].as_bytes())?;
-    let p2 = tx.process_request_body();
-    report(&tx, "p2", &p2);
+    if args.len() == 6 {
+        let p2 = tx.process_request_body();
+        report(&tx, "p2", &p2);
+    }
     tx.attach_response_headers(&res_headers)?;
     let p3 = tx.process_response_headers();
     report(&tx, "p3", &p3);

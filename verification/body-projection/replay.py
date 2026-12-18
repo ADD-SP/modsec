@@ -14,8 +14,11 @@ cases = [(name, config, req_type, res_type, req, res)
         ('partial', 'partial', 'text/plain', 'text/plain', 'apple', 'apple'),
         ('partial-enabled', 'partial-enabled', 'text/plain', 'text/plain', 'apple', 'apple'),
         ('reject-enabled', 'reject-enabled', 'text/plain', 'text/plain', 'apple', 'apple'),
+        ('prefix', 'prefix', 'text/plain', 'text/plain', 'apple', 'apple'),
+        ('negative', 'normal', 'text/plain', 'text/plain', 'pear', 'pear'),
         ('reject', 'reject', 'text/plain', 'text/plain', 'apple', 'apple'),
     ]]
+cases.append(('skip-request-body', 'normal', 'text/plain', 'text/plain', 'apple', 'apple', '--skip-request-body'))
 for path in sorted((root / 'verification/body-projection').glob('load-*.conf')):
     cases.append((path.stem, path.stem, 'text/plain', 'text/plain', 'apple', 'apple'))
 for name, config, *inputs in cases:

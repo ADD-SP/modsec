@@ -9100,10 +9100,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // Phase 2 computes a bounded inspected view retained by the transaction.
         // Rebind only this rule-facing snapshot in subsequent stages; the public
         // request and caller-owned bytes continue to borrow the original input.
-        let request = if phase > 2 && self.body_processed {
-            self.request_body_decision
-                .map(|decision| request.with_request_body(decision.inspected_body()))
-                .unwrap_or(request)
+        let request = if phase > 2 {
+            let body = self
+                .request_body_decision
+                .filter(|_| self.body_processed)
+                .map_or(b"".as_slice(), |decision| decision.inspected_body());
+            request.with_request_body(body)
         } else {
             request
         };

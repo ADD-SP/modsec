@@ -8,11 +8,12 @@
 #include <iterator>
 #include <string>
 int main(int argc, char **argv) {
-  if (argc != 6) return 2;
+  if (argc != 6 && !(argc == 7 && std::string(argv[6]) == "--skip-request-body")) return 2;
   std::ifstream file(argv[1]);
   if (!file) return 2;
   std::string source((std::istreambuf_iterator<char>(file)), {});
   modsecurity::ModSecurity engine;
+  std::cout << "runtime=" << engine.whoAmI() << '\n';
   modsecurity::RulesSet rules;
   int loaded = rules.load(source.c_str());
   std::cout << "load=" << loaded << '\n';
@@ -32,7 +33,7 @@ int main(int argc, char **argv) {
   };
   report("p1", tx.processRequestHeaders());
   report("append-request", tx.appendRequestBody(reinterpret_cast<const unsigned char*>(argv[4]), std::string(argv[4]).size()));
-  report("p2", tx.processRequestBody());
+  if (argc == 6) report("p2", tx.processRequestBody());
   tx.addResponseHeader("Content-Type", argv[3]);
   report("p3", tx.processResponseHeaders(200, "HTTP/1.1"));
   report("append-response", tx.appendResponseBody(reinterpret_cast<const unsigned char*>(argv[5]), std::string(argv[5]).size()));
