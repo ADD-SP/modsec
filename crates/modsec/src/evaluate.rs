@@ -7849,7 +7849,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new()
+                &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
@@ -7896,7 +7896,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new()
+                &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
@@ -7940,7 +7940,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new()
+                &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
@@ -8059,7 +8059,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new()
+                &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
@@ -8143,7 +8143,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new()
+                &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
