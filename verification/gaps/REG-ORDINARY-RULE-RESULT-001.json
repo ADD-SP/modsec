@@ -1,0 +1,27 @@
+{
+  "id": "REG-ORDINARY-RULE-RESULT-001",
+  "category": "semantic_difference",
+  "status": "bounded_repair_awaiting_independent_confirmation",
+  "task": "T-2910",
+  "found_at": "72a6711b58d7353cdafdbf7d7ab3dac61b101c69",
+  "scope": "ordinary non-chain non-multiMatch pass/SetVar/skipAfter completed predicates",
+  "expected": "Public pristine v3.0.17 level-four Rule returned 0/1 facts remain visible with phase/rule association",
+  "actual_before": "Structured rule_evaluated outcome exists, but public text lacks Rule returned; both unchanged original predicates fail on Rust and pass on native",
+  "root_cause": "Production debug stream omitted native-compatible result rendering for general ordinary conditions",
+  "cases": [
+    "operator-UnconditionalMatch.json#1",
+    "operator-validate-byte-range.json#1"
+  ],
+  "evidence": "verification/ordinary-rule-results/",
+  "regressions": [
+    "message_logging::host_debug::ordinary_rule_results",
+    "message_logging::debug_log_level::ordinary_rule_result_wording_is_level_four_and_does_not_render_subjects"
+  ],
+  "related": [
+    "HOST-DEBUG-OBSERVATION-001"
+  ],
+  "limits": "No complete diagnostic compatibility, internal tracing, subject-value output, chains, multiMatch or other action policy claims; no parent gap closure",
+  "repair_revision": "1626a2321fbeccfc714d5b1bdc85815c0a324939",
+  "self_test_report": "verification/ordinary-rule-results/checks.md",
+  "independent_confirmation": "pending"
+}
