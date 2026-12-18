@@ -4024,7 +4024,8 @@ pub(super) fn request_headers(
                             {
                                 let pattern = &member[1..member.len() - 1];
                                 let binding = ip_collection_key.as_deref().unwrap_or("");
-                                collections.count_ip_pattern(&format!("{binding}::::{pattern}"))
+                                collections
+                                    .count_ip_pattern(&format!("{binding}::::{pattern}"))
                                     .map_err(StateError::from)?
                             } else {
                                 usize::from(

@@ -638,17 +638,31 @@ impl CollectionStore {
     pub(crate) fn count_ip_pattern(&self, pattern: &str) -> Result<usize, CollectionError> {
         let expression = crate::regex::Regex::new(pattern).ok();
         let now = SystemTime::now();
-        let values = self.values.read().map_err(|_| CollectionError::LockPoisoned)?;
-        Ok(values.iter().filter(|(key, entry)| {
-            let StorageKey::Legacy(Collection::Ip, key) = key else { return false };
-            if entry.value.is_none() || entry.expires_at.is_some_and(|deadline| now >= deadline) { return false; }
-            // Host-facing IP keys are binding:member. The native collection
-            // namespace has an empty app-id component for this legacy API.
-            let Some((binding, member)) = key.rsplit_once(':') else { return false };
-            expression.as_ref().is_some_and(|re| {
-                re.is_match(format!("{binding}::::{member}").as_bytes()).unwrap_or(false)
+        let values = self
+            .values
+            .read()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        Ok(values
+            .iter()
+            .filter(|(key, entry)| {
+                let StorageKey::Legacy(Collection::Ip, key) = key else {
+                    return false;
+                };
+                if entry.value.is_none() || entry.expires_at.is_some_and(|deadline| now >= deadline)
+                {
+                    return false;
+                }
+                // Host-facing IP keys are binding:member. The native collection
+                // namespace has an empty app-id component for this legacy API.
+                let Some((binding, member)) = key.rsplit_once(':') else {
+                    return false;
+                };
+                expression.as_ref().is_some_and(|re| {
+                    re.is_match(format!("{binding}::::{member}").as_bytes())
+                        .unwrap_or(false)
+                })
             })
-        }).count())
+            .count())
     }
     pub(crate) fn set_unbound_resource(
         &self,
