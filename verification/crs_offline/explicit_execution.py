@@ -209,7 +209,7 @@ def rust_read_receipts(raw, snapshots, full_crs):
     return {'status': 'observed' if not errors else 'held', 'paths': observed, 'errors': errors}
 
 
-def execute(raw, output, rust, native, profile=None):
+def execute(raw, output, rust, native, profile=None, host_receipt=None):
     """Run both fixed public clients on identical explicit records, preserving raw I/O."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
@@ -217,6 +217,40 @@ def execute(raw, output, rust, native, profile=None):
     profile = Path(profile) if profile else HERE / 'fixed-startup-profile.conf'
     recommended = recommended_profile(profile)
     full_crs = recommended or profile.resolve() == (HERE / 'fixed-startup-profile.conf').resolve()
+    # Host materialization provenance is not evidence that this invocation
+    # read those files. Keep it as a separate, byte-bound recognition fact.
+    host_profile = {'status': 'held', 'reason': 'no materialization receipt'}
+    if host_receipt is not None:
+        receipt_raw = Path(host_receipt).read_bytes()
+        receipt = json.loads(receipt_raw)
+        effective_sha = digest(profile.read_bytes())
+        if (not isinstance(receipt, dict) or receipt.get('status') != 'materialized'
+                or receipt.get('effective_profile_path') != str(profile.resolve())
+                or receipt.get('effective_profile_sha256') != effective_sha):
+            raise ValueError('host receipt does not bind the supplied effective profile')
+        sources_in_receipt = receipt.get('ordered_configuration_sources')
+        materialization = receipt.get('materialization_receipt', {})
+        if (not isinstance(sources_in_receipt, list) or not sources_in_receipt
+                or materialization.get('status') != 'materialized'
+                or materialization.get('errors') != []):
+            raise ValueError('host receipt lacks successful ordered source materialization')
+        host_profile = {'status': 'observed', 'effective_profile_sha256': effective_sha,
+                        'source_count': len(sources_in_receipt),
+                        'tree_fingerprint': receipt.get('tree_fingerprint'),
+                        'provenance_only': True}
+        # Recognize only the actual complete original CRS graph, with identity
+        # matching the receipt. This does not assert those bytes were read.
+        try:
+            candidate = (profile.read_text().splitlines() ==
+                         [f'Include {RECOMMENDED}', f'Include {CRS}/crs-setup.conf.example'] +
+                         [f'Include {CRS}/rules/{name}' for name in __import__('profile').RULES] +
+                         list(__import__('identity_manifest').DIRECTIVES))
+        except (OSError, UnicodeError):
+            candidate = False
+        if candidate:
+            host_profile['full_original_profile_candidate'] = True
+            host_profile['classification'] = 'full_original_host_profile'
+            full_crs = True
     before = sources(profile, full_crs, recommended)
     (output / 'profile.conf').write_bytes(profile.read_bytes())
     def unique(pairs):
@@ -287,6 +321,7 @@ def execute(raw, output, rust, native, profile=None):
               'input': blob(raw), 'transport': blob(frame), 'sources_before': before,
               'sources_after': after, 'source_snapshot_unchanged': unchanged,
               'full_crs_graph_selected': full_crs,
+              'host_profile_receipt': host_profile,
               'profile_scope': 'recommended-plus-crs' if recommended else ('minimal-crs' if full_crs else 'custom'),
               'rust_read_receipts': receipts,
               'observation_limits': [
@@ -319,8 +354,9 @@ def main():
     parser.add_argument('--rust', required=True, type=Path)
     parser.add_argument('--native', required=True, type=Path)
     parser.add_argument('--profile', type=Path)
+    parser.add_argument('--host-receipt', type=Path)
     args = parser.parse_args()
-    report = execute(args.records.read_bytes(), args.output, args.rust, args.native, args.profile)
+    report = execute(args.records.read_bytes(), args.output, args.rust, args.native, args.profile, args.host_receipt)
     print(json.dumps({'report': str(args.output / 'report.json'), 'records': report['records']}))
 
 
