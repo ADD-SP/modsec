@@ -874,16 +874,16 @@ mod configured_tests {
         assert!(std::fs::read(path).unwrap().ends_with(b"---Z--\n\n"));
     }
     #[test]
-    fn unsupported_selected_section_is_explicit_not_silently_discarded() {
+    fn missing_selected_section_facts_are_explicit_not_silently_discarded() {
         let scratch = Scratch::new();
-        let rules = scratch.rules("SecAuditLogParts AGZ\n");
+        let rules = scratch.rules("SecAuditLogParts AFZ\n");
         let mut tx = rules.transaction(request());
         tx.process_request_headers().unwrap();
         assert!(matches!(
             tx.process_logging(),
             Err(crate::TransactionError::ConfiguredAudit(
-                ConfiguredAuditError::Serialization(crate::AuditTextError::UnsupportedSection(
-                    crate::AuditLogPart::G
+                ConfiguredAuditError::Serialization(crate::AuditTextError::MissingSectionFacts(
+                    crate::AuditLogPart::F
                 ))
             ))
         ));
