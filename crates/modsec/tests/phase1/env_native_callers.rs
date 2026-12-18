@@ -1,5 +1,33 @@
 use modsec::{Engine, Outcome, Request};
 
+#[test]
+fn environment_named_value_absence_and_transaction_isolation_are_rule_visible() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ENV:SAFE_TOKEN \"@streq synthetic-only\" \"id:302701,phase:1,deny,status:418\"\n",
+        ))
+        .unwrap();
+
+    let supplied = [(b"SAFE_TOKEN".as_slice(), b"synthetic-only".as_slice())];
+    let mut with_value =
+        rules.transaction(Request::with_uri(b"GET", b"/").with_environment(&supplied));
+    assert_eq!(
+        with_value.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 302701
+        }
+    );
+
+    let mut absent = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+
+    // An empty snapshot in a subsequent transaction does not inherit values.
+    let mut next = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(next.process_request_headers().unwrap(), Outcome::Continue);
+}
+
 // These public-path checks exercise the detector FFI callers with explicitly
 // supplied ordinary bytes, without consulting process environment state.
 #[test]
