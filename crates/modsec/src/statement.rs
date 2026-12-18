@@ -274,8 +274,12 @@ peg::parser! {
             { let _ = digits; (id_start, id_end, target_start, target_end) }
         pub rule tag_target_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateTargetByTag" ws()
-            tag_start:position!() quoted_or_single() tag_end:position!() ws()
-            target_start:position!() quoted_or_single() target_end:position!() ws0() ![_]
+            tag_start:position!() (quoted_or_single() / (![' ' | '\t' | '\r' | '\n' | '#'] [_])+) tag_end:position!() ws()
+            // Native accepts both quoted target lists and the ordinary
+            // whitespace-delimited form used by SecRuleUpdateTargetByTag.
+            // A bare list may itself contain single quotes (regex selectors),
+            // so only whitespace/comment boundaries terminate that token.
+            target_start:position!() (quoted_or_single() / (![' ' | '\t' | '\r' | '\n' | '#'] [_])+) target_end:position!() ws0() ![_]
             { (tag_start, tag_end, target_start, target_end) }
         pub rule msg_target_update() -> (usize, usize, usize, usize) =
             ws0() msg_target_update_keyword() ws()
@@ -504,7 +508,14 @@ pub fn parse_tag_target_update(source: &str) -> Result<RuleTagTargetUpdate<'_>, 
         .map_err(|e| ParseError {
             offset: e.location.column.saturating_sub(1),
         })?;
-    let tag = &source[tag_start + 1..tag_end - 1];
+    let raw_tag = &source[tag_start..tag_end];
+    let tag = if (raw_tag.starts_with('"') && raw_tag.ends_with('"'))
+        || (raw_tag.starts_with('\'') && raw_tag.ends_with('\''))
+    {
+        &raw_tag[1..raw_tag.len() - 1]
+    } else {
+        raw_tag
+    };
     if tag.is_empty() {
         return Err(ParseError { offset: tag_start });
     }
@@ -913,6 +924,17 @@ mod tests {
             let parsed = parse_tag_target_update(input).unwrap();
             assert_eq!(parsed.tag, "fruit-tag");
             assert!(parsed.target.contains("ARGS:fruit"));
+        }
+        for (line, target) in [
+            ("SecRuleUpdateTargetByTag test !ARGS", "!ARGS"),
+            (
+                "SecRuleUpdateTargetByTag test !ARGS:'/.*y$/'",
+                "!ARGS:'/.*y$/'",
+            ),
+            ("SecRuleUpdateTargetByTag test !ARGS:/ke/", "!ARGS:/ke/"),
+            ("SecRuleUpdateTargetByTag test !ARGS:ref", "!ARGS:ref"),
+        ] {
+            assert_eq!(parse_tag_target_update(line).unwrap().target, target);
         }
         for input in [
             r#"SecRuleUpdateTargetByTag "fruit-tag""#,

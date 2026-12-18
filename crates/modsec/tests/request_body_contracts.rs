@@ -17,10 +17,14 @@ mod request_body_phase_snapshot;
 mod full_request;
 #[path = "request_body_contracts/host_metadata.rs"]
 mod host_metadata;
+#[path = "request_body_contracts/multipart_filenames.rs"]
+mod multipart_filenames;
 #[path = "request_body_contracts/multipart_names.rs"]
 mod multipart_names;
 #[path = "request_body_contracts/paired_json_fruit.rs"]
 mod paired_json_fruit;
+#[path = "request_body_contracts/xml_empty_early_phase.rs"]
+mod xml_empty_early_phase;
 #[path = "request_body_contracts/xml_origin_trial.rs"]
 mod xml_origin_trial;
 

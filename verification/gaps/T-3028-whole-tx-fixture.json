@@ -1,0 +1,24 @@
+{
+  "id": "T3028-001",
+  "category": "confirmed behavior difference",
+  "status": "implemented; independent integrated verification pending",
+  "discovered_sha": "9419df14c62b5433df9147227a55cc1d7c428857",
+  "scope": "Whole-TX target admission and ordinary evaluation in the original T2474 record-rules fixture",
+  "related": ["T2474-001", "T2474-002"],
+  "source": "checked-out T-3020 verification/ordinary-directive/record-rules.conf; task T-3028",
+  "expected": "v3.0.17 accepts the original two-rule fixture; empty and populated whole-TX targets evaluate using the transaction's current TX values and transformations",
+  "before": "At T-3020's independent rerun SHA, the full fixture still rejected on unsupported whole TX collection; minimal implicit-transform fixture loaded.",
+  "after": "Current assigned source accepts the exact original rule text. Its whole-TX selector uses the transaction TX collection; the standalone full fixture regression and existing whole-tx tests cover empty/populated, transformed inputs, counts, and POST/GET/POST isolation.",
+  "evidence": ["../ordinary-directive/record-rules.conf (immutable T-3020 checkout)", "../ordinary-directive/native-load.out (native 3.0.17 load result)", "cargo test -p modsec --locked --test label_semantics whole_tx_actual_record_rules_fixture -- --nocapture"],
+  "verification": {
+    "implementer": true,
+    "sha": "fe44bdd6a010947dff0fe357d0b27bd5e4006009",
+    "commands": [
+      "cargo test -p modsec --locked --test label_semantics whole_tx_actual_record_rules_fixture -- --nocapture",
+      "cargo test -p modsec --locked --test label_semantics whole_tx -- --nocapture",
+      "c++ /opt/tasks/T-3020/verification/ordinary-directive/native-load.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t3028-native; /tmp/t3028-native /opt/tasks/T-3020/verification/ordinary-directive/{record-rules,minimal,lowercase,reset,none,pass-log}.conf"
+    ],
+    "results": "The targeted new regression passed (1 test); the whole_tx-filtered label_semantics suite passed (6 tests); request_fields passed (177 tests). Nightly fmt check and targeted all-target Clippy with -D warnings passed. A clean isolated cargo build -p modsec --locked passed. The native loader identified ModSecurity v3.0.17 and accepted the original fixture (result=2, empty error); all five controls also loaded (result=1). The Rust public API accepted the original fixture. Existing coverage addresses transformed values, empty collections, error inputs, and separate POST/GET/POST isolation. This does not claim the original harness's complete native/Rust transaction results are equivalent; independent integrated verification remains pending."
+  },
+  "limits": "The original fixture's successful loading is confirmed on both public APIs. This does not close T2474-001 and does not establish parity for all transformations, count references, error paths, transaction resets, or whole-TX collection order. Existing focused Rust regressions cover those axes but this task's new exact-fixture run only establishes acceptance and safe empty/populated execution. No unsafe/FFI source was modified."
+}

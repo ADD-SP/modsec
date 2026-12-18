@@ -1,0 +1,45 @@
+use modsec::{Engine, Header, Outcome, Request};
+
+const BODY: &[u8] = b"--f\r\nContent-Disposition: form-data; name=\"upload\"; filename=\"report.txt\"\r\nContent-Type: text/plain\r\n\r\ndata\r\n--f--\r\n";
+
+fn request(body: &'static [u8]) -> Request<'static> {
+    Request::new("POST")
+        .with_headers(&[Header {
+            name: b"Content-Type",
+            value: b"multipart/form-data; boundary=f",
+        }])
+        .with_request_body(body)
+}
+
+#[test]
+fn multipart_filename_loads_and_resolves_bare_keyed_empty_and_missing() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &MULTIPART_FILENAME \"@eq 1\" \"id:304200,phase:2,pass\"\n",
+            "SecRule &MULTIPART_FILENAME:upload \"@eq 1\" \"id:304204,phase:2,pass\"\n",
+            "SecRule MULTIPART_FILENAME:upload \"@streq report.txt\" \"id:304205,phase:2,pass\"\n",
+            "SecRule MULTIPART_FILENAME \"@streq report.txt\" \"id:304201,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(request(BODY));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 304201
+        }
+    );
+
+    let empty = Engine
+        .load(
+            "SecRuleEngine On\nSecRule MULTIPART_FILENAME \"@rx .*\" \"id:304202,phase:2,pass\"\n",
+        )
+        .unwrap();
+    let mut tx = empty.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+
+    assert!(Engine.load("SecRuleEngine On\nSecRule UNKNOWN_MULTIPART_FILENAME \"@rx .*\" \"id:304203,phase:2,pass\"\n").is_err());
+}

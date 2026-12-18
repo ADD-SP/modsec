@@ -98,6 +98,14 @@ def bind_rust_receipt_bundle(rows: list[dict[str, Any]], bundle: dict[str, Any])
             load.get("result") != "success" or not isinstance(load.get("instance_id"), str) or
             not load["instance_id"]):
         raise ValueError("invalid Rust load input or successful load-instance receipt")
+    profile = load.get("profile_identity")
+    startup = load.get("startup_observations")
+    has_startup_receipt = profile is not None or startup is not None
+    if has_startup_receipt and (not isinstance(profile, dict) or profile != {"kind": "inline_rules", "input_hex": inp["input_hex"]} or
+            not isinstance(startup, list) or len(startup) != 2 or
+            startup[0] not in {"rule_engine_mode_setting=Explicit(On)", "rule_engine_mode_setting=Explicit(Off)", "rule_engine_mode_setting=Inherited"} or
+            startup[1] not in {"rule_engine_mode=On", "rule_engine_mode=Off", "rule_engine_mode=DetectionOnly"}):
+        raise ValueError("Rust receipt lacks measured profile identity or startup observations")
     by_ordinal = {}
     for tx in transactions:
         if (not isinstance(tx, dict) or type(tx.get("stage_ordinal")) is not int or
@@ -111,9 +119,14 @@ def bind_rust_receipt_bundle(rows: list[dict[str, Any]], bundle: dict[str, Any])
     output = []
     for row in rows:
         tx = by_ordinal[row["stage_ordinal"]]
-        output.append({**row, "rust_receipt": {"format": bundle["format"],
+        bound_row = {**row, "rust_receipt": {"format": bundle["format"],
             "load_input_hex": inp["input_hex"], "load_instance_id": load["instance_id"],
-            "transaction_id": tx["transaction_id"]}})
+            "transaction_id": tx["transaction_id"]}}
+        if has_startup_receipt:
+            bound_row.update(startup_observations=startup,
+                transaction_association={"load_instance": load["instance_id"],
+                    "profile_identity": profile, "startup_observations": startup})
+        output.append(bound_row)
     return output
 
 

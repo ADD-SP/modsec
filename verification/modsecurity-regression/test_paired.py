@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 import paired
+import execute
 from test_execute import fixture, record, BINARY, ROOT
 
 
@@ -24,13 +25,32 @@ class AdmissionTests(unittest.TestCase):
         case = fixture(['SecMarker FRUIT', 'SecRuleRemoveById 10 20-30',
                         'SecRule TX.fruit "@streq pear" "id:\'71\',phase:1,pass"'])
         case['request']['http_version'] = 1.1
-        self.assertIsNone(paired.eligibility(case, '1.10'))
-        for token in (None, '', '1.1\n', 'pear', '01.1'):
+        self.assertIsNone(paired.eligibility(case, '1.1'))
+        for token in (None, '', '1.1\n', 'pear', '01.1', '1.10'):
             self.assertIsNotNone(paired.eligibility(case, token))
         for rule in ('SecRuleRemoveById /tmp/fruit', 'SecMarker FRUIT exec:local',
                      'SecAction "id:1,ctl:requestBodyProcessor=XML"'):
             bad = copy.deepcopy(case); bad['rules'] = [rule]
-            self.assertIsNotNone(paired.eligibility(bad, '1.10'))
+            self.assertIsNotNone(paired.eligibility(bad, '1.1'))
+
+    def test_protocol_version_is_preserved_on_both_adapters(self):
+        case = fixture(['SecRuleEngine On',
+                        'SecRule REQUEST_PROTOCOL "@streq HTTP/1.0" "id:91,phase:1,pass,log,msg:\'v10\'"'])
+        case['request']['http_version'] = 1.1  # immutable source records store this as a JSON number
+        source = record(case)
+        source['request_http_version_token'] = '1.0'
+        prepared = execute.prepared_case(source)
+        prepared['request']['http_version'] = source['request_http_version_token']
+        native = paired.native_frame(prepared)
+        rust = execute.bridge.frame(prepared)
+        self.assertIn('312e30', native.splitlines())
+        self.assertIn('312e30', rust)
+        self.assertIsNone(paired.eligibility(source['metadata'], '1.0'))
+        # The exact lexical version is part of the staged evidence; no float
+        # formatting, defaulting, or unsupported version is accepted.
+        self.assertNotEqual(native, paired.native_frame({**prepared, 'request': {**prepared['request'], 'http_version': '1.1'}}))
+        for unsupported in (None, '1.1\n', 'HTTP/1.1'):
+            self.assertIsNotNone(paired.eligibility(source['metadata'], unsupported))
 
     def test_body_cstring_chunks_duplicate_headers_and_immutable_source(self):
         case = fixture(); case['request']['body']=['pear\0ignored', 'apple']; case['request']['headers']=[['Fruit','a'],['Fruit','b']]

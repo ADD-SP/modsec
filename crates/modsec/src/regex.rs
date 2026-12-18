@@ -32,6 +32,12 @@ impl StdError for RegexError {
     }
 }
 
+impl RegexError {
+    pub(crate) fn is_compile_error(&self) -> bool {
+        matches!(self.0.kind(), pcre2::ErrorKind::Compile)
+    }
+}
+
 /// An immutable compiled PCRE2 expression that can be reused on byte subjects.
 #[derive(Debug, Clone)]
 pub struct Regex {

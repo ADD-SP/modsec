@@ -547,6 +547,7 @@ fn multipart_whitespace_before_boundary_sets_strict_error_not_quoted_fact() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
+            "SecRule MULTIPART_BOUNDARY_WHITESPACE \"@streq 1\" \"id:209955,phase:2,deny,status:403\"\n",
             "SecRule MULTIPART_STRICT_ERROR \"@streq 1\" \"id:209954,phase:2,deny,status:403\"\n",
         ))
         .unwrap();
@@ -565,7 +566,7 @@ fn multipart_whitespace_before_boundary_sets_strict_error_not_quoted_fact() {
         tx.process_request_body().unwrap(),
         Outcome::Deny {
             status: 403,
-            rule_id: 209954
+            rule_id: 209955
         }
     );
     let mut quoted = rules.transaction(
@@ -578,6 +579,23 @@ fn multipart_whitespace_before_boundary_sets_strict_error_not_quoted_fact() {
     );
     quoted.process_request_headers().unwrap();
     assert_eq!(quoted.process_request_body().unwrap(), Outcome::Continue);
+
+    let mut quoted_boundary = rules.transaction(
+        Request::new("POST")
+            .with_headers(&[Header {
+                name: b"Content-Type",
+                value: b"multipart/form-data; boundary=\"0000\"",
+            }])
+            .with_request_body(body),
+    );
+    quoted_boundary.process_request_headers().unwrap();
+    assert_eq!(
+        quoted_boundary.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209954
+        }
+    );
 }
 
 #[test]

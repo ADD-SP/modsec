@@ -97,6 +97,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "MSC_PCRE_ERROR",
         "MSC_PCRE_LIMITS_EXCEEDED",
         "INBOUND_DATA_ERROR",
+        "OUTBOUND_DATA_ERROR",
         "REQBODY_ERROR",
         "URLENCODED_ERROR",
         "REQBODY_PROCESSOR_ERROR",
@@ -104,6 +105,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQBODY_PROCESSOR_ERROR_MSG",
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
+        "MULTIPART_FILENAME",
         "REQUEST_METHOD",
         "AUTH_TYPE",
         // v3.0.17 reports the release/build identifier as a scalar.
@@ -205,6 +207,7 @@ pub(crate) struct RequestVariableContext<'a> {
     pub(crate) pcre_error: bool,
     pub(crate) pcre_limits_exceeded: bool,
     pub(crate) inbound_data_error: Option<bool>,
+    pub(crate) outbound_data_error: Option<bool>,
     pub(crate) request_body_error: Option<bool>,
     pub(crate) urlencoded_error: bool,
     pub(crate) request_body_processor_error: Option<bool>,
@@ -270,6 +273,7 @@ impl RequestVariables {
                 pcre_error: false,
                 pcre_limits_exceeded: false,
                 inbound_data_error: None,
+                outbound_data_error: None,
                 request_body_error: Some(false),
                 urlencoded_error: crate::fields::query_urlencoded_error(request.uri(), b'&'),
                 request_body_processor_error: None,
@@ -477,6 +481,9 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"MULTIPART_NAME") {
                 return Some(multipart_name_values(request, Some(key)));
             }
+            if family.eq_ignore_ascii_case(b"MULTIPART_FILENAME") {
+                return Some(file_values(request, Some(key)));
+            }
             if family.eq_ignore_ascii_case(b"FILES") {
                 return Some(file_values(request, Some(key)));
             }
@@ -501,6 +508,11 @@ impl RequestVariables {
                 b"0"
             }),
             b"INBOUND_DATA_ERROR" => one(match context.inbound_data_error {
+                Some(true) => b"1",
+                Some(false) => b"0",
+                None => b"",
+            }),
+            b"OUTBOUND_DATA_ERROR" => one(match context.outbound_data_error {
                 Some(true) => b"1",
                 Some(false) => b"0",
                 None => b"",
@@ -541,9 +553,24 @@ impl RequestVariables {
             }]),
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
             b"MULTIPART_NAME" => Some(multipart_name_values(request, None)),
+            // Filenames are metadata attached to uploaded parts. Reuse the
+            // same borrowed, ordered view as FILES rather than inspecting or
+            // opening any host filesystem path.
+            b"MULTIPART_FILENAME" => Some(file_values(request, None)),
             b"MULTIPART_BOUNDARY_QUOTED" => request
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
+                .unwrap_or(None),
+            // v3.0.17 exposes whether the parsed boundary parameter's value
+            // began with whitespace. The parser's strict-error fact is set
+            // by either quoting or this whitespace; don't invent a value
+            // until multipart processing has actually populated these facts.
+            b"MULTIPART_BOUNDARY_WHITESPACE" => request
+                .multipart_strict_error()
+                .zip(request.multipart_boundary_quoted())
+                .map(|(strict_error, quoted)| {
+                    one(if strict_error && !quoted { b"1" } else { b"0" })
+                })
                 .unwrap_or(None),
             b"MULTIPART_UNMATCHED_BOUNDARY" => request
                 .multipart_unmatched_boundary()

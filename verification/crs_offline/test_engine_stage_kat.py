@@ -240,24 +240,37 @@ sys.exit(p.returncode)
             path = Path(directory) / "fruit.yaml"
             path.write_bytes(fixture_bytes)
             wire, _ = encode(rules, path, "fruit")
-            produced = subprocess.run([str(runner), "--stage"], input=wire,
+            produced = subprocess.run([str(runner), "--stage", "--retain-v1", "--load-receipts-v1"], input=wire,
                                       capture_output=True, check=False)
         self.assertEqual(produced.returncode, 0, produced.stderr.decode())
         import engine_stage
         assessment = engine_stage.assess_stage_output(case, produced.stdout)
         identity = {"path": "fruit.yaml", "sha256": digest, "ordinal": 0}
         observations = rust_observations(identity, assessment)
-        inventory = {"files": [{"path": "fruit.yaml", "sha256": digest, "tests": [{
+        from producer_conversion import bind_rust_receipt_bundle
+        import json
+        receipt_line = next(line for line in produced.stderr.decode().splitlines()
+                            if line.startswith("RUST_RECEIPTS_V1\t"))
+        receipt = json.loads(receipt_line.split("\t", 1)[1])
+        receipt["source_identity"] = identity
+        from producer_conversion import convert_rust
+        observations = bind_rust_receipt_bundle(convert_rust(produced.stdout.decode(), identity), receipt)
+        inventory = {"files": [{"path": "fruit.yaml", "sha256": digest,
+            "load_identity": {"rust": {"load_instance": "0",
+                "profile_identity": receipt["load_instances"][0]["profile_identity"]}}, "tests": [{
             "identity": {**identity}, "stages": [
-                {"ordinal": i, "identity": {**identity, "stage_ordinal": i},
+                 {"ordinal": i, "identity": {**identity, "stage_ordinal": i},
+                 "load_identity": {"rust": {"load_instance": "0",
+                     "profile_identity": receipt["load_instances"][0]["profile_identity"]}},
                  "expectation": {"log": case.stages[i].predictions["log"]}}
                 for i in range(2)]}]}]}
         report = paired_report(inventory, [], observations)
         self.assertEqual([row["rust"][0]["observation_status"] for row in report["rows"]],
                          ["complete", "complete"])
         self.assertEqual(report["rows"][0]["rust"][0]["actual_ordered_ids"], [73611])
-        self.assertEqual([a["disposition"] for a in report["rows"][0]["rust"][0]["assertions"]],
-                         ["passed", "passed"])
+        assertions = report["rows"][0]["rust"][0]["assertions"]
+        self.assertEqual([(a["predicate"], a["expected"], a["disposition"]) for a in assertions],
+                         [("expect_ids", [73611, 73611], "passed")])
         self.assertEqual(report["rows"][1]["rust"][0]["actual_ordered_ids"], [])
 
         # Mutate bytes emitted by the real producer, then parse and adapt that

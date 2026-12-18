@@ -49,6 +49,7 @@ pub struct TransactionState {
     pcre_limits_exceeded: bool,
     request_body_processor_error: Option<bool>,
     inbound_data_error: Option<bool>,
+    outbound_data_error: Option<bool>,
     urlencoded_error: bool,
     request_body_error: Option<bool>,
     // SecLang skip counts span phase boundaries within this transaction.
@@ -78,6 +79,7 @@ impl Default for TransactionState {
             pcre_limits_exceeded: false,
             request_body_processor_error: None,
             inbound_data_error: None,
+            outbound_data_error: None,
             urlencoded_error: false,
             request_body_error: None,
             skip_remaining: 0,
@@ -137,6 +139,14 @@ impl TransactionState {
 
     pub(crate) fn inbound_data_error(&self) -> Option<bool> {
         self.inbound_data_error
+    }
+
+    pub(crate) fn outbound_data_error(&self) -> Option<bool> {
+        self.outbound_data_error
+    }
+
+    pub(crate) fn set_outbound_data_error(&mut self, value: bool) {
+        self.outbound_data_error = Some(value);
     }
 
     pub(crate) fn record_urlencoded_error(&mut self, value: bool) {
