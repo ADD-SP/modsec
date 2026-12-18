@@ -92,3 +92,6 @@ mod memory_garden;
 mod immediate_deny_reason;
 #[path = "message_logging/operator_dispatch.rs"]
 mod operator_dispatch;
+
+#[path = "message_logging/secaction_numeric_boundary.rs"]
+mod secaction_numeric_boundary;

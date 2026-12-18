@@ -1,0 +1,10 @@
+load=1
+method=HEAD headers=Continue fruit=None
+retained=RuleMessage { rule_id: 252101, message: Some("peach"), logdata: Some("pear"), tags: ["plum"], version: Some("v1"), revision: Some("r1"), severity: Some(Notice), accuracy: Some(7), maturity: Some(3), audit_logging: None }
+record=252101 msg=Some("peach") data=Some("pear") accuracy=Some(7) maturity=Some(3)
+method=GET headers=Continue fruit=None
+retained=RuleMessage { rule_id: 252101, message: Some("peach"), logdata: Some("pear"), tags: ["plum"], version: Some("v1"), revision: Some("r1"), severity: Some(Notice), accuracy: Some(7), maturity: Some(3), audit_logging: None }
+record=252101 msg=Some("peach") data=Some("pear") accuracy=Some(7) maturity=Some(3)
+method=HEAD headers=Continue fruit=None
+retained=RuleMessage { rule_id: 252101, message: Some("peach"), logdata: Some("pear"), tags: ["plum"], version: Some("v1"), revision: Some("r1"), severity: Some(Notice), accuracy: Some(7), maturity: Some(3), audit_logging: None }
+record=252101 msg=Some("peach") data=Some("pear") accuracy=Some(7) maturity=Some(3)

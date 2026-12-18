@@ -4555,17 +4555,34 @@ impl Engine {
             } else {
                 physical_ending.as_deref()
             };
-            if let Ok(action) = statement::parse_action(text) {
-                // SecAction uses the same native action scanner as SecRule:
-                // a bare numeric metadata value is a free-text operand and,
-                // absent an apostrophe boundary, consumes all following
-                // action-looking bytes in the physical source. Keep the
-                // action-list lowering aligned with the conditional-rule
-                // path below rather than parsing that suffix as actions.
-                let mut action_text = action.actions.trim_matches('"').to_owned();
-                if let Some(end) = action_list::terminal_numeric_end(&action_text)
-                    && !action_text[end..].contains('\'')
+            // Both declarations use the same native free-text token. Resolve
+            // its boundary against physical source, not just this action list:
+            // later apostrophes terminate it; apostrophe-free following lines
+            // remain operand text and must not become executable statements.
+            let numeric_tail = |actions: &str, action_start: usize| {
+                let physical_suffix = |offset| {
+                    logical
+                        .map_span(offset..offset, &source_map)
+                        .ok()
+                        .and_then(|range| source.get(range.start.byte..))
+                };
+                if let Some(start) = action_list::bare_numeric_operand(actions)
+                    && physical_suffix(action_start + start)
+                        .is_some_and(action_list::numeric_apostrophe_boundary)
                 {
+                    return Err(LoadError::new(
+                        line,
+                        "unexpected apostrophe after an unquoted numeric metadata operand",
+                    ));
+                }
+                Ok(action_list::terminal_numeric_end(actions).filter(|end| {
+                    physical_suffix(action_start + end).is_some_and(|suffix| !suffix.contains('\''))
+                }))
+            };
+            if let Ok(action) = statement::parse_action(text) {
+                let mut action_text = action.actions.trim_matches('"').to_owned();
+                let numeric_tail = numeric_tail(&action_text, action.actions_span.start + 1)?;
+                if let Some(end) = numeric_tail {
                     action_text.truncate(end);
                 }
                 let recovered = resource_ending.and_then(|ending| {
@@ -4582,7 +4599,7 @@ impl Engine {
                     actions: recovered.unwrap_or(action_text),
                     line,
                 });
-                if resource_tail {
+                if numeric_tail.is_some() || resource_tail {
                     break;
                 }
                 continue;
@@ -4665,32 +4682,7 @@ impl Engine {
                     s.to_owned()
                 })
                 .unwrap_or_default();
-            // The released scanner's bare accuracy/maturity token consumes
-            // commas, outer double quotes and newlines up to an apostrophe or
-            // physical EOF. On the terminal apostrophe-free path, suffix log
-            // actions and later defaults are operand text, not declarations.
-            // Keep the existing quoted/nonterminal paths unchanged.
-            if let Some(start) = action_list::bare_numeric_operand(&actions) {
-                let offset = parsed.actions_span.start + 1 + start;
-                let suffix = logical
-                    .map_span(offset..offset, &source_map)
-                    .ok()
-                    .and_then(|range| source.get(range.start.byte..));
-                if suffix.is_some_and(action_list::numeric_apostrophe_boundary) {
-                    return Err(LoadError::new(
-                        line,
-                        "unexpected apostrophe after an unquoted numeric metadata operand",
-                    ));
-                }
-            }
-            let numeric_tail = action_list::terminal_numeric_end(&actions).filter(|end| {
-                let offset = parsed.actions_span.start + 1 + end;
-                logical
-                    .map_span(offset..offset, &source_map)
-                    .ok()
-                    .and_then(|range| source.get(range.start.byte..))
-                    .is_some_and(|suffix| !suffix.contains('\''))
-            });
+            let numeric_tail = numeric_tail(&actions, parsed.actions_span.start + 1)?;
             if let Some(end) = numeric_tail {
                 actions.truncate(end);
             }
