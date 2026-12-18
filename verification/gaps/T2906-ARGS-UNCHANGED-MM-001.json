@@ -22,6 +22,7 @@
   "paired_archive": "162112b0-1c50-43c8-a3a7-628eeb9258e4",
   "regression": "request_fields::value_transformation_rounds (151 matching snapshots; residuals retained separately)",
   "remaining": [
+    "Independent verifier reran paired current-head public-API/native harness at 5fbd1caff7e172f4381fcca225baa75dc8601849: 151/156 agree; case-045..049 remain divergent, so this record is not independently verified and remains open.",
     "Independent current-head review and \u00a76.4 evidence",
     "Independent merged-main verification before closure",
     "Five existing selected value multiMatch query/body visitation-order residuals preserved in ../value-transformation-rounds/residuals/",

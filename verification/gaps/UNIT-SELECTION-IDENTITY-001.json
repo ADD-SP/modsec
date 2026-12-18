@@ -39,6 +39,7 @@
     "Independent review and confirmation pending"
   ],
   "interpretation": "Missing original receipts alone do not block faithful adapted tests under section 5.2. No instrumentation requirement; no automatic Gap closure.",
+  "independent_current_main_rerun": {"sha":"5fbd1caff7e172f4381fcca225baa75dc8601849","command":"bash verification/unit-inventory/reproduce_selection.sh /tmp/unit-selection-3020","result":"13 original occurrences independently executed; paired actual agreement 13/13; original assertions passed 2 and failed 11; five crosswalk tests and two receipt tests passed.","limits":"Only screened phpArgsNames source; 4323 original occurrences lack execution receipts; not full suite or full transaction/log/state compatibility. Gap remains open/pending."},
   "T2909_cumulative_evidence": {
     "revision": "9c2c5b7684b448a0501754a34494d690abd76f69",
     "report": "verification/unit-replay/evidence/T2909/summary.json",

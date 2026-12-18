@@ -16,4 +16,5 @@
   "evidence": "../ordinary-directive/",
   "regression": "default_action_groups::implicit_transform_action",
   "independent_retest": "pending; do not close"
+  ,"independent_current_main_rerun": {"sha":"5fbd1caff7e172f4381fcca225baa75dc8601849","command":"bash verification/ordinary-directive/reproduce.sh","result":"Harness exited 0; native and Rust public API accepted tested minimal/variant fixtures. The original record-rules fixture still exposes unsupported whole TX collection on Rust; therefore full original behavior is not confirmed and gap remains pending.","environment":"/usr/local ModSecurity 3.0.17; local benign fixtures; locked Cargo invocation"}
 }
