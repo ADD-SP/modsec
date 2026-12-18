@@ -51,7 +51,7 @@ def assertions(expected, actual, side, pcre):
                 if value and not matched:
                     check['reason'] = 'original_predicate_absent_from_public_debug_stream'
             else:
-                check['subject_contract'] = 'upstream_CustomDebugLog' if key == 'debug_log' else 'upstream_server_callback_and_interventions' if key == 'error_log' else 'upstream_no_audit_destination'
+                check['subject_contract'] = 'upstream_CustomDebugLog' if key == 'debug_log' else 'upstream_server_callback_and_interventions' if key == 'error_log' else 'actual_audit_file_or_public_serializer' 
         elif key == 'audit_log' and not value:
             check.update(outcome='passed', reason='upstream_empty_audit_noop')
         else:
@@ -91,3 +91,35 @@ def compare_messages(native, rust):
     return ('same' if native['messages'] == ordinary else 'different',
             'public_effective_decision_and_full_record_phase_association',
             'same' if native.get('all_retained_messages', []) == classified else 'different')
+
+
+def compare_host_channels(native, rust):
+    """Compare byte-preserving public bodies/headers, never log wording or IDs.
+
+    Header ordering is unspecified by native AnchoredSetVariable; sort pairs,
+    retaining duplicate multiplicity and case. A missing Rust body is not empty.
+    Audit bytes remain raw: Rust serializer context is synthetic and therefore
+    cannot establish native audit equivalence. Predicate scores are separate.
+    """
+    if 'public_host_observations' not in native or 'public_host_observations' not in rust:
+        return {'coverage': 'unavailable'}
+    phases = ('request_headers', 'request_body', 'response_headers', 'response_body', 'logging')
+    result = {'body_headers': {}}
+    for phase in phases:
+        result['body_headers'][phase] = {}
+        for side in ('request', 'response'):
+            observations = []
+            for actual in (native, rust):
+                frames = actual['public_host_observations']
+                body = [f[3] for f in frames if f[:3] == ['host_body', phase, side]]
+                headers = sorted(f[3:] for f in frames if f[:3] == ['host_header', phase, side])
+                observations.append((body, headers))
+            n, r = observations
+            result['body_headers'][phase][side] = {
+                'body': 'held' if not n[0] or not r[0] else 'same' if n[0] == r[0] else 'different',
+                'headers': 'held' if not n[0] or not r[0] else 'same' if n[1] == r[1] else 'different',
+            }
+    result['audit'] = {'outcome': 'held', 'reason': 'native actual file versus Rust public serializer with synthetic context; no semantic normalization implemented', 'raw_equal': native.get('audit') == rust.get('audit')}
+    result['server_error'] = {'outcome': 'held', 'reason': 'native rendered callbacks/intervention logs retained; Rust structured deliveries retained, no equivalent server renderer'}
+    result['metadata_and_collections'] = {'outcome': 'held', 'reason': 'Rust full metadata/TX assignments retained; no equivalent native full projection implemented'}
+    return result

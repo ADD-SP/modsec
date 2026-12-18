@@ -12,12 +12,46 @@ struct DebugCapture(
     Arc<Mutex<String>>,
     Arc<Mutex<Vec<(u8, RuleMessage)>>>,
     Arc<Mutex<String>>,
+    Arc<Mutex<String>>,
+    bool,
 );
 impl Observer for DebugCapture {
     fn on_phase(&self, _: PhaseEvent) {}
     fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+        if self.5
+            && let Ok(mut host) = self.4.lock()
+        {
+            host.push_str(&format!(
+                "log_delivery\t{}\t{}\n",
+                event.phase,
+                encode(format!("{event:?}").as_bytes())
+            ));
+        }
         if let Ok(mut deliveries) = self.2.lock() {
             deliveries.push((event.phase, event.message.clone()));
+        }
+    }
+    fn on_tx_assignment(&self, event: modsec::TxAssignment<'_>) {
+        if self.5
+            && let Ok(mut host) = self.4.lock()
+        {
+            host.push_str(&format!(
+                "tx_assignment\t{}\t{}\t{}\t{}\n",
+                event.phase,
+                event.rule_id.map_or_else(String::new, |id| id.to_string()),
+                encode(event.name.as_bytes()),
+                encode(event.value)
+            ));
+        }
+    }
+    fn on_tx_deletion(&self, event: modsec::TxDeletion<'_>) {
+        if self.5
+            && let Ok(mut host) = self.4.lock()
+        {
+            host.push_str(&format!(
+                "tx_deletion\t{}\n",
+                encode(format!("{event:?}").as_bytes())
+            ));
         }
     }
     fn on_debug(&self, event: DebugObservation<'_>) {
@@ -89,7 +123,26 @@ fn process_with_contract(
     regression_host: bool,
     observation_contract: bool,
 ) -> String {
-    let capture = DebugCapture::default();
+    process_with_full_observations(
+        line,
+        capture_debug,
+        regression_host,
+        observation_contract,
+        false,
+    )
+}
+
+fn process_with_full_observations(
+    line: &str,
+    capture_debug: bool,
+    regression_host: bool,
+    observation_contract: bool,
+    full: bool,
+) -> String {
+    let capture = DebugCapture {
+        5: full,
+        ..DebugCapture::default()
+    };
     let result = (|| -> Result<String, ReplayError> {
         let mut it = line.split('\t');
         let rule_count: usize = it
@@ -366,6 +419,37 @@ fn process_with_contract(
                 }
                 ordinary_seen = tx.retained_messages().len();
             }
+            if full && let Ok(mut host) = capture.4.lock() {
+                for (side, body) in [
+                    ("request", tx.request_body()),
+                    ("response", tx.response_body()),
+                ] {
+                    host.push_str(&format!(
+                        "host_body\t{name}\t{side}\t{}\n",
+                        body.map_or_else(|| "-".to_owned(), encode)
+                    ));
+                }
+                for (side, headers) in [
+                    ("request", Some(tx.request_headers())),
+                    ("response", tx.response_headers()),
+                ] {
+                    if let Some(headers) = headers {
+                        for header in headers {
+                            host.push_str(&format!(
+                                "host_header\t{name}\t{side}\t{}\t{}\n",
+                                encode(header.name),
+                                encode(header.value)
+                            ));
+                        }
+                    }
+                }
+                for message in tx.retained_messages() {
+                    host.push_str(&format!(
+                        "retained_metadata\t{name}\t{}\n",
+                        encode(format!("{message:?}").as_bytes())
+                    ));
+                }
+            }
             if let Ok(ref outcome) = result {
                 match outcome {
                     Outcome::Deny { status, .. }
@@ -378,6 +462,43 @@ fn process_with_contract(
             if run_stage(name, result).is_err() {
                 failed = true;
                 break;
+            }
+        }
+        if full && let Ok(mut host) = capture.4.lock() {
+            let context = modsec::AuditTextContext {
+                transaction_id: "reg-observed-1",
+                boundary: "regboundary",
+                timestamp: "20261218-000000",
+            };
+            let audit = if ruleset.audit_log_format() == modsec::AuditLogFormat::Json {
+                tx.serialize_audit_json(context)
+            } else {
+                tx.serialize_audit_text_native(context)
+            };
+            // These are actual public serializer results, not reference text
+            // reconstructed from expected predicates. Context is explicitly synthetic.
+            host.push_str(
+                "audit_context\tsynthetic 20261218-000000; reg-observed-1; regboundary\n",
+            );
+            match audit {
+                Ok(bytes) => {
+                    host.push_str(&format!(
+                        "audit_candidate\t{}\n",
+                        encode(bytes.as_deref().unwrap_or_default())
+                    ));
+                    if ruleset.audit_destination().is_some() {
+                        host.push_str(&format!(
+                            "audit\t{}\n",
+                            encode(bytes.as_deref().unwrap_or_default())
+                        ));
+                    } else {
+                        host.push_str("audit\t\n");
+                    }
+                }
+                Err(error) => host.push_str(&format!(
+                    "audit_error\t{}\n",
+                    encode(error.to_string().as_bytes())
+                )),
             }
         }
         if failed {
@@ -433,7 +554,20 @@ fn process_with_contract(
                             if observation_contract {
                                 match capture.3.lock() {
                                     Ok(classes) => {
-                                        format!("{output}\t{}", encode(classes.as_bytes()))
+                                        let output =
+                                            format!("{output}\t{}", encode(classes.as_bytes()));
+                                        if full {
+                                            match capture.4.lock() {
+                                                Ok(host) => {
+                                                    format!("{output}\t{}", encode(host.as_bytes()))
+                                                }
+                                                Err(_) => {
+                                                    "frame_error\thost_capture_poisoned".to_owned()
+                                                }
+                                            }
+                                        } else {
+                                            output
+                                        }
                                     }
                                     Err(_) => {
                                         "frame_error\tclassification_capture_poisoned".to_owned()
@@ -488,8 +622,9 @@ fn parse_optional_hex(value: Option<&str>, field: &str) -> Result<Option<Vec<u8>
 /// Replay a line-oriented batch without sharing transaction state. Each input line
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
+    let full = std::env::args().any(|arg| arg == "--regression-full-observations");
     let observation_contract =
-        std::env::args().any(|arg| arg == "--regression-observation-contract");
+        full || std::env::args().any(|arg| arg == "--regression-observation-contract");
     let regression_host =
         observation_contract || std::env::args().any(|arg| arg == "--regression-host-feedback");
     let capture_debug =
@@ -499,7 +634,13 @@ fn main() {
             Ok(s) => println!(
                 "{}",
                 if capture_debug {
-                    process_with_contract(&s, true, regression_host, observation_contract)
+                    process_with_full_observations(
+                        &s,
+                        true,
+                        regression_host,
+                        observation_contract,
+                        full,
+                    )
                 } else {
                     process(&s)
                 }
