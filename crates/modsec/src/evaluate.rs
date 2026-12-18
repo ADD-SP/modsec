@@ -3753,13 +3753,30 @@ pub(super) fn request_headers(
                             MethodOperator::GeoLookup => state.lookup_geo(&tx_match.0)?,
                             MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
                             MethodOperator::String(op) => op.evaluate(&tx_match.0, &rhs),
-                            MethodOperator::Regex { regex, negated, .. } => {
-                                // Negation belongs to the condition, just as for
-                                // numeric and string operators below. Applying
-                                // the operator flag here and again to `yes`
-                                // inverted negated regex matches twice.
-                                let _ = negated;
-                                regex.is_match(&tx_match.0)?
+                            MethodOperator::Regex { regex, .. } => {
+                                let found = match_regex_operand(
+                                    operator,
+                                    regex,
+                                    parameter.as_bytes(),
+                                    &rhs,
+                                    &tx_match.0,
+                                    member_capture.then_some(&mut *state),
+                                )?;
+                                // Native publishes captures when the underlying regex
+                                // succeeds, even if condition negation rejects the rule.
+                                if member_capture && let Some(ranges) = &found {
+                                    for (index, range) in ranges.iter().enumerate() {
+                                        if let Some(range) = range {
+                                            state.set_bytes(
+                                                &index.to_string(),
+                                                tx_match.0[range.clone()].to_vec(),
+                                            )?;
+                                        }
+                                    }
+                                    captures = found.clone();
+                                    capture_subject = Some(tx_match.0.clone());
+                                }
+                                found.is_some()
                             }
                             _ => false,
                         };
@@ -6545,8 +6562,27 @@ pub(super) fn request_headers(
                                 });
                             }
                         }
-                        RuleAction::Redirect { path, status } => {
+                        RuleAction::Redirect {
+                            path,
+                            status,
+                            expand,
+                        } => {
                             if *mode == RuleEngineMode::On {
+                                let path = if *expand {
+                                    let expanded = state.expand_bytes_with_request(
+                                        path.as_bytes(),
+                                        None,
+                                        Some(request.method()),
+                                        Some(request),
+                                    )?;
+                                    String::from_utf8(expanded).map_err(|_| {
+                                        StateError::InvalidMacro(
+                                            "non-UTF-8 redirect destination".to_owned(),
+                                        )
+                                    })?
+                                } else {
+                                    path.clone()
+                                };
                                 if let Some(observer) = observer {
                                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
                                         || {
@@ -6555,7 +6591,7 @@ pub(super) fn request_headers(
                                                 phase,
                                                 rule_id: rule.id,
                                                 status: *status,
-                                                path,
+                                                path: &path,
                                             })
                                         },
                                     ));
