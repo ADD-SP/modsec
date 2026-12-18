@@ -1,0 +1,76 @@
+// Offline v3.0.17 public API client. Only admit inert inputs in paired.py.
+#include <modsecurity/modsecurity.h>
+#include <modsecurity/rules_set.h>
+#include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
+#include <modsecurity/debug_log.h>
+#include <cstdlib>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+std::string hex(const std::string &s) {
+    const char *digits = "0123456789abcdef";
+    std::string out;
+    for (unsigned char c : s) { out += digits[c >> 4]; out += digits[c & 15]; }
+    return out;
+}
+std::string unhex(const std::string &s) {
+    if (s.size() % 2) throw std::runtime_error("odd hex");
+    std::string out;
+    for (size_t i=0; i<s.size(); i+=2) {
+        auto digit=[](char c) { if(c>='0'&&c<='9') return c-'0'; if(c>='a'&&c<='f') return c-'a'+10; throw std::runtime_error("invalid hex"); };
+        out += static_cast<char>(digit(s[i])*16+digit(s[i+1]));
+    }
+    return out;
+}
+std::string field() { std::string s; if (!std::getline(std::cin,s)) throw std::runtime_error("truncated frame"); return s; }
+int count() { auto s=field(); size_t end; int n=std::stoi(s,&end); if(end!=s.size()||n<0||n>100000) throw std::runtime_error("count range"); return n; }
+class Debug final : public modsecurity::debug_log::DebugLog {
+ public:
+    std::string text;
+    int getDebugLogLevel() override { return 9; }
+    void write(int level, const std::string &message) override { text += "["+std::to_string(level)+"] "+message+"\n"; }
+    void write(int level, const std::string &id, const std::string &uri, const std::string &message) override { text += "["+id+"] ["+uri+"] ["+std::to_string(level)+"] "+message+"\n"; }
+};
+void server_log(void *data, const void *msg) { *static_cast<std::string *>(data) += std::string(static_cast<const char *>(msg))+"\n"; }
+int main() try {
+    int n=count(); std::string source; for(int i=0;i<n;++i) source+=unhex(field())+"\n";
+    auto method=unhex(field()), uri=unhex(field()), version=unhex(field());
+    auto client=unhex(field()); int client_port=count(); auto server=unhex(field()); int server_port=count();
+    using Headers=std::vector<std::pair<std::string,std::string>>;
+    auto headers=[] { Headers h; int n=count(); for(int i=0;i<n;++i) { auto k=unhex(field()); auto v=unhex(field()); h.emplace_back(k,v); } return h; };
+    auto request_headers=headers(); auto body=unhex(field()); auto response_headers=headers(); auto response_body=unhex(field()), protocol=unhex(field());
+    modsecurity::ModSecurity engine; engine.setConnectorInformation("ModSecurity-regression v0.0.1-alpha (ModSecurity regression test utility)"); engine.setServerLogCb(server_log);
+    auto *debug=new Debug; modsecurity::RulesSet rules(debug);
+    rules.load("SecDebugLogLevel 9");
+    int loaded=rules.load(source.c_str()); std::cout << "load\t" << loaded << "\t" << hex(rules.getParserError()) << "\n";
+    std::string logs;
+    if(loaded>=0) {
+        modsecurity::Transaction tx(&engine,&rules,&logs); int status=200;
+        auto action=[&](const char *phase,int returned,bool poll=true) {
+            modsecurity::ModSecurityIntervention it{}; it.status=200;
+            bool active=poll && tx.intervention(&it); if(active && it.status) status=it.status;
+            std::cout << "stage\t" << phase << "\t" << returned << "\t" << (active?it.status:0) << "\t" << hex(it.url?it.url:"") << "\n";
+            if(it.log) logs+=it.log;
+            free(it.url); free(it.log);
+        };
+        action("connection",tx.processConnection(client.c_str(),client_port,server.c_str(),server_port));
+        action("uri",tx.processURI(uri.c_str(),method.c_str(),version.c_str()));
+        for(auto &h:request_headers) tx.addRequestHeader(h.first.c_str(),h.second.c_str());
+        action("request_headers",tx.processRequestHeaders());
+        tx.appendRequestBody(reinterpret_cast<const unsigned char *>(body.data()),body.size());
+        action("request_body",tx.processRequestBody());
+        for(auto &h:response_headers) tx.addResponseHeader(h.first.c_str(),h.second.c_str());
+        action("response_headers",tx.processResponseHeaders(status,protocol));
+        tx.appendResponseBody(reinterpret_cast<const unsigned char *>(response_body.data()),response_body.size());
+        action("response_body",tx.processResponseBody());
+        action("logging",tx.processLogging(),false);
+        std::cout << "status\t" << status << "\n";
+        for(const auto &m:tx.m_rulesMessages) std::cout << "message\t" << m.getPhase() << ":" << m.m_rule.m_ruleId << "\n";
+    }
+    std::cout << "debug\t" << hex(debug->text) << "\nerror\t" << hex(logs) << "\n";
+    return 0;
+} catch(const std::exception &e) { std::cerr << e.what() << "\n"; return 2; }

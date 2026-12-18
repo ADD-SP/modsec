@@ -6,9 +6,14 @@ use modsec::{
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Debug, Default)]
-struct DebugCapture(Arc<Mutex<String>>);
+struct DebugCapture(Arc<Mutex<String>>, Arc<Mutex<String>>);
 impl Observer for DebugCapture {
     fn on_phase(&self, _: PhaseEvent) {}
+    fn on_message(&self, event: modsec::MessageObservation<'_>) {
+        if let Ok(mut text) = self.1.lock() {
+            text.push_str(&format!("{}:{}\n", event.phase, event.message.rule_id));
+        }
+    }
     fn on_debug(&self, event: DebugObservation<'_>) {
         if let Ok(mut text) = self.0.lock() {
             text.push_str(&format!("[{}] {}\n", event.level, event.event));
@@ -50,6 +55,10 @@ fn process(line: &str) -> String {
 }
 
 fn process_with_debug(line: &str, capture_debug: bool) -> String {
+    process_with_options(line, capture_debug, false)
+}
+
+fn process_with_options(line: &str, capture_debug: bool, regression_host: bool) -> String {
     let capture = DebugCapture::default();
     let result = (|| -> Result<String, ReplayError> {
         let mut it = line.split('\t');
@@ -154,22 +163,24 @@ fn process_with_debug(line: &str, capture_debug: bool) -> String {
         if let Some(value) = http_version.as_deref() {
             request = request.with_protocol(value);
         }
-        if body_present {
+        if body_present && !regression_host {
             request = request.with_request_body(&body);
         }
         if let Some(status) = status {
             if !(100..=999).contains(&status) {
                 return Err(ReplayError::Frame("invalid_response_status".to_owned()));
             }
-            request = request.with_response_status(status as u16);
+            if !regression_host {
+                request = request.with_response_status(status as u16);
+            }
         }
-        if let Some(protocol) = response_protocol.as_deref() {
+        if let Some(protocol) = response_protocol.as_deref().filter(|_| !regression_host) {
             request = request.with_response_protocol(protocol);
         }
-        if response_headers_count.is_some() {
+        if response_headers_count.is_some() && !regression_host {
             request = request.with_response_headers(&response_headers);
         }
-        if response_body_count.is_some() {
+        if response_body_count.is_some() && !regression_host {
             request = request.with_response_body(&response_body);
         }
         let ruleset = if capture_debug {
@@ -223,11 +234,66 @@ fn process_with_debug(line: &str, capture_debug: bool) -> String {
                 Err(())
             }
         };
-        let failed = run_stage("request_headers", tx.process_request_headers()).is_err()
-            || run_stage("request_body", tx.process_request_body()).is_err()
-            || run_stage("response_headers", tx.process_response_headers()).is_err()
-            || run_stage("response_body", tx.process_response_body()).is_err()
-            || run_stage("logging", tx.process_logging()).is_err();
+        let mut host_status = status.unwrap_or(200) as u16;
+        let mut failed = false;
+        for name in [
+            "request_headers",
+            "request_body",
+            "response_headers",
+            "response_body",
+            "logging",
+        ] {
+            if regression_host {
+                let attachment = if name == "request_body" && body_present {
+                    tx.set_request_body(&body).map_err(|e| e.to_string())
+                } else if name == "response_headers" {
+                    tx.attach_response_status(host_status)
+                        .map_err(|e| e.to_string())
+                        .and_then(|()| {
+                            if let Some(protocol) = response_protocol.as_deref() {
+                                tx.attach_response_protocol(protocol)
+                                    .map_err(|e| e.to_string())?;
+                            }
+                            if response_headers_count.is_some() {
+                                tx.attach_response_headers(&response_headers)
+                                    .map_err(|e| e.to_string())?;
+                            }
+                            Ok(())
+                        })
+                } else if name == "response_body" && response_body_count.is_some() {
+                    tx.attach_response_body(&response_body)
+                        .map_err(|e| e.to_string())
+                } else {
+                    Ok(())
+                };
+                if let Err(error) = attachment {
+                    drop(run_stage);
+                    failed_stage = Some(format!("{name}:host_attachment:{error}"));
+                    failed = true;
+                    break;
+                }
+            }
+            let result = match name {
+                "request_headers" => tx.process_request_headers(),
+                "request_body" => tx.process_request_body(),
+                "response_headers" => tx.process_response_headers(),
+                "response_body" => tx.process_response_body(),
+                _ => tx.process_logging(),
+            };
+            if let Ok(ref outcome) = result {
+                match outcome {
+                    Outcome::Deny { status, .. }
+                    | Outcome::Redirect { status, .. }
+                    | Outcome::RequestBodyRejected { status }
+                    | Outcome::ResponseBodyRejected { status } => host_status = *status,
+                    Outcome::Continue => {}
+                }
+            }
+            if run_stage(name, result).is_err() {
+                failed = true;
+                break;
+            }
+        }
         if failed {
             let failed = failed_stage.unwrap_or_else(|| "unknown_stage_error".to_owned());
             let completed = stages.join("|");
@@ -266,13 +332,30 @@ fn process_with_debug(line: &str, capture_debug: bool) -> String {
     };
     if capture_debug {
         match capture.0.lock() {
-            Ok(text) => format!(
-                "{output}\t{}",
-                text.as_bytes()
-                    .iter()
-                    .map(|b| format!("{b:02x}"))
-                    .collect::<String>()
-            ),
+            Ok(text) => {
+                let output = format!(
+                    "{output}\t{}",
+                    text.as_bytes()
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect::<String>()
+                );
+                if regression_host {
+                    match capture.1.lock() {
+                        Ok(messages) => format!(
+                            "{output}\t{}",
+                            messages
+                                .as_bytes()
+                                .iter()
+                                .map(|b| format!("{b:02x}"))
+                                .collect::<String>()
+                        ),
+                        Err(_) => "frame_error\tmessage_capture_poisoned\t\t".to_owned(),
+                    }
+                } else {
+                    output
+                }
+            }
             Err(_) => "frame_error\tdebug_capture_poisoned\t".to_owned(),
         }
     } else {
@@ -312,13 +395,15 @@ fn parse_optional_hex(value: Option<&str>, field: &str) -> Result<Option<Vec<u8>
 /// Replay a line-oriented batch without sharing transaction state. Each input line
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
-    let capture_debug = std::env::args().nth(1).as_deref() == Some("--debug-observations");
+    let regression_host = std::env::args().any(|arg| arg == "--regression-host-feedback");
+    let capture_debug =
+        regression_host || std::env::args().any(|arg| arg == "--debug-observations");
     for line in io::stdin().lock().lines() {
         match line {
             Ok(s) => println!(
                 "{}",
                 if capture_debug {
-                    process_with_debug(&s, true)
+                    process_with_options(&s, true, regression_host)
                 } else {
                     process(&s)
                 }
@@ -431,5 +516,19 @@ mod tests {
             process(&format!("{base}\t-1\tbad\t-1\t-1"))
                 .starts_with("frame_error\tinvalid_response_protocol")
         );
+    }
+    #[test]
+    fn regression_host_feedback_precedes_phase_three_and_keeps_legacy() {
+        let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:901,phase:1,deny,status:403\"\nSecRule RESPONSE_STATUS \"@streq 403\" \"id:902,phase:3,deny,status:418\"";
+        let input = frame(rules, "POST");
+        let output = super::process_with_options(&input, true, true);
+        assert!(
+            output.contains("response_headers=deny(status=418;rule_id=902)"),
+            "{output}"
+        );
+        assert_eq!(output.split('\t').count(), 4);
+        assert!(process(&input).contains("response_headers=continue"));
+        let independent = super::process_with_options(&frame(rules, "GET"), true, true);
+        assert!(independent.contains("accepted=true"), "{independent}");
     }
 }
