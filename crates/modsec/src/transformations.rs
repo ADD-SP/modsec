@@ -1874,6 +1874,33 @@ mod tests {
     }
 
     #[test]
+    fn base64_decode_nul_at_every_original_offset_and_arbitrary_suffix() {
+        let encoded = b"VGVzdENhc2U=";
+        for offset in 0..=encoded.len() {
+            let mut input = encoded.to_vec();
+            input.insert(offset, 0);
+            let expected = match offset {
+                0 => b"".as_slice(),
+                4 => b"Tes",
+                8 => b"TestCa",
+                12 => b"TestCase",
+                _ => input.as_slice(),
+            };
+            for value in [Cow::Borrowed(input.as_slice()), Cow::Owned(input.clone())] {
+                assert_eq!(base64_decode(value).as_ref(), expected, "offset {offset}");
+            }
+        }
+        for suffix in 0..=u8::MAX {
+            // Suffix contents never affect a valid prefix, including binary output.
+            let valid = [b'A', b'A', b'=', b'=', 0, suffix];
+            assert_eq!(base64_decode(Cow::Borrowed(&valid)).as_ref(), &[0]);
+            // Rejection must retain *all* bytes, not merely the inspected prefix.
+            let invalid = [b'!', 0, suffix];
+            assert_eq!(base64_decode(Cow::Borrowed(&invalid)).as_ref(), &invalid);
+        }
+    }
+
+    #[test]
     fn base64_decode_ordinary_fruit_layout_boundaries() {
         for (encoded, fruit) in [
             ("Zmln", "fig"),
