@@ -13,7 +13,10 @@ fn execute(fields: &[&str]) -> Result<String, &'static str> {
         return Err("field_count_or_capture");
     }
     let name = fields[1];
-    if !matches!(name, "rx" | "rxGlobal" | "verifyCC") {
+    if !matches!(
+        name,
+        "rx" | "rxGlobal" | "verifyCC" | "verifyssn" | "verifycpf" | "verifysvnr"
+    ) {
         return Err("unsupported_engine_bridge");
     }
     let input = crate::decode(fields[2])?;

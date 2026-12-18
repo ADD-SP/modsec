@@ -12,7 +12,9 @@ import replay
 from transformation_execution import json2bin
 
 ROOT = replay.ROOT
-SAFE = replay.SUPPORTED | {'verifyCC'}
+CHECKSUMS = {'verifyCC', 'verifyssn', 'verifycpf', 'verifysvnr'}
+CONSTRUCTORS = {'pm', 'rx', 'rxGlobal', 'validateByteRange', 'pmFromFile'}
+SAFE = replay.SUPPORTED | CHECKSUMS | {'pmFromFile'}
 # These original regex occurrences contain attack-language text rather than
 # ordinary functional data. Account for them without submitting to either side.
 NON_ORDINARY = {(f'operators/{name}.json', i) for name in ('rx', 'rxGlobal') for i in (8, 11, 12)}
@@ -87,12 +89,25 @@ def parse(result, side, correlation, inp, engine=False):
     return dict(initialized=initialized, matched=matched, captured_hex=captured, initialization_error_hex=error_hex)
 
 
+def local_resource(parameter):
+    """Authenticate an admitted original local resource before either execution."""
+    root = Path('/opt/modsecurity-3.0.17/test').resolve()
+    manifest = json.loads((Path(__file__).with_name('local-resources.json')).read_bytes())
+    if parameter not in manifest:
+        raise ValueError('resource_not_admitted')
+    path = (root / parameter).resolve()
+    if not path.is_relative_to(root) or digest(path.read_bytes()) != manifest[parameter]:
+        raise ValueError('resource_digest_mismatch')
+    return dict(path=parameter, sha256=manifest[parameter], root=str(root))
+
+
 def execute(meta, case, rust, native, call=invoke):
     identity = (meta['source'], meta['original_ordinal_zero_based'])
     row = dict(source=identity[0], position=identity[1], source_sha256=meta['source_sha256'], case=case,
                state='held', reason=None, effective_input_hex=None, effective_param_hex=None,
                native=None, rust=None, boolean_compatible=None, capture_compatible=None,
-               initialization_compatible=None, compatible=None,
+               initialization_compatible=None, compatible=None, resource=None,
+               initialization_scope='not_observed',
                re_groups='internal_metadata_not_read_or_asserted_by_upstream_unit_cc' if 're_groups' in case else 'not_declared')
     try:
         row['effective_input_hex'] = json2bin(case.get('input', '')).hex()
@@ -103,16 +118,25 @@ def execute(meta, case, rust, native, call=invoke):
         return row
     name = case['name']
     if name not in SAFE:
-        row['reason'] = ('held_no_file_initialization_context' if name == 'pmFromFile' else
-                         'held_no_component_api_or_safe_resource' if name == 'geoLookup' else
-                         'held_security_payload_or_unsupported_operator')
+        row['reason'] = ('held_no_component_api_or_safe_resource' if name == 'geoLookup' else
+                         'held_security_language_not_authorized' if name in ('detectSQLi', 'detectXSS') else
+                         'held_unsupported_operator')
         return row
     if identity in NON_ORDINARY or max(len(row['effective_input_hex']), len(row['effective_param_hex'])) > 16384:
         row['reason'] = 'held_outside_bounded_ordinary_policy'
         return row
+    if name == 'pmFromFile':
+        try:
+            row['resource'] = local_resource(bytes.fromhex(row['effective_param_hex']).decode('utf-8'))
+        except (ValueError, OSError, UnicodeError) as error:
+            row['reason'] = 'held_local_resource:' + str(error)
+            return row
     inp, param = row['effective_input_hex'], row['effective_param_hex']
     capture = str(int(bool(case.get('capture', 0))))
-    engine = name == 'verifyCC' or capture == '1'
+    engine = name in CHECKSUMS or capture == '1'
+    row['initialization_scope'] = ('public_engine_load' if engine else
+                                   'public_component_constructor' if name in CONSTRUCTORS or name == 'ipMatch' else
+                                   'not_applicable_stateless_public_component')
     if engine and (not case['param'] or any(x in case['param'] for x in ('"', '\n', '\r', '\0', '%{'))):
         row['reason'] = 'held_operand_not_representable_by_engine_bridge'
         return row
@@ -125,7 +149,8 @@ def execute(meta, case, rust, native, call=invoke):
         elif engine:
             request = f'paired-operator\t{name}\t{inp}\t{param}\t{capture}\n'.encode()
         else:
-            op = 'component-ipMatch' if name == 'ipMatch' else name
+            op = ('component-ipMatch' if name == 'ipMatch' else
+                  'initialized-' + name if name in CONSTRUCTORS else name)
             request = f'{op}\t{inp}\t{param}\n'.encode()
         result = call(argv, request)
         result.update(request_base64=base64.b64encode(request).decode(), boolean_assertion='held', capture_assertion='held')
@@ -137,7 +162,9 @@ def execute(meta, case, rust, native, call=invoke):
             result['capture_assertion'] = ('pass' if observation['captured_hex'] == expected_capture else 'fail') if capture == '1' or expected_capture else 'not_declared'
         except (ValueError, KeyError, UnicodeError) as error:
             result['adapter_error'] = str(error)
-            row.update(state='held', reason='adapter_or_initialization_error')
+            row.update(state='held', reason=('rust_public_constructor_rejected_no_post_error_component'
+                                            if side == 'rust' and name == 'validateByteRange'
+                                            else 'adapter_or_initialization_error'))
         row[side] = result
     if row['state'] == 'executed':
         a, b = (row[side]['observation'] for side in ('native', 'rust'))
@@ -151,6 +178,7 @@ def execute(meta, case, rust, native, call=invoke):
 def summary(rows):
     return dict(total=len(rows), states=dict(Counter(x['state'] for x in rows)),
                 reasons=dict(Counter(x['reason'] for x in rows if x['reason'])),
+                initialization_scopes=dict(Counter(x['initialization_scope'] for x in rows)),
                 compatible=sum(x['compatible'] is True for x in rows),
                 incompatible=sum(x['compatible'] is False for x in rows),
                 initialization_compared=sum(x['initialization_compatible'] is not None for x in rows),

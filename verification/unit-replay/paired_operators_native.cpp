@@ -60,9 +60,14 @@ int main() {
         const std::set<std::string> supported = {
             "beginsWith", "contains", "containsWord", "endsWith", "streq", "strmatch", "within",
             "eq", "ge", "gt", "le", "lt", "ipMatch", "pm", "noMatch", "unconditionalMatch",
-            "rx", "rxGlobal", "verifyCC", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding"
+            "rx", "rxGlobal", "verifyCC", "verifyssn", "verifycpf", "verifysvnr", "pmFromFile", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding"
         };
         if (kind == "op" && supported.count(name)) {
+            if (name == "pmFromFile" && (arg.empty() || arg[0] == '/' ||
+                arg.find("..") != std::string::npos || arg.find(':') != std::string::npos ||
+                arg.find_first_of(" \t\r\n") != std::string::npos)) {
+                std::cerr << "invalid local resource path\n"; return 2;
+            }
             std::unique_ptr<modsecurity::Actions> actions;
             if (capture == "1") {
                 actions = std::make_unique<modsecurity::Actions>();
@@ -79,7 +84,7 @@ int main() {
             }
             if (!op) { std::cout << prefix << "ERROR\tunknown operator\n"; continue; }
             std::string error;
-            const bool initialized = op->init("", &error);
+            const bool initialized = op->init(name == "pmFromFile" ? "/opt/modsecurity-3.0.17/test/unit-reference.conf" : "", &error);
             modsecurity::RuleWithActions rule{actions.release(), nullptr, "dummy.conf", -1};
             modsecurity::RuleMessage message{rule, transaction};
             const bool matched = op->evaluate(&transaction, &rule, value, message);

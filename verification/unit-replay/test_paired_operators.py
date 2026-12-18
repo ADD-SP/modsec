@@ -48,10 +48,22 @@ class PairedOperators(unittest.TestCase):
         meta = dict(source='operators/rx.json', original_ordinal_zero_based=8, source_sha256='kat')
         def forbidden(*args):
             self.fail('held input was executed')
-        for name in ('rx', 'detectSQLi', 'detectXSS', 'geoLookup', 'pmFromFile', 'verifyssn'):
+        for name in ('rx', 'detectSQLi', 'detectXSS', 'geoLookup', 'unknown'):
             row = pair.execute(meta, dict(name=name, input='ordinary', param='ordinary', ret=0), [], [], forbidden)
             self.assertEqual(row['state'], 'held')
             self.assertIsNone(row['compatible'])
+
+    def test_constructor_initialization_and_resource_faults(self):
+        self.assertTrue(pair.parse(result(b'initialized\t1\tobserved\t0\n'), 'rust', 'id', '')['initialized'])
+        for parameter in ('../outside', 'https://local', '/absolute', 'missing'):
+            with self.assertRaises(ValueError): pair.local_resource(parameter)
+        with patch.object(pair, 'digest', return_value='tampered'):
+            with self.assertRaises(ValueError):
+                pair.local_resource('test-cases/secrules-language-tests/operators/op/pmFromFile-01.dat')
+        for name in ('rx', 'rxGlobal', 'pm', 'validateByteRange'):
+            with self.subTest(name=name):
+                self.assertIn(name, pair.CONSTRUCTORS)
+        self.assertNotIn('streq', pair.CONSTRUCTORS)
 
     def test_original_bound_snapshot_and_tamper_controls(self):
         import build_source_snapshot
