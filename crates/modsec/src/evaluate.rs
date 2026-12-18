@@ -5912,16 +5912,16 @@ pub(super) fn request_headers(
                         action_index += 1;
                     }
                 }
-                // In v3.0.17 setvar runs in the independent-action pass before the
-                // runtime action list (which contains setenv). Preserve order within
-                // each class while ensuring setvar RHS macros see the pre-setenv ENV.
+                // Native setvar evaluation precedes setenv expansion. Keep custom
+                // actions interleaved with setvar in source order so TX reads observe
+                // the value effective at that action's point; defer only setenv.
                 let scheduled_actions =
                     schedule
                         .iter()
                         .copied()
-                        .filter(|(action, _, _, _)| matches!(action, RuleAction::SetVar { .. }))
+                        .filter(|(action, _, _, _)| !matches!(action, RuleAction::SetEnv { .. }))
                         .chain(schedule.iter().copied().filter(|(action, _, _, _)| {
-                            !matches!(action, RuleAction::SetVar { .. })
+                            matches!(action, RuleAction::SetEnv { .. })
                         }));
                 for (action, replay_context, candidate_index, phase_default) in scheduled_actions {
                     if phase_default && execute_count_rounds && round_index + 1 != count_round_len {
