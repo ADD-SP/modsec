@@ -930,6 +930,7 @@ pub(super) fn compile(
                     delivery_log: false,
                     message: None,
                     action_update_message: None,
+                    canceled_update_redirect: false,
                     logdata: None,
                     assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
@@ -1948,6 +1949,7 @@ pub(super) fn compile(
                     delivery_log: delivery_log_override.unwrap_or(log),
                     message,
                     action_update_message: None,
+                    canceled_update_redirect: false,
                     logdata,
                     assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
@@ -3734,9 +3736,24 @@ pub(super) fn compile(
                 };
                 // multiMatch has explicit round evaluators for request-variable
                 // candidates and ordinary scalar TX values. Other condition
-                // families (including IP and TX collection/count forms) remain
+                // families (including IP and TX collection forms) remain
                 // unsupported and are rejected rather than silently ignored.
+                let standalone_tx_count_rounds = !chain
+                    && parent.is_none()
+                    && !effective_deny
+                    && redirect_path.is_none()
+                    && matches!(
+                        &condition,
+                        RuleCondition::TxCount {
+                            operator: MethodOperator::Numeric(_)
+                                | MethodOperator::String(_)
+                                | MethodOperator::Regex { negated: false, .. },
+                            negated: false,
+                            ..
+                        }
+                    );
                 if multi_match
+                    && !standalone_tx_count_rounds
                     && !matches!(
                         condition,
                         RuleCondition::RequestVariables { .. } | RuleCondition::TxValue { .. }
@@ -3746,7 +3763,7 @@ pub(super) fn compile(
                 {
                     return Err(LoadError::new(
                         line,
-                        "multiMatch is supported only for request-variable and scalar TX conditions, plus ARGS_GET/ARGS_POST count conditions",
+                        "multiMatch is supported only for request-variable and scalar TX conditions, plus ARGS_GET/ARGS_POST counts and standalone positive non-disruptive TX counts",
                     ));
                 }
                 if effective_deny && redirect_path.is_some() {
@@ -3822,6 +3839,7 @@ pub(super) fn compile(
                         })
                     }),
                     action_update_message: None,
+                    canceled_update_redirect: false,
                     logdata,
                     assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
@@ -3941,13 +3959,18 @@ pub(super) fn compile(
             // Pass clears a pending intervention, but not an earlier allow scope.
             let mut allow = None;
             let mut redirect = None;
+            let mut saw_redirect = false;
             for action in flow {
                 match action {
                     ActionUpdateFlow::Allow(scope) => allow = Some(scope),
                     ActionUpdateFlow::Pass => redirect = None,
-                    ActionUpdateFlow::Redirect(path) => redirect = Some(path),
+                    ActionUpdateFlow::Redirect(path) => {
+                        saw_redirect = true;
+                        redirect = Some(path);
+                    }
                 }
             }
+            rule.canceled_update_redirect = saw_redirect && redirect.is_none();
             rule.actions.retain(|action| {
                 !matches!(
                     action,

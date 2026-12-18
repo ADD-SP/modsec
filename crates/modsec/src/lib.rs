@@ -1817,6 +1817,8 @@ struct Rule {
     message: Option<String>,
     /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
     action_update_message: Option<String>,
+    /// An update redirect ran before a later pass cleared only the intervention.
+    canceled_update_redirect: bool,
     logdata: Option<String>,
     assignment_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
     logdata_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
@@ -5695,8 +5697,14 @@ pub struct RuleMessageVisibility {
 /// Effective action attribution for a retained rule message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RuleMessageDecision {
+    /// A non-disruptive retained match.
     Ordinary,
+    /// A match with an effective deny intervention.
     Deny,
+    /// A redirect update marked the message disruptive before a later pass
+    /// canceled the intervention. No status or redirect is requested. Native
+    /// retains this message but does not deliver it to the server-log callback.
+    CanceledRedirect,
 }
 
 /// Reported source location of the declaration associated with a rule message.
@@ -6308,6 +6316,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     },
                 )
             })
+    }
+
+    /// Whether a retained occurrence was marked disruptive by a runtime action.
+    ///
+    /// The index is into [`Self::retained_messages`], not [`Self::messages`].
+    /// A later `pass` update can cancel an intervention without clearing this
+    /// marker. It does not imply a current intervention or server-log delivery.
+    /// Returns `None` for an out-of-range index.
+    pub fn retained_message_is_disruptive(&self, index: usize) -> Option<bool> {
+        self.state
+            .audit_message_facts
+            .get(index)
+            .map(|facts| facts.disruptive)
     }
 
     /// Ordered ordinary records saved for the native-compatible host channels.

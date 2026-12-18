@@ -14,7 +14,7 @@ from pathlib import Path
 
 from reader import Held, PREFIX, ingest, mapping
 
-VERSION = 'crs-local-wire-binding/1'
+VERSION = 'crs-local-wire-binding/2'
 DIRECT = {'method': 'method', 'uri': 'uri', 'version': 'protocol',
           'data': 'body', 'dest_addr': 'server_addr', 'port': 'server_port'}
 SUPPORTED = set(DIRECT) | {'headers'}
@@ -47,6 +47,35 @@ def project(stage):
         pairs = mapping(fields['headers'], 'headers')
         result['headers'] = [[ascii_scalar({'kind': 'scalar', 'tag': PREFIX + 'str', 'value': k}, 'header name'),
                               ascii_scalar(v, 'header value')] for k, v in pairs.items()]
+    return result
+
+
+def field_provenance(stage):
+    """Describe declarations before projection, including held/null/empty fields.
+
+    Spans refer to the retained original YAML, not HTTP serialization. A declared
+    value is not proof of effective harness bytes. No defaults are inferred.
+    """
+    fields = mapping(stage['input'], 'input')
+    result = {}
+    for source in sorted(SUPPORTED):
+        target = DIRECT.get(source, source)
+        node = fields.get(source)
+        row = {'source_field': source, 'presence': 'absent',
+               'upstream_serialization': 'held'}
+        if node is not None:
+            row.update(presence='present', tag=node['tag'], kind=node['kind'],
+                       span=copy.deepcopy(node['span']))
+            if node['kind'] == 'scalar':
+                row['scalar_state'] = ('null' if node['tag'] == PREFIX + 'null'
+                                       else 'empty' if node['value'] == '' else 'nonempty')
+        result[target] = row
+    # No source input field in this adapter supplies connection source or an
+    # upstream response. Explicit local bindings must supply these independently.
+    for target in ('remote_addr', 'remote_port', 'response_status',
+                   'response_protocol', 'response_headers', 'response_body'):
+        result[target] = {'presence': 'not_declared_by_input_schema',
+                          'upstream_serialization': 'held'}
     return result
 
 
@@ -94,6 +123,7 @@ def bind(record, bindings, validate):
                 unknown = root_unknown | test_unknown | stage_unknown
                 if unknown:
                     raise Held('unsupported source control metadata: ' + ', '.join(sorted(unknown)))
+                row['field_provenance'] = field_provenance(stage)
                 projection = project(stage)
                 row['declared_projection'] = projection
                 key = json.dumps(stage['identity'], sort_keys=True)
@@ -113,6 +143,10 @@ def bind(record, bindings, validate):
                                              'evaluation': 'held'}}
                 validate(explicit)
                 row['local_materialization_evidence'] = binding['evidence']
+                for field, provenance in row['field_provenance'].items():
+                    provenance['local_value_origin'] = ('declared_projection' if field in projection
+                                                        else 'explicit_local_binding')
+                row['wire_serialization'] = 'not_reconstructed_public_api_inputs_only'
                 pending.append(explicit)
                 row['local_dispatch'] = 'ready'
             except ValueError as error:
