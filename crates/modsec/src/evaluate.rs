@@ -7660,8 +7660,8 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
-                phase_default_actions: 0..0,
                 xml_namespaces: Default::default(),
+                phase_default_actions: 0..0,
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7706,8 +7706,8 @@ mod tests {
                 message_origin: None,
             },
             Rule {
-                phase_default_actions: 0..0,
                 xml_namespaces: Default::default(),
+                phase_default_actions: 0..0,
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7752,8 +7752,8 @@ mod tests {
                 message_origin: None,
             },
             Rule {
-                phase_default_actions: 0..0,
                 xml_namespaces: Default::default(),
+                phase_default_actions: 0..0,
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7935,8 +7935,8 @@ mod tests {
     #[test]
     fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
         let make = |id, actions| Rule {
-            phase_default_actions: 0..0,
             xml_namespaces: Default::default(),
+            phase_default_actions: 0..0,
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
                 custom_exclusions: vec![Vec::new()],

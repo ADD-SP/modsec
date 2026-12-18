@@ -2852,11 +2852,7 @@ pub(super) fn compile(
                         })?;
                         let prefix = prefix.trim();
                         let uri = strip_matching_action_quotes(uri.trim());
-                        if prefix.is_empty()
-                            || uri.is_empty()
-                            || !uri.starts_with("http://")
-                            || prefix.contains(char::is_whitespace)
-                        {
+                        if prefix.is_empty() || uri.is_empty() || !uri.starts_with("http://") {
                             return Err(LoadError::new(
                                 line,
                                 "xmlns requires non-empty prefix and http:// URI",

@@ -1902,6 +1902,7 @@ pub(crate) type RuleIdRemoval = (Vec<u32>, Vec<(u32, u32)>);
 /// One immutable executable rule, retaining metadata and ordered semantics.
 #[derive(Debug, Clone)]
 struct Rule {
+    /// Namespace bindings declared by this rule's `xmlns` actions.
     xml_namespaces: std::collections::BTreeMap<String, String>,
     /// Phase-default actions run once after candidate-local declared assignments.
     phase_default_actions: std::ops::Range<usize>,
