@@ -5,7 +5,7 @@
 - Discovery revision: 789a3bab1fcbd8ccd76cfa7d60cbcd0eb8f50596 (T-2713).
 - Reproduced baseline: clean bf61480a6a58eea5d512fc8faf834f632f78112b.
 - Integrated baseline: 4bff7b2dfb254bfbd2fd28c54f1949606c565c62.
-- Task: T-2724. PR: pending publication.
+- Task: T-2724. PR: [#1314](https://github.com/ADD-SP/modsec/pull/1314).
 - Scope: ordinary positive phase-one query-only combined ARGS name patterns
   with appended target selectors. No chain/multiMatch/body compatibility claim.
 - Counterexample: inputs/ARGS-1-literal.conf and /f?birch_a=bronze in
