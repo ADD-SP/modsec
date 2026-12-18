@@ -1,0 +1,46 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.43s
+     Running tests/chained_rules.rs (target/debug/build/modsec/2c546db61566a6d5/out/chained_rules-2c546db61566a6d5)
+
+running 4 tests
+test member_status::fully_matched_status_only_member_contributes_437 ... ok
+matched: Deny { status: 437, rule_id: 9701 }
+matched: Deny { status: 437, rule_id: 9701 }
+test member_status::invalid_continuation_status_and_disruption_remain_errors ... ok
+member-miss: Continue
+member-miss: Continue
+starter-miss: Continue
+starter-miss: Continue
+test member_status::unmatched_status_only_member_has_no_effect ... ok
+starter-wins: Deny { status: 451, rule_id: 9701 }
+starter-wins: Deny { status: 451, rule_id: 9701 }
+nearest-ancestor-wins: Deny { status: 438, rule_id: 9701 }
+nearest-ancestor-wins: Deny { status: 438, rule_id: 9701 }
+empty-interior: Deny { status: 437, rule_id: 9701 }
+empty-interior: Deny { status: 437, rule_id: 9701 }
+failed-suffix: Continue
+failed-suffix: Continue
+pass-does-not-deny: Continue
+pass-does-not-deny: Continue
+no-member-status: Deny { status: 403, rule_id: 9701 }
+no-member-status: Deny { status: 403, rule_id: 9701 }
+status-200: Deny { status: 403, rule_id: 9701 }
+status-200: Deny { status: 403, rule_id: 9701 }
+status-100: Deny { status: 100, rule_id: 9701 }
+status-100: Deny { status: 100, rule_id: 9701 }
+status-599: Deny { status: 599, rule_id: 9701 }
+status-599: Deny { status: 599, rule_id: 9701 }
+default-without-status: Deny { status: 437, rule_id: 9701 }
+default-without-status: Deny { status: 437, rule_id: 9701 }
+default-status-wins: Deny { status: 409, rule_id: 9701 }
+default-status-wins: Deny { status: 409, rule_id: 9701 }
+explicit-starter-beats-default: Deny { status: 451, rule_id: 9701 }
+explicit-starter-beats-default: Deny { status: 451, rule_id: 9701 }
+block-default-deny: Deny { status: 437, rule_id: 9701 }
+block-default-deny: Deny { status: 437, rule_id: 9701 }
+test member_status::status_ordering_defaults_and_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 0.01s
+

@@ -1,0 +1,98 @@
+[
+  {
+    "name": "matched",
+    "expected_status": 437,
+    "stdout": "load=1 error=\nstatus=437 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "member-miss",
+    "expected_status": 200,
+    "stdout": "load=1 error=\nstatus=200 disruptive=0\n",
+    "stderr": ""
+  },
+  {
+    "name": "starter-miss",
+    "expected_status": 200,
+    "stdout": "load=1 error=\nstatus=200 disruptive=0\n",
+    "stderr": ""
+  },
+  {
+    "name": "starter-wins",
+    "expected_status": 451,
+    "stdout": "load=1 error=\nstatus=451 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "nearest-ancestor-wins",
+    "expected_status": 438,
+    "stdout": "load=1 error=\nstatus=438 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "empty-interior",
+    "expected_status": 437,
+    "stdout": "load=1 error=\nstatus=437 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "failed-suffix",
+    "expected_status": 200,
+    "stdout": "load=1 error=\nstatus=200 disruptive=0\n",
+    "stderr": ""
+  },
+  {
+    "name": "pass-does-not-deny",
+    "expected_status": 200,
+    "stdout": "load=1 error=\nstatus=200 disruptive=0\n",
+    "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"9701\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/match-this\"] [unique_id \"179759978483.943998\"] [ref \"v0,3v0,3\"] [hostname \"127.0.0.1\"] [uri \"/match-this\"] [unique_id \"179759978483.943998\"]\n"
+  },
+  {
+    "name": "no-member-status",
+    "expected_status": 403,
+    "stdout": "load=1 error=\nstatus=403 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "status-200",
+    "expected_status": 403,
+    "stdout": "load=1 error=\nstatus=403 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "status-100",
+    "expected_status": 100,
+    "stdout": "load=1 error=\nstatus=100 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "status-599",
+    "expected_status": 599,
+    "stdout": "load=1 error=\nstatus=599 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "default-without-status",
+    "expected_status": 437,
+    "stdout": "load=1 error=\nstatus=437 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "default-status-wins",
+    "expected_status": 409,
+    "stdout": "load=1 error=\nstatus=409 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "explicit-starter-beats-default",
+    "expected_status": 451,
+    "stdout": "load=1 error=\nstatus=451 disruptive=1\n",
+    "stderr": ""
+  },
+  {
+    "name": "block-default-deny",
+    "expected_status": 437,
+    "stdout": "load=1 error=\nstatus=437 disruptive=1\n",
+    "stderr": ""
+  }
+]
