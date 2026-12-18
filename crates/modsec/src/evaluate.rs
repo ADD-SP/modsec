@@ -33,6 +33,52 @@ fn bare_name_context_indices(contexts: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
     groups.into_iter().flatten().collect()
 }
 
+// Name collections rank successful contexts by the complete source dictionary.
+// An earlier spelling that fails the operator still anchors its caseless group.
+// Keep physical indices intact so captures and plural metadata retain provenance.
+// Literal lookups and GET-name patterns have separate native traversal semantics.
+fn argument_name_context_indices(
+    contexts: &[(Vec<u8>, Vec<u8>)],
+    request: &Request<'_>,
+    selector: &str,
+) -> Vec<usize> {
+    let (family, key) = selector.split_once(':').unwrap_or((selector, ""));
+    let pattern = key.starts_with('/') && key.ends_with('/');
+    let combined = family.eq_ignore_ascii_case("ARGS_NAMES");
+    let query = family.eq_ignore_ascii_case("ARGS_GET_NAMES");
+    let form = family.eq_ignore_ascii_case("ARGS_POST_NAMES");
+    if !(combined || query || form) || (!key.is_empty() && (!pattern || query)) {
+        return bare_name_context_indices(contexts);
+    }
+    let sources = if combined {
+        request.combined_argument_slices()
+    } else if query {
+        vec![request.query_arguments().unwrap_or(&[])]
+    } else {
+        vec![request.form_arguments().unwrap_or(&[])]
+    };
+    let mut ranks = std::collections::BTreeMap::new();
+    for argument in sources.into_iter().flatten() {
+        let rank = ranks.len();
+        ranks
+            .entry(argument.name.to_ascii_lowercase())
+            .or_insert(rank);
+    }
+    let mut indices: Vec<_> = (0..contexts.len()).collect();
+    indices.sort_by_cached_key(|index| {
+        let name = &contexts[*index].1;
+        let member = name
+            .iter()
+            .position(|byte| *byte == b':')
+            .map_or(name.as_slice(), |colon| &name[colon + 1..]);
+        ranks
+            .get(&member.to_ascii_lowercase())
+            .copied()
+            .unwrap_or(usize::MAX)
+    });
+    indices
+}
+
 // Bare query values traverse first-seen case-insensitive source-name groups.
 // Build ranks from every source field, not just successful candidates: an early
 // nonmatch still establishes its group's position. Sort indices only so capture
@@ -2999,10 +3045,16 @@ pub(super) fn request_headers(
                             // occurrence vector in traversal order: it is also
                             // the provenance for MATCHED_VARS(_NAMES) and plural
                             // metadata projection below.
-                            if let Some(index) = bare_name_context_indices(&leaf_matched_contexts)
-                                .last()
-                                .copied()
-                            {
+                            let indices = if is_chain {
+                                bare_name_context_indices(&leaf_matched_contexts)
+                            } else {
+                                argument_name_context_indices(
+                                    &leaf_matched_contexts,
+                                    request,
+                                    &selectors[0],
+                                )
+                            };
+                            if let Some(index) = indices.last().copied() {
                                 matched_context = Some(leaf_matched_contexts[index].clone());
                                 if (standalone_argument_name_pattern
                                     || standalone_form_value_pattern)
@@ -5156,7 +5208,26 @@ pub(super) fn request_headers(
                             || ordinary_pattern_query_effects
                             || form_value_pattern_effects
                         {
-                            candidate_contexts = bare_name_context_indices(matched_values)
+                            let indices = if !is_chain
+                                && !rule.multi_match
+                                && (bare_named_argument_effects || pattern_named_argument_effects)
+                            {
+                                // These flags require exactly one RequestVariables selector.
+                                if let RuleCondition::RequestVariables { selectors, .. } =
+                                    &rule.condition
+                                {
+                                    argument_name_context_indices(
+                                        matched_values,
+                                        request,
+                                        &selectors[0],
+                                    )
+                                } else {
+                                    bare_name_context_indices(matched_values)
+                                }
+                            } else {
+                                bare_name_context_indices(matched_values)
+                            };
+                            candidate_contexts = indices
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
                                 .collect();
@@ -7338,6 +7409,62 @@ mod tests {
 #[cfg(test)]
 mod bare_name_context_tests {
     use super::bare_name_context_indices;
+
+    #[test]
+    fn source_ranks_include_nonmatches_and_keep_equal_rank_indices_stable() {
+        use crate::{Argument, Request};
+        let query =
+            [b"Nectarine".as_slice(), b"nashi", b"nectarine", b"\xff"].map(|name| Argument {
+                name,
+                value: b"fruit",
+            });
+        let form = [Argument {
+            name: b"nashi",
+            value: b"fig",
+        }];
+        let request = Request::new("GET").with_argument_sources(Some(&query), Some(&form));
+        let contexts = [
+            b"ARGS_NAMES:nashi".as_slice(),
+            b"ARGS_NAMES:nectarine",
+            b"ARGS_NAMES:nashi",
+        ]
+        .map(|name| (b"fruit".to_vec(), name.to_vec()));
+        assert_eq!(
+            super::argument_name_context_indices(&contexts, &request, "ARGS_NAMES"),
+            [1, 0, 2]
+        );
+        assert_eq!(
+            super::argument_name_context_indices(&contexts, &request, "args_get_names"),
+            [1, 0, 2]
+        );
+        assert_eq!(
+            super::argument_name_context_indices(&contexts, &request, "ARGS_POST_NAMES"),
+            [0, 2, 1]
+        );
+        assert_eq!(
+            super::argument_name_context_indices(&contexts, &request, "ARGS_NAMES:/^n/"),
+            [1, 0, 2]
+        );
+        // Separate selector classes retain their successful-context grouping.
+        for selector in [
+            "ARGS_NAMES:nectarine",
+            "ARGS_GET_NAMES:/^n/",
+            "ARGS_GET",
+            "MULTIPART_NAME",
+        ] {
+            assert_eq!(
+                super::argument_name_context_indices(&contexts, &request, selector),
+                [0, 2, 1]
+            );
+        }
+        let bytes = [(b"\xff".to_vec(), b"ARGS_NAMES:\xff".to_vec())];
+        assert_eq!(
+            super::argument_name_context_indices(&bytes, &request, "ARGS_NAMES"),
+            [0]
+        );
+        assert!(super::argument_name_context_indices(&[], &request, "ARGS_NAMES").is_empty());
+        assert_eq!(contexts[1].1, b"ARGS_NAMES:nectarine");
+    }
 
     #[test]
     fn grouping_preserves_every_physical_index_and_byte_spelling() {
