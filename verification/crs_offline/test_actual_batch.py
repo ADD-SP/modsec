@@ -10,9 +10,14 @@ class ActualBatchTests(unittest.TestCase):
   self.manifest.write_text(json.dumps({'files':[{'path':'local.yaml','status':'parsed','sha256':'a'*64,'tests':[{'ordinal':0,'test_id':'benign','identity':{'path':'local.yaml','ordinal':0,'sha256':'a'*64},'stages':[{},{}]}]}]}))
  def tearDown(self): self.tmp.cleanup()
  def test_positive_complete_kat_and_benign_stage(self):
+  def observed(compatibility, stage):
+   return {'evidence_complete':True,'compatibility':compatibility,
+    'identity':{'path':'local.yaml','sha256':'a'*64,'ordinal':0,'stage_ordinal':stage},
+    'original_assertions':{side:{'predicates':[{'predicate':'log.expect_id','result':result}]}
+     for side,result in [('rust','fail'),('native','pass')]}}
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
-   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[{'evidence_complete':True,'compatibility':'compatible'},{'evidence_complete':True,'compatibility':'disagreement'}]}))
+   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[observed('compatible',0),observed('disagreement',1)]}))
    return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
   with patch.object(actual_batch.subprocess,'run',invoke):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('rust'),Path('native'),Path('stage'),self.profile)
@@ -39,6 +44,16 @@ class ActualBatchTests(unittest.TestCase):
   with patch.object(actual_batch.subprocess,'run',wrong):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'wrong',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertIn('identity',r['rows'][0]['failure'])
+ def test_complete_flag_without_attributable_assertions_is_rejected(self):
+  def invoke(cmd,**kw):
+   dest=Path(cmd[6]); dest.mkdir(parents=True)
+   row={'evidence_complete':True,'compatibility':'compatible','identity':{'path':'other','sha256':'a'*64,'ordinal':0,'stage_ordinal':0},'original_assertions':{}}
+   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[row,row]}
+   (dest/'original-stage-pair.json').write_text(json.dumps(report))
+   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
+  with patch.object(actual_batch.subprocess,'run',invoke):
+   r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'badassert',Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(r['status'],'incomplete')
  def test_bound(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'o',Path('r'),Path('n'),Path('s'),self.profile,limit=0)
 if __name__=='__main__': unittest.main()

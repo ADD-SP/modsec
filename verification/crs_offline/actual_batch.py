@@ -39,10 +39,25 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         # A held report is valid evidence of an attempted stage, even when the
         # runner exits zero. Never collapse that state into a successful batch.
         stage_rows=report.get('observations',[]) if isinstance(report,dict) else []
+        def attributable_assertions(row: Any, index: int) -> bool:
+            if not isinstance(row, dict): return False
+            ident=row.get('identity', {})
+            if (ident.get('path') != path or ident.get('sha256') != matches[0].get('sha256')
+                    or ident.get('ordinal') != ordinal or ident.get('stage_ordinal') != index): return False
+            sides=row.get('original_assertions')
+            if not isinstance(sides, dict) or set(sides) != {'rust','native'}: return False
+            for side in sides.values():
+                predicates=side.get('predicates') if isinstance(side,dict) else None
+                if (not isinstance(predicates,list) or not predicates
+                        or any(not isinstance(p,dict) or p.get('result') not in {'pass','fail'}
+                               for p in predicates)):
+                    return False
+            return True
         stages_complete=(isinstance(stage_rows,list) and len(stage_rows)==(report.get('stage_count') if isinstance(report,dict) else -1)
                          and all(isinstance(row,dict) and row.get('evidence_complete') is True
                                  and row.get('compatibility') in {'compatible','disagreement'}
-                                 for row in stage_rows)
+                                 and attributable_assertions(row,index)
+                                 for index,row in enumerate(stage_rows))
                          and report.get('fully_observed_original_stage_count')==len(stage_rows))
         status='observed' if valid and proc.returncode==0 and stages_complete else 'failed'
         failure=error or (None if status=='observed' else
