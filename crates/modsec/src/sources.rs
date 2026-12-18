@@ -960,7 +960,7 @@ mod tests {
         let dir = directory();
         fs::create_dir_all(dir.join("nested")).unwrap();
         fs::write(dir.join("main.conf"), "Include nested/child.conf\n").unwrap();
-        fs::write(dir.join("nested/child.conf"), "# comment\nInclude *.conf\n").unwrap();
+        fs::write(dir.join("nested/child.conf"), "# comment\nInclude\n").unwrap();
 
         assert!(matches!(
             load(&dir.join("main.conf")),
