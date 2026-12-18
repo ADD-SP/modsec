@@ -241,6 +241,9 @@ def comparison(native, rust):
 
 
 def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search, *, full=None):
+    # Pin relative executable arguments before changing child cwd.
+    rust_binary = Path(rust_binary).resolve()
+    native_binary = Path(native_binary).resolve()
     result = copy.deepcopy(record)
     result.update(actual={'status': 'held'}, assertion='held', held_reasons=[], sides={})
     replay_record = copy.deepcopy(record)

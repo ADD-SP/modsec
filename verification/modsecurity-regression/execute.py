@@ -174,6 +174,8 @@ def evaluate(expected, actual, debug, pcre=matcher.pcre_search, audit=None):
 
 
 def replay(record, executable, pcre=matcher.pcre_search):
+    # Resolve against the caller's cwd before launching from the upstream cwd.
+    executable = Path(executable).resolve()
     result = copy.deepcopy(record)
     result.update(assertion="held", held_reasons=[], checks={})
     reason = eligibility(record["metadata"])
