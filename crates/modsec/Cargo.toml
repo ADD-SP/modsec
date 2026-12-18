@@ -26,6 +26,10 @@ name = "audit_index_init_recheck"
 path = "../../verification/audit-index-init-recheck/client.rs"
 
 [[example]]
+name = "tx_destination_replay"
+path = "../../verification/tx-expanded-destination/client.rs"
+
+[[example]]
 name = "request_body_append_probe"
 path = "../../verification/gaps/REQUEST-BODY-CHUNK-APPEND-001/t2885/rust-client.rs"
 

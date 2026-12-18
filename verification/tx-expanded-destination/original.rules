@@ -1,0 +1,3 @@
+SecRuleEngine On
+SecRule REQUEST_HEADERS "@contains PHPSESSID" "id:1,t:lowercase,t:none,setvar:TX.something%{REQUEST_HEADERS:Cookie}%"
+SecRule TX "@contains to_test" "id:2,t:lowercase,t:none"

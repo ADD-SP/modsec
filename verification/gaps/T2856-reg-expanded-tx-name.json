@@ -1,0 +1,26 @@
+{
+  "id": "T2856-REG-EXPANDED-TX-NAME",
+  "category": "semantic_difference",
+  "status": "open",
+  "task": "T-2897",
+  "discovered_sha": "f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284",
+  "case_ids": [
+    "collection-tx-with-macro.json#2"
+  ],
+  "root_cause": "Expanded destination data was validated as assignment source; macro-close percent also retained contrary to native scanner.",
+  "fix_candidate_sha": "4471a7d87443a83f97c672da219338565b3e439e",
+  "evidence": "verification/tx-expanded-destination/README.md",
+  "original_before": "verification/tx-expanded-destination/evidence/original-before.json",
+  "original_after": "verification/tx-expanded-destination/evidence/original-after.json",
+  "author_result": "Original completes all phases; HTTP/error/audit/parser checks pass; debug predicate fails. 16 bounded synthetic/original-rule pairs pass.",
+  "independent_retest": "pending; no closure",
+  "remaining": [
+    "Native-compatible debug rendering remains separate",
+    "Arbitrary-byte/non-ASCII destination names and dynamic deletion excluded",
+    "Independent integrated confirmation required"
+  ],
+  "related_gaps": [
+    "T2856-reg-incomplete-followup"
+  ],
+  "before_evidence_checkout_sha": "f8ad1b77bf09c71dbd91f3227fae2976e87d600c"
+}

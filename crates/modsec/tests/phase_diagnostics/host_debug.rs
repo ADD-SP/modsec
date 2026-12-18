@@ -690,3 +690,45 @@ mod ordinary_rule_results {
         );
     }
 }
+
+#[test]
+fn expanded_tx_destination_readback_emits_real_rule_results_without_changing_state() {
+    let trace = Trace::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:81501,phase:1,pass,nolog,setvar:TX.%{REQUEST_HEADERS:X-Label}=plum\"\n",
+            "SecRule TX:fruit=peach \"@streq plum\" \"id:81502,phase:1,pass,nolog,setvar:TX.copy=%{TX.fruit=peach}\"\n",
+            "SecRule TX:fruit=peach \"@streq pear\" \"id:81503,phase:2,pass,nolog,setvar:TX.wrong=yes\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(trace.clone())
+        .with_debug_observation_level(DebugObservationLevel::Execution);
+    let headers = [modsec::Header {
+        name: b"X-Label",
+        value: b"fruit=peach",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("copy").unwrap(), Some(b"plum".as_slice()));
+    assert_eq!(tx.tx_get("wrong").unwrap(), None);
+    let events = trace.0.lock().unwrap();
+    let results = events
+        .iter()
+        .filter(|event| event.2.starts_with("rule_result:"))
+        .map(|event| event.2.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        results,
+        [
+            "rule_result:phase:1:rule:81502: Rule returned 1.",
+            "rule_result:phase:2:rule:81503: Rule returned 0.",
+        ]
+    );
+    assert!(
+        events
+            .iter()
+            .all(|event| event.0 == tx.observer_transaction_id())
+    );
+}
