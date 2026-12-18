@@ -176,3 +176,18 @@ execute these native paths. Earlier reports do not automatically clear a new
 head; exact-head independent itemwise conclusions are required. Tests/build,
 example, Clippy and formatting are recorded separately in the PR, not inferred
 from source inspection or historical successes.
+
+### Latest-main reconciliation (2026-12-18, c83e7dbf)
+
+Merged actual main `c83e7dbfaf3dbb09b4853e3e4cb4a01b0a1aae5f` cleanly
+in merge commit `583ade9dae68f32ed7e2f86281d420602d7a1f19`; no manual
+conflict resolution or projection/producer changes were necessary. Main's TX
+capture evaluator, named-member macro selection and configured audit writer
+changes are preserved verbatim. The projection delta relative to this main
+remains readback/late request snapshot handling and empty response scalar
+presence, plus tests and documentation. No dependency or direct unsafe object
+was added by reconciliation. The existing indirect regex/detector/Geo inventory
+above remains applicable; cumulative audit writer changes belong to incorporated
+main, not a new body-specific implementation. Dedicated incremental exact-head
+Review and Safety findings are required; earlier executions are not relabeled
+as current-head executions. `REQUEST-BODY-REJECT-PHASE-001` remains held.
