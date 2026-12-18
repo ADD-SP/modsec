@@ -12,9 +12,9 @@ struct modsec_geo_handle { int kind; void *db; };
 
 struct modsec_geo_field { const unsigned char *data; size_t len; };
 struct modsec_geo_result {
-    struct modsec_geo_field text[5];
+    struct modsec_geo_field text[9];
     /* Keeps legacy record strings alive until Rust has copied this result. */
-    unsigned char text_storage[5][256];
+    unsigned char text_storage[9][256];
     double coordinates[2];
     unsigned int coordinate_mask;
 };
@@ -94,6 +94,32 @@ int modsec_geo_lookup(const void *handle, const char *address,
             memcpy(out->text_storage[i], values[i], len);
             out->text[i].data = out->text_storage[i];
             out->text[i].len = len;
+        }
+        int country_id = r->country_code ? GeoIP_id_by_code(r->country_code) : 0;
+        const char *country_code3 = country_id > 0 && country_id < 256
+            ? GeoIP_country_code3[country_id] : NULL;
+        const char *region = GeoIP_region_name_by_code(r->country_code, r->region);
+        const char *extra[2] = {country_code3, region};
+        for (int i = 0; i < 2; ++i) if (extra[i]) {
+            size_t len = strnlen(extra[i], sizeof(out->text_storage[i + 5]));
+            if (len == sizeof(out->text_storage[i + 5])) {
+                GeoIPRecord_delete(r);
+                return -MMDB_INVALID_DATA_ERROR;
+            }
+            memcpy(out->text_storage[i + 5], extra[i], len);
+            out->text[i + 5].data = out->text_storage[i + 5];
+            out->text[i + 5].len = len;
+        }
+        const int numeric[2] = {r->area_code, r->dma_code};
+        for (int i = 0; i < 2; ++i) if (numeric[i] > 0) {
+            int len = snprintf((char *)out->text_storage[i + 7],
+                               sizeof(out->text_storage[i + 7]), "%d", numeric[i]);
+            if (len < 0 || (size_t)len >= sizeof(out->text_storage[i + 7])) {
+                GeoIPRecord_delete(r);
+                return -MMDB_INVALID_DATA_ERROR;
+            }
+            out->text[i + 7].data = out->text_storage[i + 7];
+            out->text[i + 7].len = (size_t)len;
         }
         /* GeoIPRecord provides both numeric fields but no presence bits; zero
            is valid data (notably the geographic origin), so preserve both. */
