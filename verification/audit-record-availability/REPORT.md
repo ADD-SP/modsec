@@ -140,3 +140,25 @@ claimed equal. Server rendered text remains unavailable on this branch pending
 #1406. No full compatibility, §2.2 completion, independent verification or Gap
 closure is claimed. This PR repairs configured record availability and the
 measured protocol projection only.
+
+## Integrated composition recheck
+
+Merged main `c796b2d5439975be9dea8c5e321856ba6953ab2b` (including #1410)
+into task revision `831f1db4061919054398053133f02841fef6a4c9`.
+`checks/integrated-composition.tar.gz` preserves job `job-0000000000005072`:
+locked offline workspace build, workspace tests (including message logging),
+explicit §2.1 `phase1` tests, all-target Clippy `-D warnings`, nightly formatting,
+and Python 67 tests all pass. Tool versions and individual commands/logs are
+archived. The eight unchanged ordinary originals were actually rerun against
+pristine v3.0.17 and this integrated Rust revision. `composition-summary.json`
+indexes all eight passing audit predicates, actual file sizes, and the separate
+retained `UnsupportedSection(C)` candidate error. Seven nonempty paired files
+and the paired empty-file control remain; no full semantics credit is claimed.
+
+Preceding job `job-0000000000005068` passed audit86/configured13/replay12,
+then failed to select the obsolete `phase_diagnostics` target (now consolidated
+under `message_logging`), before broad checks. Its logs are artifact
+`f06ea7c8-aec3-4046-9685-82cf261730e6`; the corrected job above covers the
+actual workspace tests. This command-selection failure is not a product failure.
+No production source or test assertions were changed during composition.
+The Gap and all previously stated semantic exclusions remain open.
