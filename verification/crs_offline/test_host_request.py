@@ -94,11 +94,26 @@ class EffectiveRequestTests(unittest.TestCase):
 
     def test_quoted_ambiguous_scalars_are_literal_text(self):
         from yaml_subset import loads
-        for spelling in ("00", "01", "0x10", "1_000", "true", "false", "null", "~"):
+        for spelling in ("00", "01", "0x10", "1_000", "1e3", ".5", "true", "false",
+                         "null", "~", "yes", "no", "on", "off", "2024-01-02"):
             parsed = loads("headers: {X: '" + spelling + "'}")
             self.assertEqual(map_request(parsed).headers, (("X", spelling),))
         with self.assertRaisesRegex(ValueError, "exact supported"):
             map_request({"headers": {"X": int("7")}})
+
+    def test_unquoted_schema_ambiguous_forms_are_held_but_plain_text_is_kept(self):
+        from yaml_subset import loads
+        ambiguous = ("yes", "no", "on", "off", "1e3", ".5", "0b101", ".nan",
+                     "2024-01-02", "2024-01-02T12:30:00Z")
+        for spelling in ambiguous:
+            with self.subTest(spelling=spelling):
+                parsed = loads("headers: {X: " + spelling + "}")
+                with self.assertRaises(ValueError):
+                    map_request(parsed)
+        for spelling in ("plain", "application/json", "0abc", "x-123"):
+            with self.subTest(spelling=spelling):
+                parsed = loads("headers: {X: " + spelling + "}")
+                self.assertEqual(map_request(parsed).headers, (("X", spelling),))
 
     def test_ftw_generated_headers_are_separate_and_source_attributed(self):
         post = map_request({"method": "POST"})

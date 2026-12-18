@@ -127,8 +127,17 @@ def _header_text(value: Any) -> str:
     from yaml_subset import YamlPlainScalar
     if isinstance(value, YamlPlainScalar):
         spelling = str(value)
-        if (spelling.lower() in {"true", "false", "null"} or spelling == "~"
-                or re.fullmatch(r"[+-]?(?:0[0-9]+|0[xX][0-9a-fA-F_]+|0[oO][0-7_]+|[0-9][0-9_]*_[0-9_]*|[0-9]+\.[0-9]*|[0-9]+[eE][+-]?[0-9]+)", spelling)):
+        lower = spelling.lower()
+        # These spellings are resolved as typed scalars by common YAML
+        # schemas. We deliberately hold them: the pinned Go decoder is not
+        # available here to establish the exact map[string]string coercion.
+        if (lower in {"true", "false", "null", "~", "yes", "no", "on", "off",
+                      ".inf", "+.inf", "-.inf", ".nan"}
+                or re.fullmatch(
+                    r"[+-]?(?:(?:[0-9][0-9_]*)(?:\.[0-9_]*)?(?:[eE][+-]?[0-9_]+)?|"
+                    r"\.[0-9_]+(?:[eE][+-]?[0-9_]+)?|0[xX][0-9a-fA-F_]+|"
+                    r"0[oO][0-7_]+|0[bB][01_]+)", spelling)
+                or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:[Tt ][0-9:.+-]+Z?)?", spelling)):
             raise ValueError("ambiguous unquoted YAML header scalar is held")
         return spelling
     if isinstance(value, bool):
