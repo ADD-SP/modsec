@@ -35,5 +35,11 @@
     "base": "72a6711b5",
     "evidence": "verification/modsecurity-regression/evidence/T2895/integration",
     "result": "Same six original server cases: native 6 pass, Rust 5 pass and 1 debug failure. Eight configured-audit originals retain native 8 pass, Rust 2 pass/6 fail. All comparisons remain partial/held. No closure claimed."
+  },
+  "current_main_retest": {
+    "sha": "2919f945b79c6d4564042937f0bb697e0b9ef05c",
+    "base": "e5b0e08cb00186f22fab5a7136c9457b0077ad15",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/current-main",
+    "result": "Build, 305 message_logging tests, 11 replay tests, 69 Python controls, workspace tests including section 2.1, Clippy and nightly fmt pass. Clean offline locked affected build passes. Original paired results unchanged: server native6/Rust5+1debug failure; audit native8/Rust2+6fail. No gap closure or full compatibility claim."
   }
 }
