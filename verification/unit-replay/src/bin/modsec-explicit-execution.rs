@@ -65,6 +65,37 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
     println!("LOAD\tok");
+    // Public readback is deliberately separate from source identity and admission.
+    let mode = match set.rule_engine_mode_setting() {
+        modsec::RuleEngineModeSetting::PropertyNotSet => "unset",
+        modsec::RuleEngineModeSetting::Explicit(modsec::RuleEngineMode::Off) => "0",
+        modsec::RuleEngineModeSetting::Explicit(modsec::RuleEngineMode::On) => "1",
+        modsec::RuleEngineModeSetting::Explicit(modsec::RuleEngineMode::DetectionOnly) => "2",
+    };
+    println!("CONFIG\trule_engine_mode\t{mode}");
+    println!(
+        "CONFIG\trequest_body_access\t{}",
+        u8::from(set.request_body_policy().access == modsec::BodyAccess::On)
+    );
+    println!(
+        "CONFIG\tresponse_body_access\t{}",
+        u8::from(set.response_body_access())
+    );
+    println!(
+        "CONFIG\trequest_body_limit\t{}",
+        set.request_body_policy().limit
+    );
+    println!(
+        "CONFIG\trequest_body_no_files_limit\t{}",
+        set.request_body_policy().no_files_limit
+    );
+    println!("CONFIG\tresponse_body_limit\t{}", set.response_body_limit());
+    println!(
+        "CONFIG\tjson_depth_limit\t{}",
+        set.request_body_json_depth_limit()
+    );
+    println!("CONFIG\targuments_limit\t{}", set.arguments_limit());
+    println!("CONFIG\tpcre_match_limit\t{}", set.pcre_match_limit());
     for (i, read) in reads.iter().enumerate() {
         use std::os::unix::ffi::OsStrExt;
         let digest = read.bytes.iter().fold(0xcbf29ce484222325_u64, |h, b| {
@@ -177,6 +208,24 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 "RETAINED\t{ordinal}\t{}\t{position}\t{}",
                 tx.observer_transaction_id(),
                 hex(format!("{message:?}").as_bytes())
+            );
+        }
+        // Finite CRS startup observations; missing and present-empty stay distinct.
+        for name in [
+            "crs_setup_version",
+            "blocking_paranoia_level",
+            "detection_paranoia_level",
+            "inbound_anomaly_score_threshold",
+            "outbound_anomaly_score_threshold",
+            "sampling_percentage",
+            "inbound_anomaly_score",
+            "outbound_anomaly_score",
+        ] {
+            let value = tx.tx_get(name)?;
+            println!(
+                "TX_VALUE\t{ordinal}\t{}\t{name}\t{}",
+                tx.observer_transaction_id(),
+                value.map_or_else(|| "-".to_owned(), hex)
             );
         }
         println!("END\t{ordinal}\t{}", tx.observer_transaction_id());

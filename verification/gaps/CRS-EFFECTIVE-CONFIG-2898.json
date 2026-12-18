@@ -1,0 +1,40 @@
+{
+  "id": "CRS-EFFECTIVE-CONFIG-2898",
+  "category": "pending-investigation",
+  "status": "open",
+  "task": "T-2898",
+  "discovered_sha": "64959e3d4ecbd8db89079f006cc0b59e92613892",
+  "implementation_sha": "b22ba344c742b1fbca3d87b89d2d3fc63feb1479",
+  "related": [
+    "LOAD-MILESTONE-C9982818",
+    "CRS-HOST-MATERIALIZATION-001",
+    "PCRE-LIMIT-001"
+  ],
+  "scope": "effective full pinned CRS load, distinct from official host provenance",
+  "expected": "same complete original CRS graph and explicitly documented configuration accepted and effective in both engines; remaining behavioral differences traceable",
+  "actual": "both public clients accept unchanged recommended configuration, setup example and all 27 lexical rule files with five final overrides; native count 861; nine public settings and eight final TX members agree for ordinary GET/HEAD/GET",
+  "tool_omission": "custom recommended profile previously snapshot only its root, causing genuine included Rust read receipts to be rejected; exact fixed-profile recognition and include/auxiliary inventories now implemented",
+  "engine_repair": "none: no production discrepancy established in this bounded observation",
+  "remaining": [
+    "all other directive effects and loaded rule behavior",
+    "full logging and audit sinks",
+    "body/MIME/processor and Unicode behavior",
+    "PCRE backend and existing limit residuals",
+    "exclusions and persistent state",
+    "independent current-head review and Safety evidence"
+  ],
+  "official_executions": 0,
+  "official_assertion_passes": 0,
+  "stage_switch_claimed": false,
+  "evidence": "verification/crs_offline/EFFECTIVE_STARTUP.md",
+  "reproduction": "verification/crs_offline/test_explicit_execution.py::ExecutionTests.test_recommended_full_graph_effective_startup",
+  "independent_reverification": "pending; no gap closure",
+  "self_test": {
+    "sha": "737339a78ff6f1f79c981f12aee9cb053a195875",
+    "job": "job-0000000000005019",
+    "archive": "c27742ab-7965-44b1-bf5e-68de9aed9534",
+    "commands": "3ae84154-ecc7-48b6-8507-4b59b233835c",
+    "actual_input": "GET/HEAD/POST/GET; POST fruit=pear; four observed lifecycles; finite public readbacks agree",
+    "outcome": "ten steps exit 0; scope and coverage limits in EFFECTIVE_STARTUP.md"
+  }
+}
