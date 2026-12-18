@@ -2015,8 +2015,8 @@ pub(super) fn compile(
                     }
                     compiled.push(action);
                 }
-                // SecAction does not inherit the default action's executable
-                // actions, but its log decision does inherit unless explicitly
+                // SecAction inherits default assignments in the completed phase
+                // table below; its log decision also inherits unless explicitly
                 // overridden. This mirrors SecRule's declaration-time default
                 // selection while leaving action updates and callbacks intact.
                 if !explicit_log
@@ -4545,13 +4545,32 @@ pub(super) fn compile(
             .get(rule.phase.checked_sub(1).unwrap_or(u8::MAX) as usize)
             .and_then(Option::as_ref)
         {
-            rule.actions.extend(
-                metadata
-                    .setvars
+            let assignments = metadata
+                .setvars
+                .iter()
+                .cloned()
+                .map(|expression| RuleAction::SetVar { expression });
+            if rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction) {
+                // Native runs default assignments after explicit SecAction
+                // assignments but before its effective disruptive action. Appending
+                // them after Deny/Redirect/Allow loses these observable effects
+                // because those actions can return to the host immediately.
+                let position = rule
+                    .actions
                     .iter()
-                    .cloned()
-                    .map(|expression| RuleAction::SetVar { expression }),
-            );
+                    .position(|action| {
+                        matches!(
+                            action,
+                            RuleAction::Deny { .. }
+                                | RuleAction::Redirect { .. }
+                                | RuleAction::Allow(_)
+                        )
+                    })
+                    .unwrap_or(rule.actions.len());
+                rule.actions.splice(position..position, assignments);
+            } else {
+                rule.actions.extend(assignments);
+            }
         }
         if let Some((_, metadata)) = phase_defaults
             .get(rule.phase.checked_sub(1).unwrap_or(u8::MAX) as usize)
