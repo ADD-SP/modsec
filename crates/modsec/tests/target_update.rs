@@ -271,13 +271,12 @@ fn message_target_pattern_addition_preserves_metadata_order_and_later_tx_effects
         ))
         .unwrap();
 
-    // The regex-selector name reported for an original-only candidate is a
-    // separately tracked metadata residual (T2202-BYMSG-PATTERN-METADATA-001).
+    // Native retains the physical key of the original pattern candidate.
     for (uri, expected_hits, expected_name) in [
         (
             b"/orchard?fruit_7=PEAR".as_slice(),
             b"1".as_slice(),
-            Some(b"ARGS_GET:/^fruit_/".as_slice()),
+            Some(b"ARGS_GET:fruit_7".as_slice()),
         ),
         (
             b"/orchard?extra=PEAR".as_slice(),

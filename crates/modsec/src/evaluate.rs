@@ -2136,7 +2136,22 @@ pub(super) fn request_headers(
                                             }
                                             Some(key)
                                                 if standalone_query_value_pattern
-                                                    || standalone_form_value_pattern =>
+                                                    || standalone_form_value_pattern
+                                                    // An original query pattern keeps its physical
+                                                    // key even when target updates append selectors.
+                                                    // Project metadata only; do not change candidate
+                                                    // selection, scheduling, counts or captures.
+                                                    || (phase == 1
+                                                        && !is_chain
+                                                        && !multi_match
+                                                        && !*negated
+                                                        && !updated_target_indices.is_empty()
+                                                        && !updated_target_indices.contains(&selector_index)
+                                                        && selector.split_once(':').is_some_and(|(family, key)|
+                                                            family.eq_ignore_ascii_case("ARGS_GET")
+                                                                && key.len() >= 2
+                                                                && key.starts_with('/')
+                                                                && key.ends_with('/'))) =>
                                             {
                                                 let family = selector
                                                     .split_once(':')
