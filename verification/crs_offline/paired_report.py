@@ -36,7 +36,8 @@ def native_observations(replay: dict[str, Any]) -> list[dict[str, Any]]:
                        "stored_channel_observed": stage.get("stored_channel_observed") is True,
                        "callback_observation": replay.get("callback_observation"),
                        "transaction_association": stage.get("transaction_association", replay.get("transaction_association")),
-                       "startup_observations": stage.get("startup_observations"),
+                       "startup_observations": (stage.get("startup_observations") or
+                           (stage.get("transaction_association") or {}).get("startup_observations")),
                        "host_status": stage.get("native_result"), "actual_ordered_ids": ids,
                        "raw_output": replay.get("native_output"), "raw_stderr": replay.get("native_stderr"),
                        "process_returncode": replay.get("native_returncode"),
@@ -44,22 +45,54 @@ def native_observations(replay: dict[str, Any]) -> list[dict[str, Any]]:
     return output
 
 
-def rust_observations(identity: dict[str, Any], assessment: dict[str, Any]) -> list[dict[str, Any]]:
-    """Adapt engine_stage assessment without inferring completion from predicates."""
+def rust_observations(identity: dict[str, Any], assessment: dict[str, Any],
+                      producer_stderr: bytes | str | None = None) -> list[dict[str, Any]]:
+    """Bind stage outcomes only to an actual producer's validated stderr receipt."""
     result = []
+    receipt = None
+    if producer_stderr is not None:
+        import json
+        text = (producer_stderr.decode("utf-8") if isinstance(producer_stderr, bytes)
+                else producer_stderr)
+        rows = [line.split("\t", 1)[1] for line in text.splitlines()
+                if line.startswith("RUST_RECEIPTS_V1\t")]
+        if len(rows) == 1:
+            try:
+                candidate = json.loads(rows[0])
+                reads = candidate.get("reads")
+                transactions = candidate.get("transactions")
+                if (candidate.get("format") == "modsec-rust-load-receipts-v1" and
+                        candidate.get("load_kind") == "file" and
+                        isinstance(reads, list) and reads and
+                        isinstance(transactions, list) and
+                        all(isinstance(x, dict) for x in transactions)):
+                    profile = {"kind": "file_reads", "reads": reads}
+                    by_stage = {x.get("stage_ordinal"): x for x in transactions}
+                    receipt = (candidate.get("load_instance_id"), profile,
+                               candidate.get("startup_observations"), by_stage)
+            except (ValueError, TypeError, AttributeError):
+                receipt = None
     records = assessment.get("stage_records", [])
     if not isinstance(records, list):
         return result
     for ordinal, record in enumerate(records):
         if not isinstance(record, dict):
             continue
+        association = None
+        if receipt is not None:
+            load_id, profile, startup, transactions = receipt
+            tx = transactions.get(ordinal)
+            if tx and tx.get("load_instance_id") == load_id and tx.get("stage_ordinal") == ordinal:
+                association = {"load_instance": load_id, "profile_identity": profile,
+                               "startup_observations": startup,
+                               "transaction_id": tx.get("transaction_id")}
         result.append({**identity, "stage_ordinal": ordinal, "producer": "rust",
                        "logging_completed": record.get("logging_completed") is True,
                        "native_stage_boundary": record.get("stage_boundary") is True,
                        "stored_channel_observed": record.get("stored_channel_observed") is True,
                        "actual_ordered_ids": record.get("actual_ordered_ids"),
-                       "transaction_association": record.get("transaction_association", assessment.get("transaction_association")),
-                       "startup_observations": record.get("startup_observations"),
+                       "transaction_association": association,
+                       "startup_observations": association.get("startup_observations") if association else None,
                        "raw_output": assessment.get("raw_output")})
     return result
 

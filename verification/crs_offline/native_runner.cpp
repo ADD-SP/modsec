@@ -6,8 +6,14 @@
 #include <string>
 #include <cstdint>
 #include <iomanip>
+#include <sstream>
 #include <stdexcept>
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <chrono>
+#include <unistd.h>
+#include <openssl/sha.h>
 
 // processURI accepts a version payload and unconditionally prefixes HTTP/ when
 // constructing REQUEST_PROTOCOL. Preserve FTW's token as far as that public
@@ -39,6 +45,17 @@ static std::string fruitHex(const std::string &value) {
     for (unsigned char c : value) { out += digits[c >> 4]; out += digits[c & 15]; }
     return out;
 }
+static std::string loadInstance;
+static std::string sha256File(const std::filesystem::path &path, uint64_t &length) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) throw std::runtime_error("cannot read profile evidence file");
+    SHA256_CTX ctx; SHA256_Init(&ctx); length=0; char buffer[8192];
+    while (in) { in.read(buffer,sizeof(buffer)); auto n=in.gcount(); if(n>0){SHA256_Update(&ctx,buffer,static_cast<size_t>(n));length+=static_cast<uint64_t>(n);} }
+    if (!in.eof()) throw std::runtime_error("profile evidence read failed");
+    unsigned char digest[SHA256_DIGEST_LENGTH]; SHA256_Final(digest,&ctx);
+    std::ostringstream out; for(unsigned char b:digest) out<<std::hex<<std::setw(2)<<std::setfill('0')<<unsigned(b);
+    return out.str();
+}
 // Additive observation of the actual public lifecycle-call return value.
 // This is deliberately separate from the older request aggregate projection.
 static void phaseResult(uint32_t stage, const std::string &transaction,
@@ -64,7 +81,7 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
     // Synthetic KAT label, not an ordinal and not a persistent request identity.
     const std::string label = "fruit-" + fruitHex(uri);
     modsecurity::Transaction tx(&engine,&rules,label.c_str(),nullptr);
-    std::cout << "TX\t" << stage << "\tnative.m_id\t" << tx.m_id << "\t" << fruitHex(uri) << "\n";
+    std::cout << "TX\t" << stage << "\tnative.m_id\t" << tx.m_id << "\t" << fruitHex(uri) << "\t" << loadInstance << "\n";
     // Read the public getter immediately after transaction construction, before
     // connection setup or any other lifecycle operation can alter state.
     const int initial_engine_state = tx.getRuleEngineState();
@@ -137,7 +154,32 @@ int main(int argc, char **argv) {
     engine.setServerLogCb(logCallback, modsecurity::RuleMessageLogProperty);
     std::cout << "log_callback\tregistered\n";
     std::cerr << "file_profile\t" << profile_root << "\n";
-    modsecurity::RulesSet rules; int loaded=rules.loadFromUri(profile_root); std::cout << "load\t" << loaded << "\n";
+    modsecurity::RulesSet rules; int loaded=-999;
+    try {
+        const auto root=std::filesystem::canonical(profile_root);
+        const auto binary=std::filesystem::canonical(argv[0]); uint64_t binary_length=0;
+        const auto binary_sha=sha256File(binary,binary_length);
+        const auto started=std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+        loadInstance=std::to_string(getpid())+"-"+std::to_string(started);
+        std::vector<std::filesystem::path> files;
+        const auto search_root=std::filesystem::is_regular_file(root)?root.parent_path():root;
+        if (std::filesystem::is_regular_file(root)) {
+            for (const auto &entry: std::filesystem::directory_iterator(search_root))
+                if (entry.is_regular_file() && entry.path().extension()==".conf") files.push_back(entry.path());
+        } else for (const auto &entry: std::filesystem::recursive_directory_iterator(root))
+            if (entry.is_regular_file() && entry.path().extension()==".conf") files.push_back(entry.path());
+        std::sort(files.begin(),files.end());
+        for (const auto &file:files) { uint64_t length=0; auto digest=sha256File(file,length);
+            std::cout << "PROFILE_FILE\t" << fruitHex(std::filesystem::canonical(file).string())
+                      << "\t" << length << "\t" << digest << "\n"; }
+        loaded=rules.loadFromUri(profile_root);
+        std::cout << "PROFILE_RECEIPT\t1\t" << fruitHex(std::filesystem::path(argv[0]).string())
+                  << "\t" << fruitHex(binary.string()) << "\t" << binary_length << "\t" << binary_sha
+                  << "\t" << fruitHex(root.string()) << "\t" << started << "\t" << getpid() << "\t" << loadInstance << "\n";
+        std::cout << "PROFILE_LOAD\t" << loaded << "\t" << started << "\t" << getpid() << "\n";
+    } catch (const std::exception &e) { std::cerr << "profile_receipt_failed\t" << e.what() << "\n"; return 2; }
+    std::cout << "load\t" << loaded << "\n";
     if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     char first[4];
     if (!std::cin.read(first,4)) { std::cerr << "invalid_frame\n"; return 2; }
