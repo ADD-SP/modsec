@@ -304,6 +304,8 @@
     "author_measurement_sha": "5704c1c1de6cb5f644912950738d14032ff9d523",
     "author_results": "Eight unchanged ordinary audit predicates pass on both sides; six formerly unavailable configured records nonempty, no serializer errors; empty-file and separate UnsupportedSection(C) candidate controls retained. Full semantics held.",
     "paired_evidence": "verification/audit-record-availability/final-pairs.tar.gz",
-    "summary": "verification/audit-record-availability/final-summary.json"
+    "summary": "verification/audit-record-availability/final-summary.json",
+    "integrated_author_measurement_sha": "54ed8ef6b813fe0d6dce1c170501e1a91882447c",
+    "integrated_paired_evidence": "verification/audit-record-availability/checks/current-main.tar.gz"
   }
 }

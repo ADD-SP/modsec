@@ -162,3 +162,20 @@ under `message_logging`), before broad checks. Its logs are artifact
 actual workspace tests. This command-selection failure is not a product failure.
 No production source or test assertions were changed during composition.
 The Gap and all previously stated semantic exclusions remain open.
+
+## Current-main recheck (#1411 included)
+
+Merged main `5cf41ea36c70c20f1af4de2e80ce788845ff7aed` into measured revision
+`54ed8ef6b813fe0d6dce1c170501e1a91882447c`. Job
+`job-0000000000005080` passed affected audit86/configured13/replay12,
+explicit §2.1 phase1, locked offline workspace build/tests, all-target Clippy
+`-D warnings`, nightly formatting and Python67. Commands, versions, configuration
+and individual outputs are in `checks/current-main.tar.gz` (artifact
+`e3f26cd2-6283-4ccf-a321-a39801f88558`). Pristine v3.0.17 and the integrated
+Rust engine actually reran the eight screened unchanged originals; all eight
+original predicates pass on each side. `current-main-summary.json` separately
+indexes actual configured files and candidate serializer errors. Seven nonempty
+paired files and the paired empty-file control persist; the separate
+`UnsupportedSection(C)` error persists. No source/test changes were needed.
+Previously stated H/provenance/server-renderer exclusions and open Gap remain;
+this is author evidence, not independent verification or full compatibility.

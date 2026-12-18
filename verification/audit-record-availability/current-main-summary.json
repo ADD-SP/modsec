@@ -1,0 +1,154 @@
+{
+  "sha": "54ed8ef6b813fe0d6dce1c170501e1a91882447c",
+  "scope": "Availability and original audit predicates only, not full semantic compatibility",
+  "cases": [
+    {
+      "case_id": "action-ctl_audit_engine.json#1",
+      "assertions": {
+        "native": "passed",
+        "rust": "passed"
+      },
+      "files": {
+        "native": {
+          "present": true,
+          "bytes": 683
+        },
+        "rust": {
+          "present": true,
+          "bytes": 665
+        }
+      },
+      "rust_serializer_errors": [
+        [
+          "617564697420746578742073657269616c697a6174696f6e206661696c65643a20556e737570706f7274656453656374696f6e284329"
+        ]
+      ]
+    },
+    {
+      "case_id": "auditlog.json#5",
+      "assertions": {
+        "native": "passed",
+        "rust": "passed"
+      },
+      "files": {
+        "native": {
+          "present": true,
+          "bytes": 1069
+        },
+        "rust": {
+          "present": true,
+          "bytes": 913
+        }
+      },
+      "rust_serializer_errors": []
+    },
+    {
+      "case_id": "auditlog.json#6",
+      "assertions": {
+        "native": "passed",
+        "rust": "passed"
+      },
+      "files": {
+        "native": {
+          "present": true,
+          "bytes": 1091
+        },
+        "rust": {
+          "present": true,
+          "bytes": 962
+        }
+      },
+      "rust_serializer_errors": []
+    },
+    {
+      "case_id": "auditlog.json#7",
+      "assertions": {
+        "native": "passed",
+        "rust": "passed"
+      },
+      "files": {
+        "native": {
+          "present": true,
+          "bytes": 1083
+        },
+        "rust": {
+          "present": true,
+          "bytes": 965
+        }
+      },
+      "rust_serializer_errors": []
+    },
+    {
+      "case_id": "auditlog.json#8",
+      "assertions": {
+        "native": "passed",
+        "rust": "passed"
+      },
+      "files": {
+        "native": {
+          "present": true,
+          "bytes": 1091
+        },
+        "rust": {
+          "present": true,
+          "bytes": 962
+        }
+      },
+      "rust_serializer_errors": []
+    },
+    {
+      "case_id": "auditlog.json#9",
+      "assertions": {
+        "native": "passed",
+        "rust": "passed"
+      },
+      "files": {
+        "native": {
+          "present": true,
+          "bytes": 1083
+        },
+        "rust": {
+          "present": true,
+          "bytes": 965
+        }
+      },
+      "rust_serializer_errors": []
+    },
+    {
+      "case_id": "issue-2000.json#1",
+      "assertions": {
+        "native": "passed",
+        "rust": "passed"
+      },
+      "files": {
+        "native": {
+          "present": true,
+          "bytes": 668
+        },
+        "rust": {
+          "present": true,
+          "bytes": 528
+        }
+      },
+      "rust_serializer_errors": []
+    },
+    {
+      "case_id": "issue-2196.json#1",
+      "assertions": {
+        "native": "passed",
+        "rust": "passed"
+      },
+      "files": {
+        "native": {
+          "present": true,
+          "bytes": 0
+        },
+        "rust": {
+          "present": true,
+          "bytes": 0
+        }
+      },
+      "rust_serializer_errors": []
+    }
+  ]
+}
