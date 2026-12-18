@@ -95,3 +95,6 @@ mod operator_dispatch;
 
 #[path = "message_logging/empty_message_reconcile.rs"]
 mod empty_message_reconcile;
+
+#[path = "message_logging/deny_capture_expansion.rs"]
+mod deny_capture_expansion;

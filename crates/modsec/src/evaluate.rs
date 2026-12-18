@@ -4440,6 +4440,69 @@ pub(super) fn request_headers(
                 for severity in &rule.severity_updates {
                     state.update_highest_severity(severity);
                 }
+                // Native v3.0.17 makes regex capture variables available while the
+                // matched rule's metadata and setvar actions expand, independently
+                // of source ordering.
+                // Publish them before initial metadata projection as well as actions:
+                // synchronous deny retains that initial projection without a later pass.
+                // This preserves the capture values and action replay schedule; only
+                // expansion now observes the current operator result.
+                if execute_count_rounds
+                    && (early_uri_rounds && starter_commit.is_some()
+                        || standalone_uri_rounds
+                        || uri_member_commit
+                        || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.iter().all(|selector| {
+                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                ||
+                            selector.eq_ignore_ascii_case("ARGS_GET")
+                                || selector.split_once(':').is_some_and(|(family, key)| {
+                                    family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                                })
+                        })))
+                    && let Some((round_captures, round_subject)) =
+                        query_round_captures.get(round_index)
+                {
+                    captures = round_captures.clone();
+                    capture_subject = round_subject.clone();
+                }
+                // Retain the final replay-order capture even when no TX assignment
+                // needs replay. Keyed and bare selectors keep their own order.
+                let final_query_capture = if ordinary_combined_query_capture_replay {
+                    // Combined query values keep physical provenance in this vector.
+                    // Select the existing grouped winner without reordering it or
+                    // changing the established TX action schedule.
+                    bare_query_context_indices(matched_values, request)
+                        .last()
+                        .and_then(|index| query_round_captures.get(*index))
+                } else {
+                    query_round_captures.last()
+                };
+                if ordinary_query_capture_replay
+                    && let Some((final_captures, final_subject)) = final_query_capture
+                {
+                    captures = final_captures.clone();
+                    capture_subject = final_subject.clone();
+                }
+                if rule
+                    .actions
+                    .iter()
+                    .any(|action| matches!(action, RuleAction::Capture))
+                    && let Some(captures) = &captures
+                {
+                    for (index, range) in captures.iter().enumerate() {
+                        if let (Some(range), Some(subject)) = (range, capture_subject.as_deref()) {
+                            state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
+                        }
+                    }
+                }
+                // A positive union's retained message uses its final successful
+                // capture, including when no setvar action needs replay.
+                if tx_union_capture_replay && let Some(Some(values)) = tx_union_captures.last() {
+                    for (name, value) in values {
+                        state.set_bytes(name, value.clone())?;
+                    }
+                }
                 // A runtime message update supplies SecAction's otherwise absent
                 // message metadata, just as it does for an ordinary rule.
                 let mut message_record = if (rule.log
@@ -4605,66 +4668,6 @@ pub(super) fn request_headers(
                 // Keep initcol deferred until the matched rule's action list finishes.
                 let mut pending_ip_key = None;
                 let mut pending_resource_key = None;
-                // Native v3.0.17 makes regex capture variables available while the
-                // matched rule's setvar actions run, independent of source ordering.
-                // Publish them at the action-scheduling boundary, before any action
-                // can expand a TX macro.
-                if execute_count_rounds
-                    && (early_uri_rounds && starter_commit.is_some()
-                        || standalone_uri_rounds
-                        || uri_member_commit
-                        || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
-                        if selectors.iter().all(|selector| {
-                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                ||
-                            selector.eq_ignore_ascii_case("ARGS_GET")
-                                || selector.split_once(':').is_some_and(|(family, key)| {
-                                    family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                                })
-                        })))
-                    && let Some((round_captures, round_subject)) =
-                        query_round_captures.get(round_index)
-                {
-                    captures = round_captures.clone();
-                    capture_subject = round_subject.clone();
-                }
-                // Retain the final replay-order capture even when no TX assignment
-                // needs replay. Keyed and bare selectors keep their own order.
-                let final_query_capture = if ordinary_combined_query_capture_replay {
-                    // Combined query values keep physical provenance in this vector.
-                    // Select the existing grouped winner without reordering it or
-                    // changing the established TX action schedule.
-                    bare_query_context_indices(matched_values, request)
-                        .last()
-                        .and_then(|index| query_round_captures.get(*index))
-                } else {
-                    query_round_captures.last()
-                };
-                if ordinary_query_capture_replay
-                    && let Some((final_captures, final_subject)) = final_query_capture
-                {
-                    captures = final_captures.clone();
-                    capture_subject = final_subject.clone();
-                }
-                if rule
-                    .actions
-                    .iter()
-                    .any(|action| matches!(action, RuleAction::Capture))
-                    && let Some(captures) = &captures
-                {
-                    for (index, range) in captures.iter().enumerate() {
-                        if let (Some(range), Some(subject)) = (range, capture_subject.as_deref()) {
-                            state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
-                        }
-                    }
-                }
-                // A positive union's retained message uses its final successful
-                // capture, including when no setvar action needs replay.
-                if tx_union_capture_replay && let Some(Some(values)) = tx_union_captures.last() {
-                    for (name, value) in values {
-                        state.set_bytes(name, value.clone())?;
-                    }
-                }
                 // Native v3.0.17 applies each adjacent ordinary TX assignment for each
                 // successful candidate before proceeding to the next candidate.
                 // Header hits use the same bounded scheduling with their own projection.
