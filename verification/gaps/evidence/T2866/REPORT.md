@@ -1,0 +1,107 @@
+# T2866: redirect update followed by pass
+
+## Design and provenance
+
+Original report: PR #1374, fixed main `dc536386006fdfc4109e6bc54229b15a894605eb`,
+public artifact `895fd834-93c7-4bcb-8390-2251f12d836b`
+(SHA-256 `5a6aa68e40a1f04820c563cf2d9b89152eaa325fa7eac2114e0d1ebd6b860ab2`).
+Earlier Gap `REG-UPDATE-ACTION-MESSAGE-001` retains its original discovery and evidence.
+The original ordinary example is permanently copied unchanged as `cases.json#9`.
+Fresh author measurements use initial checkout `9385a10be2f8fd8e0063cb26f201f387f6025399`
+and engine fix `90dafad7b9f95872694046e2ab4035daaaf45bb9`.
+KAT-only follow-up: `fa796e6c6d5bdc02a81d5fca7e639cf470398406`.
+
+Public native observations confirm an engine difference, not merely incomplete
+replay: redirect marks the message disruptive, then pass clears the intervention
+but leaves that marker intact. The effective retained message includes declared
+setvar effects (`fruit-pear`, `value=pear`); the following rule runs and sees pear.
+Only the following ordinary record is delivered to the native server callback.
+Reading unmodified `src/actions/disruptive/{redirect,pass}.cc` confirms this;
+no instrumentation was used.
+
+Lowering now preserves the historical marker independently of the surviving
+intervention. Evaluation applies it only in On mode, retains the effective
+expanded message, marks audit facts, and suppresses server callback delivery.
+Legacy contexts use `RuleMessageDecision::CanceledRedirect` with no status.
+This new public enum variant requires downstream exhaustive matches to be updated.
+The new indexed `Transaction::retained_message_is_disruptive` exposes the actual
+per-occurrence marker even when audit-only records have no legacy context.
+Replay reads that marker instead of inferring classification from payload equality
+and callback association. No rule IDs, fixture names or expected text are special-cased.
+
+## Fresh pairs
+
+Command (offline; destinations are inert strings, never followed):
+
+```sh
+cargo build -p modsec-reference-regression-replay --locked
+python3 verification/modsecurity-regression/paired.py \
+  verification/gaps/evidence/T2866/inputs \
+  --selection verification/gaps/evidence/T2866/selection.json \
+  --rust target/debug/modsec-reference-regression-replay --output /tmp/t2866-pairs
+```
+
+Archive `paired-evidence.tar.gz` preserves raw JSONL, manifests, adapter source
+snapshots, build/test logs and environment. Before has fresh cases 1–8; after
+has all 12 cases. Native runtime is 3.0.17 (`pkg-config` and runtime banner);
+official tarball SHA-256 is
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
+
+| Cases | Coverage | Result after fix |
+| --- | --- | --- |
+| 1,4,5 | redirect then pass; repeated redirects/pass | Matching interventions, retained payload/order/classification |
+| 2 | pass only | Matching ordinary marker and payload |
+| 6,7 | DetectionOnly; nonmatch | Matching ordinary/no-source record |
+| 8 | nolog,auditlog | Matching retained disruptive marker without legacy message |
+| 9 | original fixed-main reproduction | Matching retained payload/order/classification |
+| 10,11 | updates after declaration; grouped action list | Matching retained payload/order/classification |
+| 12 | explicit empty msg/data error path | Both reject loading; diagnostics need not match |
+| 3 | reversed pass then redirect | Interventions match; active redirect retained-message difference remains |
+
+The old report's `/first` and `/last` destinations caused incomplete Rust replay
+observations because its parser admits only `/fruit/` destinations. This is an
+adapter scope limit, not evidence of engine rejection. New order controls use
+`/fruit/pear`, avoiding any admission change. PR #1378 admission work is excluded.
+The active redirect residual is separately preserved as
+`REG-UPDATE-ACTIVE-REDIRECT-RETAINED-001`; this PR does not claim to fix it.
+
+## Checks (author, not independent)
+
+All use inherited Cargo flags and locked dependencies; no dependencies changed.
+Logs in the archive identify exact commands/configuration. Production code is
+identical between the engine fix and the KAT follow-up.
+
+- Clean locked build: `cargo build -p modsec -p modsec-reference-regression-replay --locked`,
+  clean=true container, no preheating/shared sccache, initial checkout plus exact
+  binary Git patch to `90dafad7`; passed. No routine target deletion.
+- Normal/boundary/error regressions: `cargo test -p modsec --test target_update
+  --test message_logging --test phase1 --locked`: 141 + 295 + 131 passed,
+  including both new permanent reproductions, existing invalid-update paths,
+  callback records, transaction reuse, and mission §2.1 GET/POST/GET.
+- `cargo test -p modsec --lib --locked`: 336 passed.
+- `cargo test -p modsec-reference-regression-replay --locked`: 9 passed at KAT follow-up,
+  including ordinary/deny/unknown marker KAT and canceled audit-only replay KAT.
+- `python3 -m unittest discover -s verification/modsecurity-regression -p 'test_*.py'`:
+  57 passed (adapter KAT/regressions).
+- `cargo clippy -p modsec -p modsec-reference-regression-replay --all-targets --locked -- -D warnings`:
+  passed at engine fix; affected replay crate rechecked after KAT addition.
+- `cargo +nightly fmt --all -- --check`: passed, rechecked after KAT addition.
+- `cargo llvm-cov -p modsec --test target_update --test message_logging --test phase1
+  --locked --summary-only`: passed; affected-suite engine-wide line coverage
+  57.33% (regions 56.40%). Not whole-project or final-acceptance coverage;
+  unselected modules include XML and numerous unrelated operator paths.
+
+No unsafe blocks/impls/functions, FFI interfaces, dependencies or resource
+lifetimes changed. Added marker state, indexed access and control gates use safe
+Rust. Existing operator/FFI calls and observer panic boundaries are unchanged;
+independent review must assess indirect scope rather than assume a safety proof.
+
+## Limits
+
+Pairs remain partial, not full compatibility: complete audit/error/debug wording,
+all metadata, chain interactions, mixed allow scopes, binary redirect expansion,
+CRS/official suite completion and randomized integration are not established here.
+Server callback suppression is permanently checked through the Rust public Observer
+and native raw callback output. No external traffic, hooks, instrumentation,
+credentials or external redirect execution. The Gap remains open pending independent
+integrated retest; rapid §2.2 transition criteria remain unmet.
