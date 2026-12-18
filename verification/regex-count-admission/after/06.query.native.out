@@ -1,0 +1,185 @@
+LOAD|OK
+TX|0|/
+P1RET|1
+CALL|880060|count|0|ARGS:fruit|
+CALL|880061|count|0|ARGS:fruit|
+CALL|880063|count|0|ARGS:fruit|0
+CALL|880064|count|0|ARGS:fruit|0
+CALL|880065|count|0|ARGS:fruit|0
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|880060|count|0|ARGS:fruit|
+META|2|880060|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:fruit' (Value: `0' )|o0,1
+KEEP|2|880061|count|0|ARGS:fruit|
+META|2|880061|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:fruit' (Value: `0' )|o0,1
+KEEP|2|880063|count|0|ARGS:fruit|0
+META|2|880063|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:fruit' (Value: `0' )|o0,1o0,1
+KEEP|2|880064|count|0|ARGS:fruit|0
+META|2|880064|0|
+REASON|Matched "Operator `Eq' with parameter `0' against variable `ARGS:fruit' (Value: `0' )|
+KEEP|2|880065|count|0|ARGS:fruit|0
+META|2|880065|0|
+REASON|Matched "Operator `StrEq' with parameter `0' against variable `ARGS:fruit' (Value: `0' )|
+TXREAD|count|
+TXREAD|last|0
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|1|/?fruit=one
+P1RET|1
+CALL|880060|count|1|ARGS:fruit|
+CALL|880062|count|1|ARGS:fruit|
+CALL|880063|count|1|ARGS:fruit|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|880060|count|1|ARGS:fruit|
+META|2|880060|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:fruit' (Value: `1' )|o0,1
+KEEP|2|880062|count|1|ARGS:fruit|
+META|2|880062|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:fruit' (Value: `1' )|
+KEEP|2|880063|count|1|ARGS:fruit|1
+META|2|880063|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:fruit' (Value: `1' )|o0,1o0,1
+TXREAD|count|
+TXREAD|last|1
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|2|/?fruit=one&fruit=two&noise=three
+P1RET|1
+CALL|880060|count|2|ARGS:fruit|
+CALL|880062|count|2|ARGS:fruit|
+CALL|880063|count|2|ARGS:fruit|2
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|880060|count|2|ARGS:fruit|
+META|2|880060|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:fruit' (Value: `2' )|o0,1
+KEEP|2|880062|count|2|ARGS:fruit|
+META|2|880062|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:fruit' (Value: `2' )|
+KEEP|2|880063|count|2|ARGS:fruit|2
+META|2|880063|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:fruit' (Value: `2' )|o0,1o0,1
+TXREAD|count|
+TXREAD|last|2
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|3|/?fruit=
+P1RET|1
+CALL|880060|count|1|ARGS:fruit|
+CALL|880062|count|1|ARGS:fruit|
+CALL|880063|count|1|ARGS:fruit|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|880060|count|1|ARGS:fruit|
+META|2|880060|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:fruit' (Value: `1' )|o0,1
+KEEP|2|880062|count|1|ARGS:fruit|
+META|2|880062|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:fruit' (Value: `1' )|
+KEEP|2|880063|count|1|ARGS:fruit|1
+META|2|880063|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:fruit' (Value: `1' )|o0,1o0,1
+TXREAD|count|
+TXREAD|last|1
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|4|/?noise=other
+P1RET|1
+CALL|880060|count|0|ARGS:fruit|
+CALL|880061|count|0|ARGS:fruit|
+CALL|880063|count|0|ARGS:fruit|0
+CALL|880064|count|0|ARGS:fruit|0
+CALL|880065|count|0|ARGS:fruit|0
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|880060|count|0|ARGS:fruit|
+META|2|880060|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:fruit' (Value: `0' )|o0,1
+KEEP|2|880061|count|0|ARGS:fruit|
+META|2|880061|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:fruit' (Value: `0' )|o0,1
+KEEP|2|880063|count|0|ARGS:fruit|0
+META|2|880063|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:fruit' (Value: `0' )|o0,1o0,1
+KEEP|2|880064|count|0|ARGS:fruit|0
+META|2|880064|0|
+REASON|Matched "Operator `Eq' with parameter `0' against variable `ARGS:fruit' (Value: `0' )|
+KEEP|2|880065|count|0|ARGS:fruit|0
+META|2|880065|0|
+REASON|Matched "Operator `StrEq' with parameter `0' against variable `ARGS:fruit' (Value: `0' )|
+TXREAD|count|
+TXREAD|last|0
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|5|/?FRUIT=one&fruit=two
+P1RET|1
+CALL|880060|count|2|ARGS:fruit|
+CALL|880062|count|2|ARGS:fruit|
+CALL|880063|count|2|ARGS:fruit|2
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|880060|count|2|ARGS:fruit|
+META|2|880060|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:fruit' (Value: `2' )|o0,1
+KEEP|2|880062|count|2|ARGS:fruit|
+META|2|880062|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:fruit' (Value: `2' )|
+KEEP|2|880063|count|2|ARGS:fruit|2
+META|2|880063|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:fruit' (Value: `2' )|o0,1o0,1
+TXREAD|count|
+TXREAD|last|2
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|6|/?fr%75it=one
+P1RET|1
+CALL|880060|count|1|ARGS:fruit|
+CALL|880062|count|1|ARGS:fruit|
+CALL|880063|count|1|ARGS:fruit|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|880060|count|1|ARGS:fruit|
+META|2|880060|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:fruit' (Value: `1' )|o0,1
+KEEP|2|880062|count|1|ARGS:fruit|
+META|2|880062|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:fruit' (Value: `1' )|
+KEEP|2|880063|count|1|ARGS:fruit|1
+META|2|880063|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:fruit' (Value: `1' )|o0,1o0,1
+TXREAD|count|
+TXREAD|last|1
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|7|/?fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x
+P1RET|1
+CALL|880060|count|12|ARGS:fruit|
+CALL|880062|count|12|ARGS:fruit|
+CALL|880063|count|12|ARGS:fruit|12
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|880060|count|12|ARGS:fruit|
+META|2|880060|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:fruit' (Value: `12' )|o0,1
+KEEP|2|880062|count|12|ARGS:fruit|
+META|2|880062|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:fruit' (Value: `12' )|
+KEEP|2|880063|count|12|ARGS:fruit|12
+META|2|880063|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:fruit' (Value: `12' )|o0,2o0,2
+TXREAD|count|
+TXREAD|last|12
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED

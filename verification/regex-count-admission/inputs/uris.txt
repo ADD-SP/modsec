@@ -1,0 +1,8 @@
+/
+/?fruit=one
+/?fruit=one&fruit=two&noise=three
+/?fruit=
+/?noise=other
+/?FRUIT=one&fruit=two
+/?fr%75it=one
+/?fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x&fruit=x
