@@ -124,6 +124,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "WEBAPPID",
         "REMOTE_ADDR",
         "REMOTE_PORT",
+        "REMOTE_USER",
         "SERVER_ADDR",
         "SERVER_PORT",
         "REQUEST_URI",
@@ -171,7 +172,6 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "MATCHED_VARS_NAMES",
         "REQUEST_BODY_PROCESSOR",
         "REMOTE_HOST",
-        "REMOTE_USER",
         "SERVER_NAME",
         "SERVER_PROTOCOL",
         "TIME",
@@ -693,6 +693,7 @@ impl RequestVariables {
                 }]
             }),
             b"UNIQUE_ID" => request.effective_unique_id().and_then(one),
+            b"REMOTE_USER" => request.remote_user().and_then(one),
             // ModSecurity's REMOTE_HOST is the host-provided remote address;
             // it does not perform reverse DNS lookup.
             b"REMOTE_ADDR" | b"REMOTE_HOST" => request.remote_addr().and_then(one),

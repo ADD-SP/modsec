@@ -8448,6 +8448,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             b"RESPONSE_HEADERS",
             b"RESPONSE_HEADERS_NAMES",
             b"UNIQUE_ID",
+            b"REMOTE_USER",
             // These scalar request labels already have rule-engine projections;
             // expose those same projections through the host readback API.
             b"REQUEST_METHOD",

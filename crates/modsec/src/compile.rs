@@ -523,6 +523,7 @@ fn validate_retained_text(
                 "QUERY_STRING",
                 "REMOTE_ADDR",
                 "REMOTE_PORT",
+                "REMOTE_USER",
                 "SERVER_ADDR",
                 "SERVER_PORT",
                 "MATCHED_VAR",
@@ -1134,6 +1135,7 @@ pub(super) fn compile(
                             | "UNIQUE_ID"
                             | "REMOTE_ADDR"
                             | "REMOTE_HOST"
+                            | "REMOTE_USER"
                             | "REMOTE_PORT"
                             | "SERVER_ADDR"
                             | "SERVER_PORT"
@@ -3729,6 +3731,7 @@ pub(super) fn compile(
                                     | "UNIQUE_ID"
                                     | "REMOTE_ADDR"
                                     | "REMOTE_HOST"
+                                    | "REMOTE_USER"
                                     | "REMOTE_PORT"
                                     | "SERVER_ADDR"
                                     | "SERVER_PORT"
