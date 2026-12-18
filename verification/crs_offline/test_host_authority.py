@@ -87,6 +87,7 @@ services:
     def test_parser_duplicate_tags_multidocument_and_limits(self):
         for raw in (b'x: one\nx: two\n', b'!!python/object/apply:os.system [false]',
                     b'x: !unknown value', b'---\nx: 1\n---\nx: 2\n',
+                    b'x: &cycle {again: *cycle}', b'x: 2026-01-01',
                     b'x: ' + b'[' * 41 + b']' * 41,
                     b'x: ' + b'a' * (4 * 1024 * 1024)):
             with self.subTest(prefix=raw[:30]), self.assertRaises(Exception):

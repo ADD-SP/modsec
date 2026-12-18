@@ -68,7 +68,34 @@ def load(raw):
                 raise ValueError('configuration depth limit exceeded')
         elif name in ('MappingEndEvent', 'SequenceEndEvent'):
             depth -= 1
-    return mapping(parser.load(raw), 'configuration')
+    document = parser.load(raw)
+    remaining = 100000
+    active = set()
+
+    def bounded(value, depth=0):
+        nonlocal remaining
+        remaining -= 1
+        if remaining < 0 or depth > 40:
+            raise ValueError('expanded configuration limit exceeded')
+        if isinstance(value, (dict, list)):
+            identity = id(value)
+            if identity in active:
+                raise ValueError('recursive configuration alias rejected')
+            active.add(identity)
+            if isinstance(value, dict):
+                if any(not isinstance(key, str) for key in value):
+                    raise ValueError('configuration keys must be strings')
+                children = value.values()
+            else:
+                children = value
+            for child in children:
+                bounded(child, depth + 1)
+            active.remove(identity)
+        elif value is not None and not isinstance(value, (str, int, bool)):
+            raise ValueError('unsupported configuration scalar type')
+
+    bounded(document)
+    return mapping(document, 'configuration')
 
 
 def pinned_image(value, where):
