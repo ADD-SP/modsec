@@ -142,3 +142,37 @@ than making an unrelated body-processing change here. Compile log artifact:
 that job. Earlier successful checks remain historical, not green evidence for
 the integrated revision. Merge remains blocked pending baseline correction and
 affected reruns. No new clean-build success is claimed for this integration.
+
+## Repaired integration receipts (2026-12-18)
+
+Integrated main `3e669376db4b040c38b95ff487cce227ea5f2b3b` at
+`494bdf1f8ed6e1e4cd2d1303c42bb8932e0cd40a`. The inherited multipart
+compile error and regex phase1 failure are now resolved. Separate checks:
+
+- Clean locked production build: `cargo build -p modsec --locked` passed
+  in clean=true container `0bf8ae57-ce76-4105-867e-087de03329aa`, without
+  preheat/shared sccache, after importing and verifying the exact checkpoint.
+  Inherited production warning flags; log `6ae60e27-00d3-444d-97c5-74bd96ce15ca`.
+- Job `job-0000000000004753`: `cargo test -p modsec --lib --test
+  message_logging --test default_action_groups --test rule_origin --test phase1
+  --locked` passed: lib 321, message_logging 278, default_action_groups 56
+  (+2 existing ignored), rule_origin 138, phase1 114, including §2.1 and the
+  repaired regex regression. Log `d9d7aa67-e1b3-4d05-9ec6-a7626be45e54`.
+- Same job: `cargo +nightly fmt --all -- --check` passed (empty log
+  `fbce7d67-5c8d-439f-bd5a-17dc1ecceaa4`).
+- Same job: `cargo clippy -p modsec --all-targets --locked -- -D warnings`
+  passed; log `b97fbeac-363b-441f-bfe9-515eba2de059`.
+- Same job and a local evidence-retaining rerun: `bash
+  verification/secaction-numeric-boundary/reproduce.sh /tmp/t2683-final`
+  completed all 23 fixtures. Rust raw results are byte-identical to retained
+  `evidence/after`; native raw results are identical to `evidence/native` after
+  normalizing only generated unique_id strings. Thus the bounded load and
+  transaction comparison above remains valid on the repaired integration.
+  Raw results/reference receipt archive:
+  `f2ffdec2-09ed-43ad-95c2-80e685248072`.
+
+No workspace-wide acceptance claim. This follow-up changes documentation only;
+independent exact-head review remains pending. Relative to repaired main the
+production delta still affects only safe statement parsing and load-time numeric
+framing; no new, changed or indirectly affected unsafe/FFI object identified by
+the author. This inventory is not safety clearance.
