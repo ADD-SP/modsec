@@ -1,0 +1,578 @@
+[
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "83b19cacc81a8e45335f060676e9f4b8e90d3c48ea3a242f3718b6a0bff25c82",
+    "source_case": {
+      "type": "tfn",
+      "name": "lowercase",
+      "input": "Pear",
+      "output": "pear",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "50656172",
+    "expected_output_hex": "70656172",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "NzA2NTYxNzIK",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tbG93ZXJjYXNlCTUwNjU2MTcyCg==",
+      "actual_output_hex": "70656172",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJNTA2NTYxNzIJT0sJNzA2NTYxNzIK",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNmM2Zjc3NjU3MjYzNjE3MzY1CQk1MDY1NjE3MgkzMAk1MDY1NjE3Mgo=",
+      "actual_output_hex": "70656172",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "a8bce35aff4ca49df37aacbb1acdb275470dce7e7f2aa92711eba8a1a6f5e393",
+    "source_case": {
+      "type": "tfn",
+      "name": "trim",
+      "input": "  Pear ",
+      "output": "Pear",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "20205065617220",
+    "expected_output_hex": "50656172",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "NTA2NTYxNzIK",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tdHJpbQkyMDIwNTA2NTYxNzIyMAo=",
+      "actual_output_hex": "50656172",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJMjAyMDUwNjU2MTcyMjAJT0sJNTA2NTYxNzIK",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNzQ3MjY5NmQJCTIwMjA1MDY1NjE3MjIwCTMwCTIwMjA1MDY1NjE3MjIwCg==",
+      "actual_output_hex": "50656172",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "042f4f40fa23a339547ec15fd62a515d2c9fb2bf93639499d6435ac3e9df4724",
+    "source_case": {
+      "type": "tfn",
+      "name": "hexEncode",
+      "input": "Pear",
+      "output": "50656172",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "50656172",
+    "expected_output_hex": "3530363536313732",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "MzUzMDM2MzUzNjMxMzczMgo=",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0taGV4RW5jb2RlCTUwNjU2MTcyCg==",
+      "actual_output_hex": "3530363536313732",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJNTA2NTYxNzIJT0sJMzUzMDM2MzUzNjMxMzczMgo=",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNjg2NTc4NDU2ZTYzNmY2NDY1CQk1MDY1NjE3MgkzMAk1MDY1NjE3Mgo=",
+      "actual_output_hex": "3530363536313732",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "ffe475cd317e42967dab28f6214f9253adb63897f6e65814322516a4f5da6e23",
+    "source_case": {
+      "type": "tfn",
+      "name": "base64Encode",
+      "input": "Pear",
+      "output": "UGVhcg==",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "50656172",
+    "expected_output_hex": "5547566863673d3d",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "NTU0NzU2Njg2MzY3M2QzZAo=",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tYmFzZTY0RW5jb2RlCTUwNjU2MTcyCg==",
+      "actual_output_hex": "5547566863673d3d",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJNTA2NTYxNzIJT0sJNTU0NzU2Njg2MzY3M2QzZAo=",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNjI2MTczNjUzNjM0NDU2ZTYzNmY2NDY1CQk1MDY1NjE3MgkzMAk1MDY1NjE3Mgo=",
+      "actual_output_hex": "5547566863673d3d",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "9a7626da280cc75f2321cd07c4ff5de3beccef86b43a764ce691da75c3e9a594",
+    "source_case": {
+      "type": "tfn",
+      "name": "length",
+      "input": "",
+      "output": "0",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "",
+    "expected_output_hex": "30",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "MzAK",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tbGVuZ3RoCQo=",
+      "actual_output_hex": "30",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJCU9LCTMwCg==",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNmM2NTZlNjc3NDY4CQkJMzAJCg==",
+      "actual_output_hex": "30",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "d4206b95ab33f1612b1a740611e5c8308613ac06ad0e57abfee58b048f3d0bc7",
+    "source_case": {
+      "type": "tfn",
+      "name": "lowercase",
+      "input": "",
+      "output": "",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "",
+    "expected_output_hex": "",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "Cg==",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tbG93ZXJjYXNlCQo=",
+      "actual_output_hex": "",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJCU9LCQo=",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNmM2Zjc3NjU3MjYzNjE3MzY1CQkJMzAJCg==",
+      "actual_output_hex": "",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "5b3f1f04447a15398aca8643a5ca6cb5411d242a2f3931a7927dc40cf4372385",
+    "source_case": {
+      "type": "tfn",
+      "name": "trimLeft",
+      "input": "\tPear \n",
+      "output": "Pear \n",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "0950656172200a",
+    "expected_output_hex": "50656172200a",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "NTA2NTYxNzIyMDBhCg==",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tdHJpbUxlZnQJMDk1MDY1NjE3MjIwMGEK",
+      "actual_output_hex": "50656172200a",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJMDk1MDY1NjE3MjIwMGEJT0sJNTA2NTYxNzIyMDBhCg==",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNzQ3MjY5NmQ0YzY1NjY3NAkJMDk1MDY1NjE3MjIwMGEJMzAJMDk1MDY1NjE3MjIwMGEK",
+      "actual_output_hex": "50656172200a",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "f5f0faae8f6ebdda9256605c87549291326d5e84d198cbec96bd143d22344790",
+    "source_case": {
+      "type": "tfn",
+      "name": "hexDecode",
+      "input": "50656172",
+      "output": "Pear",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "3530363536313732",
+    "expected_output_hex": "50656172",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "NTA2NTYxNzIK",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0taGV4RGVjb2RlCTM1MzAzNjM1MzYzMTM3MzIK",
+      "actual_output_hex": "50656172",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJMzUzMDM2MzUzNjMxMzczMglPSwk1MDY1NjE3Mgo=",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNjg2NTc4NDQ2NTYzNmY2NDY1CQkzNTMwMzYzNTM2MzEzNzMyCTMwCTM1MzAzNjM1MzYzMTM3MzIK",
+      "actual_output_hex": "50656172",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "e96dcb4eb2da4d991372e7f41d99c9ba36a1fad7cf4e9f30c2225f3c355463f0",
+    "source_case": {
+      "type": "tfn",
+      "name": "compressWhitespace",
+      "input": "Pear\t Apple",
+      "output": "Pear Apple",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "5065617209204170706c65",
+    "expected_output_hex": "50656172204170706c65",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "NTA2NTYxNzIyMDQxNzA3MDZjNjUK",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tY29tcHJlc3NXaGl0ZXNwYWNlCTUwNjU2MTcyMDkyMDQxNzA3MDZjNjUK",
+      "actual_output_hex": "50656172204170706c65",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJNTA2NTYxNzIwOTIwNDE3MDcwNmM2NQlPSwk1MDY1NjE3MjIwNDE3MDcwNmM2NQo=",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNjM2ZjZkNzA3MjY1NzM3MzU3Njg2OTc0NjU3MzcwNjE2MzY1CQk1MDY1NjE3MjA5MjA0MTcwNzA2YzY1CTMwCTUwNjU2MTcyMDkyMDQxNzA3MDZjNjUK",
+      "actual_output_hex": "50656172204170706c65",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "96b45b1fb9e85ba8ca3564e8794f16da7134fe5c9f1ae5f6ab91f93ecf4b13e3",
+    "source_case": {
+      "type": "tfn",
+      "name": "phpArgsNames",
+      "input": "Pear.Apple",
+      "output": "Pear.Apple",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "506561722e4170706c65",
+    "expected_output_hex": "506561722e4170706c65",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "NTA2NTYxNzIyZTQxNzA3MDZjNjUK",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTUwNjU2MTcyMmU0MTcwNzA2YzY1Cg==",
+      "actual_output_hex": "506561722e4170706c65",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJNTA2NTYxNzIyZTQxNzA3MDZjNjUJT0sJNTA2NTYxNzIyZTQxNzA3MDZjNjUK",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk1MDY1NjE3MjJlNDE3MDcwNmM2NQkzMAk1MDY1NjE3MjJlNDE3MDcwNmM2NQo=",
+      "actual_output_hex": "506561722e4170706c65",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "68b33966a3c449151babb92564e5d4c38caea085dd7e8bb219c9136d7ccf86d0",
+    "source_case": {
+      "type": "tfn",
+      "name": "unknown",
+      "input": "Pear",
+      "output": "Pear",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "50656172",
+    "expected_output_hex": "50656172",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "NTA2NTYxNzIK",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tdW5rbm93bgk1MDY1NjE3Mgo=",
+      "actual_output_hex": "50656172",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJNTA2NTYxNzIJT0sJNTA2NTYxNzIK",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNzU2ZTZiNmU2Zjc3NmUJCTUwNjU2MTcyCTMwCTUwNjU2MTcyCg==",
+      "actual_output_hex": "50656172",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  },
+  {
+    "id": "transformations:transformations/local-kat.json#0",
+    "source": "transformations/local-kat.json",
+    "source_position": 0,
+    "legacy_ordinal": 1,
+    "source_sha256": "75f5b15f2817d00e2e3cf4d5175005d4826e6ab92be771cd54ea3611514bccaa",
+    "source_case": {
+      "type": "tfn",
+      "name": "lowercase",
+      "input": "P\\x00E\\x80R",
+      "output": "p\\x00e\\x80r",
+      "ret": 0
+    },
+    "execution_state": "executed",
+    "reason": null,
+    "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+    "input_hex": "5000458052",
+    "expected_output_hex": "7000658072",
+    "fixture_ret": 0,
+    "ret_assertion": "internal_not_asserted_by_upstream",
+    "upstream_harness_result_ret": 1,
+    "output_assertion_kind": "observable_bytes",
+    "component_return": null,
+    "component_return_state": "not_observed_by_client_or_UNIT",
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "NzAwMDY1ODA3Mgo=",
+      "stderr_base64": "",
+      "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tbG93ZXJjYXNlCTUwMDA0NTgwNTIK",
+      "actual_output_hex": "7000658072",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "dHJhbnNmb3JtLWFjNTFhNTUxNDIzNDhlMjgyZDExZjIxOGI1NWM2NTkyMTMwNGM1MWE1MmVhNzMxNGI5N2UxZDAyYWIyZTdiMDcJNTAwMDQ1ODA1MglPSwk3MDAwNjU4MDcyCg==",
+      "stderr_base64": "",
+      "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTYzMzUzMTYxMzUzNTMxMzQzMjMzMzQzODY1MzIzODMyNjQzMTMxNjYzMjMxMzg2MjM1MzU2MzM2MzUzOTMyMzEzMzMwMzQ2MzM1MzE2MTM1MzI2NTYxMzczMzMxMzQ2MjM5Mzc2NTMxNjQzMDMyNjE2MjMyNjUzNzYyMzAzNwk3NDY2NmUJNmM2Zjc3NjU3MjYzNjE3MzY1CQk1MDAwNDU4MDUyCTMwCTUwMDA0NTgwNTIK",
+      "actual_output_hex": "7000658072",
+      "output_assertion": "pass",
+      "execution_state": "observed"
+    },
+    "compatible": true,
+    "conversion_assertions": {
+      "input": "defined",
+      "output": "defined"
+    }
+  }
+]

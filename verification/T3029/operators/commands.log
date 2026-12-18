@@ -1,0 +1,219 @@
++ git rev-parse HEAD
+9419df14c62b5433df9147227a55cc1d7c428857
++ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
++ cargo --version
+cargo 1.100.1 (3acc79c0c 2026-11-05)
++ python3 --version
+Python 3.13.5
++ g++ --version
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ pkg-config --modversion modsecurity libpcre2-8
+3.0.17
+10.46
++ grep -E '^(GEOIP|MAXMIND)_(FOUND|VERSION|CFLAGS)=' /opt/modsecurity-3.0.17/config.log
+GEOIP_CFLAGS='-DWITH_GEOIP -I/usr/include/ '
+GEOIP_FOUND='1'
+GEOIP_VERSION='1.6.12'
+MAXMIND_CFLAGS='-DWITH_MAXMIND -I/usr/include/x86_64-linux-gnu '
+MAXMIND_FOUND='1'
+MAXMIND_VERSION='1.12.2'
++ python3 -
+{"LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"}
++ sha256sum /opt/modsecurity-v3.0.17.tar.gz /usr/local/lib/libmodsecurity.so.3 Cargo.lock /opt/modsecurity-3.0.17/test/unit/unit.cc /opt/modsecurity-3.0.17/test/unit/unit_test.cc verification/unit-inventory/sources.json verification/unit-inventory/cases.jsonl verification/unit-replay/paired_operators.py verification/unit-replay/paired_operators_native.cpp verification/unit-replay/src/paired_operators.rs
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  Cargo.lock
+c0aff0ef98dc1fe77957b90edd1930889be15d3f0e444c9ea5002e78aa2c8188  /opt/modsecurity-3.0.17/test/unit/unit.cc
+343fe45403a16d6f5433ff368f2a3e4f0676dce20b04a0beeaef7033154fd081  /opt/modsecurity-3.0.17/test/unit/unit_test.cc
+8a59b51427baefb8346532fe577399a91f0d0b976fcb3b03b82aecb5697542da  verification/unit-inventory/sources.json
+595873d91d7419fa09f2ba1c8f7e5366ae0a389e1ab864d635234796319962db  verification/unit-inventory/cases.jsonl
+a643a0dec6e6e705af9a6f1a2486597f2c76c74cdeeef1d1346dfefacc6458d0  verification/unit-replay/paired_operators.py
+4403efaac0eaf940a0f0b2c155ba4c13163280c7b7ece5711c8d3e59e2e0c93b  verification/unit-replay/paired_operators_native.cpp
+6fccc4b21cdbbfdb9e943182de1a0ba49c40b27c333402d59fdbadca5b9ab453  verification/unit-replay/src/paired_operators.rs
++ python3 - /tmp/t3029/operators
++ cargo build --offline --locked -p modsec-unit-replay
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
++ cargo test --offline --locked -p modsec-unit-replay
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 0.11s
+     Running unittests src/bin/byte-range-admission.rs (target/debug/build/modsec-unit-replay/302d7257b2d47cad/out/byte_range_admission-302d7257b2d47cad)
+
+running 1 test
+test tests::strict_rejection_and_known_answers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/modsec-explicit-execution.rs (target/debug/build/modsec-unit-replay/b08aaa05f94ee39c/out/modsec_explicit_execution-b08aaa05f94ee39c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/modsec-unit-replay/1ec09a068fc2c7e9/out/modsec_unit_replay-1ec09a068fc2c7e9)
+
+running 25 tests
+test factory_binding::tests::prefix_order_and_original_input_are_retained ... ok
+test ip_match_component_tests::documentation_controls_use_real_retained_prefixes ... ok
+test ip_match_component_tests::original_ordinal_16_keeps_initialization_and_evaluation_distinct ... ok
+test factory_binding::tests::fruit_profile_keeps_factory_registry_and_rule_admission_distinct ... ok
+test ip_match_component_tests::verification_transport_errors_do_not_become_component_results ... ok
+test operators::tests::errors_are_not_boolean_nonmatches ... ok
+test ip_match_component_tests::public_admission_remains_strict_with_verification_feature_enabled ... ok
+test operators::tests::failed_byte_range_initialization_is_observed_not_fabricated ... ok
+test operators::tests::ordinary_global_and_constant_known_answers ... ok
+test paired_operators::tests::errors_are_not_nonmatches ... ok
+test operators::tests::initialization_receipts_and_local_file_errors ... ok
+test paired_operators::tests::unconfigured_geo_is_local_and_nonmatching ... ok
+test tests::binary_input_is_not_text_decoded ... ok
+test tests::ip_match_known_answers_and_invalid_parameters ... ok
+test tests::lowercase_returns_exact_output_bytes ... ok
+test tests::malformed_hex_is_an_error ... ok
+test tests::mismatch_is_an_observation ... ok
+test paired_operators::tests::known_answers_and_capture ... ok
+test tests::missing_fields_is_an_error ... ok
+test tests::no_match_component_dispatch_uses_shared_operator_for_fruit_bytes ... ok
+test tests::ordinary_text_encode_decode_known_answers ... ok
+test tests::public_engine_load_diagnostics_are_not_adapter_errors ... ok
+test tests::public_engine_reuses_rules_across_ordered_transactions ... ok
+test tests::unsupported_is_distinct ... ok
+test tests::public_engine_stage_bridge_carries_uri_duplicate_empty_headers_and_body ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/factory_dispatch.rs (target/debug/build/modsec-unit-replay/7f25f52c6bdc0a17/out/factory_dispatch-7f25f52c6bdc0a17)
+
+running 3 tests
+test factory_names_reach_nonidentity_components_through_the_public_stream ... ok
+test factory_prefix_matching_and_generic_identity_are_not_registry_lookup ... ok
+test factory_transport_errors_are_explicit_and_component_route_is_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stage_stream.rs (target/debug/build/modsec-unit-replay/a120349f8f50c4c4/out/stage_stream-a120349f8f50c4c4)
+
+running 15 tests
+test caller_load_errors_and_early_terminal_outcomes_are_reported_truthfully ... ok
+test explicit_file_profile_loads_in_include_order_and_reports_missing_include ... ok
+test file_evidence_tracks_consumed_occurrences_and_byte_identity ... ok
+test ftw_host_policy_processes_empty_request_body_when_connector_does ... ok
+test fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage ... ok
+test logging_phase_runs_public_engine_and_preserves_prior_intervention ... ok
+test invalid_response_controls_are_terminal_and_missing_controls_do_not_run_response_phase ... ok
+test missing_include_has_no_successful_or_partial_source_receipt ... ok
+test request_body_known_answers_preserve_presence_empty_and_arbitrary_bytes ... ok
+test malformed_and_incomplete_frames_are_terminal_failures_not_partial_success ... ok
+test response_phase_known_answers_use_status_ordered_headers_and_text_body ... ok
+test retained_v1_actual_producer_keeps_occurrence_bytes_and_fresh_transactions ... ok
+test rx_global::ordinary_global_capture_slots_reuse_and_fresh_transactions ... ok
+test rx_global::ordinary_global_invalid_pattern_is_load_error_not_observation ... ok
+test stage_bridge_known_answers_preserve_stage_results_and_isolation ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
++ cargo clippy --offline --locked -p modsec-unit-replay --all-targets -- -D warnings
+    Checking typenum v1.20.1
+    Checking libc v0.2.191
+    Checking hybrid-array v0.4.15
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking cfg-if v1.0.5
+    Checking digest v0.11.3
+    Checking pcre2-sys v0.2.10
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Checking log v0.4.35
+    Checking cpufeatures v0.3.1
+    Checking peg-runtime v0.8.3
+    Checking bitflags v2.13.2
+    Checking nix v0.29.0
+    Checking peg v0.8.4
+    Checking sha1 v0.11.0
+    Checking pcre2 v0.2.11
+    Checking logos v0.14.4
+    Checking md-5 v0.11.0
+    Checking json-event-parser v0.3.0
+    Checking tz-rs v0.7.3
+    Checking roxmltree v0.20.0
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Checking modsec-unit-replay v0.1.0 (/workspace/verification/unit-replay)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.90s
++ cargo +nightly fmt --all -- --check
++ g++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-parameter -isystem /opt/modsecurity-3.0.17 -isystem /opt/modsecurity-3.0.17/test/common -isystem /usr/local/include verification/unit-replay/paired_operators_native.cpp /opt/modsecurity-3.0.17/test/common/custom_debug_log.cc -L/usr/local/lib -lmodsecurity -Wl,-rpath,/usr/local/lib -o /tmp/t3029/operators/native
++ cat
++ g++ /tmp/t3029/operators/version.cpp -lmodsecurity -o /tmp/t3029/operators/version
++ /tmp/t3029/operators/version
+ModSecurity v3.0.17 (Linux)
++ ldd /tmp/t3029/operators/native
+	linux-vdso.so.1 (0x00007ffcfc7eb000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007d909e609000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007d909e39f000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007d909e372000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007d909e17e000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007d909e08c000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007d909e04e000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007d909de96000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007d909de52000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007d909dda3000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x00007d909dd9c000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007d909dd93000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007d909dd87000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007d909e897000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007d909dc97000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x00007d909dc6d000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007d909dc3b000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007d909dc06000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x00007d909dbe8000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x00007d909db9f000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007d909db8b000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007d909da7b000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007d909d43d000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007d909d3e5000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x00007d909d381000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x00007d909d370000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007d909d2a6000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007d909d298000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007d909d278000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007d909d245000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007d909d05d000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007d909ce34000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007d909cde9000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007d909cd93000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007d909cd07000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007d909cc2f000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007d909cc01000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007d909cbfb000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007d909cbed000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x00007d909cbcf000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007d909cbac000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007d909ca0b000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007d909c9f5000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007d909c9ee000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007d909c9db000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007d909c9ce000)
++ python3 -m unittest discover -s verification/unit-replay -p test_paired_operators.py -v
+test_constructor_initialization_and_resource_faults (test_paired_operators.PairedOperators.test_constructor_initialization_and_resource_faults) ... ok
+test_framing_and_status_faults (test_paired_operators.PairedOperators.test_framing_and_status_faults) ... ok
+test_no_expectations_cross_boundary_and_disagreement_is_retained (test_paired_operators.PairedOperators.test_no_expectations_cross_boundary_and_disagreement_is_retained) ... ok
+test_original_bound_snapshot_and_tamper_controls (test_paired_operators.PairedOperators.test_original_bound_snapshot_and_tamper_controls) ... ok
+test_policy_never_invokes_held_cases (test_paired_operators.PairedOperators.test_policy_never_invokes_held_cases) ... ok
+test_process_faults_are_held_with_raw_partial_output (test_paired_operators.PairedOperators.test_process_faults_are_held_with_raw_partial_output) ... ok
+test_recursive_conversion_known_answers (test_paired_operators.PairedOperators.test_recursive_conversion_known_answers) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.067s
+
+OK
++ python3 verification/unit-replay/build_source_snapshot.py /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests /tmp/t3029/operators/sources.json
+sources=29 sha256=924da913a8a26666398016cf803b9d547b0af47e4a2156e4505d8604d074b297
++ python3 verification/unit-replay/paired_operators.py --source-snapshot /tmp/t3029/operators/sources.json --output /tmp/t3029/operators/replay --rust target/debug/modsec-unit-replay --native /tmp/t3029/operators/native
+{"total": 3955, "states": {"executed": 3943, "held": 12}, "reasons": {"held_security_language_not_authorized": 6, "held_outside_bounded_ordinary_policy": 6}, "initialization_scopes": {"not_applicable_stateless_public_component": 170, "not_observed": 12, "public_engine_load": 86, "public_component_constructor": 3687}, "compatible": 3943, "incompatible": 0, "initialization_compared": 3773, "assertions": {"native": {"boolean_assertion": {"pass": 3943, "held": 12}, "capture_assertion": {"not_declared": 3943, "held": 12}}, "rust": {"boolean_assertion": {"pass": 3943, "held": 12}, "capture_assertion": {"not_declared": 3943, "held": 12}}}, "results_sha256": "b8aa124551f9185866a044bd347667dba095348ab39ec9276de667793da566f6", "source_snapshot_sha256": "924da913a8a26666398016cf803b9d547b0af47e4a2156e4505d8604d074b297"}
++ python3 - /tmp/t3029/operators
++ python3 - /tmp/t3029/operators

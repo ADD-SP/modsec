@@ -1,0 +1,638 @@
+[
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 0,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "streq",
+      "input": "pear",
+      "param": "pear",
+      "ret": 1,
+      "capture": 0,
+      "output": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "70656172",
+    "effective_param_hex": "70656172",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItYjM4NjA0ODAzYjY4NTcwZDQxZjZiNzljZDhlZWUzNWQ0ZDE3ZTZkZjUxNTA3MGY2MTliYzc0YzY1ODBlOTNmZQk3MDY1NjE3MgkxCU1BVENICQkK",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkNjIzMzM4MzYzMDM0MzgzMDMzNjIzNjM4MzUzNzMwNjQzNDMxNjYzNjYyMzczOTYzNjQzODY1NjU2NTMzMzU2NDM0NjQzMTM3NjUzNjY0NjYzNTMxMzUzMDM3MzA2NjM2MzEzOTYyNjMzNzM0NjMzNjM1MzgzMDY1MzkzMzY2NjUJNmY3MAk3Mzc0NzI2NTcxCTcwNjU2MTcyCTcwNjU2MTcyCTMwCTcwNjU2MTcyCg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": true,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "b2JzZXJ2ZWQJMQo=",
+      "stderr_base64": "",
+      "request_base64": "c3RyZXEJNzA2NTYxNzIJNzA2NTYxNzIK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": null,
+        "matched": true,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": null,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "not_applicable_stateless_public_component",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 1,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "streq",
+      "input": "plum",
+      "param": "pear",
+      "ret": 0,
+      "capture": 0,
+      "output": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "706c756d",
+    "effective_param_hex": "70656172",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItZWJlNGNkNmY0NzBjNzcwYzIwMGI0ODhhZTJlZjlhZjRjM2E1NzAyOWU3OThkYjdiYTkxYjY4ZmUyOWZjOWFmNwk3MDZjNzU2ZAkxCU5PX01BVENICQkK",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkNjU2MjY1MzQ2MzY0MzY2NjM0MzczMDYzMzczNzMwNjMzMjMwMzA2MjM0MzgzODYxNjUzMjY1NjYzOTYxNjYzNDYzMzM2MTM1MzczMDMyMzk2NTM3MzkzODY0NjIzNzYyNjEzOTMxNjIzNjM4NjY2NTMyMzk2NjYzMzk2MTY2MzcJNmY3MAk3Mzc0NzI2NTcxCTcwNjU2MTcyCTcwNmM3NTZkCTMwCTcwNmM3NTZkCg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "b2JzZXJ2ZWQJMAo=",
+      "stderr_base64": "",
+      "request_base64": "c3RyZXEJNzA2Yzc1NmQJNzA2NTYxNzIK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": null,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": null,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "not_applicable_stateless_public_component",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 2,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "geoLookup",
+      "input": "",
+      "param": "",
+      "ret": 0,
+      "capture": 0,
+      "output": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "",
+    "effective_param_hex": "",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItZTgwZmQ3NDBlNjYyODA2YmJmNDU2ZDI5ZmJiOWE5NDk3ZDJiOTU1ODE1MjVmMzVmN2MyNmQwZGE2NWVmYzIwMQkJMQlOT19NQVRDSAkJCg==",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkNjUzODMwNjY2NDM3MzQzMDY1MzYzNjMyMzgzMDM2NjI2MjY2MzQzNTM2NjQzMjM5NjY2MjYyMzk2MTM5MzQzOTM3NjQzMjYyMzkzNTM1MzgzMTM1MzIzNTY2MzMzNTY2Mzc2MzMyMzY2NDMwNjQ2MTM2MzU2NTY2NjMzMjMwMzEJNmY3MAk2NzY1NmY0YzZmNmY2Yjc1NzAJCQkzMAkK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMAkK",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCWdlb0xvb2t1cAkJCTAK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 3,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "geoLookup",
+      "input": "127.0.0.1",
+      "param": "",
+      "ret": 0,
+      "capture": 0,
+      "output": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "3132372e302e302e31",
+    "effective_param_hex": "",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItNTA3ZmY4Y2Q4M2NjYjZhMjhhMjliZTUzMTBiNjA0YzkwOTMwZmJjMzY3NjZhNTEwMjRkMmUyZDU5NDY3Yzk3NgkzMTMyMzcyZTMwMmUzMDJlMzEJMQlOT19NQVRDSAkJCg==",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzUzMDM3NjY2NjM4NjM2NDM4MzM2MzYzNjIzNjYxMzIzODYxMzIzOTYyNjUzNTMzMzEzMDYyMzYzMDM0NjMzOTMwMzkzMzMwNjY2MjYzMzMzNjM3MzYzNjYxMzUzMTMwMzIzNDY0MzI2NTMyNjQzNTM5MzQzNjM3NjMzOTM3MzYJNmY3MAk2NzY1NmY0YzZmNmY2Yjc1NzAJCTMxMzIzNzJlMzAyZTMwMmUzMQkzMAkzMTMyMzcyZTMwMmUzMDJlMzEK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMAkK",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCWdlb0xvb2t1cAkzMTMyMzcyZTMwMmUzMDJlMzEJCTAK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 4,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "ipMatch",
+      "input": "127.0.0.1",
+      "param": "127.0.0.0/8",
+      "ret": 1,
+      "capture": 0,
+      "output": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "3132372e302e302e31",
+    "effective_param_hex": "3132372e302e302e302f38",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItNDViMmYzYWJmYzEzOWEzNjBhM2Y4OTEwYTI2MjNiMTZhZmQwMzk3OGEzOGI2MDZiYzQ5ZWZlZWUyMTg4MzM0MgkzMTMyMzcyZTMwMmUzMDJlMzEJMQlNQVRDSAkJCg==",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzQzNTYyMzI2NjMzNjE2MjY2NjMzMTMzMzk2MTMzMzYzMDYxMzM2NjM4MzkzMTMwNjEzMjM2MzIzMzYyMzEzNjYxNjY2NDMwMzMzOTM3Mzg2MTMzMzg2MjM2MzAzNjYyNjMzNDM5NjU2NjY1NjU2NTMyMzEzODM4MzMzMzM0MzIJNmY3MAk2OTcwNGQ2MTc0NjM2OAkzMTMyMzcyZTMwMmUzMDJlMzAyZjM4CTMxMzIzNzJlMzAyZTMwMmUzMQkzMAkzMTMyMzcyZTMwMmUzMDJlMzEK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": true,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "aW5pdGlhbGl6ZWQJMQlvYnNlcnZlZAkxCg==",
+      "stderr_base64": "",
+      "request_base64": "Y29tcG9uZW50LWlwTWF0Y2gJMzEzMjM3MmUzMDJlMzAyZTMxCTMxMzIzNzJlMzAyZTMwMmUzMDJmMzgK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": true,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_component_constructor",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 5,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "verifyCC",
+      "input": "18",
+      "param": "(1)(8)",
+      "ret": 1,
+      "capture": 1,
+      "output": "18"
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "3138",
+    "effective_param_hex": "283129283829",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItZGQyY2Q4NmNjZTg2Y2UwMmE3NzQ0MTE1M2VmOTgwZDUxZDk3YWE2MWEyMDM0MWViNTdmODFhY2VmZWEyMDcxNgkzMTM4CTEJTUFUQ0gJMzEzOAkK",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkNjQ2NDMyNjM2NDM4MzY2MzYzNjUzODM2NjM2NTMwMzI2MTM3MzczNDM0MzEzMTM1MzM2NTY2MzkzODMwNjQzNTMxNjQzOTM3NjE2MTM2MzE2MTMyMzAzMzM0MzE2NTYyMzUzNzY2MzgzMTYxNjM2NTY2NjU2MTMyMzAzNzMxMzYJNmY3MAk3NjY1NzI2OTY2Nzk0MzQzCTI4MzEyOTI4MzgyOQkzMTM4CTMxCTMxMzgK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "pass",
+      "observation": {
+        "initialized": true,
+        "matched": true,
+        "captured_hex": "3138",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMQkzMTM4Cg==",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCXZlcmlmeUNDCTMxMzgJMjgzMTI5MjgzODI5CTEK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "pass",
+      "observation": {
+        "initialized": true,
+        "matched": true,
+        "captured_hex": "3138",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 6,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "verifyCC",
+      "input": "19",
+      "param": "[0-9]{2}",
+      "ret": 0,
+      "capture": 1,
+      "output": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "3139",
+    "effective_param_hex": "5b302d395d7b327d",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItNmJlZjAxYjk2YTliNWM1NjlkZDYyZjFkY2E3MGYxNmZhMDI5ZTQyZmE0NmJiNTM1NjYxZDA5NzY4MmJjNDAwNwkzMTM5CTEJTk9fTUFUQ0gJCQo=",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzY2MjY1NjYzMDMxNjIzOTM2NjEzOTYyMzU2MzM1MzYzOTY0NjQzNjMyNjYzMTY0NjM2MTM3MzA2NjMxMzY2NjYxMzAzMjM5NjUzNDMyNjY2MTM0MzY2MjYyMzUzMzM1MzYzNjMxNjQzMDM5MzczNjM4MzI2MjYzMzQzMDMwMzcJNmY3MAk3NjY1NzI2OTY2Nzk0MzQzCTViMzAyZDM5NWQ3YjMyN2QJMzEzOQkzMQkzMTM5Cg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "pass",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMAkK",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCXZlcmlmeUNDCTMxMzkJNWIzMDJkMzk1ZDdiMzI3ZAkxCg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "pass",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 7,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "rx",
+      "input": "pear",
+      "param": "(pear)",
+      "ret": 1,
+      "capture": 1,
+      "output": "pear"
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "70656172",
+    "effective_param_hex": "287065617229",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItMTkzMzE2MzYwODRhZDU3Y2EyZDU5MTRlYzFjNWM2MGFiMDA0NDhiM2JiZTRjMGMzZGQ5ZjMyYjljZmNkN2IyOQk3MDY1NjE3MgkxCU1BVENICTcwNjU2MTcyCQo=",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzEzOTMzMzMzMTM2MzMzNjMwMzgzNDYxNjQzNTM3NjM2MTMyNjQzNTM5MzEzNDY1NjMzMTYzMzU2MzM2MzA2MTYyMzAzMDM0MzQzODYyMzM2MjYyNjUzNDYzMzA2MzMzNjQ2NDM5NjYzMzMyNjIzOTYzNjY2MzY0Mzc2MjMyMzkJNmY3MAk3Mjc4CTI4NzA2NTYxNzIyOQk3MDY1NjE3MgkzMQk3MDY1NjE3Mgo=",
+      "boolean_assertion": "pass",
+      "capture_assertion": "pass",
+      "observation": {
+        "initialized": true,
+        "matched": true,
+        "captured_hex": "70656172",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMQk3MDY1NjE3Mgo=",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCXJ4CTcwNjU2MTcyCTI4NzA2NTYxNzIyOQkxCg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "pass",
+      "observation": {
+        "initialized": true,
+        "matched": true,
+        "captured_hex": "70656172",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 8,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "rxGlobal",
+      "input": "pear plum",
+      "param": "p[a-z]+",
+      "ret": 1,
+      "capture": 1,
+      "output": "pear"
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "7065617220706c756d",
+    "effective_param_hex": "705b612d7a5d2b",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItN2JhMDEyZTRlYTdiNTJhYTliOTlkNDlkNzM3ZWFlODYyOWM1Njg5NWZjNzRkZWVjYzZkYjkxNDg4ZTkwZGUyZAk3MDY1NjE3MjIwNzA2Yzc1NmQJMQlNQVRDSAk3MDY1NjE3MgkK",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzc2MjYxMzAzMTMyNjUzNDY1NjEzNzYyMzUzMjYxNjEzOTYyMzkzOTY0MzQzOTY0MzczMzM3NjU2MTY1MzgzNjMyMzk2MzM1MzYzODM5MzU2NjYzMzczNDY0NjU2NTYzNjMzNjY0NjIzOTMxMzQzODM4NjUzOTMwNjQ2NTMyNjQJNmY3MAk3Mjc4NDc2YzZmNjI2MTZjCTcwNWI2MTJkN2E1ZDJiCTcwNjU2MTcyMjA3MDZjNzU2ZAkzMQk3MDY1NjE3MjIwNzA2Yzc1NmQK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "pass",
+      "observation": {
+        "initialized": true,
+        "matched": true,
+        "captured_hex": "70656172",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMQk3MDY1NjE3Mgo=",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCXJ4R2xvYmFsCTcwNjU2MTcyMjA3MDZjNzU2ZAk3MDViNjEyZDdhNWQyYgkxCg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "pass",
+      "observation": {
+        "initialized": true,
+        "matched": true,
+        "captured_hex": "70656172",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 9,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "verifyssn",
+      "input": "",
+      "param": "\\\\d{3}-?\\\\d{2}-?\\\\d{4}",
+      "ret": 0,
+      "capture": 0,
+      "output": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "",
+    "effective_param_hex": "5c5c647b337d2d3f5c5c647b327d2d3f5c5c647b347d",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItZTUyMmY2YzI5ZGQ3ZDE0MzMyYmQ0MjEyYWI5ZjE1MDkxMGM1ZmMxNDdkYzViMDQxNDkxZGFmYTU4NmNmOGZjMQkJMQlOT19NQVRDSAkJCg==",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkNjUzNTMyMzI2NjM2NjMzMjM5NjQ2NDM3NjQzMTM0MzMzMzMyNjI2NDM0MzIzMTMyNjE2MjM5NjYzMTM1MzAzOTMxMzA2MzM1NjY2MzMxMzQzNzY0NjMzNTYyMzAzNDMxMzQzOTMxNjQ2MTY2NjEzNTM4MzY2MzY2Mzg2NjYzMzEJNmY3MAk3NjY1NzI2OTY2Nzk3MzczNmUJNWM1YzY0N2IzMzdkMmQzZjVjNWM2NDdiMzI3ZDJkM2Y1YzVjNjQ3YjM0N2QJCTMwCQo=",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMAkK",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCXZlcmlmeXNzbgkJNWM1YzY0N2IzMzdkMmQzZjVjNWM2NDdiMzI3ZDJkM2Y1YzVjNjQ3YjM0N2QJMAo=",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 10,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "verifycpf",
+      "input": "",
+      "param": "[0-9]+",
+      "ret": 0,
+      "capture": 0,
+      "output": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "",
+    "effective_param_hex": "5b302d395d2b",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItOGM3NDQ2YjYwMzQzYmViNDRlNWEwNzY1YTAwZTQ3OThjNWFjYmQ0YjJmNzA2MjBjMDYxN2FmNmQ5MWI1NzQxZgkJMQlOT19NQVRDSAkJCg==",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzg2MzM3MzQzNDM2NjIzNjMwMzMzNDMzNjI2NTYyMzQzNDY1MzU2MTMwMzczNjM1NjEzMDMwNjUzNDM3MzkzODYzMzU2MTYzNjI2NDM0NjIzMjY2MzczMDM2MzIzMDYzMzAzNjMxMzc2MTY2MzY2NDM5MzE2MjM1MzczNDMxNjYJNmY3MAk3NjY1NzI2OTY2Nzk2MzcwNjYJNWIzMDJkMzk1ZDJiCQkzMAkK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMAkK",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCXZlcmlmeWNwZgkJNWIzMDJkMzk1ZDJiCTAK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "synthetic/local-functional-kat.json",
+    "position": 11,
+    "source_sha256": null,
+    "case": {
+      "type": "op",
+      "name": "verifysvnr",
+      "input": "",
+      "param": "[0-9]+",
+      "ret": 0,
+      "capture": 0,
+      "output": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "",
+    "effective_param_hex": "5b302d395d2b",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItNjU5MDU5M2MwYjg1MjlhNjU1ZGI2NzQzOGY4MjJmZmFhMmM0OGY0NWE0MDQ5MDk2YzdmNWIyZTA2Y2EzNDg3MwkJMQlOT19NQVRDSAkJCg==",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzYzNTM5MzAzNTM5MzM2MzMwNjIzODM1MzIzOTYxMzYzNTM1NjQ2MjM2MzczNDMzMzg2NjM4MzIzMjY2NjY2MTYxMzI2MzM0Mzg2NjM0MzU2MTM0MzAzNDM5MzAzOTM2NjMzNzY2MzU2MjMyNjUzMDM2NjM2MTMzMzQzODM3MzMJNmY3MAk3NjY1NzI2OTY2Nzk3Mzc2NmU3Mgk1YjMwMmQzOTVkMmIJCTMwCQo=",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMAkK",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCXZlcmlmeXN2bnIJCTViMzAyZDM5NWQyYgkwCg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  }
+]
