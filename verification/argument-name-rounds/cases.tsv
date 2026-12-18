@@ -1,0 +1,21 @@
+ARGS_GET_NAMES-unchanged	/grove?aster=pear	birch=plum
+ARGS_GET_NAMES-changed	/grove?ASTER=pear	BIRCH=plum
+ARGS_GET_NAMES-return	/grove?aster=pear	birch=plum
+ARGS_GET_NAMES-duplicates	/grove?aster=pear&aster=pear	birch=plum&birch=plum
+ARGS_GET_NAMES-empty	/grove	
+ARGS_GET_NAMES-nonmatch	/grove?cedar=pear	cedar=plum
+ARGS_GET_NAMES-negative	/grove?aster=pear	birch=plum
+ARGS_POST_NAMES-unchanged	/grove?aster=pear	birch=plum
+ARGS_POST_NAMES-changed	/grove?ASTER=pear	BIRCH=plum
+ARGS_POST_NAMES-return	/grove?aster=pear	birch=plum
+ARGS_POST_NAMES-duplicates	/grove?aster=pear&aster=pear	birch=plum&birch=plum
+ARGS_POST_NAMES-empty	/grove	
+ARGS_POST_NAMES-nonmatch	/grove?cedar=pear	cedar=plum
+ARGS_POST_NAMES-negative	/grove?aster=pear	birch=plum
+ARGS_NAMES-unchanged	/grove?aster=pear	birch=plum
+ARGS_NAMES-changed	/grove?ASTER=pear	BIRCH=plum
+ARGS_NAMES-return	/grove?aster=pear	birch=plum
+ARGS_NAMES-duplicates	/grove?aster=pear&aster=pear	birch=plum&birch=plum
+ARGS_NAMES-empty	/grove	
+ARGS_NAMES-nonmatch	/grove?cedar=pear	cedar=plum
+ARGS_NAMES-negative	/grove?aster=pear	birch=plum
