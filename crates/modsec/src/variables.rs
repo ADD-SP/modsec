@@ -1003,12 +1003,13 @@ fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) 
             {
                 continue;
             }
-            let value = line[colon + 1..]
-                .strip_prefix(b" ")
-                .unwrap_or(&line[colon + 1..]);
             values.push(Value {
                 key: Some(name),
-                bytes: Cow::Borrowed(value),
+                // Native stores each complete header line as the collection
+                // value (for example `Content-Type: image/jpeg`), not just
+                // the text following the colon. Rules commonly match the
+                // serialized line, and transformations apply to that line.
+                bytes: Cow::Borrowed(line),
             });
             if wanted.is_some() {
                 seen_names.push(name);
