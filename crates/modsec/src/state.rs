@@ -1668,15 +1668,19 @@ impl TransactionState {
             self.values.remove(&key);
             return Ok(());
         }
-        let Some(separator) = expression.iter().position(|byte| *byte == b'=') else {
-            // ModSecurity's setvar grammar treats a bare variable as set-to-one.
-            let name = std::str::from_utf8(expression)
-                .map_err(|_| StateError::InvalidName(display_action()))?;
-            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
-            self.store_value(name, key, b"1".to_vec());
-            return Ok(());
+        let separator = if allow_rule_hyphen
+            && expression
+                .get(..3)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"TX."))
+        {
+            let text = std::str::from_utf8(expression)
+                .map_err(|_| StateError::InvalidSetVar(display_action()))?;
+            crate::action_list::assignment_separator(text)
+                .map_err(|_| StateError::InvalidSetVar(display_action()))?
+        } else {
+            expression.iter().position(|byte| *byte == b'=')
         };
-        let raw_name = &expression[..separator];
+        let raw_name = separator.map_or(expression, |index| &expression[..index]);
         // ModSecurity expands a TX macro in an ordinary TX assignment target
         // once, against the transaction state at this action's execution time.
         // Keep all non-macro targets on the historical validation path.
@@ -1709,6 +1713,13 @@ impl TransactionState {
             };
         let name = std::str::from_utf8(name_bytes)
             .map_err(|_| StateError::InvalidName(display_action()))?;
+        let Some(separator) = separator else {
+            // A free-text destination without an operation is set-to-one,
+            // including a destination containing escaped equals or macros.
+            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            self.store_value(name, key, b"1".to_vec());
+            return Ok(());
+        };
         let value = &expression[separator + 1..];
         let (operator, operand) = match value.first() {
             Some(b'+') => (Some(1_i64), &value[1..]),
@@ -1992,7 +2003,7 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
 }
 
 // Rule-language TX destinations and references have a bounded extended
-// spelling: ASCII letters/digits/underscore plus ordinary internal hyphens.
+// spelling: ASCII identifiers/internal hyphens and escaped-equals free text.
 // The public host state API deliberately retains its stricter identifier set.
 fn normalize_rule_name(name: &str) -> Result<String, StateError> {
     let name = name
@@ -2014,7 +2025,8 @@ fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
     if name.is_empty()
         || !name
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'=' || b == b'\\')
+        || !crate::action_list::assignment_equals_are_escaped(name)
         || name.starts_with('-')
         || name.ends_with('-')
     {

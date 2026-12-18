@@ -38,9 +38,13 @@ fn ordinary_tx_literal_has_extra_equals(expression: &str) -> bool {
     else {
         return false;
     };
-    let Some((_, value)) = tail.split_once('=') else {
+    let Ok(separator) = crate::action_list::assignment_separator(tail) else {
+        return true;
+    };
+    let Some(separator) = separator else {
         return false;
     };
+    let value = &tail[separator + 1..];
     value.contains('=') && !crate::action_list::assignment_equals_are_escaped(value)
 }
 
@@ -51,9 +55,8 @@ fn setvar_has_empty_rhs(expression: &str) -> bool {
         .get(..10)
         .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:TX."))
     {
-        expression
-            .split_once('=')
-            .is_some_and(|(_, value)| value.is_empty())
+        crate::action_list::assignment_separator(expression)
+            .is_ok_and(|separator| separator.is_some_and(|index| index + 1 == expression.len()))
     } else {
         expression.ends_with('=')
     }
@@ -69,6 +72,24 @@ fn strip_matching_action_quotes(value: &str) -> &str {
         }
     }
     value
+}
+
+/// Preserve the destination scanner's quoted terminal-macro boundary before
+/// removing the action-level quotes. A real operation switches scanner state.
+fn strip_setvar_quotes(value: &str, line: usize) -> Result<&str, LoadError> {
+    let stripped = strip_matching_action_quotes(value);
+    if stripped.len() != value.len()
+        && stripped
+            .get(..3)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("TX."))
+        && crate::action_list::assignment_target_ends_in_macro(stripped)
+    {
+        return Err(LoadError::new(
+            line,
+            "quoted TX destination ends at a macro without an operation",
+        ));
+    }
+    Ok(stripped)
 }
 
 fn is_plain_string_count_family(selector: &str) -> bool {
@@ -1195,7 +1216,7 @@ pub(super) fn compile(
                         } else {
                             &entry.name[7..]
                         };
-                        let raw = strip_matching_action_quotes(raw);
+                        let raw = strip_setvar_quotes(raw, line)?;
                         let normalized = format!("setvar:{raw}");
                         if !normalized
                             .get(..10)
@@ -1477,7 +1498,7 @@ pub(super) fn compile(
                         let raw = if raw.starts_with('\'') && !raw.ends_with('\'') {
                             &raw[1..]
                         } else if raw.starts_with(['\'', '"']) {
-                            strip_matching_action_quotes(raw)
+                            strip_setvar_quotes(raw, line)?
                         } else {
                             raw
                         };
@@ -2432,7 +2453,7 @@ pub(super) fn compile(
                         let expression = if raw.starts_with('\'') && !raw.ends_with('\'') {
                             &raw[1..]
                         } else if raw.starts_with(['\'', '"']) {
-                            strip_matching_action_quotes(raw)
+                            strip_setvar_quotes(raw, line)?
                         } else {
                             raw
                         };
@@ -3904,9 +3925,13 @@ pub(super) fn compile(
             let Ok(text) = std::str::from_utf8(expression) else {
                 continue;
             };
-            let Some((destination, rhs)) = text.split_once('=') else {
+            let Some(separator) = crate::action_list::assignment_separator(text)
+                .ok()
+                .flatten()
+            else {
                 continue;
             };
+            let (destination, rhs) = (&text[..separator], &text[separator + 1..]);
             if !destination
                 .get(..10)
                 .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
