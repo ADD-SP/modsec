@@ -5,8 +5,7 @@ use crate::{
     StringOperator,
 };
 
-/// Admit only the measured literal collection subset. Pattern, count, mixed
-/// positive/negative, chain and scalar metadata updates remain explicit gaps.
+/// Admit negative metadata selectors supported by the shared collection matcher.
 fn validate_metadata_exclusions(
     targets: &[crate::target_list::Target<'_>],
     line: usize,
@@ -20,13 +19,11 @@ fn validate_metadata_exclusions(
                 | "REQUEST_HEADERS"
                 | "RESPONSE_HEADERS"
                 | "REQUEST_COOKIES"
-        ) || target
-            .selector
-            .is_some_and(|key| key.trim_matches(['\'', '"']).starts_with('/'))
+        )
     }) {
         return Err(LoadError::unsupported(
             line,
-            "metadata target exclusions support literal argument, header and cookie collections only",
+            "metadata target exclusions support argument, header and cookie collections only",
         ));
     }
     Ok(())
@@ -384,6 +381,7 @@ fn validate_global_assignment_rhs(
                 "WEBAPPID",
                 "HIGHEST_SEVERITY",
                 "INBOUND_DATA_ERROR",
+                "OUTBOUND_DATA_ERROR",
                 "REQBODY_ERROR",
             ]
             .iter()
@@ -538,6 +536,7 @@ fn validate_retained_text(
                 "DURATION",
                 "HIGHEST_SEVERITY",
                 "INBOUND_DATA_ERROR",
+                "OUTBOUND_DATA_ERROR",
                 "REQBODY_ERROR",
                 "WEBAPPID",
                 "UNIQUE_ID",
@@ -2316,6 +2315,7 @@ pub(super) fn compile(
                         "MSC_PCRE_ERROR",
                         "MSC_PCRE_LIMITS_EXCEEDED",
                         "INBOUND_DATA_ERROR",
+                        "OUTBOUND_DATA_ERROR",
                         "REQBODY_ERROR",
                         "URLENCODED_ERROR",
                         "REQBODY_PROCESSOR",
@@ -3206,8 +3206,12 @@ pub(super) fn compile(
                         if member.is_some_and(str::is_empty) {
                             return Err(LoadError::new(line, "empty IP count member"));
                         }
-                        if family.contains(['|', ','])
-                            || member.is_some_and(|name| name.contains(['/', '%', '{', '}']))
+                        let regex_member = member.is_some_and(|name| {
+                            name.starts_with('/') && name.ends_with('/') && name.len() >= 2
+                        });
+                        if (family.contains(['|', ',']) && !regex_member)
+                            || member.is_some_and(|name| name.contains(['%', '{', '}']))
+                            || (member.is_some_and(|name| name.contains('/')) && !regex_member)
                         {
                             return Err(LoadError::unsupported(
                                 line,
@@ -3615,6 +3619,7 @@ pub(super) fn compile(
                                     | "URLENCODED_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
                                     | "INBOUND_DATA_ERROR"
+                                    | "OUTBOUND_DATA_ERROR"
                                     | "REQBODY_ERROR_MSG"
                                     | "REQBODY_PROCESSOR_ERROR_MSG"
                                     | "RESPONSE_STATUS"

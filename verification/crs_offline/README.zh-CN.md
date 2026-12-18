@@ -6,7 +6,20 @@
 `initial-profile-manifest.json` 声明（包括规范化声明摘要、按序 28 个文件摘要及末尾五项设置）。运行
 `python3 verification/crs_offline/fixed_declaration.py` 和
 `python3 -m unittest discover -s verification/crs_offline -p 'test_fixed_declaration.py'`。
-此工具只验证固定本地元数据；不提供可选路径加载、不读取被包含的 CRS 文件，也不证明原生读取、实际加载或后续阶段使用。生成根与测试框架声明保持独立。本工作器另提供 `/opt/crs-reference` 离线材料；`profile.json` 声明 CRS 版本、归档摘要和固定提交，`SHA256SUMS` 可用 `python3 -I /opt/crs-reference/verify.py` 检查。`/opt/owasp-crs-4.31.0` 导出目录没有 `.git`，实测树指纹为 `994c0c04d75d1634eb18c9f6dbacc62d685c98a55e9ea0a26e8d4be59fdac2cc`（682 个文件）；该摘要不能单独证明与固定提交对应，故 `source_provenance.py` 仍给出 `held_provenance_unverified`。离线材料还含有哈希固定的 go-ftw 2.3.0 与 Albedo 0.3.0 源码，但其存在不等于任何阶段的引擎结果。此元数据检查不依赖 YAML/PyYAML。
+此工具只验证固定本地元数据；不提供可选路径加载、不读取被包含的 CRS 文件，也不证明原生读取、实际加载或后续阶段使用。生成根与测试框架声明保持独立。此元数据检查不依赖 YAML/PyYAML。
+
+### 源码来源与清单核验
+
+CRS 导出目录可以不含 `.git`：有 Git 元数据时仍可验证精确且干净的检出；`source_provenance.py` 也接受工作树与独立固定的归档清单逐文件完全匹配。参考 `profile.json` 将提交 `af4996c059bb1bdfc269f685b5c816d33027f242` 绑定到归档 SHA-256
+`e3e97e79466a68fac2648ed9058c8780bc87be28b084322fa53886ffd5567ce0`；`SHA256SUMS` 本身亦由代码固定摘要绑定。经验证的 682 文件导出的确定性树摘要（按相对路径排序并纳入各文件 SHA-256）为
+`994c0c04d75d1634eb18c9f6dbacc62d685c98a55e9ea0a26e8d4be59fdac2cc`。
+运行验证器并检查状态及逐文件差异列表：
+
+```sh
+python3 verification/crs_offline/source_provenance.py /opt/owasp-crs-4.31.0
+```
+
+固定清单路径会核对工作树的精确文件集合及每个文件的 SHA-256；缺失、变更、多余文件或错误固定值均保持未验证。此结果证明与可信清单一致，而非直接 Git 验证；归档本身已在主机按 profile 核验，本工作器命令不会重新计算其摘要。归档身份和清单一致性均不能证明原生逐文件读取或规则加载/使用。回归测试：`python3 -m unittest discover -s verification/crs_offline -p 'test_source_provenance.py'`。
 
 ## replay 源身份（仅本地合成验证）
 
@@ -54,9 +67,9 @@ python3 verification/crs_offline/original_stage_pair.py \
   --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native
 ```
 
-清单 SHA-256 必须为固定的 `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391`，除非调用者有意更新来源绑定契约。报告含双方实际阶段结果和原始断言结果；但由于原生读取回执、本地连接元数据、宿主生成响应头/connector 细节或 CRS 提交绑定缺失，兼容性仍为 held。只有没有任何显式 hold 的阶段才能计入完全可靠的原始配对阶段。
+清单 SHA-256 必须为固定的 `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391`，除非调用者有意更新来源绑定契约。报告含双方实际阶段结果和原始断言结果。证据完整性与断言成功、行为一致是不同概念：证据完整的失败断言及观测到的分歧仍是可靠观测；缺少原生读取回执、本地连接元数据、宿主生成响应头/connector 细节、未绑定 CRS 提交来源等显式 hold 仍未解决。当前比较范围是 engine-stage 与显式 Rust 的有序 ID、六阶段返回值及有序存储消息快照；并未声称覆盖 §5.3 的所有结果类别。
 
-执行器也会通过 `engine_stage.encode_stage_records` 使用预解析输入，并调用 `modsec-unit-replay --stage --file-profile … --ftw-host`。该宿主模式依据固定 connector 的 `ngx_http_modsecurity_pre_access.c`，在读取请求体后调用请求体处理，即使请求体链为空。默认通用阶段策略保持不变。报告将该 file-profile 观测与六阶段显式配对客户端观测分开保存；任何差异都会显式保留并标为 held。
+执行器也会通过 `engine_stage.encode_stage_records` 使用预解析输入，并调用 `modsec-unit-replay --stage --file-profile … --ftw-host`。该宿主模式依据固定 connector 的 `ngx_http_modsecurity_pre_access.c`，在读取请求体后调用请求体处理，即使请求体链为空。默认通用阶段策略保持不变。报告将该 file-profile 观测与六阶段显式配对客户端观测分开保存；观测到的分歧作为分歧报告，不会仅因结果不一致而转为 held。
 
 在验证环境安装固定版本解析器（不属于生产引擎）：
 
@@ -371,3 +384,9 @@ CI 的 go-ftw 如何构造请求。工作流和 Python 入口均不能确定有�
 固定提交的 CRS 导出（或可信的固定版本工作流源码）；(2) go-ftw 2.3.0 实现源码或二进制及可信
 来源/版本证据。Python ftw 1.3.0 不能替代该消费者。在此之前不物化默认值、不派发请求，也不进行
 网络活动。
+
+### 有界实际运行批次协调器
+
+`actual_batch.py` 是 `original_stage_pair.py` 之上的独立协调器，只运行显式选择的 `(source_path, ordinal)`，不会隐式选择配置。批次报告固定清单字节 SHA-256，保留每行命令、标准输出/错误、退出码及完整子报告；重复选择、缺失/未解析身份、不完整报告、非零退出及任一 held 子结果都会使批次不完整。`--limit` 防止意外运行整个语料。`effective_host_claim` 恒为 false：所提供配置仅为配置来源记录，不证明宿主实际生效状态。
+
+KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_actual_batch.py'`。调用需提供 JSON 选择数组和显式可执行文件/配置；参见 `python3 verification/crs_offline/actual_batch.py --help`。
