@@ -484,6 +484,8 @@ impl<'a> RuleDebugTrace<'a> {
 }
 
 pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
+    // Native memory debug reports rule results even when an ordinary rule
+    // mutates a collection; actions are not a reason to hide its outcome.
     !rule.chain
         && !rule.continuation_member
         && !rule.multi_match
@@ -497,7 +499,7 @@ pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
         && rule
             .actions
             .iter()
-            .all(|action| matches!(action, RuleAction::Pass))
+            .all(|action| matches!(action, RuleAction::Pass | RuleAction::SetVar { .. }))
 }
 
 /// Return the name/value pair exposed by the plural collection projection
@@ -708,6 +710,12 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
     })
 }
 
+fn form_value_pattern(condition: &RuleCondition) -> bool {
+    matches!(condition, RuleCondition::RequestVariables { selectors, negated: false, .. }
+        if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(|(family, key)|
+            family.eq_ignore_ascii_case("ARGS_POST") && key.starts_with('/') && key.ends_with('/')))
+}
+
 fn ordinary_query_effect_selector(selector: &str) -> bool {
     selector.split_once(':').is_some_and(|(family, key)| {
         ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
@@ -840,6 +848,7 @@ pub(super) fn request_headers(
         let mut has_target_updates = false;
         let mut query_round_captures = Vec::new();
         let mut ordinary_query_capture_replay = false;
+        let mut ordinary_pattern_query_effects = false;
         let mut ordinary_post_capture_replay = false;
         let mut ordinary_mixed_effects = false;
         let early_query_rounds = is_chain
@@ -962,6 +971,19 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
+                // Standalone positive query value patterns expose physical member
+                // identity and the final successful candidate, with per-candidate captures.
+                // Keep this separate from literal keyed reverse traversal and form rules.
+                let standalone_query_value_pattern = phase == 1
+                    && request.form_arguments().is_none()
+                    && !is_chain
+                    && !multi_match
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
+                        if updated_target_indices.is_empty() && selectors.len() == 1
+                            && selectors[0].split_once(':').is_some_and(|(family, key)|
+                                (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET"))
+                                    && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')));
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -986,7 +1008,24 @@ pub(super) fn request_headers(
                                 && selectors.iter().any(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                             && (!*negated || matches!(operator, MethodOperator::String(_))))
                     );
-                ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
+                ordinary_pattern_query_effects |= standalone_query_value_pattern;
+                // Bare query traversal already groups physical occurrences by
+                // source name. Keep each successful regex snapshot paired with
+                // that occurrence, both for TX RHS replay and the final capture.
+                // This does not change keyed/pattern selection or match labels.
+                let ordinary_bare_query_capture = phase == 1
+                    && !is_chain
+                    && !multi_match
+                    && member_capture
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, operator: MethodOperator::Regex { negated: false, .. }, negated: false, updated_target_indices, .. }
+                        if selectors.len() == 1
+                            && selectors[0].eq_ignore_ascii_case("ARGS_GET")
+                            && updated_target_indices.is_empty());
+                ordinary_query_capture_replay |= (ordinary_query_effects
+                    || ordinary_bare_query_capture
+                    || standalone_query_value_pattern)
+                    && member_capture;
                 ordinary_mixed_effects |= ordinary_query_effects
                     && matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
@@ -1008,6 +1047,11 @@ pub(super) fn request_headers(
                             |(family, key)| (family.eq_ignore_ascii_case("ARGS_NAMES")
                                 || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
                                 && key.starts_with('/') && key.ends_with('/')));
+                // Form value patterns retain one capture snapshot per physical hit.
+                // Unlike literal keyed forms, replay preserves occurrence order.
+                let standalone_form_value_pattern =
+                    !is_chain && !multi_match && form_value_pattern(condition);
+                ordinary_post_capture_replay |= standalone_form_value_pattern && member_capture;
                 let mut query_effects = Vec::new();
                 let (leaf_matches, leaf_matched) = match condition {
                     // `conditions` recursively flattens groups, so reaching this arm
@@ -1061,8 +1105,14 @@ pub(super) fn request_headers(
                         let prior_match_context = matched.clone();
                         let mut any = false;
                         let mut has_candidate = false;
+                        // Newly compiled combined-value patterns are enabled only in
+                        // the measured query-only standalone scope. Existing literal,
+                        // form, chain and multiMatch resolution stays on its prior path.
                         let selected = compiled_targets
                             .as_ref()
+                            .filter(|_| standalone_query_value_pattern || !matches!(selectors.as_slice(), [selector]
+                                if selector.split_once(':').is_some_and(|(family, key)|
+                                    family.eq_ignore_ascii_case("ARGS") && key.starts_with('/') && key.ends_with('/'))))
                             .map(|targets| targets.select(request))
                             .transpose()
                             .map_err(|error| match error {
@@ -1945,7 +1995,10 @@ pub(super) fn request_headers(
                                             if member_capture
                                                 && matched
                                                 && (ordinary_query_effects
+                                                    || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
+                                                    || standalone_query_value_pattern
+                                                    || standalone_form_value_pattern
                                                     || chain_member
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
@@ -2054,6 +2107,17 @@ pub(super) fn request_headers(
                                                 // equal-valued mixed-case fields remain distinct.
                                                 [b"ARGS:".as_slice(), key].concat()
                                             }
+                                            Some(key)
+                                                if standalone_query_value_pattern
+                                                    || standalone_form_value_pattern =>
+                                            {
+                                                let family = selector
+                                                    .split_once(':')
+                                                    .map_or(selector.as_str(), |(family, _)| {
+                                                        family
+                                                    });
+                                                [family.as_bytes(), b":", key].concat()
+                                            }
                                             Some(key) if custom_resolved.is_some() => {
                                                 let mut name = selector.as_bytes().to_vec();
                                                 name.push(b':');
@@ -2154,7 +2218,21 @@ pub(super) fn request_headers(
                                                     && selector
                                                         .eq_ignore_ascii_case("ARGS_GET") =>
                                             {
-                                                key.to_vec()
+                                                // Ordinary standalone query collections retain the
+                                                // physical key, qualified by its source family.
+                                                // Do not derive identity from transformed values or
+                                                // change candidate/capture traversal to obtain it.
+                                                if phase == 1
+                                                    && !chain_member
+                                                    && !multi_match
+                                                    && !*negated
+                                                    && !has_target_updates
+                                                    && selectors.len() == 1
+                                                {
+                                                    [b"ARGS_GET:".as_slice(), key].concat()
+                                                } else {
+                                                    key.to_vec()
+                                                }
                                             }
                                             _ if !selector.contains(':')
                                                 && selector.eq_ignore_ascii_case("ARGS_NAMES") =>
@@ -2298,7 +2376,8 @@ pub(super) fn request_headers(
                                                     && !chain_member)
                                                 || (bare_argument_name_collection && !chain_member)
                                                 || (unkeyed_header_collection && !chain_member)
-                                                || single_request_name_pattern)
+                                                || single_request_name_pattern
+                                                || standalone_query_value_pattern)
                                         {
                                             matched_context =
                                                 Some((candidate.to_vec(), matched_name.clone()));
@@ -2405,8 +2484,12 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
-                        let ordinary_keyed_query =
-                            same_keyed_query_contexts(&leaf_matched_contexts);
+                        // A concrete matched name is source identity, not proof
+                        // that the declared selector was keyed. Bare query hits
+                        // keep their existing occurrence order even for one key.
+                        let ordinary_keyed_query = !(selectors.len() == 1
+                            && selectors[0].eq_ignore_ascii_case("ARGS_GET"))
+                            && same_keyed_query_contexts(&leaf_matched_contexts);
                         let ordinary_name_pattern = matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
                         if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(
@@ -2416,6 +2499,8 @@ pub(super) fn request_headers(
                             && !chain_member
                             && !multi_match
                             && !ordinary_name_pattern
+                            && !standalone_query_value_pattern
+                            && !standalone_form_value_pattern
                         {
                             leaf_matched_contexts.reverse();
                             leaf_query_captures.reverse();
@@ -2471,20 +2556,21 @@ pub(super) fn request_headers(
                         if !chain_member
                             && !multi_match
                             && selectors.len() == 1
-                            && selectors.iter().any(|selector| {
-                                matches!(
-                                    selector.to_ascii_uppercase().as_str(),
-                                    "ARGS_NAMES"
-                                        | "ARGS_GET_NAMES"
-                                        | "ARGS_POST_NAMES"
-                                        | "MULTIPART_NAME"
-                                ) || selector.split_once(':').is_some_and(|(family, key)| {
-                                    (family.eq_ignore_ascii_case("ARGS_NAMES")
-                                        || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
-                                        && key.starts_with('/')
-                                        && key.ends_with('/')
-                                })
-                            })
+                            && (standalone_form_value_pattern
+                                || selectors.iter().any(|selector| {
+                                    matches!(
+                                        selector.to_ascii_uppercase().as_str(),
+                                        "ARGS_NAMES"
+                                            | "ARGS_GET_NAMES"
+                                            | "ARGS_POST_NAMES"
+                                            | "MULTIPART_NAME"
+                                    ) || selector.split_once(':').is_some_and(|(family, key)| {
+                                        (family.eq_ignore_ascii_case("ARGS_NAMES")
+                                            || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
+                                            && key.starts_with('/')
+                                            && key.ends_with('/')
+                                    })
+                                }))
                         {
                             // Bare name collections and combined/form name patterns
                             // share the native dictionary-group projection.
@@ -2498,12 +2584,24 @@ pub(super) fn request_headers(
                                 .copied()
                             {
                                 matched_context = Some(leaf_matched_contexts[index].clone());
-                                if standalone_argument_name_pattern
+                                if (standalone_argument_name_pattern
+                                    || standalone_form_value_pattern)
                                     && let Some((ranges, subject)) = leaf_query_captures.get(index)
                                 {
                                     captures = ranges.clone();
                                     capture_subject = subject.clone();
                                 }
+                            }
+                        }
+                        if standalone_query_value_pattern
+                            && let Some(index) = bare_name_context_indices(&leaf_matched_contexts)
+                                .last()
+                                .copied()
+                        {
+                            matched_context = Some(leaf_matched_contexts[index].clone());
+                            if let Some((ranges, subject)) = leaf_query_captures.get(index) {
+                                captures = ranges.clone();
+                                capture_subject = subject.clone();
                             }
                         }
                         if ordinary_bare_query_rule(rule, request, phase)
@@ -4342,8 +4440,8 @@ pub(super) fn request_headers(
                     captures = round_captures.clone();
                     capture_subject = round_subject.clone();
                 }
-                // Ordinary replay finishes at the first operator-traversal candidate.
-                // Retain that capture even when no TX assignment needs replay.
+                // Retain the final replay-order capture even when no TX assignment
+                // needs replay. Keyed and bare selectors keep their own order.
                 if ordinary_query_capture_replay
                     && let Some((final_captures, final_subject)) = query_round_captures.last()
                 {
@@ -4431,10 +4529,13 @@ pub(super) fn request_headers(
                                 })
                             })
                     );
+                let form_value_pattern_effects =
+                    !is_chain && !rule.multi_match && form_value_pattern(&rule.condition);
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
                         || pattern_named_argument_effects
+                        || form_value_pattern_effects
                         || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
@@ -4512,7 +4613,11 @@ pub(super) fn request_headers(
                                     .collect();
                         } else if reverse_named_argument_effects {
                             candidate_contexts.reverse();
-                        } else if bare_named_argument_effects || pattern_named_argument_effects {
+                        } else if bare_named_argument_effects
+                            || pattern_named_argument_effects
+                            || ordinary_pattern_query_effects
+                            || form_value_pattern_effects
+                        {
                             candidate_contexts = bare_name_context_indices(matched_values)
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
@@ -4534,6 +4639,7 @@ pub(super) fn request_headers(
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.
                     if (ordinary_query_capture_replay
+                        || ordinary_post_capture_replay
                         || header_projection.is_some()
                         || (pattern_named_argument_effects
                             && rule

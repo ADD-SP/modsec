@@ -1,0 +1,17 @@
+[1] accepted 1
+[03] accepted 3
+[12] accepted 12
+[13] rejected Syntax
+[17] rejected Syntax
+[42] rejected Syntax
+[99] rejected Syntax
+[256] rejected Syntax
+[300] rejected Syntax
+[00013] rejected Syntax
+[00256] rejected Syntax
+[+3] accepted 3
+[-1] rejected Syntax
+[apple] rejected Syntax
+[3.0] rejected Syntax
+["3"] rejected Syntax
+[] rejected Syntax

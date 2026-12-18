@@ -1,0 +1,24 @@
+running 1 test
+level=None method=GET results=[]
+level=None method=POST results=[]
+level=None method=GET results=[]
+level=Some(0) method=GET results=[]
+level=Some(0) method=POST results=[]
+level=Some(0) method=GET results=[]
+level=Some(4) method=GET results=[(4, "rule_evaluated:phase:2:rule:262202:matched:true")]
+
+thread 'memory_garden::memory_garden_setvar_and_readback_keep_rule_results_in_transaction_order' (1474) panicked at crates/modsec/tests/phase_diagnostics/memory_garden.rs:46:13:
+assertion `left == right` failed
+  left: [(4, "rule_evaluated:phase:2:rule:262202:matched:true")]
+ right: [(4, "rule_evaluated:phase:1:rule:262201:matched:true"), (4, "rule_evaluated:phase:2:rule:262202:matched:true")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test memory_garden::memory_garden_setvar_and_readback_keep_rule_results_in_transaction_order ... FAILED
+
+failures:
+
+failures:
+    memory_garden::memory_garden_setvar_and_readback_keep_rule_results_in_transaction_order
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 246 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test message_logging`

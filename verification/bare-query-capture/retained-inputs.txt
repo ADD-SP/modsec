@@ -1,0 +1,2 @@
+/garden?Dill=pear&Basil=lime&Dill=plum
+/garden?Basil=lime&Dill=plum&Dill=pear

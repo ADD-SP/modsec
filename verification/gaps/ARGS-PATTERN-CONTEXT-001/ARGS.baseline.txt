@@ -1,0 +1,11 @@
+/fruit?fruit=pear&fruit=peach
+/fruit?fruit=peach&fruit=pear
+/fruit?fruit=pear&berry=plum&fruit=peach
+/fruit?Fruit=pear&FRUIT=peach
+/fruit?fruit=pear&fruit=pear
+/fruit?berry=plum&fruit=pear
+/fruit?fruit=apple&fruit=pear
+/fruit?fruit=pear&fruit=apple
+/fruit?fruit=
+/fruit?berry=apple
+/fruit

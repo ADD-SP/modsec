@@ -1,0 +1,31 @@
+transaction=0 stages=continue
+trace=[pear][pear]
+names=ARGS_POST:/^plum$/
+copy=[pear][pear]
+1=pear
+message=295521|plum|
+message=295522|trail|[pear][pear]
+transaction=1 stages=continue
+trace=[peach]
+names=ARGS_POST:/^plum$/
+copy=[peach]
+1=peach
+message=295521|plum|
+message=295522|trail|[peach]
+transaction=2 stages=continue
+trace=[pear][pear]
+names=ARGS_POST:/^plum$/
+copy=[pear][pear]
+1=pear
+message=295521|plum|
+message=295522|trail|[pear][pear]
+transaction=3 stages=continue
+trace=<absent>
+names=<absent>
+copy=<absent>
+1=<absent>
+transaction=4 stages=continue
+trace=<absent>
+names=<absent>
+copy=<absent>
+1=<absent>

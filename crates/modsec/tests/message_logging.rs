@@ -76,8 +76,14 @@ mod static_id_list;
 #[path = "message_logging/rule_metadata_garden.rs"]
 mod rule_metadata_garden;
 
+#[path = "phase_diagnostics/debug_prelude_load.rs"]
+mod debug_prelude_load;
+
 #[path = "message_logging/ordinary_args_singular.rs"]
 mod ordinary_args_singular;
 
 #[path = "message_logging/ordinary_key_spelling.rs"]
 mod ordinary_key_spelling;
+
+#[path = "phase_diagnostics/memory_garden.rs"]
+mod memory_garden;

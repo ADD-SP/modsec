@@ -2063,7 +2063,7 @@ fn audit_timestamp_to_iso(timestamp: &str) -> Option<String> {
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     debug_log: Option<Arc<std::sync::Mutex<std::fs::File>>>,
-    debug_log_level: u8,
+    debug_log_level: i32,
     debug_observation_level: DebugObservationLevel,
     debug_removed_rules: Vec<evaluate::RemovedRuleDebug>,
     debug_log_path: Option<std::path::PathBuf>,
@@ -2244,19 +2244,26 @@ impl RuleSet {
 
     /// Returns the accepted effective `SecDebugLogLevel` (default `0`).
     ///
-    /// This implementation currently accepts levels `0`, `4`, and `5` only.
+    /// The grammar is one or more ASCII decimal digits, including leading zeroes.
+    /// Values are retained without clamping in the nonnegative native `int`
+    /// domain (`0..=i32::MAX`), not restricted to the conventional levels 0–9.
+    /// Values outside that representable domain return a typed load error; native
+    /// `atoi` overflow behavior is not a compatibility contract. A destination
+    /// is optional: without `SecDebugLog`, the level is retained in memory and
+    /// no debug file is opened.
     /// Level zero suppresses ordinary debug records; level four records the
     /// supported phase and rule/message-retention events; level five adds the
     /// transaction's disabled-audit-engine diagnostic when its effective audit
-    /// engine mode is `Off`. Other values are rejected rather than silently
-    /// treated as supported. This is immutable load-time metadata; reading it
+    /// engine mode is `Off`. Levels six through nine retain those supported
+    /// events, not the complete native diagnostic stream. Higher levels retain
+    /// that same supported subset. This is immutable load-time metadata; reading it
     /// performs no I/O.
     ///
     /// ```
     /// let rules = modsec::Engine::default().load("SecDebugLogLevel 0").unwrap();
     /// assert_eq!(rules.debug_log_level(), 0);
     /// ```
-    pub fn debug_log_level(&self) -> u8 {
+    pub fn debug_log_level(&self) -> i32 {
         self.debug_log_level
     }
 
@@ -3763,7 +3770,7 @@ impl Engine {
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u64;
         let mut web_app_id = String::new();
-        let mut debug_log_level = 0u8;
+        let mut debug_log_level = 0i32;
         let mut debug_log_path: Option<std::path::PathBuf> = None;
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
@@ -4007,13 +4014,15 @@ impl Engine {
                         continue;
                     }
                     "SecDebugLogLevel" => {
-                        if !matches!(directive.body.trim(), "0" | "4" | "5") {
-                            return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
+                        let value = directive.body.trim();
+                        // Released grammar: [0-9]+, mapped to a native int without
+                        // a conventional verbosity cap. Do not accept Rust's `+`.
+                        if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+                            return Err(LoadError::new(line, "invalid SecDebugLogLevel value"));
                         }
-                        debug_log_level =
-                            directive.body.trim().parse().map_err(|_| {
-                                LoadError::new(line, "invalid SecDebugLogLevel value")
-                            })?;
+                        debug_log_level = value.parse().map_err(|_| {
+                            LoadError::new(line, "SecDebugLogLevel exceeds the native int domain")
+                        })?;
                         continue;
                     }
                     "SecDebugLog" => {
@@ -4776,16 +4785,10 @@ impl Engine {
         });
         let collections = collections::CollectionStore::default();
         let resource_collection = collections::ResourceCollection::from_store(collections.clone());
-        if debug_log_level >= 4 && debug_log_path.is_none() {
-            return Err(LoadError::configuration(
-                0,
-                "SecDebugLogLevel 4 requires SecDebugLog destination",
-            ));
-        }
         Ok(RuleSet {
             debug_log_level,
             debug_log_path: debug_log_path.clone(),
-            debug_log: if debug_log_level >= 4 {
+            debug_log: if debug_log_level > 0 {
                 debug_log_path
                     .map(|path| {
                         std::fs::OpenOptions::new()
@@ -11007,7 +11010,7 @@ fn write_debug_event_at(
     let Some(sink) = &ruleset.debug_log else {
         return Ok(());
     };
-    if level > ruleset.debug_log_level {
+    if i32::from(level) > ruleset.debug_log_level {
         return Ok(());
     }
     let mut file = sink.lock().map_err(|_| {
