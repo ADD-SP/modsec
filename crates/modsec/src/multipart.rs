@@ -37,18 +37,27 @@ type ParsedMultipart<'a> = (
 pub(crate) struct MultipartParse<'a> {
     pub(crate) data: ParsedMultipart<'a>,
     pub(crate) error: Option<MultipartError>,
+    /// Part headers (including their blank lines) plus non-file values.
+    /// Boundary lines and the framing newline before each boundary are excluded.
+    pub(crate) no_files_length: usize,
 }
 
 pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> MultipartParse<'a> {
     let mut data = ParsedMultipart::default();
-    let error = parse_into(body, content_type, &mut data).err();
-    MultipartParse { data, error }
+    let mut no_files_length = 0;
+    let error = parse_into(body, content_type, &mut data, &mut no_files_length).err();
+    MultipartParse {
+        data,
+        error,
+        no_files_length,
+    }
 }
 
 fn parse_into<'a>(
     body: &'a [u8],
     content_type: &[u8],
     parsed: &mut ParsedMultipart<'a>,
+    no_files_length: &mut usize,
 ) -> Result<(), MultipartError> {
     let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
     let strict_error =
@@ -89,6 +98,9 @@ fn parse_into<'a>(
     loop {
         let (headers, value_start) =
             split_part_headers(data).ok_or(MultipartError::MalformedPart)?;
+        // Native accounts for every header line and its terminating blank
+        // line, including headers of file parts, before classifying the value.
+        *no_files_length += value_start;
         // Find boundary lines without normalizing or copying the borrowed body.
         // Native accepts LF as well as CRLF framing; a preceding CR belongs to
         // framing, not to the part's value.
@@ -107,6 +119,9 @@ fn parse_into<'a>(
         } else {
             marker_start
         };
+        if !headers.lines_contains(b"filename=") {
+            *no_files_length += end - value_start;
+        }
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
         if name.is_empty() {
@@ -253,6 +268,40 @@ fn trim(s: &[u8]) -> &[u8] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn non_file_length_includes_headers_and_excludes_file_values_and_framing() {
+        for (newline, expected) in [("\n", 118), ("\r\n", 122)] {
+            for value in ["", "leaf", "a\nb"] {
+                let body = [
+                    "--fruit",
+                    "Content-Disposition: form-data; name=\"fruit\"",
+                    "",
+                    "pear",
+                    "--fruit",
+                    "Content-Disposition: form-data; name=\"upload\"; filename=\"leaf.txt\"",
+                    "",
+                    value,
+                    "--fruit--",
+                    "",
+                ]
+                .join(newline);
+                let parsed =
+                    parse_with_headers(body.as_bytes(), b"multipart/form-data; boundary=fruit");
+                assert_eq!(parsed.error, None);
+                assert_eq!(parsed.no_files_length, expected);
+                assert!(parsed.no_files_length <= body.len());
+            }
+        }
+        let parsed = parse_with_headers(b"--fruit\nContent-Disposition: form-data; name=\"fruit\"\nX-Fruit: pear\n\npear\n--fruit--\n", b"multipart/form-data; boundary=fruit");
+        assert_eq!(parsed.error, None);
+        assert_eq!(parsed.no_files_length, 64);
+        assert_eq!(
+            parse_with_headers(b"", b"multipart/form-data").error,
+            Some(MultipartError::MissingBoundary)
+        );
+    }
+
     #[test]
     fn parses_plain_duplicate_and_empty_fields_without_copying() {
         let body = b"--xyz\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--xyz\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\n\r\n--xyz--\r\n";

@@ -238,3 +238,51 @@ stages. On this fixed T-2931 SHA, newly completed paired original stages are
 paired-stage count is asserted because no stage-level combined report was
 available to reconcile here. Official assertion outcomes, host-vs-local
 configuration parity, and native per-file source-read evidence remain open.
+
+## T-2997 fixed-head reproduction (00b7c8e8157936cb7abd0bc8e87f732201116268)
+
+This is author evidence on the exact task baseline, not independent verification.
+The declared profile and order above were regenerated from `/opt` and run through
+both public clients without modifying source rules. The permanent benign fixture
+`fixtures/explicit-execution/recommended-get-head-get.json` supplies synthetic
+GET/HEAD/GET requests. Reproduce from repository root:
+
+```sh
+export CARGO_NET_OFFLINE=true
+cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution
+c++ -std=c++17 -Wall -Wextra -Werror verification/crs_offline/explicit_native.cpp \
+  $(pkg-config --cflags --libs modsecurity) -o /tmp/effective-native
+PYTHONPATH=verification/crs_offline python3 - <<'PY'
+from pathlib import Path
+from identity_manifest import write_startup_profile
+write_startup_profile(Path('/tmp/effective-startup.conf'), Path('/opt/owasp-crs-4.31.0'),
+                      Path('/opt/modsecurity-3.0.17/modsecurity.conf-recommended'))
+PY
+python3 verification/crs_offline/explicit_execution.py \
+  verification/crs_offline/fixtures/explicit-execution/recommended-get-head-get.json \
+  /tmp/effective-paired --profile /tmp/effective-startup.conf \
+  --rust target/debug/modsec-explicit-execution --native /tmp/effective-native
+python3 verification/crs_offline/startup_receipt.py \
+  /tmp/effective-paired/report.json /tmp/effective-paired/startup-receipt.json
+```
+
+At this revision the command completed with three `dispatch=observed` lifecycles
+and both public clients exit 0. The receipt reports nine named public settings and
+eight final TX members equal for all three transactions. Native LOAD returned
+861 (not a semantic rule count). Rust returned LOAD=ok and reported ordered
+source receipts; the public runner does not expose a total admitted-rule or
+instruction count, so no such figure is asserted. The receipt inventories the
+recommended file, setup, all 27 lexical CRS rule files and auxiliary data; its
+Rust receipt includes the source file reads. No explicit error/skip diagnostic
+was emitted. This does not prove every directive's effect: native source-read
+telemetry is unavailable, and accepted inert directives listed above remain
+limitations. The paired report marks expectations and compatibility held, not
+passed; it is a load/readback observation, not a complete behavior comparison.
+
+The independently reproducible tests previously reported for this exact baseline
+include `python3 -m unittest discover -s verification/crs_offline -p
+test_explicit_execution.py -v` (13/13); rerun along with the commands above for
+fresh confirmation. Gap 2898 remains OPEN: bounded criterion-1 candidate evidence
+exists, but semantic effects, full rule behavior, logging/body/processor/Unicode/
+PCRE/exclusion/persistent-state parity remain unverified. Independent review and
+verification are pending; this report does not claim closure or stage switching.

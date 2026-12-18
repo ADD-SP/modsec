@@ -68,3 +68,5 @@ engine behavior from verification-adapter faults.
 - [SECRULE-LABEL-INNER-QUOTE-001](SECRULE-LABEL-INNER-QUOTE-001/README.md) — single-quoted msg/tag retain literal double quotes and nested commas; corrected, independent verification pending.
 
 - [ORDINARY-MULTIMATCH-MESSAGES-001](ORDINARY-MULTIMATCH-MESSAGES-001.json) — ordinary successful-round message multiplicity/context correction; pending independent recheck, original action spelling and unchanged-round suppression remain separate #1358 scope.
+
+- [T-2999 independent recheck](T-2999-independent-recheck.md) — fixed-main bounded pass: library unit target passes; requested paired fixture/public API rechecks remain pending and no record was closed.

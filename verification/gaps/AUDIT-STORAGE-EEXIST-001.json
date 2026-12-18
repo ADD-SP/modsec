@@ -26,5 +26,11 @@
     "evidence": "8a6e3cb5-7f9f-4399-b433-4878d749337f",
     "report": "verification/audit-storage-visibility/REPORT.md",
     "regression": "audit_harness::concurrent::configured_storage_file_diagnostics_are_retained_independently_of_debug_level"
+  },
+  "T3014_independent_replay": {
+    "base_sha": "e529ffba5f1b8b533653401adcd6ba7c6d779c84",
+    "report": "verification/batch-T3014/REPORT.md",
+    "disposition": "pending; not independently verified",
+    "note": "No independent audit harness run in T-3014; exact existing-file paired fixture, two transaction diagnostics, retained-file/index assertions and regression still required."
   }
 }

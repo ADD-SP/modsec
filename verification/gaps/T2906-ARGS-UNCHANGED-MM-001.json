@@ -32,5 +32,13 @@
   "related": [
     "T2782-ADJACENT-OBSERVATIONS.md"
   ],
-  "closure": "OPEN; author evidence does not close this Gap."
+  "closure": "OPEN; author evidence does not close this Gap.",
+  "independent_reverification": {
+    "status": "related regression cross-check passed on current main; original gap remains open pending its assigned independent verification",
+    "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "evidence": "verification/gaps/T3002-ordinary-multimatch-rerun/REPORT.md",
+    "command": "cargo test -p modsec --locked --offline --test request_fields value_transformation_rounds",
+    "result": "Both value_transformation_rounds tests passed, including paired native callbacks/state/retained records; no conflicting modification made by T-3002.",
+    "limits": "Does not independently rerun the original ARGS fixture against native here and does not close T2906."
+  }
 }

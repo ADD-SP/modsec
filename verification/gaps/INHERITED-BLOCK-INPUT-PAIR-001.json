@@ -15,6 +15,7 @@
   "evidence": "evidence/T2821/REPORT.md",
   "task": "T-2821",
   "related": ["ACT-001", "REG-ACTION-BLOCK-DEFAULT-001"],
-  "independent_retest": "pending; no self-closure",
+  "independent_retest": "independently reproduced corrected POST/GET pair at 00b7c8e8157936cb7abd0bc8e87f732201116268; see evidence/T3007/REPORT.md",
+  "independent_status": "verification_fault confirmed; original unequal-input comparison invalid; corrected paired inputs agree in scoped observations",
   "held": ["Historical engine direct execution not rerun", "No complete debug/error/audit equality claim", "No other operator/phase/chain/CRS/random parity claim", "Related pre-existing gaps remain open"]
 }

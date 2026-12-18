@@ -14,6 +14,12 @@
   "original_after": "verification/tx-expanded-destination/evidence/original-after.json",
   "author_result": "Original completes all phases; HTTP/error/audit/parser checks pass; debug predicate fails. 16 bounded synthetic/original-rule pairs pass.",
   "independent_retest": "pending; no closure",
+  "current_main_independent_retest": {
+    "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "repro_command": "CARGO_NET_OFFLINE=true cargo test -p modsec --test collection_state --locked --offline",
+    "result": "142 collection_state tests passed on integrated main; prior paired pristine-v3.0.17 evidence remains in verification/tx-expanded-destination and artifact a82c8fa0-a73b-43b1-8889-3b0e799aa965. No fresh native pair execution in this retest.",
+    "status": "implementation and permanent regression present; independent integrated regression passed; gap remains open pending fresh native pair and merge"
+  },
   "remaining": [
     "Native-compatible debug rendering remains separate",
     "Arbitrary-byte/non-ASCII destination names and dynamic deletion excluded",
