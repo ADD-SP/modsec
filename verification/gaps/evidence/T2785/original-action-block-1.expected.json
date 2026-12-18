@@ -1,0 +1,4 @@
+{
+  "http_code": 200,
+  "parser_error": "Line: 1. Column: 16. SecDefaultAction must specify a disruptive action."
+}
