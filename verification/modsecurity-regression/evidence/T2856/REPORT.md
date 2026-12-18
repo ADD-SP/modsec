@@ -24,9 +24,13 @@ before the UTC environment correction; **not reliable clock compatibility
 evidence**) and `T2856-checks/` (separate commands/logs). The Git
 `incomplete-cases.jsonl` maps each of the 36 IDs to historical and new evidence
 lines. `checks.json` binds command, revision, configuration, scope and outcome.
-Historical T2843 raw artifact retrieval returned `artifact unavailable`; its Git
-index retains error kind and raw hashes but not typed causes. We do not infer
-historical causes from similar new diagnostics or overwrite the prior report.
+Historical T2843 raw artifact retrieval initially returned `artifact unavailable`.
+After Driver granted access, only `T2843-paired/results.jsonl` was read as data
+from the archive (no extraction/execution of archive programs). Every historical
+error diagnostic, attempted/completed/skipped mapping and original source hash
+was then linked in the 36-case index. The old protocol did not transport enum
+identity: display-only diagnoses are retained without inventing typed causes.
+The prior report is not overwritten.
 
 ## Results and explicit limits
 
@@ -88,6 +92,34 @@ selected originals are test fixture bytes, not actual credentials.
 The last five items identify narrow source mechanisms and observed errors, not
 proof that every related semantic differs for every input. Production repairs
 were reported to Driver for separate work; this PR does not change production.
+
+## Read-only historical diagnosis of the other 20 records
+
+The now-accessible original archive confirms actual error records, not a silent
+absence of all Rust outcomes. Their **later continuation** remains unobserved;
+there is still no new execution on the fixed current main for these 20. Grouping
+below is by recorded diagnostic family, **not** an independently revalidated
+current production root or a type recovered by parsing prose:
+
+- Four TX expanded-name punctuation rejections: `issue-1943.json#2`,
+  `issue-960.json#2/#3`, `rule-920274.json#1`.
+- One TX selector-name rejection: `issue-2296.json#6` records
+  `invalid TX variable name /esTrictEd_headers/`.
+- Four PCRE match-limit error records: `operator-rx.json#4/#5/#6`,
+  `operator-rxGlobal.json#2`.
+- Four dynamic PCRE compile-error records: `operator-rx.json#8/#9`,
+  `operator-rxGlobal.json#4/#5`.
+- Five macro error records for `MULTIPART_BOUNDARY_WHITESPACE`:
+  `variable-MULTIPART_STRICT_ERROR.json#11` through `#15`.
+- Two lifecycle prior-failure markers: `variable-XML.json#3/#7` record
+  `request-header execution previously failed` at attempted request_body.
+  The first causal failure is not established by that marker; do not equate it
+  with an independently observed request-header error return.
+
+All original metadata/expectations and each actual completed-stage prefix remain
+accessible by archive/line. These records were **read, not rerun**. This is not an
+exception to the prohibition on executing excluded/adversarial inputs. Production
+repair owners can use new ordinary synthetic fixtures to establish root causes.
 
 ## Observation fidelity and remaining work
 

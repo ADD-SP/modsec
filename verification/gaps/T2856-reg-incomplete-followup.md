@@ -25,3 +25,15 @@ Four remote-resource originals remain held under the predecessor record. Neither
 an observed typed error nor a passed partial projection closes a compatibility
 Gap. The §2.2 transition remains unmet. Reexecution and future production repairs
 must append independent results at their exact fixed SHAs before any closure.
+
+## Historical read-only supplement
+
+After Driver granted archive access, every old error's actual attempted/completed/
+skipped prefix and diagnostic was added to the per-case index. No archive program
+or excluded original was executed. Among the 20 not reexecuted: four expanded TX
+name rejections, one TX selector-name rejection, four PCRE match-limit errors,
+four dynamic PCRE compile errors, five multipart macro errors, two XML lifecycle
+prior-failure markers. These are display-only historical diagnosis families, not
+new typed results or independently confirmed current engine roots. The first
+causal XML failure remains pending investigation; the marker is not a substitute
+for that observation. See REPORT.md for exact IDs and evidence boundaries.
