@@ -1,5 +1,39 @@
 //! Synthetic-only temporary prototype coverage; no process environment access.
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Outcome, Request, state::SharedEnvironment};
+
+#[test]
+fn explicitly_shared_environment_persists_updates_between_transactions() {
+    let writer = Engine
+        .load(
+            r#"
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:83101,phase:1,pass,setenv:PROTO_SHARED=pear"
+"#,
+        )
+        .unwrap();
+    let reader = Engine
+        .load("SecRuleEngine On\nSecRule ENV:PROTO_SHARED \"@streq pear\" \"id:83102,phase:1,deny,status:418\"\n")
+        .unwrap();
+    let environment = SharedEnvironment::default();
+    let mut first = writer
+        .transaction(Request::new("POST"))
+        .with_shared_environment(environment.clone());
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    let mut second = reader
+        .transaction(Request::new("GET"))
+        .with_shared_environment(environment.clone());
+    assert_eq!(
+        second.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 83102
+        }
+    );
+    assert_eq!(
+        environment.get(b"PROTO_SHARED").unwrap().as_deref(),
+        Some(&b"pear"[..])
+    );
+}
 
 #[test]
 fn update_is_seen_by_later_selectors_and_both_macro_spellings() {

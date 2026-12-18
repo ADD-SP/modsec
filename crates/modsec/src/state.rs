@@ -3,6 +3,94 @@
 //! This component handles transaction-local `TX` names and references.
 
 use std::collections::BTreeMap;
+type EnvironmentEntries = Vec<(Vec<u8>, Vec<u8>)>;
+
+/// Host-owned environment values shared by transactions when explicitly attached.
+/// This never reads or mutates the process environment. Clones share one scope.
+#[derive(Debug, Clone, Default)]
+pub struct SharedEnvironment {
+    values: std::sync::Arc<std::sync::RwLock<BTreeMap<Vec<u8>, Vec<u8>>>>,
+}
+
+impl PartialEq for SharedEnvironment {
+    fn eq(&self, other: &Self) -> bool {
+        std::sync::Arc::ptr_eq(&self.values, &other.values)
+    }
+}
+impl Eq for SharedEnvironment {}
+
+impl SharedEnvironment {
+    pub(crate) fn snapshot(&self) -> Result<EnvironmentEntries, StateError> {
+        self.values
+            .read()
+            .map(|values| values.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
+            .map_err(|_| StateError::EnvironmentPoisoned)
+    }
+    /// Set a byte-valued variable using the platform's ENV name matching
+    /// (ASCII case-insensitive on Windows, byte-exact on POSIX).
+    pub fn set(&self, name: &[u8], value: &[u8]) -> Result<(), StateError> {
+        if name.is_empty() || name.contains(&0) || name.contains(&b'=') || value.contains(&0) {
+            return Err(StateError::InvalidEnvironmentEntry);
+        }
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| StateError::EnvironmentPoisoned)?;
+        if let Some((_, existing)) = values
+            .iter_mut()
+            .find(|(key, _)| crate::variables::environment_names_match(key, name))
+        {
+            *existing = value.to_vec();
+        } else {
+            values.insert(name.to_vec(), value.to_vec());
+        }
+        Ok(())
+    }
+
+    /// Read a value by name.
+    pub fn get(&self, name: &[u8]) -> Result<Option<Vec<u8>>, StateError> {
+        let values = self
+            .values
+            .read()
+            .map_err(|_| StateError::EnvironmentPoisoned)?;
+        Ok(values
+            .iter()
+            .find(|(key, _)| crate::variables::environment_names_match(key, name))
+            .map(|(_, value)| value.clone()))
+    }
+
+    /// Remove a value by name, returning whether it existed.
+    pub fn remove(&self, name: &[u8]) -> Result<bool, StateError> {
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| StateError::EnvironmentPoisoned)?;
+        let key = values
+            .keys()
+            .find(|key| crate::variables::environment_names_match(key, name))
+            .cloned();
+        Ok(key.is_some_and(|key| values.remove(&key).is_some()))
+    }
+}
+
+#[cfg(test)]
+mod shared_environment_tests {
+    use super::SharedEnvironment;
+
+    #[test]
+    fn clones_share_safe_host_owned_values_and_validate_entries() {
+        let env = SharedEnvironment::default();
+        let other = env.clone();
+        env.set(b"PATH", b"first").unwrap();
+        other.set(b"PATH", b"second").unwrap();
+        assert_eq!(env.get(b"PATH").unwrap().as_deref(), Some(&b"second"[..]));
+        assert!(env.remove(b"PATH").unwrap());
+        assert_eq!(other.get(b"PATH").unwrap(), None);
+        assert!(!env.remove(b"PATH").unwrap());
+        assert!(env.set(b"bad=name", b"x").is_err());
+        assert!(env.set(b"X", b"bad\0value").is_err());
+    }
+}
 
 type MatchedContext<'a> = Option<(&'a [u8], &'a [u8])>;
 
@@ -37,6 +125,7 @@ fn is_rule_logdata_selector(selector: &[u8]) -> bool {
 /// never share storage with another transaction. Names remain ASCII identifiers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransactionState {
+    pub(crate) shared_environment: Option<SharedEnvironment>,
     pub(crate) request_body_access: Option<crate::request_body::BodyAccess>,
     pub(crate) allow_scope: Option<crate::AllowScope>,
     pub(crate) ordinary_retained: Vec<crate::RuleMessage>,
@@ -70,6 +159,7 @@ impl Default for TransactionState {
     fn default() -> Self {
         Self {
             request_body_access: None,
+            shared_environment: None,
             allow_scope: None,
             ordinary_retained: Vec::new(),
             audit_message_facts: Vec::new(),
@@ -104,7 +194,7 @@ impl TransactionState {
     pub(crate) fn environment_snapshot(
         &self,
         request: &crate::Request<'_>,
-    ) -> Vec<(Vec<u8>, Vec<u8>)> {
+    ) -> Result<EnvironmentEntries, StateError> {
         let mut values: Vec<_> = request
             .environment()
             .iter()
@@ -116,8 +206,16 @@ impl TransactionState {
             })
             .map(|(name, value)| (name.to_vec(), value.to_vec()))
             .collect();
+        if let Some(environment) = &self.shared_environment {
+            for (name, value) in environment.snapshot()? {
+                values.retain(|(existing, _)| {
+                    !crate::variables::environment_names_match(existing, &name)
+                });
+                values.push((name, value));
+            }
+        }
         values.extend(self.environment_updates.iter().cloned());
-        values
+        Ok(values)
     }
 
     pub(crate) fn apply_setenv(
@@ -151,6 +249,9 @@ impl TransactionState {
         } else {
             self.environment_updates
                 .push((name.to_vec(), value.to_vec()));
+        }
+        if let Some(environment) = &self.shared_environment {
+            environment.set(name, value)?;
         }
         Ok(())
     }
@@ -389,6 +490,10 @@ pub enum TxValue<'a> {
 /// Failures in supported TX reference or action syntax.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StateError {
+    /// A host-provided environment entry has an invalid name or value.
+    InvalidEnvironmentEntry,
+    /// The shared host environment lock was poisoned after a panic.
+    EnvironmentPoisoned,
     InvalidName(String),
     InvalidMacro(String),
     /// A request variable failed while resolving a textual macro.
@@ -424,6 +529,8 @@ pub(crate) struct AssignmentMacroContext<'a> {
 impl std::fmt::Display for StateError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::InvalidEnvironmentEntry => f.write_str("invalid host environment entry"),
+            Self::EnvironmentPoisoned => f.write_str("host environment lock poisoned"),
             Self::InvalidName(name) => write!(f, "invalid TX variable name `{name}`"),
             Self::InvalidMacro(macro_text) => write!(f, "invalid macro `{macro_text}`"),
             Self::VariableResolution { reference, source } => {
