@@ -1,0 +1,18 @@
+LOAD|OK
+TX|0|/grove?fern_a=pear&fern_b=plum&fern_a=pear
+CALL|869821|minimal-order|ARGS_GET:fern_b
+CALL|869822|later|ARGS_GET:fern_b
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|869821|minimal-order|ARGS_GET:fern_b
+META|1|869821|0|
+REASON|Matched "Operator `Rx' with parameter `^(pear|plum)$' against variable `ARGS_GET:fern_b' (Value: `plum' )|o0,4o0,4v18,4o0,4o0,4v42,4o0,4o0,4v30,4
+KEEP|1|869822|later|ARGS_GET:fern_b
+META|1|869822|0|
+REASON||
+TXREAD|count|
+TXREAD|last|ARGS_GET:fern_b
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED

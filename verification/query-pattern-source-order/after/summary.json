@@ -1,0 +1,32 @@
+[
+  {
+    "conf": "none",
+    "total": 16,
+    "equal": 16,
+    "mismatches": []
+  },
+  {
+    "conf": "literal",
+    "total": 16,
+    "equal": 16,
+    "mismatches": []
+  },
+  {
+    "conf": "pattern",
+    "total": 16,
+    "equal": 16,
+    "mismatches": []
+  },
+  {
+    "conf": "recorded",
+    "total": 3,
+    "equal": 3,
+    "mismatches": []
+  },
+  {
+    "conf": "residual",
+    "total": 2,
+    "equal": 2,
+    "mismatches": []
+  }
+]

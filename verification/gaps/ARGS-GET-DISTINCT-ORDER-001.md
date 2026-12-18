@@ -12,3 +12,4 @@
 - Permanent regression: `ordinary_macro_setvars::query_distinct_order` (two paired tests, error-path test); 26 complete transaction inputs per configuration, count boundaries and fresh permutations.
 - Distinct from bare ARGS stale capture (T-2628), literal/pattern target work and the already fixed bare ARGS_GET per-candidate stale capture (#1258).
 - No universal claim or closure before independent confirmation. Current-head indirect §6.4 report required separately.
+- T-2699 follow-up: related pattern manifestations and complete-source projection reuse are tracked separately in T2699-QUERY-PATTERN-SOURCE-ORDER-001; no expansion of this record's independent-confirmation claim.

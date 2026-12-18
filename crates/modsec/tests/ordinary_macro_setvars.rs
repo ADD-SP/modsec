@@ -30,3 +30,6 @@ mod t1205_keyed_args_get;
 
 #[path = "ordinary_macro_setvars/query_pattern_grouping.rs"]
 mod query_pattern_grouping;
+
+#[path = "ordinary_macro_setvars/query_pattern_source_order.rs"]
+mod query_pattern_source_order;
