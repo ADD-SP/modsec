@@ -19,6 +19,7 @@ fn multipart_filename_loads_and_resolves_bare_keyed_empty_and_missing() {
             "SecRule &MULTIPART_FILENAME \"@eq 1\" \"id:304200,phase:2,pass\"\n",
             "SecRule &MULTIPART_FILENAME:upload \"@eq 1\" \"id:304204,phase:2,pass\"\n",
             "SecRule MULTIPART_FILENAME:upload \"@streq report.txt\" \"id:304205,phase:2,pass\"\n",
+            "SecRule MULTIPART_FILENAME:upload \"@streq report.txt\" \"id:304206,phase:2,pass,msg:'%{MULTIPART_FILENAME:upload}'\"\n",
             "SecRule MULTIPART_FILENAME \"@streq report.txt\" \"id:304201,phase:2,deny,status:403\"\n",
         ))
         .unwrap();
