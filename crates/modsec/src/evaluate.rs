@@ -304,7 +304,13 @@ fn match_regex_operand(
         match_regex_operator(operator, compiled, subject)?
     } else {
         let pattern = String::from_utf8_lossy(expanded);
-        let regex = compiled.with_pattern(&pattern)?;
+        let regex = match compiled.with_pattern(&pattern) {
+            Ok(regex) => regex,
+            // ModSecurity treats a transaction-expanded invalid @rx operand
+            // as a rule non-match; it must not abort the remaining phase.
+            Err(error) if error.is_compile_error() => return Ok(None),
+            Err(error) => return Err(error.into()),
+        };
         match_regex_operator(operator, &regex, subject)?
     };
     // Native verification operators publish TX.0 during successful checksum
@@ -2169,7 +2175,11 @@ pub(super) fn request_headers(
                                 .next()
                                 .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
                             {
-                                if request_body_processor != "XML"
+                                // XML is request-body data. The request-header
+                                // evaluator intentionally receives an empty body
+                                // view; do not parse that sentinel as malformed XML.
+                                if phase != 2
+                                    || request_body_processor != "XML"
                                     || parse_xml_into_args
                                         == crate::request_body::XmlArgsMode::OnlyArgs
                                 {
@@ -2240,6 +2250,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             inbound_data_error: state.inbound_data_error(),
+                                            outbound_data_error: state.outbound_data_error(),
                                             request_body_error: state.request_body_error(),
                                             urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
@@ -2307,6 +2318,7 @@ pub(super) fn request_headers(
                                         pcre_error: state.pcre_error(),
                                         pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                         inbound_data_error: state.inbound_data_error(),
+                                        outbound_data_error: state.outbound_data_error(),
                                         request_body_error: state.request_body_error(),
                                         urlencoded_error: state.urlencoded_error(),
                                         request_body_processor_error: state
@@ -2318,6 +2330,21 @@ pub(super) fn request_headers(
                                 )
                             };
                             if let Some(mut values) = candidate_values {
+                                // Native named combined-ARGS multiMatch replays the
+                                // physical form candidate before the query candidate.
+                                // Reverse only candidate order before expanding each
+                                // candidate's transformation rounds, keeping round and
+                                // capture order within a value intact.
+                                if rule.multi_match
+                                    && selector.split_once(':').is_some_and(|(family, key)| {
+                                        family.eq_ignore_ascii_case("ARGS")
+                                            && !key.is_empty()
+                                            && !key.starts_with('/')
+                                            && !key.ends_with('/')
+                                    })
+                                {
+                                    values.reverse();
+                                }
                                 if selector.split_once(':').is_some_and(|(family, key)| {
                                     family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                         && key.starts_with('/')
@@ -3993,19 +4020,40 @@ pub(super) fn request_headers(
                             // namespace, not all members. Count presence, including
                             // an empty value, through the expiry-aware store API.
                             let member = selector.strip_prefix("IP:").unwrap_or("");
-                            usize::from(
+                            if member.starts_with('/') && member.ends_with('/') && member.len() >= 2
+                            {
+                                let pattern = &member[1..member.len() - 1];
+                                let regex = crate::regex::Regex::new(pattern)
+                                    .map_err(TransactionError::Regex)?;
                                 collections
-                                    .get(
-                                        Collection::Ip,
-                                        &format!(
-                                            "{}:{}",
-                                            ip_collection_key.as_deref().unwrap_or(""),
-                                            member.to_ascii_lowercase()
-                                        ),
-                                    )
+                                    .ip_members(ip_collection_key.as_deref().unwrap_or(""))
                                     .map_err(StateError::from)?
-                                    .is_some(),
-                            )
+                                    .iter()
+                                    .try_fold(0usize, |count, name| {
+                                        Ok::<_, TransactionError>(
+                                            count
+                                                + usize::from(
+                                                    regex
+                                                        .is_match(name.as_bytes())
+                                                        .map_err(TransactionError::Regex)?,
+                                                ),
+                                        )
+                                    })?
+                            } else {
+                                usize::from(
+                                    collections
+                                        .get(
+                                            Collection::Ip,
+                                            &format!(
+                                                "{}:{}",
+                                                ip_collection_key.as_deref().unwrap_or(""),
+                                                member.to_ascii_lowercase()
+                                            ),
+                                        )
+                                        .map_err(StateError::from)?
+                                        .is_some(),
+                                )
+                            }
                         } else if selector.eq_ignore_ascii_case("RULE:msg") {
                             usize::from(rule.message.is_some())
                         } else if selector.eq_ignore_ascii_case("RULE:rev") {
@@ -4169,6 +4217,7 @@ pub(super) fn request_headers(
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             inbound_data_error: state.inbound_data_error(),
+                                            outbound_data_error: state.outbound_data_error(),
                                             request_body_error: state.request_body_error(),
                                             urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state

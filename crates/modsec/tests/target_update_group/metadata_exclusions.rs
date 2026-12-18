@@ -42,6 +42,19 @@ fn metadata_exclusions_filter_the_union_without_removing_other_candidates() {
 }
 
 #[test]
+fn metadata_regex_exclusion_changes_matching_arguments_only() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule ARGS \"@streq red\" \"id:281605,phase:1,pass,log,tag:orchard\"\nSecRuleUpdateTargetByTag orchard !ARGS:/^app/\n")
+        .unwrap();
+    let mut excluded = rules.transaction(Request::with_uri(b"GET", b"/?apple=red"));
+    excluded.process_request_headers().unwrap();
+    assert!(excluded.messages().is_empty());
+    let mut retained = rules.transaction(Request::with_uri(b"GET", b"/?pear=red"));
+    retained.process_request_headers().unwrap();
+    assert_eq!(retained.messages().len(), 1);
+}
+
+#[test]
 fn metadata_exclusions_filter_added_targets_and_preserve_unrelated_metadata() {
     for kind in ["Tag", "Msg"] {
         let config = format!(
@@ -100,17 +113,11 @@ fn metadata_literal_header_and_cookie_exclusions_keep_scalar_targets() {
 }
 
 #[test]
-fn metadata_exclusions_validate_unmatched_updates_and_reject_unimplemented_forms() {
+fn metadata_exclusions_validate_unmatched_updates_and_reject_unsupported_forms() {
     for kind in ["Tag", "Msg"] {
         let prefix = format!("SecRuleUpdateTargetBy{kind} \"orchard\" ");
         assert!(Engine.load(&format!("{prefix}\"!ARGS:apple\"\n")).is_ok());
-        for target in [
-            "!BOGUS:apple",
-            "!ARGS:/^app/",
-            "!TX:apple",
-            "!&ARGS",
-            "!REQUEST_METHOD",
-        ] {
+        for target in ["!BOGUS:apple", "!TX:apple", "!&ARGS", "!REQUEST_METHOD"] {
             assert_eq!(
                 Engine
                     .load(&format!("{prefix}\"{target}\"\n"))

@@ -120,17 +120,30 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
             continue
         if predicate.endswith("_ids") and isinstance(value, list) and value and state == "supported":
             actual = assessment.get("stored_log_ids", {}).get(stage_index)
-            if complete and isinstance(actual, list):
-                positive = predicate == "expect_ids"
-                matched = all(expected in actual for expected in value) if positive else not any(
-                    expected in actual for expected in value)
-                disposition = "passed" if matched else "failed"
-                reason = "matched complete original plural ID predicate"
-            else:
-                disposition = "incomplete" if not complete else "unsupported"
-                reason = "stage transcript is not complete" if not complete else "stored rule channel unavailable"
-            records.append({"stage_index": stage_index, "path": path, "element_index": None,
-                            "expected": value, "disposition": disposition, "reason": reason})
+            positive = predicate == "expect_ids"
+            # go-ftw's plural predicates describe the whole list: every
+            # positive ID must be present and no forbidden ID may be present.
+            # Keep membership evidence per element and expose the original
+            # predicate result separately; per-element rows are not the
+            # aggregate assertion.
+            all_matched = (isinstance(actual, list) and
+                           all(expected in actual for expected in value))
+            aggregate_passed = all_matched if positive else not any(expected in actual for expected in value) if isinstance(actual, list) else False
+            for ordinal, expected in enumerate(value):
+                if complete and isinstance(actual, list):
+                    matched = expected in actual
+                    element_passed = matched if positive else not matched
+                    disposition = "passed" if element_passed else "failed"
+                    reason = ("ID present in stage-local stored rule records" if matched
+                              else "ID absent from stage-local stored rule records")
+                    aggregate_disposition = "passed" if aggregate_passed else "failed"
+                else:
+                    disposition = "incomplete" if not complete else "unsupported"
+                    reason = "stage transcript is not complete" if not complete else "stored rule channel unavailable"
+                    aggregate_disposition = disposition
+                records.append({"stage_index": stage_index, "path": path, "element_index": ordinal,
+                                "expected": expected, "disposition": disposition,
+                                "aggregate_disposition": aggregate_disposition, "reason": reason})
             continue
         for ordinal, expected in enumerate(values):
             if state == "invalid":
@@ -487,6 +500,7 @@ def encode_stage_records(rules: bytes, case: object) -> tuple[bytes, list[str]]:
 
 
 def main() -> None:
+    from adapter import parse_fixture
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fixture", type=Path)
     parser.add_argument("rules", type=Path)

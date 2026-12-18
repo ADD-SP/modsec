@@ -1,0 +1,13 @@
+[package]
+name = "host-profile-probe"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "host-profile-probe"
+path = "src/main.rs"
+
+[dependencies]
+modsec = { path = "../../../crates/modsec" }
+
+[workspace]
