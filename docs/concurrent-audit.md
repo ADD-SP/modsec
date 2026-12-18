@@ -77,3 +77,30 @@ store automatically. The host still explicitly chooses a private root in
 `ConcurrentAuditStore::create`; accepting configuration is not authorization.
 Runtime and HTTP-index differences are tracked in AUDIT-STORAGE-DIRECTIVE-001 and
 AUDIT-HTTP-INDEX-001; see `verification/audit-storage-residuals/REPORT.md`.
+
+## Optional native HTTP index
+
+After eligible logging finalization, `tx.http_audit_index()?` snapshots HTTP
+metadata even when only AZ was selected. Pass it and an `AuditSerialContext` to
+`store.http_sink(metadata, context)?`, then use the existing
+`tx.dispatch_audit_record(&bytes, &mut sink)` API. The host must serialize the
+same transaction identity and local timestamp into `bytes`. The context's
+boundary is unused; clock provenance remains host-supplied. Civil dates and UTC
+offsets are validated; no process-global timezone is changed.
+
+The opt-in row follows v3.0.17: Host, client, Basic-auth user, local time/offset,
+quoted request line, status, appended response length, Referer, quoted User-Agent,
+ID, Referer again, absolute record path, zero, six-decimal record length and MD5.
+HTTP bytes are retained without UTF-8 conversion or added escaping (as native).
+Absent/empty optional fields render as dashes. Response length follows configured
+media/limit retention, not Content-Length or response inspection access.
+`index.tsv` is still the filename; `sink` still emits its original TSV schema.
+Use one schema per store when consuming with a schema-specific reader.
+
+Scope: ordinary complete host-attached request/response facts and existing
+ASCII ID/storage bounds. No automatic rule-path persistence, streaming response
+append API, restart recovery, or arbitrary native filename layout is added.
+Raw control bytes/embedded NULs and exotic authorization layouts are not claimed
+as independently verified parity. The host must not mutate its private tree or
+change the working directory while creating relative-root stores. Store roots
+are resolved absolutely at creation; default TSV relative entries are unchanged.
