@@ -15,7 +15,7 @@ from pathlib import Path
 def _unknown_paths(value: object, prefix: str) -> list[str]:
     """Return nested input keys the stage bridge does not interpret."""
     known = {"method", "uri", "version", "headers", "data", "body", "response_status",
-             "response_headers", "response_body"}
+             "response_headers", "response_body", "data_bytes"}
     found: list[str] = []
     if isinstance(value, dict):
         for key, child in value.items():
@@ -456,12 +456,16 @@ def encode_stage_records(rules: bytes, case: object) -> tuple[bytes, list[str]]:
             lines.append(f"HEADER\t{index}\t{name.encode().hex()}\t{value.encode().hex()}")
         if "data" in values and "body" in values:
             raise ValueError(f"stage {index}: both data and body supplied")
-        body_field = "data" if "data" in values else "body" if "body" in values else None
+        body_field = "data_bytes" if "data_bytes" in values else "data" if "data" in values else "body" if "body" in values else None
         if body_field is not None:
             body = values[body_field]
-            if not isinstance(body, str):
-                raise ValueError(f"stage {index}: {body_field} must be text")
-            lines.append(f"BODY\t{index}\t{body.encode().hex()}")
+            if isinstance(body, bytes):
+                body_bytes = body
+            elif isinstance(body, str):
+                body_bytes = body.encode()
+            else:
+                raise ValueError(f"stage {index}: {body_field} must be bytes or text")
+            lines.append(f"BODY\t{index}\t{body_bytes.hex()}")
         response_status = values.get("response_status")
         response_headers = values.get("response_headers", [])
         response_body = values.get("response_body")
