@@ -17,6 +17,8 @@ mod query_singular_name;
 #[allow(clippy::duplicate_mod)] // Keep the original suite and the T1205 nested registration selectable.
 #[path = "ordinary_macro_setvars/repeated_capture_effects.rs"]
 mod repeated_capture_effects;
+#[path = "ordinary_macro_setvars/repeated_named_query_order.rs"]
+mod repeated_named_query_order;
 #[path = "ordinary_macro_setvars/setvar_argument_macros.rs"]
 mod setvar_argument_macros;
 #[path = "ordinary_macro_setvars/setvar_macros.rs"]

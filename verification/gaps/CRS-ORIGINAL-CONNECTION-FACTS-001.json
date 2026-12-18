@@ -1,0 +1,23 @@
+{
+  "id": "CRS-ORIGINAL-CONNECTION-FACTS-001",
+  "category": "verification gap",
+  "status": "partially_resolved",
+  "scope": "CRS v4.31.0 go-ftw 2.3.0 local ModSecurity-nginx connection metadata",
+  "discovered_sha": "74115c2e6c7020791cda7ed72105c2ab9c880e89",
+  "expected": "Stage evaluation must use only connection/request facts established by the original local host and fixture; provider-assigned socket values must not be invented.",
+  "actual": "The connector consumes accepted peer/local socket values dynamically and selects nginx's parsed non-empty Host as request hostname, otherwise configured server_name. The exact parsed hostname projection is not modeled, so its value remains unbound when a fixture supplies Host. The captured host config declares listeners 8080 and 8443 and server_name localhost. FTW fixture fields independently supply method/URI/version/protocol/headers; destination port is not the accepted connection's local port.",
+  "implementation": "verification/crs_offline/connection_facts.py",
+  "regression": "verification/crs_offline/test_connection_facts.py",
+  "evidence": {
+    "profile_sha256": "2ce9a35bb6dd7a184010df8d3c8113c324f0239307245b5479b20de28c3c7823",
+    "sha256sums_sha256": "e61dcc37d1616f3262c17d0f6129e233d1fb78a20e252ada0a640558a332adeb",
+    "connector_source": {"path": "/opt/crs-reference/src/connector/src/ngx_http_modsecurity_rewrite.c", "sha256": "7980aaebf10ffe4311b120ec14afc2dc89a88f2608a633be96e2f0ebc5d30072"},
+    "go_ftw_defaults": {"path": "/opt/crs-reference/src/go-ftw-2.3.0/test/defaults.go", "sha256": "8c98fb1fb9d7cf93a1ae796da4953540c52d463b9cb3594567d82c106838beb9"},
+    "go_ftw_input": {"path": "/opt/crs-reference/src/go-ftw-2.3.0/test/types.go", "sha256": "2ab301e4da818ce1e6f5b4eaf0fcbee9c633b9817a53d5e49a63ea69c80f1e7a"},
+    "captured_host_config": {"path": "/opt/crs-reference/host/oracle-nginx.txt", "sha256": "7d95beb71228f5b9ff963a5614f228e54ce9080669797438a3b05f7f4cf5b71a"},
+    "original_fixture": {"path": "/opt/owasp-crs-4.31.0/tests/regression/tests/RESPONSE-955-WEB-SHELLS/955100.yaml", "sha256": "a1fa2de8253d9a007903cce2a4b19109ecdba51e401dba166c31c160e0552838", "input_excerpt": "dest_addr=127.0.0.1, port=80, Host=localhost, method=POST, version=HTTP/1.1, uri=/reflect"}
+  },
+  "held": ["runtime client address/port", "runtime local address", "whether this harness's service mapping deterministically assigns those values", "sampled ModSecurity variable values from the original host"],
+  "reproduction": "python3 -m unittest verification/crs_offline/test_connection_facts.py",
+  "limitations": "Static source/config attribution only; no local server or request was run. This record does not claim sampled host semantics or establish stage-count coverage."
+}
