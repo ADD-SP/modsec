@@ -7,7 +7,7 @@
 #include <sstream>
 void log_callback(void *, const void *data) {
     const auto *message = static_cast<const modsecurity::RuleMessage *>(data);
-    std::cout << "message="  << message->m_data << '\n';
+    std::cout << "message=" << message->m_data << '\n';
 }
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
@@ -25,8 +25,10 @@ int main(int argc, char **argv) {
     std::cout << "uri=" << tx.processURI("/fruit", "GET", "1.1") << '\n';
     tx.addRequestHeader("X-Label", argv[2]);
     tx.addRequestHeader("Cookie", argv[2]);
-    std::cout << "headers=" << tx.processRequestHeaders() << '\n';
-    std::cout << "body=" << tx.processRequestBody() << '\n';
+    const int headers = tx.processRequestHeaders();
+    std::cout << "headers=" << headers << '\n';
+    const int body = tx.processRequestBody();
+    std::cout << "body=" << body << '\n';
     modsecurity::ModSecurityIntervention intervention{};
     bool hit = tx.intervention(&intervention);
     std::cout << "intervention=" << hit << ":" << intervention.status << '\n';

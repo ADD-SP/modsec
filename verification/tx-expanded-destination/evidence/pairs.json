@@ -1,0 +1,552 @@
+[
+  {
+    "id": "punctuation-0",
+    "header": "fruit=peach",
+    "config": "fixtures/punctuation-0.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:prefruit=peach|5"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=3\nconnection=1\nuri=1\nheaders=1\nmessage=TX:prefruit=peach|5\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit=peach|5"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:prefruit=peach|5\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit=peach|5"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "punctuation-1",
+    "header": "fruit.branch:ripe/+",
+    "config": "fixtures/punctuation-1.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:prefruit.branch:ripe/+|5"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=3\nconnection=1\nuri=1\nheaders=1\nmessage=TX:prefruit.branch:ripe/+|5\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit.branch:ripe/+|5"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:prefruit.branch:ripe/+|5\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit.branch:ripe/+|5"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "punctuation-2",
+    "header": "fruit%{TX.absent}",
+    "config": "fixtures/punctuation-2.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:prefruit%{TX.absent}|5"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=3\nconnection=1\nuri=1\nheaders=1\nmessage=TX:prefruit%{TX.absent}|5\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit%{TX.absent}|5"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:prefruit%{TX.absent}|5\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit%{TX.absent}|5"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "punctuation-3",
+    "header": "-fruit-",
+    "config": "fixtures/punctuation-3.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:pre-fruit-|5"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=3\nconnection=1\nuri=1\nheaders=1\nmessage=TX:pre-fruit-|5\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:pre-fruit-|5"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:pre-fruit-|5\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:pre-fruit-|5"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "punctuation-4",
+    "header": "fruit label",
+    "config": "fixtures/punctuation-4.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:prefruit label|5"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=3\nconnection=1\nuri=1\nheaders=1\nmessage=TX:prefruit label|5\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit label|5"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:prefruit label|5\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit label|5"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "punctuation-5",
+    "header": "fruit,tag",
+    "config": "fixtures/punctuation-5.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:prefruit,tag|5"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=3\nconnection=1\nuri=1\nheaders=1\nmessage=TX:prefruit,tag|5\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit,tag|5"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:prefruit,tag|5\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit,tag|5"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "punctuation-6",
+    "header": "fruit'quote",
+    "config": "fixtures/punctuation-6.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:prefruit'quote|5"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=3\nconnection=1\nuri=1\nheaders=1\nmessage=TX:prefruit'quote|5\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit'quote|5"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:prefruit'quote|5\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefruit'quote|5"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "template-7",
+    "header": "fixed",
+    "config": "fixtures/template-7.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:prefixed|1"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=2\nconnection=1\nuri=1\nheaders=1\nmessage=TX:prefixed|1\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefixed|1"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:prefixed|1\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefixed|1"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "template-8",
+    "header": "fixed",
+    "config": "fixtures/template-8.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:prefixedtail|1"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=2\nconnection=1\nuri=1\nheaders=1\nmessage=TX:prefixedtail|1\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefixedtail|1"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:prefixedtail|1\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefixedtail|1"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "template-9",
+    "header": "fixed",
+    "config": "fixtures/template-9.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "TX:prefixed|1"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=2\nconnection=1\nuri=1\nheaders=1\nmessage=TX:prefixed|1\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefixed|1"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=TX:prefixed|1\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "TX:prefixed|1"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "literal-readback",
+    "header": "fruit=peach",
+    "config": "fixtures/literal-readback.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "direct",
+        "count",
+        "copy"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=5\nconnection=1\nuri=1\nmessage=direct\nmessage=count\nmessage=copy\nheaders=1\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "direct",
+          "count",
+          "copy"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=direct\nmessage=count\nmessage=copy\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "direct",
+          "count",
+          "copy"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "edge-hyphen-readback",
+    "header": "-fruit-label-",
+    "config": "fixtures/edge-hyphen-readback.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "direct",
+        "count",
+        "copy"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=5\nconnection=1\nuri=1\nmessage=direct\nmessage=count\nmessage=copy\nheaders=1\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "direct",
+          "count",
+          "copy"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=direct\nmessage=count\nmessage=copy\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "direct",
+          "count",
+          "copy"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "missing-empty",
+    "header": "",
+    "config": "fixtures/missing-empty.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "continued"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=2\nconnection=1\nuri=1\nmessage=continued\nheaders=1\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "continued"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=continued\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "continued"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "original-exact",
+    "header": "PHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120",
+    "config": "fixtures/original-exact.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        ""
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=2\nconnection=1\nuri=1\nmessage=\nheaders=1\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          ""
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          ""
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "original-readback",
+    "header": "PHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120",
+    "config": "fixtures/original-readback.conf",
+    "expected": {
+      "accepted": true,
+      "messages": [
+        "",
+        "TX:somethingPHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120|1"
+      ]
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=3\nconnection=1\nuri=1\nmessage=\nheaders=1\nmessage=TX:somethingPHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120|1\nbody=1\nintervention=0:0\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "",
+          "TX:somethingPHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120|1"
+        ]
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=ok\nheaders=Ok(Continue)\nbody=Ok(Continue)\nmessage=\nmessage=TX:somethingPHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120|1\n",
+      "stderr": "",
+      "projection": {
+        "accepted": true,
+        "messages": [
+          "",
+          "TX:somethingPHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120|1"
+        ]
+      }
+    },
+    "passed": true
+  },
+  {
+    "id": "rejected-extra-equals",
+    "header": "",
+    "config": "fixtures/rejected-extra-equals.conf",
+    "expected": {
+      "accepted": false
+    },
+    "native": {
+      "returncode": 0,
+      "stdout": "load=-1\nRules error. File: tx-destination. Line: 1. Column: 56. Expecting an action, got:  =pear\"",
+      "stderr": "",
+      "projection": {
+        "accepted": false
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout": "load=error:LoadError { line: 1, message: \"unquoted equals in ordinary TX setvar literal value\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, detail_cause: None }\n",
+      "stderr": "",
+      "projection": {
+        "accepted": false
+      }
+    },
+    "passed": true
+  }
+]

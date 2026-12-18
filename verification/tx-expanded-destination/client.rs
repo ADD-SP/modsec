@@ -26,10 +26,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
     ];
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit").with_headers(&headers));
-    for (phase, result) in [
-        ("headers", tx.process_request_headers()),
-        ("body", tx.process_request_body()),
-    ] {
+    for phase in ["headers", "body"] {
+        let result = if phase == "headers" {
+            tx.process_request_headers()
+        } else {
+            tx.process_request_body()
+        };
         println!("{phase}={result:?}");
         if result.is_err() {
             return Ok(());

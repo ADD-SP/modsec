@@ -37,3 +37,13 @@ prior-failure markers. These are display-only historical diagnosis families, not
 new typed results or independently confirmed current engine roots. The first
 causal XML failure remains pending investigation; the marker is not a substitute
 for that observation. See REPORT.md for exact IDs and evidence boundaries.
+
+## T2897 implementation update (not closure)
+
+`T2856-REG-EXPANDED-TX-NAME` remains open. The candidate at
+`4471a7d87443a83f97c672da219338565b3e439e` separates expanded name data from
+assignment syntax and consumes native macro-close percent syntax. The exact
+original now completes all phases; its original Rust debug predicate still
+fails and is not counted as passed. Independent confirmation is pending.
+See [structured entry](T2856-reg-expanded-tx-name.json) and
+[paired author evidence](../tx-expanded-destination/README.md).
