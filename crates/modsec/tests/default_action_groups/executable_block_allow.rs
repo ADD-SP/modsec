@@ -92,7 +92,8 @@ fn allow_honors_mode_controls_and_preserves_matching_action_effects() {
         tx.process_request_headers().unwrap();
         assert_eq!(tx.messages().len(), if mode == "Off" { 0 } else { 2 });
     }
-    for control in ["DetectionOnly"] {
+    {
+        let control = "DetectionOnly";
         let source = format!(
             "SecRuleEngine On\nSecAction \"id:100,phase:1,ctl:ruleEngine={control},allow,msg:'first'\"\nSecAction \"id:101,phase:1,pass,msg:'after'\"\n"
         );
