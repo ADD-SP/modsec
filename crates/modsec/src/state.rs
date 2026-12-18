@@ -704,38 +704,6 @@ impl TransactionState {
                 // Native's retained m_data is empty for these selectors even
                 // when revision metadata is present. `revision` remains an
                 // argument for API-call compatibility but is not projected.
-            } else if selector
-                .get(..5)
-                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS:"))
-            {
-                if selector.len() == 5 {
-                    return Err(StateError::InvalidMacro(
-                        String::from_utf8_lossy(selector).into_owned(),
-                    ));
-                }
-                let name = &selector[5..];
-                let value = request
-                    .form_arguments()
-                    .unwrap_or(&[])
-                    .iter()
-                    .find(|argument| argument.name.eq_ignore_ascii_case(name))
-                    .or_else(|| {
-                        request
-                            .json_arguments()
-                            .unwrap_or(&[])
-                            .iter()
-                            .find(|argument| argument.name.eq_ignore_ascii_case(name))
-                    })
-                    .or_else(|| {
-                        request
-                            .query_arguments()
-                            .unwrap_or(&[])
-                            .iter()
-                            .find(|argument| argument.name.eq_ignore_ascii_case(name))
-                    });
-                if let Some(value) = value {
-                    staged.extend_from_slice(value.value);
-                }
             } else if let Some(member) = selector
                 .get(..3)
                 .filter(|prefix| {
@@ -1728,7 +1696,9 @@ impl TransactionState {
                 continue;
             }
             // Selected request-cookie values are projected through the same
-            // byte-valued resolver used by rule targets. Keep this narrowly
+            // byte-valued resolver used by rule targets. Native resolveFirst
+            // chooses the newest equal-name occurrence for textual macros,
+            // while rule targets still visit all values. Keep this narrowly
             // scoped: other keyed/macro expressions retain their established
             // handling and errors.
             if let Some(separator) = reference_bytes
@@ -1750,7 +1720,7 @@ impl TransactionState {
                         source: std::sync::Arc::new(source),
                     })?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                if let Some(value) = values.first() {
+                if let Some(value) = values.last() {
                     output.extend_from_slice(&value.bytes);
                 }
                 remaining = &after[end + 1..];

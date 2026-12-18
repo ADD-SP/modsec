@@ -1,0 +1,31 @@
+{
+  "found_sha": "24d73d9730f3d96bb6293a319bbc9e3005220505",
+  "evidence": "verification/ordinary-member-macros/REPORT.md",
+  "cases": [
+    {
+      "id": "T2860-LOGDATA-ARGS-DUPLICATE-001",
+      "category": "semantic difference",
+      "status": "implementation candidate; independent verification pending",
+      "scope": "Retained colon ARGS named member duplicate projection",
+      "native": "resource=peach&resource=plum projects plum for both delimiters",
+      "rust_before": "Colon logdata projects peach; dot and TX assignment project plum",
+      "root_cause": "Separate retained colon branch used first physical occurrence instead of shared named member projection",
+      "fix": "Delegate colon ARGS to existing byte-valued named argument macro resolver",
+      "regression": "ordinary_macro_setvars::named_member_projection",
+      "related": ["ARGS-KEYED-TX-ASSIGNMENT-001", "T1473-SOURCE-DOT-ARGS-MACROS-001"]
+    },
+    {
+      "id": "T2860-COOKIE-MACRO-DUPLICATE-001",
+      "category": "semantic difference",
+      "status": "implementation candidate; independent verification pending",
+      "scope": "Selected ordinary request cookie macros in logdata and TX assignment",
+      "native": "orchard=peach; orchard=plum projects plum; empty final duplicate projects empty",
+      "rust_before": "Projects first peach in both contexts",
+      "root_cause": "Selected cookie textual macro used values.first rather than native newest equal-name occurrence",
+      "fix": "Choose last resolved value without changing rule target enumeration",
+      "regression": "ordinary_macro_setvars::named_member_projection; message_logging::rule_messages::retained_logdata_projects_selected_cookie_bytes",
+      "related": ["GAP-0002-cookie-key-case"]
+    }
+  ],
+  "limits": "Inert local synthetic query/cookie input only; no persistence, whole cookie collections, distinct actions, REG adapter, or full semantic compatibility claim; RULE.msg already matched and is a negative control"
+}
