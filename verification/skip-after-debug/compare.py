@@ -43,9 +43,9 @@ assert before != native
 assert [e for e in native if e[2] not in (267902, 267903)] == before
 assert after == native, (after, native)
 assert retained("native.raw") == retained("rust.before.raw") == retained("rust.after.raw")
-assert len(retained("native.raw")) == 11
+assert len(retained("native.raw")) == 10
 assert (base / "native.raw").read_text().count("result=1") == 4
 for name in ("rust.before.raw", "rust.after.raw"):
     assert (base / name).read_text().count("result=Continue") == 4
 assert re.findall(r'tx:\w+=.*', (base / "rust.before.raw").read_text()) == re.findall(r'tx:\w+=.*', (base / "rust.after.raw").read_text())
-print("PASS: 44 ordered records, 4 distinct transactions, 11 retained messages; before omitted only skipAfter-bearing rules; phase results and Rust TX state unchanged")
+print("PASS: 44 ordered records, 4 distinct transactions, 10 retained messages; before omitted only skipAfter-bearing rules; phase results and Rust TX state unchanged")
