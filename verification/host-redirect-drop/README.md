@@ -69,3 +69,7 @@ bounded update admission. Actual overlap is tracked for reconciliation, not an
 unrelated publication dependency. No new unsafe/FFI object is introduced or edited;
 the existing state macro helper is newly called for ordinary redirects. Reviewers
 must assess indirect unsafe scope; author checks are not Safety clearance.
+
+## Integration follow-up
+
+[INTEGRATION](INTEGRATION.md)

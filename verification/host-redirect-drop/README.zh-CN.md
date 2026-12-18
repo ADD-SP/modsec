@@ -30,3 +30,7 @@ T2839/#1374 独立修改 Redirect 表示和求值；整合时普通及更新目�
 展开，并保留其有限更新准入。实际冲突需协调，不阻塞独立发布。无新增或修改
 unsafe/FFI 对象，但普通 redirect 新调用既有状态宏展开辅助方法；独立审查须
 判断间接 unsafe 范围。作者检查不是 Safety 放行。Gap 保持开放等待独立复验。
+
+## 集成后续
+
+[INTEGRATION](INTEGRATION.zh-CN.md)
