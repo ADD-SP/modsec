@@ -433,3 +433,40 @@ mod tests {
         }
     }
 }
+
+// One zone lookup and one instant for automatic audit record/index correlation.
+pub(crate) fn audit_stamp_at(instant: SystemTime) -> Result<(String, i16), ClockError> {
+    let seconds = instant
+        .duration_since(UNIX_EPOCH)
+        .map_err(ClockError::SystemTime)?
+        .as_secs();
+    let seconds = i64::try_from(seconds).map_err(|_| ClockError::TimestampOutOfRange)?;
+    #[cfg(unix)]
+    {
+        let zone = process_timezone()?;
+        let offset = zone
+            .find_local_time_type(seconds)
+            .map_err(|error| ClockError::TimeZone(error.into()))?
+            .ut_offset();
+        let local = seconds
+            .checked_add(i64::from(offset))
+            .ok_or(ClockError::TimestampOutOfRange)?;
+        let (year, month, day, _) = civil_date(local.div_euclid(86400))?;
+        let hour = local.rem_euclid(86400) / 3600;
+        let minute = local.rem_euclid(3600) / 60;
+        let second = local.rem_euclid(60);
+        let month = [
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        ][usize::from(month - 1)];
+        let offset = i16::try_from(offset / 60).map_err(|_| ClockError::TimestampOutOfRange)?;
+        Ok((
+            format!("{day:02}/{month}/{year:04}:{hour:02}:{minute:02}:{second:02}"),
+            offset,
+        ))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = seconds;
+        Err(ClockError::UnsupportedPlatform)
+    }
+}
