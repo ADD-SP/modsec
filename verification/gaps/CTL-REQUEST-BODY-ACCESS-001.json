@@ -21,5 +21,5 @@
     "raw_artifact": "820f24b5-0cd9-4d99-8185-9908187fa177 (SHA-256 1884ae7c1c8aead1a8550b288256658c691b305a1b1dbebd577b7060fd975849)",
     "limits": "Bounded ordinary phase-one transaction-local requestBodyAccess On/Off slice only; no processor-specific, later-phase, repeated-call, logging, or broad ctl compatibility claim."
   },
-  "remaining": "Independent review/Safety scope assessment and native verification; processor-specific/later-phase/repeated-call compatibility unclaimed"
+  "remaining": "Safety scope assessment remains separately tracked; processor-specific/later-phase/repeated-call compatibility unclaimed"
 }
