@@ -7431,6 +7431,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else if !self.processed {
             Some(RequestBodyAttachError::HeadersNotProcessed)
         } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
             || self.request_headers_intervened
             || self.body_processed
             || self.response_headers_processed

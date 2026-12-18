@@ -187,3 +187,25 @@ Complete §6.4 inventory for the current slice:
 Independent current-head Safety and both reviews remain HELD until reported;
 author sanitizer/functional runs are not independent safety conclusions.
 Previously excluded scope and the overall §5.5 gap remain HELD/PARTIAL.
+
+## Main reconciliation (2026-12-18, 7c9afeb7)
+
+Merged actual main `7c9afeb7a35839980eb7bf6f834360c0078a5de4` in
+`d1e509940c493fa7c5785a8cee53634b7de4def8`. The only textual conflict
+was the shared request-body test entry point; all three host_attachment,
+reject_submission and native_composition modules are retained. Production
+compile/evaluate state plumbing merged without textual conflicts. Current-main
+appended-argument, multiMatch, ctl and host-attachment changes are preserved.
+
+Integration inspection found submission's late-call guard did not cover
+`evaluate_logging` in Off mode. The new public-API regression reproduced
+acceptance after that call (before log in checks/main-reconciliation); the
+documented API instead promises a typed TooLate error. Submission now uses the
+same invocation counters as current-main host attachment, in addition to its
+existing guards. Regression spans On/DetectionOnly/Off and body, response
+headers/body, logging and logging-evaluation calls; failure must leave the body
+absent. This is lifecycle validation, not a new reference equivalence claim.
+No dependency/lock or unsafe contract changes; the complete inventory above
+remains applicable. Fresh integrated checks and independent review/Safety are
+HELD until their actual results are recorded. Previously excluded scope remains
+HELD; the overall gap remains PARTIAL.

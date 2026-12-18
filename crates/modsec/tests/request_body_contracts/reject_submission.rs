@@ -125,3 +125,47 @@ fn explicit_continuation_keeps_phase_rule_interventions() {
         }
     );
 }
+
+#[test]
+fn submission_rejects_late_inactive_phase_calls_without_mutation() {
+    for mode in ["Off", "DetectionOnly", "On"] {
+        let rules = Engine.load(&format!("SecRuleEngine {mode}\n")).unwrap();
+        for later in [
+            "body",
+            "response",
+            "response_body",
+            "logging",
+            "logging_evaluation",
+        ] {
+            let mut tx = rules.transaction(Request::new("POST"));
+            tx.process_request_headers().unwrap();
+            match later {
+                "body" => {
+                    tx.process_request_body().unwrap();
+                }
+                "response" => {
+                    tx.process_response_headers().unwrap();
+                }
+                "response_body" => {
+                    tx.process_response_body().unwrap();
+                }
+                "logging_evaluation" => {
+                    tx.evaluate_logging().unwrap();
+                }
+                _ => {
+                    tx.process_logging().unwrap();
+                }
+            }
+            assert!(
+                matches!(
+                    tx.submit_request_body(b"pear"),
+                    Err(TransactionError::RequestBodyUnavailable(
+                        modsec::RequestBodyAttachError::TooLate
+                    ))
+                ),
+                "{mode}/{later}"
+            );
+            assert_eq!(tx.request_body(), None);
+        }
+    }
+}

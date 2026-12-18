@@ -43,3 +43,14 @@
   build passed. Complete corrected indirect Geo/Send/Sync and detector inventory,
   exact commands and diagnostic limits are in the bilingual evidence README.
   Current-head tests/reviews/Safety remain HELD until measured; status PARTIAL.
+
+### 2026-12-18 actual-main reconciliation
+Main 7c9afeb7a35839980eb7bf6f834360c0078a5de4 integrated in d1e509940c493fa7c5785a8cee53634b7de4def8.
+Only textual conflict: grouped request_body_contracts module declarations; retained
+both sides. Main compile/evaluate changes preserved. Integration regression found
+submit_request_body accepted an Off transaction after evaluate_logging; invocation
+counter guards now preserve documented TooLate semantics, with no mutation.
+Permanent regression: reject_submission::submission_rejects_late_inactive_phase_calls_without_mutation.
+Commands and raw failing/passing logs: verification/request-reject-phase/checks/main-reconciliation/.
+No new reference compatibility claim. Overall PARTIAL; fresh checks, independent
+review/Safety and all previously excluded scope HELD until separately reported.

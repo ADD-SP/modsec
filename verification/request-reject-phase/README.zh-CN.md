@@ -104,3 +104,20 @@ create_container(clean=true)，初始检出 277c83d5，无预热/共享 sccache�
 
 新 head 的独立 Safety 及两名审查结论仍为 HELD；作者功能/消毒器运行不替代
 独立安全结论。此前排除范围以及整体 §5.5 gap 仍为 HELD/PARTIAL。
+
+## 主线协调（2026-12-18，7c9afeb7）
+
+已在 `d1e509940c493fa7c5785a8cee53634b7de4def8` 合入实际主线
+`7c9afeb7a35839980eb7bf6f834360c0078a5de4`。唯一文本冲突是共享请求体
+测试入口，保留 host_attachment、reject_submission、native_composition
+三个模块。生产 compile/evaluate 状态传递无文本冲突；保留主线追加参数、
+multiMatch、ctl 与宿主附加行为。
+
+集成检查发现提交接口未阻止 Off 模式下 evaluate_logging 后附加请求体。
+新增公开 API 回归实测接受该调用（checks/main-reconciliation 中保留失败
+日志），但接口文档承诺 TooLate 类型错误。现在与主线宿主附加接口一样
+检查阶段调用计数，并保留原有保护。回归覆盖 On/DetectionOnly/Off 及请求体、
+响应头/体、日志和日志求值调用，错误后请求体仍缺失。这是生命周期验证，
+不表示新增官方兼容性结论。无依赖、锁文件或 unsafe 契约变动，上述完整清单
+仍适用。新集成检查、独立审查和 Safety 在记录实测结果前均为 HELD；原排除
+范围继续 HELD，总体差距仍为 PARTIAL。
