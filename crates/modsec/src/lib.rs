@@ -5681,6 +5681,23 @@ impl RuleMessage {
     }
 }
 
+/// An incomplete ordinary server text projection. No partial stream is returned.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ServerLogTextError {
+    /// A retained record is missing required source or association facts.
+    MissingFacts { occurrence: usize },
+    /// The evaluator has not exposed a supported match explanation.
+    UnsupportedMatch { occurrence: usize },
+    /// Intervention/disruptive rendering is outside this ordinary projection.
+    Disruptive { occurrence: usize },
+}
+impl std::fmt::Display for ServerLogTextError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "ordinary server text unavailable: {self:?}")
+    }
+}
+impl std::error::Error for ServerLogTextError {}
+
 /// Measured ordinary host-channel delivery and rule audit relevance.
 /// This projection does not render log bytes or implement a host callback sink.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

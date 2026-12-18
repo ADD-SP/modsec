@@ -6552,6 +6552,10 @@ pub(super) fn request_headers(
                                             origin: rule.message_origin.clone(),
                                             phase,
                                             disruptive: true,
+                                            unconditional: matches!(
+                                                rule.condition,
+                                                RuleCondition::Always
+                                            ),
                                             text: None,
                                             tags: None,
                                             reason: retained_match_reason(
@@ -6926,6 +6930,7 @@ pub(super) fn request_headers(
                                     origin: rule.message_origin.clone(),
                                     phase,
                                     disruptive: canceled_redirect,
+                                    unconditional: matches!(rule.condition, RuleCondition::Always),
                                     text: retained_message_bytes.clone(),
                                     tags: retained_tags_bytes.clone(),
                                     reason: retained_match_reason(
