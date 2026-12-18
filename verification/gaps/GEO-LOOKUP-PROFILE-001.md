@@ -107,3 +107,17 @@ rejects; these remain explicit backend/fallback gaps, not compatibility.
 Independent functional/safety confirmation and full acceptance job are HELD
 until attached results. Remaining scope from the extension README stays OPEN;
 author tests do not close this record.
+
+## Whole/literal-excluded GEO follow-up (T-2793, still OPEN)
+
+Baseline 9ac685cef531f5b176e28b3e06e025da645c9d83 rejects whole and excluded
+GEO at compile time; lower-case literal target matched identity is noncanonical.
+Root: overrestrictive target guard and scalar keyless candidate projection.
+Implementation 165cd1cf0de2b5890c5cb7be2ad771a4b2d93b3e admits whole/literal
+exclusions, snapshots keys and values, and projects canonical GEO field labels.
+Evidence: verification/geo-selectors/ (seven paired selectors × six independent
+fixture transactions, native v3.0.17; all stdout pairs match). Permanent
+regression: label_semantics::geo_lookup::configured_whole_and_excluded_geo_targets_preserve_member_identity.
+Independent confirmation pending. Pattern/count, multi-hit ordering, all macro
+contexts, nonempty tails, legacy backend and complete debug/audit compatibility
+remain HELD/open. No complete-profile compatibility claim.
