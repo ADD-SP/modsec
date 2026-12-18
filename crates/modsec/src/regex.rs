@@ -37,7 +37,16 @@ impl StdError for RegexError {
 pub struct Regex {
     inner: pcre2::bytes::Regex,
     match_limit: Option<u32>,
-    verify_cc: bool,
+    verification: Option<Verification>,
+}
+
+/// Private checksum policy; public regex constructors remain ordinary PCRE2.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum Verification {
+    Cc,
+    Ssn,
+    Cpf,
+    Svnr,
 }
 
 impl Regex {
@@ -50,7 +59,7 @@ impl Regex {
             .map(|inner| Self {
                 inner,
                 match_limit: None,
-                verify_cc: false,
+                verification: None,
             })
             .map_err(RegexError)
     }
@@ -79,7 +88,7 @@ impl Regex {
             .map(|inner| Self {
                 inner,
                 match_limit: Some(limit),
-                verify_cc: false,
+                verification: None,
             })
             .map_err(RegexError)
     }
@@ -98,8 +107,70 @@ impl Regex {
         Ok(Self {
             inner,
             match_limit: None,
-            verify_cc: true,
+            verification: Some(Verification::Cc),
         })
+    }
+
+    pub(super) fn new_verification(pattern: &str, kind: Verification) -> Result<Self, RegexError> {
+        let mut regex = Self::new_verify_cc(pattern)?;
+        regex.verification = Some(kind);
+        Ok(regex)
+    }
+
+    fn verification_capture(&self, subject: &[u8]) -> Result<Option<Range<usize>>, pcre2::Error> {
+        let Some(kind) = self.verification else {
+            return Ok(None);
+        };
+        if matches!(kind, Verification::Cc) {
+            return self.cc_capture(subject);
+        }
+        // Unlike CC, these operators search each suffix as a fresh subject.
+        // Native searchAll prepends every full match and participating group,
+        // then validates that reversed list. Its next offset is the end of
+        // the last group, not necessarily the end of the full match.
+        for suffix in 0..subject.len().saturating_sub(1) {
+            let bytes = &subject[suffix..];
+            let mut locations = self.inner.capture_locations();
+            let mut candidates = Vec::new();
+            let mut offset = 0;
+            'search: loop {
+                let previous_offset = offset;
+                if self
+                    .inner
+                    .captures_read_at(&mut locations, bytes, offset)?
+                    .is_none()
+                {
+                    break;
+                }
+                for group in 0..locations.len() {
+                    let Some((start, end)) = locations.get(group) else {
+                        // Native stops on the out-of-subject unset sentinel.
+                        // Trailing unset groups are omitted by PCRE2's count.
+                        if (group + 1..locations.len()).any(|i| locations.get(i).is_some()) {
+                            break 'search;
+                        }
+                        break;
+                    };
+                    candidates.push(start..end);
+                    offset = end;
+                    if start == end {
+                        break 'search;
+                    }
+                }
+                // Ensure termination even for lookbehind groups ending before
+                // the current offset. Native behavior for such non-progressing
+                // patterns is outside this compatibility slice.
+                if offset <= previous_offset {
+                    break;
+                }
+            }
+            for range in candidates.into_iter().rev() {
+                if kind.verify(&bytes[range.clone()]) {
+                    return Ok(Some(suffix + range.start..suffix + range.end));
+                }
+            }
+        }
+        Ok(None)
     }
 
     fn cc_capture(&self, subject: &[u8]) -> Result<Option<Range<usize>>, pcre2::Error> {
@@ -124,7 +195,7 @@ impl Regex {
 
     /// Recompile an expanded operand without losing its ruleset policy.
     pub(super) fn with_pattern(&self, pattern: &str) -> Result<Self, RegexError> {
-        if self.verify_cc {
+        if self.verification.is_some() {
             return Ok(self.clone());
         }
         match self.match_limit {
@@ -142,8 +213,8 @@ impl Regex {
     }
 
     pub(super) fn is_match_raw(&self, subject: &[u8]) -> Result<bool, pcre2::Error> {
-        if self.verify_cc {
-            return Ok(self.cc_capture(subject)?.is_some());
+        if self.verification.is_some() {
+            return Ok(self.verification_capture(subject)?.is_some());
         }
         self.inner.is_match(subject)
     }
@@ -157,9 +228,9 @@ impl Regex {
         &self,
         subject: &[u8],
     ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
-        if self.verify_cc {
+        if self.verification.is_some() {
             return Ok(self
-                .cc_capture(subject)
+                .verification_capture(subject)
                 .map_err(RegexError)?
                 .map(|range| vec![Some(range)]));
         }
@@ -234,6 +305,88 @@ impl Regex {
     }
 }
 
+impl Verification {
+    fn verify(self, subject: &[u8]) -> bool {
+        // CPF/SVNR consume a C string and retain only the first N digits;
+        // SSN counts every digit, including those beyond a NUL byte.
+        let mut digits = [0u32; 11];
+        let mut count = 0;
+        let required = match self {
+            Self::Ssn => 9,
+            Self::Cpf => 11,
+            Self::Svnr => 10,
+            Self::Cc => return luhn(subject),
+        };
+        for &byte in subject {
+            if byte == 0 && !matches!(self, Self::Ssn) {
+                break;
+            }
+            if byte.is_ascii_digit() {
+                if count < required {
+                    digits[count] = u32::from(byte - b'0');
+                }
+                count += 1;
+                if count == required && !matches!(self, Self::Ssn) {
+                    break;
+                }
+            }
+        }
+        if count != required {
+            return false;
+        }
+        let d = &digits[..required];
+        if d.iter().all(|digit| *digit == d[0]) {
+            return false;
+        }
+        match self {
+            Self::Cc => luhn(subject),
+            Self::Ssn => {
+                let area = d[0] * 100 + d[1] * 10 + d[2];
+                let group = d[3] * 10 + d[4];
+                let serial = d[5] * 1000 + d[6] * 100 + d[7] * 10 + d[8];
+                area != 0
+                    && area < 740
+                    && area != 666
+                    && group != 0
+                    && serial != 0
+                    && !d.windows(2).all(|w| w[0] + 1 == w[1])
+            }
+            Self::Cpf => {
+                if d == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0] {
+                    return false;
+                }
+                let first = d[..9]
+                    .iter()
+                    .zip((2..=10).rev())
+                    .map(|(d, w)| d * w)
+                    .sum::<u32>()
+                    % 11;
+                let first = if first < 2 { 0 } else { 11 - first };
+                let second = (d[..9]
+                    .iter()
+                    .zip((3..=11).rev())
+                    .map(|(d, w)| d * w)
+                    .sum::<u32>()
+                    + first * 2)
+                    % 11;
+                d[9] == first && d[10] == if second < 2 { 0 } else { 11 - second }
+            }
+            Self::Svnr => {
+                if d == [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] || d == [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] {
+                    return false;
+                }
+                let sum = d
+                    .iter()
+                    .zip([3, 7, 9, 0, 5, 8, 4, 2, 1, 6])
+                    .map(|(d, w)| d * w)
+                    .sum::<u32>()
+                    % 11;
+                d[3] == if sum == 10 { 0 } else { sum }
+            }
+        }
+    }
+}
+
 // Only decimal ASCII digits participate; formatting bytes are ignored. The
 // modulo is taken at every step so arbitrary subject lengths cannot overflow.
 fn luhn(subject: &[u8]) -> bool {
@@ -256,6 +409,56 @@ fn luhn(subject: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::Regex;
+
+    #[test]
+    fn remaining_verification_checksums_and_byte_boundaries() {
+        use super::Verification;
+        for (kind, valid, invalid) in [
+            (
+                Verification::Ssn,
+                b"123-45-6788".as_slice(),
+                b"123456789".as_slice(),
+            ),
+            (Verification::Cpf, b"00000000191", b"00000000192"),
+            (Verification::Svnr, b"0006000001", b"0005000001"),
+        ] {
+            assert!(kind.verify(valid));
+            assert!(!kind.verify(invalid));
+            assert!(!kind.verify(b""));
+            assert!(!kind.verify(b"garden"));
+            assert!(!kind.verify(b"00000000000"));
+            let regex = Regex::new_verification(".*", kind).unwrap();
+            assert!(regex.is_match(valid).unwrap());
+            assert!(!regex.is_match(b"\xff").unwrap());
+            assert!(!regex.is_match(b"").unwrap());
+            assert!(regex.with_pattern("(").unwrap().is_match(valid).unwrap());
+            assert!(Regex::new_verification("(", kind).is_err());
+        }
+        assert!(!Verification::Ssn.verify(b"1234567880"));
+        for invalid in [
+            b"000456788",
+            b"666456788",
+            b"740456788",
+            b"123006788",
+            b"123450000",
+        ] {
+            assert!(!Verification::Ssn.verify(invalid));
+        }
+        assert!(Verification::Ssn.verify(b"123\0-45-6788"));
+        assert!(!Verification::Cpf.verify(b"000000\000191"));
+        assert!(!Verification::Svnr.verify(b"0006\0000001"));
+        assert!(Verification::Cpf.verify(b"000000001919"));
+        assert!(Verification::Svnr.verify(b"00060000019"));
+        let regex = Regex::new_verification(".*", Verification::Cpf).unwrap();
+        assert!(regex.is_match(b"\xff00000000191").unwrap());
+        let regex = Regex::new_verification("^(00000000191)x$", Verification::Cpf).unwrap();
+        assert_eq!(
+            regex.captures(b"00000000191x").unwrap(),
+            Some(vec![Some(0..11)])
+        );
+        let regex = Regex::new_verification(".*?", Verification::Cpf).unwrap();
+        assert!(!regex.is_match(b"00000000191").unwrap());
+    }
 
     #[test]
     fn verify_cc_checksum_and_byte_search() {

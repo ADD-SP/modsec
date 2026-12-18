@@ -1,7 +1,7 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
-fn verify_cc_compile_acceptance_and_explicit_remaining_gaps() {
+fn verify_cc_compile_acceptance() {
     for operator in ["@verifyCC", "@VeRiFyCc", "!@verifyCC"] {
         let source =
             format!("SecRule REQUEST_METHOD \"{operator} [0-9]+\" \"id:276301,phase:1,pass\"");
@@ -15,14 +15,6 @@ fn verify_cc_compile_acceptance_and_explicit_remaining_gaps() {
     for operand in ["@verifyCC", "@verifyCC "] {
         let source = format!("SecRule REQUEST_METHOD \"{operand}\" \"id:276301,phase:1,pass\"");
         assert!(Engine.load(&source).is_err());
-    }
-    for operator in ["verifySSN", "verifyCPF", "verifySVNR"] {
-        let source =
-            format!("SecRule REQUEST_METHOD \"@{operator} .*\" \"id:276301,phase:1,pass\"");
-        assert!(
-            Engine.load(&source).is_err(),
-            "remaining gap must not silently match: {operator}"
-        );
     }
 }
 
@@ -78,5 +70,98 @@ fn verify_cc_negation_and_transformation() {
     ] {
         let mut tx = rules.transaction(Request::with_uri(method, b"/example"));
         assert_eq!(tx.process_request_headers().unwrap(), expected);
+    }
+}
+
+#[test]
+fn remaining_verification_family_normal_boundary_and_controls() {
+    // Fictional, locally constructed checksum fixtures; no identity lookup.
+    for (operator, positive, negative) in [
+        ("verifySSN", "123-45-6788", "740-12-3456"),
+        ("verifyCPF", "00000000191", "00000000192"),
+        ("verifySVNR", "0006000001", "0005000001"),
+    ] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@{operator} ^.*$\" \"id:278601,phase:1,pass,capture,t:trim\"\n\
+             SecRule TX:0 \"@streq {positive}\" \"id:278602,phase:1,deny,status:409\"\n"
+        )).unwrap();
+        for input in [negative, "", "garden", "00000000000", positive, negative] {
+            let method = format!(" {input} ");
+            let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/example"));
+            let expected = if input == positive {
+                Outcome::Deny {
+                    status: 409,
+                    rule_id: 278602,
+                }
+            } else {
+                Outcome::Continue
+            };
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                expected,
+                "{operator}: {input}"
+            );
+            assert!(tx.readback(b"TX:1").unwrap().unwrap_or_default().is_empty());
+        }
+        let negated = Engine.load(&format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"!@{} .*\" \"id:278603,phase:1,deny,status:410\"", operator.to_uppercase()
+        )).unwrap();
+        for (input, matched) in [(positive, false), (negative, true)] {
+            let mut tx = negated.transaction(Request::with_uri(input.as_bytes(), b"/example"));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                if matched {
+                    Outcome::Deny {
+                        status: 410,
+                        rule_id: 278603,
+                    }
+                } else {
+                    Outcome::Continue
+                }
+            );
+        }
+        for operand in [
+            format!("@{operator}"),
+            format!("@{operator} "),
+            format!("@{operator} ("),
+        ] {
+            assert!(
+                Engine
+                    .load(&format!(
+                        "SecRule REQUEST_METHOD \"{operand}\" \"id:278604,phase:1,pass\""
+                    ))
+                    .is_err()
+            );
+        }
+    }
+}
+
+#[test]
+fn remaining_verification_family_suffix_group_and_reverse_search() {
+    for (operator, pattern, input, capture) in [
+        ("verifySSN", "^[0-9-]+$", "x123-45-6788", "123-45-6788"),
+        (
+            "verifyCPF",
+            "[0-9]{11}",
+            "00000000191 00000000272",
+            "00000000272",
+        ),
+        ("verifyCPF", "(00000000191)x", "00000000191x", "00000000191"),
+        ("verifySVNR", ".*", "00060000019", "00060000019"),
+        ("verifySSN", "^.*$", "123-45-67880", "23-45-67880"),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@{operator} {pattern}\" \"id:278605,phase:1,pass,capture\"\nSecRule TX:0 \"@streq {capture}\" \"id:278606,phase:1,deny,status:411\""
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(input.as_bytes(), b"/example"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 411,
+                rule_id: 278606
+            },
+            "{operator}: {input}"
+        );
     }
 }
