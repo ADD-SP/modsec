@@ -45,3 +45,6 @@ mod transaction_api_contracts;
 
 #[path = "grouped_sources/borrowed_garden_composition.rs"]
 mod borrowed_garden_composition;
+
+#[path = "grouped_sources/trim_observer.rs"]
+mod trim_observer;
