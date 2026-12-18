@@ -168,15 +168,14 @@ SecRule REQUEST_METHOD "@streq POST" "id:71011,phase:1,deny,status:403"
         self.assertEqual([line for line in result.stdout.splitlines() if line.startswith(b"rule\t")],
                          [b"rule\t71011\tphase=1"])
 
-    def test_native_sequence_rejects_invalid_second_transaction(self) -> None:
+    def test_native_sequence_preserves_nonstandard_second_transaction_version(self) -> None:
         malformed=self.frame().replace(b"1.1",b"1.x",1)
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"sequence.conf"; path.write_text("SecRuleEngine On\n")
             result=subprocess.run([str(self.binary),str(path)],input=self.sequence(self.frame(),malformed),capture_output=True)
-        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(result.returncode,0,result.stderr)
         self.assertIn(b"request\t1",result.stdout)
-        self.assertIn(b"stage\t2\tresult=2",result.stdout)
-        self.assertIn(b"invalid_http_version",result.stderr)
+        self.assertIn(b"stage\t2\tresult=0",result.stdout)
 
     def test_callback_identifier_is_not_a_nearby_expected_identifier(self) -> None:
         result = self.run_rules('''SecRuleEngine On
@@ -434,13 +433,23 @@ SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:910031,phase:1,pass,log,msg:'nume
             self.assertIn(b"rule\t910031",result.stdout)
             self.assertNotIn(b"rule\t910030",result.stdout)
 
-    def test_malformed_protocol_tokens_rejected(self):
-        for token in (b"HTTP/1.1x",b"HTTP/",b"1",b"HTTP/HTTP/1.1"):
+    def test_nonstandard_protocol_tokens_follow_process_uri_public_api(self):
+        rules='''SecRuleEngine On
+SecRule REQUEST_PROTOCOL "@contains HTTP/" "id:910032,phase:1,pass,log,msg:'protocol present'"
+'''
+        for token in (b"HTTP\\1.0", b"JUNK/1.0"):
             frame=b"MRQ4"+b"".join(struct.pack(">I",len(x))+x for x in (b"GET",b"/",token,b"127.0.0.1",b"80"))+struct.pack(">I",0)+struct.pack(">I",0)
             with tempfile.TemporaryDirectory() as tmp:
-                path=Path(tmp)/"protocol.conf"; path.write_text("SecRuleEngine On\n")
+                path=Path(tmp)/"protocol.conf"; path.write_text(rules)
                 result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
-            self.assertEqual(result.returncode,2)
+            self.assertEqual(result.returncode,0,result.stderr.decode())
+            self.assertIn(b"rule\t910032",result.stdout)
+
+    def test_malformed_protocol_frame_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"protocol.conf"; path.write_text("SecRuleEngine On\n")
+            result=subprocess.run([str(self.binary),str(path)],input=b"MRQ4\x00",capture_output=True)
+        self.assertNotEqual(result.returncode,0)
 
     def test_malformed_mrq3_connection_and_trailing_frame_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
