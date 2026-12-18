@@ -6202,6 +6202,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 && !self.ruleset.response_body_mime_types.is_empty());
         let exceeds =
             self.ruleset.response_body_limit > 0 && body.len() > self.ruleset.response_body_limit;
+        self.state.set_outbound_data_error(limit_applies && exceeds);
         let rejected = limit_applies
             && self.ruleset.response_body_access
             && exceeds
@@ -8184,6 +8185,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }),
             }]));
         }
+        if upper == b"OUTBOUND_DATA_ERROR" {
+            return Ok(Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(
+                    if self.state.outbound_data_error().unwrap_or(false) {
+                        b"1"
+                    } else {
+                        b"0"
+                    },
+                ),
+            }]));
+        }
         if upper == b"RESPONSE_STATUS" {
             return Ok(self.request.response_status().map(|status| {
                 vec![VariableValue {
@@ -9427,8 +9440,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             host_body
         };
-        let exceeds =
-            self.ruleset.response_body_limit > 0 && body.len() > self.ruleset.response_body_limit;
+        let size_checked = if self.response_body_submitted {
+            host_body
+        } else {
+            body
+        };
+        let exceeds = self.ruleset.response_body_limit > 0
+            && size_checked.len() > self.ruleset.response_body_limit;
+        // Submission records bytes independently of whether response-body
+        // inspection is configured for this media type. Keep phase four's
+        // observable limit result eligibility-aware; submission is not itself
+        // evidence that the configured response-body limit applies.
+        let limit_applies = self.response_body_is_selected()
+            || (self.response_body_submitted
+                && self.ruleset.response_body_mime_types_cleared
+                && !self.ruleset.response_body_mime_types.is_empty());
+        self.state.set_outbound_data_error(limit_applies && exceeds);
         // The legacy attachment path decides Reject here, during explicit phase four.
         // The additive submission path made its independent decision before entering P4.
         if !self.response_body_submitted
