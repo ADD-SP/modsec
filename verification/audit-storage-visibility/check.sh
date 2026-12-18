@@ -14,5 +14,8 @@ cargo +nightly fmt --all -- --check > "$out/fmt.log" 2>&1
 cargo clippy -p modsec --all-targets --locked --offline -- -D warnings > "$out/clippy.log" 2>&1
 c++ -std=c++17 -Wall -Wextra -Werror verification/audit-storage-visibility/reference.cc $(pkg-config --cflags --libs modsecurity) -o "$out/native"
 cargo build -p modsec --example audit_index_init_recheck --locked --offline > "$out/client-build.log" 2>&1
-client=$(find target -type f -path '*/examples/audit_index_init_recheck' | head -1)
+target=$(cargo metadata --no-deps --format-version 1 --locked --offline | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')
+client=$(find "$target" -type f -path '*/examples/audit_index_init_recheck' | head -1)
+test -n "$client"
+printf '%s\n' "$client" > "$out/client-path.txt"
 python3 verification/audit-storage-visibility/run.py "$out/paired" "$out/native" "$client" > "$out/comparison.log" 2>&1
