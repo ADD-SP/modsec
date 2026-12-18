@@ -4428,6 +4428,8 @@ pub(super) fn request_headers(
                     // committing the already collected starter success contexts.
                     let mut starter = rule.clone();
                     starter.condition = condition.clone();
+                    // This temporary member contains declaration actions only.
+                    starter.phase_default_actions = 0..0;
                     starter.actions =
                         member_actions.map_or_else(Vec::new, |(actions, _, _)| actions.to_vec());
                     starter.chain = false;
@@ -4451,6 +4453,7 @@ pub(super) fn request_headers(
                     // once, and only after all remaining predicates succeed.
                     let mut member = rule.clone();
                     member.condition = condition.clone();
+                    member.phase_default_actions = 0..0;
                     member.transformations = transformations.to_vec();
                     member.multi_match = true;
                     member.chain = false;
@@ -4865,6 +4868,7 @@ pub(super) fn request_headers(
                 completion = rule.clone();
                 completion.log = false;
                 completion.delivery_log = false;
+                completion.phase_default_actions = 0..0;
                 completion.actions = conditions(&rule.condition).skip(1)
                 .filter_map(|(_, _, _, actions)| actions)
                 .flat_map(|(actions, _, _)| actions.iter())
@@ -5514,7 +5518,12 @@ pub(super) fn request_headers(
                 while action_index < rule.actions.len() {
                     let mut end = action_index;
                     if replay_query {
-                        while end < rule.actions.len() && replayable(&rule.actions[end]) {
+                        // Defaults belong to full-match commit, not the adjacent
+                        // candidate-local assignment run, even if the bytes agree.
+                        while end < rule.actions.len()
+                            && !rule.phase_default_actions.contains(&end)
+                            && replayable(&rule.actions[end])
+                        {
                             end += 1;
                         }
                     }
@@ -5610,16 +5619,29 @@ pub(super) fn request_headers(
                         }
                         for (candidate_index, context) in candidate_contexts {
                             for action in &rule.actions[action_index..end] {
-                                schedule.push((action, Some(context), Some(candidate_index)));
+                                schedule.push((
+                                    action,
+                                    Some(context),
+                                    Some(candidate_index),
+                                    false,
+                                ));
                             }
                         }
                         action_index = end;
                     } else {
-                        schedule.push((&rule.actions[action_index], None, None));
+                        schedule.push((
+                            &rule.actions[action_index],
+                            None,
+                            None,
+                            rule.phase_default_actions.contains(&action_index),
+                        ));
                         action_index += 1;
                     }
                 }
-                for (action, replay_context, candidate_index) in schedule {
+                for (action, replay_context, candidate_index, phase_default) in schedule {
+                    if phase_default && execute_count_rounds && round_index + 1 != count_round_len {
+                        continue;
+                    }
                     if !tx_selector_plural_contexts.is_empty() {
                         let plural = candidate_index
                             .and_then(|index| {
@@ -6159,11 +6181,14 @@ pub(super) fn request_headers(
                                 } else {
                                     // A standalone argument/header collection is reduced to one rule match,
                                     // while each successful query candidate carries its own TX effect context.
+                                    // The fallback collection replay must honor the same
+                                    // provenance barrier as the explicit schedule above.
                                     let header_effects: Vec<_> = if let Some((value, name)) =
                                         replay_context
                                     {
                                         vec![(value.as_slice(), name.as_slice())]
-                                    } else if !is_chain
+                                    } else if !phase_default
+                                        && !is_chain
                                         && is_ordinary_tx_setvar(expression)
                                         && !matched_values.is_empty()
                                         && (replay_count
@@ -7387,6 +7412,7 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
+                phase_default_actions: 0..0,
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7431,6 +7457,7 @@ mod tests {
                 message_origin: None,
             },
             Rule {
+                phase_default_actions: 0..0,
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7475,6 +7502,7 @@ mod tests {
                 message_origin: None,
             },
             Rule {
+                phase_default_actions: 0..0,
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7656,6 +7684,7 @@ mod tests {
     #[test]
     fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
         let make = |id, actions| Rule {
+            phase_default_actions: 0..0,
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
                 custom_exclusions: vec![Vec::new()],
