@@ -1,0 +1,5 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOADED 2
+LOG ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `ARGS_GET:extra' (Value: `Plum' ) [file "<<reference missing or not informed>>"] [line "2"] [id "278771"] [rev ""] [msg "leaves"] [data "/ARGS_GET:extra"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/grove"] [unique_id "179756950295.523220"] [ref "o0,4v24,4"]
+LOG ModSecurity: Warning.  [file "<<reference missing or not informed>>"] [line "3"] [id "278772"] [rev ""] [msg "later"] [data "/ARGS_GET:extra"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/grove"] [unique_id "179756950295.523220"] [ref ""]
+LOG ModSecurity: Warning.  [file "<<reference missing or not informed>>"] [line "3"] [id "278772"] [rev ""] [msg "later"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/grove"] [unique_id "179756950284.684364"] [ref ""]
