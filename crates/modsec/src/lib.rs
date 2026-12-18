@@ -7151,9 +7151,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             Some(RequestBodyAttachError::AlreadyPresent)
         } else if !self.processed {
             Some(RequestBodyAttachError::HeadersNotProcessed)
-        } else if self.processing_failed || self.request_headers_intervened
-            || self.body_processed || self.response_headers_processed
-            || self.response_body_phase_entered || self.logging_processed
+        } else if self.processing_failed
+            || self.request_headers_intervened
+            || self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
             || self.request_body_decision.is_some()
         {
             Some(RequestBodyAttachError::TooLate)
@@ -8168,10 +8171,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
             );
         self.request_body_decision = Some(decision);
-        self.state
-            .set_inbound_data_error(
-                decision.inbound_data_error() || self.request_body_submission_error,
-            );
+        self.state.set_inbound_data_error(
+            decision.inbound_data_error() || self.request_body_submission_error,
+        );
         self.state
             .set_request_body_error(decision.inbound_data_error());
         if decision.inbound_data_error() {
