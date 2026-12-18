@@ -129,7 +129,7 @@ impl UploadedFiles {
                 let mut permission = permission;
                 #[cfg(not(unix))]
                 permission.set_readonly(mode & 0o222 == 0);
-                if let Err(source) = std::fs::set_permissions(&path, permission) {
+                if let Err(source) = file.set_permissions(permission) {
                     return Err(UploadFileError {
                         operation: UploadFileOperation::Write,
                         path,
