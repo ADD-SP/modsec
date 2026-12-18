@@ -1,0 +1,4 @@
+SecRuleEngine On
+SecRequestBodyAccess On
+SecRequestBodyNoFilesLimit 49
+SecRule REQBODY_ERROR "!@eq 0" "id:299103,phase:2,deny,status:400,log,msg:'body error'"

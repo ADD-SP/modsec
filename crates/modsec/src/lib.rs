@@ -8850,6 +8850,36 @@ impl<'s, 'r> Transaction<'s, 'r> {
         result
     }
 
+    // Unlike plain processors, multipart must finish parsing before applying
+    // the no-files cap: its headers count, file values do not, and completed
+    // ARGS/FILES remain available even when the cap marks the body erroneous.
+    fn record_multipart_no_files_limit(
+        &mut self,
+        parsed: &multipart::MultipartParse<'_>,
+    ) -> Result<(), TransactionError> {
+        if self.mode == RuleEngineMode::Off || parsed.error.is_some() {
+            return Ok(());
+        }
+        if self
+            .ruleset
+            .request_body_policy
+            .declared_no_files_limit
+            .is_some_and(|limit| parsed.no_files_length > limit)
+        {
+            self.request_body_error = true;
+            self.request_body_error_message =
+                Some("Request body excluding files is bigger than the maximum expected.".into());
+            self.state.set_request_body_error(true);
+            self.state.set_inbound_data_error(true);
+            self.write_debug_event(
+                "Request body excluding files is bigger than the maximum expected.",
+            )?;
+        } else {
+            self.state.set_request_body_processor_error(false);
+        }
+        Ok(())
+    }
+
     fn process_request_body_evaluate(&mut self) -> Result<Outcome, TransactionError> {
         // A phase-one ctl changes this transaction's policy, not the shared
         // ruleset's configured initial mode.
@@ -8867,13 +8897,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 || matches!(self.request_body_processor.as_str(), "JSON" | "XML"),
         );
         self.request_body_decision = Some(decision);
-        self.state.set_inbound_data_error(
-            decision.inbound_data_error() || self.request_body_submission_error,
-        );
+        // Multipart finalization applies its cap after parsing and retains
+        // that status on repeated phase calls, even with body access Off.
+        if !self.body_processed || self.request_body_processor != "MULTIPART" {
+            self.state.set_inbound_data_error(
+                decision.inbound_data_error() || self.request_body_submission_error,
+            );
+        }
         // Native form extraction does not assign a success status. Preserve
         // its present-empty scalar instead of fabricating numeric zero; policy
         // failures still publish an explicit error independently of the processor.
-        if self.request_body_processor != "URLENCODED" || decision.inbound_data_error() {
+        if (!self.body_processed || self.request_body_processor != "MULTIPART")
+            && (self.request_body_processor != "URLENCODED" || decision.inbound_data_error())
+        {
             self.state
                 .set_request_body_error(decision.inbound_data_error());
         }
@@ -8915,6 +8951,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .map(|header| header.value)
                     .unwrap_or_default();
                 let parsed = multipart::parse_with_headers(body, content_type);
+                self.record_multipart_no_files_limit(&parsed)?;
                 self.request_body_file_sizes = Some(parsed.data.4);
                 self.request_body_file_metadata = Some(parsed.data.6);
                 if let Some(error) = parsed.error {
@@ -8926,8 +8963,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     self.request_body_error_message = Some(message);
                     self.state.set_request_body_error(true);
                     self.state.set_request_body_processor_error(true);
-                } else {
-                    self.state.set_request_body_processor_error(false);
                 }
             }
             self.body_processed = true;
@@ -9101,6 +9136,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .map(|h| h.value)
                 .unwrap_or_default();
             let parsed = multipart::parse_with_headers(decision.inspected_body(), content_type);
+            self.record_multipart_no_files_limit(&parsed)?;
             let data = match parsed.error {
                 // A local extraction bound is not malformed syntax. Native
                 // v3.0.17 completes body processing and exposes earlier fields
