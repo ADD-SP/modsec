@@ -80,14 +80,17 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     inventory=json.loads(raw)
     # Provenance and exact source identity are separate facts: the former
     # identifies the mounted tree, the latter binds each selected fixture.
-    if (source_root / "rules").is_dir():
+    crs_root = next((candidate for candidate in (source_root, *source_root.parents)
+                     if (candidate / "rules").is_dir()), None)
+    if crs_root is not None:
         try:
             from source_provenance import inspect as inspect_source
-            source_provenance = inspect_source(source_root)
+            source_provenance = inspect_source(crs_root)
         except (OSError, ValueError) as error:
-            source_provenance = {"status": "held_provenance_unverified", "error": str(error)}
+            source_provenance = {"status": "held_provenance_unverified", "root": str(crs_root), "error": str(error)}
     else:
-        source_provenance = {"status": "not_crs_tree", "root": str(source_root)}
+        source_provenance = {"status": "not_crs_tree", "fixture_root": str(source_root),
+                             "note": "fixture identity is checked per selected source file"}
     if len(set(selections)) != len(selections): raise ValueError('duplicate source selection')
     rows=[]
     for path, ordinal in selections:
