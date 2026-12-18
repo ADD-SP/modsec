@@ -340,6 +340,48 @@ fn parse_stoi_prefix(value: &str) -> Option<i32> {
     i32::try_from(sign * magnitude).ok()
 }
 
+enum ActionUpdateFlow {
+    Allow(crate::AllowScope),
+    Pass,
+    Redirect(String),
+}
+
+// Update redirects precede declared runtime actions in native. Admit only
+// request-immutable macros here, so lowering after non-disruptive actions does
+// not change expansion timing. Other macro families remain typed load errors.
+fn validate_update_redirect(destination: &str, line: usize) -> Result<(), LoadError> {
+    if destination.bytes().any(|byte| byte.is_ascii_control()) {
+        return Err(LoadError::new(
+            line,
+            "unsupported control byte in update redirect",
+        ));
+    }
+    let mut rest = destination;
+    while let Some(start) = rest.find("%{") {
+        let after = &rest[start + 2..];
+        let Some(end) = after.find('}') else {
+            return Err(LoadError::new(line, "unterminated update redirect macro"));
+        };
+        let reference = &after[..end];
+        if !reference.eq_ignore_ascii_case("REQUEST_METHOD")
+            && !reference.eq_ignore_ascii_case("REQUEST_URI")
+            && !reference
+                .split_once(['.', ':'])
+                .is_some_and(|(family, key)| {
+                    family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                        && !key.is_empty()
+                        && key
+                            .bytes()
+                            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+                })
+        {
+            return Err(LoadError::new(line, "unsupported update redirect macro"));
+        }
+        rest = &after[end + 1..];
+    }
+    Ok(())
+}
+
 /// Reject keyed references to scalar DURATION in retained rule text.
 ///
 /// DURATION is an unkeyed scalar; the native v3.0.17 compiler rejects the
@@ -819,6 +861,7 @@ pub(super) fn compile(
     // where their directives occur relative to rule declarations.
     let mut startup_removals = Vec::new();
     let mut action_updates = Vec::new();
+    let mut declared_statuses = std::collections::HashMap::new();
     let mut metadata_removals = Vec::new();
     let mut tag_target_updates = Vec::new();
     let mut msg_target_updates = Vec::new();
@@ -1277,10 +1320,35 @@ pub(super) fn compile(
                 let mut logdata = None;
                 let mut updated_log = None;
                 let mut updated_setvars = Vec::new();
+                let mut updated_flow = Vec::new();
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
-                    if entry.name.eq_ignore_ascii_case("msg") {
+                    if entry.name.eq_ignore_ascii_case("allow") {
+                        let argument = entry.argument.map(strip_matching_action_quotes);
+                        updated_flow.push(ActionUpdateFlow::Allow(
+                            crate::AllowScope::parse(argument).ok_or_else(|| {
+                                LoadError::new(line, "allow accepts only phase or request")
+                            })?,
+                        ));
+                    } else if entry.name.eq_ignore_ascii_case("pass") {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "pass takes no argument"));
+                        }
+                        updated_flow.push(ActionUpdateFlow::Pass);
+                    } else if entry.name.eq_ignore_ascii_case("redirect") {
+                        let destination = entry
+                            .argument
+                            .map(strip_matching_action_quotes)
+                            .filter(|value| !value.is_empty())
+                            .ok_or_else(|| {
+                                LoadError::new(line, "redirect requires a destination")
+                            })?;
+                        validate_update_redirect(destination, line)?;
+                        // This is inert host metadata, not a URL to fetch. Ordinary
+                        // redirect admission remains separate from this update path.
+                        updated_flow.push(ActionUpdateFlow::Redirect(destination.to_owned()));
+                    } else if entry.name.eq_ignore_ascii_case("msg") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.is_empty() {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
@@ -1373,6 +1441,7 @@ pub(super) fn compile(
                     logdata,
                     updated_log,
                     updated_setvars,
+                    updated_flow,
                 ));
             }
             Statement::Action {
@@ -1823,6 +1892,9 @@ pub(super) fn compile(
                 {
                     disruptive = Some(RuleAction::Deny { status: 403 });
                 }
+                if let Some(status) = status {
+                    declared_statuses.insert(id, status);
+                }
                 if let Some(mut action) = disruptive {
                     if let RuleAction::Deny { status: value } = &mut action {
                         *value = status
@@ -2091,6 +2163,7 @@ pub(super) fn compile(
                         "ARGS_POST_NAMES",
                         "MSC_PCRE_ERROR",
                         "MSC_PCRE_LIMITS_EXCEEDED",
+                        "INBOUND_DATA_ERROR",
                         "REQBODY_ERROR",
                         "URLENCODED_ERROR",
                         "REQBODY_PROCESSOR",
@@ -2928,6 +3001,9 @@ pub(super) fn compile(
                 if chain {
                     continuation = Some((id, phase));
                 }
+                if let Some(status) = status {
+                    declared_statuses.insert(id, status);
+                }
                 let status = if redirect_path.is_some() {
                     match status {
                         // v3.0.17's redirect action selects only this status
@@ -2985,15 +3061,14 @@ pub(super) fn compile(
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
                         ) if is_plain_string_count_family(family) => operator,
-                        MethodOperator::Regex { global: false, .. }
-                            if family.starts_with("REQUEST_HEADERS") =>
-                        {
-                            operator
-                        }
+                        // Count selectors produce decimal bytes, just like the
+                        // already-supported header/TX counts. Ordinary regex
+                        // admission does not depend on the collection family.
+                        MethodOperator::Regex { global: false, .. } => operator,
                         _ => {
                             return Err(LoadError::new(
                                 line,
-                                "collection count supports numeric and ordinary string operators",
+                                "collection count supports numeric, ordinary string, and non-global regex operators",
                             ));
                         }
                     };
@@ -3685,7 +3760,11 @@ pub(super) fn compile(
                 } else if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if let Some(path) = redirect_path {
-                    compiled_actions.push(RuleAction::Redirect { path, status });
+                    compiled_actions.push(RuleAction::Redirect {
+                        path,
+                        status,
+                        expand: false,
+                    });
                 } else if inherited.is_none() && pass && compiled_actions.is_empty() {
                     compiled_actions.push(RuleAction::Pass);
                 }
@@ -3785,6 +3864,7 @@ pub(super) fn compile(
         }
     }
     let mut transforms_by_id = std::collections::HashMap::new();
+    let mut flow_by_id = std::collections::HashMap::<_, Vec<ActionUpdateFlow>>::new();
     for (
         rule_id,
         transformations,
@@ -3795,8 +3875,10 @@ pub(super) fn compile(
         logdata,
         log,
         setvars,
+        flow,
     ) in action_updates
     {
+        flow_by_id.entry(rule_id).or_default().extend(flow);
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
             updated.clear();
@@ -3838,6 +3920,59 @@ pub(super) fn compile(
         }
     }
     for rule in &mut rules {
+        if let Some(flow) = flow_by_id.remove(&rule.id).filter(|flow| !flow.is_empty()) {
+            if rule
+                .actions
+                .iter()
+                .any(|action| matches!(action, RuleAction::SetRuleEngine(_)))
+            {
+                return Err(LoadError::unsupported(
+                    declaration_lines.get(&rule.id).copied().unwrap_or(1),
+                    "flow action updates combined with ctl:ruleEngine are unsupported",
+                ));
+            }
+            // Native executes all runtime updates in source order and suppresses
+            // the declared disruption (including block's inherited action).
+            // Pass clears a pending intervention, but not an earlier allow scope.
+            let mut allow = None;
+            let mut redirect = None;
+            for action in flow {
+                match action {
+                    ActionUpdateFlow::Allow(scope) => allow = Some(scope),
+                    ActionUpdateFlow::Pass => redirect = None,
+                    ActionUpdateFlow::Redirect(path) => redirect = Some(path),
+                }
+            }
+            rule.actions.retain(|action| {
+                !matches!(
+                    action,
+                    RuleAction::Allow(_)
+                        | RuleAction::Pass
+                        | RuleAction::Deny { .. }
+                        | RuleAction::Redirect { .. }
+                )
+            });
+            if let Some(scope) = allow {
+                rule.actions.push(RuleAction::Allow(scope));
+            }
+            if let Some(path) = redirect {
+                // Declared status executes after the update in native, without
+                // redirect's ordinary 301..307 normalization.
+                let status = declared_statuses.get(&rule.id).copied().unwrap_or_else(|| {
+                    phase_defaults
+                        .get(rule.phase.saturating_sub(1) as usize)
+                        .and_then(Option::as_ref)
+                        .map(|(default, _)| default.status)
+                        .filter(|status| (301..=307).contains(status))
+                        .unwrap_or(302)
+                });
+                rule.actions.push(RuleAction::Redirect {
+                    path,
+                    status,
+                    expand: true,
+                });
+            }
+        }
         if let Some(transformations) = transforms_by_id.remove(&rule.id) {
             rule.transformations.extend(transformations);
         }

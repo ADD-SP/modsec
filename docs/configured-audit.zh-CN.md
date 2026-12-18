@@ -1,4 +1,4 @@
-# 配置驱动的并发审计持久化
+# 配置驱动的审计持久化
 
 加载规则仍不会进行审计文件系统 I/O。宿主信任审计配置后，可显式调用
 `rules.with_configured_audit(private_parent)?` 授权配置中的存储路径。返回的不可变
@@ -19,12 +19,15 @@ cargo run -p modsec --example configured_audit_garden --locked
 
 ## 配置与行为
 
-- `SecAuditLogType Concurrent`、Native 格式及 `SecAuditLogStorageDir` 选择记录位置。
+- `SecAuditLogType Serial`（默认）直接向 `SecAuditLog` 追加 Native 记录或按行分隔的
+  JSON。不要求 StorageDir；忽略 StorageDir 和 `SecAuditLog2`，包括其未使用路径。
+  主日志父目录必须已存在。文件创建请求 0666，受 umask 限制，不受 FileMode 控制。
+- `SecAuditLogType Concurrent`、Native 或 JSON 格式及 `SecAuditLogStorageDir` 选择记录位置。
   索引可省略。`SecAuditLog`、`SecAuditLog2` 在授权时以追加方式打开，索引父目录必须
   已存在。两者都配置时均初始化，但仅向第二索引写行，与 native 一致。
 - 初始审计引擎为 Off 时不初始化 writer 或路径。RelevantOnly 初始化 writer，但仅
   被选中的事务生成记录。复用现有规则/ctl 选择和审计部分控制。
-- 文件布局为 `YYYYMMDD/YYYYMMDD-HHMM/YYYYMMDD-HHMMSS-ID`，时间采用事务创建时刻，
+- Concurrent 文件布局为 `YYYYMMDD/YYYYMMDD-HHMM/YYYYMMDD-HHMMSS-ID`，时间采用事务创建时刻，
   通过现有本地时区策略投影。省略 ID 时生成引擎持有的进程内关联标识；显式 ID 优先。
   支持含普通标点的可打印 basename ID；不授权路径分隔符或空白 ID。
 - 即使仅选择 AZ，HTTP 索引也保留 HTTP 元数据。每行关联实际路径、该记录段的字节数
@@ -40,13 +43,19 @@ cargo run -p modsec --example configured_audit_garden --locked
   并产生 1 级调试事件。重复调用成功，不重试或重复诊断；后续事务仍可使用 writer。
   其它失败具有粘性，不盲目重试；后续调用返回 `PreviousFailure`。
   索引失败保留完整记录并停止 store 后续写入。
-  恢复前须释放全部使用者并检查私有树。多路径初始化不是原子的。
+  恢复前须释放全部使用者并检查私有树。Serial 写入失败也会禁用该 writer；
+  操作和原始 I/O 原因仍保持强类型。多路径初始化不是原子的。
 
 ## 限制与错误
 
-本集成刻意不让规则加载本身授权文件系统访问。支持现有有限普通 Native 序列化器
-（A/B/C/E/F/H/Z），不覆盖任意 native 部分或 JSON/Serial 配置 writer。须提供完整连接
-和请求协议信息。未支持的选中部分、不完整信息、时钟投影及记录/索引写入错误返回结构化
+本集成刻意不让规则加载本身授权文件系统访问。Native 支持 A/B/C/E/F/H/Z 和已有的
+D/G/I/J/K 空占位部分。JSON 保留现有有限 A/C/E/H/Z 序列化器，其它选中部分返回
+强类型错误，包括不在该子集内的默认部分。须提供完整连接和协议信息；JSON 还要求
+Host 请求头和响应状态。配置 JSON 去除协议的 HTTP/ 前缀，以 C locale 的 %c 形式
+输出事务创建时间，并使用有效事务标识。显式宿主上下文序列化 API 不变。
+JSON server_id 是稳定的进程内标签，而非原生机器指纹；重启/机器标识兼容性仍为
+held。Hostname 沿用 Rust 宿主提供的 Host 投影；成对原生探针显式设置相同请求 hostname。
+原生默认 hostname 的独立投影仍为 held。未支持的选中部分、不完整信息、时钟投影及记录/索引写入错误返回结构化
 `ConfiguredAuditError`，在 logging 中包装为 `TransactionError::ConfiguredAudit`，
 而非静默丢弃记录；保留底层原因。记录创建失败改为保留操作名和原始强类型 I/O
 原因的事务本地非致命诊断，与原生阶段成功返回一致。调试消息关联到事务，但不保证
@@ -64,7 +73,7 @@ cargo run -p modsec --example configured_audit_garden --locked
 
 ### 非致命写入器初始化诊断
 
-显式授权后，打开索引和创建存储目录失败属于与原生兼容的非致命初始化失败，
+显式授权后，打开 Serial 日志、打开索引和创建存储目录失败属于与原生兼容的非致命初始化失败，
 包括索引或存储父目录缺失、索引目标为目录、存储父路径为普通文件。
 授权成功；通过 `RuleSet::configured_audit_diagnostics()` 获取路径、操作和原始
 `io::Error`。显示诊断区分 `Failed to open file` 和 `Not able to create directory`。
@@ -78,3 +87,20 @@ cargo run -p modsec --example configured_audit_garden --locked
 部分写入、恢复和重复执行仍为保留范围。
 
 H 节支持与限制见 [audit-section-h.zh-CN.md](audit-section-h.zh-CN.md)。
+
+### Serial/JSON 配置示例
+
+创建独占控制的私有父目录后，加载以下文本，并在创建事务前调用
+`with_configured_audit(parent)`：
+
+```apache
+SecAuditEngine On
+SecAuditLogType Serial
+SecAuditLogFormat JSON
+SecAuditLogParts AZ
+SecAuditLog audit.jsonl
+```
+
+有限成对证据、规范化规则、保留差异和复现命令见
+`verification/audit-configured-writers/REPORT.md`。不据此声称完整配置输出或
+JSON 兼容性。

@@ -1,4 +1,4 @@
-# Configured concurrent audit persistence
+# Configured audit persistence
 
 Rule loading remains audit-filesystem-free. Hosts that trust an audit configuration
 can explicitly authorize its storage paths with
@@ -22,14 +22,18 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
 
 ## Configuration and behavior
 
-- `SecAuditLogType Concurrent`, Native format and `SecAuditLogStorageDir` select the
+- `SecAuditLogType Serial` (the default) appends Native records or newline-delimited
+  JSON directly to `SecAuditLog`. No StorageDir is required; StorageDir and
+  `SecAuditLog2` are ignored, including their unused paths. The primary log's parent
+  must exist. File creation requests 0666 subject to umask, independently of FileMode.
+- `SecAuditLogType Concurrent`, Native or JSON format and `SecAuditLogStorageDir` select the
   record destination. Indexes are optional. `SecAuditLog` and `SecAuditLog2` open for
   append at authorization; existing parent directories are required. When both are
   configured both initialize, but only the secondary receives rows, matching native.
 - An initially Off audit engine initializes no writer or paths. RelevantOnly opens
   the writer but only selected transactions produce records. Existing rule/ctl
   selection and audit-part controls are reused.
-- Records use `YYYYMMDD/YYYYMMDD-HHMM/YYYYMMDD-HHMMSS-ID`, using the transaction's
+- Concurrent records use `YYYYMMDD/YYYYMMDD-HHMM/YYYYMMDD-HHMMSS-ID`, using the transaction's
   creation instant projected through the existing local timezone policy. Missing
   IDs receive an engine-owned process-local correlation label; explicit IDs win.
   Ordinary printable basename IDs, including punctuation, are supported; path
@@ -52,14 +56,23 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
   later transactions can still use the writer. Other failed attempts are sticky
   and never blindly retried; subsequent calls return `PreviousFailure`. An index
   failure retains the completed record and disables that store. Drop all users and inspect the private
-  tree before recovery. Initializing multiple paths is not atomic.
+  tree before recovery. A Serial write failure also disables that writer; its
+  operation and original I/O cause remain typed. Initializing multiple paths is not atomic.
 
 ## Limits and errors
 
 This integration deliberately does not enable filesystem access merely by loading
-rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/H/Z),
-not arbitrary native audit sections or JSON/Serial configured writers. Supply
-complete connection and request protocol facts. Unsupported selected sections,
+rules. Native supports A/B/C/E/F/H/Z and the existing empty D/G/I/J/K placeholders.
+JSON retains the existing bounded A/C/E/H/Z serializer; other selected parts return
+typed errors, including default parts not in that subset. Supply complete
+connection/protocol facts, and for JSON a Host header and response status.
+Configured JSON strips the HTTP/ prefix from the protocol, uses the transaction
+creation clock in C-locale %c form, and supplies the effective transaction identity.
+The explicit host-context serializer API is unchanged. JSON server_id is a stable
+process-scoped label, not native's machine fingerprint; restart/machine identity
+parity remains held. Hostname follows the Rust host-supplied Host projection; paired
+native probes explicitly supply the same request hostname. Independent native
+default-hostname projection remains held. Unsupported selected sections,
 incomplete facts, clock projection and record/index write failures return structured
 `ConfiguredAuditError` (wrapped in `TransactionError::ConfiguredAudit` at logging),
 not silently dropped records. Error causes are preserved. Record creation failures
@@ -83,7 +96,7 @@ sink remains separately opt-in. See [concurrent-audit.md](concurrent-audit.md).
 
 ### Nonfatal writer initialization diagnostics
 
-After explicit authorization, index-open and storage-directory creation failures
+After explicit authorization, Serial log-open, index-open and storage-directory creation failures
 are nonfatal native-compatible initialization failures. This includes missing
 index/storage parents, directory-as-index destinations and a regular-file storage
 parent. Authorization succeeds; inspect `RuleSet::configured_audit_diagnostics()`
@@ -102,3 +115,20 @@ nonfatal diagnostic API above. Runtime record/index write failures retain their
 existing typed/sticky behavior; partial writes, recovery and replay remain held.
 
 Selected H support and limits: [audit-section-h.md](audit-section-h.md).
+
+### Serial/JSON example configuration
+
+After creating an exclusively owned private parent, load the following text and
+call `with_configured_audit(parent)` before creating transactions:
+
+```apache
+SecAuditEngine On
+SecAuditLogType Serial
+SecAuditLogFormat JSON
+SecAuditLogParts AZ
+SecAuditLog audit.jsonl
+```
+
+See `verification/audit-configured-writers/REPORT.md` for finite paired evidence,
+normalization, preserved differences and reproduction commands. No complete
+configured-output or JSON compatibility claim follows.

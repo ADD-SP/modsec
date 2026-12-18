@@ -1,0 +1,71 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 3.77s
+     Running tests/request_body_contracts.rs (target/debug/build/modsec/13709a442c2da0d7/out/request_body_contracts-13709a442c2da0d7)
+
+running 61 tests
+test body_fields_later_phases::json_fields_are_retained_for_later_phases ... ok
+test body_fields_later_phases::later_phase_retention_preserves_repeats_order_isolation_and_host_precedence ... ok
+test body_fields_later_phases::later_json_projection_remains_combined_only_not_form_membership ... ok
+test body_fields_later_phases::urlencoded_fields_are_available_after_phase_two_without_losing_query_controls ... ok
+test deferred_request_body::attachment_preserves_transaction_state_and_isolation ... ok
+test body_length_t1323::phase_two_length_candidate_is_measured_after_body_processing ... ok
+test deferred_request_body::builder_body_is_already_present_and_phase_two_is_too_late ... ok
+test deferred_request_body::borrowed_body_transaction_moves_through_scoped_thread ... ok
+test deferred_request_body::lifecycle_errors_do_not_mutate_absent_body ... ok
+test deferred_request_body::early_intervention_and_disabled_engine_reject_without_mutation ... ok
+test deferred_request_body::whole_borrowed_body_is_available_to_phase_two_and_only_once ... ok
+test full_request::bodyless_aggregate_is_retained_in_logging_and_late_body_attachment_is_rejected ... ok
+test full_request::bodyless_phase_two_publishes_headers_and_keeps_transactions_isolated ... ok
+test full_request::full_request_aggregates_header_lines_and_body_only_after_body_phase ... ok
+test full_request::full_request_variables_are_not_available_before_body_publication ... ok
+test full_request::preattached_ordinary_body_does_not_publish_aggregate_before_phase_two ... ok
+test form_error_state::form_error_values_remain_unset_without_processor_assignment ... ok
+test host_metadata::server_name::absent_server_name_does_not_match_or_affect_next_transaction ... ok
+test host_metadata::server_name::server_addr_remains_host_supplied_when_server_name_comes_from_host ... ok
+test host_metadata::server_name::server_name_is_host_metadata_and_borrowed ... ok
+test host_metadata::server_name::server_name_macro_expands_and_invalid_selector_is_rejected ... ok
+test host_metadata::upload_metadata::files_names_count_supports_absent_and_duplicate_host_metadata ... ok
+test host_metadata::upload_metadata::public_rules_observe_upload_field_and_client_filename_by_phase_and_transaction ... ok
+test host_metadata::upload_metadata::public_rules_preserve_duplicate_field_labels_and_count_each_file ... ok
+test host_metadata::upload_metadata::public_sec_rule_chain_matches_borrowed_metadata_on_every_member ... ok
+test multipart_file_metadata::disabled_body_inspection_finalizes_files_and_retains_parser_failure_status ... ok
+test multipart_file_metadata::garden_file_metadata_accepts_lf_and_crlf_framing_across_lifecycle ... ok
+test multipart_file_metadata::multipart_host_metadata_does_not_bypass_disabled_or_failed_processing ... ok
+test full_request_order::ordinary_aggregate_order_matches_released_reference ... ok
+test multipart_file_metadata::ordinary_file_metadata_survives_body_and_later_readback_without_reading_files ... ok
+test multipart_file_metadata::ordinary_text_field_does_not_become_file_metadata ... ok
+test multipart_file_metadata::multipart_processor_owns_files_publication_and_duplicate_resolution ... ok
+test multipart_file_sizes::selected_size_macros_feed_later_tx_reads_and_error_paths_stay_explicit ... ok
+test multipart_file_sizes::disabled_body_metadata_retains_completed_parts_at_local_bound ... ok
+test multipart_names::all_match_text_name_projection_retains_group_identity_and_host_order ... ok
+test multipart_names::enabled_text_names_are_already_available_through_host_argument_bytes ... ok
+test multipart_names::multipart_names_match_field_names_not_values_and_survive_later_phases ... ok
+test native_composition::geo_ownership_transfer_and_worker_lifecycle ... ok
+test native_composition::geo_shared_concurrent_lookup_and_errors ... ok
+test multipart_file_sizes::size_snapshots_counts_duplicates_and_isolation_follow_native_lifecycle ... ok
+test native_composition::submitted_reject_partial_and_boundary_compose_geo_and_detectors ... ok
+test ordinary_text_projection::deferred_text_input_errors_preserve_phase_availability_and_isolation ... ok
+test paired_json_fruit::shared_json_fixtures_have_positive_and_no_label_controls ... ok
+test reject_submission::attachment_errors_and_legacy_combined_rejection_remain_distinct ... ok
+test reject_submission::explicit_continuation_keeps_phase_rule_interventions ... ok
+test reject_submission::explicit_submission_separates_host_rejection_from_optional_phase_execution ... ok
+test request_body_chunks::borrowed_segments_complete_as_one_form_body_and_match_contiguous_input ... ok
+test request_body_chunks::empty_present_absent_failed_attach_and_fresh_reuse_are_distinct ... ok
+test request_body_chunks::segment_attach_errors_are_typed_recoverable_and_empty_is_present ... ok
+test request_body_chunks::segmented_transactions_are_isolated_and_request_aware_variables_match_whole_body ... ok
+test request_body_chunks::split_chunks_attach_once_and_match_whole_body_phase_result ... ok
+test request_body_length_macro::empty_length_remains_numeric_zero_for_rule_selection ... ok
+test request_body_length_macro::phase_two_length_macro_omits_zero_text_but_formats_nonzero_length ... ok
+test ordinary_text_projection::text_fields_match_native_counts_names_values_and_later_phase_logs ... ok
+test request_body_phase_snapshot::phase_one_body_length_empty_scalar_is_distinct_from_missing_member ... ok
+test request_body_phase_snapshot::phase_one_snapshot_is_empty_and_phase_two_uses_body ... ok
+test request_body_phase_snapshot::process_partial_rule_view_is_bounded_and_persists_to_later_phases ... ok
+test request_body_phase_snapshot::later_phase_snapshots_match_the_recorded_native_public_api_matrix ... ok
+test xml_origin_trial::xml_origin_trial_compares_existing_json_and_form_semantics ... ok
+test xml_origin_trial::xml_origin_trial_uses_parsed_origin_not_later_selected_processor ... ok
+test xml_origin_trial::xml_origin_trial_retains_combined_only_projection_and_borrowed_host_reads ... ok
+
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+

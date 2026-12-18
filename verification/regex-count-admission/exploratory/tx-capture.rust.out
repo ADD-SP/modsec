@@ -1,0 +1,12 @@
+LOAD|OK
+TX|0|/
+CALL|883101|tx count capture|0||
+P1|Ok(Continue)
+P2|Ok(Continue)
+KEEP|1|883101|tx count capture|0||
+META|1|883101|0|
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
