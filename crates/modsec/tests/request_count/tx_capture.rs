@@ -123,3 +123,8 @@ fn tx_count_capture_rejects_invalid_regex_and_empty_assignment() {
         assert!(Engine.load(&source).is_err());
     }
 }
+
+#[test]
+fn tx_count_captures_survive_failed_chain_and_support_empty_ranges() {
+    replay(&["chain-failure", "chain-leaf", "empty-capture"]);
+}

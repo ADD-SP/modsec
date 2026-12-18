@@ -12,3 +12,31 @@
   Run the two clients from that directory's parent README against the `.conf`
   with URI `/`. No instrumentation or external traffic.
 - Fix and independent verification: HELD. Not included in T-2838's repair claim.
+
+## T-2851 capture repair and retained boundary
+
+- Fixed-main reproduction: `ebf56700fc911c6e59ed9756e267a952526f665f`.
+  `verification/tx-count-capture/before/` preserves unchanged original input,
+  both results and ordinary ID/key/value variants. Native original reports
+  `0|0|0`; Rust reports `0||`. Original source is byte-identical to the earlier
+  exploratory witness; transactions use `/`, `/garden?petal=Rose`, `/`.
+- First repair: `f13165546cef25aa06f75a3b0b19e4fc0db2f35b` publishes
+  successful TX-count regex captures before condition negation, metadata and
+  actions, including runtime operand expansion. Unmatched optional groups keep
+  prior values. No RequestCount/@rx admission or target updates are modified.
+- Existing separate boundary: `multiMatch` TX counts are rejected by the compile
+  guard, while native accepts and publishes distinct round metadata and actions.
+  Saved `rounds*`, `numeric-rounds` and `string-rounds` inputs show this missing
+  admission/scheduling capability. Those are **not fixed or passing** by the
+  independent capture repair. They remain outstanding, with the original Gap
+  OPEN and scoped independent capture verification pending.
+- Additional permanent grouped regressions protect zero-length capture ranges,
+  capture publication in a failed chain starter and transformed terminal-chain
+  counts. Native and Rust match in these three ordinary fixtures.
+- Author paired result: 19 scoped file pairs / 51 transactions / 2 rejection
+  pairs, zero scoped differences. Full saved replay still fails the five
+  multiMatch inputs; `compare.py --include-outstanding` reports them explicitly.
+  Both original failure and repaired output remain under the evidence directory.
+- Unsafe/FFI: changed TX-count dispatch is safe Rust; existing safe regex capture
+  APIs reach the unchanged third-party PCRE2 backend. Flagged for independent
+  Safety impact inventory; no self-approval or object exclusion is claimed.

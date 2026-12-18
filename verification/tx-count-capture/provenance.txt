@@ -1,0 +1,22 @@
+baseline=ebf56700fc911c6e59ed9756e267a952526f665f
+capture-source=f13165546cef25aa06f75a3b0b19e4fc0db2f35b
+official archive:
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+3.0.17
+-I/usr/local/include -lmodsecurity 
+c++ (Debian 14.2.0-19) 14.2.0
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+Linux 6.8.0-155-generic x86_64 GNU/Linux
+RUSTFLAGS=<unset>
+CARGO_ENCODED_RUSTFLAGS=<unset>
+CARGO_TARGET_DIR=<unset>
+RUSTC_WRAPPER=sccache
+MIRI_TOOLCHAIN=nightly-2026-12-12
