@@ -219,7 +219,7 @@ fn multipart_host_metadata_does_not_bypass_disabled_or_failed_processing() {
         value: b"multipart/form-data; boundary=fruit",
     }];
     for (access, body) in [("Off", bytes.as_slice()), ("On", incomplete.as_slice())] {
-        let rules = Engine.load(&format!("SecRuleEngine On\nSecRequestBodyAccess {access}\nSecRule &FILES \"@eq 0\" \"id:251000,phase:1,pass,log,msg:'absent'\"\nSecRule &FILES \"@eq 0\" \"id:251001,phase:2,pass,log,msg:'absent'\"\nSecRule &FILES \"@eq 0\" \"id:251002,phase:3,pass,log,msg:'absent'\"\n")).unwrap();
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecRequestBodyAccess {access}\nSecRule &FILES \"@eq 0\" \"id:251000,phase:1,pass,log,msg:'absent'\"\nSecRule &FILES \"@eq 0\" \"id:251001,phase:2,pass,log,msg:'absent'\"\nSecAction \"id:251002,phase:3,pass,log,msg:'snapshot',logdata:'file=%{{FILES.fruit}}'\"\n")).unwrap();
         let mut tx = rules.transaction(
             Request::new("POST")
                 .with_headers(&headers)
@@ -235,6 +235,10 @@ fn multipart_host_metadata_does_not_bypass_disabled_or_failed_processing() {
             assert_eq!(tx.messages().len(), 1);
             assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
             assert_eq!(tx.messages().len(), 2);
+            assert_eq!(
+                tx.message_logdata_bytes(1),
+                Some(b"file=first.txt".as_slice())
+            );
         } else {
             // The typed malformed-body return is tracked independently in
             // MULTIPART-TYPED-ERROR-001; failure must not publish host labels.
@@ -244,5 +248,52 @@ fn multipart_host_metadata_does_not_bypass_disabled_or_failed_processing() {
             ));
             assert_eq!(tx.messages().len(), 1);
         }
+    }
+}
+
+#[test]
+fn disabled_body_inspection_finalizes_files_and_retains_parser_failure_status() {
+    use modsec::UploadMetadata;
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/files-host-metadata/off-status.rules"
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=fruit",
+    }];
+    let host = [UploadMetadata {
+        field_name: b"fruit",
+        file_name: b"host.txt",
+    }];
+    for (body, expected, failed) in [
+        (
+            include_bytes!("../../../../verification/files-host-metadata/ordinary.body").as_slice(),
+            b"error=0;processor=0;file=first.txt".as_slice(),
+            false,
+        ),
+        (
+            include_bytes!("../../../../verification/files-host-metadata/incomplete.body")
+                .as_slice(),
+            b"error=1;processor=1;file=".as_slice(),
+            true,
+        ),
+    ] {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body)
+                .with_upload_metadata(&host),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert!(tx.messages().is_empty());
+        assert_eq!(tx.request_body_error(), failed);
+        assert_eq!(tx.request_body_processor_error(), Some(failed));
+        assert_eq!(tx.request_body_error_message().is_some(), failed);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.message_logdata_bytes(0), Some(expected));
     }
 }

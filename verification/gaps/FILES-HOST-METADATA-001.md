@@ -165,6 +165,8 @@ upload tools, or traffic were used.
   labels at phase 2, changing counts, matches and macro readback.
 - **Fix scope:** raw multipart requests ignore explicit host labels, including
   absent/disabled/failed processing; only parsed metadata becomes rule-visible.
+  With `SecRequestBodyAccess Off`, native still finalizes metadata while skipping
+  phase-2 rules; Rust now retains that borrowed metadata for phase 3 as well.
   Parsed metadata is authoritative rather than additive; keyed duplicate
   resolution uses newest-first, while bare resolution uses the existing GNU
   collection-order model. Empty field-name parts are ignored, as native does.

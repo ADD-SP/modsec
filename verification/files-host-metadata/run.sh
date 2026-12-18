@@ -18,3 +18,11 @@ sed 's/SecRequestBodyAccess On/SecRequestBodyAccess Off/' "$d/probe.rules" > /tm
 target/debug/examples/files_metadata_probe /tmp/files-metadata-off.rules "$d/ordinary.body" 'multipart/form-data; boundary=fruit' host > "$d/rust-off.stdout"
 /tmp/files-metadata-native "$d/probe.rules" "$d/ordinary.body" 'multipart/form-data' > "$d/native-missing-boundary.stdout"
 target/debug/examples/files_metadata_probe "$d/probe.rules" "$d/ordinary.body" 'multipart/form-data' host > "$d/rust-missing-boundary.stdout"
+: > "$d/native-off-status.stdout"
+: > "$d/rust-off-status.stdout"
+for name in ordinary incomplete; do
+    echo "CASE $name" >> "$d/native-off-status.stdout"
+    /tmp/files-metadata-native "$d/off-status.rules" "$d/$name.body" 'multipart/form-data; boundary=fruit' >> "$d/native-off-status.stdout"
+    echo "CASE $name" >> "$d/rust-off-status.stdout"
+    target/debug/examples/files_metadata_probe "$d/off-status.rules" "$d/$name.body" 'multipart/form-data; boundary=fruit' host >> "$d/rust-off-status.stdout"
+done
