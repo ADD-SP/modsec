@@ -39,6 +39,15 @@ class PinnedHostTests(unittest.TestCase):
         self.assertEqual(receipt['effective_input'], value['input'])
         self.assertEqual(receipt['official_assertions'], 'held')
 
+    def test_http10_keeps_original_protocol_and_connection(self):
+        original = record()
+        original['input']['protocol'] = b'HTTP/1.0'.hex()
+        original['input']['headers'] = [[b'Connection'.hex(), b'keep-alive'.hex()]]
+        effective, receipt = materialize(original)
+        self.assertEqual(effective['input']['protocol'], original['input']['protocol'])
+        self.assertEqual(effective['input']['headers'][0], original['input']['headers'][0])
+        self.assertTrue(base64.b64decode(receipt['request_wire']['base64']).startswith(b'GET /get HTTP/1.0\r\n'))
+
     def test_post_no_body_recoding_and_existing_headers_preserved(self):
         original = record('POST')
         headers = [[b'host'.hex(), b'localhost'.hex()], [b'X-Local'.hex(), b'one'.hex()],
@@ -63,7 +72,7 @@ class PinnedHostTests(unittest.TestCase):
         self.assertEqual(materialize(original)[0]['input'], materialize(changed)[0]['input'])
 
     def test_wrong_connection_response_and_unsupported_bytes_held(self):
-        for key, value in [('remote_port', b'1'.hex()), ('protocol', b'HTTP/1.0'.hex()),
+        for key, value in [('remote_port', b'1'.hex()), ('protocol', b'HTTP/2.0'.hex()),
                            ('uri', b'/reflect'.hex()), ('body', b'\x00'.hex()),
                            ('response_body', b'different'.hex()), ('response_status', 201)]:
             original = record()
@@ -136,6 +145,7 @@ class PinnedHostExecutionTests(unittest.TestCase):
         originals = [record(), record('HEAD'), record('POST')]
         for i, row in enumerate(originals):
             row['identity']['stage_ordinal'] = i
+        originals[2]['input']['protocol'] = b'HTTP/1.0'.hex()
         root = Path(self.tmp.name)
         source, output = root / 'ordinary.json', root / 'paired'
         source.write_text(json.dumps(originals))

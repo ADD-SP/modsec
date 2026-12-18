@@ -12,7 +12,7 @@ clients. No source-reader or provenance adapter file is changed.
 Inputs are the complete explicit records described in `EXPLICIT_EXECUTION.md`.
 There are no additional absent-field defaults at this boundary: use the existing
 `local_profile.py` when deliberately selecting its declared local defaults.
-The host accepts only HTTP/1.1, GET/HEAD/POST/OPTIONS, `/`, `/get`, `/post`,
+The host accepts only HTTP/1.0 or HTTP/1.1, GET/HEAD/POST/OPTIONS, `/`, `/get`, `/post`,
 `/index.html`, and its fixed ordinary body vocabulary. It requires loopback
 `127.0.0.1:12345 -> 127.0.0.1:80`. It never opens a socket.
 
@@ -70,7 +70,7 @@ official assertion coverage, server status agreement or engine compatibility.
 
 ## Checks and safety
 
-Ten methods cover exact GET wire bytes, POST body/ordered duplicates, HEAD,
+Eleven methods cover exact GET wire bytes, POST body/ordered duplicates, HEAD,
 expectation independence, normal/boundary/framing/connection rejection, atomic
 ordering and duplicate identities, malformed input archival, actual full-CRS
 GET/HEAD/POST transaction association and failed producers. Existing backend and

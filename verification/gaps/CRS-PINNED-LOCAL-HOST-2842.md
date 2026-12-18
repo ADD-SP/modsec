@@ -17,7 +17,7 @@
   reflect generation, host stop/feedback, full error/audit sinks, source-marker
   semantics and durable persistence remain HELD. Metadata and container digests
   are not implementations. No official suite/pass or §2.2 claim.
-- Ten substantive methods cover normal, boundary, error, actual execution and
+- Eleven substantive methods cover normal, boundary, error, actual execution and
   failed producer paths. New direct code is Python stdlib; dependency/unsafe
   inventories unchanged. Independent review and applicable Safety remain needed.
 - Evidence package/results will be appended after fixed-checkpoint execution.

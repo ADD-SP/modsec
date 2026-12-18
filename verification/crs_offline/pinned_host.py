@@ -17,7 +17,7 @@ VERSION = 'ordinary-local-http-host/1'
 CONTRACT = {
     'version': VERSION,
     'authority': 'repository implementation only; upstream harness equivalence held',
-    'request': 'HTTP/1.1 origin-form ASCII; exact source header order then missing Host and Content-Length',
+    'request': 'HTTP/1.0 or HTTP/1.1 origin-form ASCII; exact source header order then missing Host and Content-Length',
     'body': 'explicit ASCII bytes; no form/url encoding or implicit newline',
     'connection': '127.0.0.1:12345 -> 127.0.0.1:80; no sockets; no connection pooling',
     'response': 'explicit status 200 text/plain constant response; HEAD suppresses body but retains representation length',
@@ -45,7 +45,7 @@ def materialize(record):
     encode(record)
     result = copy.deepcopy(record)
     v = result['input']
-    expected = {'protocol': b'HTTP/1.1', 'remote_addr': b'127.0.0.1',
+    expected = {'remote_addr': b'127.0.0.1',
                 'remote_port': b'12345', 'server_addr': b'127.0.0.1', 'server_port': b'80',
                 'response_protocol': b'HTTP/1.1', 'response_body': BODY}
     for key, value in expected.items():
@@ -53,6 +53,9 @@ def materialize(record):
             raise ValueError(key + ': outside pinned local contract')
     if v['response_status'] != 200 or v['response_headers'] != [[b'Content-Type'.hex(), b'text/plain'.hex()]]:
         raise ValueError('response: requires declared constant text/plain local representation')
+    protocol = decode(v['protocol'])
+    if protocol not in (b'HTTP/1.0', b'HTTP/1.1'):
+        raise ValueError('protocol: outside pinned local contract')
     method, uri, body = [text(decode(v[k]), k) for k in ('method', 'uri', 'body')]
     if method not in (b'GET', b'HEAD', b'POST', b'OPTIONS'):
         raise ValueError('method: outside ordinary vocabulary')
@@ -87,7 +90,7 @@ def materialize(record):
         inserted.append([b'Content-Length', str(len(body)).encode()])
     headers.extend(inserted)
     v['headers'] = [[n.hex(), value.hex()] for n, value in headers]
-    request = method + b' ' + uri + b' HTTP/1.1\r\n'
+    request = method + b' ' + uri + b' ' + protocol + b'\r\n'
     request += b''.join(n + b': ' + value + b'\r\n' for n, value in headers) + b'\r\n' + body
     response_headers = [[b'Content-Type', b'text/plain'], [b'Content-Length', str(len(BODY)).encode()]]
     response_body = b'' if method == b'HEAD' else BODY

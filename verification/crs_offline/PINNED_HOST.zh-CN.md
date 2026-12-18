@@ -9,7 +9,7 @@
 
 输入是 `EXPLICIT_EXECUTION.md` 中的完整显式记录；本边界不补缺失字段。
 如需选择已有的声明式本地默认值，先运行 `local_profile.py`。
-仅接受 HTTP/1.1、GET/HEAD/POST/OPTIONS、`/`、`/get`、`/post`、`/index.html`
+仅接受 HTTP/1.0 或 HTTP/1.1、GET/HEAD/POST/OPTIONS、`/`、`/get`、`/post`、`/index.html`
 和固定普通正文词表。连接元数据固定为 `127.0.0.1:12345 -> 127.0.0.1:80`，
 不打开套接字。源中已有请求头按序逐字节保留，包括非分帧头的普通重复项。
 缺少 Host 和 Content-Length 时依次追加 localhost 和实际字节长度；已有值必须一致，
