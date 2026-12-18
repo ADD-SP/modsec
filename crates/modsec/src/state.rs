@@ -3,6 +3,7 @@
 //! This component handles transaction-local `TX` names and references.
 
 use std::collections::BTreeMap;
+type EnvironmentEntries = Vec<(Vec<u8>, Vec<u8>)>;
 
 /// Host-owned environment values shared by transactions when explicitly attached.
 /// This never reads or mutates the process environment. Clones share one scope.
@@ -11,8 +12,15 @@ pub struct SharedEnvironment {
     values: std::sync::Arc<std::sync::RwLock<BTreeMap<Vec<u8>, Vec<u8>>>>,
 }
 
+impl PartialEq for SharedEnvironment {
+    fn eq(&self, other: &Self) -> bool {
+        std::sync::Arc::ptr_eq(&self.values, &other.values)
+    }
+}
+impl Eq for SharedEnvironment {}
+
 impl SharedEnvironment {
-    pub(crate) fn snapshot(&self) -> Result<Vec<(Vec<u8>, Vec<u8>)>, StateError> {
+    pub(crate) fn snapshot(&self) -> Result<EnvironmentEntries, StateError> {
         self.values
             .read()
             .map(|values| values.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
@@ -114,7 +122,7 @@ fn is_rule_logdata_selector(selector: &[u8]) -> bool {
 
 /// Mutable transaction-local byte variables. Create one per request; values
 /// never share storage with another transaction. Names remain ASCII identifiers.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransactionState {
     pub(crate) shared_environment: Option<SharedEnvironment>,
     pub(crate) request_body_access: Option<crate::request_body::BodyAccess>,
@@ -185,7 +193,7 @@ impl TransactionState {
     pub(crate) fn environment_snapshot(
         &self,
         request: &crate::Request<'_>,
-    ) -> Result<Vec<(Vec<u8>, Vec<u8>)>, StateError> {
+    ) -> Result<EnvironmentEntries, StateError> {
         let mut values: Vec<_> = request
             .environment()
             .iter()

@@ -3,28 +3,32 @@ use modsec::{Engine, Outcome, Request, state::SharedEnvironment};
 
 #[test]
 fn explicitly_shared_environment_persists_updates_between_transactions() {
-    let rules = Engine
+    let writer = Engine
         .load(
             r#"
 SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:83101,phase:1,pass,setenv:PROTO_SHARED=pear"
-SecRule ENV:PROTO_SHARED "@streq pear" "id:83102,phase:1,deny,status:418"
 "#,
         )
         .unwrap();
+    let reader = Engine
+        .load("SecRuleEngine On\nSecRule ENV:PROTO_SHARED \"@streq pear\" \"id:83102,phase:1,deny,status:418\"\n")
+        .unwrap();
     let environment = SharedEnvironment::default();
-    for method in ["POST", "GET"] {
-        let mut tx = rules
-            .transaction(Request::new(method))
-            .with_shared_environment(environment.clone());
-        assert_eq!(
-            tx.process_request_headers().unwrap(),
-            Outcome::Deny {
-                status: 418,
-                rule_id: 83102
-            }
-        );
-    }
+    let mut first = writer
+        .transaction(Request::new("POST"))
+        .with_shared_environment(environment.clone());
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    let mut second = reader
+        .transaction(Request::new("GET"))
+        .with_shared_environment(environment.clone());
+    assert_eq!(
+        second.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 83102
+        }
+    );
     assert_eq!(
         environment.get(b"PROTO_SHARED").unwrap().as_deref(),
         Some(&b"pear"[..])
