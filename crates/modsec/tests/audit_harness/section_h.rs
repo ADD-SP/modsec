@@ -121,7 +121,7 @@ fn json_h_has_native_schema_producer_and_messages_with_escaped_fields() {
 }
 #[test]
 fn unselected_h_stays_absent_and_other_sections_still_error() {
-    for (format, part) in [("Native", "G"), ("JSON", "B")] {
+    for (format, part) in [("Native", "G")] {
         let rules = Engine.load(&format!("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat {format}\nSecAuditLogParts A{part}HZ\n")).unwrap();
         let mut tx = rules.transaction(request(b"h-pear"));
         tx.process_request_headers().unwrap();

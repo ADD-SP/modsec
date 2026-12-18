@@ -6531,8 +6531,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize a finalized ordinary transaction as a compact native-shaped JSON object in memory.
-    /// This explicitly bounded API supports selected A, C, E, H and Z parts;
-    /// any other selected part returns `UnsupportedSection`. No destination
+    /// This bounded API supports ordinary A/B/C/E/F/H/Z projections;
+    /// D/G/I/J/K select no JSON fields, matching native JSON. No destination
     /// is opened and no sink is called. `transaction_id` supplies `unique_id`,
     /// `boundary` supplies deployment `server_id`, and `timestamp` supplies
     /// `time_stamp`; mandatory request/response and connection facts come from
@@ -6582,18 +6582,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let Some(facts) = self.finalized_audit_record() else {
             return Ok(None);
         };
-        if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
-            !matches!(
-                p,
-                AuditLogPart::A
-                    | AuditLogPart::C
-                    | AuditLogPart::E
-                    | AuditLogPart::H
-                    | AuditLogPart::Z
-            )
-        }) {
-            return Err(AuditTextError::UnsupportedSection(part));
-        }
+        // Native JSON has no fields for D/G/I/J/K. These selections are
+        // intentionally inert, unlike Native's framed empty sections.
         let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
             self.remote_addr(),
             self.remote_port(),
@@ -6698,8 +6688,36 @@ impl<'s, 'r> Transaction<'s, 'r> {
             out.push_str(",\"body\":");
             quoted(&mut out, &body);
         }
-        out.push_str("},\"response\":{\"http_code\":");
-        out.push_str(&status.to_string());
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::B) {
+            out.push_str(",\"headers\":{");
+            for (index, header) in native_header_order(self.request.headers())
+                .iter()
+                .enumerate()
+            {
+                if index != 0 {
+                    out.push(',');
+                }
+                // Request headers use native's printable-ASCII projection,
+                // including visible hexadecimal escapes for non-ASCII octets.
+                fn printable(bytes: &[u8]) -> String {
+                    use std::fmt::Write;
+                    let mut text = String::new();
+                    for &byte in bytes {
+                        if (32..=126).contains(&byte) {
+                            text.push(char::from(byte));
+                        } else {
+                            let _ = write!(text, "\\x{byte:02x}");
+                        }
+                    }
+                    text
+                }
+                quoted(&mut out, &printable(header.name));
+                out.push(':');
+                quoted(&mut out, &printable(header.value));
+            }
+            out.push('}');
+        }
+        out.push_str("},\"response\":{");
         if facts.sections.iter().any(|s| s.part == AuditLogPart::E) {
             let body = facts
                 .sections
@@ -6725,8 +6743,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 body
             };
             let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
-            out.push_str(",\"body\":");
+            out.push_str("\"body\":");
             quoted(&mut out, body);
+        }
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::E) {
+            out.push(',');
+        }
+        out.push_str("\"http_code\":");
+        out.push_str(&status.to_string());
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::F) {
+            let headers = self
+                .request
+                .response_headers()
+                .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::F))?;
+            out.push_str(",\"headers\":{");
+            for (index, header) in native_header_order(headers).iter().enumerate() {
+                if index != 0 {
+                    out.push(',');
+                }
+                let name =
+                    std::str::from_utf8(header.name).map_err(|_| AuditTextError::InvalidContext)?;
+                let value = std::str::from_utf8(header.value)
+                    .map_err(|_| AuditTextError::InvalidContext)?;
+                quoted(&mut out, name);
+                out.push(':');
+                quoted(&mut out, value);
+            }
+            out.push('}');
         }
         out.push('}');
         if facts.sections.iter().any(|s| s.part == AuditLogPart::H) {

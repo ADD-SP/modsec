@@ -6,6 +6,8 @@ mod concurrent;
 mod destination;
 #[path = "audit_harness/finalized_record.rs"]
 mod finalized_record;
+#[path = "audit_harness/json_sections.rs"]
+mod json_sections;
 #[path = "audit_harness/log_parts.rs"]
 mod log_parts;
 #[path = "audit_harness/section_h.rs"]
