@@ -49,8 +49,9 @@ cargo run -p modsec --example configured_audit_garden --locked
 ## 限制与错误
 
 本集成刻意不让规则加载本身授权文件系统访问。Native 支持 A/B/C/E/F/H/Z 和已有的
-D/G/I/J/K 空占位部分。JSON 保留现有有限 A/C/E/H/Z 序列化器，其它选中部分返回
-强类型错误，包括不在该子集内的默认部分。须提供完整连接和协议信息；JSON 还要求
+D/G/I/J/K 空占位部分。JSON 支持普通 A/B/C/E/F/H/Z 及不生成字段的 D/G/I/J/K，
+包括默认 ABCFHZ 和推荐 ABIJDEFHZ。B/F 保留有序的重复头成员。选择 F 时须显式提供
+响应头切片（可以为空）。须提供完整连接和协议信息；JSON 还要求
 Host 请求头和响应状态。配置 JSON 去除协议的 HTTP/ 前缀，以 C locale 的 %c 形式
 输出事务创建时间，并使用有效事务标识。显式宿主上下文序列化 API 不变。
 JSON server_id 是稳定的进程内标签，而非原生机器指纹；重启/机器标识兼容性仍为

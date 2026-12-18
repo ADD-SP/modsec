@@ -63,8 +63,9 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
 
 This integration deliberately does not enable filesystem access merely by loading
 rules. Native supports A/B/C/E/F/H/Z and the existing empty D/G/I/J/K placeholders.
-JSON retains the existing bounded A/C/E/H/Z serializer; other selected parts return
-typed errors, including default parts not in that subset. Supply complete
+JSON supports ordinary A/B/C/E/F/H/Z and inert D/G/I/J/K selections, including
+default ABCFHZ and recommended ABIJDEFHZ. B/F preserve ordered duplicate header
+members. Selected F requires an explicit response-header slice (empty is valid). Supply complete
 connection/protocol facts, and for JSON a Host header and response status.
 Configured JSON strips the HTTP/ prefix from the protocol, uses the transaction
 creation clock in C-locale %c form, and supplies the effective transaction identity.
@@ -72,7 +73,7 @@ The explicit host-context serializer API is unchanged. JSON server_id is a stabl
 process-scoped label, not native's machine fingerprint; restart/machine identity
 parity remains held. Hostname follows the Rust host-supplied Host projection; paired
 native probes explicitly supply the same request hostname. Independent native
-default-hostname projection remains held. Unsupported selected sections,
+default-hostname projection remains held. Other serialization errors,
 incomplete facts, clock projection and record/index write failures return structured
 `ConfiguredAuditError` (wrapped in `TransactionError::ConfiguredAudit` at logging),
 not silently dropped records. Error causes are preserved. Record creation failures

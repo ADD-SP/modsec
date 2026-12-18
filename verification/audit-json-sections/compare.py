@@ -2,6 +2,7 @@
 import copy
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -50,7 +51,8 @@ if __name__ == "__main__":
         observations = []
         for side, binary in [("native", native), ("rust", rust)]:
             result = subprocess.run([binary] + (arguments or [selection]), capture_output=True, env=env)
-            (output / f"{selection}-{side}.stdout").write_bytes(result.stdout)
+            (output / f"{selection}-{side}.stdout").write_bytes(
+                re.sub(rb'"server_id":"[^"]*"', b'"server_id":"REDACTED_DEPLOYMENT"', result.stdout))
             (output / f"{selection}-{side}.stderr").write_bytes(result.stderr)
             assert result.returncode == 0 and not result.stderr, (selection, side, result)
             observations.append(normalized(result.stdout))
