@@ -147,3 +147,26 @@ existing action slots. Regex inputs/borrow contracts and allocation ownership at
 the FFI boundaries are unchanged; there is no identified indirectly affected
 section 6.4 object. The native C++ public client is verification-only and never
 linked by production Rust. This inventory is not safety clearance.
+
+## Cumulative main reconciliation (2026-12-18)
+
+Integrated main `748d46d6e6147f560823671910488aaf242c3b18` cleanly after
+`cbb17de5d190d1893c12f513e102614e31d78eb6`. The actual cumulative main delta
+from `3a44711c811231d7eaf3ce4c4c279f67829a24f6` includes #1312, #1317,
+#1318, #1320, #1319, #1316, #1327 and #1323 (not only the earlier verification
+updates). Production changes are limited to JSON scalar-root argument parsing
+in `request_body.rs` (#1316) and transaction-local REQBODY_PROCESSOR_ERROR
+setvar expansion in `state.rs` (#1319). The remaining changes concern offline
+verification, fixtures and documentation. No compiler/evaluator chain-template
+conflict or selector-union change is present.
+
+JSON membership and setvar expansion share argument/state machinery with the
+bounded query-chain behavior. Therefore this integration requires fresh affected
+chain, arguments and ordinary-macro suites, the complete saved public paired
+chain reproduction and comparator controls, as well as the section 2.1 example,
+nightly fmt and affected all-target Clippy. The new main semantics do not change
+this PR's safe string/reference handling or any unsafe/FFI contract; no newly
+affected section 6.4 object or dependency change is identified. This is an
+impact inventory, not independent safety clearance. Results on the reconciled
+revision will be recorded on the PR; prior results are not relabeled as new-head
+execution. Broader exclusions above remain held and the Gap remains open.
