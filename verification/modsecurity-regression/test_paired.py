@@ -103,6 +103,28 @@ class PublicPairTests(unittest.TestCase):
         wrong=copy.deepcopy(r['sides']['rust']['actual']);wrong['messages']=[];wrong['message_classifications']=[]
         self.assertEqual(paired.comparison(r['sides']['native']['actual'],wrong)['ordinary_retained_message_phase_ids_and_payloads'],'different')
 
+    def test_actual_phase_four_disruption_and_debug_subject_controls(self):
+        rules = ['SecRuleEngine On', 'SecResponseBodyAccess On',
+                 'SecRule REQUEST_METHOD "@streq GET" "id:81,phase:1,pass,log,msg:\'pear\'"',
+                 'SecRule REQUEST_METHOD "@streq GET" "id:82,phase:4,deny,status:409,msg:\'apple\'"']
+        case = fixture(rules, expected={'http_code':409})
+        case['response'] = {'headers': [['Content-Type', 'text/plain']], 'body': ['pear']}
+        r = self.run_case(case)
+        self.assertEqual(r['sides']['rust']['actual']['message_classifications'], ['0', '1'])
+        self.assertEqual(r['comparison']['classified_retained_messages'], 'same', r)
+        self.assertEqual(r['comparison']['ordinary_retained_message_phase_ids_and_payloads'], 'same')
+        for side in ('native', 'rust'):
+            actual = r['sides'][side]['actual']
+            self.assertEqual(actual['http_code'], 409)
+            self.assertTrue(actual['debug'])
+            subject = actual['debug'].encode('utf-8', 'surrogateescape')
+            pattern = subject.splitlines()[0]
+            checks = paired.assertions({'debug_log': pattern.decode('utf-8', 'surrogateescape')}, actual, side, lambda p,s:p in s)
+            self.assertEqual(checks['debug_log']['outcome'], 'passed')
+            checks = paired.assertions({'debug_log':'ABSENT_LOCAL_CONTROL_93481'}, actual, side, lambda p,s:p in s)
+            self.assertEqual(checks['debug_log']['outcome'], 'failed')
+        self.assertEqual(r['sides']['native']['actual']['audit'], '')
+
     def test_host_feedback_and_distinct_actual_public_api_limitation(self):
         r=self.run_case(fixture(['SecRuleEngine On','SecRule REQUEST_METHOD "@streq GET" "id:51,phase:1,deny,status:403"']))
         self.assertEqual(r['sides']['native']['actual']['http_code'],403)
