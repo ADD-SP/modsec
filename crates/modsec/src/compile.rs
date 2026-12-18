@@ -518,21 +518,33 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+/// Match the released scanner alphabet, then consume the first two fields as
+/// v3.0.17 does. Its getline-based split keeps interior empty fields but does
+/// not create a field after a final delimiter; further fields are ignored.
 fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
     let (name, value) = control.split_once('=')?;
-    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag") {
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag")
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
+    {
         return None;
     }
-    let (tag, target) = value.split_once(';')?;
-    let valid = |s: &str| {
-        !s.is_empty()
-            && s.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
-    };
-    if !valid(tag) || !valid(target) || target.contains(';') || target.contains('|') {
-        return None;
-    }
+    let mut fields = value.split_terminator(';');
+    let tag = fields.next()?;
+    let target = fields.next()?;
     Some((tag.to_owned(), target.to_owned()))
+}
+
+fn ctl_remove_target_by_id(control: &str) -> Option<(u32, String)> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetById") {
+        return None;
+    }
+    let (id, target) = value.split_once(';')?;
+    // Share the existing target-token admission with the tag control.
+    let (_, target) = ctl_remove_target_by_tag(&format!("ruleRemoveTargetByTag=id;{target}"))?;
+    Some((parse_rule_id_selector(id).ok()?, target))
 }
 
 fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
@@ -1484,6 +1496,8 @@ pub(super) fn compile(
                         }
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((id, target)) = ctl_remove_target_by_id(control) {
+                            compiled.push(RuleAction::RemoveTargetById { id, target });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
                             compiled.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
@@ -2490,7 +2504,7 @@ pub(super) fn compile(
                                     .map_err(|message| LoadError::new(line, message))?,
                             ),
                         }
-                    } else if action == "multiMatch" {
+                    } else if action.eq_ignore_ascii_case("multiMatch") {
                         if value.is_some() {
                             return Err(LoadError::new(line, "multiMatch takes no argument"));
                         }
@@ -2576,6 +2590,8 @@ pub(super) fn compile(
                         }
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((id, target)) = ctl_remove_target_by_id(control) {
+                            compiled_actions.push(RuleAction::RemoveTargetById { id, target });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
                             compiled_actions.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
@@ -2906,7 +2922,13 @@ pub(super) fn compile(
                         negated,
                         transformations: transformations.clone(),
                     }
-                } else if variable.starts_with('&') && tx_count.is_none() {
+                } else if variable.starts_with('&')
+                    && tx_count.is_none()
+                    && !variable
+                        .split([':', '|', ','])
+                        .next()
+                        .is_some_and(crate::geo_selector::is_geo)
+                {
                     return Err(LoadError::unsupported(line, "unsupported count target"));
                 } else if let Some(name) = ip_value {
                     if name.is_empty()
@@ -3103,16 +3125,18 @@ pub(super) fn compile(
                         }
                     }
                     for target in &targets {
-                        if target.variable.eq_ignore_ascii_case("GEO")
-                            && target.selector.is_some_and(|name| {
-                                name.is_empty()
-                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                            })
+                        if crate::geo_selector::is_geo(target.variable)
+                            && target
+                                .selector
+                                .is_some_and(|s| s.starts_with('/') && s.contains('|'))
                         {
-                            return Err(LoadError::unsupported(
+                            return Err(LoadError::new(
                                 line,
-                                "GEO currently supports whole or ordinary literal members only",
+                                "GEO name patterns containing a pipe must be quoted",
                             ));
+                        }
+                        if target.excluded && target.variable.eq_ignore_ascii_case("&GEO") {
+                            return Err(LoadError::new(line, "a GEO count cannot be an exclusion"));
                         }
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
@@ -3201,7 +3225,7 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = family == "GEO"
+                        let supported = crate::geo_selector::is_geo(&family)
                             || (family == "GLOBAL"
                                 && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
@@ -3337,6 +3361,13 @@ pub(super) fn compile(
                             .iter()
                             .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
                             .collect(),
+                        geo_selectors: targets
+                            .iter()
+                            .map(|t| {
+                                crate::geo_selector::GeoSelector::compile(t, &targets)
+                                    .map_err(|e| LoadError::new(line, e.to_string()))
+                            })
+                            .collect::<Result<_, _>>()?,
                         custom_exclusions: targets
                             .iter()
                             .map(|target| {
@@ -3366,7 +3397,16 @@ pub(super) fn compile(
                                 // not be treated as positive legacy selectors.
                                 // Keep an empty slot so compiled candidate positions
                                 // continue to correspond to the original target order.
-                                if !matches!(
+                                if crate::geo_selector::is_geo(t.variable) {
+                                    if t.excluded {
+                                        String::new()
+                                    } else {
+                                        t.selector.map_or_else(
+                                            || t.variable.to_owned(),
+                                            |s| format!("{}:{s}", t.variable),
+                                        )
+                                    }
+                                } else if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
                                     "REQUEST_HEADERS"
                                         | "REQUEST_HEADERS_NAMES"
@@ -4006,6 +4046,25 @@ pub(super) fn compile(
                             line,
                             "literal TX message additions support ordinary positive query string or regex rules only",
                         ));
+                    }
+                    // A bare/literal original has no regex IR yet. Compile its
+                    // argument dictionary before appending a pattern, rather than
+                    // falling back to a literal slash-key lookup at execution.
+                    if compiled_targets.is_none()
+                        && ["ARGS", "ARGS_GET", "ARGS_POST"]
+                            .iter()
+                            .any(|family| parsed[0].variable.eq_ignore_ascii_case(family))
+                        && selectors.iter().all(|target| {
+                            let family = target.split(':').next().unwrap_or("");
+                            ["ARGS", "ARGS_GET", "ARGS_POST"]
+                                .iter()
+                                .any(|name| family.eq_ignore_ascii_case(name))
+                        })
+                    {
+                        *compiled_targets = Some(
+                            crate::target_list::Compiled::new(&selectors.join("|"))
+                                .map_err(|error| LoadError::new(line, error.to_string()))?,
+                        );
                     }
                     if !addition.starts_with("RESOURCE:")
                         && !addition.starts_with("TX:")

@@ -1,0 +1,16 @@
+{
+  "id": "REG-HEADER-MULTIMATCH-ROUNDS-001",
+  "category": "semantic_difference",
+  "status": "open",
+  "discovered_sha": "44ccd12406e7d321eedbd58e27714ca4a108b81d",
+  "task": "T-2813",
+  "scope": "REQUEST_HEADERS value multiMatch adjacent transformation results",
+  "expected": "Pear with lowercase then removeWhitespace increments twice; equal bytes after removeWhitespace are not a new round.",
+  "actual": "Baseline canonical multiMatch increments three times. Implemented adjacent suppression per physical header; distinct physical equal-valued headers are preserved.",
+  "minimized_case": "verification/ordinary-multimatch/evidence/minimized.conf",
+  "evidence": "verification/ordinary-multimatch/evidence/paired.tar.gz",
+  "regression": "cargo test -p modsec --locked --test default_action_groups multimatch_spelling",
+  "implementation": "37dac568b84d6b44856558288e883b44bcf9e783",
+  "independent_retest": "pending; no self-closure",
+  "remaining": "Native retains one message per matching round while Rust still collapses header rule messages; source original and raw observations retained. Name collections, other target families, and broad chain compatibility excluded."
+}

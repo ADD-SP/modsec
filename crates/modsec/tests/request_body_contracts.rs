@@ -41,3 +41,5 @@ mod form_error_state;
 
 #[path = "request_body_contracts/urlencoded_error.rs"]
 mod urlencoded_error;
+#[path = "request_body_contracts/host_attachment.rs"]
+mod host_attachment;

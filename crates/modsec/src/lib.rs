@@ -179,6 +179,7 @@ mod audit_message;
 pub mod clock;
 pub mod concurrent_audit;
 mod geo;
+mod geo_selector;
 pub use geo::{GeoDatabase, GeoError};
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -1590,6 +1591,7 @@ enum RuleCondition {
         msg_physical_identity_indices: Vec<usize>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         custom_exclusions: Vec<Vec<Vec<u8>>>,
+        geo_selectors: Vec<Option<geo_selector::GeoSelector>>,
         compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
@@ -1760,9 +1762,14 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
-    /// Exclude one scalar target from later rules carrying an exact tag.
+    /// Exclude a target or collection member from later rules carrying an exact tag.
     RemoveTargetByTag {
         tag: String,
+        target: String,
+    },
+    /// Exclude a target or collection member from a later rule with this ID.
+    RemoveTargetById {
+        id: u32,
         target: String,
     },
     /// Override the audit engine policy for this transaction.
@@ -2643,6 +2650,7 @@ impl RuleSet {
                 .map(|_| std::time::SystemTime::now()),
             configured_audit_delivered: false,
             configured_audit_attempted: false,
+            configured_audit_runtime_diagnostics: Vec::new(),
             configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             host_state_event_count: 0,
@@ -2680,7 +2688,7 @@ impl RuleSet {
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
-            removed_targets_by_tag: Vec::new(),
+            removed_targets: Vec::new(),
             request_body_processor: request
                 .headers()
                 .iter()
@@ -5484,6 +5492,7 @@ pub struct Transaction<'s, 'r> {
     configured_audit_started: Option<std::time::SystemTime>,
     configured_audit_delivered: bool,
     configured_audit_attempted: bool,
+    configured_audit_runtime_diagnostics: Vec<concurrent_audit::ConcurrentAuditError>,
     configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
     host_state_event_count: u64,
@@ -5531,7 +5540,7 @@ pub struct Transaction<'s, 'r> {
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
-    removed_targets_by_tag: Vec<(String, String)>,
+    removed_targets: Vec<RuntimeTargetRemoval>,
     request_body_processor: String,
     request_body_error: bool,
     request_body_error_message: Option<String>,
@@ -5801,6 +5810,10 @@ pub struct RequestHeaderMatchCandidate {
 
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Read a transaction-local GEO field populated by successful lookup.
+    ///
+    /// Field names are ASCII-case-insensitive. A lookup miss retains earlier
+    /// fields in this transaction; a new transaction starts with none. Rule
+    /// pattern/count selection does not mutate these host-visible field bytes.
     pub fn geo_value(&self, name: &str) -> Option<&[u8]> {
         self.state
             .geo_values
@@ -7257,6 +7270,60 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.request_body()
     }
 
+    /// Attach host-owned request bytes after header processing and before phase two.
+    ///
+    /// Unlike [`set_request_body`](Self::set_request_body), this attachment also
+    /// accepts a disabled engine or an earlier header intervention. Attaching
+    /// bytes does not resume skipped rules, clear an intervention, parse the body,
+    /// or apply body limits. The subsequent phase calls retain their normal
+    /// semantics. A failed execution or an already entered later phase still
+    /// prevents attachment. Errors leave the transaction unchanged.
+    ///
+    /// The slice is borrowed without copying for the transaction lifetime;
+    /// present-empty is distinct from absent. A construction-time body counts as
+    /// already attached. Use this method for hosts that continue supplying input
+    /// after an intervention, and `set_request_body` for the stricter enabled,
+    /// uninterrupted host lifecycle.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine Off\n")?;
+    /// let bytes = [0, 0xff, b'p'];
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// tx.attach_request_body(&bytes)?;
+    /// assert_eq!(tx.request_body(), Some(bytes.as_slice()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn attach_request_body(&mut self, body: &'r [u8]) -> Result<(), TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        self.request = self.request.with_request_body(body);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len(),
+        });
+        Ok(())
+    }
+
     /// Attach the complete borrowed body after successful header processing and before phase two.
     ///
     /// The slice is retained without copying for the transaction lifetime. The host
@@ -7983,7 +8050,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag,
+            &mut self.removed_targets,
             &mut self.ip_collection_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
@@ -8152,7 +8219,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag,
+            &mut self.removed_targets,
             &mut self.ip_collection_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
@@ -9124,15 +9191,31 @@ impl<'s, 'r> Transaction<'s, 'r> {
             // Mark before I/O: a failed append may already have committed bytes.
             // Repeated logging must never blindly retry a partial delivery.
             if self.configured_audit_attempted {
+                if !self.configured_audit_runtime_diagnostics.is_empty() {
+                    return Ok(outcome);
+                }
                 return Err(TransactionError::ConfiguredAudit(
                     concurrent_audit::ConfiguredAuditError::PreviousFailure,
                 ));
             }
             self.configured_audit_attempted = true;
-            store
-                .persist(self)
-                .map_err(TransactionError::ConfiguredAudit)?;
-            self.configured_audit_delivered = true;
+            match store.persist(self) {
+                Ok(()) => self.configured_audit_delivered = true,
+                Err(concurrent_audit::ConfiguredAuditError::Storage(
+                    error @ concurrent_audit::ConcurrentAuditError::Io {
+                        operation: "create record directory" | "create record",
+                        ..
+                    },
+                )) => {
+                    // Native reports these pre-delivery filesystem failures as
+                    // diagnostics, not phase failures. Preserve the typed cause;
+                    // the shared writer remains available to later transactions.
+                    let event = format!("Cannot save the audit log: {error}");
+                    self.configured_audit_runtime_diagnostics.push(error);
+                    self.write_debug_event_at(1, &event)?;
+                }
+                Err(error) => return Err(TransactionError::ConfiguredAudit(error)),
+            }
         }
         Ok(outcome)
     }
@@ -9414,7 +9497,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag,
+            &mut self.removed_targets,
             &mut self.ip_collection_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
@@ -11486,4 +11569,12 @@ fn write_debug_event_at(
         TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
     })?;
     writeln!(file, "transaction:{} {event}", transaction_id).map_err(TransactionError::DebugLog)
+}
+
+/// Transaction-local control; selector removal and resolved-member removal have
+/// different comparison rules in v3.0.17.
+#[derive(Debug, Clone)]
+enum RuntimeTargetRemoval {
+    Id(u32, String),
+    Tag(String, String),
 }

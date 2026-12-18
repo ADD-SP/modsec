@@ -2962,9 +2962,9 @@ SecRule REQUEST_FILENAME "@streq apple" "id:7042,phase:1,pass,log,msg:'targeted'
     assert!(!tx.messages().iter().any(|m| m.rule_id == 7042));
 
     for ctl in [
-        "ruleRemoveTargetByTag=;REQUEST_FILENAME",
+        "ruleRemoveTargetByTag=;",
         "ruleRemoveTargetByTag=fruit-label;",
-        "ruleRemoveTargetByTag=fruit-label;REQUEST_FILENAME;ARGS",
+        "ruleRemoveTargetByTag=fruit-label",
         "ruleRemoveTargetByTag=fruit-label|other;REQUEST_FILENAME",
     ] {
         let source = format!(
@@ -3219,3 +3219,72 @@ mod verify_cc;
 
 #[path = "phase1/base64_nul.rs"]
 mod base64_nul;
+
+mod ctl_token_admission {
+    use super::*;
+
+    fn source(control: &str, action: bool) -> String {
+        let controller = if action {
+            format!("SecAction \"id:701,phase:1,pass,nolog,ctl:{control}\"")
+        } else {
+            format!(
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:701,phase:1,pass,nolog,ctl:{control}\""
+            )
+        };
+        format!(
+            r#"SecRuleEngine On
+{controller}
+SecRule REQUEST_METHOD "@streq POST" "id:702,phase:1,pass,log,msg:fruit,tag:fruit,setvar:TX.seen=1"
+SecRule TX:seen "@streq 1" "id:703,phase:1,pass,log,msg:effect"
+SecRule REQUEST_METHOD "@streq POST" "id:704,phase:1,pass,log,msg:sibling"
+"#
+        )
+    }
+
+    #[test]
+    fn tag_fields_and_spelling_have_ordinary_effects() {
+        for action in [false, true] {
+            for (control, removed) in [
+                ("ruleRemoveTargetByTag=fruit;REQUEST_METHOD", true),
+                ("RuLeReMoVeTaRgEtByTaG=fruit;REQUEST_METHOD", true),
+                ("ruleRemoveTargetByTag=fruit;REQUEST_METHOD;unused", true),
+                ("ruleRemoveTargetByTag=fruit;REQUEST_METHOD;", true),
+                ("ruleRemoveTargetByTag=;REQUEST_METHOD", false),
+                ("ruleRemoveTargetByTag=fruit;;unused", false),
+                ("ruleRemoveTargetByTag=fruit;;", false),
+            ] {
+                let rules = Engine.load(&source(control, action)).unwrap();
+                for method in ["GET", "POST", "GET"] {
+                    let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/fruit"));
+                    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                    let ids = tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>();
+                    let expected: &[u64] = if method != "POST" {
+                        &[]
+                    } else if removed {
+                        &[704]
+                    } else {
+                        &[702, 703, 704]
+                    };
+                    assert_eq!(ids, expected, "{control}, action={action}, method={method}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn missing_tag_fields_and_invalid_alphabet_are_load_errors() {
+        for action in [false, true] {
+            for control in [
+                "ruleRemoveTargetByTag=fruit;",
+                "ruleRemoveTargetByTag=fruit",
+                "ruleRemoveTargetByTag=;",
+                "ruleRemoveTargetByTag=",
+                "ruleRemoveTargetByTag=fruit;REQUEST_METHOD;unused|other",
+            ] {
+                assert!(Engine.load(&source(control, action)).is_err(), "{control}");
+            }
+        }
+    }
+}
+#[path = "phase1/ctl_targets.rs"]
+mod ctl_targets;
