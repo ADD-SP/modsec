@@ -86,3 +86,17 @@ message_logging::numeric_following_message 和 secaction_numeric_boundary。
 - 无生产/API/依赖/锁文件修改，直接及间接受影响的项目自写 unsafe/FFI 对象为空。
   测试与离线观察客户端不改变生产内存契约；不为无关对象出具 Safety 结论。
   快速迭代阶段 §2.2 仍未满足。
+
+## 作者检查
+
+clean=true 容器无预热和共享 sccache，检出上述主线，并复制最终变更的测试文件
+（SHA-256 `1051e0bcf54d51c88b53cffc05adbb0ba4d5d038e265d52474404e34176034f2`）。
+锁定离线 message_logging 共 282 通过，包含指定成对回归；生产源码与 Cargo.lock
+和本 PR 相同。首次干净离线尝试因缺少缓存 json-event-parser 而 held/环境失败，
+未执行测试；在暖工作区执行 `cargo vendor --offline --locked /tmp/t2768-vendor`，
+本地转移生成的依赖源与配置后，干净重试通过。命令为
+`cargo --config /tmp/t2768-vendor-config.toml test --offline --locked -p modsec --test message_logging`。
+仅改变离线依赖源，不覆盖编译链接参数；原始干净构建测试日志另存档。
+Shell 语法和 SHA256SUMS 检查通过；原版客户端缺失参数和不存在文件均返回 2，
+正常/加载错误控制见原始成对输出。phase1、fmt、all-target Clippy 结果在 PR
+按精确检查版本报告。

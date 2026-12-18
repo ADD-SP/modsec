@@ -113,3 +113,24 @@ this PR adds comma-space and reverse mixed controls. Related generic tests are
   project-written unsafe/FFI objects: **none**. Tests and offline capture clients
   do not change production memory contracts. No Safety clearance is asserted
   for unrelated objects. Rapid iteration §2.2 remains unmet.
+
+## Author checks
+
+- Clean container (`clean=true`, no preheat/shared sccache), baseline checkout
+  `58df8578be9d04e5203055ee8bf0db462bc88a54`, with the exact final changed
+  test file copied in (SHA-256
+  `1051e0bcf54d51c88b53cffc05adbb0ba4d5d038e265d52474404e34176034f2`):
+  locked offline `message_logging` **282 passed**, including the named paired
+  regression. Production source and Cargo.lock are identical to this PR.
+- Initial clean offline attempt was **held/environment failure**, missing cached
+  `json-event-parser`; no test ran in that attempt. Resolved locally, without
+  traffic, using `cargo vendor --offline --locked /tmp/t2768-vendor` in the
+  warmed workspace and transferring the generated source directory/config.
+  Clean retry command:
+  `cargo --config /tmp/t2768-vendor-config.toml test --offline --locked -p modsec --test message_logging`.
+  No compiler/linker flags were overridden; this changed only local dependency
+  source resolution. Raw clean build/test log is separately archived.
+- Shell syntax and SHA256SUMS checks pass. Native missing-argument and nonexistent
+  input-file controls return exit 2; success and load-error controls are the raw
+  paired cases. Additional phase1/fmt/all-target Clippy results are reported in
+  the PR against their exact checked revision.
