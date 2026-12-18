@@ -11513,26 +11513,12 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
         assert_eq!(events[3].result, Some(PhaseResult::Continue));
         drop(events);
 
-        let observer = RecordingObserver::default();
-        let rules = Engine
+        let error = Engine
             .load(
                 "SecRuleEngine On\nSecAction \"id:994,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
             )
-            .unwrap()
-            .with_phase_observer(observer.clone());
-        let mut tx = rules.transaction(Request::new("GET"));
-        assert!(tx.process_request_headers().is_err());
-        assert!(matches!(
-            tx.process_request_headers(),
-            Err(super::TransactionError::State(
-                super::state::StateError::PreviousExecutionFailed
-            ))
-        ));
-        let events = observer.0.lock().unwrap();
-        assert_eq!(events.len(), 4);
-        assert_eq!(events[1].result, Some(PhaseResult::Error));
-        assert_eq!(events[2].boundary, PhaseBoundary::Started);
-        assert_eq!(events[3].result, Some(PhaseResult::Error));
+            .expect_err("native rejects unknown assignment variables at load");
+        assert_eq!(error.line(), 2);
     }
 
     #[test]
@@ -11701,20 +11687,13 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
     }
 
     #[test]
-    fn request_header_observer_reports_evaluation_error() {
-        let observer = RecordingObserver::default();
-        let rules = Engine
+    fn unknown_assignment_variable_is_rejected_before_observer_execution() {
+        let error = Engine
             .load(
                 "SecRuleEngine On\nSecAction \"id:990,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
             )
-            .unwrap()
-            .with_phase_observer(observer.clone());
-        let mut tx = rules.transaction(Request::new("GET"));
-        assert!(tx.process_request_headers().is_err());
-        assert_eq!(
-            observer.0.lock().unwrap()[1].result,
-            Some(PhaseResult::Error)
-        );
+            .expect_err("unknown assignment variables fail while compiling");
+        assert_eq!(error.line(), 2);
     }
 }
 

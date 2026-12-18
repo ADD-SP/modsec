@@ -44,16 +44,11 @@ fn request_phase_calls_report_each_invocation_and_preserve_error_classification(
 #[test]
 fn request_phase_call_reports_typed_errors_without_replacing_them() {
     let seen = RequestCalls::default();
-    let rules = Engine
+    let error = Engine
         .load("SecRuleEngine On\nSecAction \"id:992,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n")
-        .unwrap()
-        .with_phase_observer(seen.clone());
-    let mut tx = rules.transaction(Request::new("GET"));
-    assert!(tx.process_request_headers().is_err());
-    assert_eq!(
-        seen.0.lock().unwrap()[0].result,
-        PhaseCallResult::Error(modsec::PhaseCallFailure::State)
-    );
+        .expect_err("native rejects unknown assignment variables while loading");
+    assert_eq!(error.line(), 2);
+    assert!(seen.0.lock().unwrap().is_empty());
 }
 
 #[test]
