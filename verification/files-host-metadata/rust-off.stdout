@@ -6,10 +6,11 @@ log 100 file=;all=;name=
 log 110 FILES=0
 log 120 FILES:fruit=0
 log 130 FILES_NAMES=0
-log 300 file=;all=;name=
-log 310 FILES=0
-log 320 FILES:fruit=0
-log 330 FILES_NAMES=0
+log 300 file=first.txt;all=first.txt;name=fruit
+log 311 FILES=1
+log 321 FILES:fruit=1
+log 331 FILES_NAMES=1
+log 340 match=first.txt
 transaction 1
 headers Ok(Continue)
 body Ok(Continue)
