@@ -219,7 +219,7 @@ impl Transaction<'_, '_> {
                 let _ = write!(out, " [{key} \"{value}\"]");
             }
             if server {
-                let rendered = hex(out[record_start..].as_bytes(), false);
+                let rendered = hex(&out.as_bytes()[record_start..], false);
                 out.truncate(record_start);
                 out.push_str(&rendered);
             }
