@@ -6,6 +6,10 @@
 - Discovery revision: 2c9d05ee4215b1c9bcaa5d5fa764843924c5e774
 - Reproduction revision: e004aee19701ef9de863d23c588474fc4e8ffa43
 - Task: T-2916; discovery T-2904
+- Paired BEFORE/AFTER artifact: 98ba5f30-dff5-46d1-b776-43675961985d
+- Paired artifact SHA256: 544ec3cb02116620baa77b626f77d9db275898b283e966e265aca9a3e3c61e3e
+- Tested integrated repair revision: 01f959279d1ed19ab00cfb48018efb1cc5318ac2
+- Independent closure: outstanding
 - Parent: GAP-0110-audit-log-parts.md
 - Related, distinct root cause: REG-ACTUAL-AUDIT-LOGGING-004 (unavailable denied Native records)
 - Discovery artifact: 3408d94b-413d-44bc-bbe5-b8785f60fa96

@@ -53,3 +53,42 @@ JSON records, arbitrary bytes and broader audit parity are outside this repair.
 The source checks above cover 483 archive code files with extensions
 `.cc/.h/.c/.ll/.yy`; they are not an assertion about build products or every archive
 member. Native runtime linkage is `/usr/local/lib/libmodsecurity.so.3`.
+
+## Evidence and checks
+
+Paired BEFORE/AFTER artifact: `98ba5f30-dff5-46d1-b776-43675961985d`, SHA256
+`544ec3cb02116620baa77b626f77d9db275898b283e966e265aca9a3e3c61e3e`.
+This includes all actual records/configs/phase receipts and pristine-source check.
+AFTER initially used engine contents at 50d1a5aced0d9066cc9a41c8dd1c1a39e4617612;
+subsequent formatting/docs and main integration do not alter this projection.
+
+Integrated code revision `01f959279d1ed19ab00cfb48018efb1cc5318ac2` includes main
+`b5bb11da36b3d66ec1b38fda22edbcb7d378af9e` (#1400). Author checks at that revision:
+
+| Scope | Command (CARGO_NET_OFFLINE=true; inherited Cargo flags) | Outcome |
+| --- | --- | --- |
+| Clean affected build | `cargo build -p modsec --locked` | pass |
+| Clean affected regression | `cargo test -p modsec --test audit_harness --locked` | 86 passed |
+| Integrated regression | `cargo test --workspace --locked` | 2676 passed, 15 preexisting ignored (38 result blocks, including docs) |
+| Lints | `cargo clippy --workspace --all-targets --locked -- -D warnings` | pass |
+| Formatting | `cargo +nightly fmt --all -- --check` | pass |
+
+Job `job-0000000000005047` archives affected tests/workspace/Clippy/fmt separately.
+Clean build/test logs are `000ad1c3-921c-4fcf-8fd4-447aef2d3d23` and
+`5a92021e-d514-41a6-9263-d4569a93ad8c`. Clean container has no preheat/shared sccache;
+first offline attempt lacked a cached registry package. Only the already-local
+Cargo registry was transferred, then the locked offline checks passed. No network
+fetch or dependency updates. rustc 1.100.1 (20ddd0171 2026-11-25), nightly Cargo
+1.102.0-nightly (7eba9fe95 2026-12-11). The workspace run includes §2.1's retained
+GET/POST/GET public regression. Coverage percentage was not measured by this check.
+
+No new/modified self-written unsafe function, unsafe block or unsafe impl. The
+serialization changes are safe byte-slice fallback/formatting only; no native
+wrapper contracts, ownership, concurrency, dependencies or FFI arguments change.
+Existing configured writers now accept more JSON records but retain their safe
+borrowed-record/write interfaces and existing locks. Dedicated independent §6.4
+scope/evidence remains required, not replaced by these author observations.
+
+No dependencies were introduced/upgraded (Cargo.lock unchanged); §6.2 new-version
+age audit is not applicable. Broader unsafe/compatibility coverage and independent
+Gap closure remain outside the author self-tests.
