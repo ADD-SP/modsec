@@ -1,0 +1,48 @@
+{
+  "tested_sha": "f2a8e485443e4ad169bf998151a69db52d5c7266",
+  "main_sha": "c796b2d5439975be9dea8c5e321856ba6953ab2b",
+  "job": "job-0000000000005071",
+  "archive_artifact": "673d582e-2800-4842-a2e3-1ed7ad18f2cd",
+  "archive_sha256": "2419b66df47192d2f0256178e458624c5c28add53bda1db97a566be35441eb17",
+  "checks": [
+    "message_logging 0",
+    "replay 0",
+    "replay-build 0",
+    "python 0",
+    "workspace 0",
+    "clippy 0",
+    "fmt 0",
+    "ordinary-server 1",
+    "ordinary-audit 1"
+  ],
+  "paired": {
+    "server": {
+      "inventory_records": 780,
+      "paired_attempts": 6,
+      "side_assertions": {
+        "native": {
+          "passed": 6
+        },
+        "rust": {
+          "passed": 5,
+          "failed": 1
+        }
+      },
+      "completion_claim": false
+    },
+    "audit": {
+      "inventory_records": 780,
+      "paired_attempts": 8,
+      "side_assertions": {
+        "native": {
+          "passed": 8
+        },
+        "rust": {
+          "passed": 2,
+          "failed": 6
+        }
+      },
+      "completion_claim": false
+    }
+  }
+}

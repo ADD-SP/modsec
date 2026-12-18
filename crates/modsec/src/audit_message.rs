@@ -8,6 +8,7 @@ pub(crate) struct RetainedFacts {
     pub origin: Option<RuleMessageOrigin>,
     pub phase: u8,
     pub disruptive: bool,
+    pub unconditional: bool,
     pub text: Option<Vec<u8>>,
     pub tags: Option<Vec<Vec<u8>>>,
     pub reason: Option<MatchReason>,
@@ -73,6 +74,10 @@ fn explanation(reason: Option<&MatchReason>) -> (String, String) {
         )
     }
     match reason {
+        Some(MatchReason::RequestMethodUnconditional { method }) => (
+            matched("UnconditionalMatch", b"", b"REQUEST_METHOD", method),
+            format!("v0,{}", method.len()),
+        ),
         Some(MatchReason::RequestMethodEquals { method, expected }) => (
             matched("StrEq", expected, b"REQUEST_METHOD", method),
             format!("v0,{}", method.len()),
@@ -120,9 +125,24 @@ fn explanation(reason: Option<&MatchReason>) -> (String, String) {
 }
 impl Transaction<'_, '_> {
     pub(crate) fn audit_h_text(&self, identity: &str) -> Vec<u8> {
+        self.retained_log_text(identity, false)
+    }
+
+    fn retained_log_text(&self, identity: &str, server: bool) -> Vec<u8> {
         use std::fmt::Write;
         let mut out = String::new();
         for (i, message) in self.retained_messages().iter().enumerate() {
+            if server
+                && !self
+                    .state
+                    .ordinary_server_log
+                    .get(i)
+                    .copied()
+                    .unwrap_or(false)
+            {
+                continue;
+            }
+            let record_start = out.len();
             let facts = self.state.audit_message_facts.get(i);
             let (matched, reference) = explanation(facts.and_then(|f| f.reason.as_ref()));
             if facts.is_some_and(|f| f.disruptive) {
@@ -198,9 +218,76 @@ impl Transaction<'_, '_> {
             ] {
                 let _ = write!(out, " [{key} \"{value}\"]");
             }
+            if server {
+                let rendered = hex(&out.as_bytes()[record_start..], false);
+                out.truncate(record_start);
+                out.push_str(&rendered);
+            }
             out.push('\n');
         }
         out.into_bytes()
+    }
+
+    /// Render ordinary text callback records from actual retained match facts.
+    ///
+    /// This is the v3.0.17 text callback format (without client/error-tail flags),
+    /// newline-delimited. The unique ID is this transaction's observer identity.
+    /// Unlike audit section H, only records actually delivered to the ordinary
+    /// server channel are included. No declaration is re-evaluated to fill gaps.
+    /// Unsupported provenance or disruptive records reject the entire projection;
+    /// callers must not treat an error as an empty log or a complete error stream.
+    /// Runtime diagnostics and intervention logs are not part of this projection.
+    /// Supported explanations are untransformed positive method `streq` and
+    /// `unconditionalMatch`, and the query substring forms documented by
+    /// [`crate::ArgumentSubstringMatch`]. Standalone `SecAction` has a genuinely
+    /// empty match explanation; other absent explanations are errors.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load_with_source("SecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'pear'\"", "fruit.conf")?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers()?;
+    /// let bytes = tx.ordinary_server_log_text()?;
+    /// assert!(String::from_utf8(bytes)?.contains("[msg \"pear\"]"));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn ordinary_server_log_text(&self) -> Result<Vec<u8>, crate::ServerLogTextError> {
+        use crate::ServerLogTextError;
+        for (index, _) in self.retained_messages().iter().enumerate() {
+            let facts = self
+                .state
+                .audit_message_facts
+                .get(index)
+                .ok_or(ServerLogTextError::MissingFacts { occurrence: index })?;
+            if facts.disruptive {
+                return Err(ServerLogTextError::Disruptive { occurrence: index });
+            }
+            let delivered = self
+                .state
+                .ordinary_server_log
+                .get(index)
+                .copied()
+                .ok_or(ServerLogTextError::MissingFacts { occurrence: index })?;
+            if !delivered {
+                continue;
+            }
+            if facts.origin.is_none() {
+                return Err(ServerLogTextError::MissingFacts { occurrence: index });
+            }
+            if !facts.unconditional
+                && !matches!(
+                    facts.reason,
+                    Some(
+                        MatchReason::RequestMethodEquals { .. }
+                            | MatchReason::RequestMethodUnconditional { .. }
+                            | MatchReason::ArgumentSubstring(_)
+                    )
+                )
+            {
+                return Err(ServerLogTextError::UnsupportedMatch { occurrence: index });
+            }
+        }
+        Ok(self.retained_log_text(&self.observer_transaction_id().to_string(), true))
     }
 
     pub(crate) fn append_audit_json_h(&self, out: &mut String) -> Result<(), AuditTextError> {

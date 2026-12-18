@@ -1,0 +1,55 @@
+2919f945b79c6d4564042937f0bb697e0b9ef05c
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  Cargo.lock
+a0d2d5ee65daf2e7f4dbd3f2bcdd98d9f73fd64d281def5e269373206af845c9  /tmp/t2895-registry.tar.gz
+RUSTFLAGS=
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v1.3.0
+   Compiling jobserver v0.1.32
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v2.0.119
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling regex-syntax v0.8.12
+   Compiling cfg_aliases v0.2.2
+   Compiling cfg-if v1.0.5
+   Compiling beef v0.5.2
+   Compiling logos-codegen v0.14.4
+   Compiling nix v0.29.0
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling logos-derive v0.14.4
+   Compiling peg-macros v0.8.4
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+   Compiling cpufeatures v0.3.1
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling pcre2 v0.2.11
+   Compiling peg v0.8.4
+   Compiling sha1 v0.11.0
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling tz-rs v0.7.3
+   Compiling roxmltree v0.20.0
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-gdwarf-4", "-fno-omit-frame-pointer", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling json-event-parser v0.3.0
+   Compiling modsec-reference-regression-replay v0.1.0 (/workspace/verification/reference-regression/rust-replay)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.29s

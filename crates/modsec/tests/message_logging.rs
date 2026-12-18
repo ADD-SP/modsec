@@ -113,5 +113,7 @@ mod terminal_percent;
 #[path = "message_logging/detector_round_lifetimes.rs"]
 mod detector_round_lifetimes;
 
+#[path = "message_logging/server_text.rs"]
+mod server_text;
 #[path = "message_logging/terminal_revision.rs"]
 mod terminal_revision;

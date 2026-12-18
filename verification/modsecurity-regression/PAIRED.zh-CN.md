@@ -101,3 +101,11 @@ multipart 和审计执行，按发布归档校验原件，禁止创建网络连�
 断言主题。Rust 审计谓词七条失败、一条通过。server-error 渲染及完整审计语义对照
 仍未完成。命令、版本、证据、控制及限制见[报告](evidence/T2888/REPORT.zh-CN.md)，
 不声明 Gap 关闭。
+
+## T2895 普通服务器文本
+
+有限公共渲染器及 `--ordinary-server-logs` 原始安全子集模式见
+[ordinary-server-text.zh-CN.md](../../ordinary-server-text.zh-CN.md)。可用的普通流
+现在执行原始 error 谓词；不支持或执行不完整时整个流保持 held，保留实际不可用
+记录。这取代此前所有非空 Rust error 谓词均 held 的描述。配置审计文件以及完整
+runtime/intervention 日志仍属单独工作。

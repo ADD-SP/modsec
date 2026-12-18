@@ -1,0 +1,75 @@
+{
+  "id": "REG-ORDINARY-SERVER-TEXT-001",
+  "category": "functionality_missing",
+  "status": "open",
+  "discovered_sha": "64959e3d4ecbd8db89079f006cc0b59e92613892",
+  "implementation_sha": "7cf11cb73ec85f083f53ea32c0c411e38d7565ba",
+  "measured_sha": "dce807761107d03be1062bf3650fe1a625a61763",
+  "task": "T-2895",
+  "scope": "Ordinary server text from actual retained structured facts; not full error logs or configured audit files",
+  "related": [
+    "REG-SERVER-LOG-RENDERING-003",
+    "REG-DEBUG-OBSERVABLE-COVERAGE-003"
+  ],
+  "case_ids": [
+    "misc-escaped-quote-after-macro-expansion.json#1",
+    "misc-escaped-quote-after-macro-expansion.json#2",
+    "misc-escaped-quote-after-macro-expansion.json#3",
+    "misc-escaped-quote-after-macro-expansion.json#4",
+    "misc-escaped-quote-after-macro-expansion.json#5",
+    "variable-REQUEST_METHOD.json#1"
+  ],
+  "expected": "Unchanged original REG assertions and complete ordinary callback records with real context",
+  "actual": "Five original nonempty error_log predicates pass on both engines. No-match control has empty ordinary streams on both; its unrelated original debug predicate fails on Rust, remains counted failed. Raw streams preserved; no full compatibility claim.",
+  "evidence": "verification/modsecurity-regression/evidence/T2895",
+  "remaining": [
+    "arbitrary operator/chain provenance",
+    "runtime and body-parser diagnostics",
+    "disruptive/intervention records",
+    "complete per-stage host/log comparisons",
+    "independent verification"
+  ],
+  "independent_retest": "pending; do not close from author evidence",
+  "integration_retest": {
+    "sha": "8e654015c713e01815473b83d0d7113058ea2110",
+    "base": "72a6711b5",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/integration",
+    "result": "Same six original server cases: native 6 pass, Rust 5 pass and 1 debug failure. Eight configured-audit originals retain native 8 pass, Rust 2 pass/6 fail. All comparisons remain partial/held. No closure claimed."
+  },
+  "current_main_retest": {
+    "sha": "2919f945b79c6d4564042937f0bb697e0b9ef05c",
+    "base": "e5b0e08cb00186f22fab5a7136c9457b0077ad15",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/current-main",
+    "result": "Build, 305 message_logging tests, 11 replay tests, 69 Python controls, workspace tests including section 2.1, Clippy and nightly fmt pass. Clean offline locked affected build passes. Original paired results unchanged: server native6/Rust5+1debug failure; audit native8/Rust2+6fail. No gap closure or full compatibility claim."
+  },
+  "main1410_retest": {
+    "sha": "f2a8e485443e4ad169bf998151a69db52d5c7266",
+    "base": "c796b2d5439975be9dea8c5e321856ba6953ab2b",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/main1410",
+    "result": "Affected build, 309 message_logging tests, 11 replay tests, 69 Python controls, workspace tests including section 2.1, Clippy and nightly fmt pass. Clean offline locked build passes. Paired originals remain server native6/Rust5+1debugfailure and audit native8/Rust2+6fail; no closure."
+  },
+  "main1411_retest": {
+    "sha": "d0a3083f6e69966d81df64a9092b1f577f2d2483",
+    "base": "5cf41ea36c70c20f1af4de2e80ce788845ff7aed",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/main1411",
+    "result": "Affected build, message_logging309, default_action_groups80 (2 existing ignored), replay11, Python69 controls, workspace including section2.1, Clippy and nightly fmt pass. Clean offline locked build passes. Originals remain server native6/Rust5+1debugfailure; audit native8/Rust2+6fail. No closure."
+  },
+  "main1414_retest": {
+    "sha": "231ff460ff8160e29826efd6a106b4f4d54d2390",
+    "base": "eecb8fbc61bafca2ddfd554747dc799191f21940",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/main1414",
+    "result": "Affected build, message_logging309, default_action_groups80 (2 existing ignored), replay12, Python69 controls, workspace including section2.1, Clippy and nightly fmt pass. Clean offline locked build passes. Original server native6/Rust5+1debugfailure remains. Original audit native8/Rust8 now passes after main1414 integration; all comparisons remain partial/held. No closure."
+  },
+  "main1418_retest": {
+    "tested_sha": "b54bf618d44588a75342723bc683e5e5fa8bc729",
+    "main_sha": "270d4cc2270863b5869673c6d89308304c91c646",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/main1418",
+    "result": "message_logging310, default_action_groups81 (2 existing ignored), replay12, Python69 controls, workspace including section2.1, Clippy, nightly fmt and clean locked offline build pass. Server original native6/Rust5+1 debug failure; audit native8/Rust8 pass. All comparisons partial/held; no closure."
+  },
+  "main1417_retest": {
+    "tested_sha": "a4a1800f64b48ea75d7495aa4ef5559bc57337ee",
+    "main_sha": "8dc3adb58cf80f21294495814787e83016c6e4a9",
+    "evidence": "verification/modsecurity-regression/evidence/T2895/main1417",
+    "result": "Clean locked offline affected build, message_logging314, default_action_groups81 (2 existing ignored), replay12, Python69, workspace including section2.1/doctests, Clippy and nightly fmt pass. Server native6/Rust5+1 existing debug failure; audit native8/Rust8. All comparisons partial/held; no closure."
+  }
+}

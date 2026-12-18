@@ -160,3 +160,12 @@ separate. Synthetic serializer candidates are not assertion subjects. Seven Rust
 audit predicates fail; one passes. Server-error rendering and semantic full audit
 comparison remain incomplete. See [report](evidence/T2888/REPORT.md) for exact
 commands, versions, evidence, controls and exclusions; no Gap closure is claimed.
+
+## T2895 ordinary server text
+
+See [ordinary-server-text.md](../../ordinary-server-text.md) for the bounded public
+renderer and `--ordinary-server-logs` screened-original mode. Available ordinary
+streams now score original error predicates; unsupported or incomplete streams
+remain held in full, with raw unavailability retained. This supersedes the earlier
+blanket statement that all nonempty Rust error predicates are held. Configured
+audit files and complete runtime/intervention logs remain separate work.

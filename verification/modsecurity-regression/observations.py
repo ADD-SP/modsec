@@ -85,6 +85,8 @@ def assertions(expected, actual, side, pcre):
                 check.update(subject_contract='public_bounded_debug', compatibility_claim=False)
                 if value and not matched:
                     check['reason'] = 'original_predicate_absent_from_public_debug_stream'
+            elif side == 'rust' and key == 'error_log':
+                check.update(subject_contract='public_complete_ordinary_server_text', compatibility_claim=False)
             else:
                 check['subject_contract'] = 'upstream_CustomDebugLog' if key == 'debug_log' else 'upstream_server_callback_and_interventions' if key == 'error_log' else 'isolated_configured_file' if 'audit_capture' in actual else 'actual_audit_file_or_public_serializer'
         elif key == 'audit_log' and not value:
@@ -155,7 +157,7 @@ def compare_host_channels(native, rust):
                 'headers': 'held' if not n[0] or not r[0] else 'same' if n[1] == r[1] else 'different',
             }
     result['audit'] = {'outcome': 'held', 'reason': 'actual configured files; semantic normalization not implemented' if native.get('audit_capture') and rust.get('audit_capture') else 'native actual file versus Rust public serializer with synthetic context; no semantic normalization implemented', 'raw_equal': None if native.get('audit') is None or rust.get('audit') is None else native['audit'] == rust['audit']}
-    result['server_error'] = {'outcome': 'held', 'reason': 'native rendered callbacks/intervention logs retained; Rust structured deliveries retained, no equivalent server renderer'}
+    result['server_error'] = {'outcome': 'held', 'reason': 'native callbacks/intervention logs versus bounded ordinary Rust renderer; complete runtime/intervention log semantics not compared'}
     # Presence is distinct from an empty stream. Preserve real serializer errors
     # and host deliveries without manufacturing reference-rendered log bytes.
     result['audit']['available'] = {side: actual.get('audit') is not None
@@ -164,6 +166,7 @@ def compare_host_channels(native, rust):
     result['audit']['rust_serializer_errors'] = [f[1:] for f in rust['public_host_observations'] if f[:1] == ['audit_error']]
     result['server_error']['available'] = {side: actual.get('error') is not None
                                            for side, actual in (('native', native), ('rust', rust))}
+    result['server_error']['rust_unavailable'] = rust.get('error_unavailable')
     result['server_error']['rust_structured_deliveries'] = [f[1:] for f in rust['public_host_observations'] if f[:1] == ['log_delivery']]
 
     result['message_metadata'] = {}

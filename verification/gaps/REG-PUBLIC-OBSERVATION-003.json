@@ -210,7 +210,13 @@
       "actual": "Native captures real server callback/intervention bytes; Rust public observer messages do not expose the equivalent full server-rendered stream. Nonempty original predicates remain HELD.",
       "evidence": "verification/modsecurity-regression/evidence/T2812/paired-evidence.tar.gz",
       "independent_retest": "pending; author evidence only",
-      "fix_sha": null
+      "fix_sha": null,
+      "partial_progress": {
+        "task": "T-2895",
+        "gap": "REG-ORDINARY-SERVER-TEXT-001",
+        "evidence": "verification/modsecurity-regression/evidence/T2895",
+        "scope": "bounded ordinary rendering only; original broader gap stays open"
+      }
     },
     {
       "id": "REG-CLASSIFIED-RETAINED-MESSAGE-003",

@@ -340,6 +340,19 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
     match leaf {
         RuleCondition::RequestVariables {
             selectors,
+            operator: MethodOperator::UnconditionalMatch,
+            negated: false,
+            ..
+        } if selectors.len() == 1
+            && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD")
+            && transformations.is_empty() =>
+        {
+            Some(crate::MatchReason::RequestMethodUnconditional {
+                method: method.to_vec(),
+            })
+        }
+        RuleCondition::RequestVariables {
+            selectors,
             operator: MethodOperator::String(operator),
             parameter,
             negated: false,
@@ -6611,6 +6624,10 @@ pub(super) fn request_headers(
                                             origin: rule.message_origin.clone(),
                                             phase,
                                             disruptive: true,
+                                            unconditional: matches!(
+                                                rule.condition,
+                                                RuleCondition::Always
+                                            ),
                                             text: None,
                                             tags: None,
                                             reason: retained_match_reason(
@@ -6995,6 +7012,7 @@ pub(super) fn request_headers(
                                     origin: rule.message_origin.clone(),
                                     phase,
                                     disruptive: disruptive_redirect,
+                                    unconditional: matches!(rule.condition, RuleCondition::Always),
                                     text: retained_message_bytes.clone(),
                                     tags: retained_tags_bytes.clone(),
                                     reason: retained_match_reason(
