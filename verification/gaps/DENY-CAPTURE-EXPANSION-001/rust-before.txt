@@ -1,0 +1,24 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 5.49s
+     Running tests/message_logging.rs (target/debug/build/modsec/a0a5ca2c5bacb43e/out/message_logging-a0a5ca2c5bacb43e)
+
+running 1 test
+deny,status:409|Fern|[(268701, Some("before"), Some("one=[clover]")), (268702, Some("match=[clover]"), Some("one=[clover]")), (268705, Some("final"), Some("one=[Fern]"))]
+
+thread 'deny_capture_expansion::capture_expansion_precedes_deny_and_preserves_later_reads' (1308) panicked at crates/modsec/tests/message_logging/deny_capture_expansion.rs:36:13:
+assertion `left == right` failed
+  left: [(268701, Some("before"), Some("one=[clover]")), (268702, Some("match=[clover]"), Some("one=[clover]")), (268705, Some("final"), Some("one=[Fern]"))]
+ right: [(268701, Some("before"), Some("one=[clover]")), (268702, Some("match=[Fern]"), Some("one=[Fern]")), (268705, Some("final"), Some("one=[Fern]"))]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test deny_capture_expansion::capture_expansion_precedes_deny_and_preserves_later_reads ... FAILED
+
+failures:
+
+failures:
+    deny_capture_expansion::capture_expansion_precedes_deny_and_preserves_later_reads
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 264 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test message_logging`

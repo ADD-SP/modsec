@@ -1,0 +1,26 @@
+version|ModSecurity v3.0.17 (Linux)
+input|Fern
+delivery|268701|before|one=[]
+headers|1|intervention|1|status|409
+delivery|268705|final|one=[Fern]
+logging|1
+retained|268701|before|one=[]
+retained|268702|match=[Fern]|one=[Fern]
+retained|268705|final|one=[Fern]
+input|Moss
+delivery|268701|before|one=[]
+delivery|268703|after|one=[]
+headers|1|intervention|0|status|0
+delivery|268705|final|one=[]
+logging|1
+retained|268701|before|one=[]
+retained|268703|after|one=[]
+retained|268705|final|one=[]
+input|Fern
+delivery|268701|before|one=[]
+headers|1|intervention|1|status|409
+delivery|268705|final|one=[Fern]
+logging|1
+retained|268701|before|one=[]
+retained|268702|match=[Fern]|one=[Fern]
+retained|268705|final|one=[Fern]
