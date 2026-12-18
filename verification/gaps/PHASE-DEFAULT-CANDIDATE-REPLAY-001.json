@@ -1,0 +1,35 @@
+{
+  "id": "PHASE-DEFAULT-CANDIDATE-REPLAY-001",
+  "category": "semantic difference",
+  "status": "open",
+  "scope": "Phase-default setvar provenance versus candidate-local declared/action-update TX assignments",
+  "discovered_revision": "5cf41ea36c70c20f1af4de2e80ce788845ff7aed",
+  "original_observation_revision": "b5bb11da36b3d66ec1b38fda22edbcb7d378af9e",
+  "expected": "Pristine v3.0.17 GET/POST/GET TX.steps 3/4/3; retained redirect data steps=4",
+  "actual_before": "Rust 4/5/4; retained redirect data steps=5",
+  "root_cause": "Compiler lost phase-default assignment provenance; adjacent TX scheduler and fallback collection replay treated defaults as per-candidate assignments",
+  "repair_revision": "6bf25b81adbb687d4b250753fd26628abe3e7a24",
+  "task": "T-2925",
+  "evidence": [
+    "verification/phase-default-candidate-effects/REPORT.md",
+    "29085cf1-7071-47ee-99e2-a1e53265e7f5",
+    "bdb3050c-1859-4b20-8c7c-5d1dcc2e656f",
+    "5dadcf44-7907-4aab-b6d8-5473413e2c3d"
+  ],
+  "regressions": [
+    "arguments::phase_default_candidates",
+    "registered_variable_logdata::assignment_prototype::effective_defaults_updates_and_repeated_query_slots_resolve_at_execution",
+    "registered_variable_logdata::assignment_prototype::phase_default_failure_preserves_completed_candidate_writes"
+  ],
+  "author_validation": "Original 10 configs/30 transaction pairs/115 phase-call pairs equal; 7 ordinary supplemental configs equal; multiMatch collision ordering/capture residual retained",
+  "independent_validation": "pending; do not close",
+  "related": [
+    "T-2917 / PR #1415 five selected query/body collision-order residuals; exact-case overlap pending fixture access"
+  ],
+  "residual_limits": [
+    "multiMatch collision order/captures/message association",
+    "Exact five #1415 residual fixtures not available to author yet",
+    "Early-intervention audit text availability and missing response facts",
+    "No full official/CRS/random/acceptance claim; rapid iteration, section 2.2 not met"
+  ]
+}

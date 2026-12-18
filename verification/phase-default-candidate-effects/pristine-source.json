@@ -1,0 +1,20 @@
+{
+  "identical": 5582,
+  "different": [
+    "others/mbedtls/tf-psa-crypto/extras/.deps/libmbedtls_la-md.Plo",
+    "others/mbedtls/tf-psa-crypto/platform/.deps/libmbedtls_la-platform_util.Plo",
+    "others/mbedtls/tf-psa-crypto/drivers/builtin/src/.deps/libmbedtls_la-sha256.Plo",
+    "others/mbedtls/tf-psa-crypto/drivers/builtin/src/.deps/libmbedtls_la-ripemd160.Plo",
+    "others/mbedtls/tf-psa-crypto/drivers/builtin/src/.deps/libmbedtls_la-sha1.Plo",
+    "others/mbedtls/tf-psa-crypto/drivers/builtin/src/.deps/libmbedtls_la-sha3.Plo",
+    "others/mbedtls/tf-psa-crypto/drivers/builtin/src/.deps/libmbedtls_la-md5.Plo",
+    "others/mbedtls/tf-psa-crypto/drivers/builtin/src/.deps/libmbedtls_la-sha512.Plo",
+    "others/mbedtls/tf-psa-crypto/drivers/builtin/src/.deps/libmbedtls_la-psa_util_internal.Plo",
+    "others/mbedtls/tf-psa-crypto/utilities/.deps/libmbedtls_la-constant_time.Plo",
+    "others/mbedtls/tf-psa-crypto/utilities/.deps/libmbedtls_la-base64.Plo",
+    "others/libinjection/src/.deps/la-libinjection_xss.Plo",
+    "others/libinjection/src/.deps/la-libinjection_html5.Plo",
+    "others/libinjection/src/.deps/la-libinjection_sqli.Plo"
+  ],
+  "missing": []
+}
