@@ -1,0 +1,46 @@
+{
+  "id": "ACT-METADATA-QUOTED-PAIR-001",
+  "category": "semantic difference; stale mixed-control report corrected",
+  "status": "fixed; independent current-head verification pending",
+  "task": "T-2768",
+  "discovered_sha": "54e9ac0329861d1dcb7b1e60dc9b9923069eae8f",
+  "reproduced_current_sha": "58df8578be9d04e5203055ee8bf0db462bc88a54",
+  "original_expected": "Both quoted: native accuracy 7 / maturity 8",
+  "original_actual": "Historical Rust both quoted: accuracy 7 / maturity 0 (original report, not rerun)",
+  "correction": {
+    "input": "accuracy:'7',maturity:8",
+    "native": [
+      7,
+      8
+    ],
+    "rust": [
+      7,
+      8
+    ],
+    "previous_report": [
+      7,
+      0
+    ],
+    "classification": "stale same-input claim; not distinct observable",
+    "already_fixed_by": "2d749a37a170f168b14ea2a712988983ceef3b3e"
+  },
+  "evidence": "../metadata-pair-reconciliation/REPORT.md",
+  "reproduce": "bash verification/metadata-pair-reconciliation/reproduce.sh /tmp/t2768",
+  "executed": {
+    "configurations": 22,
+    "accepted_both": 20,
+    "rejected_both": 2
+  },
+  "regression": "crates/modsec/tests/message_logging/rule_messages.rs::quoted_accuracy_and_maturity_are_independent_metadata_fields",
+  "held": [
+    "Original archived probe sources and raw transcripts unavailable under current artifact access",
+    "Historical engine executions",
+    "T2531-001 source framing and other exclusions in report"
+  ],
+  "independent_retest": "pending",
+  "related": [
+    "T2525-002",
+    "T2531-001"
+  ],
+  "closure": "Not closed: current author evidence reconciles claim; independent review/integration decision remains required."
+}
