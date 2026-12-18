@@ -107,3 +107,21 @@ rejects; these remain explicit backend/fallback gaps, not compatibility.
 Independent functional/safety confirmation and full acceptance job are HELD
 until attached results. Remaining scope from the extension README stays OPEN;
 author tests do not close this record.
+
+## T-2778 count-candidate extension (OPEN)
+
+Baseline e79a2ffbb59b33fe2499cb3796f915af124154cd rejects single header/TX
+count @geoLookup at count-specific whitelists. Native v3.0.17 accepts and treats
+even zero count as one candidate. Fix admits the existing operator and routes
+transformed count bytes to TransactionState::lookup_geo with error propagation;
+normal negation/selection semantics are retained. New permanent tests are the
+two count tests in label_semantics::geo_lookup. Exact raw baseline/current
+results, commands, 28 loads/112 bounded single-selector comparisons, exclusions,
+design and full direct/indirect unsafe inventory: verification/geo-profile/COUNT.md.
+
+PR #1333 has no remaining delta: integrated via #1343, whose configured support
+supersedes old unconfigured-only limitations. Counts here are unconfigured
+only; configured counts, other families, debug/audit, optional builds and tails
+remain HELD. Mixed/two-count unions are separately preserved as
+COUNT-TARGET-UNION-001; no closure or compatibility claim beyond measured scope.
+Independent functional/Safety confirmation remains HELD.
