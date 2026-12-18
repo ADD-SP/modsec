@@ -3,9 +3,21 @@
 #include <modsecurity/transaction.h>
 #include <iostream>
 #include <string>
-int main() {
+#include <fstream>
+#include <sstream>
+int main(int argc, char **argv) {
  modsecurity::ModSecurity engine;
  std::cout << engine.whoAmI() << "\n";
+ if (argc == 2) {
+  std::ifstream input(argv[1]);
+  if (!input) return 2;
+  std::ostringstream source;
+  source << input.rdbuf();
+  modsecurity::RulesSet rules;
+  int loaded = rules.load(source.str().c_str());
+  std::cout << "fixture load=" << loaded << "\n";
+  return loaded < 0 ? 1 : 0;
+ }
  for (auto initial : {"On", "Off"}) for (auto control : {"On", "Off", "on", "OFF", "true", "false", "Maybe", ""}) {
   modsecurity::RulesSet rules;
   std::string source = "SecRuleEngine On\nSecAuditEngine Off\nSecRequestBodyAccess " + std::string(initial) + "\nSecRule REQUEST_METHOD \"@streq POST\" \"id:296701,phase:1,pass,nolog,ctl:requestBodyAccess=" + control + "\"\nSecAction \"id:296702,phase:2,pass,log,msg:'body-phase'\"\n";
