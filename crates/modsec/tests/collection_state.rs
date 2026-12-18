@@ -18,3 +18,6 @@ mod rule_msg_ip;
 mod setrsc;
 #[path = "collection_state/web_app_id.rs"]
 mod web_app_id;
+
+#[path = "collection_state/ip_count.rs"]
+mod ip_count;

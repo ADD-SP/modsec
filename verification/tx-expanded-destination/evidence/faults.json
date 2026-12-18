@@ -1,0 +1,20 @@
+[
+  {
+    "binary": "/tmp/tx-destination-probe",
+    "returncode": 3,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "binary": "target/debug/examples/tx_destination_replay",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Error: Os { code: 2, kind: NotFound, message: \"No such file or directory\" }\n"
+  },
+  {
+    "config": "SecRuleEngine On\nSecAction \"id:81601,phase:1,pass,nolog,setvar:TX.%{FRUIT:unknown}=plum\"\n",
+    "returncode": 0,
+    "stdout": "load=ok\nheaders=Err(State(InvalidMacro(\"FRUIT:unknown\")))\n",
+    "stderr": ""
+  }
+]

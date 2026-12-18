@@ -253,7 +253,7 @@ impl<'a> TxReference<'a> {
     }
 
     pub(crate) fn parse_rule(reference: &'a str) -> Result<Self, StateError> {
-        Self::parse_with_name_validator(reference, normalize_rule_name_unprefixed)
+        Self::parse_with_name_validator(reference, normalize_resolved_rule_name)
     }
 
     fn parse_with_name_validator(
@@ -1911,8 +1911,16 @@ impl TransactionState {
             .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"TX."));
         let name_bytes =
             if is_ordinary_tx_destination && raw_name.windows(2).any(|window| window == b"%{") {
+                let template = std::str::from_utf8(raw_name)
+                    .map_err(|_| StateError::InvalidName(display_action()))?;
+                let template = if allow_rule_hyphen {
+                    crate::action_list::assignment_destination_template(template)
+                        .map_err(|_| StateError::InvalidSetVar(display_action()))?
+                } else {
+                    template.to_owned()
+                };
                 expanded_name = self.expand_bytes_with_rule_revision(
-                    raw_name,
+                    template.as_bytes(),
                     matched,
                     request_method,
                     request,
@@ -1934,10 +1942,23 @@ impl TransactionState {
             };
         let name = std::str::from_utf8(name_bytes)
             .map_err(|_| StateError::InvalidName(display_action()))?;
+        let expanded_destination = allow_rule_hyphen
+            && is_ordinary_tx_destination
+            && raw_name.windows(2).any(|window| window == b"%{");
+        let assignment_key = || {
+            if expanded_destination {
+                normalize_rule_name(name)
+            } else {
+                normalize_assignment_name(name, allow_rule_hyphen)
+            }
+        };
         let Some(separator) = separator else {
+            if expanded_destination && name.eq_ignore_ascii_case("TX.") {
+                return Ok(());
+            }
             // A free-text destination without an operation is set-to-one,
             // including a destination containing escaped equals or macros.
-            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            let key = assignment_key()?;
             self.store_value(name, key, b"1".to_vec());
             return Ok(());
         };
@@ -1968,6 +1989,11 @@ impl TransactionState {
             // the flag above remains specific to TX target-name expansion.
             true,
         )?;
+        // Resolve the RHS even when an expanded name is empty, just as for
+        // literal empty-member assignments; expansion failures must surface.
+        if expanded_destination && name.eq_ignore_ascii_case("TX.") {
+            return Ok(());
+        }
         // The native rule evaluator accepts a literal empty TX member with a
         // plain assignment as a no-op after resolving the assignment value.
         // Keep this in rule-only context: public host APIs still reject empty
@@ -1980,7 +2006,7 @@ impl TransactionState {
             // prefix conversion: a numeric prefix is sufficient (unlike the
             // stored value, which uses the same decimal-prefix conversion).
             let amount = parse_integer_prefix(&expanded).unwrap_or(0);
-            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            let key = assignment_key()?;
             let current_bytes = self.values.get(&key).map(Vec::as_slice);
             let current = match current_bytes {
                 None => 0,
@@ -2001,7 +2027,7 @@ impl TransactionState {
             self.store_value(name, key, value.to_string().into_bytes());
             Ok(())
         } else {
-            let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            let key = assignment_key()?;
             self.store_value(name, key, expanded);
             Ok(())
         }
@@ -2245,23 +2271,40 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
     Ok(name.to_ascii_lowercase())
 }
 
-// Rule-language TX destinations and references have a bounded extended
-// spelling: ASCII identifiers/internal hyphens, plus signs and escaped-equals free text.
-// The public host state API deliberately retains its stricter identifier set.
+// Rule-language references may address ordinary printable expanded names.
+// Literal assignment admission and the public host API stay separately validated.
 fn normalize_rule_name(name: &str) -> Result<String, StateError> {
     let name = name
         .get(..3)
         .filter(|p| p.eq_ignore_ascii_case("TX."))
         .map_or(name, |_| &name[3..]);
-    normalize_rule_name_unprefixed(name)
+    normalize_resolved_rule_name(name)
 }
 
 fn normalize_assignment_name(name: &str, allow_rule_hyphen: bool) -> Result<String, StateError> {
     if allow_rule_hyphen {
-        normalize_rule_name(name)
+        let name = name
+            .get(..3)
+            .filter(|p| p.eq_ignore_ascii_case("TX."))
+            .map_or(name, |_| &name[3..]);
+        normalize_rule_name_unprefixed(name)
     } else {
         normalize_name(name)
     }
+}
+
+// Resolved member names are data, not assignment syntax. In particular an
+// equals supplied by a macro must not be parsed again as an operation.
+// Keep the public host API and literal assignment admission separate.
+fn normalize_resolved_rule_name(name: &str) -> Result<String, StateError> {
+    if name.is_empty()
+        || !name
+            .bytes()
+            .all(|byte| byte.is_ascii_graphic() || byte == b' ')
+    {
+        return Err(StateError::InvalidName(name.to_owned()));
+    }
+    Ok(name.to_ascii_lowercase())
 }
 
 fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
@@ -2438,7 +2481,15 @@ mod tests {
             TxValue::Present(b"pear")
         );
         assert!(TxReference::parse_rule("TX:fruit--label").is_ok());
-        for malformed in ["-fruit-label", "fruit-label-"] {
+        for resolved in [
+            "-fruit-label",
+            "fruit-label-",
+            "fruit=peach",
+            "fruit.branch:ripe/+",
+        ] {
+            assert!(TxReference::parse_rule(&format!("TX:{resolved}")).is_ok());
+        }
+        for malformed in ["", "fruit\nlabel", "fruit\0label"] {
             assert!(matches!(
                 TxReference::parse_rule(&format!("TX:{malformed}")),
                 Err(StateError::InvalidName(_))

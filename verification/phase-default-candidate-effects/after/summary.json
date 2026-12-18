@@ -1,0 +1,62 @@
+{
+  "active-audit": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "active-log": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "active-silent": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "body-active": {
+    "transactions": 3,
+    "successful_phase_returns": 13,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "canceled": {
+    "transactions": 3,
+    "successful_phase_returns": 15,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "control-no-counter": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "control-single-query": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "declared-default": {
+    "transactions": 3,
+    "successful_phase_returns": 6,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "declared-single-query": {
+    "transactions": 3,
+    "successful_phase_returns": 6,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "detection": {
+    "transactions": 3,
+    "successful_phase_returns": 15,
+    "differences": 0,
+    "difference_paths": []
+  }
+}

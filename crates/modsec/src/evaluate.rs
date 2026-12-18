@@ -2413,7 +2413,7 @@ pub(super) fn request_headers(
                                     }
                                     has_candidate = true;
                                     let candidates: Vec<Vec<u8>> = if multi_match {
-                                        crate::transformations::prepared_transformation_rounds_with_map(
+                                        crate::transformations::prepared_multimatch_rounds_with_map(
                                         &value.bytes,
                                         transformations,
                                         unicode_map,
@@ -2429,42 +2429,7 @@ pub(super) fn request_headers(
                                             .into_owned(),
                                         ]
                                     };
-                                    let mut previous_candidate: Option<&[u8]> = None;
-                                    // Compare only adjacent rounds within this physical candidate.
-                                    // Equal-valued physical occurrences remain independent subjects.
-                                    // Argument names, like methods and headers, do not rerun
-                                    // an operator/action round when a transformation leaves
-                                    // the current subject unchanged. A later return to the
-                                    // same bytes after a changed round is still a new round.
-                                    let argument_name_rounds =
-                                        ["ARGS_NAMES", "ARGS_GET_NAMES", "ARGS_POST_NAMES"]
-                                            .iter()
-                                            .any(|family| {
-                                                selector
-                                                    .split_once(':')
-                                                    .map_or(selector.as_str(), |(family, _)| family)
-                                                    .eq_ignore_ascii_case(family)
-                                            });
-                                    let distinct_adjacent_rounds = argument_name_rounds
-                                        || selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                        || selector
-                                            .split_once(':')
-                                            .map_or(selector.as_str(), |(family, _)| family)
-                                            .eq_ignore_ascii_case("REQUEST_HEADERS");
-                                    let mut previous_distinct_round: Option<&[u8]> = None;
                                     for candidate in &candidates {
-                                        // Methods and header values emit one round for each distinct
-                                        // adjacent transformation result. Returning to an earlier
-                                        // spelling after another round is a new successful round.
-                                        if multi_match
-                                            && distinct_adjacent_rounds
-                                            && previous_distinct_round == Some(candidate.as_slice())
-                                        {
-                                            continue;
-                                        }
-                                        if multi_match && distinct_adjacent_rounds {
-                                            previous_distinct_round = Some(candidate);
-                                        }
                                         let mut substring_offset = None;
                                         // Keep the physical hit snapshot separate from the retained
                                         // rule capture (literal headers can retain the first hit).
@@ -3005,36 +2970,19 @@ pub(super) fn request_headers(
                                                     capture_subject.clone(),
                                                 ));
                                             }
-                                            let retain_round = !multi_match
-                                                || !(((early_uri_rounds && member_position == 0)
-                                                    || standalone_uri_rounds
-                                                    || interior_uri_rounds)
-                                                    && selector
-                                                        .eq_ignore_ascii_case("REQUEST_URI"))
-                                                    && !selector.eq_ignore_ascii_case("ARGS_GET")
-                                                    && !selector.split_once(':').is_some_and(
-                                                        |(family, key)| {
-                                                            family.eq_ignore_ascii_case("ARGS_GET")
-                                                                && !key.is_empty()
-                                                        },
+                                            leaf_matched_contexts
+                                                .push((candidate.to_vec(), matched_name));
+                                            leaf_query_captures.push(
+                                                if header_projection.is_some() {
+                                                    (
+                                                        header_candidate_captures,
+                                                        Some(candidate.to_vec()),
                                                     )
-                                                || previous_candidate != Some(candidate.as_slice());
-                                            if retain_round {
-                                                leaf_matched_contexts
-                                                    .push((candidate.to_vec(), matched_name));
-                                                leaf_query_captures.push(
-                                                    if header_projection.is_some() {
-                                                        (
-                                                            header_candidate_captures,
-                                                            Some(candidate.to_vec()),
-                                                        )
-                                                    } else {
-                                                        (captures.clone(), capture_subject.clone())
-                                                    },
-                                                );
-                                            }
+                                                } else {
+                                                    (captures.clone(), capture_subject.clone())
+                                                },
+                                            );
                                         }
-                                        previous_candidate = Some(candidate);
                                         // ModSecurity applies regex negation to each candidate
                                         // before reducing a collection with OR.
                                         if !matches!(operator, MethodOperator::Phrase(_)) {
@@ -3953,7 +3901,25 @@ pub(super) fn request_headers(
                                 .eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
                                 .then_some(key)
                         });
-                        let count = if selector.eq_ignore_ascii_case("RULE:msg") {
+                        let count = if selector == "IP" || selector.starts_with("IP:") {
+                            // Native bare IP selects the empty member in the bound
+                            // namespace, not all members. Count presence, including
+                            // an empty value, through the expiry-aware store API.
+                            let member = selector.strip_prefix("IP:").unwrap_or("");
+                            usize::from(
+                                collections
+                                    .get(
+                                        Collection::Ip,
+                                        &format!(
+                                            "{}:{}",
+                                            ip_collection_key.as_deref().unwrap_or(""),
+                                            member.to_ascii_lowercase()
+                                        ),
+                                    )
+                                    .map_err(StateError::from)?
+                                    .is_some(),
+                            )
+                        } else if selector.eq_ignore_ascii_case("RULE:msg") {
                             usize::from(rule.message.is_some())
                         } else if selector.eq_ignore_ascii_case("RULE:rev") {
                             usize::from(rule.revision.is_some())
@@ -4475,6 +4441,8 @@ pub(super) fn request_headers(
                     // committing the already collected starter success contexts.
                     let mut starter = rule.clone();
                     starter.condition = condition.clone();
+                    // This temporary member contains declaration actions only.
+                    starter.phase_default_actions = 0..0;
                     starter.actions =
                         member_actions.map_or_else(Vec::new, |(actions, _, _)| actions.to_vec());
                     starter.chain = false;
@@ -4498,6 +4466,7 @@ pub(super) fn request_headers(
                     // once, and only after all remaining predicates succeed.
                     let mut member = rule.clone();
                     member.condition = condition.clone();
+                    member.phase_default_actions = 0..0;
                     member.transformations = transformations.to_vec();
                     member.multi_match = true;
                     member.chain = false;
@@ -4912,6 +4881,7 @@ pub(super) fn request_headers(
                 completion = rule.clone();
                 completion.log = false;
                 completion.delivery_log = false;
+                completion.phase_default_actions = 0..0;
                 completion.actions = conditions(&rule.condition).skip(1)
                 .filter_map(|(_, _, _, actions)| actions)
                 .flat_map(|(actions, _, _)| actions.iter())
@@ -5561,7 +5531,12 @@ pub(super) fn request_headers(
                 while action_index < rule.actions.len() {
                     let mut end = action_index;
                     if replay_query {
-                        while end < rule.actions.len() && replayable(&rule.actions[end]) {
+                        // Defaults belong to full-match commit, not the adjacent
+                        // candidate-local assignment run, even if the bytes agree.
+                        while end < rule.actions.len()
+                            && !rule.phase_default_actions.contains(&end)
+                            && replayable(&rule.actions[end])
+                        {
                             end += 1;
                         }
                     }
@@ -5657,16 +5632,29 @@ pub(super) fn request_headers(
                         }
                         for (candidate_index, context) in candidate_contexts {
                             for action in &rule.actions[action_index..end] {
-                                schedule.push((action, Some(context), Some(candidate_index)));
+                                schedule.push((
+                                    action,
+                                    Some(context),
+                                    Some(candidate_index),
+                                    false,
+                                ));
                             }
                         }
                         action_index = end;
                     } else {
-                        schedule.push((&rule.actions[action_index], None, None));
+                        schedule.push((
+                            &rule.actions[action_index],
+                            None,
+                            None,
+                            rule.phase_default_actions.contains(&action_index),
+                        ));
                         action_index += 1;
                     }
                 }
-                for (action, replay_context, candidate_index) in schedule {
+                for (action, replay_context, candidate_index, phase_default) in schedule {
+                    if phase_default && execute_count_rounds && round_index + 1 != count_round_len {
+                        continue;
+                    }
                     if !tx_selector_plural_contexts.is_empty() {
                         let plural = candidate_index
                             .and_then(|index| {
@@ -6206,11 +6194,14 @@ pub(super) fn request_headers(
                                 } else {
                                     // A standalone argument/header collection is reduced to one rule match,
                                     // while each successful query candidate carries its own TX effect context.
+                                    // The fallback collection replay must honor the same
+                                    // provenance barrier as the explicit schedule above.
                                     let header_effects: Vec<_> = if let Some((value, name)) =
                                         replay_context
                                     {
                                         vec![(value.as_slice(), name.as_slice())]
-                                    } else if !is_chain
+                                    } else if !phase_default
+                                        && !is_chain
                                         && is_ordinary_tx_setvar(expression)
                                         && !matched_values.is_empty()
                                         && (replay_count
@@ -7439,6 +7430,7 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
+                phase_default_actions: 0..0,
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7483,6 +7475,7 @@ mod tests {
                 message_origin: None,
             },
             Rule {
+                phase_default_actions: 0..0,
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7527,6 +7520,7 @@ mod tests {
                 message_origin: None,
             },
             Rule {
+                phase_default_actions: 0..0,
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7708,6 +7702,7 @@ mod tests {
     #[test]
     fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
         let make = |id, actions| Rule {
+            phase_default_actions: 0..0,
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
                 custom_exclusions: vec![Vec::new()],

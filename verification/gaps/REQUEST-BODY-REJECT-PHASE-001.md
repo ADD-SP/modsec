@@ -81,3 +81,28 @@ HELD. Status remains PARTIAL; excluded and unexecuted scope remains HELD.
 - Regression retention: synthetic config and baseline transcripts are permanent; the existing Rust Reject regression continues to assert 403. No passing compatibility assertion is claimed for native's post-Reject P2 evaluation.
 
 Integration does not close the held legacy-attachment discrepancy above.
+
+### T-2911 explicit legacy attachment submission (2026-12-18)
+
+Status remains PARTIAL; independent revalidation pending. Initial actual checkout
+72a6711b58d7353cdafdbf7d7ab3dac61b101c69; refreshed base
+e004aee19701ef9de863d23c588474fc4e8ffa43 includes #1395. Concrete overlap checked
+with its designer: multi-chunk retention/lifecycle is not duplicated.
+
+Missing operation: construction/set/attach already borrows complete bytes, but
+submit_request_body rejects AlreadyPresent; the combined phase call returns 403
+without phase-two TX effects. New explicit submit_attached_request_body applies
+shared single-chunk policy before any phase, returning the typed host decision.
+Ordinary legacy combined behavior is intentionally preserved, not silently changed.
+Missing/duplicate/late submission errors are typed and nonmutating; native append
+results cannot be resubmitted and lose prior overflow history.
+
+Production candidate 375e458826bdb0751208b243f129b9c6d09d53d5. Permanent regression:
+request_body_contracts::attached_submission (3 tests). Raw clean old-path run on
+initial checkout, current preserved old behavior, small synthetic inputs/configs,
+100 actual matching-public-stage paired executions, versions, commands, initial
+tool failures and corrected channel normalization are retained under
+verification/legacy-body-submission/. See bilingual README and verification.json
+for exact boundaries and per-object indirect Safety candidates. No dependency or
+unsafe contract changes. No self-closure, independent conclusion or full legacy
+lifecycle compatibility claimed.
