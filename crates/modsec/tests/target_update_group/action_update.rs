@@ -1906,3 +1906,60 @@ fn active_redirect_detection_only_retains_ordinary_records_and_continues() {
             .all(|(_, visibility)| visibility.server_log)
     );
 }
+
+#[test]
+fn active_redirect_same_rule_order_matches_native_public_api() {
+    use modsec::Outcome;
+    // These exact inputs are also passed to pristine v3.0.17 by native_order.cpp.
+    // Native finishes same-rule actions; only subsequent rules are interrupted.
+    const ROOT: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/evidence/T2886/order-inputs/"
+    );
+    for (name, status, fruit) in [
+        ("multiple", 418, "seed"),
+        ("post-setvar", 418, "apple"),
+        ("pre-setvar", 418, "apple"),
+        ("declared-post-setvar", 307, "apple"),
+        ("two-redirects", 418, ""),
+    ] {
+        let source = std::fs::read_to_string(format!("{ROOT}{name}.conf")).unwrap();
+        let rules = Engine.load(&source).unwrap();
+        for method in ["GET", "POST", "GET"] {
+            let mut tx = rules.transaction(Request::new(method));
+            let outcome = tx.process_request_headers().unwrap();
+            let expected_fruit = if method == "GET" { fruit } else { "" };
+            assert_eq!(
+                tx.tx_get("fruit").unwrap().unwrap_or_default(),
+                expected_fruit.as_bytes(),
+                "{name}/{method}"
+            );
+            assert_eq!(tx.retained_messages().len(), 1, "{name}/{method}");
+            let record = &tx.retained_messages()[0];
+            if method == "GET" {
+                assert_eq!(
+                    outcome,
+                    Outcome::Redirect {
+                        status,
+                        rule_id: 288631,
+                        path: "/fruit/pear".into(),
+                    },
+                    "{name}/{method}"
+                );
+                assert_eq!(record.rule_id, 288631);
+                assert_eq!(record.message, Some(format!("fruit-{fruit}")));
+                assert_eq!(record.logdata, Some(format!("value={fruit}")));
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+            } else {
+                assert_eq!(outcome, Outcome::Continue);
+                assert_eq!(record.rule_id, 288632);
+                assert_eq!(record.message.as_deref(), Some("after-"));
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(false));
+            }
+            println!(
+                "{name}/{method}: {outcome:?}; fruit={expected_fruit}; retained={:?}",
+                tx.retained_messages()
+            );
+        }
+    }
+}

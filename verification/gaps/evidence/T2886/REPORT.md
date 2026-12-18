@@ -107,3 +107,53 @@ No Gap closure or independent acceptance claimed. Chained redirect semantics,
 unsupported destination macros, full audit serialization and complete debug/error
 log equivalence are not established by this bounded repair. Existing regressions
 are preserved. Future differences require their own measured evidence.
+
+## Review follow-up: same-rule ordering (PR #1400)
+
+Review 6408709935 and comment 7837566494 requested stopping the action loop at
+the first redirect. Actual pristine v3.0.17 public API results do **not** support
+that change. Five fixed ordinary synthetic controls in `order-inputs/` were
+executed using `probes/native_order.cpp`, without instrumentation or redirect
+traffic. `order-results/` retains raw native stdout/stderr, Rust output, versions,
+input/probe hashes, linkage and commands. Each ruleset is reused for GET/POST/GET.
+
+| Input | Native and Rust observation on GET |
+| --- | --- |
+| multiple | redirect apple, pass, redirect pear returns pear, status 418; TX fruit seed |
+| two-redirects | pass, redirect apple, redirect pear returns pear, status 418 |
+| post-setvar | pass, redirect pear, setvar fruit=apple retains fruit-apple and TX apple |
+| pre-setvar | setvar fruit=apple, pass, redirect pear retains fruit-apple and TX apple |
+| declared-post-setvar | declared redirect followed by setvar retains fruit-apple, TX apple; status 307 |
+
+All GETs retain exactly one disruptive message; subsequent rule 288632 does not
+execute. POST retains only that subsequent rule's ordinary after- message, with
+empty TX fruit; the next GET repeats the original result. Thus an early action
+loop break would introduce a demonstrated incompatibility. No production change
+is made for this feedback; continuing the same-rule actions is intentional. The
+phrase “defer only the return” refers to host/rule return, not same-rule cutoff.
+
+`order_controls.py` asserts exact known-answer output for five cases (15
+transactions), and checks missing arguments, missing input and rejected empty
+message controls (three fault paths). It is a fixed-input probe, not a general
+compatibility classifier. Rust's
+`active_redirect_same_rule_order_matches_native_public_api` uses the identical
+files, checks intervention/path, TX state, messages, logdata and disruptive flag.
+Initial local compile lacked an Outcome import and fmt initially found a long
+line; both were fixed before the successful targeted run (1 passed, 143 filtered).
+No arbitrary runtime-error action or complete observer/audit equivalence is claimed;
+the empty-message load-error control and existing regressions remain preserved.
+No dependencies, public API or unsafe production paths changed in this follow-up.
+
+Reproduce from repository root:
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror \
+ verification/gaps/evidence/T2886/probes/native_order.cpp \
+ $(pkg-config --cflags --libs modsecurity) -o /tmp/t2886-order
+python3 verification/gaps/evidence/T2886/probes/order_controls.py /tmp/t2886-order
+CARGO_NET_OFFLINE=true cargo test -p modsec --test target_update \
+ active_redirect_same_rule_order --locked -- --nocapture
+```
+
+These bounded self-observations request independent reassessment; neither review
+is represented as resolved by its reviewer, and the Gap remains open.

@@ -218,6 +218,11 @@
           "Existing TX destination macro admission difference REG-UPDATE-ACTION-REDIRECT-001",
           "Complete audit/debug/error serialization and chained redirects"
         ]
+      },
+      "same_rule_order_followup": {
+        "evidence": "verification/gaps/evidence/T2886/order-results/",
+        "inputs": "verification/gaps/evidence/T2886/order-inputs/",
+        "result": "Five pristine native public API cases agree with Rust; same-rule actions continue after redirect; independent reassessment pending."
       }
     }
   ],

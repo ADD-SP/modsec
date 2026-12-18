@@ -71,3 +71,34 @@ impl；改动引擎及元数据代码为安全 Rust。§6.4 间接范围应重�
 仍处快速迭代，§2.2 未满足。未声称跑完官方/CRS 或随机测试，未关闭 Gap，未声称
 独立验收通过。链式重定向、不支持的目的地宏、完整审计序列化及调试/错误日志等价
 不在本次有限修复的已证范围。现有回归保留，未来差异需另存实测证据。
+
+## 审查后续：同一规则内的动作顺序（PR #1400）
+
+审查 6408709935 和评论 7837566494 要求遇到第一个重定向就停止动作循环。
+但未经修改的 v3.0.17 公开 API 实测不支持此改动。`order-inputs/` 中五个
+普通合成控制输入由 `probes/native_order.cpp` 执行；没有插桩或重定向流量。
+`order-results/` 保存双方原始输出、版本、输入/探针哈希、链接和命令。
+各规则集均按 GET/POST/GET 复用。
+
+| 输入 | Native 与 Rust 的 GET 结果 |
+| --- | --- |
+| multiple | redirect apple、pass、redirect pear 返回 pear，418；TX fruit 为 seed |
+| two-redirects | pass、redirect apple、redirect pear 返回 pear，418 |
+| post-setvar | pass、redirect pear、setvar fruit=apple 保留 fruit-apple，TX 为 apple |
+| pre-setvar | setvar fruit=apple、pass、redirect pear 保留 fruit-apple，TX 为 apple |
+| declared-post-setvar | 声明重定向后 setvar 保留 fruit-apple，TX 为 apple；307 |
+
+所有 GET 均只保留一个 disruptive 消息，不执行后续规则 288632。POST 只保留
+后续规则的普通 after- 消息且 TX 为空，下一次 GET 重现原结果。因此提前跳出
+动作循环会产生已证实的不兼容。本次不修改生产代码；继续同一规则内动作是
+有意设计。“仅推迟返回”指宿主/规则返回，不代表在规则内提前终止。
+
+`order_controls.py` 对五例（15 个事务）逐项断言固定已知输出，并检查缺少参数、
+缺少输入文件、空消息加载拒绝三个故障路径。它是固定输入探针，不是通用兼容
+判定器。Rust 的 `active_redirect_same_rule_order_matches_native_public_api`
+读取相同文件，断言干预/路径、TX、消息、logdata 和 disruptive 标记。
+初次编译缺少 Outcome 导入、初次格式检查发现长行，均修复后定向测试通过
+（1 通过、143 过滤）。不宣称任意运行时错误动作或完整 observer/审计等价；
+保留空消息加载错误控制和既有回归。本后续未改依赖、公开 API 或 unsafe 生产路径。
+复现命令见英文版同节。以上仅为限定范围自测，仍请求独立复审，不代表审查人
+已解决反馈；Gap 保持打开。
