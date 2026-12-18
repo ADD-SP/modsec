@@ -102,7 +102,7 @@ class OriginalStagePairTests(unittest.TestCase):
                 read_inventory(manifest, root, "fixture.yaml", 0,
                                hashlib.sha256(encoded).hexdigest())
 
-    def test_changed_block_scalar_input_is_quarantined_not_normalized(self):
+    def test_yaml_literal_block_semantics_bind_without_normalization(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "fixture.yaml").write_text(
@@ -112,9 +112,12 @@ class OriginalStagePairTests(unittest.TestCase):
             encoded = json.dumps(original_semantics, ensure_ascii=False, indent=2).encode() + b"\n"
             manifest = root / "inventory.json"
             manifest.write_bytes(encoded)
-            with self.assertRaisesRegex(SourceError, "input differs.*quarantined"):
-                read_inventory(manifest, root, "fixture.yaml", 0,
-                               hashlib.sha256(encoded).hexdigest())
+            loaded, selected = read_inventory(
+                manifest, root, "fixture.yaml", 0,
+                hashlib.sha256(encoded).hexdigest())
+            self.assertEqual(loaded, original_semantics)
+            self.assertEqual(selected["stages"][0]["input"]["data"],
+                             "first\n\nsecond\n")
 
 
 if __name__ == "__main__":
