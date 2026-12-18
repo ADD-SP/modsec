@@ -220,6 +220,7 @@ peg::parser! {
             "SecRuleRemoveById" /
             "SecRuleUpdateActionById" /
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
+            sec_disable_backend_compression_keyword() /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / component_signature_keyword() /
             "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" / audit_log_format_keyword() /
@@ -233,6 +234,13 @@ peg::parser! {
             ['S' | 's'] ['E' | 'e'] ['C' | 'c'] ['P' | 'p'] ['C' | 'c'] ['R' | 'r'] ['E' | 'e']
             ['M' | 'm'] ['A' | 'a'] ['T' | 't'] ['C' | 'c'] ['H' | 'h']
             ['L' | 'l'] ['I' | 'i'] ['M' | 'm'] ['I' | 'i'] ['T' | 't']
+        rule sec_disable_backend_compression_keyword() =
+            ['S' | 's'] ['E' | 'e'] ['C' | 'c'] ['D' | 'd'] ['I' | 'i']
+            ['S' | 's'] ['A' | 'a'] ['B' | 'b'] ['L' | 'l'] ['E' | 'e']
+            ['B' | 'b'] ['A' | 'a'] ['C' | 'c'] ['K' | 'k'] ['E' | 'e']
+            ['N' | 'n'] ['D' | 'd'] ['C' | 'c'] ['O' | 'o'] ['M' | 'm']
+            ['P' | 'p'] ['R' | 'r'] ['E' | 'e'] ['S' | 's'] ['S' | 's']
+            ['I' | 'i'] ['O' | 'o'] ['N' | 'n']
         rule audit_log_format_keyword() =
             ("S" / "s") ("e" / "E") ("c" / "C")
             ("A" / "a") ("u" / "U") ("d" / "D") ("i" / "I") ("t" / "T")
