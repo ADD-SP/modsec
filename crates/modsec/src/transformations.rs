@@ -332,6 +332,45 @@ mod prepared_extension_tests {
     }
 
     #[test]
+    fn original_v3017_html_entity_decode_unit_rows_replay_with_native_status() {
+        use Transformation::HtmlEntityDecode;
+        let cases: &[(&[u8], &[u8], bool)] = &[
+            (b"javascript&colon;alert(1)", b"javascript:alert(1)", true),
+            (b"it&apos;s", b"it's", true),
+            (b"&num;&dollar;&percnt;&lpar;&rpar;&ast;&plus;&comma;&period;&sol;&semi;&equals;&quest;&commat;&excl;", b"#$%()*+,./;=?@!", true),
+            (b"&lbrack;&bsol;&rbrack;&lowbar;&grave;&lbrace;&verbar;&rbrace;&Hat;", b"[\\]_`{|}^", true),
+            (b"&lcub;&rcub;&lsqb;&rsqb;&vert;&VerticalLine;&midast;&UnderBar;&DiacriticalGrave;", b"{}[]||*_`", true),
+            (b"&NewLine;&Tab;&shy;&NonBreakingSpace;", b"\n\t\xad\xa0", true),
+            (b"&dollar;&lcub;jndi&colon;ldap&rcub;", b"${jndi:ldap}", true),
+            (b"&caret;&hyphen;&tilde;", b"&caret;&hyphen;&tilde;", false),
+            (b"&ltest;&amped;&gtfoo;", b"&ltest;&amped;&gtfoo;", false),
+            (b"&COLON;&Apos;", b":'", true),
+            (b"&ltest;", b"&ltest;", false),
+            (b"&amped;", b"&amped;", false),
+            (b"&gtfoo;", b"&gtfoo;", false),
+            (b"&unknown;", b"&unknown;", false),
+        ];
+        for (index, &(input, expected, native_changed)) in cases.iter().enumerate() {
+            let plan = [PreparedTransformation::BuiltIn(HtmlEntityDecode)];
+            let mut observed = None;
+            let output =
+                apply_prepared_sequence_observed(input, &plan, None, |_, _, _, _, status| {
+                    observed = status
+                })
+                .unwrap();
+            assert_eq!(output.as_ref(), expected, "original row {}", index + 1);
+            assert_eq!(
+                observed,
+                Some(native_changed),
+                "native status row {}",
+                index + 1
+            );
+        }
+        // The official fixture's ret is 1 for rows 11-14 despite native
+        // v3.0.17 returning false when decoded output length is unchanged.
+    }
+
+    #[test]
     fn multimatch_status_controls_actual_round_emission_and_keeps_outputs() {
         use Transformation::*;
         let transforms = [Lowercase, Lowercase, Length, ParityZero7bit]
