@@ -121,9 +121,19 @@ def re_body_method(method: str) -> bool:
 
 
 def _header_text(value: Any) -> str:
-    """Mirror scalar-to-string decoding for FTW ``map[string]string``."""
+    """Convert only scalars whose spelling survives YAML decoding exactly."""
+    # The pinned FTW decoder normalizes YAML booleans to canonical lowercase
+    # Go bool text; this is the only decoder-independent boolean rendering.
     if isinstance(value, bool):
         return "true" if value else "false"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    # yaml_subset retains the original plain decimal token. Plain int values
+    # from other decoders have already lost lexical information, so fail closed.
+    token = getattr(value, "yaml_token", None)
+    if isinstance(value, int) and isinstance(token, str):
+        return token
     if isinstance(value, (str, int)):
-        return str(value)
-    raise ValueError("header values must be YAML scalars")
+        if isinstance(value, str):
+            return value
+    raise ValueError("header values need an exact supported YAML scalar spelling")

@@ -59,12 +59,36 @@ class EffectiveRequestTests(unittest.TestCase):
                 map_request(source)
 
     def test_yaml_header_scalars_match_ftw_string_schema(self):
-        request = map_request({"headers": {"Content-Length": 0, "X-Enabled": True}})
+        from yaml_subset import loads
+        request = map_request(loads("headers: {Content-Length: 0, X-Enabled: true}"))
         self.assertEqual(request.headers, (("Content-Length", "0"),
                                             ("X-Enabled", "true")))
         for value in (None, [], {}, ("x",), 1.5):
-            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "YAML scalars"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "exact supported"):
                 map_request({"headers": {"X": value}})
+
+    def test_integer_header_uses_retained_yaml_lexeme_and_unknown_int_fails_closed(self):
+        from yaml_subset import loads, YamlInteger
+
+        for spelling in ("0", "7", "-7", "+7"):
+            with self.subTest(spelling=spelling):
+                parsed = loads("headers: {X: " + spelling + "}")
+                value = parsed["headers"]["X"]
+                self.assertIsInstance(value, YamlInteger)
+                self.assertEqual(map_request(parsed).headers, (("X", spelling),))
+        for spelling in ("00", "01", "0x10", "1_000", "null", "~"):
+            with self.subTest(spelling=spelling):
+                parsed = loads("headers: {X: " + spelling + "}")
+                # Unsupported/non-decimal spellings are plain text (or null)
+                # under this bounded YAML subset; no numeric normalization.
+                value = parsed["headers"]["X"]
+                if isinstance(value, str):
+                    self.assertEqual(map_request(parsed).headers, (("X", spelling),))
+                else:
+                    with self.assertRaises(ValueError):
+                        map_request(parsed)
+        with self.assertRaisesRegex(ValueError, "exact supported"):
+            map_request({"headers": {"X": int("7")}})
 
     def test_ftw_generated_headers_are_separate_and_source_attributed(self):
         post = map_request({"method": "POST"})
