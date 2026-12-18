@@ -47,6 +47,13 @@ cargo test -p modsec --test phase1 --locked
 输入散列、运行时版本、动态链接、编译器及附录 A 压缩包散列。这些是作者观测，
 不替代独立关闭结论。另有 `fresh-*` 普通标签、前置完整 msg／logdata、可选内层
 单引号、外层双引号、LF／CRLF 和编译错误变体；扩展证据单独保存，不替换原例。
+扩展运行 **58 个完整输入，58 一致、0 差异**。完整原始结果为 artifact
+`c2c837a0-403f-41d2-9600-78004dd92c95`，SHA-256
+`812b0dd025f9fe1386b95df1d20947352428e692d80fd95d38a702a10ad4c90c`；
+仓库索引为 `evidence/expanded-summary.txt`。包含原诊断夹具，Rust 公开客户端的
+加载条数包含其 ID 71001。独立 Rust 客户端随后仅格式化，无语义变化。发行归档中的
+483 个源码／头文件／扫描器文件与安装源码字节一致，详见
+`evidence/native-source-integrity.json`。
 
 继承 T-2765 的自包含公开客户端，使用未修改的已安装 v3.0.17 及 Rust
 Engine／Transaction API。每个完整配置加载一次，复用规则集依次执行全新

@@ -64,6 +64,14 @@ archive checksum. These are author observations, not independent closure.
 Additional ordinary labels, earlier complete msg/logdata, optional single quote,
 outer quote and LF/CRLF variants plus compiler errors are retained under `fresh-*`;
 expanded raw evidence is separately indexed, never substituted for originals.
+Expanded run: **58 complete inputs, 58 agree, 0 differ**. Complete raw results
+are artifact `c2c837a0-403f-41d2-9600-78004dd92c95`, SHA-256
+`812b0dd025f9fe1386b95df1d20947352428e692d80fd95d38a702a10ad4c90c`;
+`evidence/expanded-summary.txt` is the repository index. This includes the exact
+previous diagnostic fixture; accepted-load count in the public Rust client
+explicitly includes its ID 71001. The standalone Rust client was then formatted
+without semantic changes. 483 release archive source/header/scanner files match
+the installed native source bytes; see `evidence/native-source-integrity.json`.
 
 The inherited public clients from T-2765 use unmodified installed v3.0.17 and
 Rust Engine/Transaction APIs. Full configuration loads once, followed by fresh
