@@ -12,6 +12,26 @@ class YamlSubsetTests(unittest.TestCase):
             "value": {"enabled": None, "nested": [1, {"name": "a,b"}]},
         })
 
+    def test_multiline_flow_collections_fold_lines_and_keep_comments(self) -> None:
+        source = '''stages: [
+  { stage: request,
+    headers: [[X-Fruit, apple], # nested sequence
+              [X-Color, blue]],
+    text: "keep # inside" },
+  { stage: response }
+]
+'''
+        self.assertEqual(loads(source), {
+            "stages": [
+                {"stage": "request", "headers": [["X-Fruit", "apple"], ["X-Color", "blue"]], "text": "keep # inside"},
+                {"stage": "response"},
+            ],
+        })
+
+    def test_rejects_unterminated_multiline_flow_collection(self) -> None:
+        with self.assertRaises(YamlSubsetError):
+            loads("stages: [\n  one\n")
+
     def test_sequence_mapping_continuation_and_comment_only_item(self) -> None:
         self.assertEqual(loads("items:\n  - # note\n    id: 1\n    next:\n      value: yes\n"), {
             "items": [{"id": 1, "next": {"value": "yes"}}],

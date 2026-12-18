@@ -17,9 +17,57 @@ class YamlSubsetError(ValueError):
 
 
 def loads(text: str) -> Any:
-    lines = text.splitlines()
+    # YAML flow collections may span physical lines. Fold their physical
+    # line breaks to whitespace before the indentation parser sees them.
+    # Keep comments out of the folded content (but retain quoted # values).
+    physical = text.splitlines()
+    lines: list[tuple[str, int]] = []
+    pending: str | None = None
+    pending_line = 0
+    flow_depth = 0
+    quote: str | None = None
+    for number, raw in enumerate(physical, 1):
+        segment = raw
+        scan_quote = quote
+        escaped = False
+        cut = len(segment)
+        for i, ch in enumerate(segment):
+            if escaped:
+                escaped = False
+                continue
+            if scan_quote == '"' and ch == "\\":
+                escaped = True
+                continue
+            if scan_quote:
+                if ch == scan_quote:
+                    scan_quote = None
+            elif ch in "'\"":
+                scan_quote = ch
+            elif ch == "#" and (i == 0 or segment[i - 1].isspace()):
+                cut = i
+                break
+            elif ch in "[{":
+                flow_depth += 1
+            elif ch in "]}":
+                flow_depth -= 1
+                if flow_depth < 0:
+                    raise YamlSubsetError(f"line {number}: unexpected flow collection closer")
+        segment = segment[:cut].rstrip()
+        quote = scan_quote
+        if pending is not None:
+            pending += " " + segment.strip()
+            if flow_depth == 0:
+                lines.append((pending, pending_line))
+                pending = None
+                quote = None
+        elif flow_depth:
+            pending, pending_line = segment, number
+        else:
+            lines.append((segment, number))
+    if pending is not None or flow_depth:
+        raise YamlSubsetError(f"line {pending_line}: unterminated flow collection")
     meaningful: list[tuple[int, str, int]] = []
-    for number, raw in enumerate(lines, 1):
+    for raw, number in lines:
         if "\t" in raw[:len(raw) - len(raw.lstrip())]:
             raise YamlSubsetError(f"line {number}: tabs in indentation are unsupported")
         indent = len(raw) - len(raw.lstrip(" "))
