@@ -133,6 +133,15 @@ fn regex_ip_count_matches_native_single_key_resolution() {
 }
 
 #[test]
+fn regex_ip_count_uses_native_caseless_multiline_dotall_flags() {
+    let source = concat!(
+        "SecAction \"id:291880,phase:1,pass,nolog,setvar:IP.fruit=pear\"\n",
+        "SecRule &IP:/FRUIT/ \"@eq 1\" \"id:291882,phase:1,pass,log,msg:caseless\"\n",
+    );
+    assert_eq!(observed(source).iter().map(|m| m.0).collect::<Vec<_>>(), vec![291882]);
+}
+
+#[test]
 fn regex_ip_count_is_zero_even_when_seeded_keys_match() {
     let source = concat!(
         "SecAction \"id:291893,phase:1,pass,nolog,initcol:ip=orchard\"\n",

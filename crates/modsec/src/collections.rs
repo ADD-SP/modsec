@@ -636,7 +636,7 @@ mod global_binding_tests {
 impl CollectionStore {
     /// Count live IP members selected by a native-style composite-key pattern.
     pub(crate) fn count_ip_pattern(&self, pattern: &str) -> Result<usize, CollectionError> {
-        let expression = crate::regex::Regex::new(pattern).ok();
+        let expression = crate::regex::Regex::new_collection_selector(pattern).ok();
         let now = SystemTime::now();
         let values = self
             .values
