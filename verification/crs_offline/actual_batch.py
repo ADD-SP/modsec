@@ -51,6 +51,29 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                 or not all(isinstance(path, str) for path in materialized_paths)
                 or [str(Path(path).resolve()) for path in materialized_paths] != source_paths):
             raise ValueError('host profile materialization order mismatch')
+        resources = receipt.get('ordered_data_resources')
+        if not isinstance(resources, list):
+            raise ValueError('host profile receipt lacks ordered data-resource evidence')
+        for resource in resources:
+            if not isinstance(resource, dict):
+                raise ValueError('host profile data-resource entry is malformed')
+            resource_path, resource_size, resource_digest = (resource.get('path'), resource.get('size'), resource.get('sha256'))
+            if (not isinstance(resource_path, str) or not isinstance(resource_size, int)
+                    or isinstance(resource_size, bool) or not isinstance(resource_digest, str)
+                    or len(resource_digest) != 64
+                    or any(ch not in '0123456789abcdef' for ch in resource_digest)):
+                raise ValueError('host profile data-resource entry is malformed')
+            resource_file = Path(resource_path)
+            if (not resource_file.is_file() or resource_file.stat().st_size != resource_size
+                    or hashlib.sha256(resource_file.read_bytes()).hexdigest() != resource_digest):
+                raise ValueError('host profile data-resource bytes differ from receipt')
+        tree_fingerprint = receipt.get('tree_fingerprint')
+        fingerprint_payload = {'sources': sources, 'resources': resources,
+                               'effective_profile_sha256': effective_sha}
+        computed_fingerprint = hashlib.sha256(json.dumps(
+            fingerprint_payload, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        if tree_fingerprint != computed_fingerprint:
+            raise ValueError('host profile tree fingerprint mismatch')
         receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     raw=manifest.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
     if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
@@ -175,6 +198,8 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'source_identity':
                      {'path':path,'sha256':source_sha,'status':'verified_exact_file_bytes'},
                      'source_provenance':source_provenance,
+                     'producer_source_provenance':(report.get('source_provenance')
+                         if isinstance(report,dict) else None),
                      'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':status,'failure':failure})
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
@@ -183,6 +208,8 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                 (row.get('report',{}).get('observations',[]) if isinstance(row.get('report'),dict) else [])]
     paired_actual=sum(isinstance(s.get('rust'),dict) and isinstance(s.get('native'),dict)
                       for s in stage_rows if isinstance(s,dict))
+    actual_by_side={side:sum(isinstance(s,dict) and isinstance(s.get(side),dict)
+                              for s in stage_rows) for side in ('rust','native')}
     side_assertions={side:{'pass':0,'fail':0,'missing':0} for side in ('rust','native')}
     for stage in stage_rows:
         assertions=stage.get('original_assertions',{}) if isinstance(stage,dict) else {}
@@ -195,13 +222,16 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                     value=predicate.get('result') if isinstance(predicate,dict) else None
                     if value in {'pass','fail'}: side_assertions[side][value]+=1
                     else: side_assertions[side]['missing']+=1
-    accounting={'distinct_actual_paired_executions':paired_actual,
+    accounting={'distinct_actual_executions_by_side':actual_by_side,
+        'distinct_actual_paired_executions':paired_actual,
         'evidence_complete_stages':sum(isinstance(s,dict) and s.get('evidence_complete') is True for s in stage_rows),
         'original_assertions_by_side':side_assertions,
-        'behavioral_agreements':sum(isinstance(s,dict) and s.get('compatibility')=='compatible' for s in stage_rows),
-        'behavioral_disagreements':sum(isinstance(s,dict) and s.get('compatibility')=='disagreement' for s in stage_rows),
+        'behavioral_agreements':sum(isinstance(s,dict) and s.get('observable_results_equal') is True for s in stage_rows),
+        'behavioral_disagreements':sum(isinstance(s,dict) and s.get('observable_results_equal') is False
+                                       and isinstance(s.get('rust'),dict) and isinstance(s.get('native'),dict)
+                                       for s in stage_rows),
         'held_or_incomplete_stages':sum(isinstance(s,dict) and s.get('compatibility')=='held' for s in stage_rows)}
-    return {'schema':'crs-actual-batch/2','status':status,'inventory_sha256':digest,'source_provenance':source_provenance,'accounting':accounting,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'receipt_validated':receipt_digest is not None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
+    return {'schema':'crs-actual-batch/2','status':status,'inventory_sha256':digest,'source_provenance':source_provenance,'accounting':accounting,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'receipt_validated':receipt_digest is not None,'host_tree_fingerprint':tree_fingerprint if receipt_digest is not None else None,'ordered_data_resource_count':len(resources) if receipt_digest is not None else None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
 
 
 def main():

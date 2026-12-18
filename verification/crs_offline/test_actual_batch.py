@@ -10,6 +10,17 @@ class ActualBatchTests(unittest.TestCase):
   self.source=self.d/'local.yaml'; self.source.write_text('fixture: original\n')
   self.source_sha=actual_batch.hashlib.sha256(self.source.read_bytes()).hexdigest()
   self.manifest.write_text(json.dumps({'files':[{'path':'local.yaml','status':'parsed','sha256':self.source_sha,'tests':[{'ordinal':0,'test_id':'benign','identity':{'path':'local.yaml','ordinal':0,'sha256':self.source_sha},'stages':[{},{}]}]}]}))
+ def write_host_receipt(self, path):
+  digest=actual_batch.hashlib.sha256(self.profile.read_bytes()).hexdigest()
+  source={'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}
+  receipt={'status':'materialized','effective_profile_path':str(self.profile.resolve()),
+   'effective_profile_sha256':digest,'ordered_configuration_sources':[source],
+   'ordered_data_resources':[],
+   'materialization_receipt':{'status':'materialized','paths':[str(self.profile.resolve())],'errors':[]}}
+  receipt['tree_fingerprint']=actual_batch.hashlib.sha256(json.dumps(
+   {'sources':receipt['ordered_configuration_sources'],'resources':[],
+    'effective_profile_sha256':digest},sort_keys=True,separators=(',',':')).encode()).hexdigest()
+  path.write_text(json.dumps(receipt))
  def tearDown(self): self.tmp.cleanup()
  def test_positive_complete_kat_and_benign_stage(self):
   def observed(compatibility, stage):
@@ -22,7 +33,7 @@ class ActualBatchTests(unittest.TestCase):
     'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':stage},
     'rust':{'phase_returns':[0]*6,'stored_messages':rust_rows},
     'native':{'phase_returns':[0]*6,'stored_messages':native_rows},
-    'engine_stage_file_profile':{'status':'observed','stored_log_ids':{stage:ids}},
+    'engine_stage_file_profile':{'status':'observed','stored_log_ids':ids},
     'paired_stored_ids_equal':equal,'observable_results_equal':equal,'holds':[],
     'original_assertions':{side:{'predicates':[{'predicate':'log.expect_id','result':result}],
       'outcome':'fail' if result=='fail' else 'pass'}
@@ -107,11 +118,8 @@ class ActualBatchTests(unittest.TestCase):
  def test_verified_receipt_binds_profile_bytes_and_ordered_reads(self):
   import hashlib
   receipt=self.d/'host.json'
+  self.write_host_receipt(receipt)
   digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
-  receipt.write_text(json.dumps({'status':'materialized','effective_profile_path':str(self.profile.resolve()),
-   'effective_profile_sha256':digest,'ordered_configuration_sources':[
-   {'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}],
-   'materialization_receipt':{'status':'materialized','paths':[str(self.profile.resolve())],'errors':[]}}))
   with patch.object(actual_batch.subprocess,'run',side_effect=OSError('not invoked for empty selection')):
    result=actual_batch.run_batch(self.manifest,self.d,[],self.d/'receipt',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
   self.assertTrue(result['profile']['receipt_validated'])
@@ -124,9 +132,9 @@ class ActualBatchTests(unittest.TestCase):
   import hashlib
   digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
   receipt=self.d/'host.json'
-  receipt.write_text(json.dumps({'status':'materialized','ordered_configuration_sources':[
-   {'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}],
-   'materialization_receipt':{'status':'materialized','paths':[str(self.profile.resolve())],'errors':[]}}))
+  self.write_host_receipt(receipt)
+  record=json.loads(receipt.read_text()); record.pop('effective_profile_path'); record.pop('effective_profile_sha256')
+  receipt.write_text(json.dumps(record))
   with self.assertRaisesRegex(ValueError,'effective profile'):
    actual_batch.run_batch(self.manifest,self.d,[],self.d/'reject',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
  def test_malformed_source_receipt_entries_fail_as_validation_errors(self):
@@ -134,21 +142,16 @@ class ActualBatchTests(unittest.TestCase):
   digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
   receipt=self.d/'malformed.json'
   for source in [None, {'path': str(self.profile), 'size': 'bad', 'sha256': digest}]:
-   receipt.write_text(json.dumps({'status':'materialized',
-    'effective_profile_path':str(self.profile.resolve()),
-    'effective_profile_sha256':digest,
-    'ordered_configuration_sources':[source],
-    'materialization_receipt':{'status':'materialized','paths':[str(self.profile.resolve())],'errors':[]}}))
+   self.write_host_receipt(receipt)
+   record=json.loads(receipt.read_text()); record['ordered_configuration_sources']=[source]
+   receipt.write_text(json.dumps(record))
    with self.subTest(source=source), self.assertRaisesRegex(ValueError,'source entry is malformed'):
     actual_batch.run_batch(self.manifest,self.d,[],self.d/'malformed',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
  def test_nonempty_batch_passes_receipted_profile_to_pair_runner(self):
   import hashlib
   digest=hashlib.sha256(self.profile.read_bytes()).hexdigest()
   receipt=self.d/'host.json'
-  receipt.write_text(json.dumps({'status':'materialized','effective_profile_path':str(self.profile.resolve()),
-   'effective_profile_sha256':digest,'ordered_configuration_sources':[
-   {'path':str(self.profile.resolve()),'size':len(self.profile.read_bytes()),'sha256':digest}],
-   'materialization_receipt':{'status':'materialized','paths':[str(self.profile.resolve())],'errors':[]}}))
+  self.write_host_receipt(receipt)
   seen=[]
   def invoke(cmd,**kw):
    seen.extend(cmd)
@@ -158,4 +161,22 @@ class ActualBatchTests(unittest.TestCase):
   self.assertEqual(result['status'],'incomplete')
   self.assertEqual(seen[seen.index('--profile')+1],str(self.profile))
   self.assertEqual(result['profile']['sha256'],digest)
+ def test_host_tree_fingerprint_is_required_and_data_resource_bytes_are_bound(self):
+  import hashlib
+  resource=self.d/'resource.data'; resource.write_bytes(b'known local bytes')
+  receipt=self.d/'host.json'; self.write_host_receipt(receipt)
+  record=json.loads(receipt.read_text())
+  record['ordered_data_resources']=[{'path':str(resource),'size':resource.stat().st_size,
+   'sha256':hashlib.sha256(resource.read_bytes()).hexdigest()}]
+  record['tree_fingerprint']=hashlib.sha256(json.dumps({'sources':record['ordered_configuration_sources'],
+   'resources':record['ordered_data_resources'],'effective_profile_sha256':record['effective_profile_sha256']},
+   sort_keys=True,separators=(',',':')).encode()).hexdigest()
+  receipt.write_text(json.dumps(record))
+  result=actual_batch.run_batch(self.manifest,self.d,[],self.d/'resource',Path('r'),Path('n'),Path('s'),
+   self.profile,host_receipt=receipt)
+  self.assertEqual(result['profile']['ordered_data_resource_count'],1)
+  resource.write_bytes(b'tampered')
+  with self.assertRaisesRegex(ValueError,'data-resource bytes'):
+   actual_batch.run_batch(self.manifest,self.d,[],self.d/'tampered-resource',Path('r'),Path('n'),
+    Path('s'),self.profile,host_receipt=receipt)
 if __name__=='__main__': unittest.main()
