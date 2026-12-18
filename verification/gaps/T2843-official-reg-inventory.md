@@ -25,3 +25,10 @@ or reference-expectation-deviation claim follows from native predicates passing.
 Follow-up: equivalent public observation mapping and per-root reproduction; local
 resource strategy must not replace original remote inputs or send external traffic.
 Only independently reviewed/reexecuted faithful evidence can close these limits.
+
+T2856 adds a bounded follow-up on main `76eb179f4bd72b3ab0df65c68835918d9baace9c`:
+see [per-root follow-up](T2856-reg-incomplete-followup.md). All 36 IDs remain
+indexed; 16 benign originals have new pairs, 20 are not reexecuted. Missing named
+UTC data explained eight old jail errors; eight typed production errors remain.
+The historical 36 count is not silently rewritten, and full host fidelity and
+four external-resource holds are not closed.

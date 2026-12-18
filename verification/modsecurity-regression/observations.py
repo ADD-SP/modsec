@@ -119,7 +119,51 @@ def compare_host_channels(native, rust):
                 'body': 'held' if not n[0] or not r[0] else 'same' if n[0] == r[0] else 'different',
                 'headers': 'held' if not n[0] or not r[0] else 'same' if n[1] == r[1] else 'different',
             }
-    result['audit'] = {'outcome': 'held', 'reason': 'native actual file versus Rust public serializer with synthetic context; no semantic normalization implemented', 'raw_equal': native.get('audit') == rust.get('audit')}
+    result['audit'] = {'outcome': 'held', 'reason': 'native actual file versus Rust public serializer with synthetic context; no semantic normalization implemented', 'raw_equal': None if native.get('audit') is None or rust.get('audit') is None else native['audit'] == rust['audit']}
     result['server_error'] = {'outcome': 'held', 'reason': 'native rendered callbacks/intervention logs retained; Rust structured deliveries retained, no equivalent server renderer'}
-    result['metadata_and_collections'] = {'outcome': 'held', 'reason': 'Rust full metadata/TX assignments retained; no equivalent native full projection implemented'}
+    # Presence is distinct from an empty stream. Preserve real serializer errors
+    # and host deliveries without manufacturing reference-rendered log bytes.
+    result['audit']['available'] = {side: actual.get('audit') is not None
+                                    for side, actual in (('native', native), ('rust', rust))}
+    result['audit']['rust_serializer_errors'] = [f[1:] for f in rust['public_host_observations'] if f[:1] == ['audit_error']]
+    result['server_error']['available'] = {side: actual.get('error') is not None
+                                           for side, actual in (('native', native), ('rust', rust))}
+    result['server_error']['rust_structured_deliveries'] = [f[1:] for f in rust['public_host_observations'] if f[:1] == ['log_delivery']]
+
+    result['message_metadata'] = {}
+    for phase in phases:
+        sides = []
+        for actual in (native, rust):
+            frames = actual['public_host_observations']
+            present = ['metadata_snapshot', phase] in frames
+            rows = [f[2:] for f in frames if f[:2] == ['message_metadata', phase]]
+            if any(len(row) != 6 for row in rows):
+                raise ValueError('message_metadata_frame')
+            sides.append((present, rows))
+        (np, nr), (rp, rr) = sides
+        result['message_metadata'][phase] = 'held' if not np or not rp else 'same' if nr == rr else 'different'
+    result['metadata_and_collections'] = {'outcome': 'held', 'reason': 'bounded retained message fields compared separately; TX assignment events retained on Rust only; persistent stores, capture provenance and expiration timing are not equivalent projections'}
     return result
+
+
+def execution_evidence(actual):
+    """Separate an observed API error return from unobserved later phases.
+
+    This describes evidence coverage, not the original assertions or behavior
+    compatibility. Old Display-only records cannot establish typed rejection.
+    """
+    if actual.get('kind') == 'load_rejection':
+        return dict(termination='load_rejection_observed', continuation='not_applicable')
+    if actual.get('kind') in ('execution', 'acceptance', 'rejection'):
+        return dict(termination='all_phases_observed', continuation='observed')
+    if actual.get('kind') == 'stage_execution_error':
+        error = actual.get('error_observation', {})
+        typed = error.get('origin') == 'engine_phase' and bool(error.get('type'))
+        host = error.get('origin') == 'host_attachment'
+        return dict(termination='typed_engine_error_observed' if typed else
+                    'host_attachment_error_observed' if host else 'untyped_error_recorded',
+                    attempted=actual.get('attempted'),
+                    completed=actual.get('completed', []),
+                    continuation='unobserved', skipped=actual.get('skipped', []),
+                    error=error or None)
+    return dict(termination='unobserved', continuation='unobserved')
