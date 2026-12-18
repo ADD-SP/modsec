@@ -4022,23 +4022,14 @@ pub(super) fn request_headers(
                             let member = selector.strip_prefix("IP:").unwrap_or("");
                             if member.starts_with('/') && member.ends_with('/') && member.len() >= 2
                             {
-                                let pattern = &member[1..member.len() - 1];
-                                let regex = crate::regex::Regex::new(pattern)
-                                    .map_err(TransactionError::Regex)?;
-                                collections
-                                    .ip_members(ip_collection_key.as_deref().unwrap_or(""))
-                                    .map_err(StateError::from)?
-                                    .iter()
-                                    .try_fold(0usize, |count, name| {
-                                        Ok::<_, TransactionError>(
-                                            count
-                                                + usize::from(
-                                                    regex
-                                                        .is_match(name.as_bytes())
-                                                        .map_err(TransactionError::Regex)?,
-                                                ),
-                                        )
-                                    })?
+                                // v3.0.17's count path resolves the selector as a
+                                // single collection key; it does not invoke the
+                                // regex-aware multi-value resolver used by ordinary
+                                // IP targets. Consequently a regex selector has no
+                                // countable member, even when its pattern matches
+                                // stored keys. Keep regex compilation/loading rules
+                                // intact, but mirror that observable count result.
+                                0
                             } else {
                                 usize::from(
                                     collections
