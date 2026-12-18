@@ -240,13 +240,16 @@ fn multipart_host_metadata_does_not_bypass_disabled_or_failed_processing() {
                 Some(b"file=first.txt".as_slice())
             );
         } else {
-            // The typed malformed-body return is tracked independently in
-            // MULTIPART-TYPED-ERROR-001; failure must not publish host labels.
-            assert!(matches!(
-                result,
-                Err(modsec::TransactionError::RequestBodyProcessing(_))
-            ));
-            assert_eq!(tx.messages().len(), 1);
+            // #1275 completes enabled malformed multipart processing with
+            // empty collections. An unfinished part must not publish host labels.
+            assert_eq!(result.unwrap(), Outcome::Continue);
+            assert!(!tx.request_body_error());
+            assert_eq!(tx.request_body_processor_error(), None);
+            assert!(tx.request_body_error_message().is_none());
+            assert_eq!(tx.messages().len(), 2);
+            assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), 3);
+            assert_eq!(tx.message_logdata_bytes(2), Some(b"file=".as_slice()));
         }
     }
 }

@@ -43,3 +43,12 @@ superseded typed failure. Permanent shared-harness regression covers 1, 10,000,
 and 10,001 inert in-memory parts, later size/name/filename reads, repeated body
 processing, and a malformed disabled-body control. This is integration and
 retention evidence, not new native equivalence or independent confirmation.
+
+The broader affected run `job-0000000000004747` at `0068e623` passed lib
+(321), multipart request fields (13), section 2.1 (1), fmt and all-target Clippy,
+but failed the preexisting host-metadata malformed control (53 passed / 1
+failed in request-body contracts). Its typed-error expectation predates #1275.
+The control now explicitly asserts enabled malformed completion, empty FILES
+through phase 3, absent processor status and no host-label publication, following
+the current enabled caller policy. This update does not claim native status
+parity and does not change production behavior. A targeted rerun passed (1).
