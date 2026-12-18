@@ -27,6 +27,15 @@ pub(crate) enum StorageKey {
 }
 type CollectionValues = HashMap<StorageKey, Entry>;
 
+fn legacy_storage_key(collection: Collection, key: &str) -> StorageKey {
+    let key = if collection == Collection::Ip {
+        key.to_ascii_lowercase()
+    } else {
+        key.to_owned()
+    };
+    StorageKey::Legacy(collection, key)
+}
+
 /// Collection names supported by the persistent collection component.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Collection {
@@ -883,7 +892,7 @@ impl CollectionStore {
             .map_err(|_| CollectionError::LockPoisoned)
             .map(|values| {
                 values
-                    .get(&StorageKey::Legacy(collection, key.to_owned()))
+                    .get(&legacy_storage_key(collection, key))
                     .filter(|entry| !entry.expires_at.is_some_and(|d| SystemTime::now() >= d))
                     .and_then(|entry| entry.value.clone())
             })
@@ -899,7 +908,7 @@ impl CollectionStore {
         self.values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?
-            .entry(StorageKey::Legacy(collection, key.into()))
+            .entry(legacy_storage_key(collection, &key.into()))
             .or_insert_with(|| Entry {
                 value: Some(value.into()),
                 expires_at: None,
@@ -918,7 +927,7 @@ impl CollectionStore {
             .values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
-        if let Some(previous) = values.get_mut(&StorageKey::Legacy(collection, key.to_owned())) {
+        if let Some(previous) = values.get_mut(&legacy_storage_key(collection, key)) {
             previous.value = Some(value.into());
             Ok(true)
         } else {
@@ -937,7 +946,7 @@ impl CollectionStore {
             .values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
-        let id = StorageKey::Legacy(collection, key.into());
+        let id = legacy_storage_key(collection, &key.into());
         if let Some(entry) = values.get_mut(&id) {
             entry.value = Some(value.into());
         } else {
@@ -965,7 +974,7 @@ impl CollectionStore {
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
         values
-            .entry(StorageKey::Legacy(collection, key.into()))
+            .entry(legacy_storage_key(collection, &key.into()))
             .or_insert(Entry {
                 value: None,
                 expires_at: None,
@@ -999,7 +1008,7 @@ impl CollectionStore {
             .values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
-        let id = StorageKey::Legacy(collection, key.to_owned());
+        let id = legacy_storage_key(collection, key);
         let expired = values
             .get(&id)
             .is_some_and(|e| e.expires_at.is_some_and(|d| now >= d));
@@ -1021,7 +1030,7 @@ impl CollectionStore {
             .map_err(|_| CollectionError::LockPoisoned)
             .map(|mut values| {
                 values
-                    .remove(&StorageKey::Legacy(collection, key.to_owned()))
+                    .remove(&legacy_storage_key(collection, key))
                     .and_then(|entry| entry.value)
             })
     }
@@ -1030,6 +1039,33 @@ impl CollectionStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ip_storage_identity_ascii_folds_the_complete_key() {
+        let store = CollectionStore::default();
+        store
+            .store(Collection::Ip, "Fruit::Orchard::Pear", b"first".as_slice())
+            .unwrap();
+        assert_eq!(
+            store.get(Collection::Ip, "fruit::orchard::pear").unwrap(),
+            Some(b"first".to_vec())
+        );
+        store
+            .store_or_update(
+                Collection::Ip,
+                "FRUIT::ORCHARD::PEAR",
+                b"updated".as_slice(),
+            )
+            .unwrap();
+        assert_eq!(
+            store.get(Collection::Ip, "Fruit::Orchard::Pear").unwrap(),
+            Some(b"updated".to_vec())
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "fruit::orchard::plum").unwrap(),
+            None
+        );
+    }
 
     #[test]
     fn global_binding_reads_creates_updates_and_deletes_exact_variables_across_transactions() {
