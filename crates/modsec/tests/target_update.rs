@@ -12,6 +12,8 @@ mod outer_quoted_targets;
 mod query_tx_append;
 #[path = "target_update_group/target_exclusions.rs"]
 mod target_exclusions;
+#[path = "target_update_group/tagged_detector_route.rs"]
+mod tagged_detector_route;
 
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
