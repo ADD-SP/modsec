@@ -60,6 +60,18 @@ class RustOutcomeKatTests(unittest.TestCase):
         self.assertEqual(a["stages"][0]["status"], b["stages"][0]["status"])
         self.assertNotEqual(a["stages"][0]["path_utf8_hex"], b["stages"][0]["path_utf8_hex"])
 
+    def test_general_redirect_data_is_not_a_fixture_path_allowlist(self):
+        tail = "|request_body=continue|response_headers=continue|response_body=continue|logging=continue"
+        for path in ("https://example.invalid/pear", "//example.invalid/pear", "pear/plum", ""):
+            with self.subTest(path=path):
+                raw = "accepted=true;stages=request_headers=redirect(status=302;rule_id=41;path_hex=" + path.encode().hex() + ")" + tail
+                parsed = MODULE.parse_observation(raw)
+                self.assertEqual(parsed["kind"], "acceptance")
+                self.assertEqual(bytes.fromhex(parsed["stages"][0]["path_utf8_hex"]), path.encode())
+        for invalid in ("0", "zz"):
+            raw = "accepted=true;stages=request_headers=redirect(status=302;rule_id=41;path_hex=" + invalid + ")" + tail
+            self.assertEqual(MODULE.parse_observation(raw)["kind"], "diagnostic")
+
     def test_missing_stage_is_not_continue_and_continue_has_no_status(self):
         partial = MODULE.parse_observation("accepted=true;stages=request_headers=continue")
         full = MODULE.parse_observation("accepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue")
