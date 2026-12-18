@@ -28,7 +28,11 @@ pub(crate) enum StorageKey {
 type CollectionValues = HashMap<StorageKey, Entry>;
 
 fn legacy_storage_key(collection: Collection, key: &str) -> StorageKey {
-    let key = if collection == Collection::Ip { key.to_ascii_lowercase() } else { key.to_owned() };
+    let key = if collection == Collection::Ip {
+        key.to_ascii_lowercase()
+    } else {
+        key.to_owned()
+    };
     StorageKey::Legacy(collection, key)
 }
 
@@ -1039,11 +1043,28 @@ mod tests {
     #[test]
     fn ip_storage_identity_ascii_folds_the_complete_key() {
         let store = CollectionStore::default();
-        store.store(Collection::Ip, "Fruit::Orchard::Pear", b"first".as_slice()).unwrap();
-        assert_eq!(store.get(Collection::Ip, "fruit::orchard::pear").unwrap(), Some(b"first".to_vec()));
-        store.store_or_update(Collection::Ip, "FRUIT::ORCHARD::PEAR", b"updated".as_slice()).unwrap();
-        assert_eq!(store.get(Collection::Ip, "Fruit::Orchard::Pear").unwrap(), Some(b"updated".to_vec()));
-        assert_eq!(store.get(Collection::Ip, "fruit::orchard::plum").unwrap(), None);
+        store
+            .store(Collection::Ip, "Fruit::Orchard::Pear", b"first".as_slice())
+            .unwrap();
+        assert_eq!(
+            store.get(Collection::Ip, "fruit::orchard::pear").unwrap(),
+            Some(b"first".to_vec())
+        );
+        store
+            .store_or_update(
+                Collection::Ip,
+                "FRUIT::ORCHARD::PEAR",
+                b"updated".as_slice(),
+            )
+            .unwrap();
+        assert_eq!(
+            store.get(Collection::Ip, "Fruit::Orchard::Pear").unwrap(),
+            Some(b"updated".to_vec())
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "fruit::orchard::plum").unwrap(),
+            None
+        );
     }
 
     #[test]
