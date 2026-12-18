@@ -723,12 +723,13 @@ impl TransactionState {
                 let member = std::str::from_utf8(member)
                     .map_err(|_| StateError::InvalidMacro("non-UTF-8 IP member".to_owned()))?;
                 let key = format!("{}:{}", ip_key.unwrap_or(""), member.to_ascii_lowercase());
-                if let Some(value) = collections
+                // The caller supplies one original runtime-string token. Its
+                // collection value is data, not another expansion template.
+                // In particular, stored `%{...}` bytes must survive readback.
+                return Ok(collections
                     .get(crate::collections::Collection::Ip, &key)
                     .map_err(StateError::from)?
-                {
-                    staged.extend_from_slice(&value);
-                }
+                    .unwrap_or_default());
             } else if let Some(member) = selector
                 .get(..9)
                 .filter(|prefix| {
@@ -764,9 +765,9 @@ impl TransactionState {
                         .get_unbound_resource(&member)
                         .map_err(StateError::from)?,
                 };
-                if let Some(value) = value {
-                    staged.extend_from_slice(&value);
-                }
+                // As with IP, preserve stored bytes instead of feeding them
+                // back into the generic macro parser below.
+                return Ok(value.unwrap_or_default());
             } else {
                 staged.extend_from_slice(&rest[start..start + 2 + end + 1]);
             }
@@ -2728,6 +2729,21 @@ mod tests {
             )
         };
         assert_eq!(expand(b"%{RESOURCE:plum}").unwrap(), b"");
+        let resources = crate::collections::ResourceCollection::from_store(collections.clone());
+        for value in [
+            b"%{REQUEST_METHOD}".as_slice(),
+            b"%{UNKNOWN}",
+            b"%{",
+            b"\xff\0",
+        ] {
+            resources.bind("fruit").unwrap().set("plum", value).unwrap();
+            let mut expected = value.to_vec();
+            expected.extend_from_slice(b"/GET");
+            assert_eq!(
+                expand(b"%{RESOURCE:plum}/%{REQUEST_METHOD}").unwrap(),
+                expected
+            );
+        }
         assert_eq!(expand(b"%{REQUEST_METHOD}").unwrap(), b"GET");
         assert!(matches!(
             expand(b"%{RESOURCE:bad-name}"),
