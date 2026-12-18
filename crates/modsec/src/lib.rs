@@ -6968,7 +6968,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
-                        section.response_protocol,
+                        if native_f_protocol {
+                            self.protocol()
+                        } else {
+                            section.response_protocol
+                        },
                         section.response_status,
                         section.response_headers,
                     ) else {
@@ -7059,7 +7063,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 boundary: context.boundary,
                 timestamp: &iso_timestamp,
             },
-            false,
+            true,
             true,
         )?;
         let Some(_validated_legacy_projection) = base else {
@@ -7218,7 +7222,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
-                        section.response_protocol,
+                        self.protocol(),
                         section.response_status,
                         section.response_headers,
                     ) else {

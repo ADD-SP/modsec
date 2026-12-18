@@ -49,7 +49,6 @@ fn serial_records_header_denial_without_resuming_rules_or_inventing_host_facts()
     let mut tx = rules.transaction(request());
     tx.process_request_headers().unwrap();
     tx.attach_response_status(418).unwrap();
-    tx.attach_response_protocol(b"HTTP/1.1").unwrap();
     tx.attach_response_headers(&headers).unwrap();
     tx.process_response_headers().unwrap();
     tx.process_logging().unwrap();
