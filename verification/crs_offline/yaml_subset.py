@@ -31,6 +31,9 @@ def loads(text: str) -> Any:
         scan_quote = quote
         escaped = False
         cut = len(segment)
+        # Outside an already-open collection, delimiters in a plain scalar
+        # (for example the Shellshock header value `() {`) are just text.
+        flow_candidate = bool(re.match(r"^\s*(?:[-?]\s+)?[^:#]*:\s*[\[{]", segment)) or bool(re.match(r"^\s*[-?]\s*[\[{]", segment))
         for i, ch in enumerate(segment):
             if escaped:
                 escaped = False
@@ -46,12 +49,10 @@ def loads(text: str) -> Any:
             elif ch == "#" and (i == 0 or segment[i - 1].isspace()):
                 cut = i
                 break
-            elif ch in "[{":
+            elif ch in "[{" and (flow_depth > 0 or flow_candidate):
                 flow_depth += 1
-            elif ch in "]}":
+            elif ch in "]}" and flow_depth > 0:
                 flow_depth -= 1
-                if flow_depth < 0:
-                    raise YamlSubsetError(f"line {number}: unexpected flow collection closer")
         segment = segment[:cut].rstrip()
         quote = scan_quote
         if pending is not None:
