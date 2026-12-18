@@ -126,3 +126,15 @@ fn enumeration_and_macro_readback_use_scoped_members() {
         Some(b"one".to_vec())
     );
 }
+
+#[test]
+fn ip_regex_value_selector_tests_every_matching_member() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecWebAppId citrus\n",
+        "SecAction \"id:281040,phase:1,pass,nolog,initcol:ip=k\"\n",
+        "SecAction \"id:281041,phase:1,pass,nolog,setvar:IP.apple=pear,setvar:IP.apricot=apple\"\n",
+        "SecRule IP:/^ap/ \"@streq apple\" \"id:281042,phase:1,pass,log,logdata:'%{MATCHED_VAR}'\"\n",
+        "SecRule IP:/^ap/ \"@streq absent\" \"id:281043,phase:1,pass,log,logdata:unexpected\"\n",
+    )).unwrap();
+    assert_eq!(transaction(&rules, "GET"), vec!["apple"]);
+}

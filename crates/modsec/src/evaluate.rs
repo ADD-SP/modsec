@@ -4510,76 +4510,96 @@ pub(super) fn request_headers(
                         };
                         // An unbound IP collection uses the native empty-key namespace.
                         let key = ip_collection_key.as_deref().unwrap_or("");
-                        let selected_name = if let Some(regex) = selector {
+                        let selected_names = if let Some(regex) = selector {
                             collections
                                 .ip_members(key)
                                 .map_err(StateError::from)?
                                 .into_iter()
-                                .find(|candidate| {
-                                    regex.is_match(candidate.as_bytes()).unwrap_or(false)
+                                .filter_map(|candidate| {
+                                    regex
+                                        .is_match(candidate.as_bytes())
+                                        .ok()
+                                        .filter(|matched| *matched)
+                                        .map(|_| candidate)
                                 })
+                                .collect::<Vec<_>>()
                         } else {
-                            None
+                            vec![name.clone()]
                         };
-                        let member = selected_name.as_deref().unwrap_or(name);
-                        let value = collections
-                            .get(
-                                Collection::Ip,
-                                &crate::collections::ip_storage_key(key, member),
-                            )
-                            .map_err(StateError::from)?;
-                        let matched = match value.as_deref() {
-                            None => false,
-                            Some(value) => match operator {
-                                MethodOperator::Custom(op) => op
-                                    .evaluate(value, &rhs)
-                                    .map_err(crate::TransactionError::Operator)?,
-                                MethodOperator::UnconditionalMatch => {
-                                    crate::operators::unconditional_match()
-                                }
-                                MethodOperator::NoMatch => crate::operators::no_match(),
-                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
-                                MethodOperator::String(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Phrase(matcher) => matcher.is_match(value),
-                                MethodOperator::ValidateByteRange(range) => range.matches(value),
-                                MethodOperator::ValidateUrlEncoding => {
-                                    crate::validation::invalid_url_encoding(value)
-                                }
-                                MethodOperator::ValidateUtf8Encoding => {
-                                    crate::validation::invalid_utf8_encoding(value)
-                                }
-                                MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
-                                MethodOperator::DetectSqli => crate::detector::detect_sqli(value)?,
-                                MethodOperator::DetectXss => crate::detector::detect_xss(value)?,
-                                MethodOperator::Regex { regex, .. } => match_regex_operand(
-                                    operator,
-                                    regex,
-                                    parameter.as_bytes(),
-                                    parameter.as_bytes(),
-                                    value,
-                                    &mut *state,
-                                    member_capture,
-                                )?
-                                .is_some(),
-                            },
-                        };
-                        let yes = if matches!(
-                            operator,
-                            MethodOperator::UnconditionalMatch
-                                | MethodOperator::NoMatch
-                                | MethodOperator::GeoLookup
-                        ) && value.is_none()
-                        {
-                            false
-                        } else {
-                            crate::operators::negate(matched, *negated)
-                        };
+                        let mut any_matched = false;
+                        let mut matched_value = None;
+                        for member in selected_names {
+                            let value = collections
+                                .get(
+                                    Collection::Ip,
+                                    &crate::collections::ip_storage_key(key, &member),
+                                )
+                                .map_err(StateError::from)?;
+                            let matched = match value.as_deref() {
+                                None => false,
+                                Some(value) => match operator {
+                                    MethodOperator::Custom(op) => op
+                                        .evaluate(value, &rhs)
+                                        .map_err(crate::TransactionError::Operator)?,
+                                    MethodOperator::UnconditionalMatch => {
+                                        crate::operators::unconditional_match()
+                                    }
+                                    MethodOperator::NoMatch => crate::operators::no_match(),
+                                    MethodOperator::GeoLookup => state.lookup_geo(value)?,
+                                    MethodOperator::String(op) => op.evaluate(value, &rhs),
+                                    MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(value),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(value)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(value)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(value)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(value)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(value)?
+                                    }
+                                    MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                        operator,
+                                        regex,
+                                        parameter.as_bytes(),
+                                        parameter.as_bytes(),
+                                        value,
+                                        &mut *state,
+                                        member_capture,
+                                    )?
+                                    .is_some(),
+                                },
+                            };
+                            let yes = if matches!(
+                                operator,
+                                MethodOperator::UnconditionalMatch
+                                    | MethodOperator::NoMatch
+                                    | MethodOperator::GeoLookup
+                            ) && value.is_none()
+                            {
+                                false
+                            } else {
+                                crate::operators::negate(matched, *negated)
+                            };
+                            if yes {
+                                any_matched = true;
+                                matched_value = value;
+                                break;
+                            }
+                        }
+                        let yes = any_matched;
                         (
                             yes,
                             yes.then(|| {
                                 (
-                                    value.unwrap_or_default().to_vec(),
+                                    matched_value.unwrap_or_default().to_vec(),
                                     format!("IP:{name}").into_bytes(),
                                 )
                             }),
