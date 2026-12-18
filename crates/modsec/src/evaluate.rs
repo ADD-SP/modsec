@@ -965,6 +965,23 @@ fn ordinary_bare_combined_values(condition: &RuleCondition) -> bool {
         && custom_exclusions.iter().all(Vec::is_empty))
 }
 
+// Literal combined arguments traverse successful physical occurrences in reverse
+// for ordinary TX effects, including query/body collisions. Keep the physical
+// vector intact for occurrence metadata and capture provenance.
+fn ordinary_literal_combined_values(condition: &RuleCondition) -> bool {
+    matches!(condition, RuleCondition::RequestVariables {
+        selectors, negated: false, updated_target_indices, custom_variables,
+        custom_exclusions, operator, ..
+    } if selectors.len() == 1
+        && selectors[0].split_once(':').is_some_and(|(family, key)|
+            family.eq_ignore_ascii_case("ARGS") && !key.is_empty()
+                && !key.starts_with('/') && !key.ends_with('/'))
+        && !matches!(operator, MethodOperator::Regex { negated: true, .. })
+        && updated_target_indices.is_empty()
+        && custom_variables.iter().all(Option::is_none)
+        && custom_exclusions.iter().all(Vec::is_empty))
+}
+
 fn ordinary_query_effect_selector(selector: &str) -> bool {
     selector.split_once(':').is_some_and(|(family, key)| {
         ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
@@ -1115,7 +1132,13 @@ pub(super) fn request_headers(
         let mut query_round_captures = Vec::new();
         let mut tx_selector_effect_order = Vec::new();
         let mut tx_selector_plural_contexts = Vec::new();
-        let mut ordinary_query_capture_replay = false;
+        let literal_combined_values =
+            !is_chain && !rule.multi_match && ordinary_literal_combined_values(&rule.condition);
+        let mut ordinary_query_capture_replay = literal_combined_values
+            && rule
+                .actions
+                .iter()
+                .any(|action| matches!(action, RuleAction::Capture));
         let mut argument_count_update_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_pattern_argument_effects = false;
@@ -2483,6 +2506,7 @@ pub(super) fn request_headers(
                                                     || argument_value_pattern_effects
                                                     || standalone_form_values
                                                     || standalone_combined_values
+                                                    || literal_combined_values
                                                     || chain_member
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
@@ -2618,7 +2642,7 @@ pub(super) fn request_headers(
                                                     });
                                                 [family.as_bytes(), b":", key].concat()
                                             }
-                                            Some(key) if standalone_combined_values => {
+                                            Some(key) if standalone_combined_values || literal_combined_values => {
                                                 [b"ARGS:", key].concat()
                                             }
                                             Some(key)
@@ -5141,6 +5165,8 @@ pub(super) fn request_headers(
                     updated_argument_context_indices
                         .last()
                         .and_then(|index| query_round_captures.get(*index))
+                } else if literal_combined_values {
+                    query_round_captures.first()
                 } else if ordinary_combined_query_capture_replay {
                     // Combined values keep physical provenance in this vector.
                     // Select the grouped winner without reordering snapshots;
@@ -5417,21 +5443,9 @@ pub(super) fn request_headers(
                                 })
                             })
                     );
-                // A literal combined query lookup traverses duplicate occurrences
-                // in reverse for ordinary TX actions. Do not reverse matched_values:
-                // singular context, references and occurrence metadata have their
-                // own projections. Patterns and bare collections are distinct.
-                let reverse_literal_combined_query_effects = !rule.multi_match
-                    && !has_target_updates
-                    && phase == 1
-                    && request.form_arguments().is_none()
-                    && matches!(
-                        &rule.condition,
-                        RuleCondition::RequestVariables { selectors, negated: false, .. }
-                            if selectors.len() == 1 && selectors[0].split_once(':')
-                                .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS")
-                                    && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))
-                    );
+                // Capture snapshots and contexts remain in physical order; reverse
+                // only the ordinary action schedule, across query and parsed body.
+                let reverse_literal_combined_query_effects = literal_combined_values;
                 let combined_value_effects = !is_chain
                     && !rule.multi_match
                     && ordinary_bare_combined_values(&rule.condition);
@@ -5449,6 +5463,7 @@ pub(super) fn request_headers(
                         || ordinary_pattern_argument_effects
                         || form_value_effects
                         || combined_value_effects
+                        || reverse_literal_combined_query_effects
                         || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }

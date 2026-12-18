@@ -28,3 +28,6 @@ mod aggregate_args_retained;
 
 #[path = "../arguments/bare_argument_context.rs"]
 mod bare_argument_context;
+
+#[path = "../arguments/selected_combined.rs"]
+mod selected_combined;
