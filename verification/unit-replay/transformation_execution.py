@@ -151,12 +151,16 @@ def execute(row, raw, rust, native, call=invoke):
         out['reason'] = f'unsupported_conversion:{error}'
         return out
     if not ordinary(case):
+        if case.get('type') != 'tfn':
+            out['reason'] = 'unsupported_fixture_type'
+        elif case.get('name') not in ORDINARY_NAMES:
+            out['reason'] = 'unsupported_by_scoped_adapter'
         return out
     out.update(execution_state='executed', reason=None)
     correlation = 'transform-' + digest(identity.encode())
     for side, argv in (('rust', rust), ('native', native)):
         if side == 'rust':
-            request = f"factory-transform-{case['name']}\t{out['input_hex']}\n".encode()
+            request = f"transform-{case['name']}\t{out['input_hex']}\n".encode()
         else:
             fields = [correlation.encode(), b'tfn', case['name'].encode(), b'',
                       bytes.fromhex(out['input_hex']), b'0', bytes.fromhex(out['input_hex'])]
