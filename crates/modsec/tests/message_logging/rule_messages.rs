@@ -2022,6 +2022,8 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
         ("accuracy:1,accuracy:2,maturity:3", Some(1), Some(0)),
         ("maturity:1,maturity:2,accuracy:3", Some(0), Some(1)),
         ("accuracy:'7',maturity:8", Some(7), Some(8)),
+        ("accuracy:'7', maturity:8", Some(7), Some(8)),
+        ("maturity:'8',accuracy:7", Some(7), Some(8)),
         ("accuracy:'7'", Some(7), Some(0)),
         ("maturity:'8'", Some(0), Some(8)),
     ];
