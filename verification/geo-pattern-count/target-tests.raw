@@ -1,0 +1,27 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 8.11s
+     Running tests/label_semantics.rs (target/debug/build/modsec/f9b3c08cec08591c/out/label_semantics-f9b3c08cec08591c)
+
+running 17 tests
+test geo_lookup::configured_geo_survives_miss_and_phases_but_not_transactions ... ok
+test geo_lookup::configured_database_and_rules_are_shareable_without_global_reload_state ... ok
+test geo_lookup::configured_maxmind_lookup_populates_real_fields_and_drives_geo_rules ... ok
+test geo_lookup::configured_transaction_can_move_across_scoped_threads ... ok
+test geo_lookup::count_lookup_uses_transformations_and_preserves_transaction_reuse ... ok
+test geo_lookup::geo_count_and_pattern_survive_a_later_miss_and_phase_boundary ... ok
+test geo_lookup::configured_whole_and_excluded_geo_targets_preserve_member_identity ... ok
+test geo_lookup::geo_multi_field_patterns_retain_dictionary_order_and_all_actions ... ok
+test geo_lookup::geo_selector_errors_are_not_silently_ignored ... ok
+test geo_lookup::invalid_database_configuration_is_rejected_not_ignored ... ok
+test geo_lookup::missing_candidates_do_not_make_negated_lookup_match ... ok
+test geo_lookup::numeric_backend_boundary_errors_and_private_snapshot_lifetime ... ok
+test geo_lookup::patterned_geo_without_lookup_has_no_candidates ... ok
+test geo_lookup::scalar_tx_chain_and_later_phase_use_the_real_candidate_path ... ok
+test geo_lookup::unconfigured_database_is_a_nonmatch_for_present_byte_values ... ok
+test geo_lookup::geo_patterns_counts_and_exclusions_follow_native_selector_identity ... ok
+test geo_lookup::unconfigured_lookup_evaluates_count_candidates_including_zero ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 0.12s
+
