@@ -2766,6 +2766,7 @@ pub(super) fn compile(
                         });
                     let count_operator = match operator {
                         MethodOperator::UnconditionalMatch if global_count => operator,
+                        MethodOperator::GeoLookup => operator,
                         MethodOperator::Numeric(_) => operator,
                         MethodOperator::Custom(_) => operator,
                         MethodOperator::String(
@@ -2856,6 +2857,7 @@ pub(super) fn compile(
                     if !matches!(
                         operator,
                         MethodOperator::Numeric(_)
+                            | MethodOperator::GeoLookup
                             | MethodOperator::String(
                                 crate::StringOperator::Streq
                                     | crate::StringOperator::Contains

@@ -3640,6 +3640,7 @@ pub(super) fn request_headers(
                             false,
                         )?;
                         let matched_result = match operator {
+                            MethodOperator::GeoLookup => state.lookup_geo(&tx_match.0)?,
                             MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
                             MethodOperator::String(op) => op.evaluate(&tx_match.0, &rhs),
                             MethodOperator::Regex { regex, negated, .. } => {
@@ -3875,6 +3876,7 @@ pub(super) fn request_headers(
                                 MethodOperator::UnconditionalMatch => {
                                     crate::operators::unconditional_match()
                                 }
+                                MethodOperator::GeoLookup => state.lookup_geo(transformed)?,
                                 MethodOperator::Numeric(operator) => {
                                     operator.evaluate(transformed, &rhs)
                                 }
