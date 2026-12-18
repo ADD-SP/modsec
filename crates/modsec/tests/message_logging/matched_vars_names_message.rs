@@ -29,7 +29,7 @@ fn plural_matched_names_expand_in_retained_message_and_logdata() {
         got[0].2.as_deref(),
         Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
     );
-    assert_eq!(got[1].1.as_deref(), Some("later=;copy=TX:fruit_nectarine"));
+    assert_eq!(got[1].1.as_deref(), Some("later=;copy=TX:fruit_kiwi"));
 }
 
 #[test]
@@ -94,7 +94,7 @@ fn updated_plural_metadata_preserves_match_and_miss_context_boundaries() {
         Some("updated=TX:fruit_kiwi|TX:fruit_nectarine")
     );
     assert_eq!(got[0].2.as_deref(), Some("updated-data=TX:fruit_kiwi"));
-    assert_eq!(got[1].1.as_deref(), Some("copy=TX:fruit_nectarine"));
+    assert_eq!(got[1].1.as_deref(), Some("copy=TX:fruit_kiwi"));
     assert_eq!(
         got.len(),
         2,
@@ -105,4 +105,84 @@ fn updated_plural_metadata_preserves_match_and_miss_context_boundaries() {
         fresh, got,
         "fresh transactions evaluate only their own seeded TX labels"
     );
+}
+
+#[test]
+fn plural_action_copy_follows_selected_order_spelling_and_empty_selection() {
+    // Public v3.0.17 controls: order changes the first selected name, updating
+    // a duplicate key does not insert a new entry, and selectors see bare keys.
+    for (seed, selector, expected) in [
+        (
+            "setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear",
+            "TX:/^fruit_/",
+            Some(("TX:fruit_kiwi", "TX:fruit_nectarine")),
+        ),
+        (
+            "setvar:TX.fruit_nectarine=pear,setvar:TX.fruit_kiwi=pear",
+            "TX:/^fruit_/",
+            Some(("TX:fruit_nectarine", "TX:fruit_kiwi")),
+        ),
+        (
+            "setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear,setvar:TX.fruit_kiwi=pear",
+            "TX:/^fruit_/",
+            Some(("TX:fruit_kiwi", "TX:fruit_nectarine")),
+        ),
+        (
+            "setvar:TX.Fruit_Kiwi=pear,setvar:TX.fruit_nectarine=pear",
+            "TX:/^FRUIT_/",
+            Some(("TX:Fruit_Kiwi", "TX:fruit_nectarine")),
+        ),
+        (
+            "setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear",
+            "TX:/^berry_/",
+            None,
+        ),
+        (
+            "setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear",
+            "TX:/^TX:fruit_/",
+            None,
+        ),
+        ("setvar:TX.other=pear", "TX:/^fruit_/", None),
+        (
+            "setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear",
+            "TX",
+            Some(("TX:fruit_kiwi", "TX:fruit_nectarine")),
+        ),
+        (
+            "setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear",
+            "TX:fruit_kiwi",
+            Some(("TX:fruit_kiwi", "TX:fruit_kiwi")),
+        ),
+        (
+            "setvar:TX.fruit_kiwi=plum,setvar:TX.fruit_nectarine=pear",
+            "TX:/^fruit_/",
+            Some(("TX:fruit_nectarine", "TX:fruit_nectarine")),
+        ),
+    ] {
+        let source = format!(
+            "SecRuleEngine On
+SecAction \"id:93530,phase:1,pass,nolog,{seed}\"
+SecRule {selector} \"@streq pear\" \"id:93531,phase:1,pass,log,msg:'%{{MATCHED_VARS_NAMES}}|%{{MATCHED_VAR_NAME}}',setvar:TX.copy=%{{MATCHED_VARS_NAMES}},setvar:TX.scalar=%{{MATCHED_VAR_NAME}},setvar:TX.rounds=+1\"
+SecAction \"id:93532,phase:1,pass,log,msg:'copy=%{{TX.copy}};scalar=%{{TX.scalar}};rounds=%{{TX.rounds}};plural=%{{MATCHED_VARS_NAMES}}'\"
+"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let got = messages(&rules, b"/fruit").unwrap();
+        if let Some((first, last)) = expected {
+            assert_eq!(got.len(), 2, "{seed}: {selector}");
+            assert_eq!(
+                got[0].1.as_deref(),
+                Some(format!("{first}|{last}").as_str())
+            );
+            let rounds = if first == last { 1 } else { 2 };
+            assert_eq!(
+                got[1].1.as_deref(),
+                Some(format!("copy={first};scalar={last};rounds={rounds};plural=").as_str()),
+                "{seed}: {selector}"
+            );
+        } else {
+            assert_eq!(got.len(), 1, "{seed}: {selector}");
+            assert_eq!(got[0].1.as_deref(), Some("copy=;scalar=;rounds=;plural="));
+        }
+    }
 }
