@@ -26,12 +26,63 @@ fn original_multipart_no_files_limit() {
         Some("Request body excluding files is bigger than the maximum expected.")
     );
     assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("Request body excluding files is bigger than the maximum expected.")
+    );
+    assert_eq!(
         result,
         Outcome::Deny {
             status: 400,
             rule_id: 200002
         }
     );
+}
+
+#[test]
+fn request_body_error_logdata_macro_is_case_insensitive_and_transaction_local() {
+    let source = include_str!("../../../../verification/T2991/original.rules");
+    let body = include_bytes!("../../../../verification/T2991/original.body");
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=0000",
+    }];
+    for (spelling, expected) in [
+        (
+            "reqbody_error_msg",
+            "Request body excluding files is bigger than the maximum expected.",
+        ),
+        (
+            "ReqBody_Error_Msg",
+            "Request body excluding files is bigger than the maximum expected.",
+        ),
+        (
+            "REQBODY_ERROR_MSG",
+            "Request body excluding files is bigger than the maximum expected.",
+        ),
+    ] {
+        let rules = Engine
+            .load(&source.replace("reqbody_error_msg", spelling))
+            .unwrap();
+        // A failing transaction expands the diagnostic, while a fresh transaction
+        // on the same immutable ruleset must not inherit it.
+        let mut failed = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        failed.process_request_headers().unwrap();
+        failed.process_request_body().unwrap();
+        assert_eq!(
+            failed.messages()[0].logdata.as_deref(),
+            Some(expected),
+            "{spelling}"
+        );
+        let mut normal = rules.transaction(Request::new("GET"));
+        normal.process_request_headers().unwrap();
+        normal.process_request_body().unwrap();
+        assert!(normal.messages().is_empty(), "{spelling}");
+        assert_eq!(normal.request_body_error_message(), None, "{spelling}");
+    }
 }
 
 #[test]
