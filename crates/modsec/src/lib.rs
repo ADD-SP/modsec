@@ -11927,12 +11927,8 @@ mod body_declaration_case_tests {
 
     #[test]
     fn backend_compression_matches_v3_off_support_boundary() {
-        assert!(Engine
-            .load("SecDisableBackendCompression Off\n")
-            .is_ok());
-        assert!(Engine
-            .load("sEcDiSaBlEbAcKeNdCoMpReSsIoN oFf\n")
-            .is_ok());
+        assert!(Engine.load("SecDisableBackendCompression Off\n").is_ok());
+        assert!(Engine.load("sEcDiSaBlEbAcKeNdCoMpReSsIoN oFf\n").is_ok());
         for value in ["On", "maybe", "Off extra"] {
             let error = Engine
                 .load(&format!("SecDisableBackendCompression {value}\n"))
