@@ -3721,24 +3721,27 @@ pub(super) fn compile(
             || parsed[0].selector.is_none()
             || !matches!(
                 parsed[0].variable.to_ascii_uppercase().as_str(),
-                "REQUEST_HEADERS" | "ARGS" | "ARGS_GET" | "ARGS_POST" | "RESOURCE"
+                "REQUEST_HEADERS" | "ARGS" | "ARGS_GET" | "ARGS_POST" | "RESOURCE" | "TX"
             )
-            || (parsed[0].variable.eq_ignore_ascii_case("RESOURCE")
+            || ((parsed[0].variable.eq_ignore_ascii_case("RESOURCE")
+                || parsed[0].variable.eq_ignore_ascii_case("TX"))
                 && !parsed[0].selector.is_some_and(|name| {
                     !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
                 }))
         {
             return Err(LoadError::unsupported(
                 line,
-                "only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg",
+                "only one positive named argument, REQUEST_HEADERS, RESOURCE or literal TX selector is supported for SecRuleUpdateTargetByMsg",
             ));
         }
         // ModSecurity stores a ByMsg argument target with a canonical family
         // name and a lowercase selector. Keep this normalization local to
         // this directive; ordinary rule and ByTag target spelling is separate.
         let selector = parsed[0].selector.unwrap_or("").trim_matches(['\'', '"']);
-        let addition = if parsed[0].variable.eq_ignore_ascii_case("RESOURCE") {
-            format!("RESOURCE:{selector}")
+        let addition = if parsed[0].variable.eq_ignore_ascii_case("RESOURCE")
+            || parsed[0].variable.eq_ignore_ascii_case("TX")
+        {
+            format!("{}:{selector}", parsed[0].variable.to_ascii_uppercase())
         } else {
             format!(
                 "{}:{}",
@@ -3762,9 +3765,32 @@ pub(super) fn compile(
                     updated_target_indices,
                     msg_physical_identity_indices,
                     compiled_targets,
+                    operator,
+                    negated,
                     ..
                 } => {
+                    if parsed[0].variable.eq_ignore_ascii_case("TX")
+                        && (rule.multi_match
+                            || *negated
+                            || !matches!(
+                                operator,
+                                MethodOperator::String(_)
+                                    | MethodOperator::Regex { negated: false, .. }
+                            )
+                            || !selectors.iter().all(|target| {
+                                target.split_once(':').is_some_and(|(family, _)| {
+                                    family.eq_ignore_ascii_case("ARGS_GET")
+                                        || family.eq_ignore_ascii_case("TX")
+                                })
+                            }))
+                    {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "literal TX message additions support ordinary positive query string or regex rules only",
+                        ));
+                    }
                     if !addition.starts_with("RESOURCE:")
+                        && !addition.starts_with("TX:")
                         && let Some(compiled) = compiled_targets
                     {
                         let position = selectors.len();

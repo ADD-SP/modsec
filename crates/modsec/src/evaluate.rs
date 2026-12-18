@@ -1196,6 +1196,11 @@ pub(super) fn request_headers(
                         negated,
                     } => {
                         has_target_updates = !updated_target_indices.is_empty();
+                        let has_tx_target_updates = updated_target_indices.iter().any(|index| {
+                            selectors
+                                .get(*index)
+                                .is_some_and(|selector| selector.starts_with("TX:"))
+                        });
                         // SecRule operator operands for request variables may contain
                         // transaction macros just like TX-target operands. Expand at
                         // evaluation time so preceding rules' setvar actions are visible.
@@ -1577,9 +1582,21 @@ pub(super) fn request_headers(
                                         })
                                         .collect::<Vec<_>>()
                                 });
-                            let candidate_values = if selector
-                                .eq_ignore_ascii_case("&RESPONSE_HEADERS")
+                            // Startup ByMsg TX additions are transaction state, not request
+                            // collections. Snapshot bytes before evaluating/actions mutate TX;
+                            // keep the immutable request selector compilation unchanged.
+                            let candidate_values = if let Some((family, name)) =
+                                selector.split_once(':')
+                                && family.eq_ignore_ascii_case("TX")
+                                && updated_target_indices.contains(&selector_index)
                             {
+                                state.get(name)?.map(|bytes| {
+                                    vec![crate::variables::Value {
+                                        key: None,
+                                        bytes: std::borrow::Cow::Owned(bytes.to_vec()),
+                                    }]
+                                })
+                            } else if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") {
                                 Some(vec![crate::variables::Value {
                                     key: None,
                                     bytes: std::borrow::Cow::Owned(
@@ -2549,6 +2566,21 @@ pub(super) fn request_headers(
                                             }
                                         }
                                         if effective_match {
+                                            // A query pattern retains its final physical hit even
+                                            // when the appended TX value is absent or misses.
+                                            if has_tx_target_updates
+                                                && !updated_target_indices.contains(&selector_index)
+                                                && selector.split_once(':').is_some_and(
+                                                    |(_, key)| {
+                                                        key.starts_with('/') && key.ends_with('/')
+                                                    },
+                                                )
+                                            {
+                                                matched_context = Some((
+                                                    candidate.to_vec(),
+                                                    matched_name.clone(),
+                                                ));
+                                            }
                                             if !*negated
                                                 && updated_target_indices.contains(&selector_index)
                                             {
@@ -2620,6 +2652,13 @@ pub(super) fn request_headers(
                         // aggregation point so compiled and fallback resolution
                         // share one projection without double-reversing readback.
                         if !updated_target_indices.is_empty()
+                            && !(has_tx_target_updates
+                                && selectors.iter().enumerate().any(|(index, selector)| {
+                                    !updated_target_indices.contains(&index)
+                                        && selector.split_once(':').is_some_and(|(_, key)| {
+                                            key.starts_with('/') && key.ends_with('/')
+                                        })
+                                }))
                             && same_keyed_query_contexts(&original_target_contexts)
                             && !chain_member
                             && !multi_match
@@ -4744,9 +4783,8 @@ pub(super) fn request_headers(
                         || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
-                            if selectors.iter().any(|selector| selector
-                                .get(..9)
-                                .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:")))))
+                            if selectors.iter().any(|selector| selector.split_once(':')
+                                .is_some_and(|(family, _)| family.eq_ignore_ascii_case("RESOURCE") || family.eq_ignore_ascii_case("TX")))))
                         || ordinary_mixed_effects
                         || ordinary_post_capture_replay
                         || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. } if selectors.iter().any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS")))
@@ -4795,6 +4833,19 @@ pub(super) fn request_headers(
                     if end > action_index {
                         let mut candidate_contexts: Vec<_> =
                             matched_values.iter().enumerate().collect();
+                        // A query pattern enumerates repeated values in collection
+                        // order, whereas literal query lookup uses reverse occurrence
+                        // order. TX additions follow the original query candidates.
+                        let tx_updated_query_pattern = matches!(&rule.condition,
+                            RuleCondition::RequestVariables { selectors, updated_target_indices, .. }
+                                if selectors.iter().any(|selector| selector.starts_with("TX:"))
+                                    && selectors.iter().enumerate().filter(|(index, _)| !updated_target_indices.contains(index))
+                                        .all(|(_, selector)| selector.split_once(':').is_some_and(|(_, key)| key.starts_with('/') && key.ends_with('/'))));
+                        if tx_updated_query_pattern {
+                            let count =
+                                original_target_contexts.len().min(candidate_contexts.len());
+                            candidate_contexts[..count].reverse();
+                        }
                         if let Some(header) = header_projection {
                             if header.pattern {
                                 candidate_contexts = (if header.request_names {

@@ -9,7 +9,11 @@ fn main() {
             let mut tx = rules.transaction(Request::with_uri(b"GET", args[2].as_bytes()));
             println!("PHASE {:?}", tx.process_request_headers());
             for m in tx.messages() {
-                println!("MSG {}|{}", m.message.as_deref().unwrap_or(""), m.logdata.as_deref().unwrap_or(""));
+                println!(
+                    "MSG {}|{}",
+                    m.message.as_deref().unwrap_or(""),
+                    m.logdata.as_deref().unwrap_or("")
+                );
             }
             for key in ["leaf", "hit", "name", "value", "names", "values"] {
                 println!("TX {key} {:?}", tx.tx_get(key).unwrap());
