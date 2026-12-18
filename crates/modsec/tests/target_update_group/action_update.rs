@@ -1453,7 +1453,14 @@ fn disruptive_updates_replace_declared_deny_and_block_before_or_after_declaratio
 
 #[test]
 fn update_redirect_is_inert_host_metadata_with_request_macro_expansion() {
-    for declared in ["deny", "block,deny", "pass"] {
+    for declared in [
+        "deny",
+        "block,deny",
+        "pass",
+        "drop",
+        "redirect:https://example.invalid/fruit",
+        "redirect:https://example.invalid/%{TX.fruit}",
+    ] {
         for status in [None, Some(301), Some(419)] {
             let status_action = status.map(|s| format!(",status:{s}")).unwrap_or_default();
             let source = format!(

@@ -957,3 +957,139 @@ fn repeated_and_absent_resource_clears_leave_direct_and_count_reads_empty() {
         None
     );
 }
+
+#[test]
+fn resource_keys_expand_request_members_for_both_binding_actions() {
+    for action in ["initcol:resource=", "setrsc:"] {
+        for reference in [
+            "ARGS.basket",
+            "ARGS_GET:basket",
+            "REQUEST_COOKIES.basket",
+            "REQUEST_COOKIES:basket",
+            "REQUEST_HEADERS.X-Basket",
+        ] {
+            let rules = Engine.load(&format!(
+                "SecRuleEngine On\nSecAction \"id:288410,phase:1,pass,nolog,{action}%{{{reference}}}\"\nSecAction \"id:288416,phase:1,pass,nolog,setvar:resource.fruit=plum\"\n"
+            )).unwrap();
+            let headers = [
+                Header {
+                    name: b"Cookie",
+                    value: b"basket=fig; basket=pear",
+                },
+                Header {
+                    name: b"X-Basket",
+                    value: b"fig",
+                },
+                Header {
+                    name: b"X-Basket",
+                    value: b"pear",
+                },
+            ];
+            let mut tx = rules.transaction(
+                Request::with_uri(b"GET", b"/?basket=fig&basket=pear").with_headers(&headers),
+            );
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.resource_collection_key(),
+                Some("pear"),
+                "{action}{reference}"
+            );
+            assert_eq!(
+                tx.bind_resource("pear")
+                    .unwrap()
+                    .get("fruit")
+                    .unwrap()
+                    .as_deref(),
+                Some(b"plum".as_slice())
+            );
+            let other = rules.transaction(Request::new("GET"));
+            assert_eq!(other.resource_collection_key(), None);
+            assert_eq!(
+                other
+                    .bind_resource("pear")
+                    .unwrap()
+                    .get("fruit")
+                    .unwrap()
+                    .as_deref(),
+                Some(b"plum".as_slice())
+            );
+            assert_eq!(
+                other.bind_resource("fig").unwrap().get("fruit").unwrap(),
+                None
+            );
+        }
+    }
+}
+
+#[test]
+fn resource_keys_use_current_form_snapshot_and_missing_members_are_empty() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecRequestBodyAccess On\n",
+        "SecAction \"id:288411,phase:1,pass,nolog,initcol:resource=%{ARGS_POST:basket}\"\n",
+        "SecAction \"id:288412,phase:2,pass,nolog,setrsc:%{ARGS_POST.basket}\"\nSecAction \"id:288417,phase:2,pass,nolog,setvar:resource.fruit=plum\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"basket=fig&basket=pear"),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.resource_collection_key(), Some(""));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.resource_collection_key(), Some("pear"));
+    assert_eq!(
+        tx.bind_resource("pear")
+            .unwrap()
+            .get("fruit")
+            .unwrap()
+            .as_deref(),
+        Some(b"plum".as_slice())
+    );
+}
+
+#[test]
+fn resource_key_value_bytes_are_not_reparsed_as_macros() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:288413,phase:1,pass,nolog,setvar:tx.inner=wrong,initcol:resource=box-%{ARGS:basket}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?basket=%25%7BTX.inner%7D"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.resource_collection_key(), Some("box-%{TX.inner}"));
+}
+
+#[test]
+fn resource_member_key_errors_remain_structured() {
+    for reference in ["%{ARGS:}", "%{REQUEST_COOKIES:}", "%{ARGS:basket"] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:288414,phase:1,pass,nolog,setrsc:{reference}\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert!(matches!(
+            tx.process_request_headers(),
+            Err(modsec::TransactionError::State(
+                modsec::state::StateError::InvalidMacro(_)
+            ))
+        ));
+        assert_eq!(tx.resource_collection_key(), None);
+    }
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:288415,phase:1,pass,nolog,setrsc:%{ARGS:basket}\"\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?basket=%FF"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::State(
+            modsec::state::StateError::InvalidCollectionKey
+        ))
+    ));
+    assert_eq!(tx.resource_collection_key(), None);
+}

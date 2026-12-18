@@ -104,6 +104,7 @@ int main(int argc, char **argv) try {
     // Upstream getAuditLogContent("") returns empty. No audit destination is
     // admitted by this client; never read a path supplied by arbitrary rules.
     if (!full && !rules.m_auditLog->m_path1.empty()) throw std::runtime_error("audit destination outside admitted contract");
+    if(full) std::cout << "audit_destination\t" << hex(rules.m_auditLog->m_path1) << "\n";
     std::string audit;
     if(full && !rules.m_auditLog->m_path1.empty()) {
         std::ifstream file(rules.m_auditLog->m_path1, std::ios::binary);

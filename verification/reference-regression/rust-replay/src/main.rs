@@ -172,6 +172,7 @@ fn process_with_contract(
         regression_host,
         observation_contract,
         false,
+        false,
     )
 }
 
@@ -181,6 +182,7 @@ fn process_with_full_observations(
     regression_host: bool,
     observation_contract: bool,
     full: bool,
+    configured_audit: bool,
 ) -> String {
     let capture = DebugCapture {
         5: full,
@@ -273,6 +275,39 @@ fn process_with_full_observations(
                 "attempted=load;completed=;skipped=request_headers,request_body,response_headers,response_body,logging;reason={e}"
             ))
         })?;
+        // Only the explicit isolated REG mode authorizes filesystem output.
+        // The host supplies a disposable /tmp tree; no production defaults change.
+        let ruleset = if configured_audit {
+            if !full {
+                return Err(ReplayError::Frame(
+                    "configured_audit_requires_full".to_owned(),
+                ));
+            }
+            if let Some(destination) = ruleset.audit_destination() {
+                if let Ok(mut host) = capture.4.lock() {
+                    host.push_str(&format!(
+                        "audit_destination\t{}\n",
+                        encode(destination.path.as_bytes())
+                    ));
+                }
+                let ruleset = ruleset.with_configured_audit("/tmp").map_err(|error| {
+                    ReplayError::Frame(format!("configured_audit_authorization:{error}"))
+                })?;
+                if let Ok(mut host) = capture.4.lock() {
+                    for diagnostic in ruleset.configured_audit_diagnostics() {
+                        host.push_str(&format!(
+                            "audit_init_diagnostic\t{}\n",
+                            encode(format!("{diagnostic:?}").as_bytes())
+                        ));
+                    }
+                }
+                ruleset
+            } else {
+                ruleset
+            }
+        } else {
+            ruleset
+        };
         let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
         if let Some(value) = remote_addr.as_deref() {
             request = request.with_remote_addr(value);
@@ -518,6 +553,14 @@ fn process_with_full_observations(
             }
         }
         if full && let Ok(mut host) = capture.4.lock() {
+            if configured_audit {
+                for diagnostic in tx.configured_audit_runtime_diagnostics() {
+                    host.push_str(&format!(
+                        "audit_runtime_diagnostic\t{}\n",
+                        encode(format!("{diagnostic:?}").as_bytes())
+                    ));
+                }
+            }
             let context = modsec::AuditTextContext {
                 transaction_id: "reg-observed-1",
                 boundary: "regboundary",
@@ -676,6 +719,11 @@ fn parse_optional_hex(value: Option<&str>, field: &str) -> Result<Option<Vec<u8>
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
     let full = std::env::args().any(|arg| arg == "--regression-full-observations");
+    let configured_audit = std::env::args().any(|arg| arg == "--regression-configured-audit");
+    if configured_audit && !full {
+        eprintln!("configured audit requires isolated full observations");
+        std::process::exit(2);
+    }
     let observation_contract =
         full || std::env::args().any(|arg| arg == "--regression-observation-contract");
     let regression_host =
@@ -693,6 +741,7 @@ fn main() {
                         regression_host,
                         observation_contract,
                         full,
+                        configured_audit,
                     )
                 } else {
                     process(&s)
@@ -789,37 +838,50 @@ mod tests {
     }
     #[test]
     fn typed_phase_error_retains_cause_and_never_calls_later_phases() {
-        // Unbound session writes are now accepted. Unbound RESOURCE expiry still
-        // returns a typed state error without requiring binary or external input.
-        let input = frame(
+        // Preserve both independent state-error paths: unbound RESOURCE expiry
+        // and overflowing transaction arithmetic. Unbound session writes succeed.
+        for rules in [
             "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,expirevar:resource.score=1\"",
+            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,setvar:tx.score=9223372036854775807,setvar:tx.score=+1\"",
+        ] {
+            let input = frame(rules, "GET");
+            let output = super::process_with_contract(&input, true, true, true);
+            assert!(
+                output.starts_with("execution_error\tattempted=request_headers;"),
+                "{output}"
+            );
+            assert!(
+                output.contains("failure_origin=engine_phase;error_type=TransactionError::State;"),
+                "{output}"
+            );
+            assert!(
+                output.contains("skipped=request_body,response_headers,response_body,logging"),
+                "{output}"
+            );
+            let diagnostic = output.split('\t').nth(1).unwrap();
+            let debug = diagnostic
+                .split("error_debug_hex=")
+                .nth(1)
+                .unwrap()
+                .split(';')
+                .next()
+                .unwrap();
+            let debug = String::from_utf8(super::decode(debug).unwrap()).unwrap();
+            assert!(debug.starts_with("State("), "{debug}");
+        }
+        // A fresh, ordinary successful transaction must not inherit the error.
+        assert!(process(&frame("SecRuleEngine On", "GET")).starts_with("observed\t"));
+    }
+
+    #[test]
+    fn unbound_collection_assignment_is_not_a_phase_error() {
+        let input = frame(
+            "SecRuleEngine On\nSecAction \"id:852,phase:1,pass,setvar:session.score=+1\"",
             "GET",
         );
         let output = super::process_with_contract(&input, true, true, true);
-        assert!(
-            output.starts_with("execution_error\tattempted=request_headers;"),
-            "{output}"
-        );
-        assert!(
-            output.contains("failure_origin=engine_phase;error_type=TransactionError::State;"),
-            "{output}"
-        );
-        assert!(
-            output.contains("skipped=request_body,response_headers,response_body,logging"),
-            "{output}"
-        );
-        let diagnostic = output.split('\t').nth(1).unwrap();
-        let debug = diagnostic
-            .split("error_debug_hex=")
-            .nth(1)
-            .unwrap()
-            .split(';')
-            .next()
-            .unwrap();
-        let debug = String::from_utf8(super::decode(debug).unwrap()).unwrap();
-        assert!(debug.starts_with("State("), "{debug}");
-        // A fresh, ordinary successful transaction must not inherit the error.
-        assert!(process(&frame("SecRuleEngine On", "GET")).starts_with("observed\t"));
+        assert!(output.starts_with("observed\taccepted=true;"), "{output}");
+        assert!(output.contains("logging=continue"), "{output}");
     }
 
     #[test]

@@ -184,6 +184,9 @@ pub struct Compiled {
     rules: Vec<Rule>,
     /// Source-ordered target descriptors, including non-collection scalars.
     targets: Vec<TargetDescriptor>,
+    // Native load-time regex exceptions compare candidate keys without
+    // constraining their collection. Ordinary rule exclusions remain local.
+    update_regex_exclusions: Vec<NameMatch>,
 }
 #[derive(Debug, Clone)]
 pub struct TargetDescriptor {
@@ -197,6 +200,7 @@ impl Compiled {
         Self {
             rules: Vec::new(),
             targets: Vec::new(),
+            update_regex_exclusions: Vec::new(),
         }
     }
 
@@ -209,6 +213,31 @@ impl Compiled {
         let appended = Self::new_positioned(source, positions)?;
         self.rules.extend(appended.rules);
         self.targets.extend(appended.targets);
+        Ok(())
+    }
+
+    /// Record load-time regex exclusions separately from ordinary family-local
+    /// exclusions. Native exception matching uses a caseless key expression
+    /// across collection families, including value/name projections.
+    pub(crate) fn record_update_regex_exclusions(
+        &mut self,
+        source: &str,
+    ) -> Result<(), SelectionError> {
+        for target in parse(source).map_err(SelectionError::Parse)? {
+            if target.excluded
+                && target.selector.is_some_and(|selector| {
+                    let selector = selector.trim_matches(['\'', '"']);
+                    selector.starts_with('/') && selector.ends_with('/')
+                })
+            {
+                self.update_regex_exclusions.push(NameMatch::compile(
+                    target.selector,
+                    true,
+                    false,
+                    true,
+                )?);
+            }
+        }
         Ok(())
     }
 
@@ -305,7 +334,11 @@ impl Compiled {
                 ),
             })
             .collect();
-        Ok(Self { rules, targets })
+        Ok(Self {
+            rules,
+            targets,
+            update_regex_exclusions: Vec::new(),
+        })
     }
 
     /// Target positions retained by compilation, including scalar targets.
@@ -469,7 +502,17 @@ impl Compiled {
                         }
                     }
                 }
-                if !excluded {
+                if !excluded && (included_at.is_some() || !appended_at.is_empty()) {
+                    let mut update_excluded = false;
+                    for exclusion in &self.update_regex_exclusions {
+                        if exclusion.matches(item.name)? {
+                            update_excluded = true;
+                            break;
+                        }
+                    }
+                    if update_excluded {
+                        continue;
+                    }
                     for position in included_at.into_iter().chain(appended_at) {
                         out.push(Candidate { position, ..item });
                     }
@@ -536,6 +579,46 @@ mod tests {
         );
         let sensitive = Compiled::new("ARGS:/(?-i)^basket/").unwrap();
         assert!(sensitive.select(&request).unwrap().is_empty());
+    }
+
+    #[test]
+    fn update_regex_exclusion_filters_original_and_appended_positions() {
+        let arguments = [
+            Argument {
+                name: b"Basket",
+                value: b"plain",
+            },
+            Argument {
+                name: b"parcel",
+                value: b"plain",
+            },
+        ];
+        let request = Request::new("GET").with_argument_sources(Some(&arguments), None);
+        let mut targets = Compiled::new("ARGS|ARGS:/^basket/|ARGS:/^parcel/").unwrap();
+        // ById regex exceptions apply across collection families, after the
+        // positive union, and must remove every appended occurrence as well.
+        targets
+            .record_update_regex_exclusions("!REQUEST_HEADERS:/^basket$/")
+            .unwrap();
+        let retained = targets.select_with_appended(&request, &[1, 2]).unwrap();
+        assert_eq!(
+            retained
+                .iter()
+                .map(|item| (item.position, item.name))
+                .collect::<Vec<_>>(),
+            [(0, b"parcel".as_slice()), (2, b"parcel".as_slice())]
+        );
+        // Exercise an appended-only selection with no original positive match.
+        let mut appended_only = Compiled::new("ARGS:absent|ARGS:/^basket/").unwrap();
+        appended_only
+            .record_update_regex_exclusions("!REQUEST_HEADERS:/^basket$/")
+            .unwrap();
+        assert!(
+            appended_only
+                .select_with_appended(&request, &[1])
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]

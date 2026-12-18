@@ -2183,6 +2183,175 @@ fn combined_args_single_pattern_count_retains_public_metadata() {
     );
 }
 
+mod standalone_count_rounds {
+    use super::*;
+
+    #[test]
+    fn original_public_rounds_reach_callbacks_retained_records_and_downstream() {
+        use std::sync::{Arc, Mutex};
+        #[derive(Debug)]
+        struct Logs(Arc<Mutex<Vec<String>>>);
+        impl modsec::Observer for Logs {
+            fn on_phase(&self, _: modsec::PhaseEvent) {}
+            fn on_message_with_metadata(
+                &self,
+                event: modsec::MessageObservation<'_>,
+                _: modsec::MessageByteMetadata<'_>,
+            ) {
+                if event.message.rule_id == 885701 {
+                    self.0
+                        .lock()
+                        .unwrap()
+                        .push(event.message.logdata.clone().unwrap());
+                }
+            }
+        }
+        let logs = Arc::new(Mutex::new(Vec::new()));
+        let rules = Engine
+            .load(include_str!(
+                "../../../verification/count-multimatch-rounds/original/multi.conf"
+            ))
+            .unwrap()
+            .with_phase_observer(Logs(logs.clone()));
+        for (uri, expected) in [
+            (&b"/?mango=a"[..], vec!["1|1|1", "1|1|1"]),
+            (&b"/?mango=a&mango=b"[..], vec!["2|2|2", "1|1|1"]),
+        ] {
+            logs.lock().unwrap().clear();
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+            tx.process_request_headers().unwrap();
+            assert_eq!(*logs.lock().unwrap(), expected);
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .filter(|m| m.rule_id == 885701)
+                    .map(|m| m.logdata.as_deref().unwrap())
+                    .collect::<Vec<_>>(),
+                expected
+            );
+            assert_eq!(tx.tx_get("tx.snap").unwrap(), Some(&b"1"[..]));
+            assert!(tx.messages().iter().any(|m| m.rule_id == 885702));
+        }
+    }
+
+    #[test]
+    fn regex_rounds_publish_captures_before_actions_and_records() {
+        let rules = Engine
+            .load(include_str!(
+                "../../../verification/count-multimatch-rounds/inputs/reduced.conf"
+            ))
+            .unwrap();
+        for (uri, values) in [
+            (&b"/basket?mango=a&mango=b"[..], ["2", "32", "3332"]),
+            (&b"/basket"[..], ["0", "30", "3330"]),
+        ] {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+            tx.process_request_headers().unwrap();
+            let expected: Vec<_> = values
+                .iter()
+                .enumerate()
+                .map(|(i, value)| format!("{value}|{value}|{value}|{}", i + 1))
+                .collect();
+            let actual: Vec<_> = tx
+                .messages()
+                .iter()
+                .filter(|m| m.rule_id == 286301)
+                .map(|m| m.logdata.as_deref().unwrap())
+                .collect();
+            assert_eq!(actual, expected);
+            assert_eq!(tx.tx_get("tx.count").unwrap(), Some(&b"3"[..]));
+            assert_eq!(tx.tx_get("tx.1").unwrap(), Some(values[2].as_bytes()));
+        }
+    }
+
+    #[test]
+    fn pattern_identity_and_post_phase_two_keep_each_round() {
+        let source =
+            include_str!("../../../verification/count-multimatch-rounds/inputs/pattern.conf");
+        let rules = Engine.load(source).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?mango=a&mango=b"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|m| m.rule_id == 286301)
+                .map(|m| m.logdata.as_deref().unwrap())
+                .collect::<Vec<_>>(),
+            [
+                "ARGS_GET:regex(mango)|2|2|2|1",
+                "ARGS_GET:regex(mango)|32|32|32|2",
+                "ARGS_GET:regex(mango)|3332|3332|3332|3"
+            ]
+        );
+        let rules = Engine
+            .load(include_str!(
+                "../../../verification/count-multimatch-rounds/inputs/post.conf"
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        }];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/basket")
+                .with_headers(&headers)
+                .with_request_body(b"mango=a&mango=b"),
+        );
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().is_empty());
+        tx.process_request_body().unwrap();
+        assert_eq!(tx.tx_get("tx.count").unwrap(), Some(&b"3"[..]));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|m| m.rule_id == 286301)
+                .map(|m| m.logdata.as_deref().unwrap())
+                .collect::<Vec<_>>(),
+            ["2|2|2|1", "32|32|32|2", "3332|3332|3332|3"]
+        );
+    }
+
+    #[test]
+    fn negation_numeric_noop_reset_partial_miss_and_disabled_controls() {
+        let base =
+            include_str!("../../../verification/count-multimatch-rounds/inputs/reduced.conf");
+        for (operator, transforms, multimatch, expected) in [
+            ("!@rx ^2$", "t:hexEncode,t:hexEncode", true, 2),
+            ("@ge 0", "t:hexEncode,t:hexEncode", true, 3),
+            (
+                "@rx ([0-9]+)",
+                "t:hexEncode,t:hexDecode,t:hexEncode",
+                true,
+                4,
+            ),
+            ("@rx ([0-9]+)", "t:lowercase,t:lowercase", true, 1),
+            ("@rx ([0-9]+)", "t:hexEncode,t:none,t:hexEncode", true, 2),
+            ("@rx ^(33[0-9]+)$", "t:hexEncode,t:hexEncode", true, 1),
+            ("@rx ^z$", "t:hexEncode,t:hexEncode", true, 0),
+            ("@rx ([0-9]+)", "t:hexEncode,t:hexEncode", false, 1),
+        ] {
+            let mut source = base
+                .replace("@rx ([0-9]+)", operator)
+                .replace("t:hexEncode,t:hexEncode", transforms);
+            if !multimatch {
+                source = source.replace("multiMatch,", "");
+            }
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?mango=a&mango=b"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages().iter().filter(|m| m.rule_id == 286301).count(),
+                expected,
+                "{operator}/{transforms}/{multimatch}"
+            );
+            assert_eq!(
+                tx.tx_get("tx.count").unwrap(),
+                Some(expected.to_string().as_bytes())
+            );
+        }
+        assert!(Engine.load(&base.replace("@rx ([0-9]+)", "@rx (")).is_err());
+    }
+}
 #[path = "request_count/target_updates.rs"]
 mod target_updates;
 #[path = "request_count/tx_capture.rs"]

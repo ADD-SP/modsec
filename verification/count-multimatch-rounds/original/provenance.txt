@@ -1,0 +1,7 @@
+Verbatim public #1380 exploratory/multi.* from HEAD 9a5037de943a0039640f5f1d78b19945a8bd4aa3.
+Source archive ae76bff3-db86-4691-81d7-f5a4301a0fe0 SHA256 9ed48fe1678c5c7e4c068f10a48cb9c725766b61fff8c3224baf4978ec3d665c.
+Observed baseline 76eb179f4bd72b3ab0df65c68835918d9baace9c.
+Original URIs: /?mango=a and /?mango=a&mango=b; no FORM.
+related-tx/* copied from public #1379 f3010efe7a4393c5fc92a095ae6f34b306f51afe.
+Archive 415d8756-cb0b-43bb-864b-00187f2d9da7 SHA256 87820c36eb5d057e25ae68fe598e098df9f32f0ea4a06f8ce64b2b7ef7547885.
+Its five outstanding rounds reject in Rust at compile admission, unlike RequestCount runtime round loss.

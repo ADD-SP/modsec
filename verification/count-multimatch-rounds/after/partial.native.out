@@ -1,0 +1,35 @@
+LOAD|OK
+TX|0|/basket?mango=a&mango=b
+CALL|286301|round|3332|3332|3332|1
+CALL|286302|readback|1
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|286301|round|3332|3332|3332|1
+META|1|286301|0|
+REASON|Matched "Operator `Rx' with parameter `^(33[0-9]+)$' against variable `ARGS_GET:mango' (Value: `2' )|o0,4o0,4t:hexEncode
+KEEP|1|286302|readback|1
+META|1|286302|0|
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:count' (Value: `1' )|
+TXREAD|count|1
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|1|/basket
+CALL|286301|round|3330|3330|3330|1
+CALL|286302|readback|1
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|286301|round|3330|3330|3330|1
+META|1|286301|0|
+REASON|Matched "Operator `Rx' with parameter `^(33[0-9]+)$' against variable `ARGS_GET:mango' (Value: `0' )|o0,4o0,4t:hexEncode
+KEEP|1|286302|readback|1
+META|1|286302|0|
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:count' (Value: `1' )|
+TXREAD|count|1
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED

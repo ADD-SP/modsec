@@ -1,0 +1,27 @@
+LOAD|OK
+TX|0|/basket?mango=a&mango=b
+CALL|286302|readback|0
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|286302|readback|0
+META|1|286302|0|
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:count' (Value: `0' )|
+TXREAD|count|0
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|1|/basket
+CALL|286302|readback|0
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|286302|readback|0
+META|1|286302|0|
+REASON|Matched "Operator `Ge' with parameter `0' against variable `TX:count' (Value: `0' )|
+TXREAD|count|0
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
