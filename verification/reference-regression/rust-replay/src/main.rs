@@ -679,6 +679,25 @@ mod tests {
     }
 
     #[test]
+    fn canceled_redirect_classification_includes_audit_only_records() {
+        for logging in ["log", "nolog,auditlog"] {
+            let source = format!(
+                concat!(
+                    "SecRuleEngine On\nSecRuleUpdateActionById 286621 \"redirect:'/fruit/pear',pass\"\n",
+                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:286621,phase:1,deny,{},msg:'pear'\"\n",
+                    "SecAction \"id:286622,phase:1,pass,log,msg:'pear'\"\n",
+                ),
+                logging
+            );
+            let input = frame(&source, "GET");
+            let result = super::process_with_contract(&input, true, true, true);
+            assert!(result.starts_with("observed\taccepted=true;stages=request_headers=continue"));
+            let classes = result.rsplit_once('\t').unwrap().1;
+            assert_eq!(super::decode(classes).unwrap(), b"1\n0\n");
+        }
+    }
+
+    #[test]
     fn opt_in_debug_preserves_legacy_and_error_framing() {
         let input = frame("SecRuleEngine On\nSecDebugLogLevel 9", "GET");
         let legacy = process(&input);
