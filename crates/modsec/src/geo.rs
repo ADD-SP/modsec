@@ -11,6 +11,8 @@ use std::{
 pub enum GeoError {
     /// The configured path contains a NUL byte.
     InvalidPath,
+    /// A native field exceeds the maximum Rust slice size.
+    InvalidRecordSize,
     /// libmaxminddb rejected a database or encountered invalid record data.
     Backend(i32),
 }
@@ -34,8 +36,17 @@ struct ResultData {
     coordinate_mask: u32,
 }
 unsafe extern "C" {
+    /// # Safety
+    /// path must be a live NUL-terminated string; status must be writable.
+    /// A non-null result transfers sole ownership to the caller.
     fn modsec_geo_open(path: *const c_char, status: *mut c_int) -> *mut c_void;
+    /// # Safety
+    /// handle must be an unclosed successful-open result, exclusively owned;
+    /// no lookup or borrowed record bytes may remain in use.
     fn modsec_geo_close(handle: *mut c_void);
+    /// # Safety
+    /// handle must remain live and immutable; address must be NUL-terminated;
+    /// out must be writable ResultData. Returned bytes borrow the live handle.
     fn modsec_geo_lookup(
         handle: *const c_void,
         address: *const c_char,
@@ -110,6 +121,9 @@ impl GeoDatabase {
         .zip(result.text)
         {
             if !field.data.is_null() {
+                if field.len > isize::MAX as usize {
+                    return Err(GeoError::InvalidRecordSize);
+                }
                 // SAFETY: shim returns libmaxminddb UTF8_STRING bytes and exact
                 // size into the live mapping; copied before the handle can drop.
                 let bytes = unsafe { std::slice::from_raw_parts(field.data, field.len) };

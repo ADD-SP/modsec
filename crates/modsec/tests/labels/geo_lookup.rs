@@ -254,3 +254,21 @@ fn held_geo_collection_selectors_are_explicit_not_silent() {
     }
     assert!(Engine.load("SecGeoLookupDb \"missing\"\n").is_err());
 }
+
+#[test]
+fn configured_transaction_can_move_across_scoped_threads() {
+    let rules = Engine.load(&format!(
+        "SecRuleEngine On\nSecGeoLookupDb {}\n         SecRule REQUEST_METHOD \"@geoLookup\" \"id:279341,phase:1,pass\"\n", fixture().display()
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("200.249.12.31"));
+    let tx = std::thread::scope(|scope| {
+        scope
+            .spawn(move || {
+                assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                tx
+            })
+            .join()
+            .unwrap()
+    });
+    assert_eq!(tx.geo_value("CITY"), Some(b"Recife".as_slice()));
+}

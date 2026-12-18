@@ -610,7 +610,7 @@ impl<'a> RuleDebugTrace<'a> {
             MethodOperator::Custom(_) => "custom".to_owned(),
             MethodOperator::UnconditionalMatch => "unconditional".to_owned(),
             MethodOperator::NoMatch => "no_match".to_owned(),
-            MethodOperator::GeoLookup => "geo_lookup_unconfigured".to_owned(),
+            MethodOperator::GeoLookup => "geo_lookup".to_owned(),
             MethodOperator::Phrase(_) => "phrase".to_owned(),
             MethodOperator::ValidateByteRange(_) => "byte_range".to_owned(),
             MethodOperator::ValidateUrlEncoding => "url_encoding".to_owned(),

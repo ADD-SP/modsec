@@ -5,7 +5,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .nth(1)
         .ok_or("expected local database path")?;
     let source = format!(
-        "SecRuleEngine On\nSecGeoLookupDb {path}\n        SecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:279301,phase:1,pass,setvar:tx.hit=1\"\n        SecRule GEO:COUNTRY_CODE \"@streq BR\" \"id:279302,phase:1,deny,status:409,msg:'%{{GEO.CITY}}'\"\n"
+        "SecRuleEngine On\nSecGeoLookupDb {path}\nSecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:279301,phase:1,pass,setvar:tx.hit=1\"\nSecRule GEO:COUNTRY_CODE \"@streq BR\" \"id:279302,phase:1,deny,status:409,msg:'%{{GEO.CITY}}'\"\n"
     );
     print!("INPUT\n{source}");
     let rules = match Engine.load(&source) {
