@@ -1,0 +1,56 @@
+{
+  "enabled": 1,
+  "version_min": 300000,
+  "title": "SecRequestBodyNoFilesLimit - multipart, limit exceeded",
+  "client": {
+    "ip": "200.249.12.31",
+    "port": 123
+  },
+  "server": {
+    "ip": "200.249.12.31",
+    "port": 80
+  },
+  "request": {
+    "headers": {
+      "Host": "localhost",
+      "User-Agent": "curl/7.38.0",
+      "Accept": "*/*",
+      "Content-Length": "198",
+      "Content-Type": "multipart/form-data; boundary=0000"
+    },
+    "uri": "/",
+    "method": "POST",
+    "body": [
+      "--0000\n",
+      "Content-Disposition: form-data; name=\"a\"\n",
+      "\n",
+      "1\n",
+      "--0000\n",
+      "Content-Disposition: form-data; name=\"b\"; filename=\"c.txt\"\n",
+      "\n",
+      "2222222222222222222222222222222222222222222222222222222222222222222222\n",
+      "--0000--\n"
+    ]
+  },
+  "response": {
+    "headers": {
+      "Date": "Mon, 13 Jul 2015 20:02:41 GMT",
+      "Last-Modified": "Sun, 26 Oct 2014 22:33:37 GMT",
+      "Content-Type": "text/html",
+      "Content-Length": "8"
+    },
+    "body": [
+      "no need."
+    ]
+  },
+  "expected": {
+    "debug_log": "Request body excluding files is bigger than the maximum expected.",
+    "http_code": 400
+  },
+  "rules": [
+    "SecRuleEngine On",
+    "SecRequestBodyAccess On",
+    "SecRequestBodyNoFilesLimit 80",
+    "SecRule REQBODY_ERROR \"!@eq 0\" \"id:'200002', phase:2,t:none,log,deny,status:400,msg:'Failed to parse request body.',logdata:'%{reqbody_error_msg}',severity:2\""
+  ]
+}

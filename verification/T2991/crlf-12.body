@@ -1,0 +1,9 @@
+--fruit
+Content-Disposition: form-data; name="fruit"
+
+pear
+--fruit
+Content-Disposition: form-data; name="upload"; filename="leaf.txt"
+
+xxxxxxxxxxxx
+--fruit--

@@ -1,0 +1,7 @@
+version=ModSecurity v3.0.17 (Linux) load=1 error=
+no_files_set=1 no_files=49
+uri=1 header=1 phase1=1 append=1 phase2=1
+error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.
+rule=body error data=
+intervention=1 status=400
+log=[client ] ModSecurity: Access denied with code 400 (phase 2). Matched "Operator `Eq' with parameter `0' against variable `REQBODY_ERROR' (Value: `1' ) [file "verification/T2991/reduced.rules"] [line "4"] [id "299103"] [rev ""] [msg "body error"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179760133752.336109"] [ref "v0,1"]
