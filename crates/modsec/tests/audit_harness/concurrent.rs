@@ -1147,3 +1147,92 @@ fn configured_existing_storage_file_defers_failure_to_each_transaction() {
         assert!(std::fs::read(scratch.0.join(index)).unwrap().is_empty());
     }
 }
+
+// The typed host API is not a native log channel: disabling debug output must
+// never discard the retained cause of an unsuccessful record delivery.
+#[test]
+fn configured_storage_file_diagnostics_are_retained_independently_of_debug_level() {
+    for level in [None, Some(0), Some(1)] {
+        for case in ["healthy", "storage-file", "parent-file"] {
+            let scratch = Scratch::new();
+            if case != "healthy" {
+                std::fs::write(scratch.0.join("records"), b"garden\n").unwrap();
+            }
+            let mut extra = "SecAuditLog2 second.log\n".to_owned();
+            if case == "parent-file" {
+                extra.push_str(&format!(
+                    "SecAuditLogStorageDir {}/records/child\n",
+                    scratch.0.display()
+                ));
+            }
+            if let Some(level) = level {
+                extra.push_str(&format!(
+                    "SecDebugLog {}/debug.log\nSecDebugLogLevel {level}\n",
+                    scratch.0.display()
+                ));
+            }
+            let rules = configured_rules(&scratch.0, &extra)
+                .with_configured_audit(&scratch.0)
+                .unwrap();
+            assert_eq!(
+                rules.configured_audit_diagnostics().len(),
+                usize::from(case == "parent-file")
+            );
+            let mut transaction_ids = Vec::new();
+            for id in [b"apple".as_slice(), b"pear", b"plum"] {
+                let mut tx = rules.transaction(configured_request(id));
+                transaction_ids.push(tx.observer_transaction_id());
+                tx.process_request_headers().unwrap();
+                tx.process_logging().unwrap();
+                assert_eq!(
+                    tx.configured_audit_runtime_diagnostics().len(),
+                    usize::from(case == "storage-file")
+                );
+                if case == "storage-file" {
+                    let [ConcurrentAuditError::Io { operation, source }] =
+                        tx.configured_audit_runtime_diagnostics()
+                    else {
+                        panic!("typed I/O cause required")
+                    };
+                    assert_eq!(*operation, "create record directory");
+                    assert_eq!(source.kind(), std::io::ErrorKind::NotADirectory);
+                    assert!(
+                        std::error::Error::source(&tx.configured_audit_runtime_diagnostics()[0])
+                            .is_some()
+                    );
+                }
+            }
+            let log = if level.is_some() {
+                std::fs::read_to_string(scratch.0.join("debug.log")).unwrap()
+            } else {
+                String::new()
+            };
+            assert_eq!(
+                log.matches("Cannot save the audit log:").count(),
+                if level == Some(1) && case == "storage-file" {
+                    3
+                } else {
+                    0
+                }
+            );
+            if level == Some(1) && case == "storage-file" {
+                for id in transaction_ids {
+                    assert_eq!(
+                        log.matches(&format!("transaction:{id} Cannot save the audit log:"))
+                            .count(),
+                        1
+                    );
+                }
+            }
+            if case != "healthy" {
+                assert_eq!(
+                    std::fs::read(scratch.0.join("records")).unwrap(),
+                    b"garden\n"
+                );
+                for index in ["index.log", "second.log"] {
+                    assert!(std::fs::read(scratch.0.join(index)).unwrap().is_empty());
+                }
+            }
+        }
+    }
+}

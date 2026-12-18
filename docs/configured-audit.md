@@ -132,3 +132,20 @@ SecAuditLog audit.jsonl
 See `verification/audit-configured-writers/REPORT.md` for finite paired evidence,
 normalization, preserved differences and reproduction commands. No complete
 configured-output or JSON compatibility claim follows.
+
+### Storage file diagnostic visibility
+
+A regular file **at** `SecAuditLogStorageDir` is accepted during writer
+initialization (native accepts mkdir EEXIST). Each eligible transaction then
+fails to create its day directory: logging succeeds, no record/index row is
+written, and Rust retains the typed I/O cause in
+`configured_audit_runtime_diagnostics()`. A file blocking a **parent** of that
+path instead produces an initialization diagnostic and leaves the writer disabled.
+
+Native reports record-creation failures only through a level-1 debug event.
+With no debug destination or level 0, native has no printed runtime diagnostic;
+its parser error stays empty. Rust's debug projection has the same gating, but
+its structured host error view remains available regardless of debug settings
+(§6.1). Printing that view in a verification client is not native log output.
+Do not drop errors to make those unlike channels look identical. See
+`verification/audit-storage-visibility/REPORT.md` for paired exclusion evidence.
