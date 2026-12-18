@@ -11,6 +11,8 @@ def inventory(root: Path):
     unit = root / "test/unit/unit.cc"
     loader = root / "test/common/modsecurity_test.cc"
     source = unit.read_text()
+    # This is the official executable's registration logic: default operators
+    # directory, with transformations appended iff target is the default.
     assert 'default_test_path = "test-cases/secrules-language-tests/operators"' in source
     assert 'test.load_tests();' in source
     assert 'if (test.target == default_test_path)' in source
@@ -25,6 +27,9 @@ def inventory(root: Path):
             if not isinstance(data, list):
                 raise ValueError(f"official loader input is not array: {path}")
             registered.append((path, len(data)))
+    # Automake's check harness is a separate registration layer: TESTS lines
+    # enumerate JSON files, while the native unit executable's default target
+    # only loads the two directories above. Preserve both views explicitly.
     suite = (root / "test/test-suite.in").read_text()
     automake_paths = [line.split("TESTS+=", 1)[1].strip() for line in suite.splitlines()
                       if line.startswith("TESTS+=") and line.endswith(".json")]

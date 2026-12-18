@@ -28,5 +28,5 @@ class RegistrationTests(unittest.TestCase):
             self.assertEqual([p.name for p, _ in automake], ['native-only.json', 'reg.json'])
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()

@@ -3,20 +3,24 @@
   "status": "observed",
   "discovered_sha": "2dcda92f161b87913d8d2f60527d3860ee4ad0d1",
   "task": "T-2991",
-  "candidate_fix_sha": null,
+  "candidate_fix_sha": "49b289c27ac4390f1586829d26dd7d343d10901f",
   "independent_reverification": null,
   "evidence": "verification/T2991/README.md",
   "id": "REQBODY-ERROR-LOGDATA-001",
   "scope": "Retained diagnostic logdata for original ordinary multipart cap-error rule",
   "original_input": "verification/T2991/original.json",
   "expected": "Native retains Request body excluding files is bigger than the maximum expected. in logdata:%{reqbody_error_msg}",
-  "actual_candidate": "Rust typed diagnostic is correct but retained rule logdata is empty",
-  "root_cause": "Not established; evaluator has specialized uppercase diagnostic expansion, original uses lowercase macro",
+  "actual_candidate": "On the original fixture, Rust now retains the expected diagnostic as logdata. Lowercase, mixed-case, and uppercase macro spellings yield the same diagnostic. A fresh GET transaction on the same ruleset has no body diagnostic or rule message.",
+  "root_cause": "Macro expansion lookup for request-body diagnostics was case-sensitive while the variable registry and SecLang variable spelling are case-insensitive; addressed by the candidate expansion fix, pending independent confirmation.",
   "commands": [
-    "cargo test -p modsec --test request_body_contracts original_multipart_no_files_limit --locked --offline -- --nocapture"
+    "cargo test -p modsec --locked --offline --test request_body_contracts request_body_error_logdata_macro_is_case_insensitive_and_transaction_local",
+    "cargo test -p modsec --locked --offline --test request_body_contracts multipart_no_files_limit",
+    "cargo test -p modsec --locked --offline --test phase1",
+    "cargo clippy -p modsec --all-targets --locked --offline -- -D warnings",
+    "cargo +nightly fmt --all -- --check"
   ],
   "related_gap": "MULTIPART-NOFILES-LIMIT-001",
   "remaining": [
-    "General macro/logdata investigation and independent verification; not fixed by multipart byte accounting"
+    "Independent verification and gap closure remain outstanding. Clean-container locked offline build attempted at candidate SHA but could not resolve uncached json-event-parser; retry in a provisioned clean environment."
   ]
 }

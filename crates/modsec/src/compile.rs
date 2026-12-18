@@ -1149,6 +1149,7 @@ pub(super) fn compile(
                             | "ARGS_GET"
                             | "ARGS_POST"
                             | "MULTIPART_NAME"
+                            | "MULTIPART_FILENAME"
                             | "ARGS_NAMES"
                             | "ARGS_COUNT"
                             | "ARGS_GET_NAMES"
@@ -1158,6 +1159,7 @@ pub(super) fn compile(
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
                             | "MULTIPART_BOUNDARY_QUOTED"
+                            | "MULTIPART_BOUNDARY_WHITESPACE"
                             | "MULTIPART_UNMATCHED_BOUNDARY"
                             | "FILES_COMBINED_SIZE"
                     );
@@ -2328,6 +2330,7 @@ pub(super) fn compile(
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "MULTIPART_NAME",
+                        "MULTIPART_FILENAME",
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
@@ -3663,8 +3666,10 @@ pub(super) fn compile(
                                     | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
                                     | "MULTIPART_NAME"
+                                    | "MULTIPART_FILENAME"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
+                                    | "MULTIPART_BOUNDARY_WHITESPACE"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "AUTH_TYPE"
                                     | "XML"
@@ -3693,6 +3698,7 @@ pub(super) fn compile(
                                         | "ARGS_GET"
                                         | "ARGS_POST"
                                         | "MULTIPART_NAME"
+                                        | "MULTIPART_FILENAME"
                                         | "ARGS_NAMES"
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"
