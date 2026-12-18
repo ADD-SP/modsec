@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from profile import RULES
 
 EXPECTED_RULES = 27
 EXPECTED_CRS_COMMIT = "af4996c059bb1bdfc269f685b5c816d33027f242"
@@ -20,10 +21,39 @@ def build(report: dict, report_dir: Path) -> dict:
     recommended = [x for x in configs if x.get("path", "").endswith("/modsecurity.conf-recommended")]
     if len(crs_rules) != EXPECTED_RULES: failures.append(f"expected {EXPECTED_RULES} rule sources, got {len(crs_rules)}")
     if len(crs_setup) != 1 or len(recommended) != 1: failures.append("recommended configuration and CRS setup must each occur once")
+    config_paths = [x.get("path") for x in configs]
+    if len(config_paths) != len(set(config_paths)):
+        failures.append("configuration source paths are duplicated")
+    if len(configs) != EXPECTED_RULES + 3:
+        failures.append(f"expected profile, recommended config, setup, and {EXPECTED_RULES} rule sources; got {len(configs)}")
+    elif len(recommended) == 1 and len(crs_setup) == 1:
+        expected_rule_names = list(RULES)
+        actual_rule_names = [Path(x.get("path", "")).name for x in crs_rules]
+        if actual_rule_names != expected_rule_names:
+            failures.append("CRS rule source names/order do not match the pinned profile list")
+        expected_paths = [config_paths[0], recommended[0]["path"], crs_setup[0]["path"],
+                          *[x["path"] for x in crs_rules]]
+        if config_paths != expected_paths:
+            failures.append("configuration sources are not in profile, recommended, setup, rule order")
+    for source in configs:
+        if not isinstance(source.get("sha256"), str) or len(source["sha256"]) != 64 or any(
+                c not in "0123456789abcdef" for c in source["sha256"]):
+            failures.append("configuration source has an invalid SHA-256")
+        if not isinstance(source.get("size"), int) or source["size"] < 0:
+            failures.append("configuration source has an invalid size")
     if report.get("source_snapshot_unchanged") is not True: failures.append("source snapshot changed during run")
     if report.get("profile_scope") != "recommended-plus-crs": failures.append("profile is not exact recommended-plus-crs")
     rust = report.get("rust_read_receipts", {})
     if rust.get("status") != "observed": failures.append("Rust loader read receipt is incomplete")
+    rust_paths = rust.get("paths", [])
+    config_path_set = set(config_paths)
+    rust_config_paths = [path for path in rust_paths if path in config_path_set]
+    if len(rust_paths) != len(set(rust_paths)):
+        failures.append("Rust loader read receipts contain duplicate paths")
+    if rust_config_paths != config_paths:
+        failures.append("Rust ordered configuration reads do not match the inventoried graph")
+    if rust.get("errors"):
+        failures.append("Rust loader read receipt contains errors")
     native_raw = (report_dir / "native.stdout").read_bytes() if (report_dir / "native.stdout").is_file() else b""
     lines = native_raw.decode("utf-8", errors="replace").splitlines()
     loads = [x.split("\t", 2) for x in lines if x.startswith("LOAD\t")]
@@ -40,15 +70,43 @@ def build(report: dict, report_dir: Path) -> dict:
     config_rows = [x.split("\t") for x in lines if x.startswith("CONFIG\t")]
     native_config = {}
     for row in config_rows:
-        if len(row) != 3 or row[1] in native_config:
+        if len(row) != 3 or row[1] not in {
+                "rule_engine_mode", "request_body_access", "response_body_access", "request_body_limit",
+                "request_body_no_files_limit", "response_body_limit", "json_depth_limit",
+                "arguments_limit", "pcre_match_limit"} or row[1] in native_config:
             failures.append("native CONFIG malformed or duplicated")
         else: native_config[row[1]] = row[2]
     native_readbacks = report.get("clients", {}).get("native", {}).get("effective_readbacks", {})
     rust_readbacks = report.get("clients", {}).get("rust", {}).get("effective_readbacks", {})
     if native_readbacks.get("status") != "observed": failures.append("native public effective readbacks incomplete")
     if rust_readbacks.get("status") != "observed": failures.append("Rust public effective readbacks incomplete")
-    equal = (native_readbacks.get("configuration") == rust_readbacks.get("configuration") and
-             native_readbacks.get("tx_hex") == rust_readbacks.get("tx_hex"))
+    expected_config_keys = {"rule_engine_mode", "request_body_access", "response_body_access", "request_body_limit",
+                            "request_body_no_files_limit", "response_body_limit", "json_depth_limit",
+                            "arguments_limit", "pcre_match_limit"}
+    expected_tx_keys = {"crs_setup_version", "blocking_paranoia_level", "detection_paranoia_level",
+                        "inbound_anomaly_score_threshold", "outbound_anomaly_score_threshold",
+                        "sampling_percentage", "inbound_anomaly_score", "outbound_anomaly_score"}
+    native_config_readback = native_readbacks.get("configuration", {})
+    rust_config_readback = rust_readbacks.get("configuration", {})
+    native_tx_readback = native_readbacks.get("tx_hex", [])
+    rust_tx_readback = rust_readbacks.get("tx_hex", [])
+    if set(native_config) != expected_config_keys:
+        failures.append("native CONFIG rows do not contain exactly the nine required settings")
+    if set(native_config_readback) != expected_config_keys or set(rust_config_readback) != expected_config_keys:
+        failures.append("public readbacks do not contain exactly the nine required settings")
+    if native_config != native_config_readback:
+        failures.append("native loader CONFIG rows disagree with native public configuration readbacks")
+    for side, readbacks in (("native", native_tx_readback), ("Rust", rust_tx_readback)):
+        if not isinstance(readbacks, list) or not readbacks or any(
+                not isinstance(values, dict) or set(values) != expected_tx_keys for values in readbacks):
+            failures.append(f"{side} public TX readbacks do not contain all eight members per transaction")
+    config_equal = native_config_readback == rust_config_readback
+    tx_equal = native_tx_readback == rust_tx_readback
+    if not config_equal:
+        failures.append("native and Rust public configuration readbacks differ")
+    if not tx_equal:
+        failures.append("native and Rust final TX readbacks differ")
+    equal = config_equal and tx_equal
     return {
         "schema": "crs-effective-startup-receipt-v1",
         "status": "observed" if not failures else "held",
