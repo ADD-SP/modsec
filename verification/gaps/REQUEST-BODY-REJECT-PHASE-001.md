@@ -31,3 +31,15 @@
   Clippy and corrected fmt results are recorded in the bilingual evidence README
   and `checks/integration/`. Status remains PARTIAL; independent new-head
   revalidation/Safety and all excluded scopes remain HELD.
+
+- Native composition follow-up: permanent request_body_contracts::native_composition
+  covers explicit Reject/Partial/boundary continuation through Geo and detector
+  paths, shared database/transaction threads, owner lifecycle and ordinary errors.
+  At 277c83d5adba1225700a188f58b7f217524dafd3: 61 body contracts,
+  329 library tests, example, fmt, Clippy and three ASan+UBSan native-composition
+  cases passed (job-0000000000004885; archive 4789de4b-fd11-40b9-b28d-f975ae4bf22c).
+  Current-main merge 15aeb6d0db5e44d40f8d931bee84bfcab9d9eb8d includes
+  078f0ec1494956c34b8e8c3a90bbc59bb585ef80 without conflict; clean locked
+  build passed. Complete corrected indirect Geo/Send/Sync and detector inventory,
+  exact commands and diagnostic limits are in the bilingual evidence README.
+  Current-head tests/reviews/Safety remain HELD until measured; status PARTIAL.

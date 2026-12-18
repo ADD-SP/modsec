@@ -52,3 +52,55 @@ Clippy 均通过。干净容器最初缺少离线 registry 索引，转移锁定
 沿用 Cargo 配置；无新增依赖或直接 unsafe 对象，上述间接 §6.4 清单不变。
 新 head 的独立审查及 Safety 仍为 HELD，等待独立报告。此前所有 HELD 范围保持
 HELD；本更新仅为集成证据，不扩大兼容性声明。
+
+
+## 原生组合及主线更新（2026-12-18）
+
+本节替代前面的间接安全清单（尤其是历史“无项目 unsafe impl”表述）。
+先在 5fd88a217 合并主线 805fc99e3aa21e535d4261e0041a30a066767040，
+随后在 15aeb6d0db5e44d40f8d931bee84bfcab9d9eb8d 无冲突合并实际主线
+078f0ec1494956c34b8e8c3a90bbc59bb585ef80；没有新增语义冲突处理。
+主线增加 GEO 模式/计数和动态目标处理，集成路径需要新 head 实测。
+
+永久普通数据夹具位于 crates/modsec/tests/request_body_contracts/native_composition.rs，
+覆盖 Reject/ProcessPartial/恰好上限提交后显式执行阶段 2、本地 MMDB 数字地址命中/
+未命中及两个检测器阴性对照、阶段 3 消息关联、事务移动、数据库所有权跨线程移动/
+工作线程析构、并发共享查询、复制结果寿命及普通错误。这是功能/保护测试，
+不是差分或漏洞探测。
+
+在 277c83d5adba1225700a188f58b7f217524dafd3，作业 job-0000000000004885：
+request_body_contracts 锁定离线测试 61 通过；库测试 329 通过（另有子进程用例）；
+three_transactions 示例通过；受影响 crate all-target Clippy -D warnings
+通过；nightly fmt 通过。精确命令见对应英文版及 checks/native-composition/。
+sanitizers/run.sh 对 Geo/检测器 C 桥归档启用 GCC ASan+UBSan，
+三个 native_composition 测试通过、无诊断，并保留归档/可执行文件符号及运行时链接证据。
+Rust 本身与系统 libmaxminddb 未插桩；不声明 TSan/Miri 结果。
+完整原始归档 4789de4b-fd11-40b9-b28d-f975ae4bf22c，
+SHA256 9f50d5beb619cd21ba313c94b0327ef213a8f755af232f36ce1c6d3be90cff6f。
+新合并版本仍需新检查；不把旧成功声明为新版本执行。
+
+在 15aeb6d0db5e44d40f8d931bee84bfcab9d9eb8d 的干净锁定构建通过。
+create_container(clean=true)，初始检出 277c83d5，无预热/共享 sccache；
+应用该检出到目标版本的 git diff --binary，补丁 SHA256
+5f96882d87f2fb55dfe43040c2af78720717efdf3000f35c939f2c809e9acfc3；
+传入本地 cargo vendor --locked --offline 源码归档，SHA256
+175a9e68c18b1e3213cec725c4b3bc0018bf3f7c78f793112993fc763ef262ab；
+仅配置源码替换后执行 cargo build -p modsec --locked --offline。
+精确配置/命令同英文版；原始日志 checks/native-composition/clean-build.log，
+工件 7c89b7e7-fb27-448f-8164-276ab67bb38c。保留继承 Cargo flags。
+本切片没有依赖增加/升级或锁文件变化（§6.2）。
+
+当前切片完整 §6.4 清单：
+- 直接：没有新增/修改 unsafe 函数、块、impl。
+- 间接含 unsafe 的安全封装：modsec::detector::{detect_sqli,detect_xss}；
+  modsec::geo::GeoDatabase::{open,lookup}（原生调用和字段切片复制）；
+  <GeoDatabase as Drop>::drop。
+- 间接 unsafe impl：Send for GeoDatabase、Sync for GeoDatabase，无泛型。
+  新提交路径可进入既有操作符路径，规则/数据库可共享，事务可跨线程移动。
+- ABI/原生依赖：detector_abi.c::{modsec_detect_sqli,modsec_detect_xss}
+  与固定 libinjection；geo_abi.c::{modsec_geo_open,modsec_geo_lookup,modsec_geo_close}
+  与系统 libmaxminddb 1.12.2。契约/布局/所有权未修改。
+  其他依赖操作通过安全 Rust 接口，不增加项目自写 unsafe 对象。
+
+新 head 的独立 Safety 及两名审查结论仍为 HELD；作者功能/消毒器运行不替代
+独立安全结论。此前排除范围以及整体 §5.5 gap 仍为 HELD/PARTIAL。

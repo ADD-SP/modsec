@@ -117,3 +117,73 @@ Inherited Cargo settings remain unchanged. This update adds no dependencies or
 direct unsafe objects; the indirect §6.4 inventory above is unchanged. New-head
 independent review/Safety remain HELD until reported. All previously HELD scope
 remains HELD; this is integration evidence, not a new compatibility claim.
+
+
+## Native composition and refreshed baseline (2026-12-18)
+
+This section supersedes the earlier indirect safety inventory (in particular the
+historical statement that there are no project unsafe impls).
+Main `805fc99e3aa21e535d4261e0041a30a066767040` was merged in
+`5fd88a217`; actual main `078f0ec1494956c34b8e8c3a90bbc59bb585ef80`
+was subsequently merged without conflicts in
+`15aeb6d0db5e44d40f8d931bee84bfcab9d9eb8d`. No additional semantic conflict
+resolution was required. Main adds GEO pattern/count and dynamic target handling;
+these integrated paths require current-head checks, not assumptions of parity.
+
+Permanent ordinary-data fixtures in
+`crates/modsec/tests/request_body_contracts/native_composition.rs` exercise
+Reject/ProcessPartial/exact-limit body submission followed by explicit phase 2,
+numeric local MMDB lookup/miss and both detector negative controls, phase-3
+message linkage, transaction movement, database owner transfer/worker destruction,
+concurrent shared database lookups, copied-result lifetime, and ordinary errors.
+These are functional/protective tests, not differential or vulnerability probes.
+
+At `277c83d5adba1225700a188f58b7f217524dafd3`, job
+`job-0000000000004885` measured each command separately:
+- `cargo test -p modsec --test request_body_contracts --locked --offline`: 61 passed.
+- `cargo test -p modsec --lib --locked --offline`: 329 passed (plus subprocess cases).
+- `cargo run -p modsec --example three_transactions --locked --offline`: passed.
+- `cargo clippy -p modsec --all-targets --locked --offline -- -D warnings`: passed.
+- `cargo +nightly fmt --all -- --check`: passed.
+- `bash verification/request-reject-phase/sanitizers/run.sh /tmp/t2779-checks/sanitizers`:
+  three native_composition tests passed with GCC ASan+UBSan instrumentation on
+  the Geo and detector C bridge archives, runtime linkage and archive/executable
+  symbol evidence. No diagnostic observed. Rust itself and the system
+  libmaxminddb are not instrumented; no TSan/Miri claim is made.
+
+Raw check logs: `checks/native-composition/`. Complete sanitizer/raw archive:
+`4789de4b-fd11-40b9-b28d-f975ae4bf22c`, SHA256
+`9f50d5beb619cd21ba313c94b0327ef213a8f755af232f36ce1c6d3be90cff6f`.
+Current integrated revision requires fresh checks; earlier successes above are
+not reported as executions on the newer merge.
+
+Clean locked build at `15aeb6d0db5e44d40f8d931bee84bfcab9d9eb8d`:
+`create_container(clean=true)` returned initial checkout `277c83d5`, no
+preheat/shared sccache. Applied `git diff --binary 277c83d5 HEAD`
+(SHA256 `5f96882d87f2fb55dfe43040c2af78720717efdf3000f35c939f2c809e9acfc3`).
+Transferred offline source-only `cargo vendor --locked --offline` archive
+SHA256 `175a9e68c18b1e3213cec725c4b3bc0018bf3f7c78f793112993fc763ef262ab`.
+Ran `cargo --config 'source.crates-io.replace-with="local-vendor"' --config
+'source.local-vendor.directory="/tmp/t2779-final-vendor"' build -p modsec --locked --offline`:
+passed. Raw `checks/native-composition/clean-build.log` and artifact
+`7c89b7e7-fb27-448f-8164-276ab67bb38c`. Inherited Cargo flags preserved.
+No dependency addition/upgrade or lock change in this slice (§6.2).
+
+Complete §6.4 inventory for the current slice:
+- Direct: no added/modified unsafe functions, blocks, or impls.
+- Indirect safe wrappers containing unsafe: `modsec::detector::detect_sqli`,
+  `modsec::detector::detect_xss`; `modsec::geo::GeoDatabase::open`,
+  `GeoDatabase::lookup` (native call and field-slice copy), and
+  `<GeoDatabase as Drop>::drop`.
+- Indirect unsafe impls: `Send for GeoDatabase`, `Sync for GeoDatabase`
+  (no generic parameters). New submission can feed the existing operator route;
+  configured rules/database may be shared, and transactions moved between threads.
+- ABI/native dependencies: `detector_abi.c::{modsec_detect_sqli,modsec_detect_xss}`
+  with pinned libinjection; `geo_abi.c::{modsec_geo_open,modsec_geo_lookup,modsec_geo_close}`
+  with system libmaxminddb 1.12.2. No contracts/layout/ownership changes.
+  Other dependency-backed operations expose safe Rust interfaces, not additional
+  project-written unsafe objects.
+
+Independent current-head Safety and both reviews remain HELD until reported;
+author sanitizer/functional runs are not independent safety conclusions.
+Previously excluded scope and the overall §5.5 gap remain HELD/PARTIAL.
