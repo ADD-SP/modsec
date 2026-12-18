@@ -152,9 +152,9 @@
       "independent_retest": "pending; author implementation and measurements do not close the Gap",
       "fix_sha": null,
       "implementation_task": "T-2814",
-      "implementation_scope": "Query and ordinary enabled form inspection scalar, counts, macros, host readback; existing body policy/processor contracts unchanged.",
+      "implementation_scope": "Query and ordinary form scalar (including body access Off), counts, macros, host readback; existing body policy/processor contracts unchanged.",
       "implementation_evidence": "verification/urlencoded-error/REPORT.md",
-      "implementation_sha": "404cbb5e97f2bff5e325b6f5eb3566ce0b21349e"
+      "implementation_sha": "0c8aab1c64c99d29a470a4add6878c1fe5a603d7"
     },
     {
       "id": "REG-SECRULE-MULTIMATCH-001",
