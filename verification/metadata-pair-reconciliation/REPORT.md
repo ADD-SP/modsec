@@ -74,8 +74,12 @@ cargo clippy --offline --locked -p modsec --all-targets -- -D warnings
 ```
 
 `evidence/` contains raw current-main observations, allowlisted toolchain and
-reference versions, archive hash, linkage and build log. The native client is
-T2744's unchanged source. The fresh Rust client reads the *same files* rather
+reference versions, archive hash, linkage and build log. The native client preserves T2744's public API operations, adding only runtime
+version output and argument/file guards. The unchanged original is archived.
+`evidence/runtime-identified/` repeats the same 22 cases at engine-equivalent
+`6030feec5edeffdb1818cc13a636bfbe180a9ded` with that updated native client;
+the primary `evidence/native/` and `evidence/rust/` remain the original main run.
+The runtime identifies itself as `ModSecurity v3.0.17 (Linux)`. The fresh Rust client reads the *same files* rather
 than regenerating parallel inputs. Both use GET `/x` in-memory only. No network,
 external data, hooks, official expectations or reference changes. Production
 Cargo flags are inherited. The script temporarily stages one example and removes
