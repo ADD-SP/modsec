@@ -155,3 +155,71 @@ fn counts_follow_rebinding_and_later_phase_readback() {
         }
     );
 }
+
+fn geo_count_rules(configured: bool) -> modsec::RuleSet {
+    let configuration = if configured {
+        format!(
+            "SecGeoLookupDb {}/tests/fixtures/geo-city.mmdb\n",
+            env!("CARGO_MANIFEST_DIR")
+        )
+    } else {
+        String::new()
+    };
+    Engine.load(&format!(
+        "SecRuleEngine On\n{configuration}\
+         SecAction \"id:291810,phase:1,pass,nolog,setvar:IP.fruit=pear\"\n\
+         SecRule REQUEST_METHOD \"@geoLookup\" \"id:291811,phase:1,pass,nolog\"\n\
+         SecRule &IP:fruit \"@geoLookup\" \"id:291812,phase:1,deny,status:410\"\n\
+         SecRule &IP:missing \"@geoLookup\" \"id:291813,phase:1,deny,status:411\"\n\
+         SecRule &IP \"!@geoLookup\" \"id:291814,phase:1,pass,log,logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}'\"\n\
+         SecRule GEO:CITY \"@streq Recife\" \"id:291815,phase:2,pass,log,msg:retained\"\n"
+    )).unwrap()
+}
+
+fn check_geo_count_transaction(rules: &modsec::RuleSet, seeded: bool) {
+    let mut tx = rules.transaction(Request::new(if seeded { "200.249.12.31" } else { "GET" }));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 291814);
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("IP=0"));
+    // Decimal presence subjects are misses; they must not clear an earlier hit.
+    assert_eq!(tx.geo_value("CITY"), seeded.then_some(b"Recife".as_slice()));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), if seeded { 2 } else { 1 });
+    if seeded {
+        assert_eq!(tx.messages()[1].rule_id, 291815);
+    }
+}
+
+#[test]
+fn geo_lookup_counts_miss_without_clearing_prior_geo_state() {
+    let configured = geo_count_rules(true);
+    check_geo_count_transaction(&configured, true);
+    check_geo_count_transaction(&configured, false);
+    let unconfigured = geo_count_rules(false);
+    check_geo_count_transaction(&unconfigured, false);
+    // Failed configuration does not damage an already compiled database owner.
+    assert!(
+        Engine
+            .load("SecGeoLookupDb missing-ip-count-test-db\n")
+            .is_err()
+    );
+    check_geo_count_transaction(&configured, true);
+}
+
+#[test]
+fn geo_lookup_counts_share_database_across_concurrent_transactions() {
+    let rules = geo_count_rules(true);
+    std::thread::scope(|scope| {
+        for _ in 0..8 {
+            let rules = &rules;
+            scope.spawn(move || {
+                for _ in 0..16 {
+                    check_geo_count_transaction(rules, true);
+                    check_geo_count_transaction(rules, false);
+                }
+            });
+        }
+    });
+    check_geo_count_transaction(&rules, true);
+}

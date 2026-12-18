@@ -18,3 +18,8 @@ forms fail explicitly rather than being silently counted as zero. See
 `verification/gaps/IP-COUNT-001.json` and `verification/ip-count/README.md` for
 actual paired evidence and remaining differences. This is not full IP or
 persistent-collection compatibility.
+
+IP count `@geoLookup` subjects are decimal `0`/`1` and ordinarily miss. A miss
+preserves prior GEO fields. Permanent tests cover this combined caller with
+configured/unconfigured databases and parallel transactions; this is not a
+claim of complete GeoLookup compatibility or independent safety clearance.
