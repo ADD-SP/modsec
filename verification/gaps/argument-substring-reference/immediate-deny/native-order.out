@@ -1,0 +1,30 @@
+ModSecurity v3.0.17 (Linux)
+CASE=deny-order
+RULE=SecRuleEngine On
+SecRule ARGS:leaf "@contains mint" "id:266600,phase:1,pass,log,t:none"
+SecRuleEngine On
+SecRule ARGS:FrUiT "@contains guava" "id:266601,phase:1,deny,status:409,log,t:none,msg:'garden label',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+SecRule ARGS:tail "@contains sage" "id:266602,phase:1,pass,log,t:none"
+LOAD=3 ERROR=
+TX=0 URI=/garden?leaf=mint&fruit=guava&tail=sage
+REF=o0,4v17,4
+MATCH=Matched "Operator `Contains' with parameter `mint' against variable `ARGS:leaf' (Value: `mint' )
+SELECTED=
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `mint' against variable `ARGS:leaf' (Value: `mint' ) [file "<<reference missing or not informed>>"] [line "2"] [id "266600"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "17975582852.494632"] [ref "o0,4v17,4"] [hostname ""] [uri "/garden"] [unique_id "17975582852.494632"]
+STATUS=409 DISRUPTIVE=1
+RETAINED=2
+READBACK_REF=o0,4v17,4 DATA=
+READBACK_REF=o0,5v28,5 DATA=ARGS:fruit=guava
+LOGGING=1
+RET=1,1 INTERVENTION=1
+TX=1 URI=/garden?leaf=mint&fruit=guava&tail=sage
+REF=o0,4v17,4
+MATCH=Matched "Operator `Contains' with parameter `mint' against variable `ARGS:leaf' (Value: `mint' )
+SELECTED=
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `mint' against variable `ARGS:leaf' (Value: `mint' ) [file "<<reference missing or not informed>>"] [line "2"] [id "266600"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179755828568.151987"] [ref "o0,4v17,4"] [hostname ""] [uri "/garden"] [unique_id "179755828568.151987"]
+STATUS=409 DISRUPTIVE=1
+RETAINED=2
+READBACK_REF=o0,4v17,4 DATA=
+READBACK_REF=o0,5v28,5 DATA=ARGS:fruit=guava
+LOGGING=1
+RET=1,1 INTERVENTION=1

@@ -427,6 +427,20 @@ fn argument_substring_reason(
     })
 }
 
+// Match provenance belongs to the successful evaluation, not to its action's
+// continuation policy. Both immediate denial and ordinary delivery retain the
+// same authentic candidate snapshots; neither re-evaluates the operator.
+fn retained_match_reason(
+    rule: &Rule,
+    method: &[u8],
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+    argument_hits: &[(usize, crate::ArgumentSubstringMatch)],
+) -> Option<crate::MatchReason> {
+    argument_substring_reason(argument_hits, matched_values.len())
+        .or_else(|| method_streq_reason(rule, method))
+        .or_else(|| header_streq_reason(rule, matched_values))
+}
+
 /// Diagnostic-only metadata; removed rules never enter the executable ruleset.
 #[derive(Debug, Clone)]
 pub(super) struct RemovedRuleDebug {
@@ -5821,8 +5835,12 @@ pub(super) fn request_headers(
                                     ));
                                 }
                                 if let Some(message) = message_record.take() {
-                                    message_match_reasons
-                                        .push(method_streq_reason(rule, request.method()));
+                                    message_match_reasons.push(retained_match_reason(
+                                        rule,
+                                        request.method(),
+                                        matched_values,
+                                        &argument_substring_matches,
+                                    ));
                                     messages.push(message);
                                     message_logdata_bytes.push(None);
                                     message_text_bytes.push(None);
@@ -6206,12 +6224,12 @@ pub(super) fn request_headers(
                                     }),
                                     tags: retained_tags_bytes.as_deref(),
                                 };
-                                let reason = argument_substring_reason(
+                                let reason = retained_match_reason(
+                                    rule,
+                                    request.method(),
+                                    matched_values,
                                     &argument_substring_matches,
-                                    matched_values.len(),
-                                )
-                                .or_else(|| method_streq_reason(rule, request.method()))
-                                .or_else(|| header_streq_reason(rule, matched_values));
+                                );
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                         observer.on_log_delivery_with_match_reason(
@@ -6223,14 +6241,12 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
-                        message_match_reasons.push(
-                            argument_substring_reason(
-                                &argument_substring_matches,
-                                matched_values.len(),
-                            )
-                            .or_else(|| method_streq_reason(rule, request.method()))
-                            .or_else(|| header_streq_reason(rule, matched_values)),
-                        );
+                        message_match_reasons.push(retained_match_reason(
+                            rule,
+                            request.method(),
+                            matched_values,
+                            &argument_substring_matches,
+                        ));
                         messages.push(message.clone());
                         message_logdata_bytes.push(retained_logdata_bytes.clone());
                         message_text_bytes.push(retained_message_bytes.clone());

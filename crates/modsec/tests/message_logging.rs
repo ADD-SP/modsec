@@ -88,5 +88,7 @@ mod ordinary_key_spelling;
 #[path = "phase_diagnostics/memory_garden.rs"]
 mod memory_garden;
 
+#[path = "message_logging/immediate_deny_reason.rs"]
+mod immediate_deny_reason;
 #[path = "message_logging/operator_dispatch.rs"]
 mod operator_dispatch;
