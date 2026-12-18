@@ -34,7 +34,17 @@ CPF 使用 NUL 前最先十一位数字和两轮模 11 校验；SVNR 使用最�
 改为等价十六进制转义后复测通过。最初干净构建缺少缓存，补本地缓存后离线通过。
 旧任务 job-0000000000004807 工作区、§2.1、fmt 通过但 Clippy=101，
 其汇总退出状态误导，不作为全通过证据。最终代码的工作区、§2.1、fmt
-由 job-0000000000004811 重跑：HELD 等待结果。
+由 job-0000000000004811 在代码版本
+`c5fedece583d375b8e41b1e7cbb9c443d1a7b369` 重跑，三项均 PASS、退出 0。
+命令分别为 `cargo test --workspace --locked --offline`、
+`cargo run -p modsec --example three_transactions --locked --offline`、
+`cargo +nightly fmt --all -- --check`。
+原始工作区证据 `c9d2a80c-9f64-4e10-99b4-fc9fd7972785`；
+示例 `0e4f25be-fd75-404a-9781-6bf1f4483054` 显示 GET Continue、
+POST Deny 403 / rule 1001、GET Continue；fmt 空输出证据
+`b9103ab9-4c28-4fd8-b35f-36eb5e2fa5c5`；版本与退出状态汇总
+`ce4f3e1e-77ee-461b-9f0d-708340451fd8`。
+后续提交仅更改证据文档，因此复用相同代码与配置结果，不声称重新执行。
 
 ## 否定校验捕获回归
 

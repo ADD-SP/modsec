@@ -65,8 +65,18 @@ Final implementation revision: `c5fedece583d375b8e41b1e7cbb9c443d1a7b369`.
 - Earlier workspace tests, §2.1 example and nightly fmt passed on `20612c0` in
   job-0000000000004807. That job's aggregate success is misleading: its summary
   records clippy=101. Individual outputs, not aggregate exit, determine results.
-- Updated workspace tests, §2.1 example and nightly fmt run separately in
-  `job-0000000000004811` on final code SHA: **HELD pending results**.
+- Updated checks in `job-0000000000004811` on final code SHA
+  `c5fedece583d375b8e41b1e7cbb9c443d1a7b369`: all PASS.
+  Commands: `cargo test --workspace --locked --offline`,
+  `cargo run -p modsec --example three_transactions --locked --offline`,
+  `cargo +nightly fmt --all -- --check`. Individual exit statuses are 0.
+  Raw workspace artifact `c9d2a80c-9f64-4e10-99b4-fc9fd7972785`;
+  example `0e4f25be-fd75-404a-9781-6bf1f4483054` reports GET Continue,
+  POST Deny 403 / rule 1001, GET Continue; empty successful fmt artifact
+  `b9103ab9-4c28-4fd8-b35f-36eb5e2fa5c5`; revision/status summary
+  `ce4f3e1e-77ee-461b-9f0d-708340451fd8`.
+  Subsequent commits change evidence only, so these code/configuration results
+  are reused, not represented as new executions.
 
 ## Negated checksum capture regression
 
