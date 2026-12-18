@@ -1,0 +1,5 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOADED 2
+LOG ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `ARGS_GET:bed_a' (Value: `pear' ) [file "<<reference missing or not informed>>"] [line "2"] [id "278791"] [rev ""] [msg "leaves"] [data "2|/ARGS_GET:bed_a/ARGS_GET:bed_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/grove"] [unique_id "179756937349.306672"] [ref "o0,4v17,4o0,4v17,4"]
+LOG ModSecurity: Warning.  [file "<<reference missing or not informed>>"] [line "3"] [id "278792"] [rev ""] [msg "later"] [data "2|/ARGS_GET:bed_a/ARGS_GET:bed_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/grove"] [unique_id "179756937349.306672"] [ref ""]
+LOG ModSecurity: Warning.  [file "<<reference missing or not informed>>"] [line "3"] [id "278792"] [rev ""] [msg "later"] [data "|"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/grove"] [unique_id "17975693731.365988"] [ref ""]

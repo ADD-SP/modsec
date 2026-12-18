@@ -1,0 +1,4 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOADED 2
+LOG ModSecurity: Warning.  [file "<<reference missing or not informed>>"] [line "3"] [id "278792"] [rev ""] [msg "later"] [data "|"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/grove"] [unique_id "179756937387.760145"] [ref ""]
+LOG ModSecurity: Warning.  [file "<<reference missing or not informed>>"] [line "3"] [id "278792"] [rev ""] [msg "later"] [data "|"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/grove"] [unique_id "179756937352.826447"] [ref ""]

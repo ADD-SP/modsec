@@ -285,7 +285,12 @@ impl Compiled {
                 // case overrides remain independent.
                 let caseless_argument_name = matches!(
                     family.as_str(),
-                    "ARGS_GET" | "ARGS_GET_NAMES" | "ARGS_NAMES" | "ARGS_POST_NAMES"
+                    "ARGS"
+                        | "ARGS_GET"
+                        | "ARGS_POST"
+                        | "ARGS_GET_NAMES"
+                        | "ARGS_NAMES"
+                        | "ARGS_POST_NAMES"
                 );
                 Ok(Rule {
                     position,
@@ -338,6 +343,17 @@ impl Compiled {
     pub fn select<'a>(
         &self,
         request: &'a Request<'_>,
+    ) -> Result<Vec<Candidate<'a>>, SelectionError> {
+        self.select_with_appended(request, &[])
+    }
+
+    // Explicit unions keep their existing first-selector ownership. Target updates
+    // are independent evaluations: an occurrence also selected by an earlier
+    // target must still be delivered at each appended position.
+    pub(crate) fn select_with_appended<'a>(
+        &self,
+        request: &'a Request<'_>,
+        appended: &[usize],
     ) -> Result<Vec<Candidate<'a>>, SelectionError> {
         let mut out = Vec::new();
         for (family, items) in [
@@ -457,6 +473,7 @@ impl Compiled {
         ] {
             for item in items {
                 let mut included_at = None;
+                let mut appended_at = Vec::new();
                 let mut excluded = false;
                 for rule in self
                     .rules
@@ -468,6 +485,8 @@ impl Compiled {
                     if rule.name.matches(item.name)? {
                         if rule.excluded {
                             excluded = true;
+                        } else if appended.contains(&rule.position) {
+                            appended_at.push(rule.position);
                         } else {
                             included_at = Some(
                                 included_at.map_or(rule.position, |p: usize| p.min(rule.position)),
@@ -475,7 +494,7 @@ impl Compiled {
                         }
                     }
                 }
-                if let Some(position) = included_at.filter(|_| !excluded) {
+                if !excluded && (included_at.is_some() || !appended_at.is_empty()) {
                     let mut update_excluded = false;
                     for exclusion in &self.update_regex_exclusions {
                         if exclusion.matches(item.name)? {
@@ -483,7 +502,10 @@ impl Compiled {
                             break;
                         }
                     }
-                    if !update_excluded {
+                    if update_excluded {
+                        continue;
+                    }
+                    for position in included_at.into_iter().chain(appended_at) {
                         out.push(Candidate { position, ..item });
                     }
                 }
@@ -521,6 +543,75 @@ fn combined_argument_name_candidates<'a>(request: &'a crate::Request<'_>) -> Vec
 mod tests {
     use super::*;
     use crate::Argument;
+
+    #[test]
+    fn appended_positions_repeat_occurrences_without_changing_explicit_union() {
+        let arguments = [Argument {
+            name: b"BaSkEt",
+            value: b"plain",
+        }];
+        let request = Request::new("GET").with_argument_sources(Some(&arguments), None);
+        let targets = Compiled::new("ARGS|ARGS:/^basket/").unwrap();
+        assert_eq!(targets.select(&request).unwrap().len(), 1);
+        let repeated = targets.select_with_appended(&request, &[1]).unwrap();
+        assert_eq!(
+            repeated
+                .iter()
+                .map(|value| value.position)
+                .collect::<Vec<_>>(),
+            [0, 1]
+        );
+        assert!(repeated.iter().all(|value| value.name == b"BaSkEt"));
+        let excluded = Compiled::new("ARGS|ARGS:/^basket/|!ARGS:basket").unwrap();
+        assert!(
+            excluded
+                .select_with_appended(&request, &[1])
+                .unwrap()
+                .is_empty()
+        );
+        let sensitive = Compiled::new("ARGS:/(?-i)^basket/").unwrap();
+        assert!(sensitive.select(&request).unwrap().is_empty());
+    }
+
+    #[test]
+    fn update_regex_exclusion_filters_original_and_appended_positions() {
+        let arguments = [
+            Argument {
+                name: b"Basket",
+                value: b"plain",
+            },
+            Argument {
+                name: b"parcel",
+                value: b"plain",
+            },
+        ];
+        let request = Request::new("GET").with_argument_sources(Some(&arguments), None);
+        let mut targets = Compiled::new("ARGS|ARGS:/^basket/|ARGS:/^parcel/").unwrap();
+        // ById regex exceptions apply across collection families, after the
+        // positive union, and must remove every appended occurrence as well.
+        targets
+            .record_update_regex_exclusions("!REQUEST_HEADERS:/^basket$/")
+            .unwrap();
+        let retained = targets.select_with_appended(&request, &[1, 2]).unwrap();
+        assert_eq!(
+            retained
+                .iter()
+                .map(|item| (item.position, item.name))
+                .collect::<Vec<_>>(),
+            [(0, b"parcel".as_slice()), (2, b"parcel".as_slice())]
+        );
+        // Exercise an appended-only selection with no original positive match.
+        let mut appended_only = Compiled::new("ARGS:absent|ARGS:/^basket/").unwrap();
+        appended_only
+            .record_update_regex_exclusions("!REQUEST_HEADERS:/^basket$/")
+            .unwrap();
+        assert!(
+            appended_only
+                .select_with_appended(&request, &[1])
+                .unwrap()
+                .is_empty()
+        );
+    }
 
     #[test]
     fn response_header_value_and_name_regex_selectors_match() {
