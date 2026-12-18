@@ -73,3 +73,22 @@ fn xmlns_rejects_malformed_or_unsupported_bindings() {
         assert!(Engine.load(&source).is_err(), "accepted {action}");
     }
 }
+
+#[test]
+fn native_single_quoted_namespace_uri_is_accepted_and_matches_xml() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:318300,phase:1,pass,nolog,ctl:requestBodyProcessor=XML\"\nSecRule XML:/r/a:item \"@streq pear\" \"id:318398,phase:2,deny,status:403,xmlns:a='http://one'\"\n")
+        .expect("native namespace action syntax loads");
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_request_body(br#"<r xmlns:a="http://one"><a:item>pear</a:item></r>"#),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 318398
+        }
+    );
+}
