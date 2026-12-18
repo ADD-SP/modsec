@@ -33,18 +33,20 @@ fn bare_name_context_indices(contexts: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
     groups.into_iter().flatten().collect()
 }
 
-// Name collections rank successful contexts by the complete source dictionary.
+// Bare combined values and name collections rank successful contexts by the complete
+// source dictionary.
 // An earlier spelling that fails the operator still anchors its caseless group.
 // Keep physical indices intact so captures and plural metadata retain provenance.
 // Literal lookups and GET-name patterns have separate native traversal semantics.
-fn argument_name_context_indices(
+fn argument_context_indices(
     contexts: &[(Vec<u8>, Vec<u8>)],
     request: &Request<'_>,
     selector: &str,
 ) -> Vec<usize> {
     let (family, key) = selector.split_once(':').unwrap_or((selector, ""));
     let pattern = key.starts_with('/') && key.ends_with('/');
-    let combined = family.eq_ignore_ascii_case("ARGS_NAMES");
+    let combined = family.eq_ignore_ascii_case("ARGS_NAMES")
+        || (family.eq_ignore_ascii_case("ARGS") && key.is_empty());
     let query = family.eq_ignore_ascii_case("ARGS_GET_NAMES");
     let form = family.eq_ignore_ascii_case("ARGS_POST_NAMES");
     if !(combined || query || form) || (!key.is_empty() && (!pattern || query)) {
@@ -3062,7 +3064,7 @@ pub(super) fn request_headers(
                             let indices = if is_chain {
                                 bare_name_context_indices(&leaf_matched_contexts)
                             } else {
-                                argument_name_context_indices(
+                                argument_context_indices(
                                     &leaf_matched_contexts,
                                     request,
                                     &selectors[0],
@@ -4771,10 +4773,31 @@ pub(super) fn request_headers(
                     })
                 })
                 .flatten();
+            // Ordinary aggregate arguments retain the final successful source
+            // dictionary context in text. This is not necessarily the last physical
+            // occurrence: repeated caseless names remain in their first-seen group.
+            // Keep condition/capture context, physical matches and TX replay intact.
+            let aggregate_argument_rule = !is_chain
+                && !rule.multi_match
+                && matches!(&rule.condition,
+                    RuleCondition::RequestVariables { selectors, updated_target_indices, .. }
+                        if selectors.len() == 1
+                            && selectors[0].eq_ignore_ascii_case("ARGS")
+                            && updated_target_indices.is_empty());
+            let aggregate_argument_metadata = aggregate_argument_rule
+                .then(|| {
+                    argument_context_indices(&matched_values, request, "ARGS")
+                        .last()
+                        .and_then(|index| matched_values.get(*index))
+                        .cloned()
+                })
+                .flatten();
             let retained_metadata_match = if ordinary_mixed_effects {
                 matched_values.last().cloned()
             } else {
-                updated_query_pattern_metadata.or(legacy_retained_metadata_match)
+                aggregate_argument_metadata
+                    .or(updated_query_pattern_metadata)
+                    .or(legacy_retained_metadata_match)
             };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
@@ -5264,11 +5287,7 @@ pub(super) fn request_headers(
                                 if let RuleCondition::RequestVariables { selectors, .. } =
                                     &rule.condition
                                 {
-                                    argument_name_context_indices(
-                                        matched_values,
-                                        request,
-                                        &selectors[0],
-                                    )
+                                    argument_context_indices(matched_values, request, &selectors[0])
                                 } else {
                                     bare_name_context_indices(matched_values)
                                 }
@@ -6527,10 +6546,12 @@ pub(super) fn request_headers(
                                 state
                                     .expand_message_with_request(
                                         template.as_bytes(),
-                                        if matches!(
-                                            &rule.condition,
-                                            RuleCondition::TxSelected { negated: false, .. }
-                                        ) {
+                                        if aggregate_argument_rule
+                                            || matches!(
+                                                &rule.condition,
+                                                RuleCondition::TxSelected { negated: false, .. }
+                                            )
+                                        {
                                             retained_metadata_match.as_ref().or(matched.as_ref())
                                         } else {
                                             matched.as_ref()
@@ -7479,19 +7500,24 @@ mod bare_name_context_tests {
         ]
         .map(|name| (b"fruit".to_vec(), name.to_vec()));
         assert_eq!(
-            super::argument_name_context_indices(&contexts, &request, "ARGS_NAMES"),
+            super::argument_context_indices(&contexts, &request, "ARGS_NAMES"),
             [1, 0, 2]
         );
         assert_eq!(
-            super::argument_name_context_indices(&contexts, &request, "args_get_names"),
+            super::argument_context_indices(&contexts, &request, "args"),
+            [1, 0, 2]
+        );
+        assert!(super::argument_context_indices(&[], &request, "ARGS").is_empty());
+        assert_eq!(
+            super::argument_context_indices(&contexts, &request, "args_get_names"),
             [1, 0, 2]
         );
         assert_eq!(
-            super::argument_name_context_indices(&contexts, &request, "ARGS_POST_NAMES"),
+            super::argument_context_indices(&contexts, &request, "ARGS_POST_NAMES"),
             [0, 2, 1]
         );
         assert_eq!(
-            super::argument_name_context_indices(&contexts, &request, "ARGS_NAMES:/^n/"),
+            super::argument_context_indices(&contexts, &request, "ARGS_NAMES:/^n/"),
             [1, 0, 2]
         );
         // Separate selector classes retain their successful-context grouping.
@@ -7502,16 +7528,16 @@ mod bare_name_context_tests {
             "MULTIPART_NAME",
         ] {
             assert_eq!(
-                super::argument_name_context_indices(&contexts, &request, selector),
+                super::argument_context_indices(&contexts, &request, selector),
                 [0, 2, 1]
             );
         }
         let bytes = [(b"\xff".to_vec(), b"ARGS_NAMES:\xff".to_vec())];
         assert_eq!(
-            super::argument_name_context_indices(&bytes, &request, "ARGS_NAMES"),
+            super::argument_context_indices(&bytes, &request, "ARGS_NAMES"),
             [0]
         );
-        assert!(super::argument_name_context_indices(&[], &request, "ARGS_NAMES").is_empty());
+        assert!(super::argument_context_indices(&[], &request, "ARGS_NAMES").is_empty());
         assert_eq!(contexts[1].1, b"ARGS_NAMES:nectarine");
     }
 
