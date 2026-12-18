@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Bounded, inventory-complete orchestration of actual original_stage_pair runs."""
+from __future__ import annotations
+import argparse, hashlib, json, subprocess
+from pathlib import Path
+from typing import Any
+
+
+def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]], output: Path,
+              rust: Path, native: Path, stage_runner: Path, profile: Path, *, limit: int=100) -> dict[str,Any]:
+    raw=manifest.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
+    if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
+    inventory=json.loads(raw)
+    if len(set(selections)) != len(selections): raise ValueError('duplicate source selection')
+    rows=[]
+    for path, ordinal in selections:
+        matches=[f for f in inventory.get('files',[]) if f.get('path')==path]
+        if len(matches)!=1 or matches[0].get('status')!='parsed':
+            rows.append({'source_path':path,'ordinal':ordinal,'status':'failed','failure':'source absent/ambiguous/unparsed'}); continue
+        tests=matches[0].get('tests',[])
+        if ordinal<0 or ordinal>=len(tests):
+            rows.append({'source_path':path,'ordinal':ordinal,'status':'failed','failure':'ordinal out of range'}); continue
+        ident=tests[ordinal].get('identity',{})
+        if ident.get('path')!=path or ident.get('ordinal')!=ordinal or ident.get('sha256')!=matches[0].get('sha256'):
+            rows.append({'source_path':path,'ordinal':ordinal,'status':'failed','failure':'identity mismatch'}); continue
+        dest=output/f'{hashlib.sha256((path+"#"+str(ordinal)).encode()).hexdigest()[:16]}'
+        cmd=['python3',str(Path(__file__).with_name('original_stage_pair.py')),str(manifest),str(source_root),path,str(ordinal),str(dest),'--rust',str(rust),'--native',str(native),'--stage-runner',str(stage_runner),'--profile',str(profile)]
+        proc=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
+        report_path=dest/'original-stage-pair.json'; report=None; error=None
+        if report_path.exists():
+            try: report=json.loads(report_path.read_text())
+            except (OSError,json.JSONDecodeError) as e: error=f'invalid report: {e}'
+        else: error='runner produced no report'
+        valid=report is not None and report.get('manifest',{}).get('sha256')==digest and report.get('source',{}).get('path')==path and report.get('source',{}).get('ordinal')==ordinal and report.get('stage_count')==len(tests[ordinal].get('stages',[]))
+        rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':'observed' if valid and proc.returncode==0 else 'failed','failure':error or (None if valid and proc.returncode==0 else 'runner/report validation failed')})
+    expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
+    completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
+    status='complete' if len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
+    return {'schema':'crs-actual-batch/1','status':status,'inventory_sha256':digest,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'effective_host_claim':False},'completeness':completeness,'rows':rows}
+
+
+def main():
+ p=argparse.ArgumentParser(description=__doc__); p.add_argument('--manifest',type=Path,required=True); p.add_argument('--source-root',type=Path,required=True); p.add_argument('--selection',type=Path,required=True,help='JSON array of {source_path,ordinal}'); p.add_argument('--output',type=Path,required=True); p.add_argument('--rust',type=Path,required=True); p.add_argument('--native',type=Path,required=True); p.add_argument('--stage-runner',type=Path,required=True); p.add_argument('--profile',type=Path,required=True); p.add_argument('--limit',type=int,default=100); a=p.parse_args()
+ selection=json.loads(a.selection.read_text()); pairs=[(x['source_path'],x['ordinal']) for x in selection]
+ result=run_batch(a.manifest,a.source_root,pairs,a.output,a.rust,a.native,a.stage_runner,a.profile,limit=a.limit)
+ a.output.mkdir(parents=True,exist_ok=True); (a.output/'batch-report.json').write_text(json.dumps(result,indent=2)+'\n')
+ print(json.dumps({'status':result['status'],'rows':len(result['rows']),'report':str(a.output/'batch-report.json')}))
+ if result['status']!='complete': raise SystemExit(1)
+if __name__=='__main__': main()
