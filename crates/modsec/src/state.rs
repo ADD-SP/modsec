@@ -109,6 +109,10 @@ impl TransactionState {
         self.request_body_processor_error
     }
 
+    pub(crate) fn inbound_data_error(&self) -> Option<bool> {
+        self.inbound_data_error
+    }
+
     pub(crate) fn set_inbound_data_error(&mut self, value: bool) {
         self.inbound_data_error = Some(value);
     }

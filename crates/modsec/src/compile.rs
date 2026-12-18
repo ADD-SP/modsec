@@ -1881,6 +1881,7 @@ pub(super) fn compile(
                         "ARGS_POST_NAMES",
                         "MSC_PCRE_ERROR",
                         "MSC_PCRE_LIMITS_EXCEEDED",
+                        "INBOUND_DATA_ERROR",
                         "REQBODY_ERROR",
                         "REQBODY_PROCESSOR",
                         "REQBODY_PROCESSOR_ERROR",

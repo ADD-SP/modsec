@@ -47,6 +47,11 @@ fn explicit_submission_separates_host_rejection_from_optional_phase_execution() 
         assert_eq!(tx.tx_get("empty").unwrap().is_some(), runs && retained == 0);
         tx.process_response_headers().unwrap();
         tx.process_logging().unwrap();
+        println!(
+            "messages {:?} contexts {:?}",
+            tx.messages(),
+            tx.message_contexts()
+        );
         if runs {
             assert_eq!(tx.messages().last().unwrap().rule_id, 82794);
             let message = tx.messages().iter().find(|m| m.rule_id == 82793).unwrap();
@@ -96,4 +101,27 @@ fn attachment_errors_and_legacy_combined_rejection_remain_distinct() {
         Outcome::RequestBodyRejected { status: 403 }
     );
     assert_eq!(legacy.tx_get("bodyphase").unwrap(), None);
+}
+
+#[test]
+fn explicit_continuation_keeps_phase_rule_interventions() {
+    let source = format!(
+        "{RULES}\nSecRule INBOUND_DATA_ERROR \"@eq 1\" \"id:82795,phase:2,deny,status:418\"\n"
+    );
+    let rules = Engine.load(&source).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.submit_request_body(b"bananaaaa")
+            .unwrap()
+            .intervention_status,
+        Some(403)
+    );
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 82795
+        }
+    );
 }
