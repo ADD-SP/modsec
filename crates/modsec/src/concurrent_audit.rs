@@ -204,9 +204,10 @@ impl ConcurrentAuditStore {
 
 /// A transaction-specific adapter for [`crate::Transaction::dispatch_audit_record`].
 /// Records remain caller-produced bytes, including format and transaction identity.
-/// Each successful call creates one file and one associated TSV index row:
+/// Each successful call creates one file and one associated index row. With
+/// [`ConcurrentAuditStore::sink`], the unchanged TSV schema is:
 /// `id<TAB>relative_path<TAB>byte_length<TAB>md5:hex<LF>`.
-/// This is not the native HTTP-metadata index format.
+/// [`ConcurrentAuditStore::http_sink`] instead selects the native HTTP schema.
 pub struct ConcurrentAuditSink<'a> {
     store: &'a ConcurrentAuditStore,
     id: String,

@@ -32,10 +32,10 @@ int main() {
         tx.addRequestHeader("User-Agent", "garden agent");
         tx.addRequestHeader("Authorization", "Basic YXBwbGU6cGVhcg==");
       }
+      std::cout << " headers=" << tx.processRequestHeaders();
       tx.addResponseHeader("Content-Type", "text/plain");
       std::cout << " response_headers=" << tx.processResponseHeaders(207, "HTTP/1.1");
       std::cout << " body=" << tx.appendResponseBody(reinterpret_cast<const unsigned char*>("pear"), 4);
-      std::cout << " headers=" << tx.processRequestHeaders();
       std::cout << " logging=" << tx.processLogging() << "\n";
     }
   }

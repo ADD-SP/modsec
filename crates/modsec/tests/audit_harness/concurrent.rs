@@ -319,3 +319,108 @@ fn http_index_errors_and_parallel_identity_association() {
         assert_eq!(std::fs::read(path).unwrap(), id.as_bytes());
     }
 }
+
+#[test]
+fn http_index_response_stream_and_auth_variants() {
+    use modsec::Header;
+    let cases = [
+        (
+            "off",
+            "SecResponseBodyAccess Off\n",
+            b"text/plain".as_slice(),
+            b"".as_slice(),
+            b"-".as_slice(),
+            4,
+        ),
+        (
+            "on",
+            "SecResponseBodyAccess On\n",
+            b"text/plain",
+            b"",
+            b"-",
+            4,
+        ),
+        (
+            "partial",
+            "SecResponseBodyAccess On\nSecResponseBodyLimit 2\nSecResponseBodyLimitAction ProcessPartial\n",
+            b"text/plain",
+            b"",
+            b"-",
+            2,
+        ),
+        (
+            "reject",
+            "SecResponseBodyAccess On\nSecResponseBodyLimit 2\nSecResponseBodyLimitAction Reject\n",
+            b"text/plain",
+            b"",
+            b"-",
+            0,
+        ),
+        (
+            "unselected",
+            "SecResponseBodyMimeType text/plain\n",
+            b"image/png",
+            b"",
+            b"-",
+            0,
+        ),
+        (
+            "cleared",
+            "SecResponseBodyMimeTypesClear\n",
+            b"image/png",
+            b"",
+            b"-",
+            4,
+        ),
+        ("empty", "", b"text/plain", b"Basic OnBlYXI=", b"-", 4),
+        ("invalid", "", b"text/plain", b"Basic a:bad", b"-", 4),
+        (
+            "lower",
+            "",
+            b"text/plain",
+            b"basic YXBwbGU6cGVhcg==",
+            b"-",
+            4,
+        ),
+        ("nonutf8", "", b"text/plain", b"Basic /zpwZWFy", b"\xff", 4),
+    ];
+    let scratch = Scratch::new();
+    for (id, config, media, auth, user, body_len) in cases {
+        let root = scratch.0.join(id);
+        let store = ConcurrentAuditStore::create(&root, destination()).unwrap();
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog garden-route\nSecAuditLogParts AZ\n{config}")).unwrap();
+        let headers = [Header {
+            name: b"Authorization",
+            value: auth,
+        }];
+        let response = [Header {
+            name: b"Content-Type",
+            value: media,
+        }];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"PUT", b"/variants")
+                .with_protocol(b"HTTP/1.0")
+                .with_unique_id(id.as_bytes())
+                .with_remote_addr(b"192.0.2.9")
+                .with_headers(&headers)
+                .with_response_headers(&response)
+                .with_response_status(209)
+                .with_response_body(b"pear"),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        let mut context = index_context();
+        context.utc_offset_minutes = 345;
+        let mut sink = store
+            .http_sink(tx.http_audit_index().unwrap().unwrap(), context)
+            .unwrap();
+        tx.dispatch_audit_record(b"AZ", &mut sink).unwrap().unwrap();
+        let row = std::fs::read(root.join("index.tsv")).unwrap();
+        let mut prefix = b"- 192.0.2.9 ".to_vec();
+        prefix.extend_from_slice(user);
+        prefix.extend_from_slice(format!(" [18/Dec/2026:12:34:56 +0545] \"PUT /variants HTTP/1.0\" 209 {body_len} - \"-\" {id} - ").as_bytes());
+        assert!(row.starts_with(&prefix), "{id}: {row:?}");
+    }
+}
