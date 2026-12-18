@@ -2970,6 +2970,20 @@ pub(super) fn compile(
                         }
                     }
                     for target in &targets {
+                        if target.variable.eq_ignore_ascii_case("GEO")
+                            && (target.excluded
+                                || !target.selector.is_some_and(|name| {
+                                    !name.is_empty()
+                                        && name
+                                            .bytes()
+                                            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                                }))
+                        {
+                            return Err(LoadError::unsupported(
+                                line,
+                                "GEO currently requires an ordinary literal member",
+                            ));
+                        }
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "MATCHED_VARS" | "MATCHED_VARS_NAMES"
@@ -3057,8 +3071,9 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = (family == "GLOBAL"
-                            && target.selector.is_some_and(|name| !name.is_empty()))
+                        let supported = family == "GEO"
+                            || (family == "GLOBAL"
+                                && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
                                 !name.is_empty()
                                     && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
