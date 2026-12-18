@@ -88,7 +88,14 @@ peg::parser! {
         // their existing quoting rules.
         rule logdata_bare() = ("\\" [_] / !("," / "'") [_])+
         rule logdata_item() -> (usize, usize) = ws() start:position!() ['l' | 'L'] ['o' | 'O'] ['g' | 'G'] ['d' | 'D'] ['a' | 'A'] ['t' | 'T'] ['a' | 'A'] ":" (quoted() / logdata_bare()) end:position!() ws() { (start,end) }
-        rule ordinary_item() -> (usize, usize) = message_item() / logdata_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
+        // Unlike generic escaped strings, native Rev's single-quoted token
+        // excludes apostrophes outright and retains backslashes literally.
+        rule revision_name() = ['r' | 'R'] ['e' | 'E'] ['v' | 'V']
+        rule revision_item() -> (usize, usize) = ws() start:position!() revision_name() ":" "'" (!"'" [_])* "'" end:position!() ws() { (start, end) }
+        pub rule terminal_revision_operand() -> usize =
+            (item() ",")* ws() revision_name() ":" !"'" start:position!()
+            (!("," / "'") [_])* ![_] { start }
+        rule ordinary_item() -> (usize, usize) = revision_item() / message_item() / logdata_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         // At physical EOF the released scanner treats the outer quote after
         // setrsc: as an opening predicate quote. The following physical text
@@ -180,6 +187,21 @@ pub(crate) fn recover_terminal_resource(source: &str, ending: &str) -> Option<St
     actions::terminal_resource_text(ending).ok()?;
     actions::terminal_resource_prefix(source).ok()?;
     Some(format!("{source}'{ending}'"))
+}
+
+/// Restore the bytes owned by a bare Rev scanner token at physical EOF.
+/// The caller supplies the closing outer quote, its padding and physical ending.
+/// A comma or apostrophe is a scanner boundary, not part of this recovery.
+pub(crate) fn recover_terminal_revision(source: &str, ending: &str) -> Option<String> {
+    let operand = actions::terminal_revision_operand(source).ok()?;
+    if ending.contains([',', '\'']) {
+        return None;
+    }
+    Some(format!(
+        "{}'{}{ending}'",
+        &source[..operand],
+        &source[operand..]
+    ))
 }
 
 pub(crate) fn incomplete_action(source: &str) -> Option<&str> {
