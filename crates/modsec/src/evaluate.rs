@@ -1285,7 +1285,8 @@ pub(super) fn request_headers(
                     && matches!(condition,
                     RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
                     if !updated_target_indices.is_empty() && selectors.iter().all(|selector| {
-                        let (family, _) = selector.split_once(':').unwrap_or((selector, ""));
+                        let plain = selector.trim_start_matches('&');
+                        let (family, _) = plain.split_once(':').unwrap_or((plain, ""));
                         ["ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|name| family.eq_ignore_ascii_case(name))
                     }));
                 // Ordinary keyed query rules, optionally unioned with the scalar
@@ -1797,8 +1798,41 @@ pub(super) fn request_headers(
                             let geo_selector =
                                 geo_selectors.get(selector_index).and_then(Option::as_ref);
                             let geo_snapshot = geo_selector.map(|_| state.geo_values.clone());
-                            let candidate_values = if let Some((family, name)) =
-                                selector.split_once(':')
+                            let candidate_values = if let Some(count_selector) =
+                                selector.strip_prefix('&').filter(|target| {
+                                    let family = target.split(':').next().unwrap_or("");
+                                    ["ARGS", "ARGS_GET", "ARGS_POST"]
+                                        .iter()
+                                        .any(|name| family.eq_ignore_ascii_case(name))
+                                }) {
+                                let count =
+                                    if count_selector.split_once(':').is_some_and(|(_, name)| {
+                                        name.starts_with('/') && name.ends_with('/')
+                                    }) {
+                                        crate::target_list::Compiled::new(count_selector)
+                                            .and_then(|targets| {
+                                                targets.select(request).map(|values| values.len())
+                                            })
+                                            .map_err(|error| match error {
+                                                crate::target_list::SelectionError::Regex(
+                                                    error,
+                                                ) => TransactionError::Regex(error),
+                                                _ => TransactionError::InvalidTxSelector(
+                                                    error.to_string(),
+                                                ),
+                                            })?
+                                    } else {
+                                        crate::RequestVariables::resolve(
+                                            request,
+                                            count_selector.as_bytes(),
+                                        )
+                                        .map_or(0, |values| values.len())
+                                    };
+                                Some(vec![crate::variables::Value {
+                                    key: None,
+                                    bytes: std::borrow::Cow::Owned(count.to_string().into_bytes()),
+                                }])
+                            } else if let Some((family, name)) = selector.split_once(':')
                                 && family.eq_ignore_ascii_case("TX")
                                 && updated_target_indices.contains(&selector_index)
                             {
@@ -2453,6 +2487,12 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
+                                            None if selector.starts_with('&') => {
+                                                let plain = &selector[1..];
+                                                plain.split_once(':').and_then(|(family, name)| {
+                                                    (name.starts_with('/') && name.ends_with('/')).then(|| format!("{}:regex({})", family.to_ascii_uppercase(), &name[1..name.len()-1]).into_bytes())
+                                                }).unwrap_or_else(|| plain.as_bytes().to_vec())
+                                            }
                                             Some(key) if updated_argument_values => {
                                                 let family = selector.split_once(':').map_or(selector.as_str(), |(family, _)| family);
                                                 [family.as_bytes(), b":", key].concat()
