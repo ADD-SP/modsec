@@ -32,7 +32,7 @@ def _project_json(value: Any, *, header_members: bool = False) -> Any:
             if key in result:
                 raise ValueError(f"duplicate JSON object key outside request.headers: {key!r}")
             result[key] = (
-                _project_request(member) if key == "request" and isinstance(member, _ObjectPairs)
+                _project_request(member) if key in ("request", "response") and isinstance(member, _ObjectPairs)
                 else _project_json(member)
             )
         return result

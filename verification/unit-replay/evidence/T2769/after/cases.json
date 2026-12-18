@@ -1,0 +1,62 @@
+[
+  [
+    "lowercase",
+    "ApricoT",
+    "apricot"
+  ],
+  [
+    "uppercase",
+    "ApricoT",
+    "APRICOT"
+  ],
+  [
+    "trim",
+    "  Pear  ",
+    "Pear"
+  ],
+  [
+    "hexEncode",
+    "Pear",
+    "50656172"
+  ],
+  [
+    "length",
+    "Pear",
+    "4"
+  ],
+  [
+    "none",
+    "PeAr",
+    "PeAr"
+  ],
+  [
+    "lowercasePear",
+    "PeAr",
+    "pear"
+  ],
+  [
+    "trimLeftPear",
+    "  Pear  ",
+    "Pear  "
+  ],
+  [
+    "LOWERCASE",
+    "PeAr",
+    "PeAr"
+  ],
+  [
+    "pear",
+    "PeAr",
+    "PeAr"
+  ],
+  [
+    "",
+    "PeAr",
+    "PeAr"
+  ],
+  [
+    "lowercase",
+    "",
+    ""
+  ]
+]

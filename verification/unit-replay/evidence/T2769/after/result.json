@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "executed_synthetic_controls": 12,
+  "official_cases": "held: not executed by this synthetic-only control",
+  "scope": "factory name dispatch and observable output bytes only"
+}

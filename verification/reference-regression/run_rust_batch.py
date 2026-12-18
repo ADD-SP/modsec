@@ -294,6 +294,17 @@ def fixture_field_dispositions(case):
     return result
 
 
+def ordered_header_pairs(value):
+    """Accept legacy objects or staged ordered pairs without collapsing duplicates."""
+    if isinstance(value, dict):
+        return list(value.items())
+    if isinstance(value, list) and all(isinstance(pair, (list, tuple)) and len(pair) == 2
+                                       and all(isinstance(item, str) for item in pair)
+                                       for pair in value):
+        return value
+    raise ValueError("unsupported_header_pairs")
+
+
 def frame(case):
     if not isinstance(case, dict):
         raise ValueError("case_not_object")
@@ -302,9 +313,10 @@ def frame(case):
     if not isinstance(request, dict) or not isinstance(rules, list):
         raise ValueError("missing_request_or_rules")
     method, uri, headers = request.get("method"), request.get("uri"), request.get("headers")
-    if not isinstance(method, str) or not isinstance(uri, str) or not isinstance(headers, dict):
+    if not isinstance(method, str) or not isinstance(uri, str) or not isinstance(headers, (dict, list)):
         raise ValueError("unsupported_request_method_uri_or_headers")
-    if not all(isinstance(k, str) and isinstance(v, str) for k, v in headers.items()):
+    headers = ordered_header_pairs(headers)
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in headers):
         raise ValueError("unsupported_header_value")
     if not all(isinstance(rule, str) for rule in rules):
         raise ValueError("unsupported_rule_value")
@@ -315,7 +327,7 @@ def frame(case):
     for rule in rules:
         fields.append(hx(rule))
     fields.extend((hx(method), hx(uri), str(len(headers))))
-    for name, value in headers.items():
+    for name, value in headers:
         fields.extend((hx(name), hx(value)))
     # Request connection metadata and body use an explicit optional-byte
     # marker (+hex versus -), so absent and supplied-empty remain distinct.
@@ -343,10 +355,12 @@ def frame(case):
             raise ValueError("unsupported_response")
         status = response.get("status")
         response_headers = response.get("headers")
+        if response_headers is not None:
+            response_headers = ordered_header_pairs(response_headers)
         response_body = response.get("body")
         if status is not None and (not isinstance(status, int) or isinstance(status, bool) or not 100 <= status <= 999):
             raise ValueError("unsupported_response_status")
-        if response_headers is not None and (not isinstance(response_headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in response_headers.items())):
+        if response_headers is not None and (not all(isinstance(k, str) and isinstance(v, str) for k, v in response_headers)):
             raise ValueError("unsupported_response_headers")
         if response_body is not None and (not isinstance(response_body, list) or not all(isinstance(part, str) for part in response_body)):
             raise ValueError("unsupported_response_body")
@@ -356,7 +370,7 @@ def frame(case):
         protocol_field = "-" if response_protocol is None else "+" + hx(response_protocol)
         fields.extend((str(status) if status is not None else "-1", protocol_field, str(len(response_headers) if response_headers is not None else -1)))
         if response_headers is not None:
-            for name, value in response_headers.items():
+            for name, value in response_headers:
                 fields.extend((hx(name), hx(value)))
         fields.append(str(len(response_body) if response_body is not None else -1))
         if response_body is not None:

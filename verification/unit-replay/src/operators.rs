@@ -1,0 +1,118 @@
+use modsec::operators::{IpMatch, NumericOperator, StringOperator};
+use modsec::phrase::PhraseMatcher;
+use modsec::regex::Regex;
+use modsec::validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding};
+
+// Verification-only component calls; no fixture expectations enter this module.
+pub(crate) fn process(fields: &[&str]) -> String {
+    let result = (|| -> Result<bool, &'static str> {
+        if fields.len() != 3 {
+            return Err("adapter_field_count");
+        }
+        let input = crate::decode(fields[1])?;
+        let param = crate::decode(fields[2])?;
+        Ok(match fields[0] {
+            "pm" => {
+                // @pm operand bytes are ASCII-whitespace-separated; keep each
+                // phrase byte-oriented instead of rejecting valid non-UTF-8.
+                PhraseMatcher::from_phrases(
+                    param
+                        .split(u8::is_ascii_whitespace)
+                        .filter(|phrase| !phrase.is_empty()),
+                )
+                .map_err(|_| "invalid_phrase_parameter")?
+                .is_match(&input)
+            }
+            "rx" => {
+                let pattern = std::str::from_utf8(&param).map_err(|_| "invalid_regex_parameter")?;
+                Regex::new(pattern)
+                    .map_err(|_| "invalid_regex_parameter")?
+                    .is_match(&input)
+                    .map_err(|_| "regex_match_error")?
+            }
+            "rxGlobal" => {
+                let pattern = std::str::from_utf8(&param).map_err(|_| "invalid_regex_parameter")?;
+                !Regex::new(pattern)
+                    .map_err(|_| "invalid_regex_parameter")?
+                    .captures_iter(&input)
+                    .map_err(|_| "regex_match_error")?
+                    .is_empty()
+            }
+            "unconditionalMatch" => true,
+            "ipMatch" => {
+                let parameter =
+                    std::str::from_utf8(&param).map_err(|_| "invalid_ipmatch_parameter")?;
+                IpMatch::parse(parameter)
+                    .map_err(|_| "invalid_ipmatch_parameter")?
+                    .evaluate(&input)
+            }
+            "validateByteRange" => ByteRange::parse(&param)
+                .map_err(|_| "invalid_byte_range_parameter")?
+                .matches(&input),
+            "validateUrlEncoding" => invalid_url_encoding(&input),
+            "validateUtf8Encoding" => invalid_utf8_encoding(&input),
+            "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
+            "contains" => StringOperator::Contains.evaluate(&input, &param),
+            "containsWord" => StringOperator::ContainsWord.evaluate(&input, &param),
+            "strmatch" => StringOperator::Strmatch.evaluate(&input, &param),
+            "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
+            "within" => StringOperator::Within.evaluate(&input, &param),
+            "streq" => StringOperator::Streq.evaluate(&input, &param),
+            "noMatch" => StringOperator::NoMatch.evaluate(&input, &param),
+            "eq" => NumericOperator::Eq.evaluate(&input, &param),
+            "gt" => NumericOperator::Gt.evaluate(&input, &param),
+            "ge" => NumericOperator::Ge.evaluate(&input, &param),
+            "lt" => NumericOperator::Lt.evaluate(&input, &param),
+            "le" => NumericOperator::Le.evaluate(&input, &param),
+            _ => return Err("not_supported_operator"),
+        })
+    })();
+    match result {
+        Ok(v) => format!("observed\t{}", u8::from(v)),
+        Err(e) => e.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::process;
+
+    fn replay(name: &str, input: &[u8], parameter: &[u8]) -> String {
+        let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+        process(&[name, &hex(input), &hex(parameter)])
+    }
+
+    #[test]
+    fn ordinary_global_and_constant_known_answers() {
+        for (input, parameter, expected) in [
+            (b"pear plum".as_slice(), b"p[a-z]+".as_slice(), true),
+            (b"pear", b"apple", false),
+            (b"", b"", true),
+            (b"pear", b"", true),
+            (b"", b"pear", false),
+            (b"pear\nplum", b"[a-z]+", true),
+        ] {
+            assert_eq!(
+                replay("rxGlobal", input, parameter),
+                format!("observed\t{}", u8::from(expected))
+            );
+        }
+        for input in [b"".as_slice(), b"pear", b"pear\0plum"] {
+            assert_eq!(replay("noMatch", input, b""), "observed\t0");
+            assert_eq!(replay("unconditionalMatch", input, b""), "observed\t1");
+        }
+    }
+
+    #[test]
+    fn errors_are_not_boolean_nonmatches() {
+        assert_eq!(replay("rxGlobal", b"pear", b"["), "invalid_regex_parameter");
+        assert_eq!(
+            replay("rxGlobal", b"pear", &[0xff]),
+            "invalid_regex_parameter"
+        );
+        assert_eq!(process(&["rxGlobal", "zz", ""]), "invalid_hex");
+        assert_eq!(process(&["rxGlobal", "0", ""]), "invalid_hex_length");
+        assert_eq!(process(&["rxGlobal", ""]), "adapter_field_count");
+        assert_eq!(replay("unknown", b"pear", b""), "not_supported_operator");
+    }
+}

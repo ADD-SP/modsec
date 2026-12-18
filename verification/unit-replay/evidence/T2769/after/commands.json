@@ -1,0 +1,99 @@
+[
+  {
+    "label": "revision",
+    "argv": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "/workspace"
+  },
+  {
+    "label": "rustc",
+    "argv": [
+      "rustc",
+      "-Vv"
+    ],
+    "cwd": "/workspace"
+  },
+  {
+    "label": "cargo",
+    "argv": [
+      "cargo",
+      "-V"
+    ],
+    "cwd": "/workspace"
+  },
+  {
+    "label": "compiler",
+    "argv": [
+      "g++",
+      "--version"
+    ],
+    "cwd": "/workspace"
+  },
+  {
+    "label": "reference-version",
+    "argv": [
+      "pkg-config",
+      "--modversion",
+      "modsecurity"
+    ],
+    "cwd": "/workspace"
+  },
+  {
+    "label": "source-digests",
+    "argv": [
+      "sha256sum",
+      "/opt/modsecurity-v3.0.17.tar.gz",
+      "/opt/modsecurity-3.0.17/src/actions/transformations/transformation.cc",
+      "verification/unit-inventory/reference_runner.cpp",
+      "Cargo.lock"
+    ],
+    "cwd": "/workspace"
+  },
+  {
+    "label": "rust-build",
+    "argv": [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline",
+      "-p",
+      "modsec-unit-replay"
+    ],
+    "cwd": "/workspace"
+  },
+  {
+    "label": "native-build",
+    "argv": [
+      "g++",
+      "-std=c++17",
+      "-I/opt/modsecurity-3.0.17",
+      "-I/opt/modsecurity-3.0.17/test/common",
+      "-I/usr/local/include",
+      "verification/unit-inventory/reference_runner.cpp",
+      "/opt/modsecurity-3.0.17/test/common/custom_debug_log.cc",
+      "-L/usr/local/lib",
+      "-lmodsecurity",
+      "-Wl,-rpath,/usr/local/lib",
+      "-o",
+      "/tmp/T2769-kat/native-client"
+    ],
+    "cwd": "/workspace"
+  },
+  {
+    "label": "rust",
+    "argv": [
+      "/workspace/target/debug/modsec-unit-replay"
+    ],
+    "cwd": "/workspace"
+  },
+  {
+    "label": "native",
+    "argv": [
+      "/tmp/T2769-kat/native-client"
+    ],
+    "cwd": "/workspace"
+  }
+]
