@@ -55,6 +55,38 @@ fn whole_tx_empty_collection_and_transformed_values() {
 }
 
 #[test]
+fn whole_tx_actual_record_rules_fixture_is_loadable_and_empty_collection_is_safe() {
+    // Keep the originally reported pair intact: the second condition is a
+    // whole-TX collection target with implicit phase and no explicit action.
+    let rules = Engine
+        .load(
+            "secruleengine On\n\
+             secrule REQUEST_HEADERS \"@contains PHPSESSID\" \"id:1,t:lowercase,t:none,msg:'This is a test, %{REQUEST_HEADERS:Accept}%'\"\n\
+             secrule TX \"@contains to_test\" \"id:2,t:lowercase,t:none\"\n",
+        )
+        .unwrap();
+    let mut empty = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(empty.messages().is_empty());
+
+    let headers = [modsec::Header {
+        name: b"Cookie",
+        value: b"PHPSESSID=to_test",
+    }];
+    let mut populated = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(
+        populated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let ids: Vec<_> = populated
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert_eq!(ids, [1]);
+}
+
+#[test]
 fn whole_tx_does_not_admit_invalid_selectors_or_actions() {
     for target in ["TX:", "TX.", "TX:/"] {
         assert!(
