@@ -235,17 +235,12 @@ fn unknown_and_malformed_macro_forms_are_not_silently_swallowed() {
     let mut config = EngineConfig::new();
     config.variables_mut().register("FRUIT", Fruit).unwrap();
     let malformed = "SecRule REQUEST_METHOD @streq GET \"id:175206,phase:1,pass,log,msg:'x',logdata:'%{FRUIT'\"";
-    let rules = Engine
+    // Native runtime-string parsing rejects an unfinished macro at load time,
+    // even when its variable name is registered.
+    let error = Engine
         .load_with_config(&format!("SecRuleEngine On\n{malformed}"), &config)
-        .unwrap();
-    let error = rules
-        .transaction(Request::new("GET"))
-        .process_request_headers()
         .unwrap_err();
-    assert!(
-        matches!(error, modsec::TransactionError::State(_)),
-        "{error:?}"
-    );
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax, "{error:?}");
 }
 
 #[test]

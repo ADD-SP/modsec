@@ -1,0 +1,38 @@
+ModSecurity v3.0.17 (Linux)
+load=2 error=
+method=POST
+connection returned=1 active=0 status=0 url=
+uri returned=1 active=0 status=0 url=
+request_headers returned=1 active=1 status=418 url=
+request_body returned=1 active=0 status=0 url=
+response_headers returned=1 active=0 status=0 url=
+response_body returned=1 active=0 status=0 url=
+logging returned=1 active=0 status=0 url=
+message phase=1 id=28001 disruptive=1 text=paired block data=
+method=GET
+connection returned=1 active=0 status=0 url=
+uri returned=1 active=0 status=0 url=
+request_headers returned=1 active=0 status=0 url=
+request_body returned=1 active=0 status=0 url=
+response_headers returned=1 active=0 status=0 url=
+response_body returned=1 active=0 status=0 url=
+logging returned=1 active=0 status=0 url=
+message phase=1 id=28002 disruptive=0 text=after data=
+method=GET
+connection returned=1 active=0 status=0 url=
+uri returned=1 active=0 status=0 url=
+request_headers returned=1 active=0 status=0 url=
+request_body returned=1 active=0 status=0 url=
+response_headers returned=1 active=0 status=0 url=
+response_body returned=1 active=0 status=0 url=
+logging returned=1 active=0 status=0 url=
+message phase=1 id=28002 disruptive=0 text=after data=
+method=POST
+connection returned=1 active=0 status=0 url=
+uri returned=1 active=0 status=0 url=
+request_headers returned=1 active=1 status=418 url=
+request_body returned=1 active=0 status=0 url=
+response_headers returned=1 active=0 status=0 url=
+response_body returned=1 active=0 status=0 url=
+logging returned=1 active=0 status=0 url=
+message phase=1 id=28001 disruptive=1 text=paired block data=

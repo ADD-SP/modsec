@@ -1,0 +1,9 @@
+file	/workspace/verification/gaps/evidence/T2821/original/hit.conf
+request	"GET"	"/ordinary"
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:28002:Some("after"):None

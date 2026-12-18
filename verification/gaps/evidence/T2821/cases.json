@@ -1,0 +1,60 @@
+[
+  {
+    "rules": [
+      "SecRuleEngine On",
+      "SecDefaultAction \"phase:1,deny,log,status:418\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:28001,phase:1,block,msg:'paired block'\"",
+      "SecAction \"id:28002,phase:1,pass,msg:'after'\""
+    ],
+    "request": {
+      "method": "POST",
+      "uri": "/ordinary",
+      "http_version": "1.1",
+      "headers": [],
+      "body": []
+    },
+    "client": {
+      "ip": "127.0.0.1",
+      "port": 12345
+    },
+    "server": {
+      "ip": "127.0.0.1",
+      "port": 80
+    },
+    "response": {
+      "status": 200,
+      "protocol": "HTTP/1.1",
+      "headers": [],
+      "body": []
+    }
+  },
+  {
+    "rules": [
+      "SecRuleEngine On",
+      "SecDefaultAction \"phase:1,deny,log,status:418\"",
+      "SecRule REQUEST_METHOD \"@streq POST\" \"id:28001,phase:1,block,msg:'paired block'\"",
+      "SecAction \"id:28002,phase:1,pass,msg:'after'\""
+    ],
+    "request": {
+      "method": "GET",
+      "uri": "/ordinary",
+      "http_version": "1.1",
+      "headers": [],
+      "body": []
+    },
+    "client": {
+      "ip": "127.0.0.1",
+      "port": 12345
+    },
+    "server": {
+      "ip": "127.0.0.1",
+      "port": 80
+    },
+    "response": {
+      "status": 200,
+      "protocol": "HTTP/1.1",
+      "headers": [],
+      "body": []
+    }
+  }
+]

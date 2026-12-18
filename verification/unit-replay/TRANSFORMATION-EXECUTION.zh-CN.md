@@ -87,3 +87,10 @@ pkg-config/运行时确认 v3.0.17。不宣称完整 UNIT 完成。
 Rust 转换继续使用现有安全公开 API，原生客户端使用不变的自有上下文/事务生命周期。
 没有改变指针、缓冲区、并发或生命周期边界。链接引擎中既有 FFI 不构成新增覆盖或安全证明。
 Reviewer 和 Merger 必须独立核对对象范围。
+
+### T-2808 剩余转换复核
+
+原始 `escapeSeqDecode.json#5` 待测记录新增绑定来源摘要的禁止调度回归及最小转换
+输入，不猜测字节。原始输入与输出转换分别保持不确定。详见
+`verification/gaps/UNIT-RESIDUAL-ADAPTATION-001.md` 与 `PAIRED-OPERATORS.md`
+跟进部分。11 条转换测试在真实客户端下通过，无跳过；不覆盖既有转换兼容或预期偏离记录。
