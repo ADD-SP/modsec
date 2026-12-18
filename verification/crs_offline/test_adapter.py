@@ -44,6 +44,26 @@ class AdapterTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaisesRegex(FixtureError, "expected sequence"):
                 parse_fixture(raw, "bad-shape.yaml")
 
+    def test_yaml_block_scalar_bytes_follow_blank_line_chomping_and_indent_rules(self) -> None:
+        raw = b'''tests:
+- test_id: blocks
+  stages:
+  - input:
+      data: |-
+        first
+
+          indented
+        last
+      body: |+
+        kept
+
+'''
+        case, = parse_fixture(raw, "block.yaml")
+        values = case.stages[0].input
+        self.assertEqual(values["data"], "first\n\n  indented\nlast")
+        self.assertEqual(values["body"], "kept\n\n")
+        self.assertEqual(case.stages[0].request_bytes["data"], b"first\n\n  indented\nlast")
+
     def test_rejects_invalid_log_ids(self) -> None:
         for value in ("oops", ["oops"], True):
             predictions = {"log": {"expect_id": value}}
