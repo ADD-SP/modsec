@@ -128,7 +128,11 @@ fn multimatch_setenv_remains_rejected_until_round_scheduling_is_supported() {
             "SecRuleEngine On\nSecRule ARGS_GET:PROTO_VALUE \"@streq set\" \"id:83156,phase:1,pass,multiMatch,setenv:PROTO_RESULT=written\"\n",
         )
         .expect_err("multiMatch setenv scheduling is not implemented");
-    assert!(error.to_string().contains("multiMatch with setenv is unsupported"));
+    assert!(
+        error
+            .to_string()
+            .contains("multiMatch with setenv is unsupported")
+    );
 }
 
 #[test]
