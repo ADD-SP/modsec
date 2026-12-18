@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+fixture load=1

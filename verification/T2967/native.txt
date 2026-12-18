@@ -1,0 +1,17 @@
+ModSecurity v3.0.17 (Linux)
+On/On load=2 GET:1,1,1,msgs=1 POST:1,1,1,msgs=1 GET:1,1,1,msgs=1
+On/Off load=2 GET:1,1,1,msgs=1 POST:1,1,1,msgs=0 GET:1,1,1,msgs=1
+On/on load=2 GET:1,1,1,msgs=1 POST:1,1,1,msgs=1 GET:1,1,1,msgs=1
+On/OFF load=2 GET:1,1,1,msgs=1 POST:1,1,1,msgs=0 GET:1,1,1,msgs=1
+On/true load=-1 rejected
+On/false load=-1 rejected
+On/Maybe load=-1 rejected
+On/ load=-1 rejected
+Off/On load=2 GET:1,1,1,msgs=0 POST:1,1,1,msgs=1 GET:1,1,1,msgs=0
+Off/Off load=2 GET:1,1,1,msgs=0 POST:1,1,1,msgs=0 GET:1,1,1,msgs=0
+Off/on load=2 GET:1,1,1,msgs=0 POST:1,1,1,msgs=1 GET:1,1,1,msgs=0
+Off/OFF load=2 GET:1,1,1,msgs=0 POST:1,1,1,msgs=0 GET:1,1,1,msgs=0
+Off/true load=-1 rejected
+Off/false load=-1 rejected
+Off/Maybe load=-1 rejected
+Off/ load=-1 rejected
