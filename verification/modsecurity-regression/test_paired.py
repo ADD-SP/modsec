@@ -11,6 +11,22 @@ from test_execute import fixture, record, BINARY, ROOT
 
 
 class AdmissionTests(unittest.TestCase):
+    def test_in_memory_include_map_kats_and_receipt_order(self):
+        expand = paired.expand_include_source_map
+        rules, receipts = expand(['SecRuleEngine On', 'Include rules/main.conf'], {
+            'allowed': ['rules/main.conf', 'rules/child.conf'],
+            'sources': {'rules/main.conf': 'Include rules/child.conf',
+                        'rules/child.conf': 'SecRule REQUEST_METHOD "@streq GET" "id:991,phase:1,pass"'}})
+        self.assertEqual(receipts, ['rules/main.conf', 'rules/child.conf'])
+        self.assertEqual(rules[-1], 'SecRule REQUEST_METHOD "@streq GET" "id:991,phase:1,pass"')
+        base = {'allowed': ['rules/missing.conf'], 'sources': {}}
+        with self.assertRaisesRegex(ValueError, 'include_missing'):
+            expand(['Include rules/missing.conf'], base)
+        with self.assertRaisesRegex(ValueError, 'include_outside_map'):
+            expand(['Include secret.conf'], {'allowed': [], 'sources': {}})
+        with self.assertRaisesRegex(ValueError, 'include_invalid_name'):
+            expand(['Include ../secret.conf'], {'allowed': ['../secret.conf'], 'sources': {'../secret.conf': 'x'}})
+
     def test_pure_local_rules_admitted_and_effects_conditions_held(self):
         case = fixture(['SecRuleEngine On', 'SecRule ARGS_GET:fruit "@streq pear" "id:51,phase:2,pass,setvar:tx.fruit=pear"'])
         self.assertIsNone(paired.eligibility(case))
@@ -114,6 +130,49 @@ class PublicPairTests(unittest.TestCase):
         self.assertEqual(r['comparison']['coverage'],'partial')
         r=self.run_case(fixture(expected={'http_code':418}))
         self.assertEqual([r['sides'][s]['checks']['http_code']['outcome'] for s in ('native','rust')],['failed','failed'])
+
+    def test_in_memory_include_expansion_is_executed_by_both_public_replays(self):
+        rules, receipts = paired.expand_include_source_map(
+            ['SecRuleEngine On', 'Include fixture/main.conf'],
+            {'allowed': ['fixture/main.conf', 'fixture/child.conf'],
+             'sources': {'fixture/main.conf': 'Include fixture/child.conf',
+                         'fixture/child.conf': 'SecRule REQUEST_METHOD "@streq GET" "id:992,phase:1,deny,status:418"'}})
+        self.assertEqual(receipts, ['fixture/main.conf', 'fixture/child.conf'])
+        case = execute.prepared_case(record(fixture(rules, expected={'http_code': 418})))
+        native = subprocess.run([str(self.native)], input=paired.native_frame(case), text=True,
+                                capture_output=True, check=True)
+        rust = subprocess.run([str(BINARY), '--regression-observation-contract'],
+                              input=execute.bridge.frame(case) + '\n', text=True,
+                              capture_output=True, check=True)
+        self.assertEqual(paired.native_observation(native.stdout)['http_code'], 418)
+        status, observation = rust.stdout.split('\t', 2)[:2]
+        self.assertEqual(status, 'observed')
+        self.assertEqual(execute.bridge.parse_observation(observation)['kind'], 'rejection')
+
+    def test_replay_accepts_additive_map_and_returns_ordered_receipts(self):
+        original = record(fixture(['SecRuleEngine On', 'Include fixture/main.conf'],
+                                  expected={'http_code': 418}))
+        original['include_source_map'] = {
+            'allowed': ['fixture/main.conf', 'fixture/child.conf'],
+            'sources': {'fixture/main.conf': 'Include fixture/child.conf',
+                        'fixture/child.conf': 'SecRule REQUEST_METHOD "@streq GET" "id:993,phase:1,deny,status:418"'}}
+        result = paired.replay(original, BINARY, self.native)
+        self.assertEqual(result['include_source_map']['receipts'],
+                         ['fixture/main.conf', 'fixture/child.conf'])
+        self.assertEqual([result['sides'][side]['assertion'] for side in ('native', 'rust')],
+                         ['passed', 'passed'])
+
+    def test_replay_denies_missing_and_outside_map_before_engine_invocation(self):
+        for include, source_map, diagnostic in (
+            ('fixture/missing.conf', {'allowed': ['fixture/missing.conf'], 'sources': {}}, 'include_missing'),
+            ('private.conf', {'allowed': [], 'sources': {'private.conf': 'SecRuleEngine On'}}, 'include_outside_map'),
+        ):
+            source = record(fixture(['SecRuleEngine On', 'Include ' + include]))
+            source['include_source_map'] = source_map
+            result = paired.replay(source, Path('/must/not/run'), Path('/must/not/run'))
+            self.assertEqual(result['fault'], 'include_source_map_rejected')
+            self.assertIn(diagnostic, result['diagnostic'])
+            self.assertEqual(result['sides'], {})
 
     def test_ordinary_message_payload_and_tags_are_actually_compared(self):
         r=self.run_case(fixture(['SecRuleEngine On', 'SecRule REQUEST_METHOD "@streq GET" "id:52,phase:1,pass,log,msg:\'pear\',logdata:\'apple\',tag:\'apple\',tag:\'fruit\'"']))

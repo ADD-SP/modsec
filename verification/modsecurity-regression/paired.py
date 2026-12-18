@@ -155,6 +155,44 @@ def native_observation(stdout):
 from observations import configured_audit_observation, assertions, compare_messages, decode_classifications, compare_host_channels, execution_evidence
 
 
+def expand_include_source_map(rules, source_map):
+    """Expand exact Include directives using only caller-supplied logical sources.
+
+    The map has ``allowed`` names and ``sources`` content members. Successful
+    reads are returned in encounter order. No path is opened or normalized.
+    """
+    if not isinstance(source_map, dict) or set(source_map) != {'allowed', 'sources'}:
+        raise ValueError('include_source_map_shape')
+    allowed, sources = source_map['allowed'], source_map['sources']
+    if not isinstance(allowed, list) or not isinstance(sources, dict):
+        raise ValueError('include_source_map_shape')
+    receipts, expanded = [], []
+
+    def visit(lines, active):
+        for line in lines:
+            match = re.fullmatch(r'Include ([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*)', line)
+            if not match:
+                expanded.append(line)
+                continue
+            name = match[1]
+            if name.startswith('/') or any(part in ('', '.', '..') for part in name.split('/')):
+                raise ValueError('include_invalid_name:' + name)
+            if name not in allowed:
+                raise ValueError('include_outside_map:' + name)
+            if name not in sources:
+                raise ValueError('include_missing:' + name)
+            if name in active:
+                raise ValueError('include_cycle:' + name)
+            receipts.append(name)
+            content = sources[name]
+            if not isinstance(content, str):
+                raise ValueError('include_source_not_text:' + name)
+            visit(content.splitlines(), active | {name})
+
+    visit(rules, set())
+    return expanded, receipts
+
+
 def comparison(native, rust):
     if native['kind'] == 'load_rejection' or rust['kind'] == 'load_rejection':
         return {'load_acceptance': 'same' if native['kind'] == rust['kind'] else 'different', 'coverage': 'load_only'}
@@ -176,15 +214,27 @@ def comparison(native, rust):
 def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search, *, full=None):
     result = copy.deepcopy(record)
     result.update(actual={'status': 'held'}, assertion='held', held_reasons=[], sides={})
-    reason = (eligibility if full is None else full_inventory.eligibility)(record['metadata'], record.get('request_http_version_token'))
+    replay_record = copy.deepcopy(record)
+    receipts = []
+    if 'include_source_map' in replay_record:
+        try:
+            metadata = replay_record['metadata']
+            metadata['rules'], receipts = expand_include_source_map(
+                metadata['rules'], replay_record.pop('include_source_map'))
+            result['include_source_map'] = {'receipts': receipts}
+        except (ValueError, TypeError, KeyError, AttributeError) as error:
+            result.update(fault='include_source_map_rejected', diagnostic=str(error))
+            result['held_reasons'].append('include_source_map_rejected')
+            return result
+    reason = (eligibility if full is None else full_inventory.eligibility)(replay_record['metadata'], replay_record.get('request_http_version_token'))
     if reason:
         result['held_reasons'].append(reason)
         return result
     try:
-        case = execute.prepared_case(record)
-        if record.get('request_http_version_token') is not None:
-            case['request']['http_version'] = record['request_http_version_token']
-        frames = {'native': native_frame(case, record['source']), 'rust': execute.bridge.frame(case) + '\n'}
+        case = execute.prepared_case(replay_record)
+        if replay_record.get('request_http_version_token') is not None:
+            case['request']['http_version'] = replay_record['request_http_version_token']
+        frames = {'native': native_frame(case, replay_record['source']), 'rust': execute.bridge.frame(case) + '\n'}
     except (ValueError, TypeError, KeyError, AttributeError) as error:
         result.update(fault='harness_fault', diagnostic=str(error))
         result['held_reasons'].append('input_projection_fault')
