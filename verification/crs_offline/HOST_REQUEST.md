@@ -22,6 +22,14 @@ Body `data` takes precedence
 over `body`. `present` separately records explicitly supplied keys, so an
 explicit empty value is not confused with an FTW default. Text is encoded as
 UTF-8 bytes without rewriting it. Non-text and malformed fields are rejected
-rather than normalized. Run `python3 -m unittest discover -s verification/crs_offline -p test_host_request.py`
-for focused defaults, ordering/presence and error-path controls. This tests
-the mapper only; it is not an original-stage replay or CRS compatibility result.
+rather than normalized. `headers` remains the fixture-supplied list.
+`wire_headers` separately contains pinned go-ftw BuildRequest generated headers
+and `header_sources` attributes each entry to fixture input or producer code.
+With autocomplete enabled (the pinned default), this models `Content-Type` for
+non-empty data when absent, followed by `Connection: close` and applicable
+`Content-Length`; explicit headers are preserved case-insensitively.
+`autocomplete_headers: false` and `stop_magic: true` disable generation. This
+is source reconstruction, not captured wire or nginx/ModSecurity observation;
+form encoding and multipart rewrites are not represented. Run
+`python3 -m unittest discover -s verification/crs_offline -p test_host_request.py`
+for mapper KATs; not an original-stage replay or CRS compatibility result.

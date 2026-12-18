@@ -58,6 +58,41 @@ class EffectiveRequestTests(unittest.TestCase):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 map_request(source)
 
+    def test_ftw_generated_headers_are_separate_and_source_attributed(self):
+        post = map_request({"method": "POST"})
+        self.assertEqual(post.headers, ())
+        self.assertEqual(post.wire_headers, (("Connection", "close"), ("Content-Length", "0")))
+        self.assertEqual(post.header_sources, ("go-ftw:AddStandardHeaders",) * 2)
+        body = map_request({"method": "POST", "data": "café"})
+        self.assertEqual(body.wire_headers, (("Content-Type", "application/x-www-form-urlencoded"),
+                                        ("Connection", "close"), ("Content-Length", "5")))
+        self.assertEqual(body.header_sources[0], "go-ftw:BuildRequest")
+
+    def test_ftw_body_method_regex_matches_pinned_alternation_anchors(self):
+        # go-ftw 2.3.0 uses `^POST|PUT|PATCH|DELETE$`, not a grouped regex.
+        # Preserve the actual matching behavior rather than broadening/correcting it.
+        for method in ("POST", "PUT", "PATCH", "DELETE", "XPUT", "XPATCH", "XDELETE"):
+            with self.subTest(method=method):
+                request = map_request({"method": method})
+                self.assertIn(("Content-Length", "0"), request.wire_headers)
+        for method in ("GET", "XPOST", "XGETX", "XOPTIONSX", "DELETEZ"):
+            with self.subTest(method=method):
+                request = map_request({"method": method})
+                self.assertNotIn(("Content-Length", "0"), request.wire_headers)
+
+    def test_ftw_autocomplete_opt_out_and_explicit_fields_are_not_overwritten(self):
+        disabled = map_request({"method": "POST", "autocomplete_headers": False})
+        self.assertEqual(disabled.wire_headers, ())
+        stopped = map_request({"method": "POST", "stop_magic": True})
+        self.assertEqual(stopped.wire_headers, ())
+        explicit = map_request({"method": "POST", "ordered_headers": [
+            ["connection", "keep-alive"], ["Content-Length", "9"]]})
+        self.assertEqual(explicit.headers, (("connection", "keep-alive"), ("Content-Length", "9")))
+        self.assertEqual(explicit.wire_headers, explicit.headers)
+        self.assertEqual(explicit.header_sources, ("fixture", "fixture"))
+        with self.assertRaisesRegex(ValueError, "autocomplete_headers"):
+            map_request({"autocomplete_headers": "yes"})
+
 
 if __name__ == "__main__":
     unittest.main()
