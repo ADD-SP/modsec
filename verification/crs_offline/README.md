@@ -630,3 +630,28 @@ source) and (2) the go-ftw 2.3.0 implementation source or binary accompanied by
 trusted provenance/version evidence. Python ftw 1.3.0 is not a substitute for
 that consumer. Until then no defaults are materialized; no request is
 dispatched and no network activity is performed.
+
+### Full-profile source-bound receipt
+
+`full_profile_evidence.py` verifies the mounted reference package (`SHA256SUMS`
+using isolated Python), checks its declared CRS release/Appendix A commit/archive
+pin, fingerprints every regular file in the local CRS export, and joins those
+facts to a successful `startup_receipt.py` result. It re-hashes every source
+snapshot against current bytes, and requires the exact setup plus 27 ordered
+rule-file paths. The command emits `crs-full-profile-evidence-v1` and fails
+closed on held/incomplete receipts or any mismatch:
+
+```sh
+python3 verification/crs_offline/full_profile_evidence.py \
+  /path/to/startup-receipt.json /path/to/full-profile-evidence.json
+```
+
+This establishes local source identity and observed Rust ordered file reads
+when the joined receipt contains them. `/usr/local` ModSecurity v3.0.17's
+unmodified public API does not expose per-file include telemetry; a successful
+load plus public finite readbacks are reported, never promoted to native
+per-file reads. The fixture export lacks `.git` and the pinned archive bytes,
+so the authoritative pinned commit provenance is recorded, but the local tree
+cannot be cryptographically proven identical to that commit. A measured tree
+hash is an identity for this run only. No full semantic compatibility or stage
+readiness follows from a startup receipt.
