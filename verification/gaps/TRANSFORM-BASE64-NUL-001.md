@@ -9,7 +9,8 @@
   exact original metadata, converted bytes, both requests/results and assertions.
   Full artifact: d59c73b9-3657-4134-a5bb-ecd803217146, job-0000000000004802.
 - Input hex: `5647567a64454e686332553d005647567a64454e686332553d`.
-- Expected/native output: `5465737443617365`; Rust returns input unchanged.
+- Discovery result: expected/native output `5465737443617365`; Rust then
+  returned input unchanged (not the current fixed-main result).
 - Root cause: native `src/utils/base64.cc` decode uses C-string length while Rust
   decoded the complete byte slice and retained invalid input at discovery.
   See the T-2837 reconciliation below for the already-merged repair.
