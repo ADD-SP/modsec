@@ -74,4 +74,3 @@ test rx_global::ordinary_global_capture_slots_reuse_and_fresh_transactions ... o
 test stage_bridge_known_answers_preserve_stage_results_and_isolation ... ok
 
 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
