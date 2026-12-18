@@ -72,7 +72,13 @@ for conf in sorted(root.glob("*.conf")):
     for side in ("native", "rust"):
         receipts = json.loads((root / f"{name}-{side}.json").read_text())
         assert all(r["exit"] == 0 for r in receipts)
-        assert all(("logging=1" if side == "native" else "logging=Continue") in r["stdout"] for r in receipts)
+        for receipt in receipts:
+            for phase in ("headers", "request_body", "response_headers", "response_body", "logging"):
+                expected_result = "1" if side == "native" else "Continue"
+                assert len(re.findall(rf"\b{phase}={expected_result}\b", receipt["stdout"])) == 2, (name, side, phase)
+            assert receipt["stderr"] == ""
+        if "missing-parent" in name or "directory" in name:
+            assert all("DIAGNOSTIC Failed to open file:" in r["stdout"] for r in receipts)
         tree = root / f"{name}-{side}-tree"
         sides.append(records(tree, fmt))
     assert compare(*sides, fmt), name
