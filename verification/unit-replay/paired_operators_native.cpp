@@ -60,7 +60,7 @@ int main() {
         const std::set<std::string> supported = {
             "beginsWith", "contains", "containsWord", "endsWith", "streq", "strmatch", "within",
             "eq", "ge", "gt", "le", "lt", "ipMatch", "pm", "noMatch", "unconditionalMatch",
-            "geoLookup", "rx", "rxGlobal", "verifyCC", "verifyssn", "verifycpf", "verifysvnr", "pmFromFile", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding"
+            "geoLookup", "rx", "rxGlobal", "detectSQLi", "detectXSS", "verifyCC", "verifyssn", "verifycpf", "verifysvnr", "pmFromFile", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding"
         };
         if (kind == "op" && supported.count(name)) {
             if (name == "pmFromFile" && (arg.empty() || arg[0] == '/' ||

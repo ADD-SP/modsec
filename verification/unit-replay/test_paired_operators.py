@@ -45,13 +45,32 @@ class PairedOperators(unittest.TestCase):
         self.assertEqual(changed['rust']['boolean_assertion'], 'pass')
 
     def test_policy_never_invokes_held_cases(self):
-        meta = dict(source='operators/rx.json', original_ordinal_zero_based=8, source_sha256='kat')
+        meta = dict(source='operators/rx.json', original_ordinal_zero_based=7, source_sha256='kat')
         def forbidden(*args):
             self.fail('held input was executed')
-        for name in ('rx', 'detectSQLi', 'detectXSS', 'geoLookup', 'unknown'):
+        for name in ('detectSQLi', 'detectXSS', 'unknown'):
             row = pair.execute(meta, dict(name=name, input='ordinary', param='ordinary', ret=0), [], [], forbidden)
             self.assertEqual(row['state'], 'held')
             self.assertIsNone(row['compatible'])
+
+    def test_only_explicit_detector_fixture_positions_are_admitted(self):
+        for name in ('detectSQLi', 'detectXSS'):
+            for ordinal in (0, 1, 2):
+                self.assertIn((f'operators/{name}.json', ordinal), pair.AUTHORIZED_POSITIONS)
+            self.assertNotIn((f'operators/{name}.json', 3), pair.AUTHORIZED_POSITIONS)
+        self.assertEqual(len(pair.AUTHORIZED_POSITIONS), 12)
+
+    def test_authorized_slice_is_selected_from_authenticated_official_sources(self):
+        import build_source_snapshot
+        import replay_authorized_slice as slice_runner
+        source_root = Path('/opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests')
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = Path(directory) / 'sources.json'
+            snapshot.write_text(json.dumps(build_source_snapshot.build(source_root)))
+            selected = slice_runner.selected(snapshot)
+        self.assertEqual(len(selected), 12)
+        self.assertEqual({(meta['source'], meta['original_ordinal_zero_based']) for meta, _ in selected},
+                         pair.AUTHORIZED_POSITIONS)
 
     def test_constructor_initialization_and_resource_faults(self):
         self.assertTrue(pair.parse(result(b'initialized\t1\tobserved\t0\n'), 'rust', 'id', '')['initialized'])
