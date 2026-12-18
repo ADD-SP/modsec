@@ -6,7 +6,7 @@ SecAuditLogType Concurrent
 SecAuditLogParts AZ
 SecAuditLog /tmp/modsec-native-garden-w6hPi5/index.log
 SecAuditLogStorageDir /tmp/modsec-native-garden-w6hPi5/records
-LOAD 0 
+LOAD 0
 TX apple connection=1 uri=1 headers=1 logging=1
 TX pear connection=1 uri=1 headers=1 logging=1
 FILE index.log
