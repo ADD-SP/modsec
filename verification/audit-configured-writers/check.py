@@ -64,6 +64,7 @@ changed = json.loads(json.dumps(sample))
 changed[1]["transaction"]["body"] = "fig"
 assert not compare(("\n".join(map(json.dumps, sample))).encode(), ("\n".join(map(json.dumps, changed))).encode(), "JSON")
 
+summaries = []
 for conf in sorted(root.glob("*.conf")):
     name = conf.stem
     fmt = "JSON" if "SecAuditLogFormat JSON" in conf.read_text() else "Native"
@@ -90,5 +91,31 @@ for conf in sorted(root.glob("*.conf")):
     for side, data in zip(("native", "rust"), sides):
         count = len(data.splitlines()) if fmt == "JSON" else data.count(b"---A--")
         assert count == expected, (name, side, count, expected)
+    # Export only synthetic records and explicitly selected observations. Native
+    # machine fingerprints never leave the disposable private execution tree.
+    observations = {}
+    private_root = re.search(r"SecAuditLog (.+?)/(?:missing/)?audit\.log", conf.read_text())[1]
+    for side in ("native", "rust"):
+        receipts = json.loads((root / f"{name}-{side}.json").read_text())
+        observations[side] = [{
+            "exit": r["exit"],
+            "stdout": r["stdout"].replace(private_root, "<PRIVATE>"),
+            "stderr": r["stderr"].replace(private_root, "<PRIVATE>"),
+        } for r in receipts]
+    summaries.append({
+        "case": name,
+        "configuration": conf.read_text().replace(private_root, "<PRIVATE>"),
+        "record_count_per_side": expected,
+        "observations": observations,
+        "normalized_records": {
+            side: (json_records(data) if fmt == "JSON" and data else native_parts(data).decode())
+            for side, data in zip(("native", "rust"), sides)
+        },
+        "creation_modes_equal": True,
+        "concurrent_raw_lengths_hashes_offsets_verified": name.startswith("concurrent"),
+    })
     print(f"PASS {name}: {expected} records; phases/readback/order/identity/content matched")
 print("11 finite paired cases; checker identity/body fault controls passed.")
+
+if len(sys.argv) == 3:
+    pathlib.Path(sys.argv[2]).write_text(json.dumps(summaries, indent=2) + "\n")
