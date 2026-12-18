@@ -72,6 +72,9 @@ pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> Mul
         &mut saw_crlf,
     )
     .err();
+    // Native MULTIPART_STRICT_ERROR includes the parser's bare-LF framing
+    // diagnostic, in addition to strict boundary parameter syntax.
+    data.7 |= saw_lf;
     MultipartParse {
         data,
         error,

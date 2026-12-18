@@ -1,6 +1,6 @@
 # Multipart 状态
 
-multipart 解析器在成功解析后记录 `boundary` 参数是否带引号。规则可读取 `MULTIPART_BOUNDARY_QUOTED`，以及 `MULTIPART_STRICT_ERROR` 当前支持的贡献项：带引号为 `1`，不带引号为 `0`。这是解析器实际观察到的事实；严格错误聚合变量尚未完整实现 v3.0.17 的标志集合。请求体成功解析后，该事实会保留并供后续事务阶段使用；解析前不可用。其他严格错误原因及畸形输入标志尚未表示。尤其是 multipart 解析失败会作为有类型的请求体处理错误返回，不会被静默转换为严格错误标志。
+multipart 成功解析后，若 `boundary` 参数带引号，或任一 multipart framing 行使用裸 LF，则 `MULTIPART_STRICT_ERROR` 为 `1`，否则为 `0`。规则也可读取单项事实 `MULTIPART_BOUNDARY_QUOTED`、`MULTIPART_LF_LINE` 和 `MULTIPART_CRLF_LF_LINES`。LF 标志基于已解析的 framing；这些事实按事务隔离，并在请求体处理后可用。严格错误聚合仍不完整：其他原生贡献项（包括 boundary 空白语法、framing 前后数据、折叠/重复头及畸形 part 诊断）尚未表示。multipart 解析失败仍作为有类型的请求体处理错误返回，不会被静默转换为严格错误标志。
 
 规则还可读取 `MULTIPART_UNMATCHED_BOUNDARY`：`2` 表示已解析部分后出现有效终止边界，`0` 表示被接受的空 multipart 形式仅包含终止边界。该值反映内存解析器实际识别的状态；不会合成状态 `1`。解析失败仍以有类型的请求体处理错误返回。
 
