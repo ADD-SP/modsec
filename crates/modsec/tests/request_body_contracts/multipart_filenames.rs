@@ -96,3 +96,18 @@ fn quoted_extended_filename_does_not_project_charset_or_language() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
 }
+
+#[test]
+fn extended_filename_percent_decodes_and_omits_absent_language() {
+    let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf-8''hello%20x.txt\r\n\r\ndata\r\n--f--\r\n";
+    let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule MULTIPART_FILENAME:upload \"@streq hello x.txt\" \"id:304220,phase:2,deny,status:403\"\n", "SecRule MULTIPART_FILENAME_LANGUAGE:upload \"@rx .*\" \"id:304221,phase:2,deny,status:404\"\n")).unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 304220
+        }
+    );
+}

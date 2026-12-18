@@ -36,8 +36,9 @@ type ParsedMultipart<'a> = (
 #[derive(Debug, Clone)]
 pub(crate) struct FilenameParameter<'a> {
     pub(crate) field_name: &'a [u8],
-    pub(crate) charset: &'a [u8],
-    pub(crate) language: &'a [u8],
+    pub(crate) charset: Vec<u8>,
+    pub(crate) language: Vec<u8>,
+    pub(crate) filename: Vec<u8>,
 }
 
 /// Completed parts and the independent reason parsing stopped. In particular,
@@ -154,11 +155,15 @@ fn parse_into<'a>(
         if let Some(extended) = disposition_parameter(headers, b"filename*")
             && let Some((charset, language)) = extended_prefix(extended)
         {
-            parsed.8.push(FilenameParameter {
-                field_name: name,
-                charset,
-                language,
-            });
+            let encoded = extended.rsplit(|b| *b == b'\'').next().unwrap_or_default();
+            if let Some(filename) = percent_decode(encoded) {
+                parsed.8.push(FilenameParameter {
+                    field_name: name,
+                    charset: charset.to_vec(),
+                    language: language.to_vec(),
+                    filename,
+                });
+            }
         }
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
         if name.is_empty() {
@@ -192,6 +197,32 @@ fn parse_into<'a>(
             return Ok(());
         }
         data = strip_line_ending(after).ok_or(MultipartError::MalformedPart)?;
+    }
+}
+
+fn percent_decode(input: &[u8]) -> Option<Vec<u8>> {
+    let mut output = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        if input[i] == b'%' {
+            let hi = *input.get(i + 1)?;
+            let lo = *input.get(i + 2)?;
+            output.push(hex(hi)?.checked_mul(16)?.checked_add(hex(lo)?)?);
+            i += 3;
+        } else {
+            output.push(input[i]);
+            i += 1;
+        }
+    }
+    Some(output)
+}
+
+fn hex(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
     }
 }
 
