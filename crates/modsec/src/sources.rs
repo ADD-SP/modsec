@@ -287,22 +287,71 @@ pub(super) fn load_memory_root_with_receipt_diagnostic(
                 });
                 let base = path.parent().unwrap_or_else(|| Path::new("."));
                 let child = Path::new(include);
-                let target = if child.is_absolute() {
-                    child.to_owned()
-                } else {
-                    base.join(child)
-                };
                 let mut stack = Vec::new();
-                expand(
-                    &target,
-                    &mut stack,
-                    &mut lines,
-                    &mut expanded,
-                    &mut None,
-                    &mut reads,
-                    &mut context,
-                )
-                .map_err(|error| context.containing(error, path, index + 1))?;
+                if include.contains(['*', '?']) {
+                    let pattern = Path::new(include);
+                    let parts: Vec<_> = pattern.components().collect();
+                    if parts.iter().any(|part| {
+                        matches!(
+                            part,
+                            std::path::Component::ParentDir | std::path::Component::Prefix(_)
+                        )
+                    }) {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: super::LoadError::new(
+                                index + 1,
+                                "Include wildcard paths support local paths without parent traversal",
+                            ),
+                        });
+                    }
+                    let (root, components) = if pattern.is_absolute() {
+                        (Path::new("/"), &parts[1..])
+                    } else {
+                        (Path::new("."), &parts[..])
+                    };
+                    let mut targets = expand_pattern(root, components)?;
+                    if targets.is_empty() && !pattern.is_absolute() && base != Path::new(".") {
+                        targets = expand_pattern(base, &parts)?;
+                    }
+                    if targets.is_empty() {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: super::LoadError::new(
+                                index + 1,
+                                "Include pattern matched no files",
+                            ),
+                        });
+                    }
+                    for target in targets {
+                        expand(
+                            &target,
+                            &mut stack,
+                            &mut lines,
+                            &mut expanded,
+                            &mut None,
+                            &mut reads,
+                            &mut context,
+                        )
+                        .map_err(|error| context.containing(error, path, index + 1))?;
+                    }
+                } else {
+                    let target = if child.is_absolute() {
+                        child.to_owned()
+                    } else {
+                        base.join(child)
+                    };
+                    expand(
+                        &target,
+                        &mut stack,
+                        &mut lines,
+                        &mut expanded,
+                        &mut None,
+                        &mut reads,
+                        &mut context,
+                    )
+                    .map_err(|error| context.containing(error, path, index + 1))?;
+                }
             } else {
                 lines.push(SourceLine {
                     text: line.to_owned(),
