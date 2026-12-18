@@ -114,11 +114,14 @@ fn default_off_validation_and_missing_directory_error() {
 fn keep_files_accepts_only_on_off_and_controls_extraction_and_retention() {
     for invalid in ["", "RelevantOnly", "perhaps", "true", "1", "On extra"] {
         assert!(
-            Engine.load(&format!("SecUploadKeepFiles {invalid}")).is_err(),
+            Engine
+                .load(&format!("SecUploadKeepFiles {invalid}"))
+                .is_err(),
             "{invalid:?}"
         );
     }
-    for (keep, save, expected_after_drop) in [("On", "Off", 2), ("Off", "On", 0), ("Off", "Off", 0)] {
+    for (keep, save, expected_after_drop) in [("On", "Off", 2), ("Off", "On", 0), ("Off", "Off", 0)]
+    {
         let scratch = Scratch::new();
         let rules = Engine
             .load(&format!(
@@ -132,7 +135,10 @@ fn keep_files_accepts_only_on_off_and_controls_extraction_and_retention() {
             tx.process_request_body().unwrap();
             let expected = if keep == "On" || save == "On" { 2 } else { 0 };
             assert_eq!(scratch.count(), expected);
-            let paths = tx.uploaded_file_paths().map(PathBuf::from).collect::<Vec<_>>();
+            let paths = tx
+                .uploaded_file_paths()
+                .map(PathBuf::from)
+                .collect::<Vec<_>>();
             if expected != 0 {
                 assert_eq!(std::fs::read(&paths[0]).unwrap(), b"mint\0\xff");
             }

@@ -52,7 +52,11 @@ pub(crate) struct UploadedFiles {
 }
 impl UploadedFiles {
     pub(crate) fn new(keep: bool) -> Self {
-        Self { paths: Vec::new(), failed: false, keep }
+        Self {
+            paths: Vec::new(),
+            failed: false,
+            keep,
+        }
     }
     pub(crate) fn paths(&self) -> impl Iterator<Item = &Path> {
         self.paths.iter().map(PathBuf::as_path)

@@ -4372,7 +4372,10 @@ impl Engine {
                         } else if directive.body.trim().eq_ignore_ascii_case("Off") {
                             false
                         } else {
-                            return Err(LoadError::new(line, "invalid SecUploadKeepFiles value; accepted values are On or Off (RelevantOnly is unsupported)"));
+                            return Err(LoadError::new(
+                                line,
+                                "invalid SecUploadKeepFiles value; accepted values are On or Off (RelevantOnly is unsupported)",
+                            ));
                         };
                         continue;
                     }
