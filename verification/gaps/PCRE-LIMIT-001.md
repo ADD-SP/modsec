@@ -1,5 +1,7 @@
 # PCRE limit directives: backend enforcement boundary
 
+## Historical PR #195 record (superseded within the T-2663 scope below)
+
 - **Category/status:** compatibility difference; open (partial support).
 - **Scope:** `SecPcreMatchLimit` and `SecPcreMatchLimitRecursion` configuration and regex execution.
 - **Found on:** PR #195, initial implementation `585adbe0b9646134cca684015b4082a8ada2e432`.
@@ -9,3 +11,13 @@
 - **Evidence/commands:** targeted tests in `crates/modsec`; `cargo test --workspace --locked`; `cargo clippy --workspace --all-targets --locked -- -D warnings`. Only ordinary benign label regex inputs; no CRS transactions or resource stress.
 - **Reproduction:** load configurations containing the directives and compile/match ordinary label regex rules using public API. Related implementation and regression tests are on PR #195.
 - **Status:** open pending broader native comparison and completion of unsupported ranges.
+
+## T-2663: ordinary backend accounting and dynamic policy propagation
+
+- **Investigated base:** `ef6e9b41b427c1f2c9091473ac29f71cad4be730`.
+- **Author implementation:** `52a678af1e66ecff79bab0a853b8b941442aac86` (subsequent evidence/test/documentation commit in this PR).
+- **Root causes:** expanded operands were compiled with `Regex::new`, discarding the configured limit; static budgeted expressions used the interpreter even though the installed pristine reference attempts JIT. The latter is observable on the ordinary short `/pear` fixture at limit 1: Rust returned a regex execution error, native matched and denied with status 409. The previous regression's limit-1 error expectation was therefore incorrect for the installed native backend, not an acceptance criterion to retain.
+- **Implemented scope:** budgeted compilation attempts JIT using the existing safe dependency, and immutable budget metadata is reused when recompiling expanded `@rx` / `@rxGlobal` operands. Standalone `regex::Regex::new` remains unchanged. The permanent shared test module covers the original static mismatch, static/dynamic ordinary match and non-match, capture values, transaction independence, malformed input, supported maximum, and a distinct interpreter fallback budget/precedence/isolation regression. No dependency versions or project unsafe/FFI code change.
+- **Author comparison:** 48 short ordinary cases (two operators × four limits × static/dynamic × three transactions), with shared rulesets per configuration, match/intervention/status and full/group capture observations agree with pristine v3.0.17. The native host's successful phase return value 1 corresponds to Rust's successful `Result`, not a literal API return equality. All rules use `nolog`; no audit destination is configured. Original reference sources were not instrumented. See [evidence and commands](evidence/pcre-limit-dynamic/README.md).
+- **Still open:** values above 10,000,000 are still explicitly rejected rather than silently capped. The installed reference accepts 10,000,001. Omission/default semantics outside the measured small cases, backend-dependent error accounting, native error variables/logging versus Rust structured runtime errors, and the reference's direct-JIT edge behavior remain unqualified. The explicit `(*NO_JIT)` fallback regression tests our dependency contract only; it is not claimed as native parity. `SecPcreMatchLimitRecursion` was not changed or requalified by this work; its prior measured scope remains distinct.
+- **Independent confirmation:** pending. This author report does not close the Gap.

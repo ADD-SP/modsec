@@ -227,7 +227,7 @@ fn match_regex_operand(
         return match_regex_operator(operator, compiled, subject);
     }
     let pattern = String::from_utf8_lossy(expanded);
-    let regex = crate::regex::Regex::new(&pattern)?;
+    let regex = compiled.with_pattern(&pattern)?;
     match_regex_operator(operator, &regex, subject)
 }
 
