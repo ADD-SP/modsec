@@ -2258,7 +2258,7 @@ impl TransactionState {
             && raw_name.windows(2).any(|window| window == b"%{");
         let assignment_key = || {
             if expanded_destination {
-                normalize_rule_name(name)
+                normalize_expanded_rule_name(name)
             } else {
                 normalize_assignment_name(name, allow_rule_hyphen)
             }
@@ -2590,6 +2590,20 @@ fn normalize_rule_name(name: &str) -> Result<String, StateError> {
         .filter(|p| p.eq_ignore_ascii_case("TX."))
         .map_or(name, |_| &name[3..]);
     normalize_resolved_rule_name(name)
+}
+
+// A macro-expanded destination is data rather than a literal rule identifier.
+// Preserve valid Unicode labels while rejecting control characters; host API
+// names and statically authored rule names retain their stricter validators.
+fn normalize_expanded_rule_name(name: &str) -> Result<String, StateError> {
+    let name = name
+        .get(..3)
+        .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+        .map_or(name, |_| &name[3..]);
+    if name.is_empty() || name.chars().any(char::is_control) {
+        return Err(StateError::InvalidName(name.to_owned()));
+    }
+    Ok(name.to_lowercase())
 }
 
 fn normalize_assignment_name(name: &str, allow_rule_hyphen: bool) -> Result<String, StateError> {

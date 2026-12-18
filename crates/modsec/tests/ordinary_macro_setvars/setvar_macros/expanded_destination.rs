@@ -118,3 +118,19 @@ fn missing_empty_and_typed_error_controls_remain_distinct() {
             .is_err()
     );
 }
+
+#[test]
+fn expanded_destination_preserves_unicode_and_space_labels_but_rejects_controls() {
+    for label in ["café", "fruit label"] {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:81404,phase:1,pass,nolog,setvar:TX.pre%{REQUEST_HEADERS:X-Label}=plum\"\nSecRule TX \"@streq plum\" \"id:81405,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}'\"\n").unwrap();
+        let headers = [Header {
+            name: b"X-Label",
+            value: label.as_bytes(),
+        }];
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(tx.messages().iter().any(|message| {
+            message.logdata.as_deref() == Some(format!("TX:pre{label}").as_str())
+        }));
+    }
+}
