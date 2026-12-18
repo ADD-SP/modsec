@@ -1,6 +1,7 @@
 # T2724-BODY-PATTERN-CONTEXT-001
 
-- Category/status: semantic difference, open follow-up, not repaired by T-2724.
+- Category/status: semantic difference, T-2754 slice implemented; open pending
+  independent exact-head verification. Not closed; remaining scope below.
 - Observed revision: T-2724 query fix over bf61480a, integrated 4bff7b2d.
 - Scope: ordinary positive phase-two form ARGS/ARGS_POST patterns with target
   append; combined ARGS noappend additionally fails selection.
@@ -24,3 +25,41 @@
 - Additional limit: phase-two query-only combined ARGS patterns also differ
   (after/ARGS-2-*.{native,rust}.out), without FORM=1. Phase-one-only predicate
   projection is deliberate; this record preserves that later-phase residual.
+
+
+## T-2754 implementation and fresh evidence
+
+- Baseline: `f54d116d7adcbf54aee3765fcb26077047aaddc9` (#1314), merged
+  with `merge_base` before work. Production checkpoint:
+  `07557d87bdf6c752067c6bccaba3a4295e40128a` (subsequent changes retain
+  the phase-one-only bare-ARGS metadata policy and add error-path evidence).
+- Root cause confirmed: compiled combined ARGS selection was deliberately
+  disabled outside standalone phase-one query mode; separate query/phase gates
+  also controlled physical-key projection, original-pattern grouping and final
+  retained context. All are needed for selection plus unequal-value effects.
+- General repair: ordinary positive value slash selectors use existing compiled
+  source selection independent of phase/body presence. Original-pattern matches
+  keep grouping and captures; appended argument selectors keep suffix order and
+  physical member names. Existing phase-one GET+TX append identity stays intact.
+  No test-input recognition, API/dependency change or name-family regrouping.
+- Evidence: `verification/phase-two-argument-pattern/` exact clients, rules,
+  inputs, replay command, raw paired results, versions, independent-review/Safety
+  inventory and bilingual scope report. Baseline/initial repair raw artifact:
+  `a31e0efa-a5a3-49ab-86a6-b2cfd6346a70` (hash in README).
+- Baseline matrix: 8 of 30 fixture files differ. Expanded repaired matrix:
+  36 fixture files / 540 paired transactions agree in measured public API
+  observations. Three missing-update-operand rules rejected on both sides.
+  Comparator known-answer/negative controls pass; not a random campaign.
+- Permanent grouped regression:
+  `target_update::combined_args_append::phase_two_argument_pattern_*` covers
+  identity, effects/captures and load-error controls, all three value families,
+  no/literal/pattern append, query/form, decoded/repeated/interleaved/case keys,
+  unequal values, misses and independent empty transactions. Existing phase-one
+  tests retained unchanged. See report for actual commands/revisions/results.
+- Exclusions HELD: chains/multiMatch/negation, mixed query+form scheduling,
+  cross-family/non-argument/TX appends in this new scope, JSON/XML/upload,
+  non-ASCII/locale generalization, byte-reference offsets, audit/persistence,
+  full official/CRS suites and integrated random verification. Name-family
+  grouping remains #1326 scope. None are marked passed or compatible.
+- Independent revalidation and dedicated Safety are pending; do not close this
+  record based on implementer evidence. PR publication/head recorded in task.
