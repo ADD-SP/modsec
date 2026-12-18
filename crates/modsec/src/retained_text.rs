@@ -10,13 +10,23 @@ pub(crate) struct Parts<'a> {
     input: &'a [u8],
     offset: usize,
     text_start: usize,
+    literal_percent: bool,
 }
 
 pub(crate) fn parts(input: &[u8]) -> Parts<'_> {
+    parts_with_percent(input, false)
+}
+
+pub(crate) fn assignment_parts(input: &[u8]) -> Parts<'_> {
+    parts_with_percent(input, true)
+}
+
+fn parts_with_percent(input: &[u8], literal_percent: bool) -> Parts<'_> {
     Parts {
         input,
         offset: 0,
         text_start: 0,
+        literal_percent,
     }
 }
 
@@ -48,6 +58,10 @@ impl<'a> Iterator for Parts<'a> {
                 return Some(Ok(Part::Literal(&self.input[start..cursor])));
             }
             if self.input.get(cursor + 1) != Some(&b'{') {
+                if self.literal_percent {
+                    cursor += 1;
+                    continue;
+                }
                 self.offset = self.input.len();
                 return Some(Err("literal percent is not a runtime-string token"));
             }
@@ -85,4 +99,30 @@ pub(crate) fn expand(
         }
     }
     Ok(output)
+}
+
+pub(crate) fn expand_assignment(
+    input: &[u8],
+    mut expand_macro: impl FnMut(&[u8]) -> Result<Vec<u8>, crate::state::StateError>,
+) -> Result<Vec<u8>, crate::state::StateError> {
+    let mut output = Vec::with_capacity(input.len());
+    for part in assignment_parts(input) {
+        match part.map_err(|message| crate::state::StateError::InvalidMacro(message.to_owned()))? {
+            Part::Literal(bytes) => output.extend_from_slice(bytes),
+            Part::Macro(bytes) => output.extend(expand_macro(bytes)?),
+        }
+    }
+    Ok(output)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn assignment_expansion_preserves_literal_percent_bytes() {
+        let expanded = expand_assignment(b"100% literal", |_| unreachable!())
+            .expect("ordinary assignment text is not a macro");
+        assert_eq!(expanded, b"100% literal");
+    }
 }
