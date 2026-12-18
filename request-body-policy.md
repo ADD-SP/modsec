@@ -41,3 +41,10 @@ Focused integration tests exercise `<root><color>blue</color></root>` and repeat
 Native `modsec-rules-check` config-stage probe: with engine On and request-body limit 1,048,576, `SecRequestBodyNoFilesLimit` values `0`, `1`, `131072`, and `999999999` each loaded (zero rules); `Off`, `-1`, and `nope` each failed config loading. This was configuration-only, not a native transaction/body-stage comparison. Rust load tests reject negative and nonnumeric values; Rust accepts numeric `Off` is deliberately not supported.
 
 For ordinary XML leaf projection, `SecArgumentsLimit` now counts already parsed query arguments first and retains only the remaining document-order XML leaf prefix. An excess leaf is skipped; it does not set the Rust body-processing error flag. The regression covers one query argument plus XML leaves at the exact limit, one over the limit, the phase-two `&ARGS` count, and a fresh no-query transaction. Native v3.0.17's `Transaction::addArgument` checks the combined `m_variableArgs` collection before accepting each argument, and the XML SAX callback stops its argument parser when that call refuses an argument. This documents source-level correspondence; a separate native runtime comparison on these exact fixtures remains outstanding.
+
+## Scoped multi-chunk input
+
+For append-time ordinary limits and retained prior-prefix behavior, use the new
+[scoped append API](request-body-append.md), not staging. This supersedes the older
+"No streaming/chunk API" statement above within the documented ordinary-byte scope;
+processor parsing remains deferred and existing whole-body APIs are unchanged.

@@ -41,3 +41,7 @@ phase-two 规则现在可以将标量 `REQUEST_BODY` 作为目标：限额 6 且
 定向集成测试覆盖 `<root><color>blue</color></root>`、重复兄弟水果文本、三种模式、缺省设置及无效设置、显式处理器选择，以及 XML 与 ARGS 可见性。针对该普通标签范围的原生公共 API 观察：缺省为 Off；`On` 和 `OnlyArgs` 均使用 `ARGS:xml.root.color=blue`；重复水果参数保留 apple/pear 顺序；两种模式均不投影至 ARGS_POST。OnlyArgs 保留裸 `&XML=1`，但 `&XML:/*` 和 `&XML:/root/*` 返回零；Off/On 可见文档。必须通过 phase-1 XML 处理器 ctl 选择处理器；仅 Content-Type 不会选择。原生观察到的 limit 1 分块边界行为是保留 `apple` 并设置错误标记，而 On 仍可见两个 XML 水果；limit 2 保留两者且无错误。观察基线限额为 1000；不据此声称其他正文限额默认行为。实现复用现有安全 `roxmltree` 解析器，不启用外部数据访问。
 
 普通 XML 叶投影现在先计入已解析的查询参数，再按文档顺序仅保留剩余 `SecArgumentsLimit` 名额内的 XML 叶参数。超出部分会跳过，不会设置 Rust 正文处理错误标志。回归测试覆盖一个查询参数加 XML 叶恰好达到上限、再多一个叶、phase-2 的 `&ARGS` 计数，以及无查询参数的新事务。原生 v3.0.17 的 `Transaction::addArgument` 在接受参数前检查合并后的 `m_variableArgs` 集合；XML SAX 回调在该调用拒绝参数时停止其参数解析器。此处记录的是源码层面的对应关系；尚未对这些完全相同的夹具完成独立原生运行时对照。
+
+## 分块追加作用域
+
+需要追加时应用普通大小限制并保留此前前缀时，应使用新的[分块追加 API](request-body-append.zh-CN.md)，而非暂存。本节在已记录的普通字节范围内取代前文旧的“无分块 API”描述；处理器解析仍延迟进行，现有整体请求体 API 不变。

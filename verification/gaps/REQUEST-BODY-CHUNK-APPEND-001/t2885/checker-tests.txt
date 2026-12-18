@@ -1,0 +1,15 @@
+test_actual_pair (test_compare.Controls.test_actual_pair) ... ok
+test_append_return_fault (test_compare.Controls.test_append_return_fault) ... ok
+test_duplicate_phase (test_compare.Controls.test_duplicate_phase) ... ok
+test_flag_fault (test_compare.Controls.test_flag_fault) ... ok
+test_intervention_fault (test_compare.Controls.test_intervention_fault) ... ok
+test_missing_fixture (test_compare.Controls.test_missing_fixture) ... ok
+test_missing_host_readback (test_compare.Controls.test_missing_host_readback) ... ok
+test_missing_phase (test_compare.Controls.test_missing_phase) ... ok
+test_readback_fault (test_compare.Controls.test_readback_fault) ... ok
+test_retained_length_fault (test_compare.Controls.test_retained_length_fault) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.014s
+
+OK

@@ -4896,6 +4896,24 @@ pub(super) fn request_headers(
             let assignment_logdata = round_metadata.map_or(rule.logdata.as_deref(), |metadata| {
                 metadata.logdata.as_deref()
             });
+            // Persistent IP writes use the same effective, call-scoped rule
+            // metadata as TX assignments, including chain/update messages.
+            let ip_assignment_context = crate::state::AssignmentMacroContext {
+                ordinary_rule: rule.inventory_kind != Some(crate::EnrolledRuleKind::SecAction),
+                allow_rule_hyphen: true,
+                rule_message: (rule.inventory_kind != Some(crate::EnrolledRuleKind::SecAction))
+                    .then_some(assignment_message)
+                    .flatten()
+                    .map(str::as_bytes),
+                rule_logdata: (rule.inventory_kind != Some(crate::EnrolledRuleKind::SecAction))
+                    .then_some(assignment_logdata)
+                    .flatten()
+                    .map(str::as_bytes),
+                rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                rule_id: Some(rule.id),
+                rule_severity: rule.severity.as_ref(),
+                duration_start: Some(process_cpu_start),
+            };
             let is_chain = is_chain && starter_commit.is_none();
             // Keyed RESPONSE_HEADERS unions retain the first successful candidate
             // from the final declared selector as the singular rule-event context.
@@ -6044,10 +6062,11 @@ pub(super) fn request_headers(
                                             )
                                             .into());
                                         }
-                                        let expanded = state.expand_bytes_with_context(
+                                        let expanded = state.expand_ip_assignment_value(
                                             operand,
                                             Some(context),
-                                            Some(request.method()),
+                                            request,
+                                            ip_assignment_context,
                                         )?;
                                         collections
                                             .store_or_update(
@@ -6138,10 +6157,11 @@ pub(super) fn request_headers(
                                         )
                                         .into());
                                     }
-                                    let expanded = state.expand_bytes_with_context(
+                                    let expanded = state.expand_ip_assignment_value(
                                         operand,
                                         matched_context,
-                                        Some(request.method()),
+                                        request,
+                                        ip_assignment_context,
                                     )?;
                                     collections
                                         .store_or_update(

@@ -1,0 +1,1 @@
+PASS: 22 actual paired fixture/config executions; append returns/lengths/interventions, phase returns, body readback, flags, control match.
