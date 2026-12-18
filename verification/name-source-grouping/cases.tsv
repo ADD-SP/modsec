@@ -1,0 +1,61 @@
+ARGS_NAMES-bare-p1-query-both	rules-00	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_NAMES-bare-p2-query-both	rules-01	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_NAMES-bare-p2-form-both	rules-01	/grove	Nectarine=pear&nashi=fig&nectarine=quince
+ARGS_NAMES-bare-p2-mixed-both	rules-01	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+ARGS_NAMES-bare-p3-query-both	rules-02	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_NAMES-pattern-p2-query-both	rules-03	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_NAMES-pattern-p2-form-both	rules-03	/grove	Nectarine=pear&nashi=fig&nectarine=quince
+ARGS_NAMES-pattern-p2-mixed-both	rules-03	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+ARGS_NAMES-literal-p2-query-both	rules-04	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_NAMES-literal-p2-form-both	rules-04	/grove	Nectarine=pear&nashi=fig&nectarine=quince
+ARGS_NAMES-literal-p2-mixed-both	rules-04	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+ARGS_GET_NAMES-bare-p1-query-both	rules-05	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_GET_NAMES-bare-p2-query-both	rules-06	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_GET_NAMES-bare-p2-form-both	rules-06	/grove	Nectarine=pear&nashi=fig&nectarine=quince
+ARGS_GET_NAMES-bare-p2-mixed-both	rules-06	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+ARGS_GET_NAMES-bare-p3-query-both	rules-07	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_GET_NAMES-pattern-p2-query-both	rules-08	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_GET_NAMES-pattern-p2-form-both	rules-08	/grove	Nectarine=pear&nashi=fig&nectarine=quince
+ARGS_GET_NAMES-pattern-p2-mixed-both	rules-08	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+ARGS_GET_NAMES-literal-p2-query-both	rules-09	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_GET_NAMES-literal-p2-form-both	rules-09	/grove	Nectarine=pear&nashi=fig&nectarine=quince
+ARGS_GET_NAMES-literal-p2-mixed-both	rules-09	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+ARGS_POST_NAMES-bare-p1-query-both	rules-10	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_POST_NAMES-bare-p2-query-both	rules-11	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_POST_NAMES-bare-p2-form-both	rules-11	/grove	Nectarine=pear&nashi=fig&nectarine=quince
+ARGS_POST_NAMES-bare-p2-mixed-both	rules-11	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+ARGS_POST_NAMES-bare-p3-query-both	rules-12	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_POST_NAMES-pattern-p2-query-both	rules-13	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_POST_NAMES-pattern-p2-form-both	rules-13	/grove	Nectarine=pear&nashi=fig&nectarine=quince
+ARGS_POST_NAMES-pattern-p2-mixed-both	rules-13	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+ARGS_POST_NAMES-literal-p2-query-both	rules-14	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+ARGS_POST_NAMES-literal-p2-form-both	rules-14	/grove	Nectarine=pear&nashi=fig&nectarine=quince
+ARGS_POST_NAMES-literal-p2-mixed-both	rules-14	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+minimal-bare-original	rules-01	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+minimal-bare-capture	rules-15	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+minimal-bare-lower-transform	rules-16	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+minimal-bare-unconditional	rules-17	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+minimal-pattern-original	rules-03	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+minimal-pattern-capture	rules-18	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+minimal-pattern-lower-transform	rules-19	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+minimal-pattern-unconditional	rules-20	/grove?Nectarine=pear&nashi=fig	nectarine=quince
+query-only-bare-original	rules-01	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+query-only-bare-capture	rules-15	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+query-only-bare-lower-transform	rules-16	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+query-only-bare-unconditional	rules-17	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+query-only-pattern-original	rules-03	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+query-only-pattern-capture	rules-18	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+query-only-pattern-lower-transform	rules-19	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+query-only-pattern-unconditional	rules-20	/grove?Nectarine=pear&nashi=fig&nectarine=quince	
+renamed-bare-original	rules-21	/grove?Melon=pear&mango=fig	melon=quince
+renamed-bare-capture	rules-22	/grove?Melon=pear&mango=fig	melon=quince
+renamed-bare-lower-transform	rules-23	/grove?Melon=pear&mango=fig	melon=quince
+renamed-bare-unconditional	rules-17	/grove?Melon=pear&mango=fig	melon=quince
+renamed-pattern-original	rules-24	/grove?Melon=pear&mango=fig	melon=quince
+renamed-pattern-capture	rules-25	/grove?Melon=pear&mango=fig	melon=quince
+renamed-pattern-lower-transform	rules-26	/grove?Melon=pear&mango=fig	melon=quince
+renamed-pattern-unconditional	rules-27	/grove?Melon=pear&mango=fig	melon=quince
+public-forward	rules-01	/grove?nectarine=pear&nashi=fig&nectarine=plum	
+public-mirror	rules-01	/grove?nashi=plum&nectarine=pear&nashi=fig	
+public-distinct	rules-01	/grove?nectarine=pear&nashi=fig	
+public-negative	rules-01	/grove?pear=fig	

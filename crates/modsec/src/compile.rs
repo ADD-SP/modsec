@@ -615,6 +615,7 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
         "@rxglobal" => "@rxGlobal",
+        "@verifycc" => "@verifyCC",
         "@streq" => "@streq",
         "@containsword" => "@containsWord",
         "@strmatch" => "@strmatch",
@@ -1896,6 +1897,8 @@ pub(super) fn compile(
                         "REQBODY_ERROR",
                         "REQBODY_PROCESSOR",
                         "REQBODY_PROCESSOR_ERROR",
+                        "REQBODY_ERROR_MSG",
+                        "REQBODY_PROCESSOR_ERROR_MSG",
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
                         "REQUEST_HEADERS_NAMES",
@@ -2126,6 +2129,15 @@ pub(super) fn compile(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
+                    "@verifyCC" if parameter.is_empty() => {
+                        return Err(LoadError::new(line, "verifyCC requires a regex operand"));
+                    }
+                    "@verifyCC" => MethodOperator::Regex {
+                        regex: crate::regex::Regex::new_verify_cc(parameter)
+                            .map_err(|_| LoadError::new(line, "invalid verifyCC regex pattern"))?,
+                        global: false,
+                        negated,
+                    },
                     "@rx" | "@rxGlobal" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new_with_match_limit(
                             parameter,
@@ -3554,12 +3566,17 @@ pub(super) fn compile(
             let mut chain_tag_segment_lengths = vec![starter.tags.len()];
             let mut chain_message_seen = starter.message.is_some();
             let mut chain_logdata_seen = starter.logdata.is_some();
+            let mut member_metadata = crate::ChainMemberMetadata {
+                message: starter.message.clone(),
+                logdata: starter.logdata.clone(),
+            };
             let mut conditions = vec![RuleCondition::ChainMember {
                 condition: Box::new(starter.condition.clone()),
                 transformations: starter.transformations.clone(),
                 multi_match: starter.multi_match,
                 actions: starter.actions.clone(),
                 rule_id: starter.id,
+                metadata: member_metadata.clone(),
             }];
             let mut next_link = index;
             while rules
@@ -3614,12 +3631,19 @@ pub(super) fn compile(
                 }
                 chain_tag_segment_lengths.push(member.tags.len());
                 starter.tags.splice(0..0, member.tags.iter().cloned());
+                if member.message.is_some() {
+                    member_metadata.message.clone_from(&member.message);
+                }
+                if member.logdata.is_some() {
+                    member_metadata.logdata.clone_from(&member.logdata);
+                }
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
                     multi_match: member.multi_match,
                     actions: member.actions.clone(),
                     rule_id: member.id,
+                    metadata: member_metadata.clone(),
                 });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());

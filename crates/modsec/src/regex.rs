@@ -37,6 +37,7 @@ impl StdError for RegexError {
 pub struct Regex {
     inner: pcre2::bytes::Regex,
     match_limit: Option<u32>,
+    verify_cc: bool,
 }
 
 impl Regex {
@@ -49,6 +50,7 @@ impl Regex {
             .map(|inner| Self {
                 inner,
                 match_limit: None,
+                verify_cc: false,
             })
             .map_err(RegexError)
     }
@@ -77,12 +79,54 @@ impl Regex {
             .map(|inner| Self {
                 inner,
                 match_limit: Some(limit),
+                verify_cc: false,
             })
             .map_err(RegexError)
     }
 
+    /// Compile the fixed verifyCC operand. Upstream uses DOTALL/MULTILINE,
+    /// attempts JIT, and does not apply the transaction rx match limit here.
+    pub(super) fn new_verify_cc(pattern: &str) -> Result<Self, RegexError> {
+        // Native compilation uses PCRE2_ZERO_TERMINATED.
+        let pattern = pattern.split('\0').next().unwrap_or("");
+        let inner = pcre2::bytes::RegexBuilder::new()
+            .dotall(true)
+            .multi_line(true)
+            .jit_if_available(true)
+            .build(pattern)
+            .map_err(RegexError)?;
+        Ok(Self {
+            inner,
+            match_limit: None,
+            verify_cc: true,
+        })
+    }
+
+    fn cc_capture(&self, subject: &[u8]) -> Result<Option<Range<usize>>, pcre2::Error> {
+        let mut locations = self.inner.capture_locations();
+        // This is intentionally not global non-overlapping matching. Native
+        // retries at every byte offset, preserving anchors/lookbehind against
+        // the full subject, even when the previous candidate was invalid.
+        for offset in 0..subject.len() {
+            let Some(found) = self
+                .inner
+                .captures_read_at(&mut locations, subject, offset)?
+            else {
+                break;
+            };
+            let range = found.start()..found.end();
+            if luhn(&subject[range.clone()]) {
+                return Ok(Some(range));
+            }
+        }
+        Ok(None)
+    }
+
     /// Recompile an expanded operand without losing its ruleset policy.
     pub(super) fn with_pattern(&self, pattern: &str) -> Result<Self, RegexError> {
+        if self.verify_cc {
+            return Ok(self.clone());
+        }
         match self.match_limit {
             Some(limit) => Self::new_with_match_limit(pattern, limit),
             None => Self::new(pattern),
@@ -98,6 +142,9 @@ impl Regex {
     }
 
     pub(super) fn is_match_raw(&self, subject: &[u8]) -> Result<bool, pcre2::Error> {
+        if self.verify_cc {
+            return Ok(self.cc_capture(subject)?.is_some());
+        }
         self.inner.is_match(subject)
     }
 
@@ -110,6 +157,12 @@ impl Regex {
         &self,
         subject: &[u8],
     ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
+        if self.verify_cc {
+            return Ok(self
+                .cc_capture(subject)
+                .map_err(RegexError)?
+                .map(|range| vec![Some(range)]));
+        }
         Ok(self
             .inner
             .captures(subject)
@@ -181,9 +234,93 @@ impl Regex {
     }
 }
 
+// Only decimal ASCII digits participate; formatting bytes are ignored. The
+// modulo is taken at every step so arbitrary subject lengths cannot overflow.
+fn luhn(subject: &[u8]) -> bool {
+    let mut sum = 0u8;
+    let mut digits = 0usize;
+    for byte in subject.iter().rev().filter(|byte| byte.is_ascii_digit()) {
+        let value = byte - b'0';
+        let weighted = if digits % 2 == 1 {
+            let doubled = value * 2;
+            if doubled > 9 { doubled - 9 } else { doubled }
+        } else {
+            value
+        };
+        sum = (sum + weighted) % 10;
+        digits += 1;
+    }
+    digits != 0 && sum == 0
+}
+
 #[cfg(test)]
 mod tests {
     use super::Regex;
+
+    #[test]
+    fn verify_cc_checksum_and_byte_search() {
+        for (input, expected) in [
+            (b"".as_slice(), false),
+            (b"letters", false),
+            (b"0", true),
+            (b"18", true),
+            (b"19", false),
+            (b"0-x-0", true),
+            (b"0\0x0", true),
+            (b"\xff00", true),
+        ] {
+            let regex = Regex::new_verify_cc(".*").unwrap();
+            assert_eq!(regex.is_match(input).unwrap(), expected, "{input:?}");
+        }
+        let overlap = Regex::new_verify_cc(r"\d{2}").unwrap();
+        assert_eq!(overlap.captures(b"118").unwrap(), Some(vec![Some(1..3)]));
+        let anchored = Regex::new_verify_cc(r"^\d{2}$").unwrap();
+        assert_eq!(
+            anchored.captures(b"xx\n18\nxx").unwrap(),
+            Some(vec![Some(3..5)])
+        );
+        assert!(
+            !Regex::new_verify_cc(r"^18$")
+                .unwrap()
+                .is_match(b"x18")
+                .unwrap()
+        );
+    }
+
+    #[test]
+    fn verify_cc_compilation_and_capture_contract() {
+        assert!(Regex::new_verify_cc("(").is_err());
+        let regex = Regex::new_verify_cc("(1)(8)").unwrap();
+        assert_eq!(regex.captures(b"18").unwrap(), Some(vec![Some(0..2)]));
+        // Fixed upstream operand: macro expansion cannot replace the pattern.
+        assert!(
+            regex
+                .with_pattern("nomatch")
+                .unwrap()
+                .is_match(b"18")
+                .unwrap()
+        );
+        assert!(
+            Regex::new_verify_cc("18\0(")
+                .unwrap()
+                .is_match(b"18")
+                .unwrap()
+        );
+        assert!(!Regex::new_verify_cc("").unwrap().is_match(b"18").unwrap());
+        assert!(
+            !Regex::new_verify_cc(".*?")
+                .unwrap()
+                .is_match(b"18")
+                .unwrap()
+        );
+        // A long, ordinary all-zero subject exercises bounded checksum arithmetic.
+        assert!(
+            Regex::new_verify_cc(".*")
+                .unwrap()
+                .is_match(&vec![b'0'; 10000])
+                .unwrap()
+        );
+    }
 
     #[test]
     fn byte_ranges_include_unmatched_groups_and_are_reusable() {
