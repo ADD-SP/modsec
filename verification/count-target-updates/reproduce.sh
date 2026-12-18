@@ -12,7 +12,7 @@ mkdir -p "$out"
  pkg-config --cflags --libs modsecurity
  sha256sum /opt/modsecurity-v3.0.17.tar.gz
  g++ --version | head -1
- for name in RUSTFLAGS CARGO_BUILD_RUSTFLAGS CARGO_HOME; do printf '%s=%s\n' "$name" "${!name-}"; done
+ for name in RUSTFLAGS CARGO_BUILD_RUSTFLAGS CARGO_HOME RUSTC_WRAPPER CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS; do printf '%s=%s\n' "$name" "${!name-}"; done
 } > "$out/provenance.txt"
 OUT="$out/original" WORK="$work" bash verification/appended-args-semantics/reproduce.sh
 python3 "$r/generate.py" "$out/variant-inputs"
