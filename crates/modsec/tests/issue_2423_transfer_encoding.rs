@@ -13,13 +13,28 @@ fn issue_2423_chained_request_headers_match_transfer_encoding() {
         .unwrap();
     for value in ["deflate", "gzip", "compress"] {
         let headers = [
-            Header { name: b"Host", value: b"localhost" },
-            Header { name: b"Content-Length", value: b"0" },
-            Header { name: b"Transfer-Encoding", value: value.as_bytes() },
+            Header {
+                name: b"Host",
+                value: b"localhost",
+            },
+            Header {
+                name: b"Content-Length",
+                value: b"0",
+            },
+            Header {
+                name: b"Transfer-Encoding",
+                value: value.as_bytes(),
+            },
         ];
         let request = Request::with_uri(b"GET", b"/match-this").with_headers(&headers);
         let mut tx = rules.transaction(request);
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 437, rule_id: 1 });
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Deny {
+                status: 437,
+                rule_id: 1
+            }
+        );
     }
 }

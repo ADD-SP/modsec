@@ -224,13 +224,31 @@ fn issue_2423_tx_regex_sees_header_names_set_by_chain_starter() {
         "SecRule TX:/^header_name_/ \"@within /name1/restricted/name3/\" \"status:437\"\n"
     );
     let headers = [
-        Header { name: b"Host", value: b"localhost" },
-        Header { name: b"Restricted", value: b"attack" },
-        Header { name: b"Other", value: b"Value" },
-        Header { name: b"Content-Length", value: b"0" },
+        Header {
+            name: b"Host",
+            value: b"localhost",
+        },
+        Header {
+            name: b"Restricted",
+            value: b"attack",
+        },
+        Header {
+            name: b"Other",
+            value: b"Value",
+        },
+        Header {
+            name: b"Content-Length",
+            value: b"0",
+        },
     ];
     let rules = Engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 437, rule_id: 500065 });
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 437,
+            rule_id: 500065
+        }
+    );
 }
