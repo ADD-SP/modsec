@@ -108,3 +108,30 @@ limit and its container was released; not passed. Narrow clean lib build
 replaced that attempt; all targets separately compiled by workspace tests and
 Clippy. Inherited Cargo flags retained throughout; no target deletion.
 Coverage percentages not measured. Source/archive comparison in pristine-check.txt.
+
+## Current-main reconciliation and repeated checks
+
+Merged main `bee571d986e1784751c9578ff6589fa0de8c2e88` into the implementation
+at `ccf2e41cee3fe65e29c1afda1289a77bcad971b0`. Manual conflicts were confined
+to ACT-001 and the two REG-ACTION gap records; both discovery and implementation
+evidence were retained. No manual production conflict resolution was needed.
+The affected inventory above is relative to this merged main baseline: upstream
+configured-audit changes are not new action changes or independent Safety evidence.
+
+On that exact merged revision, job `job-0000000000004820` completed with all
+six command exit codes zero, inherited flags and locked dependencies:
+
+| Check | Command / result | Raw artifact |
+| --- | --- | --- |
+| Regression | `cargo test --workspace --locked`: 2450 passed, 15 ignored, 38 result blocks | `a012ecf5-c37d-427c-9362-31816e30abfe` |
+| Format | `cargo +nightly fmt --all -- --check`: PASS | `6208b024-59d0-4873-824b-23e15c5fde81` |
+| Lint | `cargo clippy -p modsec --all-targets --locked -- -D warnings`: PASS | `cab0fa64-4c00-48d5-88d2-fcad9fb818f8` |
+| §2.1 | `cargo run -p modsec --example three_transactions --locked`: PASS | `a7cfc8f8-f78b-415f-be28-1fab24c40037` |
+| Ordinary probe | `cargo run -p modsec --example action_flow_probe --locked -- verification/gaps/evidence/T2785/*.conf`: PASS; output byte-identical to retained rust.stdout | `10592b17-8b0c-4204-b866-f3d5d324e3e8` |
+| Comparison | `python3 verification/gaps/evidence/T2785/compare.py`: PASS; same 36 equal / 2 held, negative controls passed | `d6e54f12-0feb-4f87-9d78-85f73e5abba1` |
+
+Also rebuilt that exact revision in a fresh `clean=true`, `preheated_from=null`
+container with no shared sccache: `cargo build -p modsec --lib --locked` PASS
+in 41.82s. Full raw log: `d42a4eca-3877-4f67-8170-e405547953c0`.
+These repeat checks supersede earlier revision checks where applicable; they do
+not expand the measured semantic projection or lift any HELD scope above.
