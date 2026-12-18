@@ -74,7 +74,7 @@ fn aggregate_args_retained_text_uses_final_successful_source_group() {
             assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
             assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
             let mut expected = Vec::new();
-            for fields in fixture[4..].chunks_exact(3) {
+            for fields in fixture[4..].as_chunks::<3>().0 {
                 if !fields[0].is_empty() {
                     expected.push((
                         fields[0].to_owned(),
