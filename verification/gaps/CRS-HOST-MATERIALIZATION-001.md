@@ -62,7 +62,7 @@ No official fixture or expected assertion was changed. No new dependency,
 Rust or direct unsafe code. Independent clean integrated checks, affected
 backend Safety and review remain required; exploratory tests do not replace them.
 
-## Still required; no suite credit
+## Original remaining requirements (integration item completed below); no suite credit
 
 1. Integrate #1329 before publishing code relying on it; repeat affected checks
    on the resulting exact head, including a clean locked build.
@@ -97,7 +97,7 @@ Updated raw CLI inputs/results, separate mapping of every original test/stage,
 `5de1ac8b9ab285d623095a9c946849d8d4b2a77080c2ef2b3dc07cc7f0f17754`.
 This remains dual-checkout evidence, not an integrated or independent check.
 
-## Check separation and §6 inventory
+## Pre-integration check separation and §6 inventory (updated below)
 
 - Build: backend `cargo build --locked -p modsec-unit-replay --bin
   modsec-explicit-execution` and C++17 `-Wall -Wextra -Werror` passed on the
@@ -133,3 +133,52 @@ This remains dual-checkout evidence, not an integrated or independent check.
   No new safety obligations or native lifetime changes. Independent dedicated
   Safety on the final affected paths is requested via Driver; ordinary KATs
   do not establish absence of UB or reuse Safety automatically.
+
+## Integrated acceptance evidence — T-2789
+
+#1329 is integrated through main `bee571d986e1784751c9578ff6589fa0de8c2e88`.
+All checks below use integrated tree
+`11fe58f213c6b77ecc163e732f71606a6bc922a0`; later documentation-only
+commits do not change the measured code. Historical dual-checkout results
+above remain historical and do not substitute for these checks.
+
+- Clean locked build: default assigned checkout was overlaid with an exact
+  `git archive` of the integrated tree in a `clean=true` container, without
+  preheat/shared sccache. Archive SHA-256
+  `b3678ff42e79f14326eb7cfbf80a1fb36b4bf9e34720747fb523465460a344d2`.
+  `cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution`
+  passed with inherited settings. No Cargo dependency/flag changes.
+- Adapter/reader: 19 methods passed in that clean container using
+  `PYTHONPATH=verification/crs_offline /tmp/T2789-venv/bin/python -m unittest
+  discover -s verification/crs-source-reader -p 'test*.py' -v`.
+  Pinned wheel was hash-checked and installed offline with `--no-deps
+  --require-hashes`; Python 3.13.5, ruamel.yaml 0.18.6.
+- Integrated raw ordinary replay: the README CLI with checked-in
+  `local-original-host-v1` bindings returned 0; both clients loaded the full
+  graph and emitted six phases for each of the two original ordinary requests.
+  No official assertion or compatibility conclusion was evaluated.
+  Clean build/test logs, exact commands/versions, original/binding bytes,
+  mapping including all unexecuted stages, backend frames and raw results:
+  artifact `20356060-3652-41a9-86f0-c9c77ddea881`, SHA-256
+  `f4600cd2b3e89b54a5bc2c36d7747e07b290c3d9268d4a58aefbb1773bf12ed2`.
+- Backend Python controls: `PYTHONPATH=verification/crs_offline
+  /opt/venv/bin/python -m unittest discover -s verification/crs_offline
+  -p test_explicit_execution.py -v` passed all 9 methods, including actual
+  full-graph loading, §2.1 GET/POST/GET isolation, launch/load failures and
+  truncated transport. Raw log `70818e54-2094-4f36-9a3a-dfc97e7a3cfd`, SHA-256
+  `378559d1c4508fb92a093e143ba2e974fab6e7ac693917eb680bc0a1b9d98574`.
+- Existing regressions: `cargo test --workspace --locked` passed (includes §2.1).
+  Raw log `0ba62283-001d-4c04-9dcf-3e026adca8c4`, SHA-256
+  `d57fed78cc50ff7cf2a5bec1de1fa7ad99737cf7ce5e3da934452b2fd5a40dd7`.
+- Format: `cargo +nightly fmt --all -- --check` passed; empty log artifact
+  `7ef88159-4db3-4be5-9345-473eda620aaa`.
+- Clippy: `cargo clippy --locked -p modsec-unit-replay --all-targets --
+  -D warnings` passed. Log `c3213d74-dd67-4ad8-ace6-bbd70dc680bc`, SHA-256
+  `581c163c8a074438d21947450713303ea76325933b6336deaad8f5c41ad8ce7d`.
+  These three checks ran separately in job `job-0000000000004822`, exit 0.
+
+Integration requirement 1 above is completed. Requirements 2–4 remain OPEN;
+GET absent-body *official* semantics are still unresolved despite the declared
+local empty-body condition. Direct/indirect §6 inventory above is unchanged.
+Independent review and current-head dedicated Safety remain merge conditions;
+self-tests neither close this gap nor establish official suite compatibility.

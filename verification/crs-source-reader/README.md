@@ -137,7 +137,7 @@ is made about state between omitted tests or official host stage termination.
 This is a usable conditional replay of declared inputs under an explicit local
 host, not official suite credit or a solution to the missing harness contracts.
 
-After #1329 is integrated, from repository root:
+With #1329 integrated, from repository root:
 
 ```sh
 PYTHONPATH=verification/crs_offline /opt/venv/bin/python -m unittest discover \
@@ -186,3 +186,13 @@ reflection are claimed. Other tests and harness-dependent assertions remain HELD
 
 Malformed/duplicate/stale binding documents archive the failure and exit 2;
 ordinary unavailable stages are reported HELD without a fabricated result.
+
+Integrated evidence for tree `11fe58f213c6b77ecc163e732f71606a6bc922a0`:
+clean locked backend build, all 19 reader/adapter methods, workspace regressions,
+nightly fmt and affected all-target Clippy passed. The two ordinary original
+requests completed on both clients under the declared local profile. Raw
+inputs/results and exact commands are archived in
+`20356060-3652-41a9-86f0-c9c77ddea881`; check logs and the unchanged direct/indirect
+safety inventory are indexed in `../gaps/CRS-HOST-MATERIALIZATION-001.md`.
+These are local functional results, not official assertion passes or a safety
+proof. All remaining scope above stays HELD.
