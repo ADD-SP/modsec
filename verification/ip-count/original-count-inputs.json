@@ -1,0 +1,128 @@
+[
+  {
+    "enabled": 1,
+    "title": "chain-True",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq PUT\" \"id:291460,phase:1,pass,nolog,msg:parent-nectarine,chain\"",
+      "SecRule REQUEST_URI \"@beginsWith /orchard\" \"setvar:IP.chain=%{RULE.msg}\"",
+      "SecRule IP:chain \"@streq parent-nectarine\" \"id:291461,phase:1,pass,log,msg:confirmed-chain\"",
+      "SecRule &IP:chain \"@eq 0\" \"id:291462,phase:1,pass,log,msg:chain-absent\""
+    ],
+    "request": {
+      "method": "PUT",
+      "uri": "/orchard/receipt?q=apricot",
+      "headers": [
+        [
+          "Host",
+          "localhost"
+        ],
+        [
+          "X-Orchard",
+          "nectarine"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [
+        [
+          "Content-Type",
+          "text/plain"
+        ]
+      ],
+      "body": [
+        "receipt"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "chain-False",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq PUT\" \"id:291470,phase:1,pass,nolog,msg:parent-nectarine,chain\"",
+      "SecRule REQUEST_URI \"@beginsWith /grove\" \"setvar:IP.chain=%{RULE.msg}\"",
+      "SecRule IP:chain \"@streq parent-nectarine\" \"id:291471,phase:1,pass,log,msg:confirmed-chain\"",
+      "SecRule &IP:chain \"@eq 0\" \"id:291472,phase:1,pass,log,msg:chain-absent\""
+    ],
+    "request": {
+      "method": "PUT",
+      "uri": "/orchard/receipt?q=apricot",
+      "headers": [
+        [
+          "Host",
+          "localhost"
+        ],
+        [
+          "X-Orchard",
+          "nectarine"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [
+        [
+          "Content-Type",
+          "text/plain"
+        ]
+      ],
+      "body": [
+        "receipt"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  },
+  {
+    "enabled": 1,
+    "title": "distinct-key-and-readback",
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq PUT\" \"id:291490,phase:1,pass,nolog,msg:nectarine,setvar:IP.receipt_a=%{RULE.msg},setvar:IP.receipt_b=apricot\"",
+      "SecRule IP:receipt_a \"@streq nectarine\" \"id:291491,phase:1,pass,log,msg:confirmed-receipt_a\"",
+      "SecRule IP:receipt_b \"@streq apricot\" \"id:291492,phase:1,pass,log,msg:confirmed-receipt_b\"",
+      "SecRule &IP:absent \"@eq 0\" \"id:291493,phase:3,pass,log,msg:missing-key\""
+    ],
+    "request": {
+      "method": "PUT",
+      "uri": "/orchard/receipt?q=apricot",
+      "headers": [
+        [
+          "Host",
+          "localhost"
+        ],
+        [
+          "X-Orchard",
+          "nectarine"
+        ]
+      ],
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": [
+        [
+          "Content-Type",
+          "text/plain"
+        ]
+      ],
+      "body": [
+        "receipt"
+      ]
+    },
+    "expected": {
+      "http_code": 200
+    }
+  }
+]
