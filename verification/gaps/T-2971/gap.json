@@ -1,0 +1,25 @@
+{
+  "id": "T-2971",
+  "schema": "modsec-gap-crosswalk-v1",
+  "category": "verification_fault",
+  "status": "open",
+  "scope": "Original v3.0.17 regression assertions compared to current Rust public adapter outcomes; error-log rendering and several assertion-to-observation mappings remain unavailable.",
+  "discovered_sha": "dec73c2b93e33a1a92050b6922a83998cacdfb9a",
+  "expected": "Preserve and evaluate every original assertion against the intended v3.0.17 observable behavior, distinguishing engine outcome from adapter observation limits.",
+  "actual": "780 original fixture records were replayed. 1418 per-assertion identities retained; 117 status assertions matched, 4 status assertions mismatched, 35 parser-error predicates mismatched, and 1262 assertions were not evaluated. All 101 explicit error_log assertions remain unevaluated; the previous 78 unavailable-rendering holds map to current engine acceptance for 71 and rejection for 7.",
+  "related_cases": {
+    "prior_campaign": "T-2933 / #1419 paired archive artifact 6f826f81-b552-47f3-b242-c5aa1a31c535",
+    "current_raw": "artifact 9b2c8c75-9a79-46d4-a15f-80349ce24794",
+    "per_assertion_crosswalk": "artifact d3bb32eb-8b68-4fad-9e24-1c8b33b6f9ec",
+    "summary": "artifact 6d17f92b-ae67-4351-a448-2c7da2e7961a"
+  },
+  "evidence": "REPORT.md plus referenced immutable raw artifacts",
+  "reproduction": "python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression",
+  "limitations": [
+    "Only the 780 paired regression cases were replayed; no claim for unrun cases.",
+    "Rust adapter does not expose server-side error_log rendering.",
+    "debug_log, audit_log, redirect_url, and other unverified mappings are not treated as evaluated.",
+    "4 previous explicit external-resource cases remain excluded and were not rerun.",
+    "No independent current native run was performed; paired native observations are from the prior archive."
+  ]
+}
