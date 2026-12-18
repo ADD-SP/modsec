@@ -105,3 +105,29 @@ Server callback suppression is permanently checked through the Rust public Obser
 and native raw callback output. No external traffic, hooks, instrumentation,
 credentials or external redirect execution. The Gap remains open pending independent
 integrated retest; rapid §2.2 transition criteria remain unmet.
+
+## Current-main integration follow-up
+
+Merged main `40020e2d6116b3ef74dfcc33df7f792d57ee235e` into this branch
+as `659fafcd8d404040d51172e2bea01b2a454a7774`. The affected engine tests
+(target_update, message_logging, phase1) and library tests passed there.
+A clean=true container locked affected build passed; raw build log is artifact
+`3429c774-9cc9-454f-81b5-a98221c716c3`. Inherited Cargo settings were preserved.
+
+Integration exposed an obsolete replay KAT expectation: main's session support
+now accepts unbound session setvar. Commit
+`d0cd4a1dfe6ad270103085311b5825dc4a20d608` changes only the fixture to an
+unbound resource expirevar, preserving typed State-error and later-phase-skip
+assertions. The original failure and preceding successful affected checks remain
+in artifact `d71797e9-537b-4ed8-925b-8210a2918385` (job 4977).
+No production change followed the clean build.
+
+At d0cd4a1d, job `job-0000000000004981` passed each separate step:
+- Tests: `cargo test -p modsec-reference-regression-replay --locked`.
+- Integrated regressions, including §2.1: `cargo test --workspace --locked`.
+- Clippy: `cargo clippy -p modsec -p modsec-reference-regression-replay --all-targets --locked -- -D warnings`.
+- Format: `cargo +nightly fmt --all -- --check`.
+
+Raw logs: artifact `d8385179-b181-4c66-88a8-e1063f1415f0`.
+These author checks do not replace exact-head independent reassessment or the
+pending integrated native differential retest. Both documented Gaps remain open.

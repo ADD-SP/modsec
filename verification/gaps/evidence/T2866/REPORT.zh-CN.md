@@ -93,3 +93,28 @@ panic 边界未变。独立审查仍须评估间接影响，不能视为安全�
 随机集成未在此确立。服务器回调抑制由 Rust 公开 Observer 回归及官方原始回调
 记录保护。没有外部流量、钩子、插桩、凭据或外部跳转执行。
 Gap 等待独立主线复验，仍保持打开；快速阶段 §2.2 切换条件仍未满足。
+
+## 当前主线集成补充
+
+已将主线 `40020e2d6116b3ef74dfcc33df7f792d57ee235e` 合入本分支，
+集成提交为 `659fafcd8d404040d51172e2bea01b2a454a7774`。该提交上的
+target_update、message_logging、phase1 及库测试通过。clean=true 容器中
+锁定依赖的受影响构建通过；原始日志制品为
+`3429c774-9cc9-454f-81b5-a98221c716c3`。保留继承的 Cargo 设置。
+
+集成暴露了过时的 replay KAT 预期：主线新增的 session 支持已接受未绑定
+session 的 setvar。提交 `d0cd4a1dfe6ad270103085311b5825dc4a20d608`
+仅将夹具改为未绑定 resource 的 expirevar，保留强类型 State 错误及后续阶段
+跳过的断言。原失败与此前通过的受影响检查保存在制品
+`d71797e9-537b-4ed8-925b-8210a2918385`（job 4977）。
+干净构建之后没有生产代码变更。
+
+在 d0cd4a1d，任务 `job-0000000000004981` 的各独立步骤均通过：
+- 测试：`cargo test -p modsec-reference-regression-replay --locked`。
+- 集成回归（含 §2.1）：`cargo test --workspace --locked`。
+- Clippy：`cargo clippy -p modsec -p modsec-reference-regression-replay --all-targets --locked -- -D warnings`。
+- 格式：`cargo +nightly fmt --all -- --check`。
+
+原始日志制品为 `d8385179-b181-4c66-88a8-e1063f1415f0`。
+上述作者检查不能替代当前完整提交的独立复审和待执行的主线原版差分复验；
+两项已登记 Gap 均保持开放。
