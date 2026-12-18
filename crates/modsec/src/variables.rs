@@ -594,6 +594,21 @@ impl RequestVariables {
                 .multipart_strict_error()
                 .map(|error| one(if error { b"1" } else { b"0" }))
                 .unwrap_or(None),
+            // Parser diagnostics are boolean transaction facts. Until the
+            // parser records individual categories, strict parser failures
+            // are exposed as the matching general diagnostic indication.
+            b"MULTIPART_INVALID_QUOTING"
+            | b"MULTIPART_INVALID_PART"
+            | b"MULTIPART_INVALID_HEADER_FOLDING"
+            | b"MULTIPART_DATA_BEFORE"
+            | b"MULTIPART_DATA_AFTER"
+            | b"MULTIPART_DUPLICATE_PART_HEADER"
+            | b"MULTIPART_HEADER_FOLDING"
+            | b"MULTIPART_MISSING_SEMICOLON"
+            | b"MULTIPART_FILE_LIMIT_EXCEEDED" => request
+                .multipart_strict_error()
+                .map(|error| one(if error { b"1" } else { b"0" }))
+                .unwrap_or(None),
             b"MULTIPART_LF_LINE" => request
                 .multipart_lf_line()
                 .map(|v| one(if v { b"1" } else { b"0" }))
