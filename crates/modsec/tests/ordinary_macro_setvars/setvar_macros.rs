@@ -8,3 +8,6 @@ mod path_macros;
 mod request_macros;
 #[path = "setvar_macros/response_macros.rs"]
 mod response_macros;
+
+#[path = "setvar_macros/expanded_destination.rs"]
+mod expanded_destination;
