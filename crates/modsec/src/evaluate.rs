@@ -2537,6 +2537,9 @@ pub(super) fn request_headers(
                                                     });
                                                 [family.as_bytes(), b":", key].concat()
                                             }
+                                            Some(key) if standalone_combined_values => {
+                                                [b"ARGS:", key].concat()
+                                            }
                                             Some(key)
                                                 if standalone_argument_value_pattern
                                                     || (standalone_form_values && selector.contains(':'))
@@ -4975,9 +4978,9 @@ pub(super) fn request_headers(
                 // Retain the final replay-order capture even when no TX assignment
                 // needs replay. Keyed and bare selectors keep their own order.
                 let final_query_capture = if ordinary_combined_query_capture_replay {
-                    // Combined query values keep physical provenance in this vector.
-                    // Select the existing grouped winner without reordering it or
-                    // changing the established TX action schedule.
+                    // Combined values keep physical provenance in this vector.
+                    // Select the grouped winner without reordering snapshots;
+                    // TX replay uses the same source projection below.
                     argument_context_indices(matched_values, request, "ARGS")
                         .last()
                         .and_then(|index| query_round_captures.get(*index))

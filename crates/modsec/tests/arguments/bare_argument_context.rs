@@ -29,33 +29,69 @@ fn bare_argument_context_uses_physical_family_and_source_group() {
     // Native-only snapshots: full callback and retained rows, including TX witnesses.
     let snapshot =
         include_str!("../../../../verification/evidence/T2804-argument-context/regression.tsv");
+    assert_snapshots(
+        &root,
+        snapshot,
+        &[
+            "get_lower",
+            "post_lower",
+            "get1",
+            "get2",
+            "get3",
+            "get5",
+            "get_capture",
+            "get_upper",
+            "get_message",
+            "get_noactions",
+            "get_onehit",
+            "post1",
+            "post2",
+            "post3",
+            "post5",
+            "post_capture",
+            "post_upper",
+            "post_message",
+            "post_noactions",
+            "post_onehit",
+        ],
+        500,
+    );
+}
+
+#[test]
+fn bare_combined_argument_context_and_tx_replay_share_source_groups() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../verification/evidence/T2826-combined-args");
+    let snapshot =
+        include_str!("../../../../verification/evidence/T2826-combined-args/regression.tsv");
+    assert_snapshots(
+        &root,
+        snapshot,
+        &[
+            "phase1",
+            "phase2",
+            "phase3",
+            "phase5",
+            "lower",
+            "capture",
+            "upper_capture",
+            "upper",
+            "message",
+            "noactions",
+            "onehit",
+            "contains",
+        ],
+        168,
+    );
+}
+
+fn assert_snapshots(root: &std::path::Path, snapshot: &str, variants: &[&str], count: usize) {
     let fixtures: Vec<_> = snapshot
         .lines()
         .map(|line| line.split('\t').collect::<Vec<_>>())
         .collect();
-    assert_eq!(fixtures.len(), 500);
-    for variant in [
-        "get_lower",
-        "post_lower",
-        "get1",
-        "get2",
-        "get3",
-        "get5",
-        "get_capture",
-        "get_upper",
-        "get_message",
-        "get_noactions",
-        "get_onehit",
-        "post1",
-        "post2",
-        "post3",
-        "post5",
-        "post_capture",
-        "post_upper",
-        "post_message",
-        "post_noactions",
-        "post_onehit",
-    ] {
+    assert_eq!(fixtures.len(), count);
+    for &variant in variants {
         let source =
             std::fs::read_to_string(root.join("inputs").join(format!("{variant}.conf"))).unwrap();
         let observed = Arc::new(Mutex::new(Vec::new()));
@@ -114,17 +150,23 @@ fn bare_argument_context_uses_physical_family_and_source_group() {
 }
 
 #[test]
-fn invalid_bare_form_regex_is_rejected_and_fresh_rules_still_load() {
-    assert!(
-        Engine
-            .load("SecRule ARGS_POST \"@rx [\" \"id:278290,phase:2,pass,log\"\n")
-            .is_err()
-    );
-    let rules = Engine
-        .load("SecRuleEngine On\nSecRule ARGS_POST \"@rx .+\" \"id:278291,phase:2,pass,log\"\n")
-        .unwrap();
-    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/empty"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
-    assert!(tx.messages().is_empty());
+fn invalid_bare_argument_regex_is_rejected_and_fresh_rules_still_load() {
+    for family in ["ARGS", "ARGS_POST"] {
+        assert!(
+            Engine
+                .load(&format!(
+                    "SecRule {family} \"@rx [\" \"id:278290,phase:2,pass,log\"\n"
+                ))
+                .is_err()
+        );
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {family} \"@rx .+\" \"id:278291,phase:2,pass,log\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/empty"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert!(tx.messages().is_empty());
+    }
 }
