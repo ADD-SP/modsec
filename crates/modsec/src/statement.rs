@@ -205,6 +205,7 @@ peg::parser! {
                 // This does not admit arbitrary incomplete action lists.
                 if crate::action_list::terminal_numeric_end(payload).is_some()
                     || crate::action_list::open_message(payload).is_some()
+                    || crate::action_list::recover_terminal_revision(payload, "").is_some()
                 {
                     Ok(())
                 } else { Err("terminal action operand") }
