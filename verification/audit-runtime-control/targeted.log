@@ -1,0 +1,21 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 18.55s
+     Running unittests src/lib.rs (target/debug/build/modsec/a04d5d26f32c1a73/out/modsec-a04d5d26f32c1a73)
+
+running 11 tests
+test concurrent_audit::configured_tests::configured_runtime_creation_failures_are_nonfatal_and_transaction_local ... ok
+test concurrent_audit::configured_tests::configured_serial_clones_share_complete_threaded_json_appends ... ok
+test concurrent_audit::configured_tests::configured_serial_initialization_authorization_and_json_errors ... ok
+test concurrent_audit::configured_tests::configured_serial_typed_serialization_and_write_errors_are_sticky ... ok
+test concurrent_audit::configured_tests::configured_serial_and_json_bytes_reopen_selection_and_idempotency ... ok
+test concurrent_audit::configured_tests::enabling_control_keeps_authorization_and_missing_facts_typed ... ok
+test concurrent_audit::configured_tests::index_failure_retains_record_and_sticky_failure_without_retry ... ok
+test concurrent_audit::configured_tests::missing_selected_section_facts_are_explicit_not_silently_discarded ... ok
+test concurrent_audit::configured_tests::off_control_alone_does_not_activate_writer_and_on_does_not_leak ... ok
+test concurrent_audit::configured_tests::same_creation_instant_and_id_append_across_reopen ... ok
+test concurrent_audit::configured_tests::off_writer_is_prepared_for_loaded_enabling_controls ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.04s
+

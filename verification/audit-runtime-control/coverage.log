@@ -1,0 +1,98 @@
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling find-msvc-tools v0.1.5
+   Compiling shlex v1.3.0
+   Compiling jobserver v0.1.32
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v2.0.119
+   Compiling regex-syntax v0.8.12
+   Compiling beef v0.5.2
+   Compiling cfg-if v1.0.5
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling cfg_aliases v0.2.2
+   Compiling nix v0.29.0
+   Compiling logos-codegen v0.14.4
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling peg-macros v0.8.4
+   Compiling logos-derive v0.14.4
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling bitflags v2.13.2
+   Compiling peg v0.8.4
+   Compiling sha1 v0.11.0
+   Compiling pcre2 v0.2.11
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling json-event-parser v0.3.0
+   Compiling tz-rs v0.7.3
+   Compiling roxmltree v0.20.0
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 29.48s
+     Running unittests src/lib.rs (target/llvm-cov-target/debug/build/modsec/a04d5d26f32c1a73/out/modsec-a04d5d26f32c1a73)
+
+running 11 tests
+test concurrent_audit::configured_tests::configured_runtime_creation_failures_are_nonfatal_and_transaction_local ... ok
+test concurrent_audit::configured_tests::configured_serial_clones_share_complete_threaded_json_appends ... ok
+test concurrent_audit::configured_tests::configured_serial_and_json_bytes_reopen_selection_and_idempotency ... ok
+test concurrent_audit::configured_tests::configured_serial_initialization_authorization_and_json_errors ... ok
+test concurrent_audit::configured_tests::enabling_control_keeps_authorization_and_missing_facts_typed ... ok
+test concurrent_audit::configured_tests::configured_serial_typed_serialization_and_write_errors_are_sticky ... ok
+test concurrent_audit::configured_tests::index_failure_retains_record_and_sticky_failure_without_retry ... ok
+test concurrent_audit::configured_tests::missing_selected_section_facts_are_explicit_not_silently_discarded ... ok
+test concurrent_audit::configured_tests::off_control_alone_does_not_activate_writer_and_on_does_not_leak ... ok
+test concurrent_audit::configured_tests::same_creation_instant_and_id_append_across_reopen ... ok
+test concurrent_audit::configured_tests::off_writer_is_prepared_for_loaded_enabling_controls ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.05s
+
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+action_list.rs                    385               305    20.78%          54                39    27.78%         317               242    23.66%           0                 0         -
+audit_message.rs                  280               280     0.00%          27                27     0.00%         228               228     0.00%           0                 0         -
+clock.rs                          537               442    17.69%          40                36    10.00%         347               284    18.16%           0                 0         -
+collection_order.rs               245               157    35.92%          17                 8    52.94%         150                76    49.33%           0                 0         -
+collections.rs                    920               911     0.98%         101                98     2.97%         960               949     1.15%           0                 0         -
+compile.rs                       3887              3023    22.23%         386               314    18.65%        3726              2855    23.38%           0                 0         -
+concurrent_audit.rs              1026               218    78.75%          76                20    73.68%         968               178    81.61%           0                 0         -
+cookies.rs                         64                64     0.00%           8                 8     0.00%          49                49     0.00%           0                 0         -
+defaults.rs                       432               425     1.62%          31                30     3.23%         357               351     1.68%           0                 0         -
+detector.rs                        44                44     0.00%           4                 4     0.00%          28                28     0.00%           0                 0         -
+evaluate.rs                      6250              5355    14.32%         570               515     9.65%        6309              5424    14.03%           0                 0         -
+extension.rs                      933               918     1.61%         134               129     3.73%        1025              1010     1.46%           0                 0         -
+fields.rs                         557               365    34.47%         120                73    39.17%         534               340    36.33%           0                 0         -
+geo.rs                            120               120     0.00%          15                15     0.00%         121               121     0.00%           0                 0         -
+geo_selector.rs                    95                88     7.37%          16                14    12.50%          89                76    14.61%           0                 0         -
+lexer.rs                           77                77     0.00%           8                 8     0.00%          51                51     0.00%           0                 0         -
+lib.rs                           6523              5225    19.90%         636               537    15.57%        6919              5563    19.60%           0                 0         -
+multipart.rs                      334               334     0.00%          31                31     0.00%         245               245     0.00%           0                 0         -
+operators.rs                      360               353     1.94%          40                38     5.00%         220               213     3.18%           0                 0         -
+phrase.rs                         208               208     0.00%          27                27     0.00%         182               182     0.00%           0                 0         -
+process_clock.rs                   31                26    16.13%           3                 2    33.33%          21                17    19.05%           0                 0         -
+regex.rs                          513               493     3.90%          44                39    11.36%         415               396     4.58%           0                 0         -
+request_body.rs                   350               314    10.29%          25                20    20.00%         299               263    12.04%           0                 0         -
+request_body_buffer.rs             67                67     0.00%          15                15     0.00%          75                75     0.00%           0                 0         -
+retained_text.rs                   67                67     0.00%           7                 7     0.00%          60                60     0.00%           0                 0         -
+source_map.rs                     501               362    27.74%          50                34    32.00%         437               303    30.66%           0                 0         -
+sources.rs                       1161              1161     0.00%          86                86     0.00%        1193              1193     0.00%           0                 0         -
+state.rs                         2406              2314     3.82%         254               236     7.09%        2261              2130     5.79%           0                 0         -
+statement.rs                      561               483    13.90%          70                53    24.29%         485               418    13.81%           0                 0         -
+target_list.rs                    554               520     6.14%          73                67     8.22%         596               567     4.87%           0                 0         -
+transformations.rs               2484              2476     0.32%         145               144     0.69%        2076              2064     0.58%           0                 0         -
+validation.rs                     265               265     0.00%          19                19     0.00%         209               209     0.00%           0                 0         -
+variables.rs                     1129              1087     3.72%         156               149     4.49%        1185              1136     4.14%           0                 0         -
+xml.rs                            133               133     0.00%          25                25     0.00%         124               124     0.00%           0                 0         -
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                           33499             28680    14.39%        3313              2867    13.46%       32261             27420    15.01%           0                 0         -
