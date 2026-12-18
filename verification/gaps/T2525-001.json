@@ -17,5 +17,11 @@
     "T2487-002",
     "T2525-002"
   ],
-  "limits": "Ordinary conditional bare numeric and quoted text, single physical source. No full scanner or Include/composed origin claim."
+  "limits": "Ordinary conditional bare numeric and quoted text, single physical source. No full scanner or Include/composed origin claim.",
+  "T3014_independent_replay": {
+    "base_sha": "e529ffba5f1b8b533653401adcd6ba7c6d779c84",
+    "report": "verification/batch-T3014/REPORT.md",
+    "disposition": "pending; not independently verified",
+    "note": "T-3014 reproduction command exited 0; paired raw output comparison, named permanent regression and exact fix-SHA binding not verified; pending."
+  }
 }

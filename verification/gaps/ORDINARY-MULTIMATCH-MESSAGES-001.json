@@ -8,12 +8,29 @@
   "expected": "Pristine v3.0.17 retains/delivers each successful changed round with its own context and current TX state",
   "observed_before": "Two keyed request headers times three changed rounds produce six native messages but one Rust message with final TX state",
   "root_cause": "Aggregate rule action/message commit used for header multiMatch instead of existing successful-round commit loop; capture snapshots retained only first success",
-  "implementation_commits": ["bcaa24a32d7b653c2aae837276f849723f90d6b9", "65783bb2cce68b2309b3354998fb9d71e1d38aa4"],
+  "implementation_commits": [
+    "bcaa24a32d7b653c2aae837276f849723f90d6b9",
+    "65783bb2cce68b2309b3354998fb9d71e1d38aa4"
+  ],
   "original": "verification/ordinary-message-rounds/collection-tx.original.json#6",
   "original_limitation": "Original lowercase multimatch admission and unchanged adjacent header rounds belong to #1358; original not counted as newly completed by this PR",
   "minimal_counterexample": "verification/ordinary-message-rounds/inputs/changed.conf",
   "evidence": "verification/ordinary-message-rounds/REPORT.md",
   "permanent_regression": "crates/modsec/tests/message_logging/multimatch_round_messages.rs",
-  "exclusions": ["chain and disruptive parity", "audit relevance and audit/debug byte rendering", "persistent collection effects", "complete target-family coverage", "unchanged adjacent header rounds before #1358"],
-  "independent_reverification": null
+  "exclusions": [
+    "chain and disruptive parity",
+    "audit relevance and audit/debug byte rendering",
+    "persistent collection effects",
+    "complete target-family coverage",
+    "unchanged adjacent header rounds before #1358"
+  ],
+  "independent_reverification": {
+    "status": "passed_on_current_main; gap remains open pending required independent closure process",
+    "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "evidence": "verification/gaps/T3002-ordinary-multimatch-rerun/REPORT.md",
+    "command": "verification/ordinary-message-rounds/run.sh /tmp/t3002-rerun; cargo test -p modsec --locked --offline --test message_logging multimatch_round_messages",
+    "native_results": "Unmodified /usr/local v3.0.17 and Rust public API both emit six successful-round messages for changed fixture (two physical headers \u00d7 three successful changed rounds), with corresponding per-round TX state; permanent message regression passes (5 tests).",
+    "root_cause_confirmed": "Aggregate final rule action/message commit was used rather than successful-round commit loop; each message must preserve its own context/current TX snapshot.",
+    "limits": "Rerun bounded to retained ordinary non-disruptive unchained header messages; chain/disruptive, full audit/debug rendering, persistence, and full target-family coverage remain excluded."
+  }
 }

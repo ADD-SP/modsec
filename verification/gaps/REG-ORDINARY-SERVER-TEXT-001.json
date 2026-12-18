@@ -30,6 +30,12 @@
     "independent verification"
   ],
   "independent_retest": "pending; do not close from author evidence",
+  "current_main_independent_retest": {
+    "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "repro_command": "CARGO_NET_OFFLINE=true cargo test -p modsec --test message_logging server_text --locked --offline",
+    "result": "4 server_text tests passed at this SHA. The associated rule_messages filtered run also passed 95 tests. Prior current-main native comparison and scoped records remain in evidence/T2895/current-main. This does not claim full server logging compatibility.",
+    "status": "implementation present; narrow regression rerun; gap remains open pending independent original paired run and merge"
+  },
   "integration_retest": {
     "sha": "8e654015c713e01815473b83d0d7113058ea2110",
     "base": "72a6711b5",

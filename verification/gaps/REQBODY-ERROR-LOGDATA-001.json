@@ -1,0 +1,22 @@
+{
+  "category": "semantic_difference",
+  "status": "observed",
+  "discovered_sha": "2dcda92f161b87913d8d2f60527d3860ee4ad0d1",
+  "task": "T-2991",
+  "candidate_fix_sha": null,
+  "independent_reverification": null,
+  "evidence": "verification/T2991/README.md",
+  "id": "REQBODY-ERROR-LOGDATA-001",
+  "scope": "Retained diagnostic logdata for original ordinary multipart cap-error rule",
+  "original_input": "verification/T2991/original.json",
+  "expected": "Native retains Request body excluding files is bigger than the maximum expected. in logdata:%{reqbody_error_msg}",
+  "actual_candidate": "Rust typed diagnostic is correct but retained rule logdata is empty",
+  "root_cause": "Not established; evaluator has specialized uppercase diagnostic expansion, original uses lowercase macro",
+  "commands": [
+    "cargo test -p modsec --test request_body_contracts original_multipart_no_files_limit --locked --offline -- --nocapture"
+  ],
+  "related_gap": "MULTIPART-NOFILES-LIMIT-001",
+  "remaining": [
+    "General macro/logdata investigation and independent verification; not fixed by multipart byte accounting"
+  ]
+}
