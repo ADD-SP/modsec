@@ -518,20 +518,21 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+/// Match the released scanner alphabet, then consume the first two fields as
+/// v3.0.17 does. Its getline-based split keeps interior empty fields but does
+/// not create a field after a final delimiter; further fields are ignored.
 fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
     let (name, value) = control.split_once('=')?;
-    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag") {
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag")
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
+    {
         return None;
     }
-    let (tag, target) = value.split_once(';')?;
-    let valid = |s: &str| {
-        !s.is_empty()
-            && s.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
-    };
-    if !valid(tag) || !valid(target) || target.contains(';') || target.contains('|') {
-        return None;
-    }
+    let mut fields = value.split_terminator(';');
+    let tag = fields.next()?;
+    let target = fields.next()?;
     Some((tag.to_owned(), target.to_owned()))
 }
 
