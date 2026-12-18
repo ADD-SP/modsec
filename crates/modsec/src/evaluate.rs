@@ -7,6 +7,29 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
+/// Replace one recognized macro spelling without depending on its case.
+fn replace_macro_ascii_case_insensitive(input: &str, macro_name: &str, value: &str) -> String {
+    let needle = macro_name.as_bytes();
+    let bytes = input.as_bytes();
+    let mut output = String::with_capacity(input.len());
+    let mut cursor = 0;
+    while cursor < bytes.len() {
+        let found = (cursor..=bytes.len().saturating_sub(needle.len())).find(|&start| {
+            bytes[start..]
+                .get(..needle.len())
+                .is_some_and(|candidate| candidate.eq_ignore_ascii_case(needle))
+        });
+        let Some(start) = found else {
+            output.push_str(&input[cursor..]);
+            break;
+        };
+        output.push_str(&input[cursor..start]);
+        output.push_str(value);
+        cursor = start + needle.len();
+    }
+    output
+}
+
 /// Group successful bare-name contexts by first-seen ASCII-insensitive member.
 /// Indices retain physical occurrence identity and spelling; no context is moved
 /// or deduplicated. Each group and its members retain their encounter order.
@@ -3974,19 +3997,40 @@ pub(super) fn request_headers(
                             // namespace, not all members. Count presence, including
                             // an empty value, through the expiry-aware store API.
                             let member = selector.strip_prefix("IP:").unwrap_or("");
-                            usize::from(
+                            if member.starts_with('/') && member.ends_with('/') && member.len() >= 2
+                            {
+                                let pattern = &member[1..member.len() - 1];
+                                let regex = crate::regex::Regex::new(pattern)
+                                    .map_err(TransactionError::Regex)?;
                                 collections
-                                    .get(
-                                        Collection::Ip,
-                                        &format!(
-                                            "{}:{}",
-                                            ip_collection_key.as_deref().unwrap_or(""),
-                                            member.to_ascii_lowercase()
-                                        ),
-                                    )
+                                    .ip_members(ip_collection_key.as_deref().unwrap_or(""))
                                     .map_err(StateError::from)?
-                                    .is_some(),
-                            )
+                                    .iter()
+                                    .try_fold(0usize, |count, name| {
+                                        Ok::<_, TransactionError>(
+                                            count
+                                                + usize::from(
+                                                    regex
+                                                        .is_match(name.as_bytes())
+                                                        .map_err(TransactionError::Regex)?,
+                                                ),
+                                        )
+                                    })?
+                            } else {
+                                usize::from(
+                                    collections
+                                        .get(
+                                            Collection::Ip,
+                                            &format!(
+                                                "{}:{}",
+                                                ip_collection_key.as_deref().unwrap_or(""),
+                                                member.to_ascii_lowercase()
+                                            ),
+                                        )
+                                        .map_err(StateError::from)?
+                                        .is_some(),
+                                )
+                            }
                         } else if selector.eq_ignore_ascii_case("RULE:msg") {
                             usize::from(rule.message.is_some())
                         } else if selector.eq_ignore_ascii_case("RULE:rev") {
@@ -5306,15 +5350,15 @@ pub(super) fn request_headers(
                             }
                             text.as_ref()
                                 .map(|text| {
-                                    let with_body_error = text
-                                        .replace(
+                                    let with_body_error = replace_macro_ascii_case_insensitive(
+                                        &replace_macro_ascii_case_insensitive(
+                                            text,
                                             "%{REQBODY_ERROR_MSG}",
                                             request_body_error_message.unwrap_or(""),
-                                        )
-                                        .replace(
-                                            "%{REQBODY_PROCESSOR_ERROR_MSG}",
-                                            request_body_processor_error_message.unwrap_or(""),
-                                        );
+                                        ),
+                                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                        request_body_processor_error_message.unwrap_or(""),
+                                    );
                                     let with_duration = state.project_duration_text(
                                         with_body_error.as_bytes(),
                                         process_cpu_start,
@@ -5358,15 +5402,15 @@ pub(super) fn request_headers(
                                 if rule.chain || !rule.logdata_variables.is_empty() {
                                     return Ok(text.clone());
                                 }
-                                let with_body_error = text
-                                    .replace(
+                                let with_body_error = replace_macro_ascii_case_insensitive(
+                                    &replace_macro_ascii_case_insensitive(
+                                        text,
                                         "%{REQBODY_ERROR_MSG}",
                                         request_body_error_message.unwrap_or(""),
-                                    )
-                                    .replace(
-                                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
-                                        request_body_processor_error_message.unwrap_or(""),
-                                    );
+                                    ),
+                                    "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                    request_body_processor_error_message.unwrap_or(""),
+                                );
                                 let with_duration = state.project_duration_text(
                                     with_body_error.as_bytes(),
                                     process_cpu_start,
@@ -6829,15 +6873,15 @@ pub(super) fn request_headers(
                         .as_ref()
                         .or(rule.action_update_message.as_ref())
                     {
-                        let with_body_error = template
-                            .replace(
+                        let with_body_error = replace_macro_ascii_case_insensitive(
+                            &replace_macro_ascii_case_insensitive(
+                                template,
                                 "%{REQBODY_ERROR_MSG}",
                                 request_body_error_message.unwrap_or(""),
-                            )
-                            .replace(
-                                "%{REQBODY_PROCESSOR_ERROR_MSG}",
-                                request_body_processor_error_message.unwrap_or(""),
-                            );
+                            ),
+                            "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                            request_body_processor_error_message.unwrap_or(""),
+                        );
                         let with_duration = state.project_duration_text(
                             with_body_error.as_bytes(),
                             process_cpu_start,
@@ -6880,15 +6924,15 @@ pub(super) fn request_headers(
                         .as_ref()
                         .or(rule.logdata.as_ref())
                     {
-                        let with_body_error = template
-                            .replace(
+                        let with_body_error = replace_macro_ascii_case_insensitive(
+                            &replace_macro_ascii_case_insensitive(
+                                template,
                                 "%{REQBODY_ERROR_MSG}",
                                 request_body_error_message.unwrap_or(""),
-                            )
-                            .replace(
-                                "%{REQBODY_PROCESSOR_ERROR_MSG}",
-                                request_body_processor_error_message.unwrap_or(""),
-                            );
+                            ),
+                            "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                            request_body_processor_error_message.unwrap_or(""),
+                        );
                         // Ordinary retained logdata expands transaction-local body
                         // processor variables from the same state used by SecRule.
                         // In particular, an unset processor-error is empty, whereas
