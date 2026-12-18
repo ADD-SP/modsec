@@ -10,14 +10,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
-SUPPORTED = {"ipMatch", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding", "beginsWith", "contains", "containsWord", "strmatch", "endsWith", "within", "streq", "eq", "gt", "ge", "lt", "le", "pm", "rx", "unconditionalMatch"}
+SUPPORTED = {"ipMatch", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding", "beginsWith", "contains", "containsWord", "strmatch", "endsWith", "within", "streq", "eq", "gt", "ge", "lt", "le", "pm", "rx", "rxGlobal", "noMatch", "unconditionalMatch"}
 ADAPTER_ERRORS = {"invalid_hex_length", "invalid_hex", "adapter_field_count", "not_supported_operator", "invalid_byte_range_parameter", "invalid_ipmatch_parameter", "invalid_phrase_parameter", "invalid_regex_parameter", "regex_match_error"}
 
 
 def encode(value):
     if not isinstance(value, str):
         return None
-    return value.encode("utf-8").hex()
+    # UnitTest assigns YAJL_GET_STRING (a C string) to std::string.
+    return value.split("\0", 1)[0].encode("utf-8").hex()
 
 
 def upstream_input(value):
@@ -25,6 +26,9 @@ def upstream_input(value):
     import re
     if not isinstance(value, str):
         return None
+    # C-string construction occurs before json2bin; a JSON NUL truncates,
+    # whereas a literal backslash-x00 decoded below remains an input byte.
+    value = value.split("\0", 1)[0]
     unresolved = False
     def replace(match, width):
         nonlocal unresolved
@@ -292,7 +296,7 @@ def main():
                 "effective_input_sha256": (hashlib.sha256(bytes.fromhex(upstream_input(case.get("input", "")))).hexdigest()
                     if upstream_input(case.get("input", "")) is not None else None),
                 "effective_param_hex": encode(case.get("param")),
-                "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
+                "conversion_evidence": "unit_test_upstream_input_cstr_v2+utf8_param_cstr_v2",
                 "expected_raw": expected_raw,
                 "expected_state": expected_state,
                 "expected": expected, "observation": observation, "assertion": verdict,

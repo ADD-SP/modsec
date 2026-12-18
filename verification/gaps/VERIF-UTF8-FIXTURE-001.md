@@ -25,3 +25,16 @@
   ordinary invalid-byte-range parameter results distinct from these cases.
 - Resolution: open pending evidence-backed investigation and, if applicable,
   a faithful native comparison. Do not close without provenance and disposition.
+
+## T-2761 provenance correction (not closure)
+
+The historical false observations above used literal backslash input text and
+are superseded as decoder evidence, not established engine differences.
+`test/unit/unit_test.cc::json2bin` replaces input `\\xHH` / `\\uHHHH`
+after JSON/C-string construction; it does not replace `\\0` and does not decode
+parameters. See `verification/unit-replay/OPERATORS.md` and its separate raw
+`utf8-provenance.json` evidence for exact original zero-based ordinals 27–31,
+source digest and effective bytes. No native execution or fresh UTF-8 fixture
+execution is claimed by T-2761. This gap remains open; do not infer compatibility
+or closure from a change to the input decoder alone. The historical command
+above also predates the now-required `--source-snapshot` argument.
