@@ -1396,3 +1396,241 @@ fn bare_metadata_update_composes_with_unquoted_setvar_apostrophes() {
     assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-pear's"));
     assert_eq!(tx.messages()[0].tags, ["fruit-update\n"]);
 }
+
+#[test]
+fn disruptive_updates_replace_declared_deny_and_block_before_or_after_declaration() {
+    for phase in [1, 3] {
+        for declared in ["deny", "block"] {
+            for update_first in [false, true] {
+                for update in ["allow", "allow:request", "allow:phase", "pass"] {
+                    let declaration = format!(
+                        "SecDefaultAction \"phase:{phase},deny,log\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:283901,phase:{phase},{declared},setvar:TX.fruit=pear\"\n"
+                    );
+                    let update_line = format!("SecRuleUpdateActionById 283901 \"{update}\"\n");
+                    let source = format!(
+                        "SecRuleEngine On\n{}{}SecAction \"id:283902,phase:{phase},pass,setvar:TX.after=apple\"\n",
+                        if update_first {
+                            &update_line
+                        } else {
+                            &declaration
+                        },
+                        if update_first {
+                            &declaration
+                        } else {
+                            &update_line
+                        }
+                    );
+                    let rules = Engine.load(&source).unwrap();
+                    for method in ["GET", "POST", "GET"] {
+                        let mut tx = rules.transaction(Request::new(method));
+                        assert_eq!(
+                            tx.process_request_headers().unwrap(),
+                            modsec::Outcome::Continue
+                        );
+                        tx.process_request_body().unwrap();
+                        assert_eq!(
+                            tx.process_response_headers().unwrap(),
+                            modsec::Outcome::Continue
+                        );
+                        assert_eq!(
+                            tx.tx_get("fruit").unwrap(),
+                            (method == "GET").then_some(b"pear".as_slice())
+                        );
+                        // Every allow scope skips the remainder of its current phase,
+                        // including request scope first encountered in phase 3.
+                        let skips_after = method == "GET" && update != "pass";
+                        assert_eq!(
+                            tx.tx_get("after").unwrap(),
+                            (!skips_after).then_some(b"apple".as_slice()),
+                            "{source} {method}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn update_redirect_is_inert_host_metadata_with_request_macro_expansion() {
+    for declared in ["deny", "block,deny", "pass"] {
+        for status in [None, Some(301), Some(419)] {
+            let status_action = status.map(|s| format!(",status:{s}")).unwrap_or_default();
+            let source = format!(
+                "SecRuleEngine On\nSecRuleUpdateActionById 283903 \"redirect:'https://%{{request_headers.host}}/%{{REQUEST_METHOD}}'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:283903,phase:1,{declared}{status_action},setvar:TX.fruit=pear\"\n"
+            );
+            let rules = Engine.load(&source).unwrap();
+            let headers = [Header {
+                name: b"Host",
+                value: b"fruit.invalid",
+            }];
+            let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                modsec::Outcome::Redirect {
+                    status: status.unwrap_or(302),
+                    rule_id: 283903,
+                    path: "https://fruit.invalid/GET".to_owned(),
+                }
+            );
+            assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+        }
+    }
+}
+
+#[test]
+fn repeated_flow_updates_preserve_allow_and_pass_clears_pending_redirect() {
+    for (updates, redirected, skipped) in [
+        (vec!["redirect:'/pear'", "pass"], false, false),
+        (vec!["pass", "redirect:'/pear'"], true, false),
+        (vec!["allow:phase", "pass"], false, true),
+        (vec!["redirect:'/apple'", "redirect:'/pear'"], true, false),
+    ] {
+        let updates = updates
+            .into_iter()
+            .map(|a| format!("SecRuleUpdateActionById 283904 \"{a}\"\n"))
+            .collect::<String>();
+        let source = format!(
+            "SecRuleEngine On\n{updates}SecRule REQUEST_METHOD \"@streq GET\" \"id:283904,phase:1,deny\"\nSecAction \"id:283905,phase:1,pass,setvar:TX.after=pear\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        let outcome = tx.process_request_headers().unwrap();
+        if redirected {
+            assert_eq!(
+                outcome,
+                modsec::Outcome::Redirect {
+                    status: 302,
+                    rule_id: 283904,
+                    path: "/pear".to_owned()
+                }
+            );
+        } else {
+            assert_eq!(outcome, modsec::Outcome::Continue);
+            assert_eq!(
+                tx.tx_get("after").unwrap(),
+                (!skipped).then_some(b"pear".as_slice())
+            );
+        }
+    }
+}
+
+#[test]
+fn flow_updates_are_ignored_in_detection_only_and_invalid_forms_remain_typed_errors() {
+    for update in ["allow", "pass", "redirect:'https://fruit.invalid/'"] {
+        let source = format!(
+            "SecRuleEngine DetectionOnly\nSecRuleUpdateActionById 283906 \"{update}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:283906,phase:1,deny\"\nSecAction \"id:283907,phase:1,pass,setvar:TX.after=pear\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            modsec::Outcome::Continue
+        );
+        assert_eq!(tx.tx_get("after").unwrap(), Some(b"pear".as_slice()));
+    }
+    for action in [
+        "allow:fruit",
+        "pass:fruit",
+        "redirect",
+        "redirect:''",
+        "redirect:'%{TX.fruit}'",
+        "redirect:'%{REQUEST_METHOD'",
+        "drop",
+        "deny",
+        "status:418",
+    ] {
+        let error = Engine
+            .load(&format!("SecRuleUpdateActionById 283908 \"{action}\"\n"))
+            .unwrap_err();
+        assert_eq!(
+            error.kind(),
+            modsec::LoadErrorKind::Syntax,
+            "{action}: {error}"
+        );
+    }
+    // A syntactically valid update of an absent ID has no runtime effect.
+    let rules = Engine.load("SecRuleEngine On\nSecRuleUpdateActionById 283909 \"redirect:'https://fruit.invalid/'\"\n").unwrap();
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .unwrap(),
+        modsec::Outcome::Continue
+    );
+}
+
+#[test]
+fn original_action_update_rules_keep_their_load_and_phase_three_host_contract() {
+    // Rule texts from immutable v3.0.17 config-update-action-by-id.json #1..#6.
+    let originals = [
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 200004 \"allow\"\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200004,deny\"\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200005,log\"\n"
+        ),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200004,deny\"\n"
+        ),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 200004 \"pass\"\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200004,deny\"\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200005,log\"\n"
+        ),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 200004 \"pass\"\n",
+            "SecDefaultAction \"phase:3,deny\"\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200004,block\"\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200005,log\"\n"
+        ),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 200004 \"allow\"\n",
+            "SecDefaultAction \"phase:3,deny\"\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200004,block\"\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200005,log\"\n"
+        ),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 200004 \"redirect:'https://%{request_headers.host}/'\"\n",
+            "SecRule ARGS \"@contains value1\" \"phase:3,id:200004,block,deny\"\n"
+        ),
+    ];
+    for (index, source) in originals.iter().enumerate() {
+        let rules = Engine.load(source).unwrap();
+        let headers = [Header {
+            name: b"Host",
+            value: b"localhost",
+        }];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"GET", b"/a=urlencoded?param1=value1").with_headers(&headers),
+        );
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            modsec::Outcome::Continue
+        );
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Continue
+        );
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            match index {
+                1 => modsec::Outcome::Deny {
+                    status: 403,
+                    rule_id: 200004
+                },
+                5 => modsec::Outcome::Redirect {
+                    status: 302,
+                    rule_id: 200004,
+                    path: "https://localhost/".to_owned()
+                },
+                _ => modsec::Outcome::Continue,
+            }
+        );
+    }
+}

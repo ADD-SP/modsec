@@ -720,7 +720,9 @@ pub enum Outcome {
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: RuleId },
-    /// A matched `redirect` rule requests that the host use this literal relative path.
+    /// A matched `redirect` requests that the host use this destination.
+    /// Ordinary declarations admit literal relative paths; action updates also
+    /// admit inert absolute destinations and bounded request macros.
     /// The engine does not construct a response or contact/follow the destination.
     ///
     /// ```
@@ -1722,10 +1724,12 @@ enum RuleAction {
     Deny {
         status: u16,
     },
-    /// Request a host-side redirect to a validated literal relative path.
+    /// Request an inert host-side redirect. Ordinary declarations use literal
+    /// relative paths; action updates may expand bounded request macros.
     Redirect {
         path: String,
         status: u16,
+        expand: bool,
     },
     /// Apply a compiled TX setvar expression after a rule matches.
     SetVar {

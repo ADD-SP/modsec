@@ -6495,8 +6495,27 @@ pub(super) fn request_headers(
                                 });
                             }
                         }
-                        RuleAction::Redirect { path, status } => {
+                        RuleAction::Redirect {
+                            path,
+                            status,
+                            expand,
+                        } => {
                             if *mode == RuleEngineMode::On {
+                                let path = if *expand {
+                                    let expanded = state.expand_bytes_with_request(
+                                        path.as_bytes(),
+                                        None,
+                                        Some(request.method()),
+                                        Some(request),
+                                    )?;
+                                    String::from_utf8(expanded).map_err(|_| {
+                                        StateError::InvalidMacro(
+                                            "non-UTF-8 redirect destination".to_owned(),
+                                        )
+                                    })?
+                                } else {
+                                    path.clone()
+                                };
                                 if let Some(observer) = observer {
                                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
                                         || {
@@ -6505,7 +6524,7 @@ pub(super) fn request_headers(
                                                 phase,
                                                 rule_id: rule.id,
                                                 status: *status,
-                                                path,
+                                                path: &path,
                                             })
                                         },
                                     ));
