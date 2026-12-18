@@ -1703,6 +1703,24 @@ pub(super) fn compile(
                 source_path,
             } => {
                 let raw_variable = variable.trim();
+                // Native 3.0.17's whole-rule loader does not admit an
+                // unquoted alternation in a query-argument name selector.
+                // Keep the standalone target-list grammar (and quoted
+                // selectors) expressive; this is a loader-boundary rule.
+                let native_query_alternation = crate::target_list::parse(raw_variable)
+                    .is_ok_and(|targets| targets.iter().any(|target| {
+                        let family = target.variable.trim_start_matches('&');
+                        family.eq_ignore_ascii_case("ARGS_GET")
+                            && target.selector.is_some_and(|selector| {
+                                !selector.starts_with(['\'', '"'])
+                                    && selector.starts_with('/')
+                                    && selector.ends_with('/')
+                                    && selector.contains('|')
+                            })
+                    }));
+                if native_query_alternation {
+                    return Err(LoadError::new(line, "invalid unquoted query selector alternation"));
+                }
                 let variable_name = raw_variable.strip_prefix('&').unwrap_or(raw_variable);
                 if variable_name
                     .split_once(':')
