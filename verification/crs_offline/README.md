@@ -14,17 +14,26 @@ settings). Run `python3 verification/crs_offline/fixed_declaration.py` and
 The bridge verifies fixed local metadata; it does not load selectable paths,
 read included CRS files, establish upstream provenance, or prove native reads,
 actual loading, or later-stage use. Generated-root and harness declarations
-remain separate. The supplied CRS tree and its provenance are unavailable in
-this checkout, so source-byte revalidation is unavailable. YAML/PyYAML is not
-a prerequisite for this metadata-only check.
+remain separate. YAML/PyYAML is not a prerequisite for this metadata-only
+check.
 
-The worker now mounts additional offline reference material at `/opt/crs-reference`, separate from this verification directory. Its `profile.json` pins the CRS archive digest and commit `af4996c059bb1bdfc269f685b5c816d33027f242`; its `SHA256SUMS` can be checked with `python3 -I /opt/crs-reference/verify.py` (the check verifies the supplied package manifest). The local CRS fixture export remains `/opt/owasp-crs-4.31.0`, without `.git` metadata. Its measured tree fingerprint is `994c0c04d75d1634eb18c9f6dbacc62d685c98a55e9ea0a26e8d4be59fdac2cc` (682 files), but neither that digest nor package metadata binds the export bytes to the pinned commit. Therefore `source_provenance.py` correctly reports `held_provenance_unverified`; inventory from this tree is structural only, not pinned-source evidence. The mount includes hash-pinned go-ftw 2.3.0 and Albedo 0.3.0 sources; their presence does not establish a per-stage engine result. Generate deterministic structural inventory (relative paths, SHA-256, test IDs and stage counts) with:
+The local CRS export may lack `.git`; exact clean Git verification remains
+available when Git metadata exists, while `source_provenance.py` also accepts
+an exact worker-tree match to the independently pinned archive manifest. The
+reference `profile.json` binds commit `af4996c059bb1bdfc269f685b5c816d33027f242`
+to archive SHA-256
+`e3e97e79466a68fac2648ed9058c8780bc87be28b084322fa53886ffd5567ce0`;
+`SHA256SUMS` is itself bound by a code-pinned digest. The deterministic tree
+digest (sorted relative paths and file content SHA-256 values) for the verified
+682-file export is
+`994c0c04d75d1634eb18c9f6dbacc62d685c98a55e9ea0a26e8d4be59fdac2cc`.
+Run the verifier and inspect its status and per-file discrepancy lists:
 
 ```sh
 python3 verification/crs_offline/source_provenance.py /opt/owasp-crs-4.31.0
 ```
 
-The command exits successfully when it reports either verified or held provenance (missing source exits nonzero); consumers must inspect `status`. Regression test that behavior with `python3 -m unittest discover -s verification/crs_offline -p 'test_source_provenance.py'`.
+The command exits successfully when it reports either verified or held provenance (missing source exits nonzero); consumers must inspect `status`. A pinned manifest route checks the exact file set and each worker file's SHA-256, and holds on missing, changed, extra, or incorrectly pinned files. It establishes equality to the trusted manifest, not direct Git verification; the archive itself was verified against the profile on the host and is not rehashed by this worker command. Neither archive identity nor manifest equality proves native per-file reads or rule loading/use. Regression test the behavior with `python3 -m unittest discover -s verification/crs_offline -p 'test_source_provenance.py'`.
 
 ```sh
 python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regression/tests
