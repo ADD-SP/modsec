@@ -789,8 +789,10 @@ mod tests {
     }
     #[test]
     fn typed_phase_error_retains_cause_and_never_calls_later_phases() {
+        // Unbound session writes are now accepted. Unbound RESOURCE expiry still
+        // returns a typed state error without requiring binary or external input.
         let input = frame(
-            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,setvar:session.score=+1\"",
+            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,expirevar:resource.score=1\"",
             "GET",
         );
         let output = super::process_with_contract(&input, true, true, true);
