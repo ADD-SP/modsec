@@ -11010,6 +11010,17 @@ mod secaction_numeric_framing_tests {
         assert_eq!(tx.messages()[0].accuracy, Some(7));
         assert_eq!(tx.messages()[0].maturity, Some(3));
     }
+
+    #[test]
+    fn invalid_bare_numeric_operand_reports_secaction_load_error() {
+        // Keep the action-looking suffix on the same physical SecAction
+        // source: framing must not turn an invalid metadata operand into a
+        // valid rule by treating its suffix as a separate action.
+        let result = Engine.load(
+            "SecRuleEngine On\nSecAction \"id:265102,phase:1,pass,accuracy:mist,nolog\"\n",
+        );
+        assert!(result.is_err());
+    }
 }
 
 // Shared by phase boundaries and evaluator-owned live rule diagnostics.
