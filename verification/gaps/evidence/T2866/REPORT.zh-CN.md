@@ -135,3 +135,20 @@ session 的 setvar。提交 `d0cd4a1dfe6ad270103085311b5825dc4a20d608`
 任务 `job-0000000000004986` 分别记录后四项检查。本次跟进仅记录结果；
 此前对照和覆盖率结论仍限于原版本和原范围。两个 Gap 均保持开放，
 仍需精确 head 的独立审查和安全影响复核。
+
+## 第三次基线更新
+
+已干净合入指定主线 `6a80447937418b818a616455c7480b0e03f6a6d8`，
+合并提交为 `d694c4306a18acdbb74337e8b821fd3adb3c275d`；未额外修改生产代码。
+该版本保持继承的 Cargo 配置和锁定依赖：
+
+- 干净受影响构建：`cargo build -p modsec -p modsec-reference-regression-replay --locked` 通过。clean=true 容器，无预热/共享 sccache，应用精确二进制源代码补丁；日志 `1681e7dd-2b3c-435e-9740-5255488c294d`。
+- 受影响测试：`cargo test -p modsec --test target_update --test message_logging --test phase1 --test request_fields --test request_count --locked` 通过（依次 141、295、131、171、206 项）；日志 `e0bafbc8-717e-4210-9c1f-bebc89266ae7`。首次调用误将分组模块 `arguments` 作为独立测试二进制名，没有运行测试；失败保存在 `6a624632-444c-406d-8dd8-2b7ae72e7394`。更正为实际二进制 `request_fields` 后重跑通过，未修改代码。
+- Replay 测试：`cargo test -p modsec-reference-regression-replay --locked` 通过（10 项）；日志 `e02696ff-9ada-4181-877b-1861a0fc977b`。
+- 集成回归：`cargo test --workspace --locked` 通过，含 §2.1；日志 `495c596e-68d5-4aa2-934a-dc1a47199400`。
+- Clippy：`cargo clippy -p modsec -p modsec-reference-regression-replay --all-targets --locked -- -D warnings` 通过；日志 `055fee01-efc2-4b4c-8b7f-c267deffe123`。
+- 格式：`cargo +nightly fmt --all -- --check` 通过；空日志 `90907e52-599b-4d5b-a05e-cf023a77e777`。
+
+任务 `job-0000000000004993` 分别记录后四项通过结果，虽然因首次测试目标名称错误，
+汇总退出码非零。没有新增原版对照或覆盖率结论；此前结果仍限于原提交和原范围。
+两项 Gap 均保持开放。本次仅文档跟进不能替代精确 head 的独立审查和安全评估。

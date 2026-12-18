@@ -149,3 +149,22 @@ Job `job-0000000000004986` records the final four checks separately. This
 follow-up only documents results; earlier paired/coverage claims retain their
 original revisions and limits. Both Gaps remain open; exact-head independent
 review and safety-impact reassessment are still required.
+
+## Third baseline refresh
+
+Merged requested main `6a80447937418b818a616455c7480b0e03f6a6d8` cleanly
+as `d694c4306a18acdbb74337e8b821fd3adb3c275d`; no extra production edits.
+At that revision, with inherited Cargo configuration and locked dependencies:
+
+- Clean affected build: `cargo build -p modsec -p modsec-reference-regression-replay --locked` PASS, clean=true container without preheat/shared sccache, exact binary source patch; log `1681e7dd-2b3c-435e-9740-5255488c294d`.
+- Affected tests: `cargo test -p modsec --test target_update --test message_logging --test phase1 --test request_fields --test request_count --locked` PASS (141, 295, 131, 171, 206 respectively); log `e0bafbc8-717e-4210-9c1f-bebc89266ae7`. Initial invocation incorrectly named the grouped `arguments` module as a test binary and ran no tests; failure preserved in `6a624632-444c-406d-8dd8-2b7ae72e7394`. Corrected to its actual `request_fields` binary and reran successfully, without code changes.
+- Replay tests: `cargo test -p modsec-reference-regression-replay --locked` PASS (10); log `e02696ff-9ada-4181-877b-1861a0fc977b`.
+- Integrated regressions: `cargo test --workspace --locked` PASS, including §2.1; log `495c596e-68d5-4aa2-934a-dc1a47199400`.
+- Clippy: `cargo clippy -p modsec -p modsec-reference-regression-replay --all-targets --locked -- -D warnings` PASS; log `055fee01-efc2-4b4c-8b7f-c267deffe123`.
+- Formatting: `cargo +nightly fmt --all -- --check` PASS; empty log `90907e52-599b-4d5b-a05e-cf023a77e777`.
+
+Job `job-0000000000004993` records the latter four successes separately
+despite its combined nonzero result from the incorrect initial test target.
+No new native pairs or coverage claim; earlier results keep their original
+revision and limitations. Both Gaps remain open. This documentation-only
+follow-up does not replace exact-head independent review or safety assessment.
