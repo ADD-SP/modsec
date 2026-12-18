@@ -30,9 +30,13 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
   record destination. Indexes are optional. `SecAuditLog` and `SecAuditLog2` open for
   append at authorization; existing parent directories are required. When both are
   configured both initialize, but only the secondary receives rows, matching native.
-- An initially Off audit engine initializes no writer or paths. RelevantOnly opens
-  the writer but only selected transactions produce records. Existing rule/ctl
-  selection and audit-part controls are reused.
+- An initially Off audit engine initializes no writer or paths unless a loaded
+  `ctl:auditEngine=on` or `relevantonly` action can enable auditing. Such controls
+  prepare the writer at authorization, even in unmatched, chained or removed rules;
+  they do not select transactions until executed. An `off` control alone does not
+  prepare it. RelevantOnly opens the writer but only selected transactions produce
+  records. Overrides remain transaction-local. Authorization and typed logging
+  errors still apply; an empty/absent file is not evidence of successful logging.
 - Concurrent records use `YYYYMMDD/YYYYMMDD-HHMM/YYYYMMDD-HHMMSS-ID`, using the transaction's
   creation instant projected through the existing local timezone policy. Missing
   IDs receive an engine-owned process-local correlation label; explicit IDs win.
