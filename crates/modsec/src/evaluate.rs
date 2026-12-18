@@ -4375,7 +4375,7 @@ pub(super) fn request_headers(
                     // Combined query values keep physical provenance in this vector.
                     // Select the existing grouped winner without reordering it or
                     // changing the established TX action schedule.
-                    bare_query_context_indices(&matched_values, request)
+                    bare_query_context_indices(matched_values, request)
                         .last()
                         .and_then(|index| query_round_captures.get(*index))
                 } else {
