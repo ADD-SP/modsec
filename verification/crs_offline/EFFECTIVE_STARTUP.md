@@ -168,3 +168,73 @@ and native runtime both report ModSecurity 3.0.17. The original source tarball
 SHA-256 is `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
 This evidence does not establish upstream test-host provenance or an official
 suite pass, and does not close the remaining effective-semantics Gap.
+
+## T-2931 receipt join (current implementation)
+
+The additive `startup_receipt.py` builds a fail-closed, machine-readable receipt
+from an `explicit_execution.py` output directory. It inventories the unchanged
+recommended config, setup file, and all 27 rule files in the profile's include
+order; retains source digests/sizes and the Rust loader's ordered source-read
+receipts; preserves native `LOAD` count/parser diagnostic and native public
+configuration rows; and joins the existing nine configuration and eight final
+TX readbacks without deriving values from the manifest. Use:
+
+```sh
+python3 verification/crs_offline/startup_receipt.py \
+  /tmp/effective-results/report.json /tmp/effective-results/startup-receipt.json
+```
+
+A missing/duplicate/malformed native `LOAD` or `CONFIG` row, incomplete graph,
+changed source snapshot, or incomplete producer readback holds the receipt and
+returns nonzero. The output records CRS expected commit
+`af4996c059bb1bdfc269f685b5c816d33027f242`, while explicitly stating that the
+installed CRS export lacks Git metadata and that commit identity is therefore
+not verified. It records the Appendix A ModSecurity archive SHA-256 and release;
+verify the actual archive independently in the prescribed environment.
+
+The native v3.0.17 public loader exposes no per-file read telemetry. Therefore
+native source-read evidence is explicitly unavailable: the ordered source
+inventory is a pre/post digest snapshot, not proof the native loader read each
+file. Native return count 861 is retained as a loader result, not semantic
+admission count or equivalence. The receipt only reconciles the finite settings
+and transaction members observed by both clients; it cannot establish all
+configuration effects, rule applicability, or compatibility. `status=observed`
+means these bounded receipt fields are structurally present, not §2.2 readiness.
+Gaps remain open.
+
+## Appendix A host and source-provenance reconciliation (worker profile)
+
+The later offline worker image adds `$CRS_REFERENCE_DIR=/opt/crs-reference`.
+Its `profile.json` SHA-256 is
+`2ce9a35bb6dd7a184010df8d3c8113c324f0239307245b5479b20de28c3c7823`; the
+relevant files below were verified against that directory's `SHA256SUMS`:
+`host/oracle-version.txt` (`b3f6b079...`), `host/oracle-load.txt`
+(`f6beee0a...`), `host/oracle-link.txt` (`12f10aa3...`),
+`host/oracle-nginx.txt` (`7d95beb7...`), `host/nginx-build.txt`
+(`83221067...`), the four `host/modsecurity/*.conf` files, and
+`src/connector/src/ngx_http_modsecurity_module.c` (`76f5502c...`). The
+manifest pins CRS 4.31.0 to archive SHA-256
+`e3e97e79466a68fac2648ed9058c8780bc87be28b084322fa53886ffd5567ce0` and
+upstream commit `af4996c059bb1bdfc269f685b5c816d33027f242`; the extracted
+`/opt/owasp-crs-4.31.0` has no `.git`, so its identity is supported by this
+archive provenance, not locally verified Git metadata.
+
+The oracle files identify the behavior-reference runtime as ModSecurity
+3.0.17 and the connector as ModSecurity-nginx 1.0.4. The related host-load
+record reports `0/872/0` inline/local/remote rules. This host load is not the
+receipt's local public-API run: the latter uses the unchanged recommended
+configuration, CRS setup, 27 CRS rules and explicit tail settings, and returns
+861. The host's expanded Nginx configuration and its `modsecurity_rules_file`
+path document a different integration configuration; neither count implies
+equivalence or full effective-configuration parity. The worker profile also
+labels its separate upstream configuration-only material as ModSecurity
+3.0.16. That is provenance only, not the behavior oracle. The existing receipt
+is bound to the locally verified `/usr/local` ModSecurity 3.0.17, not the
+3.0.16 upstream files.
+
+These sources improve provenance context but do not add paired original test
+stages. On this fixed T-2931 SHA, newly completed paired original stages are
+**0/5334**; these startup probes are not official stages. No cumulative
+paired-stage count is asserted because no stage-level combined report was
+available to reconcile here. Official assertion outcomes, host-vs-local
+configuration parity, and native per-file source-read evidence remain open.
