@@ -10,6 +10,8 @@ mod finalized_record;
 mod json_sections;
 #[path = "audit_harness/log_parts.rs"]
 mod log_parts;
+#[path = "audit_harness/missing_facts.rs"]
+mod missing_facts;
 #[path = "audit_harness/section_h.rs"]
 mod section_h;
 #[path = "audit_harness/serial_parts.rs"]

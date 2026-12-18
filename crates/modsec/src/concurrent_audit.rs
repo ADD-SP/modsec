@@ -654,14 +654,11 @@ fn configured_record(tx: &Transaction<'_, '_>) -> Result<Vec<u8>, ConfiguredAudi
             // A stable process-scoped server label, separate from transaction
             // identity/boundary. Native's machine fingerprint is not reproduced.
             let server_id = format!("modsec-{}", std::process::id());
-            tx.serialize_audit_json_with_protocol(
-                crate::AuditTextContext {
-                    transaction_id: id,
-                    boundary: &server_id,
-                    timestamp: &timestamp,
-                },
-                tx.protocol().map(|p| p.strip_prefix(b"HTTP/").unwrap_or(p)),
-            )
+            tx.serialize_configured_audit_json(crate::AuditTextContext {
+                transaction_id: id,
+                boundary: &server_id,
+                timestamp: &timestamp,
+            })
         }
     };
     record

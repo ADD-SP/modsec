@@ -54,9 +54,11 @@ cargo run -p modsec --example configured_audit_garden --locked
 
 本集成刻意不让规则加载本身授权文件系统访问。Native 支持 A/B/C/E/F/H/Z 和已有的
 D/G/I/J/K 空占位部分。JSON 支持普通 A/B/C/E/F/H/Z 及不生成字段的 D/G/I/J/K，
-包括默认 ABCFHZ 和推荐 ABIJDEFHZ。B/F 保留有序的重复头成员。选择 F 时须显式提供
-响应头切片（可以为空）。须提供完整连接和协议信息；JSON 还要求
-Host 请求头和响应状态。配置 JSON 去除协议的 HTTP/ 前缀，以 C locale 的 %c 形式
+包括默认 ABCFHZ 和推荐 ABIJDEFHZ。B/F 保留有序的重复头成员。Native 选择 F 时须显式提供
+响应头切片（可以为空），并提供完整连接和协议信息。配置式 JSON 对缺失的连接成员采用
+v3.0.17 的初始值（空地址、零端口）；未附加响应头时 F 输出空对象。不会替换已提供的事实：
+无效 UTF-8 或无效/越界端口仍返回类型化序列化错误。JSON 仍要求协议、Host 请求头和响应状态。
+配置 JSON 去除协议的 HTTP/ 前缀，以 C locale 的 %c 形式
 输出事务创建时间，并使用有效事务标识。显式宿主上下文序列化 API 不变。
 JSON server_id 是稳定的进程内标签，而非原生机器指纹；重启/机器标识兼容性仍为
 held。Hostname 沿用 Rust 宿主提供的 Host 投影；成对原生探针显式设置相同请求 hostname。
