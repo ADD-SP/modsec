@@ -15,7 +15,15 @@ fn execute(fields: &[&str]) -> Result<String, &'static str> {
     let name = fields[1];
     if !matches!(
         name,
-        "geoLookup" | "rx" | "rxGlobal" | "verifyCC" | "verifyssn" | "verifycpf" | "verifysvnr"
+        "geoLookup"
+            | "rx"
+            | "rxGlobal"
+            | "detectSQLi"
+            | "detectXSS"
+            | "verifyCC"
+            | "verifyssn"
+            | "verifycpf"
+            | "verifysvnr"
     ) {
         return Err("unsupported_engine_bridge");
     }
@@ -24,7 +32,7 @@ fn execute(fields: &[&str]) -> Result<String, &'static str> {
     let parameter = std::str::from_utf8(&parameter).map_err(|_| "parameter_utf8")?;
     // No expansion, embedded quotes, line breaks, or empty operands: those
     // cannot be carried unchanged through this deliberately bounded loader.
-    if (parameter.is_empty() && name != "geoLookup")
+    if (parameter.is_empty() && !matches!(name, "geoLookup" | "detectSQLi" | "detectXSS"))
         || parameter.contains(['"', '\n', '\r', '\0'])
         || parameter.contains("%{")
     {
@@ -82,6 +90,12 @@ mod tests {
         assert_eq!(run("geoLookup", "", "", "0"), "result\t1\t0\t");
         assert_eq!(run("geoLookup", "127.0.0.1", "", "0"), "result\t1\t0\t");
         assert_eq!(run("geoLookup", "", "TestCase", "0"), "result\t1\t0\t");
+    }
+
+    #[test]
+    fn standalone_detectors_allow_empty_official_operand() {
+        assert_eq!(run("detectSQLi", "", "", "0"), "result\t1\t0\t");
+        assert_eq!(run("detectXSS", "", "", "0"), "result\t1\t0\t");
     }
 
     #[test]

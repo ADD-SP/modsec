@@ -15,9 +15,9 @@ ROOT = replay.ROOT
 CHECKSUMS = {'verifyCC', 'verifyssn', 'verifycpf', 'verifysvnr'}
 CONSTRUCTORS = {'pm', 'rx', 'rxGlobal', 'validateByteRange', 'pmFromFile'}
 SAFE = replay.SUPPORTED | CHECKSUMS | {'pmFromFile', 'geoLookup'}
-# These original regex occurrences contain attack-language text rather than
-# ordinary functional data. Account for them without submitting to either side.
-NON_ORDINARY = {(f'operators/{name}.json', i) for name in ('rx', 'rxGlobal') for i in (8, 11, 12)}
+# Exact original UNIT positions explicitly authorized for this offline replay.
+AUTHORIZED_POSITIONS = {(f'operators/{name}.json', i) for name in ('detectSQLi', 'detectXSS') for i in (0, 1, 2)} | {(f'operators/{name}.json', i) for name in ('rx', 'rxGlobal') for i in (8, 11, 12)}
+DETECTORS = {'detectSQLi', 'detectXSS'}
 
 
 def digest(raw):
@@ -117,12 +117,14 @@ def execute(meta, case, rust, native, call=invoke):
         row['reason'] = 'unsupported_effective_bytes:' + str(error)
         return row
     name = case['name']
-    if name not in SAFE:
+    if name in DETECTORS and identity in AUTHORIZED_POSITIONS:
+        pass
+    elif name not in SAFE:
         row['reason'] = ('held_no_component_api_or_safe_resource' if name == 'geoLookup' else
                          'held_security_language_not_authorized' if name in ('detectSQLi', 'detectXSS') else
                          'held_unsupported_operator')
         return row
-    if identity in NON_ORDINARY or max(len(row['effective_input_hex']), len(row['effective_param_hex'])) > 16384:
+    if max(len(row['effective_input_hex']), len(row['effective_param_hex'])) > 16384:
         row['reason'] = 'held_outside_bounded_ordinary_policy'
         return row
     if name == 'pmFromFile':
@@ -133,11 +135,12 @@ def execute(meta, case, rust, native, call=invoke):
             return row
     inp, param = row['effective_input_hex'], row['effective_param_hex']
     capture = str(int(bool(case.get('capture', 0))))
-    engine = name in CHECKSUMS or name == 'geoLookup' or capture == '1'
+    engine = name in CHECKSUMS or name == 'geoLookup' or name in DETECTORS or capture == '1'
     row['initialization_scope'] = ('public_engine_load' if engine else
                                    'public_component_constructor' if name in CONSTRUCTORS or name == 'ipMatch' else
                                    'not_applicable_stateless_public_component')
-    if engine and ((not case['param'] and name != 'geoLookup') or any(x in case['param'] for x in ('"', '\n', '\r', '\0', '%{'))):
+    operand = case.get('param', '')
+    if engine and ((not operand and name not in ('geoLookup', *DETECTORS)) or any(x in operand for x in ('"', '\n', '\r', '\0', '%{'))):
         row['reason'] = 'held_operand_not_representable_by_engine_bridge'
         return row
     row['state'] = 'executed'
