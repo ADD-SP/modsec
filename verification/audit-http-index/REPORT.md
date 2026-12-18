@@ -1,5 +1,7 @@
 # Ordinary concurrent HTTP audit index (T-2710)
 
+Implementation PR: https://github.com/ADD-SP/modsec/pull/1308.
+
 Author investigation, **not independent confirmation**. Baseline:
 `4b2983b6abd299c994b16e61fbe87220d420b42a`.
 Production-code verification revision:
@@ -108,7 +110,8 @@ style errors; these were fixed, then all affected checks rerun. The mistaken
 `minimal` example invocation was replaced with the actual `three_transactions`
 entry point; it passed. No unaffected workspace suite was rerun. Initial
 combined successful logs: `4f364c29-6d6f-43a2-a8f0-c8207a1c6bf9`; final logs
-are linked in the PR/task checks.
+are linked in the PR/task checks (artifact
+`d85d8326-55b3-4904-81ba-b0ffc36ab3c7`).
 
 ## Boundaries and remaining work
 

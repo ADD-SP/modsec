@@ -23,6 +23,8 @@
 
 ## T-2710 implementation evidence
 
+- Implementation PR: https://github.com/ADD-SP/modsec/pull/1308.
+
 - Baseline reproduced: `4b2983b6abd299c994b16e61fbe87220d420b42a`;
   ordinary public-API AZ example output is retained in
   `verification/audit-http-index/rust-baseline.txt`; fresh native baseline and
