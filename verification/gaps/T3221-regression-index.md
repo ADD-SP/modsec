@@ -1,6 +1,6 @@
 # T-3221 official REG run: bounded case-linked index
 
-Status: inventory/index only; no root-cause or closure claims. Source archive: artifact `a1045fdf-f8f4-45c2-a39f-25cbcdc8f0b0` (5,? bytes; SHA-256 `f5b5b0bf39905ab9ce4669617f6b13782dd6e7e81b20c6bd2a572e6b651c2208`), report `T3221-REPORT.txt`, paired raw `T3221-paired/results.jsonl`. Fixed repository SHA `0411ea6ebf8f0b3a209c3ceed72e084dc7f54364`. Upstream regression archive SHA `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; CRS reference commit `af4996c059bb1bdfc269f685b5c816d33027f242`, archive SHA `e3e97e79466a68fac2648ed9058c8780bc87be28b084322fa53886ffd5567ce0`; SHA256SUMS SHA `e61dcc37d1616f3262c17d0f6129e233d1fb78a20e252ada0a640558a332adeb`.
+Status: inventory/index only; no root-cause or closure claims. Source archive: artifact `a1045fdf-f8f4-45c2-a39f-25cbcdc8f0b0` (4,952,015 bytes; SHA-256 `f5b5b0bf39905ab9ce4669617f6b13782dd6e7e81b20c6bd2a572e6b651c2208`), report `T3221-REPORT.txt`, paired raw `T3221-paired/results.jsonl`. Fixed repository SHA `0411ea6ebf8f0b3a209c3ceed72e084dc7f54364`. Upstream regression archive SHA `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; CRS reference commit `af4996c059bb1bdfc269f685b5c816d33027f242`, archive SHA `e3e97e79466a68fac2648ed9058c8780bc87be28b084322fa53886ffd5567ce0`; SHA256SUMS SHA `e61dcc37d1616f3262c17d0f6129e233d1fb78a20e252ada0a640558a332adeb`.
 
 ## Run and totals
 
