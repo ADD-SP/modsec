@@ -1,0 +1,25 @@
+{
+  "id": "T-2635-UNQUOTED-SELECTOR-ALTERNATION-001",
+  "category": "load-compatibility",
+  "status": "fixed-awaiting-independent-revalidation",
+  "scope": "Whole SecRule loading for ARGS_GET name selectors containing unquoted slash-delimited alternation; no general regex or selector grammar claim.",
+  "found_at_sha": "3b42ef3a67790219cbea6956d2f60c587119ab53",
+  "fixed_at_sha": "cdfe35faf179d137d338905f2a17a2e6d1afdd62",
+  "expected_native": "Reject the complete rule using ARGS_GET:/^(apple|pear)$/.",
+  "observed_before_fix": "Rust whole-rule loading accepted the rule; pristine public native v3.0.17 loading rejected it.",
+  "minimal_rule": "SecRuleEngine On\nSecRule ARGS_GET:/^(apple|pear)$/ \"@streq plum\" \"id:1001,phase:1,pass,log\"\n",
+  "controls": {
+    "quoted_regex": "ARGS_GET:'/(apple|pear)/' accepted by both tested whole-rule loaders",
+    "simple_slash_regex": "ARGS_GET:/^apple$/ accepted by both tested whole-rule loaders",
+    "multi_target_alternative": "ARGS_GET:apple|ARGS_GET:pear accepted by both tested whole-rule loaders"
+  },
+  "repair": "Add a whole-rule load boundary rejecting the unquoted alternation form while retaining the generated component parser's ability to parse it; no evaluator or count changes.",
+  "regression": "crates/modsec/tests/load_selector_compat.rs::query_selector_alternation_matches_native_load_boundary, included as a module in the existing phase1 integration-test binary.",
+  "evidence": {
+    "public_native_reproduction": "artifact 7c9c1c55-e3be-4b8e-9894-82663bdc50a8 (fresh benign public API Rust and C++ probe; native pkg-config reports 3.0.17)",
+    "pr": 1271,
+    "reproduction_command": "cargo test -p modsec --test phase1 --locked load_selector_compat::query_selector_alternation_matches_native_load_boundary -- --exact"
+  },
+  "limitations": "Load-only synthetic fruit-name examples. Evidence covers only the listed ARGS_GET selector family and controls; no transaction behavior, other collections or general native grammar were tested.",
+  "revalidation": "Pending independent review and revalidation on the published PR head."
+}
