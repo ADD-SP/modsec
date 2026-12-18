@@ -1,0 +1,105 @@
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/action-deny.conf
+load=1 error=
+method=POST result=1 interrupted=1 status=425 fruit=[pear] copy=<absent> count=<absent>
+method=GET result=1 interrupted=1 status=425 fruit=[pear] copy=<absent> count=<absent>
+method=POST result=1 interrupted=1 status=425 fruit=[pear] copy=<absent> count=<absent>
+load=accepted
+method=POST outcome=Deny { status: 425, rule_id: 291501 } fruit=[pear] copy=<absent> count=<absent>
+method=GET outcome=Deny { status: 425, rule_id: 291501 } fruit=[pear] copy=<absent> count=<absent>
+method=POST outcome=Deny { status: 425, rule_id: 291501 } fruit=[pear] copy=<absent> count=<absent>
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/action-pass.conf
+load=1 error=
+method=POST result=1 interrupted=0 status=200 fruit=[pear] copy=<absent> count=<absent>
+method=GET result=1 interrupted=0 status=200 fruit=[pear] copy=<absent> count=<absent>
+method=POST result=1 interrupted=0 status=200 fruit=[pear] copy=<absent> count=<absent>
+load=accepted
+method=POST outcome=Continue fruit=[pear] copy=<absent> count=<absent>
+method=GET outcome=Continue fruit=[pear] copy=<absent> count=<absent>
+method=POST outcome=Continue fruit=[pear] copy=<absent> count=<absent>
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/delete.conf
+load=1 error=
+method=POST result=1 interrupted=1 status=427 fruit=<absent> copy=<absent> count=<absent>
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=1 status=427 fruit=<absent> copy=<absent> count=<absent>
+load=accepted
+method=POST outcome=Deny { status: 427, rule_id: 291501 } fruit=<absent> copy=<absent> count=<absent>
+method=GET outcome=Continue fruit=<absent> copy=<absent> count=<absent>
+method=POST outcome=Deny { status: 427, rule_id: 291501 } fruit=<absent> copy=<absent> count=<absent>
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/detection.conf
+load=1 error=
+method=POST result=1 interrupted=0 status=200 fruit=[pear] copy=<absent> count=<absent>
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=0 status=200 fruit=[pear] copy=<absent> count=<absent>
+load=accepted
+method=POST outcome=Continue fruit=[pear] copy=<absent> count=<absent>
+method=GET outcome=Continue fruit=<absent> copy=<absent> count=<absent>
+method=POST outcome=Continue fruit=[pear] copy=<absent> count=<absent>
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/invalid.conf
+load=1 error=
+method=POST result=1 interrupted=1 status=425 fruit=[1] copy=<absent> count=<absent>
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=1 status=425 fruit=[1] copy=<absent> count=<absent>
+Error: LoadError { line: 2, message: "invalid default setvar at byte 19", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, detail_cause: None }
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/macro.conf
+load=1 error=
+method=POST result=1 interrupted=1 status=426 fruit=[apple] copy=[apple] count=[1]
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=1 status=426 fruit=[apple] copy=[apple] count=[1]
+load=accepted
+method=POST outcome=Deny { status: 426, rule_id: 291501 } fruit=[apple] copy=[apple] count=[1]
+method=GET outcome=Continue fruit=<absent> copy=<absent> count=<absent>
+method=POST outcome=Deny { status: 426, rule_id: 291501 } fruit=[apple] copy=[apple] count=[1]
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/minimal.conf
+load=1 error=
+method=POST result=1 interrupted=1 status=425 fruit=[pear] copy=<absent> count=<absent>
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=1 status=425 fruit=[pear] copy=<absent> count=<absent>
+load=accepted
+method=POST outcome=Deny { status: 425, rule_id: 291501 } fruit=[pear] copy=<absent> count=<absent>
+method=GET outcome=Continue fruit=<absent> copy=<absent> count=<absent>
+method=POST outcome=Deny { status: 425, rule_id: 291501 } fruit=[pear] copy=<absent> count=<absent>
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/original-full.conf
+load=2 error=
+method=POST result=1 interrupted=1 status=425 fruit=[nectarine] copy=<absent> count=[8]
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=1 status=425 fruit=[nectarine] copy=<absent> count=[8]
+load=accepted
+method=POST outcome=Deny { status: 425, rule_id: 950701 } fruit=[nectarine] copy=<absent> count=[8]
+method=GET outcome=Continue fruit=<absent> copy=<absent> count=<absent>
+method=POST outcome=Deny { status: 425, rule_id: 950701 } fruit=[nectarine] copy=<absent> count=[8]
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/original-reduced.conf
+load=1 error=
+method=POST result=1 interrupted=1 status=425 fruit=[pear] copy=<absent> count=<absent>
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=1 status=425 fruit=[pear] copy=<absent> count=<absent>
+load=accepted
+method=POST outcome=Deny { status: 425, rule_id: 950801 } fruit=[pear] copy=<absent> count=<absent>
+method=GET outcome=Continue fruit=<absent> copy=<absent> count=<absent>
+method=POST outcome=Deny { status: 425, rule_id: 950801 } fruit=[pear] copy=<absent> count=<absent>
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/pass.conf
+load=1 error=
+method=POST result=1 interrupted=0 status=200 fruit=[pear] copy=<absent> count=<absent>
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=0 status=200 fruit=[pear] copy=<absent> count=<absent>
+load=accepted
+method=POST outcome=Continue fruit=[pear] copy=<absent> count=<absent>
+method=GET outcome=Continue fruit=<absent> copy=<absent> count=<absent>
+method=POST outcome=Continue fruit=[pear] copy=<absent> count=<absent>
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/redirect.conf
+load=1 error=
+method=POST result=1 interrupted=1 status=307 fruit=[pear] copy=<absent> count=<absent>
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=1 status=307 fruit=[pear] copy=<absent> count=<absent>
+load=accepted
+method=POST outcome=Redirect { status: 307, rule_id: 291501, path: "/garden" } fruit=[pear] copy=<absent> count=<absent>
+method=GET outcome=Continue fruit=<absent> copy=<absent> count=<absent>
+method=POST outcome=Redirect { status: 307, rule_id: 291501, path: "/garden" } fruit=[pear] copy=<absent> count=<absent>
+=== verification/gaps/CONDITIONAL-DEFAULT-TX-ORDER-001/update.conf
+load=1 error=
+method=POST result=1 interrupted=0 status=200 fruit=[plum] copy=[apple] count=<absent>
+method=GET result=1 interrupted=0 status=200 fruit=<absent> copy=<absent> count=<absent>
+method=POST result=1 interrupted=0 status=200 fruit=[plum] copy=[apple] count=<absent>
+load=accepted
+method=POST outcome=Deny { status: 428, rule_id: 291501 } fruit=[apple] copy=[apple] count=<absent>
+method=GET outcome=Continue fruit=<absent> copy=<absent> count=<absent>
+method=POST outcome=Deny { status: 428, rule_id: 291501 } fruit=[apple] copy=[apple] count=<absent>
