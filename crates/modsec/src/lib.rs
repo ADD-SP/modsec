@@ -8059,7 +8059,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .map(|header| header.value)
                     .unwrap_or_default();
                 match multipart::parse_with_headers(body, content_type) {
-                    Ok((_, _, _, _, _, metadata)) => {
+                    Ok((_, _, _, sizes, _, metadata)) => {
+                        self.request_body_file_sizes = Some(sizes);
                         self.request_body_file_metadata = Some(metadata);
                         self.state.set_request_body_processor_error(false);
                     }

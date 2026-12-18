@@ -1,0 +1,564 @@
+CASE On case-duplicate.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=9;all=4;herb=5;seed=;missing=;file=sprig.txt;name=herb
+log 211 
+log 222 
+log 232 
+log 264 FILES_SIZES:herb=4
+log 265 FILES_SIZES:HERB=5
+body 1
+log 300 sum=9;all=4;herb=5;seed=;missing=;file=sprig.txt;name=herb
+log 311 
+log 322 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:HERB=5
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE On duplicate.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=9;all=4;herb=5;seed=;missing=;file=sprig.txt;name=herb
+log 211 
+log 222 
+log 232 
+log 264 FILES_SIZES:herb=4
+log 265 FILES_SIZES:herb=5
+body 1
+log 300 sum=9;all=4;herb=5;seed=;missing=;file=sprig.txt;name=herb
+log 311 
+log 322 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:herb=5
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE On empty-filename.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE On empty-name.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE On empty.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE On mixed.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=12;all=4;herb=5;seed=3;missing=;file=sprig.txt;name=herb
+log 211 
+log 223 
+log 232 
+log 264 FILES_SIZES:herb=4
+log 265 FILES_SIZES:herb=5
+body 1
+log 300 sum=12;all=4;herb=5;seed=3;missing=;file=sprig.txt;name=herb
+log 311 
+log 323 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:herb=5
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE On single.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=4;all=4;herb=4;seed=;missing=;file=leaf.txt;name=herb
+log 211 
+log 221 
+log 231 
+log 264 FILES_SIZES:herb=4
+body 1
+log 300 sum=4;all=4;herb=4;seed=;missing=;file=leaf.txt;name=herb
+log 311 
+log 321 
+log 331 
+log 364 FILES_SIZES:herb=4
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE On text.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE On zero.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=0;all=0;herb=0;seed=;missing=;file=leaf.txt;name=herb
+log 211 
+log 221 
+log 231 
+log 260 FILES_SIZES:herb=0
+body 1
+log 300 sum=0;all=0;herb=0;seed=;missing=;file=leaf.txt;name=herb
+log 311 
+log 321 
+log 331 
+log 360 FILES_SIZES:herb=0
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+log 200 sum=;all=;herb=;seed=;missing=;file=;name=
+log 211 
+log 220 
+log 230 
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE Off case-duplicate.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=9;all=4;herb=5;seed=;missing=;file=sprig.txt;name=herb
+log 311 
+log 322 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:HERB=5
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE Off duplicate.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=9;all=4;herb=5;seed=;missing=;file=sprig.txt;name=herb
+log 311 
+log 322 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:herb=5
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE Off empty-filename.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE Off empty-name.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE Off empty.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE Off mixed.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=12;all=4;herb=5;seed=3;missing=;file=sprig.txt;name=herb
+log 311 
+log 323 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:herb=5
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE Off single.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=4;all=4;herb=4;seed=;missing=;file=leaf.txt;name=herb
+log 311 
+log 321 
+log 331 
+log 364 FILES_SIZES:herb=4
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE Off text.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1
+CASE Off zero.body
+version ModSecurity v3.0.17 (Linux) load 57
+transaction 0
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=0;all=0;herb=0;seed=;missing=;file=leaf.txt;name=herb
+log 311 
+log 321 
+log 331 
+log 360 FILES_SIZES:herb=0
+response 1
+transaction 1
+log 100 sum=;all=;herb=;seed=;missing=;file=;name=
+log 111 
+log 120 
+log 130 
+headers 1
+body 1
+log 300 sum=;all=;herb=;seed=;missing=;file=;name=
+log 311 
+log 320 
+log 330 
+response 1

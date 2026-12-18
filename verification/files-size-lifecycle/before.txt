@@ -1,0 +1,450 @@
+CASE On case-duplicate.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=9;all=4;herb=4;seed=;missing=;file=sprig.txt;name=herb
+log 222 
+log 232 
+log 264 FILES_SIZES:herb=4
+log 265 FILES_SIZES:herb=5
+log 300 sum=9;all=4;herb=4;seed=;missing=;file=sprig.txt;name=herb
+log 322 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:herb=5
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE On duplicate.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=9;all=4;herb=4;seed=;missing=;file=sprig.txt;name=herb
+log 222 
+log 232 
+log 264 FILES_SIZES:herb=4
+log 265 FILES_SIZES:herb=5
+log 300 sum=9;all=4;herb=4;seed=;missing=;file=sprig.txt;name=herb
+log 322 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:herb=5
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE On empty-filename.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=4;all=4;herb=4;seed=;missing=;file=;name=
+log 221 
+log 231 
+log 264 FILES_SIZES:herb=4
+log 300 sum=4;all=4;herb=4;seed=;missing=;file=;name=
+log 321 
+log 331 
+log 364 FILES_SIZES:herb=4
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE On empty-name.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE On empty.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE On mixed.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=12;all=4;herb=4;seed=3;missing=;file=sprig.txt;name=herb
+log 223 
+log 232 
+log 264 FILES_SIZES:herb=4
+log 265 FILES_SIZES:herb=5
+log 300 sum=12;all=4;herb=4;seed=3;missing=;file=sprig.txt;name=herb
+log 323 
+log 332 
+log 364 FILES_SIZES:herb=4
+log 365 FILES_SIZES:herb=5
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE On single.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=4;all=4;herb=4;seed=;missing=;file=leaf.txt;name=herb
+log 221 
+log 231 
+log 264 FILES_SIZES:herb=4
+log 300 sum=4;all=4;herb=4;seed=;missing=;file=leaf.txt;name=herb
+log 321 
+log 331 
+log 364 FILES_SIZES:herb=4
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE On text.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE On zero.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=0;herb=0;seed=;missing=;file=leaf.txt;name=herb
+log 221 
+log 231 
+log 260 FILES_SIZES:herb=0
+log 300 sum=0;all=0;herb=0;seed=;missing=;file=leaf.txt;name=herb
+log 321 
+log 331 
+log 360 FILES_SIZES:herb=0
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 200 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 220 
+log 230 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE Off case-duplicate.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=sprig.txt;name=herb
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE Off duplicate.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=sprig.txt;name=herb
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE Off empty-filename.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE Off empty-name.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE Off empty.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE Off mixed.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=sprig.txt;name=herb
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE Off single.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=leaf.txt;name=herb
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE Off text.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 
+CASE Off zero.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=leaf.txt;name=herb
+log 320 
+log 330 
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 120 
+log 130 
+log 300 sum=0;all=;herb=;seed=;missing=;file=;name=
+log 320 
+log 330 

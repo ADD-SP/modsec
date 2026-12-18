@@ -1,0 +1,28 @@
+# FILES size publication and singular projection
+
+- Category: semantic difference; implementation pending independent confirmation.
+- Found on: `fe6c832352647d388fe378bfca5f8def82a48df1` (T-2695 checkout verified at the same SHA).
+- Task: T-2692.
+- Evidence: `verification/files-size-lifecycle/`: synthetic fixtures, generator,
+  exact rules, native public-API observations and Rust before observations.
+- Reference: unmodified Appendix A v3.0.17, archive digest and installed runtime
+  identity in `provenance.txt`; uses `files-host-metadata/native.cpp` without
+  instrumentation. No traffic or actual uploaded files; inert in-memory text.
+- Native: combined size is one empty scalar before any named file is finalized,
+  including phase 1 and absent/text-only forms. An empty file instead publishes
+  `0`. With request-body access Off, phase 2 rules are skipped but finalized sizes
+  remain visible in phase 3. A keyed size macro selects the newest repeated
+  case-insensitive field name; targets retain all sizes. Bare macros use the
+  existing selected GNU dictionary-order policy. Empty filename parts do not
+  publish file sizes. Filename/name observations are retained alongside sizes.
+- Rust before: unconditional sum produced `0` when native produces empty;
+  Off discarded sizes, keyed macro chose oldest, empty filename added a size.
+- Fix: preserve empty-versus-zero distinction from the parsed snapshot, retain
+  sizes alongside metadata on disabled inspection, select singular macros
+  independently of all-value targets, publish sizes only for nonempty filenames.
+- Related separate admission issue: `FILES-SIZE-COUNT-001.md`.
+- Scope: ordinary CRLF multipart names/filenames, repeated names including case
+  variants, distinct names, empty file/name/filename, absent and text-only forms,
+  request/response phase progression and fresh transaction isolation. No full
+  multipart grammar, extraction, extended filename syntax or filesystem claim.
+- Independent confirmation remains pending; this record is not closed.

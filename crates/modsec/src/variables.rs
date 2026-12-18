@@ -670,14 +670,25 @@ impl RequestVariables {
                     .map(|argument| argument.name.len() + argument.value.len())
                     .sum(),
             )]),
-            b"FILES_COMBINED_SIZE" => Some(vec![count_value(
-                request
+            // The scalar exists even before multipart finalization, but is
+            // empty until at least one named file part publishes a size.
+            b"FILES_COMBINED_SIZE" => Some(vec![Value {
+                key: None,
+                bytes: request
                     .multipart_file_sizes()
-                    .unwrap_or(&[])
-                    .iter()
-                    .map(|(_, size)| size)
-                    .sum(),
-            )]),
+                    .filter(|sizes| !sizes.is_empty())
+                    .map(|sizes| {
+                        Cow::Owned(
+                            sizes
+                                .iter()
+                                .map(|(_, size)| size)
+                                .sum::<usize>()
+                                .to_string()
+                                .into_bytes(),
+                        )
+                    })
+                    .unwrap_or(Cow::Borrowed(b"")),
+            }]),
             // ModSecurity publishes REQUEST_BODY as a single scalar even when
             // no body was supplied; in that case its value is empty.
             b"REQUEST_BODY" => Some(vec![Value {
@@ -1559,7 +1570,7 @@ mod tests {
             RequestVariables::resolve(&absent, b"FILES_COMBINED_SIZE").unwrap()[0]
                 .bytes
                 .as_ref(),
-            b"0"
+            b""
         );
     }
 }
