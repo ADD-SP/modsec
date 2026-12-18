@@ -90,7 +90,15 @@
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 4,
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "fix_sha": null,
+      "remediation": {
+        "task": "T-2807",
+        "candidate_sha": "becd07eede0264e794eb24e68c25dc729c3eb5ac",
+        "root_cause": "Native runtime-string scanner consumes }% except adjacent }%{. Escaped macro introducers are free-text tokens, not variable tokens; literal standalone percent and unfinished macro tokens reject loading. Rust previously searched raw %{ substrings and retained all suffix bytes.",
+        "scope": "Retained msg/logdata/tag load boundaries and evaluation; preserve raw compiled metadata. No operator/setvar/control changes.",
+        "evidence": "verification/retained-label-tokens/REPORT.md",
+        "independent_retest": "pending; keep open"
+      }
     },
     {
       "id": "REG-VARIABLE-AUTH-TYPE-001",

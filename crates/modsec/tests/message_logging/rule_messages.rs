@@ -1093,9 +1093,9 @@ fn logdata_expands_current_rule_revision_for_retained_rules() {
     let invalid = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:1192,phase:1,pass,logdata:'%{unterminated'\"\n",
-    )).unwrap();
-    let mut tx = invalid.transaction(Request::new("GET"));
-    assert!(tx.process_request_headers().is_err());
+    ));
+    // Native rejects an unfinished runtime-string token while loading.
+    assert!(invalid.is_err());
 }
 
 #[test]
@@ -1526,11 +1526,11 @@ fn logdata_and_tags_preserve_benign_accented_tx_bytes_and_empty_values() {
 
 #[test]
 fn malformed_metadata_macro_returns_transaction_error() {
-    let rules = Engine
-        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1159,phase:1,pass,logdata:'fruit=%{TX.label',tag:'fruit:%{TX.label'\"\n")
-        .unwrap();
-    let mut tx = rules.transaction(Request::new("GET"));
-    assert!(tx.process_request_headers().is_err());
+    // Preserve this regression entry point, but enforce native's earlier error
+    // boundary: malformed label macros never produce an executable ruleset.
+    let result = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1159,phase:1,pass,logdata:'fruit=%{TX.label',tag:'fruit:%{TX.label'\"\n");
+    assert!(result.is_err());
 }
 
 #[test]

@@ -800,8 +800,7 @@ fn configured_runtime_storage_only_writes_records_without_an_index() {
 }
 
 #[test]
-fn configured_missing_secondary_parent_disables_writer_but_other_io_errors_propagate() {
-    use modsec::concurrent_audit::ConfiguredAuditError;
+fn configured_missing_secondary_parent_disables_writer_until_explicit_retry() {
     let scratch = Scratch::new();
     let rules = configured_rules(&scratch.0, "SecAuditLog2 missing/second.log\n")
         .with_configured_audit(&scratch.0)
@@ -831,16 +830,6 @@ fn configured_missing_secondary_parent_disables_writer_but_other_io_errors_propa
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
     assert_eq!(indexed_records(&scratch.0, "missing/second.log").len(), 1);
-    // An index that is a directory is not the missing-parent compatibility case.
-    let other = Scratch::new();
-    std::fs::create_dir(other.0.join("index.log")).unwrap();
-    assert!(matches!(
-        configured_rules(&other.0, "").with_configured_audit(&other.0),
-        Err(ConfiguredAuditError::Storage(ConcurrentAuditError::Io {
-            operation: "open configured index",
-            ..
-        }))
-    ));
 }
 
 #[test]
@@ -873,6 +862,84 @@ fn configured_h_persists_zero_rule_and_matched_records() {
             ] {
                 assert!(record.contains(field), "{field}: {record}");
             }
+        }
+    }
+}
+
+#[test]
+fn configured_initialization_failures_are_nonfatal_and_retain_typed_diagnostics() {
+    for case in [
+        "directory-primary",
+        "directory-secondary",
+        "missing-storage-parent",
+        "blocked-storage-parent",
+    ] {
+        let scratch = Scratch::new();
+        let (extra, path, operation, kind) = match case {
+            "directory-primary" => {
+                std::fs::create_dir(scratch.0.join("index.log")).unwrap();
+                (
+                    "",
+                    "index.log",
+                    "open configured index",
+                    std::io::ErrorKind::IsADirectory,
+                )
+            }
+            "directory-secondary" => {
+                std::fs::create_dir(scratch.0.join("second.log")).unwrap();
+                (
+                    "SecAuditLog2 second.log\n",
+                    "second.log",
+                    "open configured secondary index",
+                    std::io::ErrorKind::IsADirectory,
+                )
+            }
+            "missing-storage-parent" => (
+                "SecAuditLogStorageDir missing/records\n",
+                "missing/records",
+                "create configured storage directory",
+                std::io::ErrorKind::NotFound,
+            ),
+            _ => {
+                std::fs::write(scratch.0.join("blocked"), b"garden\n").unwrap();
+                (
+                    "SecAuditLogStorageDir blocked/records\n",
+                    "blocked/records",
+                    "create configured storage directory",
+                    std::io::ErrorKind::NotADirectory,
+                )
+            }
+        };
+        let rules = configured_rules(&scratch.0, extra)
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        let [diagnostic] = rules.configured_audit_diagnostics() else {
+            panic!("one initialization diagnostic required for {case}")
+        };
+        assert_eq!(diagnostic.path, scratch.0.join(path), "{case}");
+        assert_eq!(diagnostic.operation, operation, "{case}");
+        assert_eq!(diagnostic.source.kind(), kind, "{case}");
+        for id in [b"apple".as_slice(), b"pear"] {
+            let mut tx = rules.transaction(configured_request(id));
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+            tx.process_logging().unwrap();
+        }
+        assert!(!scratch.0.join("records").exists(), "{case}");
+        assert!(!scratch.0.join("missing").exists(), "{case}");
+        if case != "directory-primary" {
+            assert!(
+                std::fs::read(scratch.0.join("index.log"))
+                    .unwrap()
+                    .is_empty(),
+                "{case}"
+            );
+        }
+        if case == "blocked-storage-parent" {
+            assert_eq!(
+                std::fs::read(scratch.0.join("blocked")).unwrap(),
+                b"garden\n"
+            );
         }
     }
 }
