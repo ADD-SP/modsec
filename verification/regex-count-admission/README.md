@@ -151,3 +151,23 @@ locked affected build PASS: `7ab596be-1a78-4971-9451-8e9f6895fe48`; original exa
 source archive plus crates/modsec integration patch SHA256
 `d79fcab329387d0fdcf2078a628d577f8633c4f9dce84144cf3e0543cf4cbd10`, same
 clean container, inherited settings, no new dependency or Safety impact.
+
+### Integrated check completion
+
+Job `job-0000000000004934` is complete on `aa3592a1abcf28be6d585e2615f6201b5ec0f47c`:
+request_count **189 passed**, lib **331 passed**, workspace, §2.1 example,
+nightly fmt, affected all-target Clippy and new paired suite all PASS.
+Raw artifacts in that order:
+`a1654b66-f3bb-4fee-86b1-1a7085a57081`,
+`04cfa5cc-0e2b-4ac2-a345-2e86bc317ad8`,
+`4c8524ad-c9a3-41b9-928d-dc6acbf791a3`,
+`ef8790b0-b1bb-41a2-9ef8-9b920ce422bb`,
+`e67a375b-4ff4-46d1-97c2-1d8d885c3dc7`,
+`631d0dd7-2916-4009-8a4c-11d956b6cbe0`,
+`8befbcf5-d033-4018-a678-3ed4e667c1a7`.
+Overall FAILED solely for the same 12 existing count-target-update differences;
+full failure `3f3e2208-2821-4dd7-9eda-64a7b64333ab`, status
+`056c8124-ede9-4cb9-8b2a-d42235e9ce26`. Source/configuration/tests/harness/input
+files are unchanged since that checked source; subsequent edits only document
+results and preserve exploratory counterexamples. Independent conclusions and
+all OPEN gaps remain pending.

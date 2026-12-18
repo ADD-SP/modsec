@@ -125,3 +125,22 @@ OPEN 的 `T2838-COUNT-TARGET-UPDATE-001` 记录该不同根因。
 集成补丁 SHA256 为
 `d79fcab329387d0fdcf2078a628d577f8633c4f9dce84144cf3e0543cf4cbd10`，
 仍为同一干净容器、继承设置，无新依赖或 Safety 影响。
+
+### 集成检查完成
+
+作业 `job-0000000000004934` 已在 `aa3592a1abcf28be6d585e2615f6201b5ec0f47c`
+完成：request_count **189 通过**、lib **331 通过**、workspace、§2.1 示例、
+nightly fmt、受影响 all-target Clippy 和新增双端套件均 PASS。
+原始工件依次为：
+`a1654b66-f3bb-4fee-86b1-1a7085a57081`、
+`04cfa5cc-0e2b-4ac2-a345-2e86bc317ad8`、
+`4c8524ad-c9a3-41b9-928d-dc6acbf791a3`、
+`ef8790b0-b1bb-41a2-9ef8-9b920ce422bb`、
+`e67a375b-4ff4-46d1-97c2-1d8d885c3dc7`、
+`631d0dd7-2916-4009-8a4c-11d956b6cbe0`、
+`8befbcf5-d033-4018-a678-3ed4e667c1a7`。
+整体 FAILED 仅因相同的 12 个已有计数目标更新差异；完整失败工件为
+`3f3e2208-2821-4dd7-9eda-64a7b64333ab`，状态工件为
+`056c8124-ede9-4cb9-8b2a-d42235e9ce26`。代码、配置、测试、夹具工具及输入
+自受测版本后未变；后续只记录结果并保留探索反例。独立结论及全部 OPEN Gap
+仍待处理。
