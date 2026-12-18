@@ -4489,6 +4489,7 @@ pub(super) fn request_headers(
                     }
                     RuleCondition::IpValue {
                         name,
+                        selector,
                         operator,
                         parameter,
                         negated,
@@ -4509,10 +4510,22 @@ pub(super) fn request_headers(
                         };
                         // An unbound IP collection uses the native empty-key namespace.
                         let key = ip_collection_key.as_deref().unwrap_or("");
+                        let selected_name = if let Some(regex) = selector {
+                            collections
+                                .ip_members(key)
+                                .map_err(StateError::from)?
+                                .into_iter()
+                                .find(|candidate| {
+                                    regex.is_match(candidate.as_bytes()).unwrap_or(false)
+                                })
+                        } else {
+                            None
+                        };
+                        let member = selected_name.as_deref().unwrap_or(name);
                         let value = collections
                             .get(
                                 Collection::Ip,
-                                &crate::collections::ip_storage_key(key, name),
+                                &crate::collections::ip_storage_key(key, member),
                             )
                             .map_err(StateError::from)?;
                         let matched = match value.as_deref() {
