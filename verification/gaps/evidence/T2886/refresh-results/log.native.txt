@@ -1,0 +1,6 @@
+method=GET;phase=1;intervention=1;status=307;url=/fruit/pear;fruit=pear;messages=1
+id=288651;msg=fruit-pear;data=count=1;disruptive=1
+method=POST;phase=1;intervention=1;status=307;url=/fruit/pear;fruit=pear;messages=1
+id=288651;msg=fruit-pear;data=count=1;disruptive=1
+method=GET;phase=1;intervention=1;status=307;url=/fruit/pear;fruit=pear;messages=1
+id=288651;msg=fruit-pear;data=count=1;disruptive=1
