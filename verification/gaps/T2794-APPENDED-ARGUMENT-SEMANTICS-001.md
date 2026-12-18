@@ -24,7 +24,7 @@
   files differ; scoped 36 files/468 pairs agree. Not random/independent evidence.
 - Related separate gap: T2794-REGEX-COUNT-ADMISSION-001.
 - HELD: inaccessible seven isolated fresh counterexample linkage, exact-input
-  ingestion/revalidation; independent original+variant validation; final checks;
+  ingestion/revalidation; independent original+variant validation;
   Safety; byte references/audit/persistence outside observation scope. Do not close
   based only on these author measurements.
 
@@ -45,3 +45,8 @@ registered separately in T2794-NAME-MULTIMATCH-001; negative agrees. Evidence:
 commands. This updates only the new public cases; seven prior isolated-case
 linkage and independent fix verification remain HELD. Verifier conclusions are
 not overwritten or treated as author evidence.
+
+Final source checks at 80c4e043: clean locked build, target_update 133, workspace
+(including §2.1/library 328), nightly fmt and affected all-target Clippy passed
+in job-0000000000004823. See bilingual evidence README for commands/artifacts.
+Independent/Safety validation remains pending; this Gap is not closed.

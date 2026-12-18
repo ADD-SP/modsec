@@ -90,3 +90,15 @@ multiMatch 正例仍不同，负控相同，另列 T2794-NAME-MULTIMATCH-001 OPE
 e6c6132b 的 job4818 库328、target_update132、workspace（含 §2.1）、nightly
 fmt、全 target Clippy 均通过；这不代替新调度代码的 job4823，结果在下文补记。
 依赖及 §6.4 六项间接对象不变；独立复验、审查、Safety 仍待执行。
+
+### 最终实现者检查（替代上文待执行项）
+
+80c4e043b191833d491b36569ef40bcb5519b34d、锁定依赖、继承 GNU -D warnings：
+干净离线构建通过；target_update 133 测试通过；workspace（含库328及
+section_2_1_get_post_get_ruleset_is_transaction_local）通过；nightly fmt 通过；
+`cargo clippy -p modsec --all-targets --locked -- -D warnings` 通过。
+完整逐项命令、配置、日志 artifact 见英文同节；job-0000000000004823 退出为0，
+状态 artifact `dfdf36a4-fe6d-4d61-90ee-53a99c552dae`。正常、边界、错误及已有回归
+无弱化断言；468组配对回归仍通过。后续仅证据/文档/重放脚本变化，不影响引擎
+检查有效性；新增脚本按文档 shell 入口另行实跑。独立复验、Safety、原隔离用例
+关联仍 HELD，不声明兼容性证明；依赖与 unsafe 间接范围未扩大。

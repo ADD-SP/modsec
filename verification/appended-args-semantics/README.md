@@ -196,3 +196,25 @@ target_update 132, workspace (including §2.1), nightly fmt and affected all-tar
 Clippy. Those results are historical, not a claim for the subsequent scheduling
 change. Current source checks: `job-0000000000004823` at 80c4e043; final results
 recorded below. Direct/indirect §6.4 inventory above is unchanged.
+
+### Final implementation checks (supersedes pending entries above)
+
+All following source checks use `80c4e043b191833d491b36569ef40bcb5519b34d`,
+locked dependencies and inherited GNU `-D warnings` settings; subsequent changes
+are evidence/docs/replay-only and do not invalidate engine checks.
+
+| Check | Command | Measured result / evidence |
+|---|---|---|
+| Clean build | `cargo build -p modsec --locked --offline` with vendor configs above | PASS; clean container, artifact cb9ca50c-9710-474d-a819-cb34a40aad22 |
+| Affected target | `cargo test -p modsec --test target_update --locked` | PASS, 133 tests; artifact 5520d36d-0fe2-4b38-8bda-a8e158c997f2 |
+| Workspace / §2.1 | `cargo test --workspace --locked` | PASS, includes 328 library tests and `section_2_1_get_post_get_ruleset_is_transaction_local`; artifact bd4d6012-edad-4e4e-bbfd-906ae877a5c7 |
+| Format | `cargo +nightly fmt --all -- --check` | PASS; artifact 0ebfe4f2-3572-4201-81ff-c34ed098cf66 |
+| Affected Clippy | `cargo clippy -p modsec --all-targets --locked -- -D warnings` | PASS; artifact ca153766-db75-4b70-acf2-7a44d7476013 |
+
+Job `job-0000000000004823` exit 0; status artifact
+`dfdf36a4-fe6d-4d61-90ee-53a99c552dae`. Normal/boundary/error paths and existing
+regressions passed without assertion changes. Earlier scoped 468 paired fixture
+regression remains passing in the final target. No independent/Safety result is
+claimed; those and original isolated-case linkage remain HELD. Added replay
+script is also exercised from the documented shell entry point, using ordinary
+synthetic data only. No additional dependency or unsafe reachability change.
