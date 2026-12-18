@@ -18,7 +18,10 @@ fn web_app_id_scopes_ip_persistence_without_changing_public_key() {
     apple_tx.process_request_headers().unwrap();
     assert_eq!(apple_tx.ip_collection_key(), Some("Apple:198.51.100.7"));
     assert_eq!(
-        apple.collections().get(Collection::Ip, "APPLE:198.51.100.7:marker").unwrap(),
+        apple
+            .collections()
+            .get(Collection::Ip, "APPLE:198.51.100.7:marker")
+            .unwrap(),
         Some(b"fruit".to_vec())
     );
 
@@ -26,11 +29,16 @@ fn web_app_id_scopes_ip_persistence_without_changing_public_key() {
     pear_tx.process_request_headers().unwrap();
     assert_eq!(pear_tx.ip_collection_key(), Some("Pear:198.51.100.7"));
     assert_eq!(
-        pear.collections().get(Collection::Ip, "PEAR:198.51.100.7:marker").unwrap(),
+        pear.collections()
+            .get(Collection::Ip, "PEAR:198.51.100.7:marker")
+            .unwrap(),
         Some(b"orchard".to_vec())
     );
     assert_eq!(
-        apple.collections().get(Collection::Ip, "APPLE:198.51.100.7:marker").unwrap(),
+        apple
+            .collections()
+            .get(Collection::Ip, "APPLE:198.51.100.7:marker")
+            .unwrap(),
         Some(b"fruit".to_vec())
     );
 }
