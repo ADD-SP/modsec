@@ -171,6 +171,26 @@ fn expanded_operand_limit_is_recorded_and_does_not_abort_phase() {
 }
 
 #[test]
+fn ordinary_match_limit_marker_is_visible_to_following_rule() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecPcreMatchLimit 1\n\
+         SecAction \"id:73122,phase:1,pass,nolog,setvar:TX.pattern=(*NO_JIT)^/(apple|pear|plum)$\"\n\
+         SecRule REQUEST_URI \"@rx %{TX.pattern}\" \"id:73123,phase:1,pass,nolog\"\n\
+         SecRule MSC_PCRE_LIMITS_EXCEEDED \"@streq 1\" \"id:73124,phase:1,deny,status:409\"\n",
+    )
+    .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/pear"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 73124,
+        }
+    );
+    assert_eq!(tx.tx_get("MSC_PCRE_LIMITS_EXCEEDED").unwrap(), None);
+}
+
+#[test]
 fn expanded_budget_precedence_clone_and_ruleset_isolation_are_observable() {
     fn rules(settings: &str) -> modsec::RuleSet {
         Engine.load(&format!(
