@@ -84,9 +84,29 @@ fn deny_and_ordinary_message_callbacks_follow_rule_results() {
         ["rule:610", "message:610", "rule:611"]
     );
     assert_eq!(tx.messages().len(), 2);
-    assert_eq!(tx.retained_messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [610, 611]);
-    assert_eq!(tx.message_contexts().iter().map(|c| c.decision).collect::<Vec<_>>(), [modsec::RuleMessageDecision::Ordinary, modsec::RuleMessageDecision::Deny]);
-    assert_eq!(tx.message_visibility().map(|(m, v)| (m.rule_id, v.server_log, v.audit_retained)).collect::<Vec<_>>(), [(610, true, true), (611, false, true)]);
+    assert_eq!(
+        tx.retained_messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [610, 611]
+    );
+    assert_eq!(
+        tx.message_contexts()
+            .iter()
+            .map(|c| c.decision)
+            .collect::<Vec<_>>(),
+        [
+            modsec::RuleMessageDecision::Ordinary,
+            modsec::RuleMessageDecision::Deny
+        ]
+    );
+    assert_eq!(
+        tx.message_visibility()
+            .map(|(m, v)| (m.rule_id, v.server_log, v.audit_retained))
+            .collect::<Vec<_>>(),
+        [(610, true, true), (611, false, true)]
+    );
 }
 
 #[test]

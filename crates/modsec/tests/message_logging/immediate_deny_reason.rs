@@ -83,13 +83,17 @@ fn immediate_deny_keeps_query_reason_without_warning_delivery() {
                 assert_eq!(context.phase, 1);
                 assert_eq!(
                     *trace.messages.lock().unwrap(),
-                    if denied { Vec::new() } else { vec![(
-                        context.transaction_id,
-                        0,
-                        266601,
-                        RuleMessageDecision::Ordinary,
-                        None
-                    )] }
+                    if denied {
+                        Vec::new()
+                    } else {
+                        vec![(
+                            context.transaction_id,
+                            0,
+                            266601,
+                            RuleMessageDecision::Ordinary,
+                            None,
+                        )]
+                    }
                 );
                 assert_eq!(tx.retained_messages().len(), 1);
                 assert_eq!(tx.retained_messages()[0].rule_id, 266601);
@@ -97,7 +101,14 @@ fn immediate_deny_keeps_query_reason_without_warning_delivery() {
                 assert_eq!(retained.rule_id, 266601);
                 assert_eq!(visibility.server_log, !denied);
                 assert!(visibility.audit_retained);
-                assert_eq!(context.decision, if denied { RuleMessageDecision::Deny } else { RuleMessageDecision::Ordinary });
+                assert_eq!(
+                    context.decision,
+                    if denied {
+                        RuleMessageDecision::Deny
+                    } else {
+                        RuleMessageDecision::Ordinary
+                    }
+                );
                 let deliveries = trace.deliveries.lock().unwrap();
                 assert_eq!(deliveries.len(), usize::from(!denied));
                 if !denied {
@@ -158,8 +169,19 @@ fn immediate_deny_preserves_prior_occurrences_and_stops_following_rules() {
     assert_eq!(messages[0].0, tx.message_contexts()[0].transaction_id);
     assert_eq!(messages[0].1, 0);
     assert_eq!(messages[0].2, 266600);
-    assert_eq!(tx.retained_messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [266600, 266601]);
-    assert_eq!(tx.message_visibility().map(|(m,v)| (m.rule_id,v.server_log)).collect::<Vec<_>>(), [(266600,true),(266601,false)]);
+    assert_eq!(
+        tx.retained_messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [266600, 266601]
+    );
+    assert_eq!(
+        tx.message_visibility()
+            .map(|(m, v)| (m.rule_id, v.server_log))
+            .collect::<Vec<_>>(),
+        [(266600, true), (266601, false)]
+    );
     assert_eq!(tx.message_contexts()[1].decision, RuleMessageDecision::Deny);
     assert_eq!(trace.deliveries.lock().unwrap().len(), 1);
     assert_eq!(

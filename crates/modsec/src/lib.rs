@@ -6074,16 +6074,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn message_visibility(
         &self,
     ) -> impl Iterator<Item = (&RuleMessage, RuleMessageVisibility)> {
-        self.state.ordinary_retained.iter().enumerate().map(|(index, message)| {
-            (
-                message,
-                RuleMessageVisibility {
-                    server_log: self.state.ordinary_server_log.get(index).copied().unwrap_or(false),
-                    audit_logging_enabled: message.audit_logging != Some(false),
-                    audit_retained: true,
-                },
-            )
-        })
+        self.state
+            .ordinary_retained
+            .iter()
+            .enumerate()
+            .map(|(index, message)| {
+                (
+                    message,
+                    RuleMessageVisibility {
+                        server_log: self
+                            .state
+                            .ordinary_server_log
+                            .get(index)
+                            .copied()
+                            .unwrap_or(false),
+                        audit_logging_enabled: message.audit_logging != Some(false),
+                        audit_retained: true,
+                    },
+                )
+            })
     }
 
     /// Ordered ordinary records saved for the native-compatible host channels.

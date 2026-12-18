@@ -6163,7 +6163,9 @@ pub(super) fn request_headers(
                                         &argument_substring_matches,
                                     ));
                                     messages.push(message);
-                                    state.ordinary_retained.push(messages[messages.len() - 1].clone());
+                                    state
+                                        .ordinary_retained
+                                        .push(messages[messages.len() - 1].clone());
                                     state.ordinary_server_log.push(false);
                                     state.ordinary_logdata.push(None);
                                     message_logdata_bytes.push(None);

@@ -80,8 +80,17 @@ fn capture_expansion_precedes_deny_and_preserves_later_reads() {
                 .map(|(id, _, data)| (*id, data.map(str::to_owned)))
                 .collect();
             assert_eq!(retained, expected_retained);
-            let visibility: Vec<_> = tx.message_visibility().map(|(m, v)| (m.rule_id, v.server_log)).collect();
-            assert_eq!(visibility, expected.iter().map(|(id, _, _)| (*id, !(denied && *id == 268702))).collect::<Vec<_>>());
+            let visibility: Vec<_> = tx
+                .message_visibility()
+                .map(|(m, v)| (m.rule_id, v.server_log))
+                .collect();
+            assert_eq!(
+                visibility,
+                expected
+                    .iter()
+                    .map(|(id, _, _)| (*id, !(denied && *id == 268702)))
+                    .collect::<Vec<_>>()
+            );
         }
     }
 }
