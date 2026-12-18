@@ -1,32 +1,33 @@
+// Fresh-process public API replay: never configures a database or resolves names.
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
+#include <cstdlib>
 #include <iostream>
 #include <string>
+#include <vector>
 int main() {
     modsecurity::ModSecurity engine;
-    std::cout << engine.whoAmI() << '\n';
-    for (const std::string operand : {"@geoLookup", "!@geoLookup", "@GeOlOoKuP   ", "@geoLookup fabric", "!@geoLookup fabric", "@geoLookup\tfabric"}) {
-        const std::string source = "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Textile \"" + operand + "\" \"id:277801,phase:1,deny,status:409\"\n";
+    std::cerr << engine.whoAmI() << '\n';
+    const std::vector<std::string> values{"linen", "", std::string("\xff\0cloth", 7)};
+    const std::vector<std::string> operands{"@geoLookup", "!@geoLookup", "@GeOlOoKuP   ", "@streq linen", "@streq wool"};
+    for (size_t op = 0; op < operands.size(); ++op) {
+        std::string source = "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Textile \"" + operands[op] + "\" \"id:277801,phase:1,deny,status:409\"\n";
         modsecurity::RulesSet rules;
         int loaded = rules.load(source.c_str(), "geo-profile");
-        std::cout << "INPUT " << source << "LOAD " << loaded << " ERROR " << rules.getParserError() << '\n';
-        if (loaded < 0) continue;
-        for (const std::string value : {"linen", "", "@geoLookup fabric"}) {
+        std::cout << "load " << op << ' ' << (loaded >= 0) << '\n';
+        if (loaded < 0) { std::cerr << rules.getParserError(); return 1; }
+        for (size_t input = 0; input <= values.size(); ++input) {
             modsecurity::Transaction tx(&engine, &rules, nullptr);
             tx.processURI("/textile", "GET", "1.1");
-            tx.addRequestHeader("X-Textile", value.c_str());
+            if (input < values.size()) tx.addRequestHeader("X-Textile", values[input]);
             int phase = tx.processRequestHeaders();
             modsecurity::ModSecurityIntervention intervention{};
             intervention.status = 200;
             bool disruptive = tx.intervention(&intervention);
-            std::cout << "VALUE [" << value << "] PHASE " << phase << " INTERVENTION " << disruptive << " STATUS " << intervention.status << '\n';
+            std::cout << "eval " << op << ' ' << input << ' ' << phase << ' ' << disruptive << ' ' << intervention.status << '\n';
+            free(intervention.url);
+            free(intervention.log);
         }
-    }
-    for (const std::string path : {"/tmp/geo-profile-no-such-db", "/dev/null", "/opt/modsecurity-3.0.17/test/test-cases/data/GeoIP2-City-Test.mmdb", "/opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat"}) {
-        modsecurity::RulesSet rules;
-        std::string source = "SecGeoLookupDb " + path + "\n";
-        int loaded = rules.load(source.c_str(), "geo-profile");
-        std::cout << "INPUT " << source << "LOAD " << loaded << " ERROR " << rules.getParserError() << '\n';
     }
 }
