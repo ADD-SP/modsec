@@ -120,7 +120,7 @@ def prepared_case(record):
     return case
 
 
-def evaluate(expected, actual, debug, pcre=matcher.pcre_search, audit=""):
+def evaluate(expected, actual, debug, pcre=matcher.pcre_search, audit=None):
     """Preserve each original predicate and exact subject; never pass a hold."""
     checks = {}
     completed = actual.get("kind") in ("acceptance", "rejection") and [s.get("stage") for s in actual.get("stages", [])] == PHASES
@@ -153,6 +153,9 @@ def evaluate(expected, actual, debug, pcre=matcher.pcre_search, audit=""):
             # upstream when empty. This does not assert that logs are empty.
             check.update(outcome="passed", reason="upstream_empty_predicate", observed=None)
         elif key == "audit_log" and isinstance(value, str):
+            if audit is None:
+                check["reason"] = "audit_observation_unavailable"
+                continue
             # The full replay bridge exposes bytes produced by the public Rust
             # serializer. Empty means the engine supplied no record; do not
             # replace it with fixture/reference text.
@@ -190,7 +193,15 @@ def replay(record, executable, pcre=matcher.pcre_search):
         debug = bytes.fromhex(debug_hex).decode("utf-8")
         host = bytes.fromhex(host_hex).decode("utf-8")
         audit_values = [line.split("\t", 1)[1] for line in host.splitlines() if line.startswith("audit_candidate\t")]
-        audit = bytes.fromhex(audit_values[-1]).decode("utf-8") if audit_values else ""
+        audit_errors = [line.split("\t", 1)[1] for line in host.splitlines() if line.startswith("audit_error\t")]
+        if len(audit_values) > 1 or len(audit_errors) > 1 or (audit_values and audit_errors):
+            audit, audit_unavailable_reason = None, "audit_observation_duplicate_or_conflicting_framing"
+        elif audit_errors:
+            audit, audit_unavailable_reason = None, "audit_serializer_error"
+        elif not audit_values:
+            audit, audit_unavailable_reason = None, "audit_observation_missing"
+        else:
+            audit, audit_unavailable_reason = bytes.fromhex(audit_values[0]).decode("utf-8"), None
         if status == "observed":
             actual = bridge.parse_observation(observation)
         elif status == "load_error":
@@ -202,6 +213,10 @@ def replay(record, executable, pcre=matcher.pcre_search):
         result["actual"] = actual
         result["logs"] = {"debug": debug, "debug_source": "public bounded Observer stream", "error": None, "audit": audit, "audit_source": "public serializer bytes"}
         result["checks"] = evaluate(record["expected"], actual, debug, pcre, audit)
+        if audit_unavailable_reason:
+            check = result["checks"].get("audit_log")
+            if check is not None and check["outcome"] == "held":
+                check["reason"] = audit_unavailable_reason
         # The old bridge supplies response status in advance. A request-stage
         # intervention changes the upstream r.status: never score that case.
         if any("status" in s for s in actual.get("stages", [])[:2]):

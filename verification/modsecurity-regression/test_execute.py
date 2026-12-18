@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import adapt
 import execute
@@ -98,6 +99,35 @@ class PublicExecutionTests(unittest.TestCase):
         self.assertEqual(passing['actual']['stages'][2]['status'], 418)
         failing = self.run_case(fixture(rules, {'http_code': 200}))
         self.assertEqual(failing['assertion'], 'failed')
+
+    def test_audit_predicate_uses_only_single_successful_candidate(self):
+        case = fixture(expected={'audit_log': 'reg-observed-1'})
+        real_run = subprocess.run
+        def replay_with_host(markers):
+            def run(*args, **kwargs):
+                child = real_run(*args, **kwargs)
+                if not args[0] or str(BINARY) not in str(args[0][0]):
+                    return child
+                fields = child.stdout.rstrip('\n').split('\t')
+                fields[5] = markers.encode().hex()
+                return subprocess.CompletedProcess(child.args, child.returncode,
+                                                   '\t'.join(fields) + '\n', child.stderr)
+            return run
+        # The bridge host stream is hex-encoded in field six; supply controlled
+        # framing while retaining a real, successful transaction observation.
+        for markers, outcome, reason in (
+                ('audit_candidate\t' + '7265672d6f627365727665642d31', 'passed', None),
+                ('audit_candidate\t' + '6f74686572', 'failed', None),
+                ('audit_candidate\t', 'failed', None),
+                ('', 'held', 'audit_observation_missing'),
+                ('audit_error\t6661696c6564', 'held', 'audit_serializer_error'),
+                ('audit_candidate\t31\naudit_candidate\t32', 'held', 'audit_observation_duplicate_or_conflicting_framing')):
+            with patch.object(execute.subprocess, 'run', replay_with_host(markers)):
+                result = execute.replay(record(case), BINARY, lambda pattern, subject: pattern in subject)
+            check = result['checks']['audit_log']
+            self.assertEqual(check['outcome'], outcome, result)
+            if reason:
+                self.assertEqual(check['reason'], reason)
 
     def test_early_intervention_feedback_is_held(self):
         rules = ['SecRuleEngine On', 'SecRule REQUEST_METHOD "@streq GET" "id:72,phase:1,deny,status:403"']
