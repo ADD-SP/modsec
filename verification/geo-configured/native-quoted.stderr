@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+Rules error. File: geo-configured. Line: 2. Column: 84. Invalid input:  SecGeoLookupDb "/opt/modsecurity-3.0.17/test/test-cases/data/GeoIP2-City-Test.mmdb"

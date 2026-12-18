@@ -1,0 +1,109 @@
+# GEO-LOOKUP-PROFILE-001
+
+- Category: missing functionality; partial implementation, **OPEN**.
+- Task: T-2778. Baseline: `41cff9b5cf085e21558c2c60fd06121aecac5431`.
+- Implementation: `1f647ec64` (full implementation/evidence revisions in PR history).
+- Independent confirmation: pending; not closed by author measurements.
+- Permanent regressions: `label_semantics::geo_lookup` (four tests).
+- Evidence: `verification/geo-profile/`; reproduction: `bash verification/geo-profile/reproduce.sh`.
+
+## Original counterexample and root cause
+
+`baseline.conf` is the minimal counterexample: native v3.0.17 accepts the
+parameterless `@geoLookup` rule without a database; Rust baseline rejects it
+(`baseline.stdout`: `load=0`, generated using the existing `constant_tail`
+example in a clean baseline checkout). No input is an address or hostname used
+for resolution. The baseline compiler lacks the built-in operator mapping.
+
+Native `src/parser/seclang-parser.yy` guards the operator and directive on
+`WITH_GEOIP` OR `WITH_MAXMIND`. Contrary to a no-component build assumption,
+the supplied installed profile enables **both** GeoIP 1.6.12 and MaxMind 1.12.2.
+`SecGeoLookupDb` on `/dev/null` reports both enabled backends, with native open
+failures. A missing path is rejected during resource location first. Both
+unchanged official local database fixtures load in separate fresh processes.
+These are load measurements only, not geolocation verdicts.
+
+With neither database configured, native `Utils::GeoLookup::lookup` returns
+false before interpreting the target. Therefore arbitrary byte candidates
+(including empty, NUL and non-UTF-8), ordinary negation and absent-candidate
+selection remain meaningful without any geolocation data. The implementation
+adds a distinct operator variant across existing candidate evaluators. It does
+not alias the public scanner spelling to a regex or implement a fake database.
+Normal rule actions, chaining and later phase TX readback use the existing engine.
+
+## Measured scope
+
+`paired-native.raw` and `paired-rust.raw` match on five loaded rules and twenty
+transactions: positive/negated/case-varied lookup, literal positive/negative
+`streq` controls, three byte values and one absent header. Output records load,
+phase return, intervention and status. Native return 1 corresponds to a Rust
+successful processing result. No IDs, times or addresses are normalized.
+`investigate.raw` preserves native scanner diagnostics for nonempty/tab tails
+and separate-process directive loading; native stderr is retained independently.
+
+`SecGeoLookupDb` is recognized but produces typed `Unsupported`, not ignored
+configuration and not an invented native error. In particular valid local
+fixtures accepted by native are still unsupported by Rust: **this gap stays
+open**. Database-backed evaluation, GeoIP/MaxMind field population, cross-load
+native singleton behavior, successful/failed reloads, backend selection, all
+count-target combinations, database-specific diagnostics, debug/audit-log
+parity and builds with only one/no backend remain **HELD**. Native tail scanner
+behavior is recorded but not implemented; nonempty space-separated tails are
+explicitly unsupported. Tab-delimited tails remain outside this slice.
+No complete profile equivalence or complete §5.3 result coverage is claimed.
+
+## Reproduction and engineering constraints
+
+`metadata.txt` records exact tool versions, hashes, backend configure flags and
+only allowlisted non-sensitive Cargo flag metadata. `reproduce.sh` verifies the
+Appendix A archive and compares relevant native files and fixture databases to
+the unmodified archive before calling the installed public API. No native source
+patch, instrumentation, generated database, traffic, external data, DNS lookup,
+live IP or personal data is used. Native loaded-database clients never evaluate
+any target. Unconfigured evaluation runs first in a separate fresh process.
+
+Baseline reproduction: in a clean checkout at the baseline SHA, run
+`cargo run -p modsec --offline --locked --example constant_tail -- /tmp/geo-baseline.conf`
+with `baseline.conf` copied to that path. The first clean image attempt lacked
+`json-event-parser` offline; copying the existing local Cargo registry (archive
+SHA-256 `735a52a47c51ac70cd42c0d0e7be546f9efbd1612226a613a6c3f9fc6e742ca5`)
+resolved it without network access. Raw successful baseline stdout/stderr are saved.
+
+§6.2: no dependency, lockfile, feature or build dependency changes. Native
+optional libraries are evidence-only; production never links libmodsecurity or
+new geolocation libraries.
+
+§6.4 direct and indirect inventory: **empty**. No unsafe function/method/block,
+unsafe impl, FFI wrapper, native resource lifetime or invariant changes. The
+new safe enum branch returns false and cannot reach a DB/FFI path; all DB
+configuration is rejected. Existing regex/detector/XML/audit wrappers and their
+contracts remain unchanged and no additional calls reach them via this branch.
+The separate C++ evidence clients call public native APIs and are not linked
+into Rust. This does not clear existing project unsafe objects or future DB work.
+
+## T-2793 partial configured-backend extension (still OPEN)
+
+Task T-2793 builds on published T-2778 SHA
+3f9fc89caaaa7349be41f100e784c448d04382c5. Production implementation:
+2de1bb17d580646a1876d7b576c5c9597b9ca3f7. Earlier statements above about all
+configuration being unsupported and empty unsafe inventory describe T-2778 only;
+they are superseded for this extension by verification/geo-configured/README.md.
+
+Root cause: there was no native database owner/lookup path or GEO field storage.
+A bounded libmaxminddb shim now opens a real snapshotted local database and
+resolves numeric addresses into transaction-private fields. No fake database or
+fixture-specific production logic. Literal GEO members and message macros are
+wired through ordinary evaluation. Permanent regression module now has ten
+tests, including private snapshot lifetime and concurrent/scoped-thread use.
+
+New minimal distinguishing input: SecGeoLookupDb with the supplied unmodified
+GeoIP2-City-Test.mmdb, followed by @geoLookup on REQUEST_HEADERS:X-Address.
+Header 200.249.12.31 produces BR/Recife and subsequent GEO:COUNTRY_CODE denial
+409 on native and current Rust. Baseline T-2778 rejects at configuration.
+Full input, six transaction outcomes, seven fields, versions/hashes, raw stderr,
+commands and positive/negative controls: verification/geo-configured/.
+Native legacy GeoIP and even ordinary text fallback can load while Rust
+rejects; these remain explicit backend/fallback gaps, not compatibility.
+Independent functional/safety confirmation and full acceptance job are HELD
+until attached results. Remaining scope from the extension README stays OPEN;
+author tests do not close this record.

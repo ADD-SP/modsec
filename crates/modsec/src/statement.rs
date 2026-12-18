@@ -227,7 +227,7 @@ peg::parser! {
             pcre_match_limit_keyword() / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
             "SecStatusEngine" / "SecWebAppId" / "SecUnicodeMapFile" / "SecAuditLog" /
-            "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
+            "SecGeoLookupDb" / "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
         rule pcre_match_limit_keyword() =
             ['S' | 's'] ['E' | 'e'] ['C' | 'c'] ['P' | 'p'] ['C' | 'c'] ['R' | 'r'] ['E' | 'e']
             ['M' | 'm'] ['A' | 'a'] ['T' | 't'] ['C' | 'c'] ['H' | 'h']
@@ -439,6 +439,7 @@ pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
         "SecDebugLogLevel",
         "SecDebugLog",
         "SecWebAppId",
+        "SecGeoLookupDb",
         "SecAuditLogStorageDir",
         "SecAuditLogFileMode",
         "SecAuditLogDirMode",

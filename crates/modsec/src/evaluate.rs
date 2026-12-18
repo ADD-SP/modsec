@@ -612,6 +612,7 @@ impl<'a> RuleDebugTrace<'a> {
             MethodOperator::Custom(_) => "custom".to_owned(),
             MethodOperator::UnconditionalMatch => "unconditional".to_owned(),
             MethodOperator::NoMatch => "no_match".to_owned(),
+            MethodOperator::GeoLookup => "geo_lookup".to_owned(),
             MethodOperator::Phrase(_) => "phrase".to_owned(),
             MethodOperator::ValidateByteRange(_) => "byte_range".to_owned(),
             MethodOperator::ValidateUrlEncoding => "url_encoding".to_owned(),
@@ -1434,6 +1435,7 @@ pub(super) fn request_headers(
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1543,6 +1545,7 @@ pub(super) fn request_headers(
                                     let matched = match operator {
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1633,6 +1636,7 @@ pub(super) fn request_headers(
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -1750,6 +1754,25 @@ pub(super) fn request_headers(
                                             bytes: std::borrow::Cow::Owned(bytes.to_vec()),
                                         }]
                                     })
+                            } else if selector.eq_ignore_ascii_case("GEO")
+                                || selector
+                                    .get(..4)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:"))
+                            {
+                                let member = selector.get(4..);
+                                Some(
+                                    state
+                                        .geo_values
+                                        .iter()
+                                        .filter(|(name, _)| {
+                                            member.is_none_or(|m| name.eq_ignore_ascii_case(m))
+                                        })
+                                        .map(|(_, value)| crate::variables::Value {
+                                            key: None,
+                                            bytes: std::borrow::Cow::Owned(value.clone()),
+                                        })
+                                        .collect(),
+                                )
                             } else if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") {
                                 Some(vec![crate::variables::Value {
                                     key: None,
@@ -2266,6 +2289,7 @@ pub(super) fn request_headers(
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
                                         }
@@ -3021,7 +3045,9 @@ pub(super) fn request_headers(
                             crate::operators::negate(any, *negated)
                         } else if matches!(
                             operator,
-                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                            MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                         ) && !has_candidate
                         {
                             false
@@ -3202,6 +3228,7 @@ pub(super) fn request_headers(
                                     )?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                                     MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::GeoLookup => state.lookup_geo(subject)?,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -3433,6 +3460,7 @@ pub(super) fn request_headers(
                                         crate::operators::unconditional_match()
                                     }
                                     MethodOperator::NoMatch => crate::operators::no_match(),
+                                    MethodOperator::GeoLookup => state.lookup_geo(subject)?,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -3548,7 +3576,9 @@ pub(super) fn request_headers(
                             has_candidate && has_nonmatching_candidate
                         } else if matches!(
                             operator,
-                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                            MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                         ) && !has_candidate
                         {
                             false
@@ -3932,6 +3962,7 @@ pub(super) fn request_headers(
                                     crate::operators::unconditional_match()
                                 }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
+                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -3957,7 +3988,9 @@ pub(super) fn request_headers(
                         };
                         let yes = if matches!(
                             operator,
-                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                            MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                         ) && value.is_none()
                         {
                             false
@@ -4009,6 +4042,7 @@ pub(super) fn request_headers(
                                     crate::operators::unconditional_match()
                                 }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
+                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),

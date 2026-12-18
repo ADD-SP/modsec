@@ -177,6 +177,8 @@ fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) ->
 }
 pub mod clock;
 pub mod concurrent_audit;
+mod geo;
+pub use geo::{GeoDatabase, GeoError};
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
@@ -335,8 +337,13 @@ pub struct LoadError {
     diagnostic_range: Option<Box<source_map::SourceRange>>,
     parse_cause: Option<statement::ParseError>,
     web_app_id_cause: Option<WebAppIdError>,
-    action_list_cause: Option<Box<action_list::ParseError>>,
-    rule_id_cause: Option<std::num::ParseIntError>,
+    detail_cause: Option<Box<LoadDetailCause>>,
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum LoadDetailCause {
+    RuleId(std::num::ParseIntError),
+    ActionList(action_list::ParseError),
+    Geo(GeoError),
 }
 /// Typed reason a `SecWebAppId` operand was rejected.
 ///
@@ -387,13 +394,12 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
-            action_list_cause: None,
-            rule_id_cause: None,
+            detail_cause: None,
         }
     }
     fn invalid_rule_id(line: usize, cause: std::num::ParseIntError) -> Self {
         let mut error = Self::new(line, "invalid id");
-        error.rule_id_cause = Some(cause);
+        error.detail_cause = Some(Box::new(LoadDetailCause::RuleId(cause)));
         error
     }
     fn action_list(line: usize, actions: &str, cause: action_list::ParseError) -> Self {
@@ -404,7 +410,7 @@ impl LoadError {
             let _ = write!(message, " for action `{action}`");
         }
         let mut error = Self::new(line, message);
-        error.action_list_cause = Some(Box::new(cause));
+        error.detail_cause = Some(Box::new(LoadDetailCause::ActionList(cause)));
         error
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -426,8 +432,7 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
-            action_list_cause: None,
-            rule_id_cause: None,
+            detail_cause: None,
         }
     }
     /// One-based source line associated with the error.
@@ -450,14 +455,20 @@ impl LoadError {
     /// The human-readable diagnostic remains `invalid id`; callers can
     /// inspect the integer error kind without parsing that message.
     pub fn rule_id_cause(&self) -> Option<&std::num::ParseIntError> {
-        self.rule_id_cause.as_ref()
+        match self.detail_cause.as_deref() {
+            Some(LoadDetailCause::RuleId(cause)) => Some(cause),
+            _ => None,
+        }
     }
     /// Underlying action-list syntax error, with a byte offset in the action payload.
     ///
     /// The offset is not a physical source column. The enclosing error retains
     /// its source line; explicit-source loading also retains the caller's label.
     pub fn action_list_cause(&self) -> Option<&action_list::ParseError> {
-        self.action_list_cause.as_deref()
+        match self.detail_cause.as_deref() {
+            Some(LoadDetailCause::ActionList(cause)) => Some(cause),
+            _ => None,
+        }
     }
     /// Typed reason when a `SecWebAppId` operand was rejected.
     pub fn web_app_id_cause(&self) -> Option<WebAppIdError> {
@@ -471,13 +482,12 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        self.rule_id_cause
-            .as_ref()
-            .map(|e| e as &(dyn Error + 'static))
-            .or_else(|| {
-                self.action_list_cause
-                    .as_deref()
-                    .map(|e| e as &(dyn Error + 'static))
+        self.detail_cause
+            .as_deref()
+            .map(|cause| match cause {
+                LoadDetailCause::RuleId(cause) => cause as &(dyn Error + 'static),
+                LoadDetailCause::Geo(cause) => cause as &(dyn Error + 'static),
+                LoadDetailCause::ActionList(cause) => cause as &(dyn Error + 'static),
             })
             .or_else(|| {
                 self.byte_range
@@ -565,6 +575,8 @@ fn declaration_parse_error(
 pub enum TransactionError {
     /// A configured diagnostic destination could not accept a lifecycle event.
     DebugLog(std::io::Error),
+    /// Configured local geolocation record decoding failed.
+    Geo(GeoError),
     /// The explicitly authorized configured audit writer failed.
     ConfiguredAudit(concurrent_audit::ConfiguredAuditError),
     /// A request body cannot be attached in the transaction's current lifecycle state.
@@ -627,6 +639,7 @@ impl Error for RequestBodyAttachError {}
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Geo(error) => error.fmt(f),
             Self::DebugLog(error) => write!(f, "debug log write failed: {error}"),
             Self::ConfiguredAudit(error) => error.fmt(f),
             Self::RequestBodyUnavailable(error) => error.fmt(f),
@@ -661,6 +674,7 @@ impl Error for TransactionError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::DebugLog(error) => Some(error),
+            Self::Geo(error) => Some(error),
             Self::ConfiguredAudit(error) => Some(error),
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
@@ -1183,6 +1197,8 @@ pub enum PhaseCallFailure {
     OperatorFailure,
     /// A native detection backend failed during evaluation.
     DetectorBackend,
+    /// A local geolocation database failed during evaluation.
+    Geo,
     Transformation,
     TransformationFailure,
     Variable,
@@ -1651,6 +1667,8 @@ enum MethodOperator {
     Custom(std::sync::Arc<dyn extension::Operator>),
     UnconditionalMatch,
     NoMatch,
+    /// Lookup in the optional immutable local geolocation database.
+    GeoLookup,
     String(StringOperator),
     Numeric(NumericOperator),
     Phrase(phrase::PhraseMatcher),
@@ -2134,6 +2152,7 @@ pub struct RuleSet {
     cookie_format: u64,
     web_app_id: String,
     unicode_map: Option<UnicodeMap>,
+    geo_database: Option<Arc<GeoDatabase>>,
 }
 
 /// Read-only metadata retained by the compiler for one ordinary statement.
@@ -2586,6 +2605,7 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
+        state.geo_database = self.geo_database.clone();
         let mut transaction = Transaction {
             ruleset: self,
             mode: self.mode,
@@ -3823,6 +3843,7 @@ impl Engine {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
         let source_map = source_map::SourceMap::new(source);
+        let mut geo_database = None;
         let mut statements = Vec::new();
         let mut message_origin_updates = Vec::new();
         let mut response_body_access = false;
@@ -3936,6 +3957,40 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecGeoLookupDb" => {
+                        let path = directive.body.trim();
+                        if path.is_empty()
+                            || path
+                                .bytes()
+                                .any(|b| b.is_ascii_whitespace() || b == b'"' || b == b'\'')
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "SecGeoLookupDb requires one unquoted path",
+                            ));
+                        }
+                        let path = std::path::Path::new(path);
+                        let resolved = if path.is_absolute() {
+                            path.to_owned()
+                        } else {
+                            source_path
+                                .as_deref()
+                                .and_then(std::path::Path::parent)
+                                .unwrap_or_else(|| std::path::Path::new("."))
+                                .join(path)
+                        };
+                        geo_database =
+                            Some(Arc::new(GeoDatabase::open(&resolved).map_err(|cause| {
+                                let mut error = LoadError::new(
+                                    line,
+                                    format!("{}: {cause}", resolved.display()),
+                                );
+                                error.kind = LoadErrorKind::Configuration;
+                                error.detail_cause = Some(Box::new(LoadDetailCause::Geo(cause)));
+                                error
+                            })?));
+                        continue;
+                    }
                     "SecUnicodeMapFile" => {
                         let mut fields = directive.body.split_ascii_whitespace();
                         let path = fields.next().filter(|s| !s.is_empty()).ok_or_else(|| {
@@ -5004,6 +5059,7 @@ impl Engine {
             cookie_format,
             web_app_id,
             unicode_map,
+            geo_database,
         })
     }
 
@@ -5717,6 +5773,14 @@ pub struct RequestHeaderMatchCandidate {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Read a transaction-local GEO field populated by successful lookup.
+    pub fn geo_value(&self, name: &str) -> Option<&[u8]> {
+        self.state
+            .geo_values
+            .get(&name.to_ascii_uppercase())
+            .map(Vec::as_slice)
+    }
+
     /// Read the values currently committed for one exact extension key.
     ///
     /// This is a host-only, read-only view of transaction-local custom-action
@@ -8588,6 +8652,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     TransactionError::Operator(_) => PhaseCallFailure::Operator,
                     TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
                     TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                    TransactionError::Geo(_) => PhaseCallFailure::Geo,
                     TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
                     TransactionError::TransformationFailure(_) => {
                         PhaseCallFailure::TransformationFailure
@@ -8878,6 +8943,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::Action(_) => PhaseCallFailure::Action,
                 TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
                 TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                TransactionError::Geo(_) => PhaseCallFailure::Geo,
                 TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
                 TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
                 TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
@@ -8925,6 +8991,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 TransactionError::Operator(_) => PhaseCallFailure::Operator,
                 TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
                 TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                TransactionError::Geo(_) => PhaseCallFailure::Geo,
                 TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
                 TransactionError::TransformationFailure(_) => {
                     PhaseCallFailure::TransformationFailure

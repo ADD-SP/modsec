@@ -611,6 +611,7 @@ pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
 fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     Some(match name.to_ascii_lowercase().as_str() {
         "@unconditionalmatch" => "@unconditionalMatch",
+        "@geolookup" => "@geoLookup",
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
@@ -2084,6 +2085,14 @@ pub(super) fn compile(
                 } else {
                     (name, parameter)
                 };
+                if name.eq_ignore_ascii_case("@geoLookup")
+                    && !parameter.trim_matches(' ').is_empty()
+                {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "@geoLookup with a nonempty tail is not implemented",
+                    ));
+                }
                 if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
                     return Err(LoadError::new(
                         line,
@@ -2121,6 +2130,7 @@ pub(super) fn compile(
                 let operator = match name {
                     "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
                     "@noMatch" => MethodOperator::NoMatch,
+                    "@geoLookup" => MethodOperator::GeoLookup,
                     "@pm" => MethodOperator::Phrase(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
@@ -2960,6 +2970,20 @@ pub(super) fn compile(
                         }
                     }
                     for target in &targets {
+                        if target.variable.eq_ignore_ascii_case("GEO")
+                            && (target.excluded
+                                || !target.selector.is_some_and(|name| {
+                                    !name.is_empty()
+                                        && name
+                                            .bytes()
+                                            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                                }))
+                        {
+                            return Err(LoadError::unsupported(
+                                line,
+                                "GEO currently requires an ordinary literal member",
+                            ));
+                        }
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "MATCHED_VARS" | "MATCHED_VARS_NAMES"
@@ -2992,6 +3016,7 @@ pub(super) fn compile(
                                 | MethodOperator::DetectXss
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::NoMatch
+                                | MethodOperator::GeoLookup
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
                                 | MethodOperator::Custom(_)
@@ -3046,8 +3071,9 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = (family == "GLOBAL"
-                            && target.selector.is_some_and(|name| !name.is_empty()))
+                        let supported = family == "GEO"
+                            || (family == "GLOBAL"
+                                && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
                                 !name.is_empty()
                                     && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
