@@ -131,3 +131,21 @@ At d0cd4a1d, job `job-0000000000004981` passed each separate step:
 Raw logs: artifact `d8385179-b181-4c66-88a8-e1063f1415f0`.
 These author checks do not replace exact-head independent reassessment or the
 pending integrated native differential retest. Both documented Gaps remain open.
+
+## Second baseline refresh
+
+Merged requested main `4e0e1dbd0e5932818f38956d6496db51ea15131a` cleanly
+as `1baa89d33d8d1cab8cfdc903c0ef221cf280c42e`; no additional production edits.
+At that revision, inherited Cargo configuration and locked dependencies:
+
+- Clean affected build (`cargo build -p modsec -p modsec-reference-regression-replay --locked`): PASS, clean=true container without preheat/shared sccache, exact binary source patch; log `7b61c2d8-b09f-44c1-8448-8d43681ebb59`.
+- Affected tests (`cargo test -p modsec --test target_update --test message_logging --test phase1 --test request_body_contracts --locked`): PASS; log `fc8af8b3-d4a5-4fb3-8ea1-f60769432fd6`.
+- Replay tests (`cargo test -p modsec-reference-regression-replay --locked`): PASS; log `39f13a1c-9aa8-43cf-9162-ef9e75649ff4`.
+- Integrated regressions (`cargo test --workspace --locked`, including §2.1): PASS; log `a4071e71-60e6-4a3a-a1fc-9bbdb7c723bf`.
+- Clippy (`cargo clippy -p modsec -p modsec-reference-regression-replay --all-targets --locked -- -D warnings`): PASS; log `3af60b78-4739-43de-bbc6-f15ffd3a2acc`.
+- Formatting (`cargo +nightly fmt --all -- --check`): PASS; empty log `671b34ee-8138-4c68-9ca6-e2270b9520e3`.
+
+Job `job-0000000000004986` records the final four checks separately. This
+follow-up only documents results; earlier paired/coverage claims retain their
+original revisions and limits. Both Gaps remain open; exact-head independent
+review and safety-impact reassessment are still required.

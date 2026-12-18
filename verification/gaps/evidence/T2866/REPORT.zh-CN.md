@@ -118,3 +118,20 @@ session 的 setvar。提交 `d0cd4a1dfe6ad270103085311b5825dc4a20d608`
 原始日志制品为 `d8385179-b181-4c66-88a8-e1063f1415f0`。
 上述作者检查不能替代当前完整提交的独立复审和待执行的主线原版差分复验；
 两项已登记 Gap 均保持开放。
+
+## 第二次基线更新
+
+已干净合入指定主线 `4e0e1dbd0e5932818f38956d6496db51ea15131a`，
+合并提交为 `1baa89d33d8d1cab8cfdc903c0ef221cf280c42e`；未额外修改生产代码。
+该版本保持继承的 Cargo 配置和锁定依赖：
+
+- 干净受影响构建（`cargo build -p modsec -p modsec-reference-regression-replay --locked`）：通过。clean=true 容器，无预热/共享 sccache，应用精确二进制源代码补丁；日志 `7b61c2d8-b09f-44c1-8448-8d43681ebb59`。
+- 受影响测试（`cargo test -p modsec --test target_update --test message_logging --test phase1 --test request_body_contracts --locked`）：通过；日志 `fc8af8b3-d4a5-4fb3-8ea1-f60769432fd6`。
+- Replay 测试（`cargo test -p modsec-reference-regression-replay --locked`）：通过；日志 `39f13a1c-9aa8-43cf-9162-ef9e75649ff4`。
+- 集成回归（`cargo test --workspace --locked`，含 §2.1）：通过；日志 `a4071e71-60e6-4a3a-a1fc-9bbdb7c723bf`。
+- Clippy（`cargo clippy -p modsec -p modsec-reference-regression-replay --all-targets --locked -- -D warnings`）：通过；日志 `3af60b78-4739-43de-bbc6-f15ffd3a2acc`。
+- 格式检查（`cargo +nightly fmt --all -- --check`）：通过；空日志 `671b34ee-8138-4c68-9ca6-e2270b9520e3`。
+
+任务 `job-0000000000004986` 分别记录后四项检查。本次跟进仅记录结果；
+此前对照和覆盖率结论仍限于原版本和原范围。两个 Gap 均保持开放，
+仍需精确 head 的独立审查和安全影响复核。
