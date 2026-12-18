@@ -69,16 +69,19 @@ sources and exact inputs. `evidence/native/`, `rust.raw`, and `compare.raw` pres
 fresh results. Reference stderr files are empty.
 
 Baseline `evidence/baseline/load.raw` records rejection of diagnostic count
-selectors on the assigned main. `full*.rules.conf` are the exact initial fixtures
-used then (before adding argument-count markers). `values*.rules.conf` remove
-only the two unsupported diagnostic count rules per phase to expose the separate
-value discrepancy; `values.raw` preserves all nine cases, failures and actual
-messages. The same public integration-test flow ran those fixtures, expecting
-45 messages rather than the current 50; assertion failure was intentional. To
-reproduce on the base, copy the current fixture/test sources into that checkout,
-substitute the retained baseline rules, and run the command above. Assertions
-about argument-count markers and total message count will additionally fail with
-those historical fixture versions; the raw value discrepancy is unchanged.
+selectors on the assigned main. `full*.rules.conf` retain the complete current
+fixture inputs. `values*.rules.conf` remove only the two unsupported diagnostic
+count rules per phase to expose the separate value discrepancy; `values.raw`
+preserves all nine cases, failures and actual messages. Both baseline runs used
+the exact current public integration test; failures are expected (exit 101).
+These were freshly repeated in the clean scratch container after restoring only
+three production source files from its assigned base HEAD. To reproduce on the
+base, copy the fixture directory and public integration-test module into that
+checkout and enroll the module in request_body_contracts.rs. Run once with the
+full rules, then substitute values.rules.conf and values-size.rules.conf as the
+respective rules.conf and size.rules.conf and repeat. The reduced run intentionally
+also fails the diagnostic count/total-message assertions, but executes all nine
+cases and preserves the empty-vs-zero discrepancy.
 Initial client compile corrections were adding the RuleMessage include and
 qualifying ModSecurityIntervention; they preceded all successful native runs.
 
@@ -95,5 +98,36 @@ form parser, state setter and affected source files contain no unsafe/FFI code.
 No affected §6.4 object was identified; independent review must confirm this
 inventory. The C++ client is reference-only, never linked into the engine.
 
-Applicable clean locked build, workspace tests (including §2.1), nightly fmt and
-affected all-target Clippy results will be appended after execution.
+## Applicable checks
+
+Source checkpoint `7523bf63143f19d77eeab56135b51d1770e237a8`, tree
+`5cc992182b4fdbdca005c91aa3da7ffa25dbdd2b`:
+
+- `cargo test --workspace --locked`: exit 0, 2,396 passed, 0 failed,
+  15 pre-existing ignored (**held/not run**, not counted as passes). This includes
+  `form_error_state::form_error_values_remain_unset_without_processor_assignment`
+  and `section_2_1_get_post_get_ruleset_is_transaction_local`, both confirmed run.
+- `cargo +nightly fmt --all -- --check`: exit 0.
+- `cargo clippy --locked -p modsec --all-targets -- -D warnings`: exit 0.
+- Job `job-0000000000004784`, locked normal inherited Cargo settings. Raw artifacts:
+  workspace `6186ba44-3f26-4504-a983-5596f3191228`, fmt
+  `abe16e2c-7bc6-40b4-b99c-13a0223877b3`, Clippy
+  `92d3b672-1735-44fe-83b9-0a72a9a434cb`.
+- `cargo build --workspace --locked`: exit 0 in a new `clean=true` container,
+  with no preheat/shared sccache. That container starts at the assigned base;
+  this task's newly generated source-only diff was applied with `git apply --index`
+  and `git write-tree` matched the exact source checkpoint tree above before
+  building. Raw artifact `066d1678-0d6d-414d-9e2a-1e720dac6839` (SHA-256
+  `7cd5d8545a816d4fd73d15ec5de04f1e6fd42154d8c46a39265fcf58b6f69653`).
+  No Cargo settings or flags were replaced. The scratch HEAD itself remained the
+  base; tree equality, not a synthetic commit SHA, binds the build to this task.
+- Local focused public test and comparison: exit 0; 438 messages exactly equal,
+  12 JSON diagnostic messages explicitly held/different. Comparison self-tests:
+  two passed (byte sensitivity and narrow hold selection).
+
+`native-dependencies.txt` records allowlisted native library SONAME dependencies
+and the library digest; these are available components, not claims to test them.
+No official component self-test suite was run in this bounded task (**held**).
+Subsequent evidence/comment-only changes do not alter the checked Rust behavior,
+public client sources or complete rule/body inputs. See PR for final exact head.
+
