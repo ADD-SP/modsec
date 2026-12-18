@@ -88,7 +88,9 @@ An empty selection still enters the condition; this event does not mean that a
 value predicate ran. One entry is emitted per condition, not per candidate.
 Supported targets are a single REQUEST_METHOD or REQUEST_URI, an elementary
 literal TX target without added targets, or a single whole-TX projection, on
-non-chain, non-multiMatch pass/SetVar rules. Other operator-entry diagnostics
+non-chain, non-multiMatch pass/SetVar/skipAfter rules. A reached skipAfter
+rule reports its actual entry and outcome; rules bypassed by the jump report
+neither. Marker labels are not retained, and no operator is replayed. Other operator-entry diagnostics
 remain omitted. The record carries phase/rule, operator kind, static target
 family, selection kind, configured operand byte length, literal/dynamic kind,
 and negation. No input, TX key/value, configured operand text, or expanded

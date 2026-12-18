@@ -633,7 +633,8 @@ impl<'a> RuleDebugTrace<'a> {
 
 pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
     // Native memory debug reports rule results even when an ordinary rule
-    // mutates a collection; actions are not a reason to hide its outcome.
+    // mutates a collection or schedules a marker jump. A deferred skipAfter
+    // affects following rules, not entry/outcome of this reached predicate.
     !rule.chain
         && !rule.continuation_member
         && !rule.multi_match
@@ -644,10 +645,12 @@ pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
                 | RuleCondition::Always
                 | RuleCondition::Marker { .. }
         )
-        && rule
-            .actions
-            .iter()
-            .all(|action| matches!(action, RuleAction::Pass | RuleAction::SetVar { .. }))
+        && rule.actions.iter().all(|action| {
+            matches!(
+                action,
+                RuleAction::Pass | RuleAction::SetVar { .. } | RuleAction::SkipAfter { .. }
+            )
+        })
 }
 
 /// Return the name/value pair exposed by the plural collection projection
