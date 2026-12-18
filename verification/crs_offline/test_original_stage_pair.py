@@ -1,6 +1,7 @@
 import hashlib
 import json
 import tempfile
+import subprocess
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -21,6 +22,62 @@ def stage(index, source_input, expectation=None, expectation_present=True):
 
 
 class OriginalStagePairTests(unittest.TestCase):
+    @unittest.skipUnless(Path("/opt/modsecurity-3.0.17").is_dir(),
+                         "requires pinned local ModSecurity 3.0.17")
+    def test_synthetic_receipt_dispatch_uses_real_rust_and_native_clients(self):
+        """Offline synthetic KAT: actual paired clients, controlled host response."""
+        repo = Path(__file__).resolve().parents[2]
+        rust = repo / "target/debug/modsec-explicit-execution"
+        stage_runner = repo / "target/debug/modsec-unit-replay"
+        self.assertTrue(rust.is_file())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = root / "fixture.yaml"
+            fixture.write_text("synthetic local KAT\n")
+            manifest = root / "inventory.json"
+            selected = {"identity": {"path": "fixture.yaml", "sha256":
+                        hashlib.sha256(fixture.read_bytes()).hexdigest(), "ordinal": 0},
+                        "test_id": "actual-clients-kat", "stages": [{
+                            "identity": {"path": "fixture.yaml", "sha256": "a" * 64,
+                                         "ordinal": 0, "stage_ordinal": 0},
+                            "input": {"method": "GET", "uri": "/known", "version": "HTTP/1.1",
+                                      "response_status": 200, "response_headers": [],
+                                      "response_body": ""},
+                            "expectation": {"log": {"no_expect_ids": [999]}},
+                            "expectation_present": True}]}
+            manifest.write_text("{}\n")
+            profile = root / "profile.conf"
+            profile.write_text("SecRuleEngine On\n")
+            receipt = root / "receipt.json"
+            receipt.write_text(json.dumps({"status": "materialized",
+                "effective_profile_path": str(profile.resolve()),
+                "effective_profile_sha256": hashlib.sha256(profile.read_bytes()).hexdigest(),
+                "tree_fingerprint": "b" * 64}))
+            native = root / "native"
+            compile_result = subprocess.run(
+                ["g++", "-std=c++17", str(repo / "verification/crs_offline/explicit_native.cpp"),
+                 "-o", str(native), *subprocess.check_output(
+                     ["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split()],
+                capture_output=True, text=True, check=False)
+            self.assertEqual(compile_result.returncode, 0, compile_result.stderr)
+            from types import SimpleNamespace as ResponseMaterialization
+            with (patch("original_stage_pair.read_inventory", return_value=({}, selected)),
+                  patch("original_stage_pair.materialize_response", return_value=ResponseMaterialization(
+                      status=200, headers=(), body=b"", source="synthetic-controlled-local-fixture",
+                      unsupported=(), errors=())),
+                  patch("original_stage_pair.inspect_source_provenance", return_value={
+                      "git_verified": True, "deterministic_tree_sha256": "c" * 64,
+                      "manifest_file_count": 1})):
+                result = run_stage_pair(manifest, root, "fixture.yaml", 0, rust, native,
+                                        root / "out", profile, stage_runner, receipt)
+            clients = result["pair_report"]["clients"]
+            self.assertEqual(clients["rust"]["dispatch"], "observed")
+            self.assertEqual(clients["native"]["dispatch"], "observed")
+            self.assertEqual(result["paired_actual_stage_count"], 1)
+            self.assertEqual(result["stage_count"], 1)
+            self.assertEqual(result["host_receipt"]["effective_profile_sha256"],
+                             hashlib.sha256(profile.read_bytes()).hexdigest())
+
     def test_receipt_bound_controlled_positive_dispatch_counts_only_dispatched_stage(self):
         """Controlled KAT: exercise run's dispatch/report path with transport doubles.
 
