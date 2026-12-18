@@ -120,17 +120,18 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
             continue
         if predicate.endswith("_ids") and isinstance(value, list) and value and state == "supported":
             actual = assessment.get("stored_log_ids", {}).get(stage_index)
-            if complete and isinstance(actual, list):
-                positive = predicate == "expect_ids"
-                matched = all(expected in actual for expected in value) if positive else not any(
-                    expected in actual for expected in value)
-                disposition = "passed" if matched else "failed"
-                reason = "matched complete original plural ID predicate"
-            else:
-                disposition = "incomplete" if not complete else "unsupported"
-                reason = "stage transcript is not complete" if not complete else "stored rule channel unavailable"
-            records.append({"stage_index": stage_index, "path": path, "element_index": None,
-                            "expected": value, "disposition": disposition, "reason": reason})
+            for ordinal, expected in enumerate(value):
+                if complete and isinstance(actual, list):
+                    positive = predicate == "expect_ids"
+                    matched = expected in actual
+                    passed = matched if positive else not matched
+                    disposition = "passed" if passed else "failed"
+                    reason = "matched complete original plural ID predicate" if matched else "ID absent from stage-local stored rule records"
+                else:
+                    disposition = "incomplete" if not complete else "unsupported"
+                    reason = "stage transcript is not complete" if not complete else "stored rule channel unavailable"
+                records.append({"stage_index": stage_index, "path": path, "element_index": ordinal,
+                                "expected": expected, "disposition": disposition, "reason": reason})
             continue
         for ordinal, expected in enumerate(values):
             if state == "invalid":
@@ -487,6 +488,7 @@ def encode_stage_records(rules: bytes, case: object) -> tuple[bytes, list[str]]:
 
 
 def main() -> None:
+    from adapter import parse_fixture
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fixture", type=Path)
     parser.add_argument("rules", type=Path)
