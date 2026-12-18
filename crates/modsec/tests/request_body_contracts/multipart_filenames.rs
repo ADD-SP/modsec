@@ -152,3 +152,14 @@ fn spaced_ordinary_filename_is_visible_through_public_transaction_api() {
         );
     }
 }
+
+#[test]
+fn ordinary_and_extended_filename_coexistence_preserves_existing_extended_behavior() {
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf-8''extended.txt; filename=\"leaf.txt\"\r\n\r\npayload\r\n--b--\r\n";
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule FILES:upload \"@streq leaf.txt\" \"id:304231,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+}
