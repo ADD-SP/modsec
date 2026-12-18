@@ -1,5 +1,4 @@
-use modsec::state::StateError;
-use modsec::{Engine, Outcome, Request, TransactionError};
+use modsec::{Engine, Outcome, Request};
 
 #[test]
 fn filename_and_basename_assignment_macros_feed_later_label_rules() {
@@ -45,7 +44,7 @@ fn empty_and_absent_basename_expand_empty_and_transactions_do_not_leak() {
 }
 
 #[test]
-fn invalid_path_macro_assignment_returns_typed_error_and_preserves_isolation() {
+fn unknown_path_macro_assignment_is_rejected_at_load_and_supported_names_remain_isolated() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecAction \"id:91305,phase:1,pass,nolog,setvar:TX.filename=%{REQUEST_FILENAME},setvar:TX.basename=%{REQUEST_BASENAME}\"\n",
@@ -54,25 +53,11 @@ fn invalid_path_macro_assignment_returns_typed_error_and_preserves_isolation() {
     assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(first.tx_get("basename").unwrap(), Some(b"apple".as_slice()));
 
-    let bad_rules = Engine.load(concat!(
+    let error = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecAction \"id:91306,phase:1,pass,nolog,setvar:TX.filename=%{REQUEST_FILENAME},setvar:TX.basename=%{REQUEST_BASENMAE}\"\n",
-    )).unwrap();
-    let mut failing = bad_rules.transaction(Request::with_uri(b"GET", b"/fruit/orange"));
-    assert!(matches!(
-        failing.process_request_headers(),
-        Err(TransactionError::State(StateError::InvalidMacro(name))) if name == "REQUEST_BASENMAE"
-    ));
-    // Earlier assignment is observable, while the failing assignment is not applied.
-    assert_eq!(
-        failing.tx_get("filename").unwrap(),
-        Some(b"/fruit/orange".as_slice())
-    );
-    assert_eq!(failing.tx_get("basename").unwrap(), None);
-    assert!(matches!(
-        failing.process_request_headers(),
-        Err(TransactionError::State(StateError::PreviousExecutionFailed))
-    ));
+    )).unwrap_err();
+    assert_eq!(error.line(), 2);
     let mut last = rules.transaction(Request::with_uri(b"GET", b"/fruit/pear"));
     assert_eq!(last.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(
