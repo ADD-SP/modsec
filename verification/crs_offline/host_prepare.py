@@ -94,6 +94,7 @@ def prepare(root):
         referenced = [name for name in referenced if name not in {'CRS_VERSION'}]
     missing_from_profile = (sorted(set(referenced) - set(env)) if referenced is not None else None)
     config_facts = {}
+    ordered_directives = []
     for rel in ('host/modsecurity/modsecurity.conf',
                 'host/modsecurity/modsecurity-override.conf',
                 'host/modsecurity/crs-setup.conf'):
@@ -104,6 +105,7 @@ def prepare(root):
                 stripped = line.strip()
                 if stripped and not stripped.startswith('#') and stripped.split(None, 1)[0].startswith('Sec'):
                     directives.append(stripped)
+                    ordered_directives.append({'source': rel, 'directive': stripped})
             config_facts[rel] = directives
     # Preserve facts separately from claims about the transformed runtime tree.
     values = {'environment.MODSEC_RULE_ENGINE': env.get('MODSEC_RULE_ENGINE'),
@@ -113,6 +115,13 @@ def prepare(root):
               'startup_environment_references': referenced,
               'startup_references_missing_from_profile': missing_from_profile,
               'source_configuration_directives': config_facts,
+              # The setup template includes the two base configuration files
+              # before CRS setup. Preserve their textual order rather than
+              # presenting a flattened list as a parser's effective state.
+              'source_configuration_directives_in_order': ordered_directives,
+              'source_sec_rule_engine_directives': [x for x in ordered_directives
+                  if x['directive'].startswith('SecRuleEngine ')],
+              'blocking_paranoia_is_a_crs_transaction_setting': env.get('BLOCKING_PARANOIA'),
               'engine_mode_is_not_derived_from_blocking_paranoia': True}
     if not setup_verified:
         unresolved.append({'field': 'setup.template_include_order', 'reason': 'setup.conf is missing or does not match SHA256SUMS; topology is not evidence-backed'})

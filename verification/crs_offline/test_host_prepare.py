@@ -15,6 +15,14 @@ class HostPrepareTests(unittest.TestCase):
         self.assertEqual(report['provable_values']['environment.MODSEC_RULE_ENGINE'],'DetectionOnly')
         self.assertEqual(report['provable_values']['environment.BLOCKING_PARANOIA'],4)
         self.assertTrue(report['provable_values']['engine_mode_is_not_derived_from_blocking_paranoia'])
+        facts = report['provable_values']
+        self.assertEqual(facts['source_sec_rule_engine_directives'], [
+            {'source': 'host/modsecurity/modsecurity.conf',
+             'directive': 'SecRuleEngine DetectionOnly'}])
+        self.assertEqual(facts['blocking_paranoia_is_a_crs_transaction_setting'], 4)
+        ordered = facts['source_configuration_directives_in_order']
+        self.assertLess(next(i for i, x in enumerate(ordered) if x['source'].endswith('modsecurity.conf')),
+                        next(i for i, x in enumerate(ordered) if x['source'].endswith('crs-setup.conf')))
         self.assertIn('host/entrypoint.d/95-configure-rules.sh', report['source_files'])
         self.assertIn('generated setup_conf_path contents',
                       [item['field'] for item in report['unresolved']])
