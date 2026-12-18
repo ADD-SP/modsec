@@ -18,7 +18,7 @@ No original source or expected value is changed here.
 | `operators/detectXSS.json` #0, #1, #2 | Same explicit security-language exclusion; no execution/pass claim. |
 | `operators/rx.json` #8, #11, #12 | Same explicit bounded-policy exclusion; no execution/pass claim. |
 | `operators/rxGlobal.json` #8, #11, #12 | Same explicit bounded-policy exclusion; no execution/pass claim. |
-| `operators/geoLookup.json` #1 | `public_adapter_capability_limitation`; native component observation is false, Rust does not execute because the original nonempty operand cannot be represented by its public adapter. No operand is discarded and no Rust result is inferred. |
+| `operators/geoLookup.json` #1 | Historical T-2844 evidence classified this as `public_adapter_capability_limitation`. A focused current paired execution now represents and forwards the original `TestCase` operand unchanged: native and Rust both initialize successfully and observe `false` (compatible; original assertion passes on both). See [`evidence/T2963/geoLookup-ordinal-1.json`](evidence/T2963/geoLookup-ordinal-1.json). This updates current component-observation availability only; it does not establish original UNIT registration or alter the historical T-2844 record. |
 | `operators/validateByteRange.json` #1, #2, #3 | `public_adapter_capability_limitation`; native initialization failure followed by observed evaluation is retained; Rust constructor rejects and has no post-error component. These are not Rust boolean results. |
 | `transformations/escapeSeqDecode.json` #5 | `reference_harness_indeterminate_conversion`; input and expected conversion are indeterminate due to the original `%3x` conversion of `\\xga`; neither side executes and no actual/comparison is inferred. |
 | `transformations/phpArgsNames.json` #2–#12 | `shared_reference_expectation_deviation`; both adapters execute unchanged factory fallback and preserve input; each original expected-output assertion fails on both. The failures are not passes and are not native/Rust disagreement. |
@@ -48,6 +48,19 @@ that the original UNIT executable ran all cases or that §5.2 is complete.
 
 ## Reproduction and known limits
 
+Reproduce the newly paired GeoLookup row only (not the upstream UNIT runner):
+
+```sh
+python3 verification/unit-inventory/reproduce_t2963_geolookup.py \
+  --native /tmp/t2963-native --rust target/debug/modsec-unit-replay \
+  --output /tmp/t2963-row.json
+```
+
+The command verifies the pinned local fixture digest and ordinal before dispatch.
+The native runner build command, exact observations, and tested SHA are recorded
+in [`evidence/T2963/geoLookup-ordinal-1.json`](evidence/T2963/geoLookup-ordinal-1.json).
+
+
 Reproduce fixed-SHA component observations and reconciliation with:
 
 ```sh
@@ -58,7 +71,8 @@ The runner is offline and retains unsupported, held, conversion-indeterminate,
 and failed assertion outcomes. `evidence/T2844/summary.json` and the detailed
 records in [`evidence/T2844/residuals.json`](evidence/T2844/residuals.json) provide counts and raw evidence.
 Actual original-runner receipts for the remaining 4323 positions are not
-available in this evidence set. The 12 excluded cases, 4 public adapter
-limitations, and 1 conversion defect are not represented as successful
-execution. No engine production change or dependency change is part of this
-work.
+available in this evidence set. The 12 excluded cases, three remaining
+`validateByteRange` post-initialization adapter limitations, and one conversion
+defect are not represented as successful execution. The focused GeoLookup
+result is not a full upstream runner rerun and does not establish registration.
+No engine production change or dependency change is part of this work.
