@@ -1,5 +1,8 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[path = "phase1/remote_user.rs"]
+mod remote_user;
+
 #[path = "load_selector_compat.rs"]
 mod load_selector_compat;
 

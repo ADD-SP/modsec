@@ -76,7 +76,8 @@ class StaticProfilePairTests(unittest.TestCase):
             rust_identity = {"path": fixture.name, "sha256": report["fixture_sha256"], "ordinal": 0}
 
             native_source = ROOT / "verification/crs_offline/native_runner.cpp"
-            flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split()
+            flags = (subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split() +
+                     subprocess.check_output(["pkg-config", "--libs", "openssl"], text=True).split())
             native = d / "native_runner"
             compiled = subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17",
                                        str(native_source), "-o", str(native), *flags],
@@ -85,11 +86,28 @@ class StaticProfilePairTests(unittest.TestCase):
             native_record = replay(fixture, d / "main.conf", native, "fruit", 0,
                                    root=d, file_profile_root=d / "main.conf")
             self.assertEqual(native_record["native_returncode"], 0, native_record)
+            native_assoc = native_record["native_transaction_association"]
+            self.assertEqual(native_assoc["status"], "observed")
+            self.assertTrue(all(row["transaction_association"]["profile_identity_status"] == "observed"
+                                for row in native_record["stage_observations"]))
             self.assertEqual(native_record["fixture_sha256"], report["fixture_sha256"])
             self.assertEqual(len(native_record["stage_observations"]), 2)
             native_rows = native_observations(native_record)
-            rust_rows = rust_observations(rust_identity, assessment)
-            report_pair = paired_report(inventory(d), native_rows, rust_rows)
+            # Bind from the exact stderr captured from this producer process;
+            # recomputing/constructing a receipt from the fixture would be circular.
+            rust_rows = rust_observations(rust_identity, assessment, report["stderr"])
+            inv = inventory(d)
+            # Declare native provenance from the runner's independently emitted
+            # receipt, not from the observation consumer or fixture metadata.
+            native_identity = native_record["stage_observations"][0]["transaction_association"]
+            for test in inv["files"][0]["tests"]:
+                for slot in test["stages"]:
+                    slot["load_identity"] = {"native": {
+                        "load_instance": native_identity["load_instance"],
+                        "profile_identity": native_identity["profile_identity"]},
+                        "rust": {"load_instance": (rust_rows[slot["ordinal"]].get("transaction_association") or {})["load_instance"],
+                                 "profile_identity": rust_rows[slot["ordinal"]]["transaction_association"]["profile_identity"]}}
+            report_pair = paired_report(inv, native_rows, rust_rows)
             self.assertEqual(len(report_pair["rows"]), 2)
             self.assertEqual([x["actual_ids_comparison"] for x in report_pair["rows"]], ["equal", "equal"],
                              (report_pair, native_record, assessment))
@@ -97,19 +115,29 @@ class StaticProfilePairTests(unittest.TestCase):
                              [[74601], [74602]])
             self.assertEqual([x["rust"][0]["actual_ordered_ids"] for x in report_pair["rows"]],
                              [[74601], [74602]])
+            self.assertEqual(paired_report(inv, native_rows,
+                             rust_observations(rust_identity, assessment))["rows"][0]
+                             ["actual_ids_comparison"], "unavailable")
+            # A missing producer receipt cannot establish profile association.
+            self.assertIsNone(rust_observations(rust_identity, assessment, b"")[0]
+                              ["transaction_association"])
+            corrupted = report["stderr"].replace('"load_instance_id":"0"',
+                                                   '"load_instance_id":"altered"', 1)
+            self.assertIsNone(rust_observations(rust_identity, assessment, corrupted)[0]
+                              ["transaction_association"])
             # Negative evidence controls: none may be mislabeled as verified.
-            absent = paired_report(inventory(d), [], rust_rows)
+            absent = paired_report(inv, [], rust_rows)
             self.assertEqual(absent["rows"][0]["actual_ids_comparison"], "unavailable")
             missing_native = dict(native_rows[0], status="missing")
-            missing = paired_report(inventory(d), [missing_native], rust_rows)
+            missing = paired_report(inv, [missing_native], rust_rows)
             self.assertEqual(missing["rows"][0]["native"][0]["observation_status"], "missing")
             self.assertEqual(missing["rows"][0]["actual_ids_comparison"], "unavailable")
             malformed = dict(native_rows[0], actual_ordered_ids=["74601"])
-            bad = paired_report(inventory(d), [malformed], rust_rows)
+            bad = paired_report(inv, [malformed], rust_rows)
             self.assertEqual(bad["rows"][0]["native"][0]["observation_status"], "stored_channel_malformed")
             self.assertEqual(bad["rows"][0]["native"][0]["assertions"], [])
             altered = dict(native_rows[0], sha256="altered-source-digest")
-            changed = paired_report(inventory(d), [altered], rust_rows)
+            changed = paired_report(inv, [altered], rust_rows)
             self.assertEqual(changed["rows"][0]["native"], [])
             self.assertEqual(changed["rows"][0]["actual_ids_comparison"], "unavailable")
             after = {name: hashlib.sha256((d / name).read_bytes()).hexdigest()
@@ -131,7 +159,8 @@ class StaticProfilePairTests(unittest.TestCase):
                 (d / name).write_bytes(data)
             fixture = d / "fruit.yaml"
             fixture.write_bytes(fixture_bytes)
-            flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split()
+            flags = (subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split() +
+                     subprocess.check_output(["pkg-config", "--libs", "openssl"], text=True).split())
             runner = d / "native_runner"
             compiled = real_run([os.environ.get("CXX", "c++"), "-std=c++17",
                                  str(ROOT / "verification/crs_offline/native_runner.cpp"),

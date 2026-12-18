@@ -16,6 +16,19 @@ class YamlSubsetError(ValueError):
     """Unsupported or malformed input, annotated with a source line."""
 
 
+class YamlInteger(int):
+    """Plain decimal integer retaining its original YAML token spelling."""
+
+    def __new__(cls, token: str):
+        value = super().__new__(cls, token)
+        value.yaml_token = token
+        return value
+
+
+class YamlPlainScalar(str):
+    """Unquoted non-numeric scalar, retaining its lexical provenance."""
+
+
 def loads(text: str) -> Any:
     # YAML flow collections may span physical lines. Fold their physical
     # line breaks to whitespace before the indentation parser sees them.
@@ -118,11 +131,11 @@ def loads(text: str) -> Any:
         if s in ("null", "Null", "NULL", "~"): return None
         if s.lower() == "true": return True
         if s.lower() == "false": return False
-        if re.fullmatch(r"[-+]?(?:0|[1-9][0-9]*)", s): return int(s)
+        if re.fullmatch(r"[-+]?(?:0|[1-9][0-9]*)", s): return YamlInteger(s)
         if re.fullmatch(r"[-+]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?", s): return float(s)
         if s.startswith(("&", "*", "|", ">")):
             raise YamlSubsetError(f"line {line}: anchors, aliases, and block indicators must be mapping values")
-        return s
+        return YamlPlainScalar(s)
 
     def split_flow(s: str, line: int) -> list[str]:
         pieces=[]; start=0; quote=None; depth=0; escaped=False

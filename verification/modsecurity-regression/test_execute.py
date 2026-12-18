@@ -1,4 +1,5 @@
 """Known-answer controls: expectations are independent of engine outcomes."""
+import os
 import copy
 import json
 from pathlib import Path
@@ -91,6 +92,11 @@ class PublicExecutionTests(unittest.TestCase):
         failing = self.run_case(fixture(expected={'http_code': 418}))
         self.assertEqual(failing['assertion'], 'failed')
         self.assertEqual(failing['checks']['http_code']['observed'], 200)
+
+    def test_relative_executable_is_resolved_before_upstream_child_cwd(self):
+        relative = Path(os.path.relpath(BINARY, Path.cwd()))
+        result = execute.replay(record(fixture()), relative)
+        self.assertEqual(result['assertion'], 'passed', result)
 
     def test_response_phase_rule_is_actually_executed(self):
         rules = ['SecRuleEngine On', 'SecRule REQUEST_METHOD "@streq GET" "id:71,phase:3,deny,status:418"']

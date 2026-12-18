@@ -380,6 +380,7 @@ fn validate_global_assignment_rhs(
                 "UNIQUE_ID",
                 "SESSIONID",
                 "WEBAPPID",
+                "USERID",
                 "HIGHEST_SEVERITY",
                 "INBOUND_DATA_ERROR",
                 "OUTBOUND_DATA_ERROR",
@@ -523,6 +524,7 @@ fn validate_retained_text(
                 "QUERY_STRING",
                 "REMOTE_ADDR",
                 "REMOTE_PORT",
+                "REMOTE_USER",
                 "SERVER_ADDR",
                 "SERVER_PORT",
                 "MATCHED_VAR",
@@ -544,6 +546,7 @@ fn validate_retained_text(
                 "UNIQUE_ID",
                 "MULTIPART_NAME",
                 "MULTIPART_STRICT_ERROR",
+                "MULTIPART_INVALID_QUOTING",
                 "MULTIPART_BOUNDARY_QUOTED",
                 "MULTIPART_BOUNDARY_WHITESPACE",
                 "MULTIPART_DATA_BEFORE",
@@ -559,6 +562,7 @@ fn validate_retained_text(
                 "MULTIPART_FILE_LIMIT_EXCEEDED",
                 "MULTIPART_UNMATCHED_BOUNDARY",
                 "SESSIONID",
+                "USERID",
             ]
             .iter()
             .any(|name| family.eq_ignore_ascii_case(name));
@@ -1133,6 +1137,7 @@ pub(super) fn compile(
                             | "UNIQUE_ID"
                             | "REMOTE_ADDR"
                             | "REMOTE_HOST"
+                            | "REMOTE_USER"
                             | "REMOTE_PORT"
                             | "SERVER_ADDR"
                             | "SERVER_PORT"
@@ -1165,6 +1170,7 @@ pub(super) fn compile(
                             | "ARGS_POST_COUNT"
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
+                            | "MULTIPART_INVALID_QUOTING"
                             | "MULTIPART_LF_LINE"
                             | "MULTIPART_CRLF_LF_LINES"
                             | "MULTIPART_BOUNDARY_QUOTED"
@@ -1983,6 +1989,14 @@ pub(super) fn compile(
                         }
                         compiled.push(RuleAction::SetResourceKey {
                             key: key.as_bytes().to_vec(),
+                        });
+                    } else if action == "setuid" {
+                        let id = argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if id.is_empty() {
+                            return Err(LoadError::new(line, "setuid requires a nonempty user id"));
+                        }
+                        compiled.push(RuleAction::SetUserId {
+                            id: id.as_bytes().to_vec(),
                         });
                     } else if action == "setsid" {
                         let id = argument.unwrap_or("").trim_matches(['\'', '"']);
@@ -3127,6 +3141,14 @@ pub(super) fn compile(
                         compiled_actions.push(RuleAction::SetResourceKey {
                             key: key.as_bytes().to_vec(),
                         });
+                    } else if action == "setuid" {
+                        let id = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if id.is_empty() {
+                            return Err(LoadError::new(line, "setuid requires a nonempty user id"));
+                        }
+                        compiled_actions.push(RuleAction::SetUserId {
+                            id: id.as_bytes().to_vec(),
+                        });
                     } else if action == "setsid" {
                         let id = value.unwrap_or("").trim_matches(['\'', '"']);
                         if id.is_empty() {
@@ -3382,13 +3404,24 @@ pub(super) fn compile(
                 {
                     return Err(LoadError::unsupported(line, "unsupported count target"));
                 } else if let Some(name) = ip_value {
-                    if name.is_empty()
-                        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                    {
-                        return Err(LoadError::new(line, "invalid IP selector"));
-                    }
+                    let selector =
+                        if name.starts_with('/') && name.ends_with('/') && name.len() >= 2 {
+                            Some(
+                                crate::regex::Regex::new(&name[1..name.len() - 1]).map_err(
+                                    |_| LoadError::new(line, "invalid IP selector regex"),
+                                )?,
+                            )
+                        } else {
+                            if name.is_empty()
+                                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            {
+                                return Err(LoadError::new(line, "invalid IP selector"));
+                            }
+                            None
+                        };
                     RuleCondition::IpValue {
                         name: name.to_owned(),
+                        selector,
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -3716,6 +3749,7 @@ pub(super) fn compile(
                                     | "UNIQUE_ID"
                                     | "REMOTE_ADDR"
                                     | "REMOTE_HOST"
+                                    | "REMOTE_USER"
                                     | "REMOTE_PORT"
                                     | "SERVER_ADDR"
                                     | "SERVER_PORT"
@@ -3757,6 +3791,7 @@ pub(super) fn compile(
                                     | "MULTIPART_FILENAME_CHARSET"
                                     | "MULTIPART_FILENAME_LANGUAGE"
                                     | "MULTIPART_STRICT_ERROR"
+                                    | "MULTIPART_INVALID_QUOTING"
                                     | "MULTIPART_LF_LINE"
                                     | "MULTIPART_CRLF_LF_LINES"
                                     | "MULTIPART_BOUNDARY_QUOTED"
