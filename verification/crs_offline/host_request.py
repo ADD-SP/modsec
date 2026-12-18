@@ -33,6 +33,10 @@ def map_request(source: Mapping[str, Any]) -> EffectiveRequest:
         raise ValueError("request input must be a mapping")
     def text(name: str, default: str) -> str:
         value = source.get(name, default)
+        # YAML null produces zero-valued Go scalar fields; go-ftw then applies
+        # the same defaults as for absent fields.
+        if value is None:
+            return default
         if not isinstance(value, str):
             raise ValueError(f"{name} must be text")
         return value

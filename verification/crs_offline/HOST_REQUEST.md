@@ -7,6 +7,11 @@ version `HTTP/1.1`, protocol `http`, destination `localhost`, port `80`, and
 empty headers/body. Destination metadata is data only; this code performs no
 name resolution or network operation.
 
+Absent and YAML-null scalar fields for method, URI, version, protocol and
+destination use those same pinned defaults. `present` still records a key
+whose input value was null, distinguishing source presence from an absent
+field. Other malformed non-text values remain rejected.
+
 Non-null `ordered_headers` preserves pair order and duplicates, including an
 explicit empty list. An absent or null value corresponds to Go's nil slice and
 falls back to `headers`; pinned go-ftw 2.3.0 sorts legacy map keys before
