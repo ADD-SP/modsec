@@ -100,7 +100,7 @@ class PublicPairTests(unittest.TestCase):
         self.assertEqual(r['comparison']['ordinary_retained_message_phase_ids_and_payloads'],'same',r)
         self.assertTrue(r['sides']['native']['actual']['messages'])
         self.assertIn('70656172',r['sides']['native']['actual']['messages'][0])
-        wrong=copy.deepcopy(r['sides']['rust']['actual']);wrong['messages']=[]
+        wrong=copy.deepcopy(r['sides']['rust']['actual']);wrong['messages']=[];wrong['message_classifications']=[]
         self.assertEqual(paired.comparison(r['sides']['native']['actual'],wrong)['ordinary_retained_message_phase_ids_and_payloads'],'different')
 
     def test_host_feedback_and_distinct_actual_public_api_limitation(self):

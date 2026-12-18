@@ -119,7 +119,7 @@ def native_observation(stdout):
                 result['messages'].append(':'.join(parts[:2] + parts[3:]))
         elif f[0] == 'runtime':
             result['runtime'] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
-        elif f[0] in ('debug', 'error'):
+        elif f[0] in ('debug', 'error', 'audit'):
             result[f[0]] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
         else:
             raise ValueError('native_unknown_frame')
@@ -133,7 +133,7 @@ def native_observation(stdout):
 
 
 # Keep the existing public test/import entry point.
-from observations import assertions
+from observations import assertions, compare_messages, decode_classifications
 
 
 def comparison(native, rust):
@@ -143,14 +143,11 @@ def comparison(native, rust):
         return {'coverage': 'incomplete_execution', 'outcome': 'held'}
     ns = [(s['stage'], s.get('status', 0), s.get('url', '')) for s in native['stages'][2:]]
     rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_hex', '')).decode('utf-8', 'surrogateescape')) for s in rust['stages']]
-    # The Rust retained-message API currently mixes disruptive records into its
-    # documented ordinary view. Do not turn that contract boundary into a false
-    # ordinary-message engine mismatch. Keep all raw records for investigation.
-    disruptive = any(m.split(':')[2] == '1' for m in native.get('all_retained_messages', []))
-    messages = 'held' if disruptive else 'same' if native['messages'] == rust['messages'] else 'different'
+    messages, mapping, classified = compare_messages(native, rust)
     return {'load_acceptance': 'same', 'phase_interventions': 'same' if ns == rs else 'different',
             'http_status': 'same' if native['http_code'] == rust['http_code'] else 'different',
-            'ordinary_retained_message_phase_ids_and_payloads': messages, 'ordinary_message_mapping': 'disruptive_record_classification_unavailable' if disruptive else 'public_ordinary_retained_projection',
+            'ordinary_retained_message_phase_ids_and_payloads': messages, 'ordinary_message_mapping': mapping,
+            'classified_retained_messages': classified,
             'native_phase_returns': [s['return'] for s in native['stages']],
             'rust_phase_returns': 'typed Outcome; no native integer equivalence assumed',
             'coverage': 'partial', 'uncompared': ['complete debug/error/audit semantics', 'captures and collections not exposed to later rules or host', 'severity/version/revision metadata and disruptive message records', 'connection/URI separate return values']}
@@ -174,7 +171,7 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
         return result
     result['actual'] = {'status': 'paired_partial'}
     result['execution'] = dict(frames=frames, rules_source=execute.bridge.engine_rule_source(case['rules']), prelude=execute.PRELUDE)
-    for side, command in [('native', [str(native_binary)]), ('rust', [str(rust_binary), '--regression-host-feedback'])]:
+    for side, command in [('native', [str(native_binary)]), ('rust', [str(rust_binary), '--regression-observation-contract'])]:
         entry = {'command': command}
         result['sides'][side] = entry
         try:
@@ -188,12 +185,13 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
                 lines = child.stdout.splitlines()
                 if len(lines) != 1:
                     raise ValueError('rust_response_cardinality')
-                status, observation, debug_hex, messages_hex = lines[0].split('\t')
+                status, observation, debug_hex, messages_hex, classes_hex = lines[0].split('\t')
                 parsers = dict(observed=execute.bridge.parse_observation, load_error=execute.bridge.parse_load_error, execution_error=execute.bridge.parse_stage_error)
                 if status not in parsers:
                     raise ValueError('rust_frame_error')
                 actual = parsers[status](observation)
                 actual.update(debug=bytes.fromhex(debug_hex).decode('utf-8', 'surrogateescape'), error=None, messages=bytes.fromhex(messages_hex).decode('utf-8', 'surrogateescape').splitlines())
+                actual['message_classifications'] = decode_classifications(classes_hex, len(actual['messages']))
                 if actual['kind'] in ('acceptance', 'rejection'):
                     actual['http_code'] = next((s['status'] for s in reversed(actual['stages']) if 'status' in s), 200)
             entry['actual'] = actual
@@ -249,7 +247,7 @@ def main():
             else:
                 record.update(assertion='held', held_reasons=['not_selected_offline_scope'])
                 results.append(record)
-    sources = [Path(__file__), Path(__file__).with_name('native.cpp'), Path(execute.__file__), Path(adapt.__file__), execute.SHARED / 'run_rust_batch.py', execute.SHARED / 'run_batch.py', execute.SHARED / 'rust-replay/src/main.rs', execute.matcher.PCRE_HELPER]
+    sources = [Path(__file__), Path(__file__).with_name('native.cpp'), Path(execute.__file__), Path(adapt.__file__), Path(__file__).with_name('observations.py'), execute.SHARED / 'run_rust_batch.py', execute.SHARED / 'run_batch.py', execute.SHARED / 'rust-replay/src/main.rs', execute.matcher.PCRE_HELPER]
     for source in sources:
         dest = args.output / 'sources' / source.relative_to(repo)
         dest.parent.mkdir(parents=True, exist_ok=True)
