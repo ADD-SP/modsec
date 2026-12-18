@@ -6,7 +6,8 @@
 - Original/minimized input: SecRuleEngine On; SecRequestBodyLimit 4;
   SecRequestBodyNoFilesLimit 64; omitted SecRequestBodyLimitAction; POST
   with six-byte body a=pear. Full reproducible matrix and raw results:
-  ../body-defaults/{native.cpp,native.raw,native.stderr,rust-after.raw,README.md}.
+  ../body-defaults/{native.cpp,native.raw,native.stderr,rust.rs,rust-before.raw,
+  rust-before.version,rust-fixed.raw,rust-fixed.version,rust-after.raw,README.md}.
 - Native v3.0.17: append succeeds without intervention; retained stream empty;
   phase returns 1 and INBOUND_DATA_ERROR rule runs.
 - Baseline Rust: omission resolves to Reject, phase returns

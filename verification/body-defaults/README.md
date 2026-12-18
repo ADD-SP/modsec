@@ -66,3 +66,29 @@ XML projection and other body processors remain gated off by the size error.
 Ordinary native wrappers' signatures/contracts/ownership and dependency versions
 are unchanged; dedicated independent Safety evidence is requested, not claimed
 by these functional tests. No public unsafe functions exist in the edited path.
+
+## Baseline and corrected public Rust replay
+
+`rust.rs` is a temporary public-API observation program, not a production tool or
+compatibility oracle. It repeats the three modes × three actions × two limits
+matrix, reports both phase results, BodyDecision and message count, and uses only
+`a=pear` plus the form content type. Its unconditional phase marker differs from
+the native flag rule deliberately: scalar projection is outside this correction.
+No assertion or observation equates complete-body attachment to native append.
+
+Replay in a disposable checkout at either SHA from `rust-before.version` or
+`rust-fixed.version` (the source program must be retained across checkout):
+```sh
+cp /path/to/retained/rust.rs crates/modsec/examples/body_defaults_probe.rs
+git rev-parse HEAD
+cargo run -p modsec --example body_defaults_probe --locked
+```
+Files `rust-before.{version,raw,stderr}` and `rust-fixed.{version,raw,stderr}`
+preserve exact revisions and unnormalized output. Both commands exited zero.
+The only changed observation among 18 inputs is On / omitted / total: baseline
+403 and zero phase messages becomes Continue and one message. Explicit values,
+DetectionOnly, Off and no-files observations are unchanged. This confirms the
+minimal original difference directly rather than inferring it from source.
+Existing Off total-retention and explicit append/phase differences remain open;
+this replay does not claim they are resolved. Raw regression output is separately
+retained in `rust-after.raw`.
