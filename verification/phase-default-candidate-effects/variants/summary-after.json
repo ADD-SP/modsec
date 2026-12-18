@@ -1,0 +1,56 @@
+{
+  "bare": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "body": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "get": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "header": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "identical": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "multimatch": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 120,
+    "difference_paths": [
+      "0",
+      "1",
+      "data",
+      "message",
+      "selected"
+    ]
+  },
+  "names": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  },
+  "pattern": {
+    "transactions": 3,
+    "successful_phase_returns": 12,
+    "differences": 0,
+    "difference_paths": []
+  }
+}

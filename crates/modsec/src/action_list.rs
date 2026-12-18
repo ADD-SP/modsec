@@ -38,7 +38,7 @@ peg::parser! {
         // prefix belongs to each escape token; macro expansion is a separate
         // token and cannot supply that prefix. Preserve all source bytes.
         rule equals_escape() = !"\\" [_] ("\\\\")* "\\="
-        rule assignment_macro() = "%{" (!("}" / "=") [_])* "}"
+        rule assignment_macro() = "%{" (!"}" [_])* "}"
         pub rule assignment_equals() = (assignment_macro() / equals_escape() / !("=" / "%{") [_])* ![_]
         // The same free-text tokens lex the destination before the operation.
         // In `name=\=fruit`, the first equals anchors an escape token and is
@@ -51,6 +51,14 @@ peg::parser! {
             assignment_target_token()*
             separator:position!() rest:$("=" [_]* / ![_])
             { if rest.is_empty() { None } else { Some(separator) } }
+        // The released scanner consumes `}%` together unless the percent
+        // starts the next macro. Only template bytes participate; substituted
+        // data must never be rescanned or stripped.
+        rule destination_macro() -> &'input str =
+            token:$(assignment_macro()) ("%" !"{")? { token }
+        pub rule destination_template() -> String =
+            tokens:(destination_macro() / token:$(!"%{" [_]) { token })* ![_]
+            { tokens.concat() }
         rule ws() = quiet!{[' ' | '\t' | '\r' | '\n']*}
         // Escape pairs must be recognized before ordinary characters; otherwise
         // the latter can consume the backslash and expose an escaped delimiter.
@@ -210,6 +218,12 @@ pub(crate) fn assignment_separator(value: &str) -> Result<Option<usize>, ParseEr
 
 /// A quoted bare target cannot close immediately after a macro in the native
 /// destination scanner: its closing quote is consumed as destination free text.
+pub(crate) fn assignment_destination_template(value: &str) -> Result<String, ParseError> {
+    actions::destination_template(value).map_err(|error| ParseError {
+        offset: error.location.offset,
+    })
+}
+
 pub(crate) fn assignment_target_ends_in_macro(value: &str) -> bool {
     actions::assignment_target_ends_in_macro(value).unwrap_or(false)
 }
@@ -603,5 +617,24 @@ mod assignment_destination_tests {
         assert!(assignment_target_ends_in_macro(r"TX.trace=\=%{TX.seed}"));
         assert!(!assignment_target_ends_in_macro(r"TX.trace=\=%{TX.seed}x}"));
         assert!(!assignment_target_ends_in_macro("TX.trace=lychee"));
+    }
+}
+
+#[cfg(test)]
+mod destination_template_tests {
+    #[test]
+    fn macro_close_percent_is_syntax_but_adjacent_macro_start_is_preserved() {
+        for (source, expected) in [
+            ("TX.pre%{TX.label}%", "TX.pre%{TX.label}"),
+            ("TX.pre%{TX.label}%tail", "TX.pre%{TX.label}tail"),
+            ("TX.%{TX.first}%{TX.second}", "TX.%{TX.first}%{TX.second}"),
+            ("TX.pre%fix%{TX.label}", "TX.pre%fix%{TX.label}"),
+        ] {
+            assert_eq!(
+                super::assignment_destination_template(source).unwrap(),
+                expected
+            );
+        }
+        assert!(super::assignment_destination_template("TX.%{unfinished").is_err());
     }
 }

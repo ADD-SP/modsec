@@ -143,6 +143,7 @@ impl Drop for RequestBodyAppend<'_, '_, '_> {
         };
         if let Some(body) = body {
             self.tx.request = self.tx.request.with_request_body(body);
+            self.tx.request_body_submitted = true;
         }
     }
 }
