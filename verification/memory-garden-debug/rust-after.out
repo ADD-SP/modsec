@@ -1,0 +1,18 @@
+running 2 tests
+test memory_garden::memory_garden_nolog_mutations_and_invalid_order_do_not_fabricate_results ... ok
+level=None method=GET results=[]
+level=None method=POST results=[]
+level=None method=GET results=[]
+level=Some(0) method=GET results=[]
+level=Some(0) method=POST results=[]
+level=Some(0) method=GET results=[]
+level=Some(4) method=GET results=[(4, "rule_evaluated:phase:1:rule:262201:matched:true"), (4, "rule_evaluated:phase:2:rule:262202:matched:true")]
+level=Some(4) method=POST results=[(4, "rule_evaluated:phase:1:rule:262201:matched:false"), (4, "rule_evaluated:phase:2:rule:262202:matched:false")]
+level=Some(4) method=GET results=[(4, "rule_evaluated:phase:1:rule:262201:matched:true"), (4, "rule_evaluated:phase:2:rule:262202:matched:true")]
+level=Some(9) method=GET results=[(4, "rule_evaluated:phase:1:rule:262201:matched:true"), (4, "rule_evaluated:phase:2:rule:262202:matched:true")]
+level=Some(9) method=POST results=[(4, "rule_evaluated:phase:1:rule:262201:matched:false"), (4, "rule_evaluated:phase:2:rule:262202:matched:false")]
+level=Some(9) method=GET results=[(4, "rule_evaluated:phase:1:rule:262201:matched:true"), (4, "rule_evaluated:phase:2:rule:262202:matched:true")]
+test memory_garden::memory_garden_setvar_and_readback_keep_rule_results_in_transaction_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 246 filtered out; finished in 0.00s
+
