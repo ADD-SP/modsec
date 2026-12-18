@@ -1167,6 +1167,11 @@ pub(super) fn compile(
                                     );
                                 }
                             }
+                            if let Some(compiled) = compiled_targets {
+                                compiled
+                                    .record_update_regex_exclusions(&targets)
+                                    .map_err(|error| LoadError::new(line, error.to_string()))?;
+                            }
                         }
                         _ => {
                             return Err(LoadError::new(
@@ -3947,9 +3952,13 @@ pub(super) fn compile(
                     compiled_targets,
                     ..
                 } => {
+                    if let Some(compiled) = compiled_targets {
+                        compiled
+                            .append_positioned(&addition, &[selectors.len()])
+                            .map_err(|error| LoadError::new(line, error.to_string()))?;
+                    }
                     updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
-                    *compiled_targets = None;
                 }
                 _ => {
                     return Err(LoadError::unsupported(

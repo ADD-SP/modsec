@@ -184,6 +184,9 @@ pub struct Compiled {
     rules: Vec<Rule>,
     /// Source-ordered target descriptors, including non-collection scalars.
     targets: Vec<TargetDescriptor>,
+    // Native load-time regex exceptions compare candidate keys without
+    // constraining their collection. Ordinary rule exclusions remain local.
+    update_regex_exclusions: Vec<NameMatch>,
 }
 #[derive(Debug, Clone)]
 pub struct TargetDescriptor {
@@ -202,6 +205,31 @@ impl Compiled {
         let appended = Self::new_positioned(source, positions)?;
         self.rules.extend(appended.rules);
         self.targets.extend(appended.targets);
+        Ok(())
+    }
+
+    /// Record load-time regex exclusions separately from ordinary family-local
+    /// exclusions. Native exception matching uses a caseless key expression
+    /// across collection families, including value/name projections.
+    pub(crate) fn record_update_regex_exclusions(
+        &mut self,
+        source: &str,
+    ) -> Result<(), SelectionError> {
+        for target in parse(source).map_err(SelectionError::Parse)? {
+            if target.excluded
+                && target.selector.is_some_and(|selector| {
+                    let selector = selector.trim_matches(['\'', '"']);
+                    selector.starts_with('/') && selector.ends_with('/')
+                })
+            {
+                self.update_regex_exclusions.push(NameMatch::compile(
+                    target.selector,
+                    true,
+                    false,
+                    true,
+                )?);
+            }
+        }
         Ok(())
     }
 
@@ -293,7 +321,11 @@ impl Compiled {
                 ),
             })
             .collect();
-        Ok(Self { rules, targets })
+        Ok(Self {
+            rules,
+            targets,
+            update_regex_exclusions: Vec::new(),
+        })
     }
 
     /// Target positions retained by compilation, including scalar targets.
@@ -424,6 +456,16 @@ impl Compiled {
             ),
         ] {
             for item in items {
+                let mut update_excluded = false;
+                for exclusion in &self.update_regex_exclusions {
+                    if exclusion.matches(item.name)? {
+                        update_excluded = true;
+                        break;
+                    }
+                }
+                if update_excluded {
+                    continue;
+                }
                 let mut included_at = None;
                 let mut excluded = false;
                 for rule in self

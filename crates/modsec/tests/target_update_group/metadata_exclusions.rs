@@ -134,3 +134,87 @@ fn metadata_exclusions_validate_unmatched_updates_and_reject_unimplemented_forms
         );
     }
 }
+
+#[test]
+fn byid_regex_exclusion_filters_other_collection_projections_but_ordinary_exclusion_does_not() {
+    for family in ["ARGS_NAMES", "ARGS_GET_NAMES", "REQUEST_HEADERS"] {
+        for target in ["!ARGS:/^app/", "!ARGS:/^APP/"] {
+            let config = format!(
+                "SecRuleEngine On\nSecRule {family} \"@streq apple\" \"id:281651,phase:1,pass,log,msg:orchard,setvar:TX.hit=red\"\nSecRuleUpdateTargetById 281651 \"{target}\"\n"
+            );
+            let rules = Engine.load(&config).unwrap();
+            let headers = [Header {
+                name: b"apple",
+                value: b"apple",
+            }];
+            let args = [Argument {
+                name: b"apple",
+                value: b"red",
+            }];
+            let mut tx = rules.transaction(
+                Request::new("GET")
+                    .with_headers(&headers)
+                    .with_argument_sources(Some(&args), Some(&[])),
+            );
+            tx.process_request_headers().unwrap();
+            assert!(tx.messages().is_empty(), "{config}");
+            assert!(tx.readback(b"TX:hit").unwrap().is_none());
+        }
+    }
+    // The global exception behavior belongs only to load-time directives.
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES|!ARGS:/^app/ \"@streq apple\" \"id:281652,phase:1,pass,log,msg:orchard\"\n").unwrap();
+    let args = [Argument {
+        name: b"apple",
+        value: b"red",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+}
+
+#[test]
+fn tag_additions_preserve_precompiled_ordinary_and_identity_exclusions() {
+    for original in [
+        "SecRule ARGS|!ARGS:apple \"@streq red\" \"id:281661,phase:1,pass,log,tag:orchard\"\n",
+        "SecRule ARGS \"@streq red\" \"id:281661,phase:1,pass,log,tag:orchard\"\nSecRuleUpdateTargetById 281661 \"!ARGS:/^app/\"\n",
+    ] {
+        let config = format!(
+            "SecRuleEngine On\n{original}SecRuleUpdateTargetByTag \"orchard\" \"ARGS:pear\"\n"
+        );
+        let rules = Engine.load(&config).unwrap();
+        let args = [
+            Argument {
+                name: b"apple",
+                value: b"red",
+            },
+            Argument {
+                name: b"pear",
+                value: b"green",
+            },
+        ];
+        let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().is_empty(), "{config}");
+    }
+}
+
+#[test]
+fn original_reg_reduction_byid_regex_exclusion_on_argument_names() {
+    let rules = Engine.load("SecRuleEngine On\nSecRuleUpdateTargetById 1 \"!ARGS:/xxx/\"\nSecRule ARGS_NAMES \"@contains yyy\" \"id:1,phase:2,deny,status:403\"\n").unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?xxxyyy=value"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert!(tx.messages().is_empty());
+    }
+    // Changing only the name leaves a real positive control.
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?plumyyy=value"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 1
+        }
+    );
+}
