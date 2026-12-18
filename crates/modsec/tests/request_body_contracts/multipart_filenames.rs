@@ -98,6 +98,21 @@ fn quoted_extended_filename_does_not_project_charset_or_language() {
 }
 
 #[test]
+fn malformed_extended_charset_token_does_not_project_charset_or_language() {
+    // Native's charset scanner only admits MIME charset token characters;
+    // the colon below terminates it before the required apostrophe.
+    let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf:8'en'quoted.txt\r\n\r\ndata\r\n--f--\r\n";
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_FILENAME_CHARSET:upload \"@rx .+\" \"id:304217,phase:2,deny,status:403\"\n",
+        "SecRule MULTIPART_FILENAME_LANGUAGE:upload \"@rx .+\" \"id:304218,phase:2,deny,status:404\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn extended_filename_percent_decodes_and_omits_absent_language() {
     let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf-8''hello%20x.txt\r\n\r\ndata\r\n--f--\r\n";
     let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule MULTIPART_FILENAME:upload \"@streq hello x.txt\" \"id:304220,phase:2,deny,status:403\"\n", "SecRule MULTIPART_FILENAME_LANGUAGE:upload \"@rx .*\" \"id:304221,phase:2,deny,status:404\"\n")).unwrap();
