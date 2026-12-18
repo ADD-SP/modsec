@@ -34,6 +34,10 @@ name = "request_body_append_probe"
 path = "../../verification/gaps/REQUEST-BODY-CHUNK-APPEND-001/t2885/rust-client.rs"
 
 [[example]]
+name = "crs_body_effects"
+path = "../../verification/crs-body-effects/rust.rs"
+
+[[example]]
 name = "legacy_body_submission"
 path = "../../verification/legacy-body-submission/client.rs"
 

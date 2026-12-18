@@ -1,0 +1,25 @@
+{
+  "id": "CRS-BODY-EFFECTS-2912",
+  "category": "investigation; bounded effective-profile evidence",
+  "status": "open; independent review pending",
+  "task": "T-2912",
+  "discovered_sha": "f103cfbaaf369ddd2b9cf0aa242451afa7e4e74c",
+  "scope": "Actual complete recommended + CRS profile response body access, limit, MIME and final-setting controls on ordinary local transactions",
+  "expected": "Effective settings affect actual submitted response inspection, not only parser acceptance",
+  "actual": "102 paired observations: effect table in report. Raw API differences remain visible in summary; no new production omission established.",
+  "report": "../crs-body-effects/README.md",
+  "evidence": "../crs-body-effects/evidence/summary.json",
+  "raw_artifact": "fd800d5b-6a5f-4294-9146-2bb735e493a4",
+  "job": "job-0000000000005044",
+  "reproduce": "See verification/crs-body-effects/README.md commands; exact profiles and TSV inputs in raw artifact",
+  "remaining": [
+    "Direct rule selector/readback existence vs absent/empty API contracts",
+    "Native host buffer vs Rust inspection-view retention contracts",
+    "Request body limits/actions; legacy request Reject explicitly excluded",
+    "Other MIME variants, mode interactions, streaming schedules",
+    "Full logs and disruptive rule effects",
+    "Full official suites and independent effective-profile verification"
+  ],
+  "independent_retest": "pending",
+  "closure": "Not closed; not a full compatibility or \u00a72.2 verdict."
+}
