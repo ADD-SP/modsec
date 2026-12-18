@@ -1853,6 +1853,7 @@ fn active_redirect_retains_expanded_message_before_returning_intervention() {
                 assert_eq!(m.tags, [format!("tag-{fruit}")]);
                 assert_eq!(m.revision.as_deref(), Some("7"));
                 assert_eq!(m.version.as_deref(), Some("fruit-v1"));
+                assert_eq!(m.severity, Some(modsec::Severity::Notice));
                 assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
                 assert_eq!(tx.retained_message_is_disruptive(1), None);
                 assert!(!tx.message_visibility().next().unwrap().1.server_log);
