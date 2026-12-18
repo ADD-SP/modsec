@@ -36,7 +36,7 @@ mod full_request_order;
 #[path = "request_body_contracts/multipart_file_sizes.rs"]
 mod multipart_file_sizes;
 
-#[path = "request_body_contracts/reject_submission.rs"]
-mod reject_submission;
 #[path = "request_body_contracts/form_error_state.rs"]
 mod form_error_state;
+#[path = "request_body_contracts/reject_submission.rs"]
+mod reject_submission;
