@@ -132,3 +132,38 @@ a7582e2703220a6447ff218e1d41573b7d78ae161b8839729bf37b5380b5d462.
 Raw build artifact: 3e3e6cfc-61b6-410d-86db-4fa319ccf5c0, SHA-256
 23acb09613d41f49fde4f486b3b5469ef8401fd857265574544b4f60dc1b0eaa.
 Subsequent report-only commits do not change checked production/dependencies.
+
+### Final affected checks
+
+Job `job-0000000000004851` tested production head
+`5860e59c94262ccb89fe4f8616523bc049a66131`, exit 0. Raw output is
+`checks.log` (artifact `0506cbbb-67bc-4730-9abe-dfc334c6e73b`, SHA-256
+`cdfc38fc8d28984494f94a87d01c8b2b70fdb5560b9db8a16018cc58f3f34ae8`).
+Commands executed sequentially with `set -eu`, inherited Cargo settings:
+
+```
+cargo test -p modsec --test request_count --locked
+cargo test -p modsec --lib bare_name_context_tests --locked
+cargo run -p modsec --example three_transactions --locked
+cargo +nightly fmt --all -- --check
+cargo clippy -p modsec --all-targets --locked -- -D warnings
+```
+
+Results: request_count 187 passed, 0 failed/ignored; private helper tests 2 passed,
+327 filtered, 0 failed/ignored. The §2.1 example reports GET Continue, POST Deny
+403 rule 1001, GET Continue. Nightly formatting and affected all-target Clippy
+passed separately. Cargo build-script provenance notices are present in raw output;
+no Rust/Clippy warning was suppressed. No workspace-wide run was duplicated.
+
+The same job copied the unchanged T2782 Rust client into an ephemeral example,
+built it with `cargo build -p modsec --example t2782_client --locked`, compiled
+`native.cpp` with `g++ -std=c++17` and `pkg-config --cflags --libs modsecurity`,
+and ran both documented Python replay programs. Their comparison.json files were
+byte-identical to committed `after/comparison.json` (500/500) and
+`original-after/comparison.json` (278/336). The 58 excluded observations remain
+OPEN; a successful replay is not a claim that those differences passed. Temporary
+example cleanup used an EXIT trap. No official sources or inputs were modified.
+
+This following report/log-only commit does not change the tested production or
+dependency tree. Independent review, Safety scope decisions and Gap closure remain
+external to these self-tests.
