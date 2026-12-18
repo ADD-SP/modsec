@@ -25,7 +25,8 @@ fn size_snapshots_counts_duplicates_and_isolation_follow_native_lifecycle() {
     }];
     // Expectations independently observed via native public API, not inferred
     // from the Rust implementation. Empty scalar is distinct from a zero file.
-    let cases: &[(&str, &[u8], u64, u64, &[u64])] = &[
+    type SizeCase<'a> = (&'a str, &'a [u8], u64, u64, &'a [u64]);
+    let cases: &[SizeCase<'_>] = &[
         (
             "single",
             b"sum=4;all=4;herb=4;seed=;missing=;file=leaf.txt;name=herb",
