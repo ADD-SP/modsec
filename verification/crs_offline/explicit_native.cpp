@@ -72,6 +72,30 @@ int main(int argc, char **argv) {
         const int loaded=rules.loadFromUri(argv[1]);
         std::cout << "LOAD\t" << loaded << "\t" << hex(rules.m_parserError.str()) << "\n";
         if (loaded<0) return 1;
+        // ConfigValue's unset zero is not an effective native default: preserve unset.
+        std::cout << "CONFIG\trule_engine_mode\t";
+        if (rules.m_secRuleEngine == modsecurity::RulesSetProperties::PropertyNotSetRuleEngine) std::cout << "unset";
+        else std::cout << static_cast<int>(rules.m_secRuleEngine); // Off=0, On=1, DetectionOnly=2.
+        std::cout << "\n";
+        auto access = [](const char *name, auto value) {
+            std::cout << "CONFIG\t" << name << "\t";
+            if (value == modsecurity::RulesSetProperties::PropertyNotSetConfigBoolean) std::cout << "unset";
+            else std::cout << (value == modsecurity::RulesSetProperties::TrueConfigBoolean);
+            std::cout << "\n";
+        };
+        access("request_body_access", rules.m_secRequestBodyAccess);
+        access("response_body_access", rules.m_secResponseBodyAccess);
+        auto config = [](const char *name, const auto &value) {
+            std::cout << "CONFIG\t" << name << "\t";
+            if (value.m_set) std::cout << value.m_value; else std::cout << "unset";
+            std::cout << "\n";
+        };
+        config("request_body_limit", rules.m_requestBodyLimit);
+        config("request_body_no_files_limit", rules.m_requestBodyNoFilesLimit);
+        config("response_body_limit", rules.m_responseBodyLimit);
+        config("json_depth_limit", rules.m_requestBodyJsonDepthLimit);
+        config("arguments_limit", rules.m_argumentsLimit);
+        config("pcre_match_limit", rules.m_pcreMatchLimit);
         for (uint32_t ordinal=0; ordinal<count; ++ordinal) {
             auto method=bytes(), uri=bytes(), protocol=bytes();
             auto remote=bytes(), remote_port=bytes(), server=bytes(), server_port=bytes();
@@ -98,6 +122,13 @@ int main(int argc, char **argv) {
             std::cout << "APPEND_RESPONSE_BODY\t" << ordinal << "\t" << tx.appendResponseBody(reinterpret_cast<const unsigned char *>(response_body.data()),response_body.size()) << "\n";
             phase(ordinal,tx,"RESPONSE_BODY",tx.processResponseBody());
             phase(ordinal,tx,"LOGGING",tx.processLogging());
+            for (const auto *name : {"crs_setup_version", "blocking_paranoia_level", "detection_paranoia_level",
+                    "inbound_anomaly_score_threshold", "outbound_anomaly_score_threshold",
+                    "sampling_percentage", "inbound_anomaly_score", "outbound_anomaly_score"}) {
+                auto value = tx.m_collections.m_tx_collection->resolveFirst(name);
+                std::cout << "TX_VALUE\t" << ordinal << "\t" << tx.m_id << "\t" << name << "\t"
+                          << (value ? hex(*value) : "-") << "\n";
+            }
             std::cout << "END\t" << ordinal << "\t" << tx.m_id << "\n";
         }
         if (std::cin.peek()!=EOF) throw std::runtime_error("trailing bytes");

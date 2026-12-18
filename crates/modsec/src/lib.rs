@@ -5733,6 +5733,9 @@ pub enum RuleMessageDecision {
     Ordinary,
     /// A match with an effective deny intervention.
     Deny,
+    /// A match with an effective redirect intervention. The retained record is
+    /// disruptive and is not delivered to the server-log callback.
+    Redirect,
     /// A redirect update marked the message disruptive before a later pass
     /// canceled the intervention. No status or redirect is requested. Native
     /// retains this message but does not deliver it to the server-log callback.
