@@ -109,3 +109,6 @@ mod skip_after_debug;
 mod multimatch_round_messages;
 #[path = "message_logging/terminal_percent.rs"]
 mod terminal_percent;
+
+#[path = "message_logging/detector_round_lifetimes.rs"]
+mod detector_round_lifetimes;
