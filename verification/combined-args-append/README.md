@@ -98,3 +98,22 @@ also covers that bare collection; all three bare none/literal/pattern controls
 are kept in the permanent matrix. Query phase-two pattern and body paths remain
 outside this phase-one repair. Missing-update native output starts with an
 empty line; the rejection check trims leading whitespace, not error content.
+
+Exact current-main reproduction was subsequently run in a default scratch
+container checked out at 4bff7b2dfb254bfbd2fd28c54f1949606c565c62, with only
+test/evidence files copied from this change (no production source differences).
+`cargo test -p modsec --test target_update combined_args_append_native_parity
+--locked` ran one test and failed. `OUT=/tmp/current-main
+WORK=/tmp/current-main-probe bash verification/combined-args-append/reproduce.sh`
+freshly rebuilt both public clients and ran all inputs and controls on that
+exact production baseline. Artifact 02570f4c-5675-4757-8d69-fb706f971cc8 retains
+raw outputs and commands. The minimal Rust output is
+`CALL|879201|Birch|ARGS:/^birch_/~bronze`; native is
+`CALL|879201|Birch|ARGS:birch_a~bronze`, with the same difference in readback.
+
+Fixed revision f1034ce5bde9614570e290ac20432518ddcf7e1b passed targeted tests,
+nightly formatting, affected all-targets locked Clippy and the locked workspace
+suite in job-0000000000004768 (raw artifact
+5136595c-2fed-4b72-bf83-2c21e44e4b9a). Clean-container locked production build
+passed (artifact 27e64c39-42da-47b9-b415-4d765de7e118). These are author checks;
+independent review/reproduction remain required.
