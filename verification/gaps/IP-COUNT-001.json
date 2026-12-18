@@ -11,18 +11,23 @@
     "distinct-key-and-readback"
   ],
   "expected": "Pristine native v3.0.17 accepts the three complete original inputs and evaluates &IP:member as a decimal presence count",
-  "actual": "Original Rust rejects with unsupported count target before evaluating; author repair loads and matches the three inputs in the bounded observed channels; native v3.0.17 accepts regex-keyed &IP selectors but the raw count observes zero for seeded matching keys (e.g. /^fruit/ with fruit and fruit2), while the pre-fix Rust implementation counted matching keys; after this fix regex-key counts resolve to zero.",
+  "actual": "Original Rust rejected with unsupported count target before evaluating. In later seeded public-API controls, pristine ModSecurity v3.0.17 and Rust agree on numeric predicate outcomes for exact &IP:fruit and the tested regex selectors /fruit/ and /FRUIT/: with IP.fruit=pear, @eq 0 yields no rule message and @eq 1 yields a rule message on both. Older paired reports asserted native zero for seeded regex counts, including /^fruit/ and /FRUIT/, but conflict with the more recent explicit same-phase @eq 1 controls; the numeric discrepancy is therefore unresolved and neither report is generalized. For positive regex controls, MATCHED_VAR_NAME differs observably: native logs IP:regex(fruit)=1 or IP:regex(FRUIT)=1, while Rust logs IP:/fruit/=1 or IP:/FRUIT/=1. The implementation selects live IP keys using the native-style composite-key regex; the broader selector, namespace, and metadata behavior is not established as fully compatible.",
   "root_cause": "IP absent from ordinary count compiler admission and persistent member resolver; regex IP targets use Ip_DictElementRegexp::evaluate -> resolveRegularExpression, but SecRule count evaluation uses the single-key count resolution path rather than enumerating regex-selected collection members.",
   "fix_sha": "65ec41188a406bd641f77e350255b55eb00fb486",
-  "author_verification": "Author paired public-API replay reran verification/ip-count/reproduce.py on refreshed baseline 20d30c0be138b6256d08f649ae542833fae7a238 against pristine /usr/local ModSecurity 3.0.17 and Rust regression replay. Original 15 bounded inputs completed without adapter faults; exact &IP:fruit and missing regex controls agree, while native regex-key selectors execute with zero matches and Rust before this patch differed. Added seeded /^fruit/, /^other$/, /^empty$/, missing regex and exact count controls; targeted IP count suite passes. Broad independent verification remains pending.",
-  "independent_reverification": "pending; prior 7446 evidence found native zero versus Rust matching counts for seeded regex keys; this fix has not yet received independent post-fix verification.",
+  "author_verification": "Historical author paired replay on refreshed baseline 20d30c0be138b6256d08f649ae542833fae7a238 covered 15 bounded inputs without adapter faults and reported zero native matches for its seeded regex controls; later independent exact-head paired controls reported positive native /fruit/ and /FRUIT/ outcomes in an explicit same-phase @eq 1 setup. These numerical observations conflict and are preserved for resolution. Authored regression suite includes seeded /^fruit/, /^other$/, /^empty$/, missing regex and exact count controls; broad independent verification remains pending.",
+  "independent_reverification": "pending. Independent latest exact-head public-API reports agree on the five tested numeric controls (exact positive, regex zero controls, and seeded /fruit/ and /FRUIT/ positive controls); earlier reports conflict on native seeded regex numeric outcomes and are retained as unresolved evidence. The latest positive regex controls expose MATCHED_VAR_NAME differences: native uses IP:regex(p), Rust uses IP:/p/. No claim is made for the complete regex matrix, alternate naming/setup, app-ID provenance, or all namespace cases.",
   "remaining": [
     "Count unions/exclusions, multiMatch and additional operator families remain outside this bounded repair",
     "No claim of complete debug/server/audit log equivalence, all persistent namespaces or cross-transaction native persistence",
     "Native unquoted dynamic count target in preserved control is rejected; arbitrary dynamic spellings not covered",
-    "Post-fix independent public-API replay of seeded regex-key cases remains pending; cross-transaction native persistence and broader regex boundaries remain outside this bounded evidence."
+    "Resolve conflicting native numeric observations across earlier and latest paired reports by exact same-input replay; determine whether setup/projection differences explain them. MATCHED_VAR_NAME differs on positive regex controls (native IP:regex(p), Rust IP:/p/) and remains unresolved. Cross-transaction native persistence and broader regex boundaries remain outside this bounded evidence."
   ],
   "evidence": [
+    {
+      "id": "af56d422-8573-44f8-b938-1bc87ec3c6d4",
+      "sha256": "1550c9c4e3608cd9b30d4becc7b76547cce0f6cccc81361985379ee0a57b3ac7",
+      "scope": "Independent exact-head paired public-API numeric controls; reports numeric agreement on seeded /fruit/ and /FRUIT/ positives and MATCHED_VAR_NAME discrepancy; conflicts with earlier observations"
+    },
     {
       "id": "a1b0ada6-be17-4996-9762-aac41d7ceb9a",
       "sha256": "863894a979be6ad63b82a030162c7f523c480df274f83820395ea7ac4a8b7b07",
