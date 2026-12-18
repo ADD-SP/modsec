@@ -110,8 +110,8 @@ Indirect project-owned unsafe objects affected: **none identified**; detector
 FFI (`detector::detect_sqli`, `detector::detect_xss`, native detector ABI) is not
 called by verification operators and its inputs/contracts are unchanged.
 
-External indirect FFI reachability: `Regex::new_verification` calls existing
-`Regex::new_verify_cc` -> `pcre2::bytes::RegexBuilder::{build,jit_if_available}`;
+External indirect FFI reachability: `Regex::{new_verification,new_verify_cc}` call
+`pcre2::bytes::RegexBuilder::{build,jit_if_available}`;
 `Regex::verification_capture` calls `capture_locations`, `captures_read_at` and
 `CaptureLocations::{get,len}`. Existing `Regex::{is_match_raw,captures,with_pattern}`
 route verification policy through these methods. External PCRE2 allocation,
@@ -124,12 +124,57 @@ substitute for them. Other operators' unchanged FFI paths are outside this slice
 
 ## Exclusions / remaining HELD scope
 
-- Native admits invalid regex `(` for all three operators; Rust rejects it with
-  a structured load error. This admission difference remains OPEN. Execution of
-  malformed native patterns was not attempted, and no outcome is invented.
+- Invalid-pattern admission repaired in the follow-up below. Execution of
+  malformed native patterns was not attempted; its compatibility remains HELD.
 - Native suffix searches with non-progressing lookbehind group offsets are
   outside this slice. Rust terminates on non-progress; compatibility is HELD.
 - Alternate PCRE1 profiles, regex resource-error parity, full logs/offset messages,
   all rule/action/chain/target combinations and independent comparison: HELD.
 - No claim of complete checksum-family or ModSecurity compatibility; no random
   count claimed. Coverage percentage and independent Safety evidence: HELD.
+
+## Review follow-up: malformed-pattern admission
+
+Code revision: `554305b906996bfeae460b543471973691c584d6`; previous head:
+`de8115bd27bc4104eed2cbba701d492625105977`. Reviewer finding 1 confirmed.
+Native SSN/CPF/SVNR constructors create Utils::Regex without validating compile
+success, unlike verifyCC::init. Therefore these three operators now retain a
+compiled expression **or its compilation error**, admitting malformed operands
+generally. No substitute pattern or special rule/input branch is used. Ordinary
+public Regex constructors, @rx and verifyCC still reject invalid compilation.
+All safe matching entry points propagate the retained structured error if this
+state is evaluated in Rust; this is a protective policy, NOT a measured native
+execution result or compatibility claim.
+
+Reproduction (local load only, no malformed native transaction):
+```sh
+g++ -std=c++17 verification/T2786/admission.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/T2786-admission
+/tmp/T2786-admission
+cargo test -p modsec --lib --test phase1 --locked --offline
+```
+Raw 35 rules/results: admission.cpp, admission.stdout, admission.stderr.
+Native v3.0.17 / PCRE2 10.46: exit 0. Four malformed patterns per operator
+(`(`, `[`, `(?`, `*`), valid literal, absent and whitespace operands.
+Native admits malformed patterns for the three new operators, rejects them for
+CC/rx, and rejects missing operands for all five. Initial client assertion
+incorrectly assumed rx admitted missing operands (exit 1); source review of raw
+results corrected only this local client assumption, not any official fixture.
+Permanent regression covers load acceptance, CC/rx rejection and Rust-only
+structured execution errors on ordinary, empty and one-byte subjects.
+Affected tests: 325 library +121 phase1 PASS; raw log is archived with the PR.
+Clean=true container: initial offline build could not resolve json-event-parser;
+copied only local Cargo registry package/index/source cache, not build artifacts,
+then `cargo build -p modsec --locked --offline` PASS on exact code revision.
+No network, preheat or shared sccache used in this clean build.
+
+§6.2: no dependency/lockfile delta. §6.4 incremental inventory: Regex inner state
+now retains Result; new private Regex::compiled reads/clones the safe dependency
+error; all existing regex matching entry points go through it. No project unsafe
+block/function/impl added or modified. Indirect external compile/JIT/error clone,
+matching, clone/share and destruction paths are affected; dedicated Safety must
+reassess their applicability at the published head. Project detector FFI remains
+uncalled by this family; no change to its safety contracts. Dedicated independent
+scope/results remain HELD, not replaced by these tests.
+Workspace tests, §2.1, nightly fmt and affected all-target Clippy on this new code:
+HELD until the follow-up job results. Native malformed execution, broad combinations
+and all other exclusions above remain HELD; gap remains OPEN/partial.

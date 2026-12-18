@@ -17,7 +17,7 @@
 及独立候选/校验策略。保留原版 SVNR 全八/全九的接受行为。
 证据、命令及限制见 `verification/T2786/`，永久回归在共享 phase1/verify_cc 模块及
 regex::tests::remaining_verification_checksums_and_byte_boundaries。
-原版接受错误正则 `(` 而 Rust 拒绝，继续 OPEN；原版错误正则执行、非前进捕获模式、
+错误模式准入已于 `554305b906996bfeae460b543471973691c584d6` 修复：三操作符保留编译错误而不拒绝加载；CC/rx 不变。根因是误用 CC 的编译检查策略。35 条原版加载证据及永久回归见 verification/T2786/admission.* 及 remaining_checksums_admit_invalid_patterns_without_substitution。独立确认、原版错误正则执行、非前进捕获模式、
 PCRE1、资源错误/日志对齐及独立确认均 HELD。本次仅部分实现，不关闭此项。
 
 否定捕获修复提交 `c5fedece583d375b8e41b1e7cbb9c443d1a7b369`：原版在否定

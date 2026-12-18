@@ -64,7 +64,7 @@ negated_checksums_publish --locked。
 
 直接新增或修改的项目 unsafe 对象：无。间接受影响的项目 unsafe 对象：未发现。
 检测器 detect_sqli/detect_xss 及本地 ABI 不在此调用路径，契约和输入不变。
-间接外部 FFI：new_verification → new_verify_cc → pcre2 RegexBuilder 构建/JIT；
+间接外部 FFI：new_verification / new_verify_cc → pcre2 RegexBuilder 构建/JIT；
 verification_capture → capture_locations、captures_read_at、CaptureLocations get/len。
 已有 is_match_raw、captures、with_pattern 路由此策略。PCRE2 分配、编译、匹配、
 偏移、共享/克隆/析构由未修改的依赖负责。改变的是安全调用模式，不是原始指针或
@@ -73,7 +73,34 @@ verification_capture → capture_locations、captures_read_at、CaptureLocations
 
 ## 未完成 / HELD
 
-原版接受三种操作符的错误正则 `(`，Rust 返回结构化加载错误，此差异继续 OPEN，
+错误正则准入差异已由下述增量修复；
 未执行原版错误模式，也不推测结果。捕获组回看偏移不前进时 Rust 终止循环，
 该类兼容性 HELD。PCRE1、正则资源错误、完整日志及偏移消息、全部规则动作链目标
 组合、独立对照、覆盖率及独立 Safety 均 HELD。不宣称完整兼容或任何随机数量。
+
+## 审查增量：错误模式准入
+
+代码提交 `554305b906996bfeae460b543471973691c584d6`，前一版本
+`de8115bd27bc4104eed2cbba701d492625105977`。确认审查问题 1：
+SSN/CPF/SVNR 构造器不检查 Utils::Regex 编译结果，verifyCC::init 则检查。
+现三操作符保留已编译模式或编译错误，一般性允许加载错误模式，不替换模式，
+不按规则编号或输入分支。公开 Regex 构造器、rx、CC 仍拒绝编译错误。
+Rust 求值会返回保留的结构化错误；这仅为保护策略，不代表原版执行结果或兼容。
+
+复现命令同英文版。admission.cpp/stdout/stderr 保存 35 条完整规则及结果，
+仅加载，不执行原版错误模式。原版 v3.0.17 / PCRE2 10.46 退出 0：
+三操作符接受四种错误模式，CC/rx 拒绝；五操作符均拒绝缺失参数。
+首次自建客户端错误地假设 rx 接受缺失参数，退出 1；依据原始实测仅修正
+客户端断言，没有改动官方夹具。永久回归同时检查加载结果及 Rust 对普通、
+空、单字节输入的结构化执行错误，不推测原版执行。
+受影响测试通过：325 库 +121 phase1。clean=true 容器首次离线缺少
+json-event-parser 缓存；仅复制本地 Cargo 包/索引/源码缓存（无编译产物），
+再以锁定离线构建通过，版本同上；没有网络、预热或共享 sccache。
+
+§6.2 无依赖/锁文件变化。§6.4 增量清单：Regex 内部改为 Result，
+新增私有 compiled 访问器读取/克隆安全依赖错误；所有既有匹配入口经该访问器。
+无项目 unsafe 对象新增或修改；间接外部编译/JIT/错误克隆、匹配、
+克隆/共享及析构调用路径受影响，须由专职 Safety 在发布版本重核。
+detector FFI 不由该家族调用，契约不变。独立 Safety 范围/结果仍 HELD。
+新代码的工作区测试、§2.1、nightly fmt、受影响全目标 Clippy 待后续任务结果，
+暂为 HELD；原版错误模式执行及其他既有排除范围继续 HELD，Gap 保持 OPEN/部分完成。
