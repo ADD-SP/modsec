@@ -88,3 +88,27 @@ correctness. Workspace-wide tests are not duplicated: only the affected binary,
 its existing stage tests, Python harness tests and ordinary three-transaction
 example are requested. Raw commands, tool versions, source identities, results,
 clean-build details and limitations accompany the evidence artifact/PR.
+
+## Synthetic transaction-path Safety reproduction
+
+`tests/stage_stream/rx_global.rs` adds two ordinary synthetic controls, separate
+from all official UNIT rows. Run:
+
+```sh
+cargo test --locked -p modsec-unit-replay --test stage_stream rx_global -- --nocapture
+```
+
+The log prints exact hex-framed requests and raw worker responses. The existing
+`--stage` worker calls public Engine/Transaction APIs: rule compilation reaches
+`Regex::new_with_match_limit`; evaluating `@rxGlobal (pear|plum)` reaches private
+`Regex::captures_global`. Downstream public rules assert all four TX capture
+slots for `/pear/plum`. Negative `/apple`, empty subject, and a repeated positive
+transaction check no-match, fresh state, and compiled-ruleset reuse. A separate
+malformed `(` pattern must return a load error without running the queued
+transaction. `LOAD ok 1` is the protocol success marker, not the rule count.
+
+This route is distinct from the component worker's `Regex::captures_iter` route.
+There are no engine/dependency/unsafe changes and no native comparison. These
+controls do not execute or reclassify any held original row or supplemental
+assertion. They supply a reproducible legitimate call path for independent
+Safety reassessment, not an implementer Safety approval.
