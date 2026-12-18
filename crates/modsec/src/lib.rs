@@ -11016,9 +11016,8 @@ mod secaction_numeric_framing_tests {
         // Keep the action-looking suffix on the same physical SecAction
         // source: framing must not turn an invalid metadata operand into a
         // valid rule by treating its suffix as a separate action.
-        let result = Engine.load(
-            "SecRuleEngine On\nSecAction \"id:265102,phase:1,pass,accuracy:mist,nolog\"\n",
-        );
+        let result = Engine
+            .load("SecRuleEngine On\nSecAction \"id:265102,phase:1,pass,accuracy:mist,nolog\"\n");
         assert!(result.is_err());
     }
 }
