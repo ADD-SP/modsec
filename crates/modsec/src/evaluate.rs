@@ -5216,12 +5216,7 @@ pub(super) fn request_headers(
                     if end > action_index {
                         let mut candidate_contexts: Vec<_> =
                             matched_values.iter().enumerate().collect();
-                        if !updated_argument_context_indices.is_empty() {
-                            candidate_contexts = updated_argument_context_indices
-                                .iter()
-                                .map(|index| (*index, &matched_values[*index]))
-                                .collect();
-                        } else if !tx_selector_effect_order.is_empty() {
+                        if !tx_selector_effect_order.is_empty() {
                             candidate_contexts = tx_selector_effect_order
                                 .iter()
                                 .map(|index| (*index, &matched_values[*index]))
@@ -5294,6 +5289,14 @@ pub(super) fn request_headers(
                             candidate_contexts = indices
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
+                                .collect();
+                        }
+                        if !updated_argument_context_indices.is_empty() {
+                            // Selector-local traversal is authoritative: regrouping the
+                            // whole suffix would discard appended literal lookup order.
+                            candidate_contexts = updated_argument_context_indices
+                                .iter()
+                                .map(|index| (*index, &matched_values[*index]))
                                 .collect();
                         }
                         for (candidate_index, context) in candidate_contexts {

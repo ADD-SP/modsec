@@ -274,3 +274,47 @@ fn appended_argument_values_preserve_spelling_traversal_and_multiplicity() {
         }
     }
 }
+
+#[test]
+fn appended_literal_traversal_is_not_overwritten_by_original_pattern_grouping() {
+    let root = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/appended-args-semantics/t2787-followup/"
+    );
+    for (config, uri, expected) in [
+        (
+            "reduced-identity-case-order",
+            "/grove?EXTRA=Fig&extra=Plum",
+            "/ARGS_GET:extra/ARGS_GET:EXTRA",
+        ),
+        (
+            "reduced-identity-id-spelling",
+            "/grove?EXTRA=Fig",
+            "/ARGS_GET:EXTRA",
+        ),
+        (
+            "reduced-value-append-overlap",
+            "/grove?bed_a=pear",
+            "/ARGS_GET:bed_a/ARGS_GET:bed_a",
+        ),
+        ("reduced-value-append-negative", "/grove?other=plain", ""),
+    ] {
+        let rules = Engine
+            .load(&std::fs::read_to_string(format!("{root}{config}.conf")).unwrap())
+            .unwrap();
+        for input in [uri, "/grove"] {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", input.as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.tx_get("trace").unwrap().unwrap_or_default(),
+                if input == uri {
+                    expected.as_bytes()
+                } else {
+                    b""
+                },
+                "{config}"
+            );
+        }
+    }
+}
