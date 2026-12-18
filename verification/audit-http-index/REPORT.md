@@ -125,3 +125,20 @@ response append API is implemented. Raw control/NUL HTTP fields, exotic auth
 layouts, interrupted/partial phase lifecycles and locale-specific month names
 are not claimed as verified parity. These are bounded ordinary complete-host
 transaction comparisons, not whole audit-storage gap closure.
+
+## Review baseline correction
+
+The original task started at `4b2983b6abd299c994b16e61fbe87220d420b42a`.
+While it was implemented, main advanced through `97abd4667b0c302b341439b8d8e7a1315b66a609`
+to `bf61480a6a58eea5d512fc8faf834f632f78112b`. A direct two-tree diff against
+the newer base included absent main changes as apparent reversions. The
+branch has now merged `bf61480a6a58eea5d512fc8faf834f632f78112b` without conflicts.
+All main PCRE admission/zero-limit handling, query candidate ordering, tests,
+and evidence are preserved. The actual diff against that main has only the
+13 HTTP audit index implementation/test/documentation/evidence paths. No
+regex, statement, evaluation or dependency files differ from that base.
+Trailing blanks after the diagnostic `LOAD 0` lines in the three native
+receipts were removed for whitespace hygiene; no HTTP row or record bytes
+were modified. These diagnostic-only trims are the sole receipt normalization
+added here. The §6.4 inventory is unchanged: no newly added, modified or
+indirectly affected unsafe/FFI object in this audit-only delta.

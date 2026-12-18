@@ -7,7 +7,7 @@ SecAuditLogParts AZ
 SecAuditLog /tmp/modsec-http-variants-9WrzPU/off/index
 SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/off/records
 SecResponseBodyAccess Off
-LOAD 0 
+LOAD 0
 APPEND 1
 INDEX - 192.0.2.9 - [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 4 - "-" off - /tmp/modsec-http-variants-9WrzPU/off/records/20261218/20261218-0848/20261218-084838-off 0 99.000000 md5:ecb283a603859294bf6f376c465d57ce
 CASE on CONFIG
@@ -18,7 +18,7 @@ SecAuditLogParts AZ
 SecAuditLog /tmp/modsec-http-variants-9WrzPU/on/index
 SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/on/records
 SecResponseBodyAccess On
-LOAD 0 
+LOAD 0
 APPEND 1
 INDEX - 192.0.2.9 - [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 4 - "-" on - /tmp/modsec-http-variants-9WrzPU/on/records/20261218/20261218-0848/20261218-084838-on 0 98.000000 md5:cb6f7f116953e82d4e2d255646ce6c1b
 CASE partial CONFIG
@@ -31,7 +31,7 @@ SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/partial/records
 SecResponseBodyAccess On
 SecResponseBodyLimit 2
 SecResponseBodyLimitAction ProcessPartial
-LOAD 0 
+LOAD 0
 APPEND 0
 INDEX - 192.0.2.9 - [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 2 - "-" partial - /tmp/modsec-http-variants-9WrzPU/partial/records/20261218/20261218-0848/20261218-084838-partial 0 103.000000 md5:3608f9f17770e4141e412c961d58352b
 CASE reject CONFIG
@@ -44,7 +44,7 @@ SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/reject/records
 SecResponseBodyAccess On
 SecResponseBodyLimit 2
 SecResponseBodyLimitAction Reject
-LOAD 0 
+LOAD 0
 APPEND 1
 INDEX - 192.0.2.9 - [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 0 - "-" reject - /tmp/modsec-http-variants-9WrzPU/reject/records/20261218/20261218-0848/20261218-084838-reject 0 102.000000 md5:082654add309d25fe6eb7f59e398b317
 CASE unselected CONFIG
@@ -55,7 +55,7 @@ SecAuditLogParts AZ
 SecAuditLog /tmp/modsec-http-variants-9WrzPU/unselected/index
 SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/unselected/records
 SecResponseBodyMimeType text/plain
-LOAD 0 
+LOAD 0
 APPEND 1
 INDEX - 192.0.2.9 - [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 0 - "-" unselected - /tmp/modsec-http-variants-9WrzPU/unselected/records/20261218/20261218-0848/20261218-084838-unselected 0 106.000000 md5:6e28275130a2115cf044a03c408dc940
 CASE cleared CONFIG
@@ -66,7 +66,7 @@ SecAuditLogParts AZ
 SecAuditLog /tmp/modsec-http-variants-9WrzPU/cleared/index
 SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/cleared/records
 SecResponseBodyMimeTypesClear
-LOAD 0 
+LOAD 0
 APPEND 1
 INDEX - 192.0.2.9 - [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 4 - "-" cleared - /tmp/modsec-http-variants-9WrzPU/cleared/records/20261218/20261218-0848/20261218-084838-cleared 0 103.000000 md5:645f74c3bcd549740647cf3c60014451
 CASE empty CONFIG
@@ -76,7 +76,7 @@ SecAuditLogType Concurrent
 SecAuditLogParts AZ
 SecAuditLog /tmp/modsec-http-variants-9WrzPU/empty/index
 SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/empty/records
-LOAD 0 
+LOAD 0
 APPEND 1
 INDEX - 192.0.2.9 - [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 4 - "-" empty - /tmp/modsec-http-variants-9WrzPU/empty/records/20261218/20261218-0848/20261218-084838-empty 0 101.000000 md5:981b33cb142f98362b9bdd88b7c66ec8
 CASE invalid CONFIG
@@ -86,7 +86,7 @@ SecAuditLogType Concurrent
 SecAuditLogParts AZ
 SecAuditLog /tmp/modsec-http-variants-9WrzPU/invalid/index
 SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/invalid/records
-LOAD 0 
+LOAD 0
 APPEND 1
 INDEX - 192.0.2.9 - [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 4 - "-" invalid - /tmp/modsec-http-variants-9WrzPU/invalid/records/20261218/20261218-0848/20261218-084838-invalid 0 103.000000 md5:8dc7de5bd2dd82bed1bcab822b27a386
 CASE lower CONFIG
@@ -96,7 +96,7 @@ SecAuditLogType Concurrent
 SecAuditLogParts AZ
 SecAuditLog /tmp/modsec-http-variants-9WrzPU/lower/index
 SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/lower/records
-LOAD 0 
+LOAD 0
 APPEND 1
 INDEX - 192.0.2.9 - [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 4 - "-" lower - /tmp/modsec-http-variants-9WrzPU/lower/records/20261218/20261218-0848/20261218-084838-lower 0 101.000000 md5:d2da4dd74ca4cda478ee3af19cdb57fb
 CASE nonutf8 CONFIG
@@ -106,6 +106,6 @@ SecAuditLogType Concurrent
 SecAuditLogParts AZ
 SecAuditLog /tmp/modsec-http-variants-9WrzPU/nonutf8/index
 SecAuditLogStorageDir /tmp/modsec-http-variants-9WrzPU/nonutf8/records
-LOAD 0 
+LOAD 0
 APPEND 1
 INDEX - 192.0.2.9 ÿ [18/Dec/2026:08:48:38 +0545] "PUT /variants HTTP/1.0" 209 4 - "-" nonutf8 - /tmp/modsec-http-variants-9WrzPU/nonutf8/records/20261218/20261218-0848/20261218-084838-nonutf8 0 103.000000 md5:4b3e29031c07c8763421b890e14e34ac
