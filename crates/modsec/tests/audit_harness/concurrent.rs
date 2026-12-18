@@ -772,3 +772,25 @@ fn configured_runtime_ordinary_punctuation_id_and_existing_permissions_are_retai
         );
     }
 }
+
+#[test]
+fn configured_runtime_storage_only_writes_records_without_an_index() {
+    let scratch = Scratch::new();
+    let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n").unwrap().with_configured_audit(&scratch.0).unwrap();
+    assert!(rules.audit_destination().is_none());
+    let mut tx = rules.transaction(configured_request(b"pear"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let dirs = std::fs::read_dir(scratch.0.join("records")).unwrap();
+    let mut files = Vec::new();
+    for day in dirs {
+        for minute in std::fs::read_dir(day.unwrap().path()).unwrap() {
+            for record in std::fs::read_dir(minute.unwrap().path()).unwrap() {
+                files.push(record.unwrap().path());
+            }
+        }
+    }
+    assert_eq!(files.len(), 1);
+    assert!(std::fs::read_to_string(&files[0]).unwrap().contains("pear"));
+    assert_eq!(std::fs::read_dir(&scratch.0).unwrap().count(), 1);
+}

@@ -27,6 +27,9 @@ def inspect_case(name, block):
     if name == b"off":
         require(not files and not modes, "Off must not initialize writer")
         return []
+    if name == b"storage-only":
+        require(len(files) == 2 and all(key.startswith(b"records/") for key in files), "storage-only must retain two records and no indexes")
+        return sorted((b"", normalized(value)) for value in files.values())
     require(index_name in files, "missing initialized index")
     if name == b"secondary":
         require(files.get(b"index.log") == b"", "primary should remain empty with secondary configured")
@@ -60,7 +63,7 @@ def inspect_case(name, block):
 
 def inspect(data):
     cases = re.findall(rb"^CASE ([^\n]+)\n(.*?)^END_CASE\n", data, re.M | re.S)
-    require([name for name, _ in cases] == [b"plain", b"repeat", b"reopen", b"secondary", b"secondary-only", b"modes", b"off", b"relevant"], "incomplete case manifest")
+    require([name for name, _ in cases] == [b"plain", b"repeat", b"reopen", b"secondary", b"secondary-only", b"storage-only", b"modes", b"off", b"relevant"], "incomplete case manifest")
     return {name: inspect_case(name, block) for name, block in cases}
 
 
@@ -86,5 +89,5 @@ if __name__ == "__main__":
     self_test(native)
     left, right = inspect(native), inspect(rust)
     require(left == right, "ordinary native/Rust semantic observations differ")
-    print("PASS: 8 ordinary cases; 12 indexed transactions; matched normalized AZ/HTTP facts, append/reopen, secondary routing, Off/RelevantOnly and modes")
+    print("PASS: 9 ordinary cases; 14 stored transactions (12 indexed); matched normalized AZ/HTTP facts, append/reopen, secondary routing, Off/RelevantOnly and modes")
     print("PASS: normalization known-answer and 3 broken-receipt controls")

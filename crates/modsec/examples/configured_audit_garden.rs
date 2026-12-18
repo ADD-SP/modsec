@@ -21,6 +21,7 @@ fn run(parent: &std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
         "reopen",
         "secondary",
         "secondary-only",
+        "storage-only",
         "modes",
         "off",
         "relevant",
@@ -36,7 +37,7 @@ fn run(parent: &std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
             "SecRuleEngine On\nSecAuditEngine {engine}\nSecAuditLogType Concurrent\nSecAuditLogParts AZ\nSecAuditLogStorageDir {}/records\n",
             root.display()
         );
-        if name != "secondary-only" {
+        if name != "secondary-only" && name != "storage-only" {
             config += &format!("SecAuditLog {}/index.log\n", root.display());
         }
         if matches!(name, "secondary" | "secondary-only") {

@@ -76,7 +76,7 @@ fn new_file(path: &Path) -> io::Result<File> {
 }
 #[derive(Debug)]
 struct Index {
-    file: File,
+    file: Option<File>,
     failed: bool,
 }
 
@@ -125,7 +125,7 @@ impl ConcurrentAuditStore {
             file_mode: 0o600,
             _primary_index: None,
             index: Mutex::new(Index {
-                file,
+                file: Some(file),
                 failed: false,
             }),
         })
@@ -302,7 +302,9 @@ impl AuditSink for ConcurrentAuditSink<'_> {
         } else {
             format!("{}\t{relative}\t{}\tmd5:{digest}\n", self.id, record.len()).into_bytes()
         };
-        if let Err(e) = index.file.write_all(&row).and_then(|()| index.file.flush()) {
+        if let Some(file) = &mut index.file
+            && let Err(e) = file.write_all(&row).and_then(|()| file.flush())
+        {
             index.failed = true;
             return Err(failure("write index (record retained)", e));
         }
@@ -326,7 +328,7 @@ mod tests {
         };
         let store = ConcurrentAuditStore::create(&root, destination.clone()).unwrap();
         // Controlled local failure: only this test's freshly created index is opened.
-        store.index.lock().unwrap().file = File::open(root.join("index.tsv")).unwrap();
+        store.index.lock().unwrap().file = Some(File::open(root.join("index.tsv")).unwrap());
         let mut sink = store.sink("apple", "20261218-120000").unwrap();
         assert!(matches!(
             sink.write_record(&destination, b"garden"),
@@ -453,7 +455,7 @@ impl Transaction<'_, '_> {
 /// Failure to authorize or automatically persist configured audit output.
 #[derive(Debug)]
 pub enum ConfiguredAuditError {
-    /// Configuration is missing required concurrent paths, or requests an unsupported route.
+    /// Configuration is missing a storage path, or requests an unsupported route.
     Configuration,
     /// A prior logging call failed after delivery was attempted; automatic retries are disabled.
     PreviousFailure,
@@ -477,9 +479,9 @@ impl std::fmt::Display for ConfiguredAuditError {
                 f.write_str("configured audit delivery previously failed; retry disabled")
             }
             Self::Identity(error) => error.fmt(f),
-            Self::Configuration => f.write_str(
-                "configured audit requires concurrent Native format and both index/storage paths",
-            ),
+            Self::Configuration => {
+                f.write_str("configured audit requires concurrent Native format and a storage path")
+            }
             Self::OutsideRoot => {
                 f.write_str("configured audit path is outside the authorized private parent")
             }
@@ -573,9 +575,31 @@ impl crate::RuleSet {
     /// Index parents must exist. The host owns eventual cleanup. No hooks run.
     ///
     /// Native-format Concurrent output is supported; unsupported serializers fail
-    /// at logging rather than silently discarding output. Supply complete connection and request protocol facts. Omitted identities
-    /// are generated once at transaction creation (explicit host identities win). Ordinary serializer limits still apply.
+    /// at logging rather than silently discarding output. Supply complete connection
+    /// and request protocol facts. Omitted identities are generated once at transaction
+    /// creation (explicit host identities win). Ordinary serializer limits still apply.
     /// Initialization failures can leave already created files/directories behind.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+    /// # let parent = std::env::temp_dir().join(format!("modsec-configured-doc-{}-{}",
+    /// #     std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_nanos()));
+    /// # let mut builder = std::fs::DirBuilder::new();
+    /// # #[cfg(unix)] { use std::os::unix::fs::DirBuilderExt; builder.mode(0o700); }
+    /// # builder.create(&parent)?;
+    /// let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n")?
+    ///     .with_configured_audit(&parent)?;
+    /// let request = Request::with_uri(b"GET", b"/garden").with_protocol(b"HTTP/1.1")
+    ///     .with_remote_addr(b"192.0.2.1").with_remote_port(b"1234")
+    ///     .with_server_addr(b"192.0.2.2").with_server_port(b"80");
+    /// let mut tx = rules.transaction(request);
+    /// tx.process_request_headers()?;
+    /// tx.process_logging()?; // persists the record and HTTP index automatically
+    /// assert!(!std::fs::read(parent.join("index.log"))?.is_empty());
+    /// # drop(tx); drop(rules); std::fs::remove_dir_all(parent)?;
+    /// # Ok(()) }
+    /// ```
     pub fn with_configured_audit(
         mut self,
         parent: impl AsRef<Path>,
@@ -583,10 +607,11 @@ impl crate::RuleSet {
         if self.audit_engine == crate::AuditEngineMode::Off {
             return Ok(self);
         }
-        let destination = self
-            .audit_destination
-            .clone()
-            .ok_or(ConfiguredAuditError::Configuration)?;
+        let destination = self.audit_destination.clone().unwrap_or(AuditDestination {
+            log_type: self.audit_log_type,
+            format: self.audit_log_format,
+            path: String::new(),
+        });
         if destination.log_type != AuditLogType::Concurrent
             || destination.format != crate::AuditLogFormat::Native
         {
@@ -603,7 +628,11 @@ impl crate::RuleSet {
         }
         // Validate every path before any writer is opened.
         let root = authorized_path(&parent, storage)?;
-        let primary = authorized_path(&parent, &destination.path)?;
+        let primary = if destination.path.is_empty() {
+            None
+        } else {
+            Some(authorized_path(&parent, &destination.path)?)
+        };
         let secondary = self
             .audit_secondary_path
             .as_deref()
@@ -611,13 +640,19 @@ impl crate::RuleSet {
             .transpose()?;
         // Native initializes both indexes, but routes rows only to the secondary
         // when both were configured. Index mode comes from fopen, not FileMode.
-        let primary_file = append_file(&primary, 0o666)
-            .map_err(|error| configured_io("open configured index", error))?;
+        let primary_file = primary
+            .map(|path| {
+                append_file(&path, 0o666)
+                    .map_err(|error| configured_io("open configured index", error))
+            })
+            .transpose()?;
         let (file, primary_file) = if let Some(path) = secondary {
             (
-                append_file(&path, 0o666)
-                    .map_err(|error| configured_io("open configured secondary index", error))?,
-                Some(primary_file),
+                Some(
+                    append_file(&path, 0o666)
+                        .map_err(|error| configured_io("open configured secondary index", error))?,
+                ),
+                primary_file,
             )
         } else {
             (primary_file, None)
@@ -746,7 +781,7 @@ mod configured_tests {
         let rules = scratch.rules("");
         let store = rules.configured_audit.as_ref().unwrap();
         // Controlled local index failure, retaining only test-owned fixture data.
-        store.index.lock().unwrap().file = File::open(scratch.0.join("index.log")).unwrap();
+        store.index.lock().unwrap().file = Some(File::open(scratch.0.join("index.log")).unwrap());
         let mut tx = rules.transaction(request());
         tx.process_request_headers().unwrap();
         assert!(matches!(

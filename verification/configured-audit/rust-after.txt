@@ -4,34 +4,34 @@ SecRuleEngine On
 SecAuditEngine On
 SecAuditLogType Concurrent
 SecAuditLogParts AZ
-SecAuditLogStorageDir /tmp/modsec-configured-garden-5654/plain/records
-SecAuditLog /tmp/modsec-configured-garden-5654/plain/index.log
+SecAuditLogStorageDir /tmp/modsec-configured-garden-9720/plain/records
+SecAuditLog /tmp/modsec-configured-garden-9720/plain/index.log
 
 LOAD accepted
 TX apple headers=Continue logging=Continue
 TX pear headers=Continue logging=Continue
 MODE index.log 666
 FILE index.log
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-5654/plain/records/20261218/20261218-0348/20261218-034831-apple 0 97.000000 md5:94328f839233d29fefb2da916e1c0364
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-garden-5654/plain/records/20261218/20261218-0348/20261218-034831-pear 0 96.000000 md5:9e1675abfa89b3761f9b497d00866473
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-9720/plain/records/20261218/20261218-0352/20261218-035246-apple 0 97.000000 md5:f27aeeae6f21e27ee61db5fc387f7ea8
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-garden-9720/plain/records/20261218/20261218-0352/20261218-035246-pear 0 96.000000 md5:2effee3feb6a60537a70c104c122dad4
 END_FILE
 MODE records 750
 MODE records/20261218 750
-MODE records/20261218/20261218-0348 750
-MODE records/20261218/20261218-0348/20261218-034831-apple 640
-FILE records/20261218/20261218-0348/20261218-034831-apple
----audit1---A--
-[18/Dec/2026:03:48:31 +0000] apple 192.0.2.1 1234 192.0.2.2 80
-
----audit1---Z--
-
-END_FILE
-MODE records/20261218/20261218-0348/20261218-034831-pear 640
-FILE records/20261218/20261218-0348/20261218-034831-pear
+MODE records/20261218/20261218-0352 750
+MODE records/20261218/20261218-0352/20261218-035246-pear 640
+FILE records/20261218/20261218-0352/20261218-035246-pear
 ---audit2---A--
-[18/Dec/2026:03:48:31 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+[18/Dec/2026:03:52:46 +0000] pear 192.0.2.1 1234 192.0.2.2 80
 
 ---audit2---Z--
+
+END_FILE
+MODE records/20261218/20261218-0352/20261218-035246-apple 640
+FILE records/20261218/20261218-0352/20261218-035246-apple
+---audit1---A--
+[18/Dec/2026:03:52:46 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---audit1---Z--
 
 END_FILE
 END_CASE
@@ -41,29 +41,29 @@ SecRuleEngine On
 SecAuditEngine On
 SecAuditLogType Concurrent
 SecAuditLogParts AZ
-SecAuditLogStorageDir /tmp/modsec-configured-garden-5654/repeat/records
-SecAuditLog /tmp/modsec-configured-garden-5654/repeat/index.log
+SecAuditLogStorageDir /tmp/modsec-configured-garden-9720/repeat/records
+SecAuditLog /tmp/modsec-configured-garden-9720/repeat/index.log
 
 LOAD accepted
 TX apple headers=Continue logging=Continue
 TX apple headers=Continue logging=Continue
 MODE index.log 666
 FILE index.log
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-5654/repeat/records/20261218/20261218-0348/20261218-034831-apple 0 97.000000 md5:ce0865da4020cf5cb3ab6cd1697de818
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-5654/repeat/records/20261218/20261218-0348/20261218-034831-apple 0 97.000000 md5:f24bc3bbf73c13a86872793635d8dbc7
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-9720/repeat/records/20261218/20261218-0352/20261218-035246-apple 0 97.000000 md5:7f9bb1abc6586a6dd369e9244a3445bb
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-9720/repeat/records/20261218/20261218-0352/20261218-035246-apple 0 97.000000 md5:5870770f5b9745ffa4d5cd509fb3c64c
 END_FILE
 MODE records 750
 MODE records/20261218 750
-MODE records/20261218/20261218-0348 750
-MODE records/20261218/20261218-0348/20261218-034831-apple 640
-FILE records/20261218/20261218-0348/20261218-034831-apple
+MODE records/20261218/20261218-0352 750
+MODE records/20261218/20261218-0352/20261218-035246-apple 640
+FILE records/20261218/20261218-0352/20261218-035246-apple
 ---audit3---A--
-[18/Dec/2026:03:48:31 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+[18/Dec/2026:03:52:46 +0000] apple 192.0.2.1 1234 192.0.2.2 80
 
 ---audit3---Z--
 
 ---audit4---A--
-[18/Dec/2026:03:48:31 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+[18/Dec/2026:03:52:46 +0000] apple 192.0.2.1 1234 192.0.2.2 80
 
 ---audit4---Z--
 
@@ -75,8 +75,8 @@ SecRuleEngine On
 SecAuditEngine On
 SecAuditLogType Concurrent
 SecAuditLogParts AZ
-SecAuditLogStorageDir /tmp/modsec-configured-garden-5654/reopen/records
-SecAuditLog /tmp/modsec-configured-garden-5654/reopen/index.log
+SecAuditLogStorageDir /tmp/modsec-configured-garden-9720/reopen/records
+SecAuditLog /tmp/modsec-configured-garden-9720/reopen/index.log
 
 LOAD accepted
 TX apple headers=Continue logging=Continue
@@ -84,21 +84,21 @@ LOAD accepted
 TX apple headers=Continue logging=Continue
 MODE index.log 666
 FILE index.log
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-5654/reopen/records/20261218/20261218-0348/20261218-034831-apple 0 97.000000 md5:8abe077e7bf232da5ceb49282d6c8009
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-5654/reopen/records/20261218/20261218-0348/20261218-034831-apple 0 97.000000 md5:0bb3daf6ae68e0c25f422ed305d07daa
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-9720/reopen/records/20261218/20261218-0352/20261218-035246-apple 0 97.000000 md5:c3323c0ba616c4486591ee6a6a0d14f1
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-9720/reopen/records/20261218/20261218-0352/20261218-035246-apple 0 97.000000 md5:ee3d3761c63dacf83021c170a1659400
 END_FILE
 MODE records 750
 MODE records/20261218 750
-MODE records/20261218/20261218-0348 750
-MODE records/20261218/20261218-0348/20261218-034831-apple 640
-FILE records/20261218/20261218-0348/20261218-034831-apple
+MODE records/20261218/20261218-0352 750
+MODE records/20261218/20261218-0352/20261218-035246-apple 640
+FILE records/20261218/20261218-0352/20261218-035246-apple
 ---audit5---A--
-[18/Dec/2026:03:48:31 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+[18/Dec/2026:03:52:46 +0000] apple 192.0.2.1 1234 192.0.2.2 80
 
 ---audit5---Z--
 
 ---audit6---A--
-[18/Dec/2026:03:48:31 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+[18/Dec/2026:03:52:46 +0000] apple 192.0.2.1 1234 192.0.2.2 80
 
 ---audit6---Z--
 
@@ -110,38 +110,38 @@ SecRuleEngine On
 SecAuditEngine On
 SecAuditLogType Concurrent
 SecAuditLogParts AZ
-SecAuditLogStorageDir /tmp/modsec-configured-garden-5654/secondary/records
-SecAuditLog /tmp/modsec-configured-garden-5654/secondary/index.log
-SecAuditLog2 /tmp/modsec-configured-garden-5654/secondary/secondary.log
+SecAuditLogStorageDir /tmp/modsec-configured-garden-9720/secondary/records
+SecAuditLog /tmp/modsec-configured-garden-9720/secondary/index.log
+SecAuditLog2 /tmp/modsec-configured-garden-9720/secondary/secondary.log
 
 LOAD accepted
 TX apple headers=Continue logging=Continue
 TX pear headers=Continue logging=Continue
 MODE secondary.log 666
 FILE secondary.log
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-5654/secondary/records/20261218/20261218-0348/20261218-034831-apple 0 97.000000 md5:80ad452c32957ec5fcc492a4785b29af
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-garden-5654/secondary/records/20261218/20261218-0348/20261218-034831-pear 0 96.000000 md5:8784d71205312d5fd22a7b5bf78ad9b7
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-9720/secondary/records/20261218/20261218-0352/20261218-035246-apple 0 97.000000 md5:158f825c99b19a0cd0e7867935583ea7
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-garden-9720/secondary/records/20261218/20261218-0352/20261218-035246-pear 0 96.000000 md5:f5301f3624e905f5fc8a98029eb66366
 END_FILE
 MODE index.log 666
 FILE index.log
 END_FILE
 MODE records 750
 MODE records/20261218 750
-MODE records/20261218/20261218-0348 750
-MODE records/20261218/20261218-0348/20261218-034831-apple 640
-FILE records/20261218/20261218-0348/20261218-034831-apple
----audit7---A--
-[18/Dec/2026:03:48:31 +0000] apple 192.0.2.1 1234 192.0.2.2 80
-
----audit7---Z--
-
-END_FILE
-MODE records/20261218/20261218-0348/20261218-034831-pear 640
-FILE records/20261218/20261218-0348/20261218-034831-pear
+MODE records/20261218/20261218-0352 750
+MODE records/20261218/20261218-0352/20261218-035246-pear 640
+FILE records/20261218/20261218-0352/20261218-035246-pear
 ---audit8---A--
-[18/Dec/2026:03:48:31 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+[18/Dec/2026:03:52:46 +0000] pear 192.0.2.1 1234 192.0.2.2 80
 
 ---audit8---Z--
+
+END_FILE
+MODE records/20261218/20261218-0352/20261218-035246-apple 640
+FILE records/20261218/20261218-0352/20261218-035246-apple
+---audit7---A--
+[18/Dec/2026:03:52:46 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---audit7---Z--
 
 END_FILE
 END_CASE
@@ -151,34 +151,65 @@ SecRuleEngine On
 SecAuditEngine On
 SecAuditLogType Concurrent
 SecAuditLogParts AZ
-SecAuditLogStorageDir /tmp/modsec-configured-garden-5654/secondary-only/records
-SecAuditLog2 /tmp/modsec-configured-garden-5654/secondary-only/secondary.log
+SecAuditLogStorageDir /tmp/modsec-configured-garden-9720/secondary-only/records
+SecAuditLog2 /tmp/modsec-configured-garden-9720/secondary-only/secondary.log
 
 LOAD accepted
 TX apple headers=Continue logging=Continue
 TX pear headers=Continue logging=Continue
 MODE secondary.log 666
 FILE secondary.log
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-5654/secondary-only/records/20261218/20261218-0348/20261218-034831-apple 0 97.000000 md5:79373d1b5c3511d6acaa08a763bdbab8
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-garden-5654/secondary-only/records/20261218/20261218-0348/20261218-034831-pear 0 96.000000 md5:cb4b77e56aaa97f6ff31b8d673da8d3b
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-9720/secondary-only/records/20261218/20261218-0352/20261218-035246-apple 0 97.000000 md5:1cb88e2b5e0b546bc6b1447e2d9fc3b4
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-garden-9720/secondary-only/records/20261218/20261218-0352/20261218-035246-pear 0 96.000000 md5:64b8ea51ca7e348764884d2ed698c648
 END_FILE
 MODE records 750
 MODE records/20261218 750
-MODE records/20261218/20261218-0348 750
-MODE records/20261218/20261218-0348/20261218-034831-apple 640
-FILE records/20261218/20261218-0348/20261218-034831-apple
+MODE records/20261218/20261218-0352 750
+MODE records/20261218/20261218-0352/20261218-035246-pear 640
+FILE records/20261218/20261218-0352/20261218-035246-pear
+---audita---A--
+[18/Dec/2026:03:52:46 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---audita---Z--
+
+END_FILE
+MODE records/20261218/20261218-0352/20261218-035246-apple 640
+FILE records/20261218/20261218-0352/20261218-035246-apple
 ---audit9---A--
-[18/Dec/2026:03:48:31 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+[18/Dec/2026:03:52:46 +0000] apple 192.0.2.1 1234 192.0.2.2 80
 
 ---audit9---Z--
 
 END_FILE
-MODE records/20261218/20261218-0348/20261218-034831-pear 640
-FILE records/20261218/20261218-0348/20261218-034831-pear
----audita---A--
-[18/Dec/2026:03:48:31 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+END_CASE
+CASE storage-only
+CONFIG
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogType Concurrent
+SecAuditLogParts AZ
+SecAuditLogStorageDir /tmp/modsec-configured-garden-9720/storage-only/records
 
----audita---Z--
+LOAD accepted
+TX apple headers=Continue logging=Continue
+TX pear headers=Continue logging=Continue
+MODE records 750
+MODE records/20261218 750
+MODE records/20261218/20261218-0352 750
+MODE records/20261218/20261218-0352/20261218-035246-pear 640
+FILE records/20261218/20261218-0352/20261218-035246-pear
+---auditc---A--
+[18/Dec/2026:03:52:46 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---auditc---Z--
+
+END_FILE
+MODE records/20261218/20261218-0352/20261218-035246-apple 640
+FILE records/20261218/20261218-0352/20261218-035246-apple
+---auditb---A--
+[18/Dec/2026:03:52:46 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+
+---auditb---Z--
 
 END_FILE
 END_CASE
@@ -188,8 +219,8 @@ SecRuleEngine On
 SecAuditEngine On
 SecAuditLogType Concurrent
 SecAuditLogParts AZ
-SecAuditLogStorageDir /tmp/modsec-configured-garden-5654/modes/records
-SecAuditLog /tmp/modsec-configured-garden-5654/modes/index.log
+SecAuditLogStorageDir /tmp/modsec-configured-garden-9720/modes/records
+SecAuditLog /tmp/modsec-configured-garden-9720/modes/index.log
 SecAuditLogFileMode 0600
 SecAuditLogDirMode 0700
 
@@ -198,26 +229,26 @@ TX apple headers=Continue logging=Continue
 TX pear headers=Continue logging=Continue
 MODE index.log 666
 FILE index.log
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-5654/modes/records/20261218/20261218-0348/20261218-034831-apple 0 97.000000 md5:d44d1241aa25c73e379a7881afc965a9
-- 192.0.2.1 - [18/Dec/2026:03:48:31 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-garden-5654/modes/records/20261218/20261218-0348/20261218-034831-pear 0 96.000000 md5:beb34ffd4aa6ed25c52f885b387405c7
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" apple - /tmp/modsec-configured-garden-9720/modes/records/20261218/20261218-0352/20261218-035246-apple 0 97.000000 md5:4d51defc1bf65e986e9206fdc1674e64
+- 192.0.2.1 - [18/Dec/2026:03:52:46 +0000] "GET /garden HTTP/1.1" 200 0 - "-" pear - /tmp/modsec-configured-garden-9720/modes/records/20261218/20261218-0352/20261218-035246-pear 0 96.000000 md5:22af086495d22e31e7a270f22ac2b843
 END_FILE
 MODE records 700
 MODE records/20261218 700
-MODE records/20261218/20261218-0348 700
-MODE records/20261218/20261218-0348/20261218-034831-apple 600
-FILE records/20261218/20261218-0348/20261218-034831-apple
----auditb---A--
-[18/Dec/2026:03:48:31 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+MODE records/20261218/20261218-0352 700
+MODE records/20261218/20261218-0352/20261218-035246-pear 600
+FILE records/20261218/20261218-0352/20261218-035246-pear
+---audite---A--
+[18/Dec/2026:03:52:46 +0000] pear 192.0.2.1 1234 192.0.2.2 80
 
----auditb---Z--
+---audite---Z--
 
 END_FILE
-MODE records/20261218/20261218-0348/20261218-034831-pear 600
-FILE records/20261218/20261218-0348/20261218-034831-pear
----auditc---A--
-[18/Dec/2026:03:48:31 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+MODE records/20261218/20261218-0352/20261218-035246-apple 600
+FILE records/20261218/20261218-0352/20261218-035246-apple
+---auditd---A--
+[18/Dec/2026:03:52:46 +0000] apple 192.0.2.1 1234 192.0.2.2 80
 
----auditc---Z--
+---auditd---Z--
 
 END_FILE
 END_CASE
@@ -227,8 +258,8 @@ SecRuleEngine On
 SecAuditEngine Off
 SecAuditLogType Concurrent
 SecAuditLogParts AZ
-SecAuditLogStorageDir /tmp/modsec-configured-garden-5654/off/records
-SecAuditLog /tmp/modsec-configured-garden-5654/off/index.log
+SecAuditLogStorageDir /tmp/modsec-configured-garden-9720/off/records
+SecAuditLog /tmp/modsec-configured-garden-9720/off/index.log
 
 LOAD accepted
 TX apple headers=Continue logging=Continue
@@ -240,8 +271,8 @@ SecRuleEngine On
 SecAuditEngine RelevantOnly
 SecAuditLogType Concurrent
 SecAuditLogParts AZ
-SecAuditLogStorageDir /tmp/modsec-configured-garden-5654/relevant/records
-SecAuditLog /tmp/modsec-configured-garden-5654/relevant/index.log
+SecAuditLogStorageDir /tmp/modsec-configured-garden-9720/relevant/records
+SecAuditLog /tmp/modsec-configured-garden-9720/relevant/index.log
 
 LOAD accepted
 TX apple headers=Continue logging=Continue

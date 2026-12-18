@@ -1,2 +1,2 @@
-PASS: 8 ordinary cases; 12 indexed transactions; matched normalized AZ/HTTP facts, append/reopen, secondary routing, Off/RelevantOnly and modes
+PASS: 9 ordinary cases; 14 stored transactions (12 indexed); matched normalized AZ/HTTP facts, append/reopen, secondary routing, Off/RelevantOnly and modes
 PASS: normalization known-answer and 3 broken-receipt controls

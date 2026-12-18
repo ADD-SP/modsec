@@ -14,18 +14,18 @@ int main() {
   std::filesystem::path parent(created);
   modsecurity::ModSecurity engine;
   std::cout << engine.whoAmI() << "\n";
-  for (const std::string name : {"plain", "repeat", "reopen", "secondary", "secondary-only", "modes", "off", "relevant"}) {
+  for (const std::string name : {"plain", "repeat", "reopen", "secondary", "secondary-only", "storage-only", "modes", "off", "relevant"}) {
     auto root = parent/name;
     std::filesystem::create_directory(root);
     std::string config = "SecRuleEngine On\nSecAuditEngine " + std::string(name == "off" ? "Off" : name == "relevant" ? "RelevantOnly" : "On") + "\nSecAuditLogType Concurrent\nSecAuditLogParts AZ\nSecAuditLogStorageDir " + (root/"records").string() + "\n";
-    if (name != "secondary-only") config += "SecAuditLog " + (root/"index.log").string() + "\n";
+    if (name != "secondary-only" && name != "storage-only") config += "SecAuditLog " + (root/"index.log").string() + "\n";
     if (name == "secondary" || name == "secondary-only") config += "SecAuditLog2 " + (root/"secondary.log").string() + "\n";
     if (name == "modes") config += "SecAuditLogFileMode 0600\nSecAuditLogDirMode 0700\n";
     std::cout << "CASE " << name << "\nCONFIG\n" << config;
     for (int iteration = 0; iteration < (name == "reopen" ? 2 : 1); iteration++) {
       modsecurity::RulesSet rules;
       int loaded = rules.load(config.c_str(), "garden");
-      std::cout << "LOAD " << loaded << " " << rules.getParserError() << "\n";
+      std::cout << "LOAD " << loaded << (rules.getParserError().empty() ? "" : " " + rules.getParserError()) << "\n";
       if (loaded < 0) return 3;
       int count = name == "reopen" ? 1 : 2;
       for (int i = 0; i < count; i++) {
