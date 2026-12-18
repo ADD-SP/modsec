@@ -12,6 +12,97 @@ from pathlib import Path
 REF = Path('/opt/crs-reference')
 
 
+class MaterializationError(ValueError):
+    """A virtual include cannot be mapped safely to captured content."""
+
+
+def materialize_effective_profile(destination, root=REF, crs_root=None):
+    """Build a confined, ordered ModSecurity include tree and content receipt.
+
+    Virtual ``/etc/modsecurity.d`` paths resolve only to the captured host
+    tree; the CRS subtree resolves only to the pinned local CRS checkout.
+    Includes are rewritten to absolute paths within *destination*, so clients
+    never consult or modify the host configuration.
+    """
+    root, destination = Path(root).resolve(), Path(destination).resolve()
+    crs_root = Path(crs_root).resolve() if crs_root else None
+    if destination == root or root in destination.parents:
+        raise MaterializationError('destination must be outside reference source')
+    virtual_base = '/etc/modsecurity.d/'
+    sources = []
+    seen = set()
+    ordered = []
+
+    def resolve_virtual(spec):
+        if not spec.startswith(virtual_base):
+            raise MaterializationError(f'include outside captured virtual root: {spec}')
+        relative = spec[len(virtual_base):]
+        if relative.startswith('owasp-crs/'):
+            if relative == 'owasp-crs/crs-setup.conf':
+                # The runtime entrypoint generates this file from the pinned
+                # setup example; the captured host copy is the only observed
+                # effective candidate, and is separately receipt-bound.
+                return root / 'host/modsecurity/crs-setup.conf'
+            if crs_root is None:
+                raise MaterializationError(f'CRS include requires explicit pinned checkout: {spec}')
+            return crs_root / relative[len('owasp-crs/'):]
+        return root / 'host/modsecurity' / relative
+
+    def visit(source, virtual, target):
+        source = source.resolve()
+        allowed = (root / 'host/modsecurity').resolve()
+        if source != allowed and allowed not in source.parents:
+            if crs_root is None or (source != crs_root and crs_root not in source.parents):
+                raise MaterializationError(f'resolved source escapes captured roots: {source}')
+        if source in seen:
+            raise MaterializationError(f'include cycle or duplicate source: {virtual}')
+        if not source.is_file():
+            raise MaterializationError(f'missing captured include: {virtual} -> {source}')
+        seen.add(source)
+        original = source.read_bytes()
+        sha = hashlib.sha256(original).hexdigest()
+        sources.append({'path': str(source), 'virtual_path': virtual,
+                        'size': len(original), 'sha256': sha})
+        ordered.append(str(source))
+        text = original.decode('utf-8')
+        rewritten = []
+        for line_no, line in enumerate(text.splitlines(), 1):
+            match = re.match(r'^(\s*Include\s+)(\S+)(\s*)$', line, re.I)
+            if not match:
+                rewritten.append(line)
+                continue
+            spec = match.group(2)
+            mapped = resolve_virtual(spec)
+            has_glob = any(c in str(mapped) for c in '*?[')
+            children = sorted(mapped.parent.glob(mapped.name)) if has_glob else [mapped]
+            children = [p for p in children if p.is_file()]
+            if not children:
+                raise MaterializationError(f'{virtual}:{line_no}: no captured target for {spec}')
+            for child in children:
+                child_virtual = (virtual_base + 'owasp-crs/crs-setup.conf' if child == root / 'host/modsecurity/crs-setup.conf' else virtual_base + ('owasp-crs/' + child.relative_to(crs_root).as_posix() if crs_root and (child == crs_root or crs_root in child.parents) else child.relative_to(allowed).as_posix()))
+                child_target = destination / child_virtual.lstrip('/')
+                visit(child, child_virtual, child_target)
+                rewritten.append(match.group(1) + str(child_target) + match.group(3))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('\n'.join(rewritten) + '\n')
+        seen.remove(source)
+
+    entry = root / 'host/modsecurity/setup.conf'
+    entry_virtual = virtual_base + 'setup.conf'
+    profile = destination / entry_virtual.lstrip('/')
+    visit(entry, entry_virtual, profile)
+    # Bind source identity, order and exact emitted profile bytes.
+    receipt = {
+        'status': 'observed', 'effective_profile_path': str(profile),
+        'ordered_configuration_sources': sources,
+        'rust_read_receipt': {'status': 'observed', 'paths': ordered, 'errors': []},
+        'tree_fingerprint': hashlib.sha256(json.dumps(sources, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+        'effective_profile_sha256': hashlib.sha256(profile.read_bytes()).hexdigest(),
+    }
+    (destination / 'effective-profile-receipt.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n')
+    return receipt
+
+
 def verify_sums(root=REF):
     checked, missing, bad = [], [], []
     for line in (root / 'SHA256SUMS').read_text().splitlines():
