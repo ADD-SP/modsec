@@ -1,0 +1,20 @@
+
+running 1 test
+test processor_error_copy::processor_status_copy_agrees_with_direct_read_and_predicates_in_every_phase ... FAILED
+
+failures:
+
+---- processor_error_copy::processor_status_copy_agrees_with_direct_read_and_predicates_in_every_phase stdout ----
+
+thread 'processor_error_copy::processor_status_copy_agrees_with_direct_read_and_predicates_in_every_phase' (1419) panicked at crates/modsec/tests/ordinary_macro_setvars/processor_error_copy.rs:35:17:
+assertion `left == right` failed: json-empty phase 2 single
+  left: Some([])
+ right: Some([48])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    processor_error_copy::processor_status_copy_agrees_with_direct_read_and_predicates_in_every_phase
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 117 filtered out; finished in 0.02s
+
