@@ -136,3 +136,19 @@ class ConfiguredAuditTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 observations.configured_audit_observation(actual, effects)
             self.assertIsNone(actual['audit'])
+
+
+    def test_engine_failure_preserves_actual_file_predicate(self):
+        actual = self.actual()
+        actual['kind'] = 'stage_execution_error'
+        observations.configured_audit_observation(actual, [])
+        check = observations.assertions({'audit_log': 'apple'}, actual, 'rust', lambda p,s:p in s)['audit_log']
+        self.assertEqual(check['outcome'], 'failed')
+        self.assertTrue(check['available'])
+        self.assertFalse(check['capture']['file_present'])
+        self.assertEqual(check['execution_kind'], 'stage_execution_error')
+        self.assertEqual(check['subject_contract'], 'isolated_configured_file')
+        observations.configured_audit_observation(actual, [dict(path='/tmp/fruit', bytes_hex=b'apple'.hex())])
+        check = observations.assertions({'audit_log': 'apple'}, actual, 'rust', lambda p,s:p in s)['audit_log']
+        self.assertEqual(check['outcome'], 'passed')
+        self.assertEqual(check['execution_kind'], 'stage_execution_error')

@@ -48,7 +48,10 @@ def assertions(expected, actual, side, pcre):
             subject = actual.get('parser_error', actual.get('reason', ''))
             check.update(observed=subject, outcome='passed' if value and pcre(value.encode('utf-8', 'surrogateescape'), subject.encode('utf-8', 'surrogateescape')) else 'failed')
             continue
-        if actual['kind'] not in ('execution', 'acceptance', 'rejection'):
+        # A failed engine phase does not erase a reliably captured file. Score
+        # its original predicate separately; never claim completed execution.
+        if (actual['kind'] not in ('execution', 'acceptance', 'rejection')
+                and not (key == 'audit_log' and 'audit_capture' in actual)):
             check['reason'] = 'execution_incomplete'
         elif key == 'http_code' and type(value) is int:
             check.update(observed=actual['http_code'], outcome='passed' if actual['http_code'] == value else 'failed')
@@ -72,6 +75,7 @@ def assertions(expected, actual, side, pcre):
             check['available'] = subject is not None
             if key == 'audit_log' and 'audit_capture' in actual:
                 check['capture'] = actual['audit_capture']
+                check['execution_kind'] = actual['kind']
             if subject is None:
                 check.update(outcome='passed' if not value else 'held', reason='empty_predicate' if not value else 'audit_stream_unavailable' if key == 'audit_log' else 'server_log_rendering_unavailable')
                 continue
@@ -82,7 +86,7 @@ def assertions(expected, actual, side, pcre):
                 if value and not matched:
                     check['reason'] = 'original_predicate_absent_from_public_debug_stream'
             else:
-                check['subject_contract'] = 'upstream_CustomDebugLog' if key == 'debug_log' else 'upstream_server_callback_and_interventions' if key == 'error_log' else 'actual_audit_file_or_public_serializer' 
+                check['subject_contract'] = 'upstream_CustomDebugLog' if key == 'debug_log' else 'upstream_server_callback_and_interventions' if key == 'error_log' else 'isolated_configured_file' if 'audit_capture' in actual else 'actual_audit_file_or_public_serializer'
         elif key == 'audit_log' and not value:
             check.update(outcome='passed', reason='upstream_empty_audit_noop')
         else:
