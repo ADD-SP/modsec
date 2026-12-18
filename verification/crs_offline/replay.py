@@ -384,6 +384,8 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
                                     "native_stage_runner_result": next((line.split("result=", 1)[1] for line in stdout.splitlines() if line.startswith(f"stage\t{i+1}\t")), None),
                                     "observed_log_ids": [r["id"] for r in records] if records is not None else None,
                                     "logging_completed": logging_rows.get(i + 1, False),
+                                    "transaction_association": _native_stage_association(
+                                        stdout, i + 1, rules),
                                     "logging_outcome": logging_markers.get(i + 1),
                                     "logging_marker_status": logging_integrity.get(i + 1, "missing"),
                                     "stored_channel_observed": records is not None and stored_channels.get(i + 1, True),
@@ -399,6 +401,23 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             "native_output": stdout,
             "native_transaction_association": parse_native_transaction_associations(stdout, len(case.stages)),
             "native_call_problems": native_call_problems}
+
+
+def _native_stage_association(output: str, stage: int, rules: Path) -> dict | None:
+    """Bind only the observed TX/state/BIND tuple; profile identity stays held.
+
+    The current native runner does not emit a producer-authenticated load
+    receipt. A hash of the caller's setup file is not proof of what it loaded.
+    Keep the transaction association useful without manufacturing that proof.
+    """
+    parsed = parse_native_transaction_associations(output, stage)
+    row = next((item for item in parsed["stages"] if item["stage"] == stage), None)
+    if not row or row["status"] != "observed":
+        return None
+    return {"transaction_id": row["transaction_id"],
+            "engine_state": row["engine_state"], "binding": row["binding"],
+            "profile_identity_status": "held",
+            "profile_identity_reason": "native producer emits no load receipt"}
 
 
 def main() -> None:

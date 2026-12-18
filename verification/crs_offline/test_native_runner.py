@@ -344,10 +344,16 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:74602,phase:1,pass,log"
                 return observation, report
         good, report=run()
         rows=report['rows']
-        self.assertEqual([x['native'][0]['actual_ordered_ids'] for x in rows],[[74601],[74602]])
+        # TX/BIND/ENGINE_STATE is a real positive producer association, but the
+        # runner has no producer-authenticated profile-load receipt. Keep the
+        # report held rather than treating the test's rules-file setup as proof.
+        self.assertEqual(good['native_transaction_association']['status'], 'observed')
+        self.assertEqual([x['native'][0]['observation_status'] for x in rows],
+                         ['load_evidence_unavailable', 'load_evidence_unavailable'])
+        self.assertTrue(all(x['native'][0]['actual_ordered_ids'] is None for x in rows))
         self.assertEqual(good['stage_observations'][0]['logging_outcome'],1)
         self.assertEqual(good['stage_observations'][0]['observed_log_ids'],[74601])
-        self.assertEqual(rows[0]['native'][0]['assertions'][0]['disposition'],'passed')
+        self.assertEqual(rows[0]['native'][0]['assertions'], [])
         self.assertEqual(rows[0]['native'][0]['raw']['callback_observation'],'registered')
         # Mutate actual native producer bytes, then traverse every adapter/join.
         def assert_unready(mutator, expected):
@@ -359,24 +365,25 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:74602,phase:1,pass,log"
             self.assertEqual(records[0]['raw']['raw_output'], produced['native_output'])
             return produced, records
         _, missing=assert_unready(lambda b:b.replace(b'stage\t1\tresult=0\n',b''),
-                                   ['stage_boundary_missing_or_truncated','stage_boundary_missing_or_truncated'])
+                                   ['load_evidence_unavailable','load_evidence_unavailable'])
         _, truncated=assert_unready(lambda b:b[:-1],
-                                      ['stage_boundary_missing_or_truncated','stage_boundary_missing_or_truncated'])
+                                      ['load_evidence_unavailable','load_evidence_unavailable'])
         _, duplicate=assert_unready(lambda b:b+b'logging\t1\t7\tstored_channel=observed\n',
-                                      ['logging_marker_duplicate','complete'])
+                                      ['logging_marker_duplicate','load_evidence_unavailable'])
         self.assertEqual(duplicate[0]['raw']['logging_outcome'],1)
         _, malformed=assert_unready(lambda b:b.replace(b'logging\t1\t1\t',b'logging\t1\tbad\t'),
-                                      ['logging_marker_invalid','complete'])
+                                      ['logging_marker_invalid','load_evidence_unavailable'])
         self.assertEqual(malformed[0]['raw']['logging_outcome'],None)
         _, unavailable=assert_unready(lambda b:b.replace(b'stored_channel=observed',b'stored_channel=unavailable',1),
-                                        ['stored_channel_unavailable','complete'])
+                                        ['load_evidence_unavailable','load_evidence_unavailable'])
         # Equal predicates do not imply equal observations: replay fruit values
         # are changed at the framed producer input, not by fabricating adapter rows.
         changed_stages=yaml.safe_load(yaml.safe_dump(stages))
         changed_stages[0]['input']['headers']['X-Fruit']='pear'
         changed, changed_report=run(fixture_stages=changed_stages)
         self.assertEqual(changed['stage_observations'][0]['observed_log_ids'],[74602])
-        self.assertEqual(changed_report['rows'][0]['native'][0]['assertions'][0]['disposition'],'failed')
+        self.assertEqual(changed_report['rows'][0]['native'][0]['observation_status'],
+                         'load_evidence_unavailable')
 
         # Exercise the actual Rust --stage producer through identity joining.
         import hashlib
@@ -411,13 +418,8 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:74602,phase:1,pass,log"
                                        'raw_output':rust_result.stdout.decode()})
         rust_report = paired_report(fixture_inventory('fruit.yaml', digest), [], rust_rows)
         self.assertEqual([row['rust'][0]['observation_status'] for row in rust_report['rows']],
-                         ['complete','complete'])
-        self.assertEqual(rust_report['rows'][0]['rust'][0]['actual_ordered_ids'], [912101])
-        self.assertEqual(rust_report['rows'][1]['rust'][0]['actual_ordered_ids'], [912102])
-        self.assertEqual([item['disposition'] for item in rust_report['rows'][0]['rust'][0]['assertions']],
-                         ['passed', 'passed', 'passed'])
-        self.assertEqual([item['disposition'] for item in rust_report['rows'][1]['rust'][0]['assertions']],
-                         ['passed', 'passed'])
+                         ['load_evidence_unavailable','load_evidence_unavailable'])
+        self.assertTrue(all(row['rust'][0]['assertions'] == [] for row in rust_report['rows']))
         self.assertEqual(rust_report['rows'][0]['rust'][0]['raw']['raw_output'],
                          rust_result.stdout.decode())
 
