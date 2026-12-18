@@ -1,0 +1,84 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from original_stage_pair import (SourceError, _expectation_result, materialize_test,
+                                 read_inventory)
+
+
+def stage(index, source_input, expectation=None, expectation_present=True):
+    return {"ordinal": index,
+            "identity": {"path": "fixture.yaml", "sha256": "a" * 64,
+                         "ordinal": 0, "stage_ordinal": index},
+            "input": source_input, "expectation": expectation,
+            "expectation_present": expectation_present}
+
+
+class OriginalStagePairTests(unittest.TestCase):
+    def test_materializes_ftw_defaults_and_albedo_response_without_mutating_original(self):
+        source_input = {"method": "GET", "uri": "/ordinary", "version": "HTTP/1.1",
+                        "headers": {"Z-Header": "last", "A-Header": "first"}}
+        test = {"stages": [stage(0, source_input, {"log": {"no_expect_ids": [911100]}})]}
+        records, details = materialize_test(test)
+        self.assertEqual(records[0]["input"]["headers"], [
+            [b"A-Header".hex(), b"first".hex()], [b"Z-Header".hex(), b"last".hex()],
+            [b"Connection".hex(), b"close".hex()]])
+        self.assertEqual(records[0]["input"]["response_status"], 200)
+        self.assertEqual(records[0]["input"]["response_body"], "")
+        self.assertEqual(details[0]["host_plan"]["source"], "albedo-default")
+        self.assertEqual(details[0]["host_plan"]["phases"], [
+            "REQUEST_HEADERS", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"])
+        self.assertEqual(details[0]["source_input"], source_input)
+        self.assertIn("connection_local_address_is_adapter_metadata", details[0]["hold_reasons"])
+
+    def test_materializes_standard_post_defaults_and_retains_body(self):
+        source_input = {"method": "POST", "uri": "/submit", "data": "x=1",
+                        "headers": {"Content-Type": "application/x-www-form-urlencoded"}}
+        test = {"stages": [stage(0, source_input)]}
+        records, details = materialize_test(test)
+        self.assertEqual(bytes.fromhex(records[0]["input"]["body"]), b"x=1")
+        self.assertEqual(details[0]["request_headers"], [
+            ["Content-Type", "application/x-www-form-urlencoded"],
+            ["Connection", "close"], ["Content-Length", "3"]])
+        self.assertEqual(details[0]["dispatch"], "ready")
+
+    def test_unsupported_source_fields_are_held_without_execution_or_stage_drop(self):
+        test = {"stages": [stage(0, {"method": "GET", "uri": "/", "oracle_hook": "no"})]}
+        records, details = materialize_test(test)
+        self.assertEqual(records, [])
+        self.assertEqual(len(details), 1)
+        self.assertEqual(details[0]["dispatch"], "held")
+        self.assertIn("unsupported_input:oracle_hook", details[0]["hold_reasons"])
+
+    def test_empty_expectations_and_unsupported_families_do_not_become_pass(self):
+        self.assertEqual(_expectation_result({"log": {"no_expect_ids": []}}, True, [], 200)[0]["result"], "pass")
+        result = _expectation_result({"status": 200, "response_contains": "ok"}, True, [], 200)
+        self.assertEqual([item["result"] for item in result], ["held", "held"])
+        self.assertEqual(_expectation_result(None, False, [], 200)[0]["result"], "held")
+
+    def test_source_binding_checks_manifest_hash_original_bytes_and_stage_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            original = b"tests:\n- test_id: 1\n  stages: []\n"
+            digest = hashlib.sha256(original).hexdigest()
+            (root / "fixture.yaml").write_bytes(original)
+            identity = {"path": "fixture.yaml", "sha256": digest, "ordinal": 0}
+            stage_identity = {**identity, "stage_ordinal": 0}
+            inventory = {"root": str(root), "files": [{"path": "fixture.yaml", "sha256": digest,
+                "status": "parsed", "tests": [{"identity": identity, "test_id": 1,
+                "stages": [{"identity": stage_identity, "ordinal": 0}]}]}]}
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(inventory))
+            loaded, selected = read_inventory(manifest, root, "fixture.yaml", 0,
+                                               hashlib.sha256(manifest.read_bytes()).hexdigest())
+            self.assertEqual(loaded, inventory)
+            self.assertEqual(selected["identity"], identity)
+            manifest.write_text(json.dumps({**inventory, "files": []}))
+            with self.assertRaisesRegex(SourceError, "inventory SHA-256 mismatch"):
+                read_inventory(manifest, root, "fixture.yaml", 0, "0" * 64)
+
+
+if __name__ == "__main__":
+    unittest.main()

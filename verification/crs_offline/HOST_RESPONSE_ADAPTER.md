@@ -5,7 +5,10 @@ requests, start a server, provide engine observations, or establish that the
 entire CRS stage harness is reproduced. `plan_stage` keeps the fixture's
 explicit upstream response separate from an engine intervention and emits
 unsupported input names and malformed-response faults rather than silently
-discarding them. Ordered stage plans are independent transactions.
+discarding them. Ordered stage plans are independent transactions. When a
+fixture has no response override, Albedo still returns an empty 200; the
+declared local host policy plans response-header and response-body calls but
+does not add response fields to the original fixture input.
 
 ## Source contract consulted
 
@@ -28,15 +31,20 @@ about arbitrary fixture fields or connector feedback.
 
 ## Limits and verification
 
-This adapter focuses on stage response values and callback eligibility only.
+This adapter focuses on stage response values and its caller-declared phase
+plan only.
 It does not implement go-ftw's full request serialization/default headers,
 redirect/follow behavior, Albedo's dynamic endpoint registry, actual
 net/http-generated headers, connector connection metadata/lifecycle, or
 ModSecurity/nginx stop/feedback behavior. The explicit status/body mapping is
 the fixture's provided upstream response, not an inferred response from a WAF
-deny. Those are held/unsupported pending a directly validated contract.
+deny. The empty default 200 is source-derived from Albedo. The declared response
+phases are the local `explicit_execution` host policy, not proof of the
+external connector's exact callbacks. `net/http`-generated `Date`,
+`Content-Length` and connection headers, and connector stop/feedback behavior
+remain held.
 
-Known-answer controls: empty default response, explicit `201 Created` with
+Known-answer controls: empty default response with response phases, explicit `201 Created` with
 ordered headers/body, empty request body suppression, response body without
 status fault, out-of-range status fault, unsupported-key reporting, and no
 cross-stage response inheritance. Run from the repository root:
