@@ -13,7 +13,8 @@ separate round. Byte-preserving case/trim transformations suppress a new round;
 
 This is a bounded repair, not completion of all multiMatch semantics. The paired
 scope is built-in length, hexEncode, hexDecode, lowercase, reset/no-transform,
-literal regex/numeric/string predicates, capture, pass/log, and ordinary TX
+literal regex/numeric/string predicates, named/pattern counts, phase-two form counts,
+capture, pass/log, and ordinary TX
 setvar/readback. No compiler admission is expanded. Chains, dynamic operands
 changed by same-rule actions, custom transformation application flags, disruptive
 round stopping, other count families, and updated targets (#1381) are excluded

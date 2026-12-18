@@ -18,6 +18,9 @@ test -x "$bin"
 g++ "$r/native.cpp" $(pkg-config --cflags --libs modsecurity) -o "$w/native"
 for f in "$r"/inputs/*.conf; do
  n=$(basename "$f" .conf)
- "$w/native" "$f" '/basket?mango=a&mango=b' '/basket' > "$out/$n.native.out" 2> "$out/$n.native.err"
- "$bin" "$f" '/basket?mango=a&mango=b' '/basket' > "$out/$n.rust.out"
+ uris=('/basket?mango=a&mango=b' '/basket')
+ if [[ $n == original ]]; then uris=('/?mango=a' '/?mango=a&mango=b'); fi
+ if [[ $n == post ]]; then export FORM=1; else unset FORM; fi
+ "$w/native" "$f" "${uris[@]}" > "$out/$n.native.out" 2> "$out/$n.native.err"
+ "$bin" "$f" "${uris[@]}" > "$out/$n.rust.out"
 done

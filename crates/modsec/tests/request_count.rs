@@ -2263,6 +2263,53 @@ mod standalone_count_rounds {
     }
 
     #[test]
+    fn pattern_identity_and_post_phase_two_keep_each_round() {
+        let source =
+            include_str!("../../../verification/count-multimatch-rounds/inputs/pattern.conf");
+        let rules = Engine.load(source).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?mango=a&mango=b"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|m| m.rule_id == 286301)
+                .map(|m| m.logdata.as_deref().unwrap())
+                .collect::<Vec<_>>(),
+            [
+                "ARGS_GET:regex(mango)|2|2|2|1",
+                "ARGS_GET:regex(mango)|32|32|32|2",
+                "ARGS_GET:regex(mango)|3332|3332|3332|3"
+            ]
+        );
+        let rules = Engine
+            .load(include_str!(
+                "../../../verification/count-multimatch-rounds/inputs/post.conf"
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        }];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/basket")
+                .with_headers(&headers)
+                .with_request_body(b"mango=a&mango=b"),
+        );
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().is_empty());
+        tx.process_request_body().unwrap();
+        assert_eq!(tx.tx_get("tx.count").unwrap(), Some(&b"3"[..]));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|m| m.rule_id == 286301)
+                .map(|m| m.logdata.as_deref().unwrap())
+                .collect::<Vec<_>>(),
+            ["2|2|2|1", "32|32|32|2", "3332|3332|3332|3"]
+        );
+    }
+
+    #[test]
     fn negation_numeric_noop_reset_partial_miss_and_disabled_controls() {
         let base =
             include_str!("../../../verification/count-multimatch-rounds/inputs/reduced.conf");

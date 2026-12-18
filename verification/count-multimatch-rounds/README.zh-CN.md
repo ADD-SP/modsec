@@ -10,7 +10,7 @@
 
 这是有界修复，并非完成全部 multiMatch。配对范围为内建 length、hexEncode、
 hexDecode、lowercase、重置/无转换、字面量正则/数值/字符串条件、capture、
-pass/log、普通 TX setvar 和回读。不扩大加载准入。规则链、同规则动作改变的
+pass/log、具名/模式计数、第二阶段表单计数、普通 TX setvar 和回读。不扩大加载准入。规则链、同规则动作改变的
 动态参数、自定义转换应用标志、阻断轮次停止、其他计数族和更新目标（#1381）
 不在兼容性声明内。不改变公开 API、依赖或 FFI。
 
