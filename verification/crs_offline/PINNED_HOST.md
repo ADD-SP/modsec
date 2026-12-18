@@ -122,3 +122,10 @@ Driver artifact `fad29dfe-a5bf-4012-8600-22f89274745e`, pure ruamel.yaml 0.18.6,
 wheel SHA-256 `57b53ba33def16c4f3d807c0ccbc00f8a6081827e81ba2491691b76882d0c636`.
 `pkg-config` reports ModSecurity 3.0.17; official source tar hash matches Appendix A.
 No original files, assertions or native reference source were modified.
+
+## Subsequent authority investigation
+
+[HOST_AUTHORITY.md](HOST_AUTHORITY.md) distinguishes the installed regression
+CI go-ftw selection from legacy Python requirements and records configured
+host declarations without treating them as serialization or response behavior.
+The local host above is unchanged; no upstream equivalence is inferred.
