@@ -1,0 +1,77 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec-unit-replay v0.1.0 (/workspace/verification/unit-replay)
+    Finished `test` profile [unoptimized] target(s) in 1.29s
+     Running unittests src/bin/byte-range-admission.rs (target/debug/build/modsec-unit-replay/302d7257b2d47cad/out/byte_range_admission-302d7257b2d47cad)
+
+running 1 test
+test tests::strict_rejection_and_known_answers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/modsec-explicit-execution.rs (target/debug/build/modsec-unit-replay/b08aaa05f94ee39c/out/modsec_explicit_execution-b08aaa05f94ee39c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/modsec-unit-replay/1ec09a068fc2c7e9/out/modsec_unit_replay-1ec09a068fc2c7e9)
+
+running 25 tests
+test factory_binding::tests::prefix_order_and_original_input_are_retained ... ok
+test ip_match_component_tests::documentation_controls_use_real_retained_prefixes ... ok
+test ip_match_component_tests::original_ordinal_16_keeps_initialization_and_evaluation_distinct ... ok
+test factory_binding::tests::fruit_profile_keeps_factory_registry_and_rule_admission_distinct ... ok
+test ip_match_component_tests::verification_transport_errors_do_not_become_component_results ... ok
+test ip_match_component_tests::public_admission_remains_strict_with_verification_feature_enabled ... ok
+test operators::tests::errors_are_not_boolean_nonmatches ... ok
+test operators::tests::failed_byte_range_initialization_is_observed_not_fabricated ... ok
+test operators::tests::initialization_receipts_and_local_file_errors ... ok
+test operators::tests::ordinary_global_and_constant_known_answers ... ok
+test paired_operators::tests::errors_are_not_nonmatches ... ok
+test paired_operators::tests::unconfigured_geo_is_local_and_nonmatching ... ok
+test tests::binary_input_is_not_text_decoded ... ok
+test tests::ip_match_known_answers_and_invalid_parameters ... ok
+test tests::lowercase_returns_exact_output_bytes ... ok
+test tests::malformed_hex_is_an_error ... ok
+test tests::mismatch_is_an_observation ... ok
+test tests::missing_fields_is_an_error ... ok
+test paired_operators::tests::known_answers_and_capture ... ok
+test tests::no_match_component_dispatch_uses_shared_operator_for_fruit_bytes ... ok
+test tests::ordinary_text_encode_decode_known_answers ... ok
+test tests::public_engine_load_diagnostics_are_not_adapter_errors ... ok
+test tests::public_engine_reuses_rules_across_ordered_transactions ... ok
+test tests::unsupported_is_distinct ... ok
+test tests::public_engine_stage_bridge_carries_uri_duplicate_empty_headers_and_body ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/factory_dispatch.rs (target/debug/build/modsec-unit-replay/7f25f52c6bdc0a17/out/factory_dispatch-7f25f52c6bdc0a17)
+
+running 3 tests
+test factory_prefix_matching_and_generic_identity_are_not_registry_lookup ... ok
+test factory_names_reach_nonidentity_components_through_the_public_stream ... ok
+test factory_transport_errors_are_explicit_and_component_route_is_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stage_stream.rs (target/debug/build/modsec-unit-replay/a120349f8f50c4c4/out/stage_stream-a120349f8f50c4c4)
+
+running 14 tests
+test caller_load_errors_and_early_terminal_outcomes_are_reported_truthfully ... ok
+test explicit_file_profile_loads_in_include_order_and_reports_missing_include ... ok
+test file_evidence_tracks_consumed_occurrences_and_byte_identity ... ok
+test fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage ... ok
+test logging_phase_runs_public_engine_and_preserves_prior_intervention ... ok
+test invalid_response_controls_are_terminal_and_missing_controls_do_not_run_response_phase ... ok
+test missing_include_has_no_successful_or_partial_source_receipt ... ok
+test request_body_known_answers_preserve_presence_empty_and_arbitrary_bytes ... ok
+test malformed_and_incomplete_frames_are_terminal_failures_not_partial_success ... ok
+test retained_v1_actual_producer_keeps_occurrence_bytes_and_fresh_transactions ... ok
+test response_phase_known_answers_use_status_ordered_headers_and_text_body ... ok
+test rx_global::ordinary_global_invalid_pattern_is_load_error_not_observation ... ok
+test rx_global::ordinary_global_capture_slots_reuse_and_fresh_transactions ... ok
+test stage_bridge_known_answers_preserve_stage_results_and_isolation ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
