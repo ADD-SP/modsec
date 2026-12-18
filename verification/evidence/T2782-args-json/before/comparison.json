@@ -1,0 +1,2398 @@
+[
+  {
+    "case": "base--object",
+    "rule": "inputs/base.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|2",
+      "callback\tlater\tARGS:json.berry|plum|2",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|2",
+      "retained\tlater\tARGS:json.berry|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.berry|plum|2",
+      "callback\tlater\tARGS:json.berry|plum|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.berry|plum|2",
+      "retained\tlater\tARGS:json.berry|plum|2"
+    ]
+  },
+  {
+    "case": "base--object_reverse",
+    "rule": "inputs/base.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|2",
+      "callback\tlater\tARGS:json.apple|pear|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|2",
+      "retained\tlater\tARGS:json.apple|pear|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.apple|pear|2",
+      "callback\tlater\tARGS:json.apple|pear|2",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.apple|pear|2",
+      "retained\tlater\tARGS:json.apple|pear|2"
+    ]
+  },
+  {
+    "case": "base--single",
+    "rule": "inputs/base.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "base--array",
+    "rule": "inputs/base.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.array_1|plum|ARGS:json.array_1|plum|2",
+      "callback\tlater\tARGS:json.array_1|plum|2",
+      "retained\thit\tARGS:json.array_1|plum|ARGS:json.array_1|plum|2",
+      "retained\tlater\tARGS:json.array_1|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.array_0|pear|ARGS:json.array_1|plum|2",
+      "callback\tlater\tARGS:json.array_1|plum|2",
+      "retained\thit\tARGS:json.array_0|pear|ARGS:json.array_1|plum|2",
+      "retained\tlater\tARGS:json.array_1|plum|2"
+    ]
+  },
+  {
+    "case": "base--scalar",
+    "rule": "inputs/base.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "callback\tlater\tARGS:json|pear|1",
+      "retained\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "retained\tlater\tARGS:json|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "callback\tlater\tARGS:json|pear|1",
+      "retained\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "retained\tlater\tARGS:json|pear|1"
+    ]
+  },
+  {
+    "case": "base--empty",
+    "rule": "inputs/base.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "base--miss",
+    "rule": "inputs/base.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "base--query",
+    "rule": "inputs/base.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:fruit|quince|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ]
+  },
+  {
+    "case": "base--collision",
+    "rule": "inputs/base.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|quince|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.apple|quince|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ]
+  },
+  {
+    "case": "base--query_only",
+    "rule": "inputs/base.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|lime|ARGS:berry|lime|2",
+      "callback\tlater\tARGS:berry|lime|2",
+      "retained\thit\tARGS:berry|lime|ARGS:berry|lime|2",
+      "retained\tlater\tARGS:berry|lime|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:berry|lime|2",
+      "callback\tlater\tARGS:berry|lime|2",
+      "retained\thit\tARGS:fruit|quince|ARGS:berry|lime|2",
+      "retained\tlater\tARGS:berry|lime|2"
+    ]
+  },
+  {
+    "case": "base--form",
+    "rule": "inputs/base.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2",
+      "callback\tlater\tARGS:berry|plum|2",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2",
+      "retained\tlater\tARGS:berry|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:berry|plum|2",
+      "callback\tlater\tARGS:berry|plum|2",
+      "retained\thit\tARGS:apple|pear|ARGS:berry|plum|2",
+      "retained\tlater\tARGS:berry|plum|2"
+    ]
+  },
+  {
+    "case": "base--text",
+    "rule": "inputs/base.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ]
+  },
+  {
+    "case": "selected--object",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "selected--object_reverse",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "selected--single",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "selected--array",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "selected--scalar",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "selected--empty",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "selected--miss",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "selected--query",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "selected--collision",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.apple|quince|ARGS:json.apple|quince|2",
+      "callback\tlater\tARGS:json.apple|quince|2",
+      "retained\thit\tARGS:json.apple|quince|ARGS:json.apple|quince|2",
+      "retained\tlater\tARGS:json.apple|quince|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|quince|ARGS:json.apple|pear|2",
+      "callback\tlater\tARGS:json.apple|pear|2",
+      "retained\thit\tARGS:json.apple|quince|ARGS:json.apple|pear|2",
+      "retained\tlater\tARGS:json.apple|pear|2"
+    ]
+  },
+  {
+    "case": "selected--query_only",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "selected--form",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "selected--text",
+    "rule": "inputs/selected.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--object",
+    "rule": "inputs/post.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--object_reverse",
+    "rule": "inputs/post.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--single",
+    "rule": "inputs/post.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--array",
+    "rule": "inputs/post.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--scalar",
+    "rule": "inputs/post.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--empty",
+    "rule": "inputs/post.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--miss",
+    "rule": "inputs/post.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--query",
+    "rule": "inputs/post.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--collision",
+    "rule": "inputs/post.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--query_only",
+    "rule": "inputs/post.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "post--form",
+    "rule": "inputs/post.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS_POST:berry|plum|ARGS_POST:berry|plum|2",
+      "callback\tlater\tARGS_POST:berry|plum|2",
+      "retained\thit\tARGS_POST:berry|plum|ARGS_POST:berry|plum|2",
+      "retained\tlater\tARGS_POST:berry|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS_POST|pear|ARGS_POST|plum|2",
+      "callback\tlater\tARGS_POST|plum|2",
+      "retained\thit\tARGS_POST|pear|ARGS_POST|plum|2",
+      "retained\tlater\tARGS_POST|plum|2"
+    ]
+  },
+  {
+    "case": "post--text",
+    "rule": "inputs/post.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "get--object",
+    "rule": "inputs/get.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "get--object_reverse",
+    "rule": "inputs/get.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "get--single",
+    "rule": "inputs/get.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "get--array",
+    "rule": "inputs/get.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "get--scalar",
+    "rule": "inputs/get.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "get--empty",
+    "rule": "inputs/get.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "get--miss",
+    "rule": "inputs/get.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "get--query",
+    "rule": "inputs/get.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS_GET:fruit|quince|ARGS_GET:fruit|quince|1",
+      "callback\tlater\tARGS_GET:fruit|quince|1",
+      "retained\thit\tARGS_GET:fruit|quince|ARGS_GET:fruit|quince|1",
+      "retained\tlater\tARGS_GET:fruit|quince|1"
+    ],
+    "rust": [
+      "callback\thit\tfruit|quince|fruit|quince|1",
+      "callback\tlater\tfruit|quince|1",
+      "retained\thit\tfruit|quince|fruit|quince|1",
+      "retained\tlater\tfruit|quince|1"
+    ]
+  },
+  {
+    "case": "get--collision",
+    "rule": "inputs/get.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS_GET:json.apple|quince|ARGS_GET:json.apple|quince|1",
+      "callback\tlater\tARGS_GET:json.apple|quince|1",
+      "retained\thit\tARGS_GET:json.apple|quince|ARGS_GET:json.apple|quince|1",
+      "retained\tlater\tARGS_GET:json.apple|quince|1"
+    ],
+    "rust": [
+      "callback\thit\tjson.apple|quince|json.apple|quince|1",
+      "callback\tlater\tjson.apple|quince|1",
+      "retained\thit\tjson.apple|quince|json.apple|quince|1",
+      "retained\tlater\tjson.apple|quince|1"
+    ]
+  },
+  {
+    "case": "get--query_only",
+    "rule": "inputs/get.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS_GET:berry|lime|ARGS_GET:berry|lime|2",
+      "callback\tlater\tARGS_GET:berry|lime|2",
+      "retained\thit\tARGS_GET:berry|lime|ARGS_GET:berry|lime|2",
+      "retained\tlater\tARGS_GET:berry|lime|2"
+    ],
+    "rust": [
+      "callback\thit\tberry|lime|berry|lime|2",
+      "callback\tlater\tberry|lime|2",
+      "retained\thit\tberry|lime|berry|lime|2",
+      "retained\tlater\tberry|lime|2"
+    ]
+  },
+  {
+    "case": "get--form",
+    "rule": "inputs/get.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "get--text",
+    "rule": "inputs/get.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS_GET:fruit|quince|ARGS_GET:fruit|quince|1",
+      "callback\tlater\tARGS_GET:fruit|quince|1",
+      "retained\thit\tARGS_GET:fruit|quince|ARGS_GET:fruit|quince|1",
+      "retained\tlater\tARGS_GET:fruit|quince|1"
+    ],
+    "rust": [
+      "callback\thit\tfruit|quince|fruit|quince|1",
+      "callback\tlater\tfruit|quince|1",
+      "retained\thit\tfruit|quince|fruit|quince|1",
+      "retained\tlater\tfruit|quince|1"
+    ]
+  },
+  {
+    "case": "names--object",
+    "rule": "inputs/names.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|2",
+      "callback\tlater\tARGS_NAMES:json.berry|json.berry|2",
+      "retained\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|2",
+      "retained\tlater\tARGS_NAMES:json.berry|json.berry|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|2",
+      "callback\tlater\tARGS_NAMES:json.berry|json.berry|2",
+      "retained\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|2",
+      "retained\tlater\tARGS_NAMES:json.berry|json.berry|2"
+    ]
+  },
+  {
+    "case": "names--object_reverse",
+    "rule": "inputs/names.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|2",
+      "callback\tlater\tARGS_NAMES:json.apple|json.apple|2",
+      "retained\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|2",
+      "retained\tlater\tARGS_NAMES:json.apple|json.apple|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|2",
+      "callback\tlater\tARGS_NAMES:json.apple|json.apple|2",
+      "retained\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|2",
+      "retained\tlater\tARGS_NAMES:json.apple|json.apple|2"
+    ]
+  },
+  {
+    "case": "names--single",
+    "rule": "inputs/names.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|1",
+      "callback\tlater\tARGS_NAMES:json.apple|json.apple|1",
+      "retained\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|1",
+      "retained\tlater\tARGS_NAMES:json.apple|json.apple|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|1",
+      "callback\tlater\tARGS_NAMES:json.apple|json.apple|1",
+      "retained\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|1",
+      "retained\tlater\tARGS_NAMES:json.apple|json.apple|1"
+    ]
+  },
+  {
+    "case": "names--array",
+    "rule": "inputs/names.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:json.array_1|json.array_1|ARGS_NAMES:json.array_1|json.array_1|2",
+      "callback\tlater\tARGS_NAMES:json.array_1|json.array_1|2",
+      "retained\thit\tARGS_NAMES:json.array_1|json.array_1|ARGS_NAMES:json.array_1|json.array_1|2",
+      "retained\tlater\tARGS_NAMES:json.array_1|json.array_1|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:json.array_1|json.array_1|ARGS_NAMES:json.array_1|json.array_1|2",
+      "callback\tlater\tARGS_NAMES:json.array_1|json.array_1|2",
+      "retained\thit\tARGS_NAMES:json.array_1|json.array_1|ARGS_NAMES:json.array_1|json.array_1|2",
+      "retained\tlater\tARGS_NAMES:json.array_1|json.array_1|2"
+    ]
+  },
+  {
+    "case": "names--scalar",
+    "rule": "inputs/names.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:json|json|ARGS_NAMES:json|json|1",
+      "callback\tlater\tARGS_NAMES:json|json|1",
+      "retained\thit\tARGS_NAMES:json|json|ARGS_NAMES:json|json|1",
+      "retained\tlater\tARGS_NAMES:json|json|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:json|json|ARGS_NAMES:json|json|1",
+      "callback\tlater\tARGS_NAMES:json|json|1",
+      "retained\thit\tARGS_NAMES:json|json|ARGS_NAMES:json|json|1",
+      "retained\tlater\tARGS_NAMES:json|json|1"
+    ]
+  },
+  {
+    "case": "names--empty",
+    "rule": "inputs/names.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "names--miss",
+    "rule": "inputs/names.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|1",
+      "callback\tlater\tARGS_NAMES:json.apple|json.apple|1",
+      "retained\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|1",
+      "retained\tlater\tARGS_NAMES:json.apple|json.apple|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|1",
+      "callback\tlater\tARGS_NAMES:json.apple|json.apple|1",
+      "retained\thit\tARGS_NAMES:json.apple|json.apple|ARGS_NAMES:json.apple|json.apple|1",
+      "retained\tlater\tARGS_NAMES:json.apple|json.apple|1"
+    ]
+  },
+  {
+    "case": "names--query",
+    "rule": "inputs/names.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|3",
+      "callback\tlater\tARGS_NAMES:json.berry|json.berry|3",
+      "retained\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|3",
+      "retained\tlater\tARGS_NAMES:json.berry|json.berry|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|3",
+      "callback\tlater\tARGS_NAMES:json.berry|json.berry|3",
+      "retained\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|3",
+      "retained\tlater\tARGS_NAMES:json.berry|json.berry|3"
+    ]
+  },
+  {
+    "case": "names--collision",
+    "rule": "inputs/names.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|3",
+      "callback\tlater\tARGS_NAMES:json.berry|json.berry|3",
+      "retained\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|3",
+      "retained\tlater\tARGS_NAMES:json.berry|json.berry|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|3",
+      "callback\tlater\tARGS_NAMES:json.berry|json.berry|3",
+      "retained\thit\tARGS_NAMES:json.berry|json.berry|ARGS_NAMES:json.berry|json.berry|3",
+      "retained\tlater\tARGS_NAMES:json.berry|json.berry|3"
+    ]
+  },
+  {
+    "case": "names--query_only",
+    "rule": "inputs/names.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:berry|berry|ARGS_NAMES:berry|berry|2",
+      "callback\tlater\tARGS_NAMES:berry|berry|2",
+      "retained\thit\tARGS_NAMES:berry|berry|ARGS_NAMES:berry|berry|2",
+      "retained\tlater\tARGS_NAMES:berry|berry|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:berry|berry|ARGS_NAMES:berry|berry|2",
+      "callback\tlater\tARGS_NAMES:berry|berry|2",
+      "retained\thit\tARGS_NAMES:berry|berry|ARGS_NAMES:berry|berry|2",
+      "retained\tlater\tARGS_NAMES:berry|berry|2"
+    ]
+  },
+  {
+    "case": "names--form",
+    "rule": "inputs/names.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:berry|berry|ARGS_NAMES:berry|berry|2",
+      "callback\tlater\tARGS_NAMES:berry|berry|2",
+      "retained\thit\tARGS_NAMES:berry|berry|ARGS_NAMES:berry|berry|2",
+      "retained\tlater\tARGS_NAMES:berry|berry|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:berry|berry|ARGS_NAMES:berry|berry|2",
+      "callback\tlater\tARGS_NAMES:berry|berry|2",
+      "retained\thit\tARGS_NAMES:berry|berry|ARGS_NAMES:berry|berry|2",
+      "retained\tlater\tARGS_NAMES:berry|berry|2"
+    ]
+  },
+  {
+    "case": "names--text",
+    "rule": "inputs/names.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS_NAMES:fruit|fruit|ARGS_NAMES:fruit|fruit|1",
+      "callback\tlater\tARGS_NAMES:fruit|fruit|1",
+      "retained\thit\tARGS_NAMES:fruit|fruit|ARGS_NAMES:fruit|fruit|1",
+      "retained\tlater\tARGS_NAMES:fruit|fruit|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS_NAMES:fruit|fruit|ARGS_NAMES:fruit|fruit|1",
+      "callback\tlater\tARGS_NAMES:fruit|fruit|1",
+      "retained\thit\tARGS_NAMES:fruit|fruit|ARGS_NAMES:fruit|fruit|1",
+      "retained\tlater\tARGS_NAMES:fruit|fruit|1"
+    ]
+  },
+  {
+    "case": "transform--object",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|2",
+      "callback\tlater\tARGS:json.berry|PLUM|2",
+      "retained\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|2",
+      "retained\tlater\tARGS:json.berry|PLUM|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|PEAR|ARGS:json.berry|PLUM|2",
+      "callback\tlater\tARGS:json.berry|PLUM|2",
+      "retained\thit\tARGS:json.apple|PEAR|ARGS:json.berry|PLUM|2",
+      "retained\tlater\tARGS:json.berry|PLUM|2"
+    ]
+  },
+  {
+    "case": "transform--object_reverse",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|2",
+      "callback\tlater\tARGS:json.apple|PEAR|2",
+      "retained\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|2",
+      "retained\tlater\tARGS:json.apple|PEAR|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.berry|PLUM|ARGS:json.apple|PEAR|2",
+      "callback\tlater\tARGS:json.apple|PEAR|2",
+      "retained\thit\tARGS:json.berry|PLUM|ARGS:json.apple|PEAR|2",
+      "retained\tlater\tARGS:json.apple|PEAR|2"
+    ]
+  },
+  {
+    "case": "transform--single",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|1",
+      "callback\tlater\tARGS:json.apple|PEAR|1",
+      "retained\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|1",
+      "retained\tlater\tARGS:json.apple|PEAR|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|1",
+      "callback\tlater\tARGS:json.apple|PEAR|1",
+      "retained\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|1",
+      "retained\tlater\tARGS:json.apple|PEAR|1"
+    ]
+  },
+  {
+    "case": "transform--array",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.array_1|PLUM|ARGS:json.array_1|PLUM|2",
+      "callback\tlater\tARGS:json.array_1|PLUM|2",
+      "retained\thit\tARGS:json.array_1|PLUM|ARGS:json.array_1|PLUM|2",
+      "retained\tlater\tARGS:json.array_1|PLUM|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.array_0|PEAR|ARGS:json.array_1|PLUM|2",
+      "callback\tlater\tARGS:json.array_1|PLUM|2",
+      "retained\thit\tARGS:json.array_0|PEAR|ARGS:json.array_1|PLUM|2",
+      "retained\tlater\tARGS:json.array_1|PLUM|2"
+    ]
+  },
+  {
+    "case": "transform--scalar",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json|PEAR|ARGS:json|PEAR|1",
+      "callback\tlater\tARGS:json|PEAR|1",
+      "retained\thit\tARGS:json|PEAR|ARGS:json|PEAR|1",
+      "retained\tlater\tARGS:json|PEAR|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json|PEAR|ARGS:json|PEAR|1",
+      "callback\tlater\tARGS:json|PEAR|1",
+      "retained\thit\tARGS:json|PEAR|ARGS:json|PEAR|1",
+      "retained\tlater\tARGS:json|PEAR|1"
+    ]
+  },
+  {
+    "case": "transform--empty",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "transform--miss",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "transform--query",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|3",
+      "callback\tlater\tARGS:json.berry|PLUM|3",
+      "retained\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|3",
+      "retained\tlater\tARGS:json.berry|PLUM|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|QUINCE|ARGS:json.berry|PLUM|3",
+      "callback\tlater\tARGS:json.berry|PLUM|3",
+      "retained\thit\tARGS:fruit|QUINCE|ARGS:json.berry|PLUM|3",
+      "retained\tlater\tARGS:json.berry|PLUM|3"
+    ]
+  },
+  {
+    "case": "transform--collision",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|3",
+      "callback\tlater\tARGS:json.berry|PLUM|3",
+      "retained\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|3",
+      "retained\tlater\tARGS:json.berry|PLUM|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|QUINCE|ARGS:json.berry|PLUM|3",
+      "callback\tlater\tARGS:json.berry|PLUM|3",
+      "retained\thit\tARGS:json.apple|QUINCE|ARGS:json.berry|PLUM|3",
+      "retained\tlater\tARGS:json.berry|PLUM|3"
+    ]
+  },
+  {
+    "case": "transform--query_only",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|LIME|ARGS:berry|LIME|2",
+      "callback\tlater\tARGS:berry|LIME|2",
+      "retained\thit\tARGS:berry|LIME|ARGS:berry|LIME|2",
+      "retained\tlater\tARGS:berry|LIME|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|QUINCE|ARGS:berry|LIME|2",
+      "callback\tlater\tARGS:berry|LIME|2",
+      "retained\thit\tARGS:fruit|QUINCE|ARGS:berry|LIME|2",
+      "retained\tlater\tARGS:berry|LIME|2"
+    ]
+  },
+  {
+    "case": "transform--form",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2",
+      "callback\tlater\tARGS:berry|PLUM|2",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|2",
+      "retained\tlater\tARGS:berry|PLUM|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|PEAR|ARGS:berry|PLUM|2",
+      "callback\tlater\tARGS:berry|PLUM|2",
+      "retained\thit\tARGS:apple|PEAR|ARGS:berry|PLUM|2",
+      "retained\tlater\tARGS:berry|PLUM|2"
+    ]
+  },
+  {
+    "case": "transform--text",
+    "rule": "inputs/transform.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|1",
+      "callback\tlater\tARGS:fruit|QUINCE|1",
+      "retained\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|1",
+      "retained\tlater\tARGS:fruit|QUINCE|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|1",
+      "callback\tlater\tARGS:fruit|QUINCE|1",
+      "retained\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|1",
+      "retained\tlater\tARGS:fruit|QUINCE|1"
+    ]
+  },
+  {
+    "case": "later_phase--object",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|2",
+      "callback\tlater\tARGS:json.berry|plum|2",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|2",
+      "retained\tlater\tARGS:json.berry|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.berry|plum|2",
+      "callback\tlater\tARGS:json.berry|plum|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.berry|plum|2",
+      "retained\tlater\tARGS:json.berry|plum|2"
+    ]
+  },
+  {
+    "case": "later_phase--object_reverse",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|2",
+      "callback\tlater\tARGS:json.apple|pear|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|2",
+      "retained\tlater\tARGS:json.apple|pear|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.apple|pear|2",
+      "callback\tlater\tARGS:json.apple|pear|2",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.apple|pear|2",
+      "retained\tlater\tARGS:json.apple|pear|2"
+    ]
+  },
+  {
+    "case": "later_phase--single",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "later_phase--array",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.array_1|plum|ARGS:json.array_1|plum|2",
+      "callback\tlater\tARGS:json.array_1|plum|2",
+      "retained\thit\tARGS:json.array_1|plum|ARGS:json.array_1|plum|2",
+      "retained\tlater\tARGS:json.array_1|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.array_0|pear|ARGS:json.array_1|plum|2",
+      "callback\tlater\tARGS:json.array_1|plum|2",
+      "retained\thit\tARGS:json.array_0|pear|ARGS:json.array_1|plum|2",
+      "retained\tlater\tARGS:json.array_1|plum|2"
+    ]
+  },
+  {
+    "case": "later_phase--scalar",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "callback\tlater\tARGS:json|pear|1",
+      "retained\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "retained\tlater\tARGS:json|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "callback\tlater\tARGS:json|pear|1",
+      "retained\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "retained\tlater\tARGS:json|pear|1"
+    ]
+  },
+  {
+    "case": "later_phase--empty",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "later_phase--miss",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "later_phase--query",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:fruit|quince|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ]
+  },
+  {
+    "case": "later_phase--collision",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|quince|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.apple|quince|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ]
+  },
+  {
+    "case": "later_phase--query_only",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|lime|ARGS:berry|lime|2",
+      "callback\tlater\tARGS:berry|lime|2",
+      "retained\thit\tARGS:berry|lime|ARGS:berry|lime|2",
+      "retained\tlater\tARGS:berry|lime|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:berry|lime|2",
+      "callback\tlater\tARGS:berry|lime|2",
+      "retained\thit\tARGS:fruit|quince|ARGS:berry|lime|2",
+      "retained\tlater\tARGS:berry|lime|2"
+    ]
+  },
+  {
+    "case": "later_phase--form",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2",
+      "callback\tlater\tARGS:berry|plum|2",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2",
+      "retained\tlater\tARGS:berry|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:berry|plum|2",
+      "callback\tlater\tARGS:berry|plum|2",
+      "retained\thit\tARGS:apple|pear|ARGS:berry|plum|2",
+      "retained\tlater\tARGS:berry|plum|2"
+    ]
+  },
+  {
+    "case": "later_phase--text",
+    "rule": "inputs/later_phase.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ]
+  },
+  {
+    "case": "noctl--object",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noctl--object_reverse",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noctl--single",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noctl--array",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noctl--scalar",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noctl--empty",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noctl--miss",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noctl--query",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ]
+  },
+  {
+    "case": "noctl--collision",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|quince|ARGS:json.apple|quince|1",
+      "callback\tlater\tARGS:json.apple|quince|1",
+      "retained\thit\tARGS:json.apple|quince|ARGS:json.apple|quince|1",
+      "retained\tlater\tARGS:json.apple|quince|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|quince|ARGS:json.apple|quince|1",
+      "callback\tlater\tARGS:json.apple|quince|1",
+      "retained\thit\tARGS:json.apple|quince|ARGS:json.apple|quince|1",
+      "retained\tlater\tARGS:json.apple|quince|1"
+    ]
+  },
+  {
+    "case": "noctl--query_only",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|lime|ARGS:berry|lime|2",
+      "callback\tlater\tARGS:berry|lime|2",
+      "retained\thit\tARGS:berry|lime|ARGS:berry|lime|2",
+      "retained\tlater\tARGS:berry|lime|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:berry|lime|2",
+      "callback\tlater\tARGS:berry|lime|2",
+      "retained\thit\tARGS:fruit|quince|ARGS:berry|lime|2",
+      "retained\tlater\tARGS:berry|lime|2"
+    ]
+  },
+  {
+    "case": "noctl--form",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2",
+      "callback\tlater\tARGS:berry|plum|2",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2",
+      "retained\tlater\tARGS:berry|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:berry|plum|2",
+      "callback\tlater\tARGS:berry|plum|2",
+      "retained\thit\tARGS:apple|pear|ARGS:berry|plum|2",
+      "retained\tlater\tARGS:berry|plum|2"
+    ]
+  },
+  {
+    "case": "noctl--text",
+    "rule": "inputs/noctl.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ]
+  },
+  {
+    "case": "noactions--object",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|||",
+      "retained\thit\tARGS:json.berry|plum|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|||",
+      "retained\thit\tARGS:json.apple|pear|||"
+    ]
+  },
+  {
+    "case": "noactions--object_reverse",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|||",
+      "retained\thit\tARGS:json.apple|pear|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.berry|plum|||",
+      "retained\thit\tARGS:json.berry|plum|||"
+    ]
+  },
+  {
+    "case": "noactions--single",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|||",
+      "retained\thit\tARGS:json.apple|pear|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|||",
+      "retained\thit\tARGS:json.apple|pear|||"
+    ]
+  },
+  {
+    "case": "noactions--array",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.array_1|plum|||",
+      "retained\thit\tARGS:json.array_1|plum|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.array_0|pear|||",
+      "retained\thit\tARGS:json.array_0|pear|||"
+    ]
+  },
+  {
+    "case": "noactions--scalar",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json|pear|||",
+      "retained\thit\tARGS:json|pear|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json|pear|||",
+      "retained\thit\tARGS:json|pear|||"
+    ]
+  },
+  {
+    "case": "noactions--empty",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noactions--miss",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "noactions--query",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|||",
+      "retained\thit\tARGS:json.berry|plum|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|||",
+      "retained\thit\tARGS:fruit|quince|||"
+    ]
+  },
+  {
+    "case": "noactions--collision",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|||",
+      "retained\thit\tARGS:json.berry|plum|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|quince|||",
+      "retained\thit\tARGS:json.apple|quince|||"
+    ]
+  },
+  {
+    "case": "noactions--query_only",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|lime|||",
+      "retained\thit\tARGS:berry|lime|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|||",
+      "retained\thit\tARGS:fruit|quince|||"
+    ]
+  },
+  {
+    "case": "noactions--form",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|plum|||",
+      "retained\thit\tARGS:berry|plum|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|||",
+      "retained\thit\tARGS:apple|pear|||"
+    ]
+  },
+  {
+    "case": "noactions--text",
+    "rule": "inputs/noactions.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:fruit|quince|||",
+      "retained\thit\tARGS:fruit|quince|||"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|||",
+      "retained\thit\tARGS:fruit|quince|||"
+    ]
+  },
+  {
+    "case": "onehit--object",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "onehit--object_reverse",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "onehit--single",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "onehit--array",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.array_0|pear|ARGS:json.array_0|pear|1",
+      "callback\tlater\tARGS:json.array_0|pear|1",
+      "retained\thit\tARGS:json.array_0|pear|ARGS:json.array_0|pear|1",
+      "retained\tlater\tARGS:json.array_0|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.array_0|pear|ARGS:json.array_0|pear|1",
+      "callback\tlater\tARGS:json.array_0|pear|1",
+      "retained\thit\tARGS:json.array_0|pear|ARGS:json.array_0|pear|1",
+      "retained\tlater\tARGS:json.array_0|pear|1"
+    ]
+  },
+  {
+    "case": "onehit--scalar",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "callback\tlater\tARGS:json|pear|1",
+      "retained\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "retained\tlater\tARGS:json|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "callback\tlater\tARGS:json|pear|1",
+      "retained\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "retained\tlater\tARGS:json|pear|1"
+    ]
+  },
+  {
+    "case": "onehit--empty",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "onehit--miss",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "onehit--query",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "onehit--collision",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "onehit--query_only",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "onehit--form",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1",
+      "callback\tlater\tARGS:apple|pear|1",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1",
+      "retained\tlater\tARGS:apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1",
+      "callback\tlater\tARGS:apple|pear|1",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1",
+      "retained\tlater\tARGS:apple|pear|1"
+    ]
+  },
+  {
+    "case": "onehit--text",
+    "rule": "inputs/onehit.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "capture--object",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|2",
+      "callback\tlater\tARGS:json.berry|plum|2",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|2",
+      "retained\tlater\tARGS:json.berry|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.berry|plum|2",
+      "callback\tlater\tARGS:json.berry|plum|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.berry|plum|2",
+      "retained\tlater\tARGS:json.berry|plum|2"
+    ]
+  },
+  {
+    "case": "capture--object_reverse",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|2",
+      "callback\tlater\tARGS:json.apple|pear|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|2",
+      "retained\tlater\tARGS:json.apple|pear|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.apple|pear|2",
+      "callback\tlater\tARGS:json.apple|pear|2",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.apple|pear|2",
+      "retained\tlater\tARGS:json.apple|pear|2"
+    ]
+  },
+  {
+    "case": "capture--single",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\tlater\tARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\tlater\tARGS:json.apple|pear|1"
+    ]
+  },
+  {
+    "case": "capture--array",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.array_1|plum|ARGS:json.array_1|plum|2",
+      "callback\tlater\tARGS:json.array_1|plum|2",
+      "retained\thit\tARGS:json.array_1|plum|ARGS:json.array_1|plum|2",
+      "retained\tlater\tARGS:json.array_1|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.array_0|pear|ARGS:json.array_1|plum|2",
+      "callback\tlater\tARGS:json.array_1|plum|2",
+      "retained\thit\tARGS:json.array_0|pear|ARGS:json.array_1|plum|2",
+      "retained\tlater\tARGS:json.array_1|plum|2"
+    ]
+  },
+  {
+    "case": "capture--scalar",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "callback\tlater\tARGS:json|pear|1",
+      "retained\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "retained\tlater\tARGS:json|pear|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "callback\tlater\tARGS:json|pear|1",
+      "retained\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "retained\tlater\tARGS:json|pear|1"
+    ]
+  },
+  {
+    "case": "capture--empty",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "capture--miss",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "capture--query",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:fruit|quince|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ]
+  },
+  {
+    "case": "capture--collision",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|quince|ARGS:json.berry|plum|3",
+      "callback\tlater\tARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.apple|quince|ARGS:json.berry|plum|3",
+      "retained\tlater\tARGS:json.berry|plum|3"
+    ]
+  },
+  {
+    "case": "capture--query_only",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|lime|ARGS:berry|lime|2",
+      "callback\tlater\tARGS:berry|lime|2",
+      "retained\thit\tARGS:berry|lime|ARGS:berry|lime|2",
+      "retained\tlater\tARGS:berry|lime|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:berry|lime|2",
+      "callback\tlater\tARGS:berry|lime|2",
+      "retained\thit\tARGS:fruit|quince|ARGS:berry|lime|2",
+      "retained\tlater\tARGS:berry|lime|2"
+    ]
+  },
+  {
+    "case": "capture--form",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|2",
+      "callback\tlater\tARGS:berry|plum|2",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|2",
+      "retained\tlater\tARGS:berry|plum|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:berry|plum|2",
+      "callback\tlater\tARGS:berry|plum|2",
+      "retained\thit\tARGS:apple|pear|ARGS:berry|plum|2",
+      "retained\tlater\tARGS:berry|plum|2"
+    ]
+  },
+  {
+    "case": "capture--text",
+    "rule": "inputs/capture.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": true,
+    "native": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\tlater\tARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\tlater\tARGS:fruit|quince|1"
+    ]
+  },
+  {
+    "case": "multimatch--object",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/object.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|2",
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "callback\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|4",
+      "callback\tlater\tARGS:json.berry|PLUM|4",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|2",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|3",
+      "retained\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|4",
+      "retained\tlater\tARGS:json.berry|PLUM|4"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.berry|PLUM|4",
+      "callback\tlater\tARGS:json.berry|PLUM|4",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.berry|PLUM|4",
+      "retained\tlater\tARGS:json.berry|PLUM|4"
+    ]
+  },
+  {
+    "case": "multimatch--object_reverse",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/object_reverse.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|1",
+      "callback\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|2",
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|3",
+      "callback\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|4",
+      "callback\tlater\tARGS:json.apple|PEAR|4",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|1",
+      "retained\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|3",
+      "retained\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|4",
+      "retained\tlater\tARGS:json.apple|PEAR|4"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.apple|PEAR|4",
+      "callback\tlater\tARGS:json.apple|PEAR|4",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.apple|PEAR|4",
+      "retained\tlater\tARGS:json.apple|PEAR|4"
+    ]
+  },
+  {
+    "case": "multimatch--single",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/single.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "callback\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|2",
+      "callback\tlater\tARGS:json.apple|PEAR|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|1",
+      "retained\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|2",
+      "retained\tlater\tARGS:json.apple|PEAR|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|PEAR|2",
+      "callback\tlater\tARGS:json.apple|PEAR|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|PEAR|2",
+      "retained\tlater\tARGS:json.apple|PEAR|2"
+    ]
+  },
+  {
+    "case": "multimatch--array",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/array.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.array_0|pear|ARGS:json.array_0|pear|1",
+      "callback\thit\tARGS:json.array_0|PEAR|ARGS:json.array_0|PEAR|2",
+      "callback\thit\tARGS:json.array_1|plum|ARGS:json.array_1|plum|3",
+      "callback\thit\tARGS:json.array_1|PLUM|ARGS:json.array_1|PLUM|4",
+      "callback\tlater\tARGS:json.array_1|PLUM|4",
+      "retained\thit\tARGS:json.array_0|pear|ARGS:json.array_0|pear|1",
+      "retained\thit\tARGS:json.array_0|PEAR|ARGS:json.array_0|PEAR|2",
+      "retained\thit\tARGS:json.array_1|plum|ARGS:json.array_1|plum|3",
+      "retained\thit\tARGS:json.array_1|PLUM|ARGS:json.array_1|PLUM|4",
+      "retained\tlater\tARGS:json.array_1|PLUM|4"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.array_0|pear|ARGS:json.array_1|PLUM|4",
+      "callback\tlater\tARGS:json.array_1|PLUM|4",
+      "retained\thit\tARGS:json.array_0|pear|ARGS:json.array_1|PLUM|4",
+      "retained\tlater\tARGS:json.array_1|PLUM|4"
+    ]
+  },
+  {
+    "case": "multimatch--scalar",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/scalar.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "callback\thit\tARGS:json|PEAR|ARGS:json|PEAR|2",
+      "callback\tlater\tARGS:json|PEAR|2",
+      "retained\thit\tARGS:json|pear|ARGS:json|pear|1",
+      "retained\thit\tARGS:json|PEAR|ARGS:json|PEAR|2",
+      "retained\tlater\tARGS:json|PEAR|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json|pear|ARGS:json|PEAR|2",
+      "callback\tlater\tARGS:json|PEAR|2",
+      "retained\thit\tARGS:json|pear|ARGS:json|PEAR|2",
+      "retained\tlater\tARGS:json|PEAR|2"
+    ]
+  },
+  {
+    "case": "multimatch--empty",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/empty.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "multimatch--miss",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/miss.body",
+    "uri": "/grove",
+    "content_type": "application/json",
+    "equal": true,
+    "native": [],
+    "rust": []
+  },
+  {
+    "case": "multimatch--query",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/query.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|2",
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|3",
+      "callback\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|4",
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|5",
+      "callback\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|6",
+      "callback\tlater\tARGS:json.berry|PLUM|6",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|3",
+      "retained\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|4",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|5",
+      "retained\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|6",
+      "retained\tlater\tARGS:json.berry|PLUM|6"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:json.berry|PLUM|6",
+      "callback\tlater\tARGS:json.berry|PLUM|6",
+      "retained\thit\tARGS:fruit|quince|ARGS:json.berry|PLUM|6",
+      "retained\tlater\tARGS:json.berry|PLUM|6"
+    ]
+  },
+  {
+    "case": "multimatch--collision",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/collision.body",
+    "uri": "/grove?json.apple=quince",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:json.apple|quince|ARGS:json.apple|quince|1",
+      "callback\thit\tARGS:json.apple|QUINCE|ARGS:json.apple|QUINCE|2",
+      "callback\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|3",
+      "callback\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|4",
+      "callback\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|5",
+      "callback\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|6",
+      "callback\tlater\tARGS:json.berry|PLUM|6",
+      "retained\thit\tARGS:json.apple|quince|ARGS:json.apple|quince|1",
+      "retained\thit\tARGS:json.apple|QUINCE|ARGS:json.apple|QUINCE|2",
+      "retained\thit\tARGS:json.apple|pear|ARGS:json.apple|pear|3",
+      "retained\thit\tARGS:json.apple|PEAR|ARGS:json.apple|PEAR|4",
+      "retained\thit\tARGS:json.berry|plum|ARGS:json.berry|plum|5",
+      "retained\thit\tARGS:json.berry|PLUM|ARGS:json.berry|PLUM|6",
+      "retained\tlater\tARGS:json.berry|PLUM|6"
+    ],
+    "rust": [
+      "callback\thit\tARGS:json.apple|quince|ARGS:json.berry|PLUM|6",
+      "callback\tlater\tARGS:json.berry|PLUM|6",
+      "retained\thit\tARGS:json.apple|quince|ARGS:json.berry|PLUM|6",
+      "retained\tlater\tARGS:json.berry|PLUM|6"
+    ]
+  },
+  {
+    "case": "multimatch--query_only",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/query_only.body",
+    "uri": "/grove?fruit=quince&berry=lime",
+    "content_type": "application/json",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|2",
+      "callback\thit\tARGS:berry|lime|ARGS:berry|lime|3",
+      "callback\thit\tARGS:berry|LIME|ARGS:berry|LIME|4",
+      "callback\tlater\tARGS:berry|LIME|4",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|2",
+      "retained\thit\tARGS:berry|lime|ARGS:berry|lime|3",
+      "retained\thit\tARGS:berry|LIME|ARGS:berry|LIME|4",
+      "retained\tlater\tARGS:berry|LIME|4"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:berry|LIME|4",
+      "callback\tlater\tARGS:berry|LIME|4",
+      "retained\thit\tARGS:fruit|quince|ARGS:berry|LIME|4",
+      "retained\tlater\tARGS:berry|LIME|4"
+    ]
+  },
+  {
+    "case": "multimatch--form",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/form.body",
+    "uri": "/grove",
+    "content_type": "application/x-www-form-urlencoded",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:apple|pear|ARGS:apple|pear|1",
+      "callback\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|2",
+      "callback\thit\tARGS:berry|plum|ARGS:berry|plum|3",
+      "callback\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4",
+      "callback\tlater\tARGS:berry|PLUM|4",
+      "retained\thit\tARGS:apple|pear|ARGS:apple|pear|1",
+      "retained\thit\tARGS:apple|PEAR|ARGS:apple|PEAR|2",
+      "retained\thit\tARGS:berry|plum|ARGS:berry|plum|3",
+      "retained\thit\tARGS:berry|PLUM|ARGS:berry|PLUM|4",
+      "retained\tlater\tARGS:berry|PLUM|4"
+    ],
+    "rust": [
+      "callback\thit\tARGS:apple|pear|ARGS:berry|PLUM|4",
+      "callback\tlater\tARGS:berry|PLUM|4",
+      "retained\thit\tARGS:apple|pear|ARGS:berry|PLUM|4",
+      "retained\tlater\tARGS:berry|PLUM|4"
+    ]
+  },
+  {
+    "case": "multimatch--text",
+    "rule": "inputs/multimatch.conf",
+    "body": "inputs/text.body",
+    "uri": "/grove?fruit=quince",
+    "content_type": "text/plain",
+    "equal": false,
+    "native": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "callback\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|2",
+      "callback\tlater\tARGS:fruit|QUINCE|2",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|quince|1",
+      "retained\thit\tARGS:fruit|QUINCE|ARGS:fruit|QUINCE|2",
+      "retained\tlater\tARGS:fruit|QUINCE|2"
+    ],
+    "rust": [
+      "callback\thit\tARGS:fruit|quince|ARGS:fruit|QUINCE|2",
+      "callback\tlater\tARGS:fruit|QUINCE|2",
+      "retained\thit\tARGS:fruit|quince|ARGS:fruit|QUINCE|2",
+      "retained\tlater\tARGS:fruit|QUINCE|2"
+    ]
+  }
+]

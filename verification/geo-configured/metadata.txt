@@ -1,0 +1,14 @@
+Production/test source revision: 2de1bb17d580646a1876d7b576c5c9597b9ca3f7
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+3.0.17
+1.12.2
+libmaxminddb-dev:amd64	1.12.2-1
+libmaxminddb0:amd64	1.12.2-1
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+25f02c0f0617ccb2d72f44327c5046882d41c3ae0acbc2e3d606f65c9c1f932b  /usr/lib/x86_64-linux-gnu/libmaxminddb.so.0
+baa6a240034b4e97b4223d8f8737ab7c1529c797413223b40626c29429bef794  crates/modsec/tests/fixtures/geo-city.mmdb
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+RUSTFLAGS=
+CARGO_BUILD_TARGET=

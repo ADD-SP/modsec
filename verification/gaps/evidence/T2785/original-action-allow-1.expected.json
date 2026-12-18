@@ -1,0 +1,4 @@
+{
+  "debug_log": "Skipped rule id 'action-allow.json:3' as request trough the utilization of an `allow' action",
+  "http_code": 200
+}

@@ -1,0 +1,186 @@
+negated	three.body	/grove	application/json	hit	ARGS:json.citrus|lime|ARGS:json.citrus|lime|2		later	ARGS:json.citrus|lime|2	
+negated	array_types.body	/grove	application/json	hit	ARGS:json.array_5||ARGS:json.array_5||5		later	ARGS:json.array_5||5	
+negated	nested.body	/grove	application/json	hit	ARGS:json.berry.array_1|lime|ARGS:json.berry.array_1|lime|2		later	ARGS:json.berry.array_1|lime|2	
+negated	trailing_miss.body	/grove	application/json	hit	ARGS:json.berry||ARGS:json.berry||1		later	ARGS:json.berry||1	
+negated	object.body	/grove	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|1		later	ARGS:json.berry|plum|1	
+negated	object_reverse.body	/grove	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|1		later	ARGS:json.berry|plum|1	
+negated	single.body	/grove	application/json						
+negated	array.body	/grove	application/json	hit	ARGS:json.array_1|plum|ARGS:json.array_1|plum|1		later	ARGS:json.array_1|plum|1	
+negated	scalar.body	/grove	application/json						
+negated	empty.body	/grove	application/json						
+negated	miss.body	/grove	application/json	hit	ARGS:json.apple||ARGS:json.apple||1		later	ARGS:json.apple||1	
+negated	query.body	/grove?fruit=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|2		later	ARGS:json.berry|plum|2	
+negated	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|2		later	ARGS:json.berry|plum|2	
+negated	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit	ARGS:berry|lime|ARGS:berry|lime|2		later	ARGS:berry|lime|2	
+negated	form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|ARGS:berry|plum|1		later	ARGS:berry|plum|1	
+negated	text.body	/grove?fruit=quince	text/plain	hit	ARGS:fruit|quince|ARGS:fruit|quince|1		later	ARGS:fruit|quince|1	
+phase1	query_anchored.body	/grove?Apple=&berry=plum&apple=pear	application/json	hit	ARGS:berry|plum|ARGS:berry|plum|2		later	ARGS:berry|plum|2	
+phase1	form_anchored.body	/grove	application/x-www-form-urlencoded						
+phase1	three.body	/grove	application/json						
+phase1	array_types.body	/grove	application/json						
+phase1	nested.body	/grove	application/json						
+phase1	trailing_miss.body	/grove	application/json						
+phase1	query_interleaved.body	/grove?apple=pear&berry=plum&apple=lime	application/json	hit	ARGS:berry|plum|ARGS:berry|plum|3		later	ARGS:berry|plum|3	
+phase1	form_interleaved.body	/grove	application/x-www-form-urlencoded						
+phase1	case_group.body	/grove?Apple=pear&berry=plum&apple=lime	application/json	hit	ARGS:berry|plum|ARGS:berry|plum|3		later	ARGS:berry|plum|3	
+phase1	object.body	/grove	application/json						
+phase1	object_reverse.body	/grove	application/json						
+phase1	single.body	/grove	application/json						
+phase1	array.body	/grove	application/json						
+phase1	scalar.body	/grove	application/json						
+phase1	empty.body	/grove	application/json						
+phase1	miss.body	/grove	application/json						
+phase1	query.body	/grove?fruit=quince	application/json	hit	ARGS:fruit|quince|ARGS:fruit|quince|1		later	ARGS:fruit|quince|1	
+phase1	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.apple|quince|ARGS:json.apple|quince|1		later	ARGS:json.apple|quince|1	
+phase1	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit	ARGS:berry|lime|ARGS:berry|lime|2		later	ARGS:berry|lime|2	
+phase1	form.body	/grove	application/x-www-form-urlencoded						
+phase1	text.body	/grove?fruit=quince	text/plain	hit	ARGS:fruit|quince|ARGS:fruit|quince|1		later	ARGS:fruit|quince|1	
+phase5	three.body	/grove	application/json	hit	ARGS:json.citrus|lime|ARGS:json.citrus|lime|3		later	ARGS:json.citrus|lime|3	
+phase5	array_types.body	/grove	application/json	hit	ARGS:json.array_3|false|ARGS:json.array_3|false|4		later	ARGS:json.array_3|false|4	
+phase5	nested.body	/grove	application/json	hit	ARGS:json.berry.array_1|lime|ARGS:json.berry.array_1|lime|3		later	ARGS:json.berry.array_1|lime|3	
+phase5	trailing_miss.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+phase5	object.body	/grove	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|2		later	ARGS:json.berry|plum|2	
+phase5	object_reverse.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|2		later	ARGS:json.apple|pear|2	
+phase5	single.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+phase5	array.body	/grove	application/json	hit	ARGS:json.array_1|plum|ARGS:json.array_1|plum|2		later	ARGS:json.array_1|plum|2	
+phase5	scalar.body	/grove	application/json	hit	ARGS:json|pear|ARGS:json|pear|1		later	ARGS:json|pear|1	
+phase5	empty.body	/grove	application/json						
+phase5	miss.body	/grove	application/json						
+phase5	query.body	/grove?fruit=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|3		later	ARGS:json.berry|plum|3	
+phase5	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|3		later	ARGS:json.berry|plum|3	
+phase5	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit	ARGS:berry|lime|ARGS:berry|lime|2		later	ARGS:berry|lime|2	
+phase5	form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|ARGS:berry|plum|2		later	ARGS:berry|plum|2	
+phase5	text.body	/grove?fruit=quince	text/plain	hit	ARGS:fruit|quince|ARGS:fruit|quince|1		later	ARGS:fruit|quince|1	
+message	three.body	/grove	application/json	hit:ARGS:json.citrus:lime	ARGS:json.citrus|lime|ARGS:json.citrus|lime|3	tag-ARGS:json.citrus-lime;	later	ARGS:json.citrus|lime|3	
+message	array_types.body	/grove	application/json	hit:ARGS:json.array_3:false	ARGS:json.array_3|false|ARGS:json.array_3|false|4	tag-ARGS:json.array_3-false;	later	ARGS:json.array_3|false|4	
+message	nested.body	/grove	application/json	hit:ARGS:json.berry.array_1:lime	ARGS:json.berry.array_1|lime|ARGS:json.berry.array_1|lime|3	tag-ARGS:json.berry.array_1-lime;	later	ARGS:json.berry.array_1|lime|3	
+message	trailing_miss.body	/grove	application/json	hit:ARGS:json.apple:pear	ARGS:json.apple|pear|ARGS:json.apple|pear|1	tag-ARGS:json.apple-pear;	later	ARGS:json.apple|pear|1	
+message	object.body	/grove	application/json	hit:ARGS:json.berry:plum	ARGS:json.berry|plum|ARGS:json.berry|plum|2	tag-ARGS:json.berry-plum;	later	ARGS:json.berry|plum|2	
+message	object_reverse.body	/grove	application/json	hit:ARGS:json.apple:pear	ARGS:json.apple|pear|ARGS:json.apple|pear|2	tag-ARGS:json.apple-pear;	later	ARGS:json.apple|pear|2	
+message	single.body	/grove	application/json	hit:ARGS:json.apple:pear	ARGS:json.apple|pear|ARGS:json.apple|pear|1	tag-ARGS:json.apple-pear;	later	ARGS:json.apple|pear|1	
+message	array.body	/grove	application/json	hit:ARGS:json.array_1:plum	ARGS:json.array_1|plum|ARGS:json.array_1|plum|2	tag-ARGS:json.array_1-plum;	later	ARGS:json.array_1|plum|2	
+message	scalar.body	/grove	application/json	hit:ARGS:json:pear	ARGS:json|pear|ARGS:json|pear|1	tag-ARGS:json-pear;	later	ARGS:json|pear|1	
+message	empty.body	/grove	application/json						
+message	miss.body	/grove	application/json						
+message	query.body	/grove?fruit=quince	application/json	hit:ARGS:json.berry:plum	ARGS:json.berry|plum|ARGS:json.berry|plum|3	tag-ARGS:json.berry-plum;	later	ARGS:json.berry|plum|3	
+message	collision.body	/grove?json.apple=quince	application/json	hit:ARGS:json.berry:plum	ARGS:json.berry|plum|ARGS:json.berry|plum|3	tag-ARGS:json.berry-plum;	later	ARGS:json.berry|plum|3	
+message	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit:ARGS:berry:lime	ARGS:berry|lime|ARGS:berry|lime|2	tag-ARGS:berry-lime;	later	ARGS:berry|lime|2	
+message	form.body	/grove	application/x-www-form-urlencoded	hit:ARGS:berry:plum	ARGS:berry|plum|ARGS:berry|plum|2	tag-ARGS:berry-plum;	later	ARGS:berry|plum|2	
+message	text.body	/grove?fruit=quince	text/plain	hit:ARGS:fruit:quince	ARGS:fruit|quince|ARGS:fruit|quince|1	tag-ARGS:fruit-quince;	later	ARGS:fruit|quince|1	
+base	three.body	/grove	application/json	hit	ARGS:json.citrus|lime|ARGS:json.citrus|lime|3		later	ARGS:json.citrus|lime|3	
+base	array_types.body	/grove	application/json	hit	ARGS:json.array_3|false|ARGS:json.array_3|false|4		later	ARGS:json.array_3|false|4	
+base	nested.body	/grove	application/json	hit	ARGS:json.berry.array_1|lime|ARGS:json.berry.array_1|lime|3		later	ARGS:json.berry.array_1|lime|3	
+base	trailing_miss.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+base	object.body	/grove	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|2		later	ARGS:json.berry|plum|2	
+base	object_reverse.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|2		later	ARGS:json.apple|pear|2	
+base	single.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+base	array.body	/grove	application/json	hit	ARGS:json.array_1|plum|ARGS:json.array_1|plum|2		later	ARGS:json.array_1|plum|2	
+base	scalar.body	/grove	application/json	hit	ARGS:json|pear|ARGS:json|pear|1		later	ARGS:json|pear|1	
+base	empty.body	/grove	application/json						
+base	miss.body	/grove	application/json						
+base	query.body	/grove?fruit=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|3		later	ARGS:json.berry|plum|3	
+base	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|3		later	ARGS:json.berry|plum|3	
+base	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit	ARGS:berry|lime|ARGS:berry|lime|2		later	ARGS:berry|lime|2	
+base	form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|ARGS:berry|plum|2		later	ARGS:berry|plum|2	
+base	text.body	/grove?fruit=quince	text/plain	hit	ARGS:fruit|quince|ARGS:fruit|quince|1		later	ARGS:fruit|quince|1	
+transform	three.body	/grove	application/json	hit	ARGS:json.citrus|LIME|ARGS:json.citrus|LIME|3		later	ARGS:json.citrus|LIME|3	
+transform	array_types.body	/grove	application/json	hit	ARGS:json.array_3|FALSE|ARGS:json.array_3|FALSE|4		later	ARGS:json.array_3|FALSE|4	
+transform	nested.body	/grove	application/json	hit	ARGS:json.berry.array_1|LIME|ARGS:json.berry.array_1|LIME|3		later	ARGS:json.berry.array_1|LIME|3	
+transform	trailing_miss.body	/grove	application/json	hit	ARGS:json.apple|PEAR|ARGS:json.apple|PEAR|1		later	ARGS:json.apple|PEAR|1	
+transform	object.body	/grove	application/json	hit	ARGS:json.berry|PLUM|ARGS:json.berry|PLUM|2		later	ARGS:json.berry|PLUM|2	
+transform	object_reverse.body	/grove	application/json	hit	ARGS:json.apple|PEAR|ARGS:json.apple|PEAR|2		later	ARGS:json.apple|PEAR|2	
+transform	single.body	/grove	application/json	hit	ARGS:json.apple|PEAR|ARGS:json.apple|PEAR|1		later	ARGS:json.apple|PEAR|1	
+transform	array.body	/grove	application/json	hit	ARGS:json.array_1|PLUM|ARGS:json.array_1|PLUM|2		later	ARGS:json.array_1|PLUM|2	
+transform	scalar.body	/grove	application/json	hit	ARGS:json|PEAR|ARGS:json|PEAR|1		later	ARGS:json|PEAR|1	
+transform	empty.body	/grove	application/json						
+transform	miss.body	/grove	application/json						
+transform	query.body	/grove?fruit=quince	application/json	hit	ARGS:json.berry|PLUM|ARGS:json.berry|PLUM|3		later	ARGS:json.berry|PLUM|3	
+transform	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.berry|PLUM|ARGS:json.berry|PLUM|3		later	ARGS:json.berry|PLUM|3	
+transform	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit	ARGS:berry|LIME|ARGS:berry|LIME|2		later	ARGS:berry|LIME|2	
+transform	form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|PLUM|ARGS:berry|PLUM|2		later	ARGS:berry|PLUM|2	
+transform	text.body	/grove?fruit=quince	text/plain	hit	ARGS:fruit|QUINCE|ARGS:fruit|QUINCE|1		later	ARGS:fruit|QUINCE|1	
+later_phase	three.body	/grove	application/json	hit	ARGS:json.citrus|lime|ARGS:json.citrus|lime|3		later	ARGS:json.citrus|lime|3	
+later_phase	array_types.body	/grove	application/json	hit	ARGS:json.array_3|false|ARGS:json.array_3|false|4		later	ARGS:json.array_3|false|4	
+later_phase	nested.body	/grove	application/json	hit	ARGS:json.berry.array_1|lime|ARGS:json.berry.array_1|lime|3		later	ARGS:json.berry.array_1|lime|3	
+later_phase	trailing_miss.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+later_phase	object.body	/grove	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|2		later	ARGS:json.berry|plum|2	
+later_phase	object_reverse.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|2		later	ARGS:json.apple|pear|2	
+later_phase	single.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+later_phase	array.body	/grove	application/json	hit	ARGS:json.array_1|plum|ARGS:json.array_1|plum|2		later	ARGS:json.array_1|plum|2	
+later_phase	scalar.body	/grove	application/json	hit	ARGS:json|pear|ARGS:json|pear|1		later	ARGS:json|pear|1	
+later_phase	empty.body	/grove	application/json						
+later_phase	miss.body	/grove	application/json						
+later_phase	query.body	/grove?fruit=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|3		later	ARGS:json.berry|plum|3	
+later_phase	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|3		later	ARGS:json.berry|plum|3	
+later_phase	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit	ARGS:berry|lime|ARGS:berry|lime|2		later	ARGS:berry|lime|2	
+later_phase	form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|ARGS:berry|plum|2		later	ARGS:berry|plum|2	
+later_phase	text.body	/grove?fruit=quince	text/plain	hit	ARGS:fruit|quince|ARGS:fruit|quince|1		later	ARGS:fruit|quince|1	
+noctl	three.body	/grove	application/json						
+noctl	array_types.body	/grove	application/json						
+noctl	nested.body	/grove	application/json						
+noctl	trailing_miss.body	/grove	application/json						
+noctl	object.body	/grove	application/json						
+noctl	object_reverse.body	/grove	application/json						
+noctl	single.body	/grove	application/json						
+noctl	array.body	/grove	application/json						
+noctl	scalar.body	/grove	application/json						
+noctl	empty.body	/grove	application/json						
+noctl	miss.body	/grove	application/json						
+noctl	query.body	/grove?fruit=quince	application/json	hit	ARGS:fruit|quince|ARGS:fruit|quince|1		later	ARGS:fruit|quince|1	
+noctl	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.apple|quince|ARGS:json.apple|quince|1		later	ARGS:json.apple|quince|1	
+noctl	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit	ARGS:berry|lime|ARGS:berry|lime|2		later	ARGS:berry|lime|2	
+noctl	form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|ARGS:berry|plum|2		later	ARGS:berry|plum|2	
+noctl	text.body	/grove?fruit=quince	text/plain	hit	ARGS:fruit|quince|ARGS:fruit|quince|1		later	ARGS:fruit|quince|1	
+noactions	query_anchored.body	/grove?Apple=&berry=plum&apple=pear	application/json	hit	ARGS:berry|plum|||				
+noactions	form_anchored.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|||				
+noactions	three.body	/grove	application/json	hit	ARGS:json.citrus|lime|||				
+noactions	array_types.body	/grove	application/json	hit	ARGS:json.array_3|false|||				
+noactions	nested.body	/grove	application/json	hit	ARGS:json.berry.array_1|lime|||				
+noactions	trailing_miss.body	/grove	application/json	hit	ARGS:json.apple|pear|||				
+noactions	query_interleaved.body	/grove?apple=pear&berry=plum&apple=lime	application/json	hit	ARGS:berry|plum|||				
+noactions	form_interleaved.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|||				
+noactions	case_group.body	/grove?Apple=pear&berry=plum&apple=lime	application/json	hit	ARGS:berry|plum|||				
+noactions	object.body	/grove	application/json	hit	ARGS:json.berry|plum|||				
+noactions	object_reverse.body	/grove	application/json	hit	ARGS:json.apple|pear|||				
+noactions	single.body	/grove	application/json	hit	ARGS:json.apple|pear|||				
+noactions	array.body	/grove	application/json	hit	ARGS:json.array_1|plum|||				
+noactions	scalar.body	/grove	application/json	hit	ARGS:json|pear|||				
+noactions	empty.body	/grove	application/json						
+noactions	miss.body	/grove	application/json						
+noactions	query.body	/grove?fruit=quince	application/json	hit	ARGS:json.berry|plum|||				
+noactions	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.berry|plum|||				
+noactions	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit	ARGS:berry|lime|||				
+noactions	form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|||				
+noactions	text.body	/grove?fruit=quince	text/plain	hit	ARGS:fruit|quince|||				
+onehit	three.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+onehit	array_types.body	/grove	application/json	hit	ARGS:json.array_0|pear|ARGS:json.array_0|pear|1		later	ARGS:json.array_0|pear|1	
+onehit	nested.body	/grove	application/json	hit	ARGS:json.apple.label|pear|ARGS:json.apple.label|pear|1		later	ARGS:json.apple.label|pear|1	
+onehit	trailing_miss.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+onehit	object.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+onehit	object_reverse.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+onehit	single.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+onehit	array.body	/grove	application/json	hit	ARGS:json.array_0|pear|ARGS:json.array_0|pear|1		later	ARGS:json.array_0|pear|1	
+onehit	scalar.body	/grove	application/json	hit	ARGS:json|pear|ARGS:json|pear|1		later	ARGS:json|pear|1	
+onehit	empty.body	/grove	application/json						
+onehit	miss.body	/grove	application/json						
+onehit	query.body	/grove?fruit=quince	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+onehit	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+onehit	query_only.body	/grove?fruit=quince&berry=lime	application/json						
+onehit	form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:apple|pear|ARGS:apple|pear|1		later	ARGS:apple|pear|1	
+onehit	text.body	/grove?fruit=quince	text/plain						
+capture	three.body	/grove	application/json	hit	ARGS:json.citrus|lime|ARGS:json.citrus|lime|3		later	ARGS:json.citrus|lime|3	
+capture	array_types.body	/grove	application/json	hit	ARGS:json.array_3|false|ARGS:json.array_3|false|4		later	ARGS:json.array_3|false|4	
+capture	nested.body	/grove	application/json	hit	ARGS:json.berry.array_1|lime|ARGS:json.berry.array_1|lime|3		later	ARGS:json.berry.array_1|lime|3	
+capture	trailing_miss.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+capture	object.body	/grove	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|2		later	ARGS:json.berry|plum|2	
+capture	object_reverse.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|2		later	ARGS:json.apple|pear|2	
+capture	single.body	/grove	application/json	hit	ARGS:json.apple|pear|ARGS:json.apple|pear|1		later	ARGS:json.apple|pear|1	
+capture	array.body	/grove	application/json	hit	ARGS:json.array_1|plum|ARGS:json.array_1|plum|2		later	ARGS:json.array_1|plum|2	
+capture	scalar.body	/grove	application/json	hit	ARGS:json|pear|ARGS:json|pear|1		later	ARGS:json|pear|1	
+capture	empty.body	/grove	application/json						
+capture	miss.body	/grove	application/json						
+capture	query.body	/grove?fruit=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|3		later	ARGS:json.berry|plum|3	
+capture	collision.body	/grove?json.apple=quince	application/json	hit	ARGS:json.berry|plum|ARGS:json.berry|plum|3		later	ARGS:json.berry|plum|3	
+capture	query_only.body	/grove?fruit=quince&berry=lime	application/json	hit	ARGS:berry|lime|ARGS:berry|lime|2		later	ARGS:berry|lime|2	
+capture	form.body	/grove	application/x-www-form-urlencoded	hit	ARGS:berry|plum|ARGS:berry|plum|2		later	ARGS:berry|plum|2	
+capture	text.body	/grove?fruit=quince	text/plain	hit	ARGS:fruit|quince|ARGS:fruit|quince|1		later	ARGS:fruit|quince|1	

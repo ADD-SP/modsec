@@ -1,0 +1,6 @@
+INPUT
+SecRuleEngine On
+SecGeoLookupDb /opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat
+SecRule REQUEST_HEADERS:X-Address "@geoLookup" "id:279301,phase:1,pass,setvar:tx.hit=1"
+SecRule GEO:COUNTRY_CODE "@streq BR" "id:279302,phase:1,deny,status:409,msg:'%{GEO.CITY}'"
+LOAD 0

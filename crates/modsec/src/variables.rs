@@ -79,6 +79,7 @@ fn hex(byte: u8) -> Option<u8> {
 /// Keep registration collision checks tied to the resolver's supported names.
 pub(crate) fn supports_name(name: &str) -> bool {
     const NAMES: &[&str] = &[
+        "GEO",
         "MSC_PCRE_ERROR",
         "MSC_PCRE_LIMITS_EXCEEDED",
         "REQBODY_ERROR",

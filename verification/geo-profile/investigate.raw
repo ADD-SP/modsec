@@ -1,0 +1,46 @@
+ModSecurity v3.0.17 (Linux)
+INPUT SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Textile "@geoLookup" "id:277801,phase:1,deny,status:409"
+LOAD 1 ERROR 
+VALUE [linen] PHASE 1 INTERVENTION 0 STATUS 200
+VALUE [] PHASE 1 INTERVENTION 0 STATUS 200
+VALUE [@geoLookup fabric] PHASE 1 INTERVENTION 0 STATUS 200
+INPUT SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Textile "!@geoLookup" "id:277801,phase:1,deny,status:409"
+LOAD 1 ERROR 
+VALUE [linen] PHASE 1 INTERVENTION 1 STATUS 409
+VALUE [] PHASE 1 INTERVENTION 1 STATUS 409
+VALUE [@geoLookup fabric] PHASE 1 INTERVENTION 1 STATUS 409
+INPUT SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Textile "@GeOlOoKuP   " "id:277801,phase:1,deny,status:409"
+LOAD 1 ERROR 
+VALUE [linen] PHASE 1 INTERVENTION 0 STATUS 200
+VALUE [] PHASE 1 INTERVENTION 0 STATUS 200
+VALUE [@geoLookup fabric] PHASE 1 INTERVENTION 0 STATUS 200
+oLookupINPUT SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Textile "@geoLookup fabric" "id:277801,phase:1,deny,status:409"
+LOAD 1 ERROR 
+VALUE [linen] PHASE 1 INTERVENTION 1 STATUS 409
+VALUE [] PHASE 1 INTERVENTION 1 STATUS 409
+VALUE [@geoLookup fabric] PHASE 1 INTERVENTION 1 STATUS 409
+oLookupINPUT SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Textile "!@geoLookup fabric" "id:277801,phase:1,deny,status:409"
+LOAD 1 ERROR 
+VALUE [linen] PHASE 1 INTERVENTION 0 STATUS 200
+VALUE [] PHASE 1 INTERVENTION 0 STATUS 200
+VALUE [@geoLookup fabric] PHASE 1 INTERVENTION 0 STATUS 200
+oLookup	fabric"id:277801,phase:1,deny,status:409INPUT SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Textile "@geoLookup	fabric" "id:277801,phase:1,deny,status:409"
+LOAD -1 ERROR Rules error. File: geo-profile. Line: 3. Column: 0. syntax error, unexpected end of file 
+ModSecurity v3.0.17 (Linux)
+INPUT SecGeoLookupDb /tmp/geo-profile-no-such-db
+LOAD -1 ERROR Rules error. File: . Line: 1. Column: 0. Failed to load locate the GeoDB file from: /tmp/geo-profile-no-such-db Looking at: '/tmp/geo-profile-no-such-db', '/tmp/geo-profile-no-such-db', 'geo-profile//tmp/geo-profile-no-such-db', 'geo-profile//tmp/geo-profile-no-such-db'. 
+ModSecurity v3.0.17 (Linux)
+INPUT SecGeoLookupDb /dev/null
+LOAD -1 ERROR Rules error. File: . Line: 1. Column: 0. Failed to load the GeoDB from: /dev/null. Can't open:  /dev/null. Support enabled for: libMaxMind GeoIP. libMaxMind: Can't open: An attempt to read data from the MaxMind DB file failed. GeoIP: Can't open: /dev/null. 
+ModSecurity v3.0.17 (Linux)
+INPUT SecGeoLookupDb /opt/modsecurity-3.0.17/test/test-cases/data/GeoIP2-City-Test.mmdb
+LOAD 0 ERROR 
+ModSecurity v3.0.17 (Linux)
+INPUT SecGeoLookupDb /opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat
+LOAD 0 ERROR 

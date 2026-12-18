@@ -74,3 +74,6 @@ mod constant_operators;
 
 #[path = "labels/pcre_status.rs"]
 mod pcre_status;
+
+#[path = "labels/geo_lookup.rs"]
+mod geo_lookup;

@@ -14,14 +14,18 @@ import adapt
 
 # This is a bounded admission grammar, not a sandbox for arbitrary SecLang.
 # No includes, file operators, hooks, persistent collections or body processors.
-VARIABLES = set('REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY'.split())
+VARIABLES = set('URLENCODED_ERROR REQBODY_PROCESSOR REQBODY_PROCESSOR_ERROR INBOUND_DATA_ERROR OUTBOUND_DATA_ERROR AUTH_TYPE REMOTE_HOST REMOTE_USER REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY'.split())
 OPERATORS = set('rx contains containsWord streq strmatch beginsWith endsWith within eq ge gt le lt pm unconditionalMatch'.lower().split())
 TRANSFORMS = set('none lowercase uppercase trim trimLeft trimRight length urlDecode urlDecodeUni urlEncode compressWhitespace removeWhitespace replaceComments removeNulls replaceNulls hexEncode hexDecode base64Encode base64Decode'.lower().split())
 
 
-def eligibility(case):
+def eligibility(case, http_version_token=None):
     probe = copy.deepcopy(case)
     probe['rules'] = []
+    if 'http_version' in probe.get('request', {}):
+        if http_version_token is None or not re.fullmatch(r'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?', http_version_token):
+            return 'http_version_lexical_token_not_staged'
+        del probe['request']['http_version']
     reason = execute.eligibility(probe)
     if reason:
         return reason
@@ -45,11 +49,19 @@ def eligibility(case):
             continue
         if re.fullmatch(r'SecResponseBodyMimeType [a-zA-Z0-9 /*.+-]+', rule, re.I):
             continue
-        m = re.fullmatch(r'SecRule ([A-Za-z0-9_!:&|.\-/]+) "([^"\\]*)" "([^"\\]*)"', rule, re.I)
-        a = re.fullmatch(r'Sec(?:Action|DefaultAction) "([^"\\]*)"', rule, re.I)
+        if re.fullmatch(r'Sec(?:Request|Response)BodyLimit(?:Action)? (?:[0-9]+|Reject|ProcessPartial)', rule, re.I):
+            continue
+        if re.fullmatch(r'SecMarker [A-Za-z0-9_-]+', rule, re.I):
+            continue
+        if re.fullmatch(r'SecRuleRemoveById [0-9 -]+', rule, re.I):
+            continue
+        if re.fullmatch(r'SecRuleRemoveBy(?:Msg|Tag) [A-Za-z0-9_-]+', rule, re.I):
+            continue
+        m = re.fullmatch(r'SecRule ([A-Za-z0-9_!:&|.\-/]+) "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)"', rule, re.I)
+        a = re.fullmatch(r'Sec(?:Action|DefaultAction) "((?:[^"\\]|\\.)*)"', rule, re.I)
         if m:
             for variable in m[1].split('|'):
-                if variable.lstrip('!&').split(':', 1)[0] not in VARIABLES:
+                if variable.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() not in VARIABLES:
                     return 'variable_outside_inert_subset'
             op = m[2].lstrip('!')
             if op.startswith('@') and op.split(' ', 1)[0][1:].lower() not in OPERATORS:
@@ -60,7 +72,12 @@ def eligibility(case):
         else:
             return 'rule_outside_paired_inert_subset'
         for action in re.split(r",(?=(?:[^']*'[^']*')*[^']*$)", actions):
-            if re.fullmatch(r'(?:id:[0-9]+|phase:(?:[1-5]|request|response|logging)|status:[1-5][0-9]{2}|pass|deny|block|allow(?::(?:phase|request))?|log|nolog|auditlog|noauditlog|capture|chain|multiMatch|skip:[0-9]+)', action, re.I):
+            action = action.strip()
+            if not action:
+                continue
+            if re.fullmatch(r"(?:id:[0-9'\-]+|phase:(?:[1-5]|request|response|logging)|status:[1-5][0-9]{2}|pass|deny|block|allow(?::(?:phase|request))?|log|nolog|auditlog|noauditlog|capture|chain|multiMatch|skip:[0-9]+|skipAfter:[A-Za-z0-9_-]+)", action, re.I):
+                continue
+            if re.fullmatch(r'ctl:(?:ruleEngine=(?:On|Off|DetectionOnly)|requestBodyAccess=(?:On|Off)|ruleRemoveById=[0-9-]+|ruleRemoveByTag=[A-Za-z0-9_-]+|ruleRemoveTargetById=[0-9-]+;[A-Za-z0-9_:.-]+|ruleRemoveTargetByTag=[A-Za-z0-9_-]+;[A-Za-z0-9_:.-]+)', action, re.I):
                 continue
             if action.lower().startswith('t:') and action[2:].lower() in TRANSFORMS:
                 continue
@@ -88,9 +105,9 @@ def native_observation(stdout):
     for line in stdout.splitlines():
         f = line.split('\t')
         if f[0] == 'load':
-            result.update(kind='load_rejection' if int(f[1]) < 0 else 'execution', load_return=int(f[1]), parser_error=bytes.fromhex(f[2]).decode())
+            result.update(kind='load_rejection' if int(f[1]) < 0 else 'execution', load_return=int(f[1]), parser_error=bytes.fromhex(f[2]).decode('utf-8', 'surrogateescape'))
         elif f[0] == 'stage':
-            result['stages'].append({'stage': f[1], 'return': int(f[2]), 'status': int(f[3]), 'url': bytes.fromhex(f[4]).decode()})
+            result['stages'].append({'stage': f[1], 'return': int(f[2]), 'status': int(f[3]), 'url': bytes.fromhex(f[4]).decode('utf-8', 'surrogateescape')})
         elif f[0] == 'status':
             result['http_code'] = int(f[1])
         elif f[0] == 'message':
@@ -101,9 +118,9 @@ def native_observation(stdout):
             if parts[2] == '0':
                 result['messages'].append(':'.join(parts[:2] + parts[3:]))
         elif f[0] == 'runtime':
-            result['runtime'] = bytes.fromhex(f[1]).decode()
+            result['runtime'] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
         elif f[0] in ('debug', 'error'):
-            result[f[0]] = bytes.fromhex(f[1]).decode()
+            result[f[0]] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
         else:
             raise ValueError('native_unknown_frame')
     if result.get('kind') not in ('load_rejection', 'execution') or 'debug' not in result or 'error' not in result:
@@ -128,7 +145,7 @@ def assertions(expected, actual, side, pcre):
                 check.update(outcome='not_reached', reason='upstream_load_branch_not_reached')
                 continue
             subject = actual.get('parser_error', actual.get('reason', ''))
-            check.update(observed=subject, outcome='passed' if value and pcre(value.encode(), subject.encode()) else 'failed')
+            check.update(observed=subject, outcome='passed' if value and pcre(value.encode('utf-8', 'surrogateescape'), subject.encode('utf-8', 'surrogateescape')) else 'failed')
             continue
         if actual['kind'] not in ('execution', 'acceptance', 'rejection'):
             check['reason'] = 'execution_incomplete'
@@ -141,7 +158,7 @@ def assertions(expected, actual, side, pcre):
             if subject is None:
                 check.update(outcome='passed' if not value else 'held', reason='empty_predicate' if not value else 'server_log_rendering_unavailable')
                 continue
-            matched = pcre(value.encode(), subject.encode())
+            matched = pcre(value.encode('utf-8', 'surrogateescape'), subject.encode('utf-8', 'surrogateescape'))
             check.update(observed=subject, predicate_matched=matched, predicate_outcome='passed' if matched else 'failed', outcome='passed' if matched else 'failed')
             if side == 'rust' and key == 'debug_log' and value:
                 check.update(outcome='held', reason='bounded_debug_not_complete_native_contract')
@@ -158,7 +175,7 @@ def comparison(native, rust):
     if rust['kind'] not in ('acceptance', 'rejection'):
         return {'coverage': 'incomplete_execution', 'outcome': 'held'}
     ns = [(s['stage'], s.get('status', 0), s.get('url', '')) for s in native['stages'][2:]]
-    rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_hex', '')).decode()) for s in rust['stages']]
+    rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_hex', '')).decode('utf-8', 'surrogateescape')) for s in rust['stages']]
     # The Rust retained-message API currently mixes disruptive records into its
     # documented ordinary view. Do not turn that contract boundary into a false
     # ordinary-message engine mismatch. Keep all raw records for investigation.
@@ -175,12 +192,14 @@ def comparison(native, rust):
 def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search):
     result = copy.deepcopy(record)
     result.update(actual={'status': 'held'}, assertion='held', held_reasons=[], sides={})
-    reason = eligibility(record['metadata'])
+    reason = eligibility(record['metadata'], record.get('request_http_version_token'))
     if reason:
         result['held_reasons'].append(reason)
         return result
     try:
         case = execute.prepared_case(record)
+        if record.get('request_http_version_token') is not None:
+            case['request']['http_version'] = record['request_http_version_token']
         frames = {'native': native_frame(case, record['source']), 'rust': execute.bridge.frame(case) + '\n'}
     except (ValueError, TypeError, KeyError, AttributeError) as error:
         result.update(fault='harness_fault', diagnostic=str(error))
@@ -207,7 +226,7 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
                 if status not in parsers:
                     raise ValueError('rust_frame_error')
                 actual = parsers[status](observation)
-                actual.update(debug=bytes.fromhex(debug_hex).decode(), error=None, messages=bytes.fromhex(messages_hex).decode().splitlines())
+                actual.update(debug=bytes.fromhex(debug_hex).decode('utf-8', 'surrogateescape'), error=None, messages=bytes.fromhex(messages_hex).decode('utf-8', 'surrogateescape').splitlines())
                 if actual['kind'] in ('acceptance', 'rejection'):
                     actual['http_code'] = next((s['status'] for s in reversed(actual['stages']) if 'status' in s), 200)
             entry['actual'] = actual

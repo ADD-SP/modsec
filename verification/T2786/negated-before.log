@@ -1,0 +1,26 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 2.45s
+     Running tests/phase1.rs (target/debug/build/modsec/cf51139df5847832/out/phase1-cf51139df5847832)
+
+running 1 test
+test verify_cc::negated_checksums_publish_capture_before_rule_negation ... FAILED
+
+failures:
+
+---- verify_cc::negated_checksums_publish_capture_before_rule_negation stdout ----
+
+thread 'verify_cc::negated_checksums_publish_capture_before_rule_negation' (1961) panicked at crates/modsec/tests/phase1/verify_cc.rs:201:17:
+assertion `left == right` failed: verifyCC: 18, capture=true
+  left: Deny { status: 413, rule_id: 278614 }
+ right: Deny { status: 411, rule_id: 278612 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    verify_cc::negated_checksums_publish_capture_before_rule_negation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 119 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test phase1`
