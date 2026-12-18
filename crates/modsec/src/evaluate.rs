@@ -6366,6 +6366,21 @@ pub(super) fn request_headers(
                                     state
                                         .ordinary_retained
                                         .push(messages[messages.len() - 1].clone());
+                                    state.audit_message_facts.push(
+                                        crate::audit_message::RetainedFacts {
+                                            origin: rule.message_origin.clone(),
+                                            phase,
+                                            disruptive: true,
+                                            text: None,
+                                            tags: None,
+                                            reason: retained_match_reason(
+                                                rule,
+                                                request.method(),
+                                                matched_values,
+                                                &argument_substring_matches,
+                                            ),
+                                        },
+                                    );
                                     state.ordinary_server_log.push(false);
                                     state.ordinary_logdata.push(None);
                                     message_logdata_bytes.push(None);
@@ -6681,6 +6696,21 @@ pub(super) fn request_headers(
                         {
                             state.ordinary_relevant |= message.audit_logging != Some(false);
                             state.ordinary_retained.push(message.clone());
+                            state
+                                .audit_message_facts
+                                .push(crate::audit_message::RetainedFacts {
+                                    origin: rule.message_origin.clone(),
+                                    phase,
+                                    disruptive: false,
+                                    text: retained_message_bytes.clone(),
+                                    tags: retained_tags_bytes.clone(),
+                                    reason: retained_match_reason(
+                                        rule,
+                                        request.method(),
+                                        matched_values,
+                                        &argument_substring_matches,
+                                    ),
+                                });
                             state.ordinary_server_log.push(true);
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }

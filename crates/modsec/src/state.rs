@@ -30,6 +30,7 @@ fn is_rule_logdata_selector(selector: &[u8]) -> bool {
 pub struct TransactionState {
     pub(crate) allow_scope: Option<crate::AllowScope>,
     pub(crate) ordinary_retained: Vec<crate::RuleMessage>,
+    pub(crate) audit_message_facts: Vec<crate::audit_message::RetainedFacts>,
     pub(crate) ordinary_server_log: Vec<bool>,
     pub(crate) ordinary_relevant: bool,
     pub(crate) ordinary_logdata: Vec<Option<Vec<u8>>>,
@@ -57,6 +58,7 @@ impl Default for TransactionState {
         Self {
             allow_scope: None,
             ordinary_retained: Vec::new(),
+            audit_message_facts: Vec::new(),
             ordinary_server_log: Vec::new(),
             ordinary_relevant: false,
             ordinary_logdata: Vec::new(),

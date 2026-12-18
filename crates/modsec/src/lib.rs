@@ -175,6 +175,7 @@ fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) ->
         None => SourceError::Rule(error),
     }
 }
+mod audit_message;
 pub mod clock;
 pub mod concurrent_audit;
 mod geo;
@@ -2150,6 +2151,7 @@ pub struct RuleSet {
     audit_file_mode: u32,
     audit_directory_mode: u32,
     configured_audit: Option<Arc<concurrent_audit::ConcurrentAuditStore>>,
+    configured_audit_diagnostics: Vec<concurrent_audit::ConfiguredAuditDiagnostic>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
@@ -5047,6 +5049,7 @@ impl Engine {
             audit_file_mode,
             audit_directory_mode,
             configured_audit: None,
+            configured_audit_diagnostics: Vec::new(),
             audit_storage_dir,
             audit_relevant_status,
             rules: compiled.rules,
@@ -6466,7 +6469,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize a finalized ordinary transaction as a compact native-shaped JSON object in memory.
-    /// This explicitly bounded API supports selected A, C, E and Z parts;
+    /// This explicitly bounded API supports selected A, C, E, H and Z parts;
     /// any other selected part returns `UnsupportedSection`. No destination
     /// is opened and no sink is called. `transaction_id` supplies `unique_id`,
     /// `boundary` supplies deployment `server_id`, and `timestamp` supplies
@@ -6512,7 +6515,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
             !matches!(
                 p,
-                AuditLogPart::A | AuditLogPart::C | AuditLogPart::E | AuditLogPart::Z
+                AuditLogPart::A
+                    | AuditLogPart::C
+                    | AuditLogPart::E
+                    | AuditLogPart::H
+                    | AuditLogPart::Z
             )
         }) {
             return Err(AuditTextError::UnsupportedSection(part));
@@ -6651,7 +6658,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             out.push_str(",\"body\":");
             quoted(&mut out, body);
         }
-        out.push_str("}}}\n");
+        out.push('}');
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::H) {
+            self.append_audit_json_h(&mut out)?;
+        }
+        out.push_str("}}\n");
         Ok(Some(out.into_bytes()))
     }
 
@@ -6758,7 +6769,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
             !matches!(
                 p,
-                AuditLogPart::A | AuditLogPart::B | AuditLogPart::F | AuditLogPart::Z
+                AuditLogPart::A
+                    | AuditLogPart::B
+                    | AuditLogPart::F
+                    | AuditLogPart::H
+                    | AuditLogPart::Z
             ) && !(body_parts && matches!(p, AuditLogPart::C | AuditLogPart::E))
         }) {
             return Err(AuditTextError::UnsupportedSection(part));
@@ -6859,6 +6874,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         bytes.extend_from_slice(header.value);
                         bytes.push(b'\n');
                     }
+                    bytes.push(b'\n');
+                }
+                AuditLogPart::H => {
+                    bytes.extend_from_slice(b"--");
+                    bytes.extend_from_slice(context.boundary.as_bytes());
+                    bytes.extend_from_slice(b"-H--\n");
+                    bytes.extend_from_slice(&self.audit_h_text(context.transaction_id));
                     bytes.push(b'\n');
                 }
                 _ => {}
@@ -6997,6 +7019,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 AuditLogPart::C => b"C".as_slice(),
                 AuditLogPart::E => b"E".as_slice(),
                 AuditLogPart::F => b"F".as_slice(),
+                AuditLogPart::H => b"H".as_slice(),
                 _ => continue,
             };
             bytes.extend_from_slice(b"---");
@@ -7092,6 +7115,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         bytes.push(b'\n');
                     }
                 }
+                AuditLogPart::H => bytes.extend_from_slice(&self.audit_h_text(identity)),
                 _ => {}
             }
             bytes.extend_from_slice(b"\n");
@@ -7110,7 +7134,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .iter()
             .rev()
             .find(|section| match section.part {
-                AuditLogPart::B | AuditLogPart::F => true,
+                AuditLogPart::B | AuditLogPart::F | AuditLogPart::H => true,
                 AuditLogPart::C => section.request_body.is_some_and(|body| !body.is_empty()),
                 AuditLogPart::E => section.response_body.is_some_and(|body| !body.is_empty()),
                 _ => false,
