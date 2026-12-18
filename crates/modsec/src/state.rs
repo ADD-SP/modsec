@@ -2593,14 +2593,14 @@ fn normalize_rule_name(name: &str) -> Result<String, StateError> {
 }
 
 // A macro-expanded destination is data rather than a literal rule identifier.
-// Preserve valid Unicode labels while rejecting control characters; host API
-// names and statically authored rule names retain their stricter validators.
+// Preserve its byte content (once valid UTF-8) instead of applying the stricter
+// static-name grammar; host API and statically authored names remain validated.
 fn normalize_expanded_rule_name(name: &str) -> Result<String, StateError> {
     let name = name
         .get(..3)
         .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
         .map_or(name, |_| &name[3..]);
-    if name.is_empty() || name.chars().any(char::is_control) {
+    if name.is_empty() {
         return Err(StateError::InvalidName(name.to_owned()));
     }
     Ok(name.to_lowercase())

@@ -99,7 +99,9 @@ fn missing_empty_and_typed_error_controls_remain_distinct() {
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("marker").unwrap(), Some(b"yes".as_slice()));
-    for label in [b"bad\nlabel".as_slice(), b"bad\xfflabel"] {
+    // Native accepts control bytes in a dynamically expanded destination;
+    // malformed UTF-8 cannot become a Rust string/key and retains its typed error.
+    for label in [b"bad\xfflabel".as_slice()] {
         let rules = Engine.load("SecRuleEngine On\nSecAction \"id:81402,phase:1,pass,nolog,setvar:TX.%{REQUEST_HEADERS:X-Label}=plum\"\n").unwrap();
         let headers = [Header {
             name: b"X-Label",
@@ -120,17 +122,26 @@ fn missing_empty_and_typed_error_controls_remain_distinct() {
 }
 
 #[test]
-fn expanded_destination_preserves_unicode_and_space_labels_but_rejects_controls() {
-    for label in ["café", "fruit label"] {
+fn expanded_destination_preserves_unicode_space_and_control_labels() {
+    for label in [
+        "café".as_bytes(),
+        b"fruit label",
+        b"tab\there",
+        b"soh\x01here",
+        b"del\x7fhere",
+        b"us\x1fhere",
+        b"line\nfeed",
+    ] {
         let rules = Engine.load("SecRuleEngine On\nSecAction \"id:81404,phase:1,pass,nolog,setvar:TX.pre%{REQUEST_HEADERS:X-Label}=plum\"\nSecRule TX \"@streq plum\" \"id:81405,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}'\"\n").unwrap();
         let headers = [Header {
             name: b"X-Label",
-            value: label.as_bytes(),
+            value: label,
         }];
         let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit").with_headers(&headers));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert!(tx.messages().iter().any(|message| {
-            message.logdata.as_deref() == Some(format!("TX:pre{label}").as_str())
+            message.logdata.as_deref()
+                == Some(format!("TX:pre{}", String::from_utf8_lossy(label)).as_str())
         }));
     }
 }
