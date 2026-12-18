@@ -1,4 +1,4 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Outcome, Request, RuleMessageDecision};
 
 const SOURCE: &str = include_str!("../../../../verification/gaps/evidence/T2821/original/hit.conf");
 
@@ -36,7 +36,20 @@ fn public_1339_inherited_block_post_get_reuses_one_ruleset() {
                 "after"
             })
         );
-        assert_eq!(tx.message_contexts()[0].phase, 1);
+        let context = &tx.message_contexts()[0];
+        assert_eq!(context.phase, 1);
+        assert_eq!(
+            context.status,
+            if method == "POST" { Some(418) } else { None }
+        );
+        assert_eq!(
+            context.decision,
+            if method == "POST" {
+                RuleMessageDecision::Deny
+            } else {
+                RuleMessageDecision::Ordinary
+            }
+        );
         println!(
             "method={method} request_headers={expected:?} message={:?} phase=1",
             messages[0]
