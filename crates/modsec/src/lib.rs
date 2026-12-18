@@ -8065,21 +8065,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
                     .map(|header| header.value)
                     .unwrap_or_default();
-                match multipart::parse_with_headers(body, content_type) {
-                    Ok((_, _, _, _, _, metadata)) => {
-                        self.request_body_file_metadata = Some(metadata);
-                        self.state.set_request_body_processor_error(false);
-                    }
-                    Err(error) => {
-                        // No phase-2 rules run, but parser failure remains
-                        // observable to the host and subsequent phases.
-                        self.request_body_error = true;
-                        let message = format!("multipart: {error:?}");
-                        self.request_body_processor_error_message = Some(message.clone());
-                        self.request_body_error_message = Some(message);
-                        self.state.set_request_body_error(true);
-                        self.state.set_request_body_processor_error(true);
-                    }
+                let parsed = multipart::parse_with_headers(body, content_type);
+                self.request_body_file_metadata = Some(parsed.data.5);
+                if let Some(error) = parsed.error {
+                    // No phase-2 rules run, but parser failure remains
+                    // observable to the host and subsequent phases.
+                    self.request_body_error = true;
+                    let message = format!("multipart: {error:?}");
+                    self.request_body_processor_error_message = Some(message.clone());
+                    self.request_body_error_message = Some(message);
+                    self.state.set_request_body_error(true);
+                    self.state.set_request_body_processor_error(true);
+                } else {
+                    self.state.set_request_body_processor_error(false);
                 }
             }
             self.body_processed = true;
