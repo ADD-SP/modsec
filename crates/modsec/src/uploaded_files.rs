@@ -57,6 +57,7 @@ impl UploadedFiles {
         &mut self,
         directory: &Path,
         payloads: &[&[u8]],
+        mode: u32,
     ) -> Result<(), UploadFileError> {
         if self.failed {
             return Err(UploadFileError {
@@ -65,11 +66,16 @@ impl UploadedFiles {
                 source: std::io::Error::other("earlier upload extraction failed"),
             });
         }
-        let result = self.save_inner(directory, payloads);
+        let result = self.save_inner(directory, payloads, mode);
         self.failed = result.is_err();
         result
     }
-    fn save_inner(&mut self, directory: &Path, payloads: &[&[u8]]) -> Result<(), UploadFileError> {
+    fn save_inner(
+        &mut self,
+        directory: &Path,
+        payloads: &[&[u8]],
+        mode: u32,
+    ) -> Result<(), UploadFileError> {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         for payload in payloads {
             let mut attempts = 0;
@@ -105,6 +111,32 @@ impl UploadedFiles {
             // Register ownership before the first fallible write, so even a
             // partial write is cleaned on explicit cleanup or transaction drop.
             self.paths.push(path.clone());
+            // ModSecurity parses this operand as decimal and passes the resulting
+            // integer directly to fchmod; zero deliberately leaves mkstemp's 0600.
+            if mode != 0 {
+                #[cfg(unix)]
+                let permission = std::os::unix::fs::PermissionsExt::from_mode(mode);
+                #[cfg(not(unix))]
+                let permission = file
+                    .metadata()
+                    .map_err(|source| UploadFileError {
+                        operation: UploadFileOperation::Write,
+                        path: path.clone(),
+                        source,
+                    })?
+                    .permissions();
+                #[cfg(not(unix))]
+                let mut permission = permission;
+                #[cfg(not(unix))]
+                permission.set_readonly(mode & 0o222 == 0);
+                if let Err(source) = std::fs::set_permissions(&path, permission) {
+                    return Err(UploadFileError {
+                        operation: UploadFileOperation::Write,
+                        path,
+                        source,
+                    });
+                }
+            }
             if let Err(source) = file.write_all(payload) {
                 return Err(UploadFileError {
                     operation: UploadFileOperation::Write,

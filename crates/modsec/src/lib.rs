@@ -2271,6 +2271,7 @@ pub struct RuleSet {
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
     tmp_save_uploaded_files: bool,
+    upload_file_mode: u32,
     upload_dir: std::path::PathBuf,
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
@@ -4006,6 +4007,7 @@ impl Engine {
         let mut response_body_mime_types = Vec::new();
         let mut response_body_mime_filter_enabled = false;
         let mut tmp_save_uploaded_files = false;
+        let mut upload_file_mode = 0u32;
         let mut upload_dir = std::path::PathBuf::from("/tmp");
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
@@ -4372,6 +4374,19 @@ impl Engine {
                             return Err(LoadError::new(line, "invalid SecUploadDir value"));
                         }
                         upload_dir = path.into();
+                        continue;
+                    }
+                    "SecUploadFileMode" => {
+                        let value = directive.body.trim();
+                        if value.is_empty() || !value.bytes().all(|b| b.is_ascii_digit()) {
+                            return Err(LoadError::new(line, "invalid SecUploadFileMode value"));
+                        }
+                        upload_file_mode = value.parse::<u32>().map_err(|_| {
+                            LoadError::new(
+                                line,
+                                "SecUploadFileMode exceeds the native uint32 domain",
+                            )
+                        })?;
                         continue;
                     }
                     "SecRequestBodyAccess" => {
@@ -5266,6 +5281,7 @@ impl Engine {
             response_body_mime_types,
             response_body_mime_filter_enabled,
             tmp_save_uploaded_files,
+            upload_file_mode,
             upload_dir,
             request_body_policy: request_body::BodyPolicy {
                 access: request_body_access,
@@ -8969,14 +8985,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if self.upload_extraction_attempted {
             return self
                 .uploaded_files
-                .save(&self.ruleset.upload_dir, &[])
+                .save(&self.ruleset.upload_dir, &[], self.ruleset.upload_file_mode)
                 .map_err(TransactionError::UploadedFile);
         }
         // A failed attempt must not produce duplicate files on phase retry.
         self.upload_extraction_attempted = true;
-        let result = self
-            .uploaded_files
-            .save(&self.ruleset.upload_dir, &parsed.file_payloads);
+        let result = self.uploaded_files.save(
+            &self.ruleset.upload_dir,
+            &parsed.file_payloads,
+            self.ruleset.upload_file_mode,
+        );
         if let Err(error) = &result {
             self.request_body_error = true;
             self.request_body_error_message = Some(error.to_string());

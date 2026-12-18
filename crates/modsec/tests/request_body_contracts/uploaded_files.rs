@@ -110,6 +110,42 @@ fn default_off_validation_and_missing_directory_error() {
     assert_eq!(scratch.count(), 0);
 }
 
+#[cfg(unix)]
+#[test]
+fn upload_file_mode_uses_native_decimal_number_and_validates_uint32() {
+    use std::os::unix::fs::PermissionsExt;
+    let scratch = Scratch::new();
+    for (configured, expected) in [("0", 0o600), ("384", 0o600), ("420", 0o644), ("600", 0o130)] {
+        let rules = Engine
+            .load(&format!(
+                "{}\nSecUploadFileMode {configured}",
+                scratch.rules("On", "On")
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(request());
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        let paths: Vec<_> = tx.uploaded_file_paths().map(PathBuf::from).collect();
+        assert_eq!(
+            std::fs::metadata(&paths[0]).unwrap().permissions().mode() & 0o777,
+            expected
+        );
+        drop(tx);
+        assert_eq!(scratch.count(), 0);
+    }
+    for invalid in ["", "-1", "+1", "0x180", "4294967296", "1 2"] {
+        assert!(
+            Engine
+                .load(&format!("SecUploadFileMode {invalid}"))
+                .is_err(),
+            "{invalid:?}"
+        );
+    }
+    let rules = Engine.load("SecUploadFileMode 0600").unwrap();
+    let scratch = Scratch::new();
+    let _ = (rules, scratch);
+}
+
 #[test]
 fn cleanup_is_explicit_fallible_retryable_and_idempotent() {
     let scratch = Scratch::new();
