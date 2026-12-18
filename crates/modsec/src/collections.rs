@@ -36,6 +36,12 @@ fn legacy_storage_key(collection: Collection, key: &str) -> StorageKey {
     StorageKey::Legacy(collection, key)
 }
 
+/// Construct the legacy IP storage identity. Native IP collection names fold
+/// the complete namespace/member spelling as ASCII, not only the member.
+pub(crate) fn ip_storage_key(namespace: &str, member: &str) -> String {
+    format!("{namespace}:{member}").to_ascii_lowercase()
+}
+
 /// Collection names supported by the persistent collection component.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Collection {
@@ -646,7 +652,7 @@ impl CollectionStore {
     /// Enumerate live legacy IP keys in a bound namespace. Presence includes
     /// entries whose stored value is empty, matching exact `get` semantics.
     pub(crate) fn ip_members(&self, namespace: &str) -> Result<Vec<String>, CollectionError> {
-        let prefix = format!("{}:", namespace.to_ascii_lowercase());
+        let prefix = format!("{}:", ip_storage_key(namespace, ""));
         let now = SystemTime::now();
         let values = self
             .values
