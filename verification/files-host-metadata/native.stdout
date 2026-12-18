@@ -1,0 +1,390 @@
+CASE case-duplicate.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=second.txt;all=first.txt;name=fruit
+log 212 FILES=2
+log 222 FILES:fruit=2
+log 232 FILES_NAMES=2
+log 240 match=first.txt
+log 241 match=second.txt
+body 1
+log 300 file=second.txt;all=first.txt;name=fruit
+log 312 FILES=2
+log 322 FILES:fruit=2
+log 332 FILES_NAMES=2
+log 340 match=first.txt
+log 341 match=second.txt
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE duplicate.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=second.txt;all=first.txt;name=fruit
+log 212 FILES=2
+log 222 FILES:fruit=2
+log 232 FILES_NAMES=2
+log 240 match=first.txt
+log 241 match=second.txt
+body 1
+log 300 file=second.txt;all=first.txt;name=fruit
+log 312 FILES=2
+log 322 FILES:fruit=2
+log 332 FILES_NAMES=2
+log 340 match=first.txt
+log 341 match=second.txt
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE empty-file.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=first.txt;all=first.txt;name=fruit
+log 211 FILES=1
+log 221 FILES:fruit=1
+log 231 FILES_NAMES=1
+log 240 match=first.txt
+body 1
+log 300 file=first.txt;all=first.txt;name=fruit
+log 311 FILES=1
+log 321 FILES:fruit=1
+log 331 FILES_NAMES=1
+log 340 match=first.txt
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE empty-filename.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE empty-name.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE empty.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE filename-star.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=star.txt;all=star.txt;name=fruit
+log 211 FILES=1
+log 221 FILES:fruit=1
+log 231 FILES_NAMES=1
+log 243 match=star.txt
+body 1
+log 300 file=star.txt;all=star.txt;name=fruit
+log 311 FILES=1
+log 321 FILES:fruit=1
+log 331 FILES_NAMES=1
+log 343 match=star.txt
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE incomplete.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE ordinary.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=first.txt;all=first.txt;name=fruit
+log 211 FILES=1
+log 221 FILES:fruit=1
+log 231 FILES_NAMES=1
+log 240 match=first.txt
+body 1
+log 300 file=first.txt;all=first.txt;name=fruit
+log 311 FILES=1
+log 321 FILES:fruit=1
+log 331 FILES_NAMES=1
+log 340 match=first.txt
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE same-filename.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=first.txt;all=first.txt;name=fruit
+log 212 FILES=2
+log 221 FILES:fruit=1
+log 232 FILES_NAMES=2
+log 240 match=first.txt
+body 1
+log 300 file=first.txt;all=first.txt;name=fruit
+log 312 FILES=2
+log 321 FILES:fruit=1
+log 332 FILES_NAMES=2
+log 340 match=first.txt
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+CASE text.body
+version ModSecurity v3.0.17 (Linux) load 60
+transaction 0
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1
+transaction 1
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+headers 1
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+body 1
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+response 1

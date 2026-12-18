@@ -227,7 +227,7 @@ fn match_regex_operand(
         return match_regex_operator(operator, compiled, subject);
     }
     let pattern = String::from_utf8_lossy(expanded);
-    let regex = crate::regex::Regex::new(&pattern)?;
+    let regex = compiled.with_pattern(&pattern)?;
     match_regex_operator(operator, &regex, subject)
 }
 
@@ -578,6 +578,48 @@ impl<'a> RuleDebugTrace<'a> {
         ));
     }
 
+    /// Native level-four condition entry, not a per-candidate value trace.
+    /// Only configured rule text is rendered; subject bytes and expanded labels
+    /// never enter this diagnostic. Debug escaping keeps each record one line.
+    fn condition_started(
+        &mut self,
+        condition: &RuleCondition,
+        rule_id: u64,
+        member: usize,
+    ) -> bool {
+        let RuleCondition::RequestVariables {
+            selectors,
+            operator,
+            parameter,
+            negated,
+            ..
+        } = condition
+        else {
+            return false;
+        };
+        let name = match operator {
+            MethodOperator::String(crate::operators::StringOperator::Streq) => "StrEq",
+            MethodOperator::Phrase(_) => "Pm",
+            MethodOperator::Numeric(crate::operators::NumericOperator::Eq) => "Eq",
+            _ => return false,
+        };
+        self.emit(4, &format!(
+            "operator_call:phase:{}:rule:{rule_id}:member:{member}:operator:{name}:parameter:{parameter:?}:targets:{selectors:?}:negated:{negated}",
+            self.phase
+        ));
+        true
+    }
+
+    fn condition_returned(&mut self, rule_id: u64, member: usize, matched: bool) {
+        self.emit(
+            4,
+            &format!(
+                "operator_result:phase:{}:rule:{rule_id}:member:{member}:matched:{matched}",
+                self.phase
+            ),
+        );
+    }
+
     fn unconditional_started(&mut self, id: u64) {
         self.emit(
             4,
@@ -591,7 +633,8 @@ impl<'a> RuleDebugTrace<'a> {
 
 pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
     // Native memory debug reports rule results even when an ordinary rule
-    // mutates a collection; actions are not a reason to hide its outcome.
+    // mutates a collection or schedules a marker jump. A deferred skipAfter
+    // affects following rules, not entry/outcome of this reached predicate.
     !rule.chain
         && !rule.continuation_member
         && !rule.multi_match
@@ -602,10 +645,12 @@ pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
                 | RuleCondition::Always
                 | RuleCondition::Marker { .. }
         )
-        && rule
-            .actions
-            .iter()
-            .all(|action| matches!(action, RuleAction::Pass | RuleAction::SetVar { .. }))
+        && rule.actions.iter().all(|action| {
+            matches!(
+                action,
+                RuleAction::Pass | RuleAction::SetVar { .. } | RuleAction::SkipAfter { .. }
+            )
+        })
 }
 
 /// Return the name/value pair exposed by the plural collection projection
@@ -1036,6 +1081,16 @@ pub(super) fn request_headers(
                             .any(|action| matches!(action, crate::RuleAction::Capture))
                     },
                 );
+                // Evaluate and diagnose each reached chain member, never invent
+                // entries for skipped members or re-run an operator for logging.
+                let diagnostic_id = member_actions.map_or(rule.id, |(_, id)| id);
+                let diagnostic_started = !member_multi_match.unwrap_or(rule.multi_match)
+                    && rule.actions.iter().all(|action| {
+                        matches!(action, RuleAction::Pass | RuleAction::SetVar { .. })
+                    })
+                    && rule_outcomes.as_deref_mut().is_some_and(|trace| {
+                        trace.condition_started(condition, diagnostic_id, member_position)
+                    });
                 let prior_captures = captures.clone();
                 let prior_capture_subject = capture_subject.clone();
                 if member_capture && chain_member {
@@ -1108,6 +1163,26 @@ pub(super) fn request_headers(
                             && selectors[0].split_once(':').is_some_and(|(family, key)|
                                 (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET"))
                                     && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')));
+                // Appending an ordinary query member does not change how the
+                // original name-pattern selector groups its own successful values.
+                // Added selectors keep their independent declaration-order suffix.
+                let updated_query_value_pattern = phase == 1
+                    && request.form_arguments().is_none()
+                    && !is_chain
+                    && !multi_match
+                    && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
+                    if !updated_target_indices.is_empty()
+                        && selectors.iter().enumerate().filter(|(index, _)| !updated_target_indices.contains(index)).count() == 1
+                        && selectors.iter().enumerate().all(|(index, selector)| selector.split_once(':').is_some_and(|(family, key)|
+                            family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                                && (if updated_target_indices.contains(&index) {
+                                    !key.starts_with('/') && !key.ends_with('/')
+                                } else {
+                                    key.len() >= 2 && key.starts_with('/') && key.ends_with('/')
+                                }))));
+                let query_value_pattern_effects =
+                    standalone_query_value_pattern || updated_query_value_pattern;
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -1132,7 +1207,7 @@ pub(super) fn request_headers(
                                 && selectors.iter().any(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                             && (!*negated || matches!(operator, MethodOperator::String(_))))
                     );
-                ordinary_pattern_query_effects |= standalone_query_value_pattern;
+                ordinary_pattern_query_effects |= query_value_pattern_effects;
                 // Bare query traversal already groups physical occurrences by
                 // source name. Keep each successful regex snapshot paired with
                 // that occurrence, both for TX RHS replay and the final capture.
@@ -1151,7 +1226,7 @@ pub(super) fn request_headers(
                     ordinary_bare_query_capture && ordinary_bare_query_rule(rule, request, phase);
                 ordinary_query_capture_replay |= (ordinary_query_effects
                     || ordinary_bare_query_capture
-                    || standalone_query_value_pattern)
+                    || query_value_pattern_effects)
                     && member_capture;
                 ordinary_mixed_effects |= ordinary_query_effects
                     && matches!(condition,
@@ -1304,7 +1379,7 @@ pub(super) fn request_headers(
                                     MethodOperator::Custom(op) => op
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -1413,7 +1488,7 @@ pub(super) fn request_headers(
                                     )?;
                                     let candidate = transformed.as_ref();
                                     let matched = match operator {
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -1503,7 +1578,7 @@ pub(super) fn request_headers(
                                     MethodOperator::Custom(op) => op
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -1880,6 +1955,8 @@ pub(super) fn request_headers(
                                         selector.as_bytes(),
                                         crate::variables::RequestVariableContext {
                                             processor: request_body_processor,
+                                            pcre_error: state.pcre_error(),
+                                            pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
@@ -1943,6 +2020,8 @@ pub(super) fn request_headers(
                                     selector.as_bytes(),
                                     crate::variables::RequestVariableContext {
                                         processor: request_body_processor,
+                                        pcre_error: state.pcre_error(),
+                                        pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                         request_body_error: state.request_body_error(),
                                         request_body_processor_error: state
                                             .request_body_processor_error(),
@@ -2118,7 +2197,7 @@ pub(super) fn request_headers(
                                         MethodOperator::Custom(op) => op
                                             .try_evaluate(candidate, operator_parameter)
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
-                                        MethodOperator::UnconditionalMatch => true,
+                                        MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
@@ -2165,7 +2244,7 @@ pub(super) fn request_headers(
                                                     || has_tx_target_updates
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
-                                                    || standalone_query_value_pattern
+                                                    || query_value_pattern_effects
                                                     || standalone_form_value_pattern
                                                     || chain_member
                                                     || captures.is_none()
@@ -2776,6 +2855,7 @@ pub(super) fn request_headers(
                         }
                         if !updated_target_indices.is_empty()
                             && !has_tx_target_updates
+                            && !updated_query_value_pattern
                             && same_keyed_query_contexts(&original_target_contexts)
                             && !chain_member
                             && !multi_match
@@ -2823,7 +2903,7 @@ pub(super) fn request_headers(
                             && !chain_member
                             && !multi_match
                             && !ordinary_name_pattern
-                            && !standalone_query_value_pattern
+                            && !query_value_pattern_effects
                             && !standalone_form_value_pattern
                         {
                             leaf_matched_contexts.reverse();
@@ -3043,7 +3123,7 @@ pub(super) fn request_headers(
                                         .map_err(
                                         crate::extension::OperatorFailure::into_transaction_error,
                                     )?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                                     MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
@@ -3272,7 +3352,9 @@ pub(super) fn request_headers(
                                     MethodOperator::Custom(op) => op
                                         .evaluate(subject, &rhs)
                                         .map_err(crate::TransactionError::Operator)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => {
+                                        crate::operators::unconditional_match()
+                                    }
                                     MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
@@ -3628,6 +3710,8 @@ pub(super) fn request_headers(
                                         selector.as_bytes(),
                                         crate::variables::RequestVariableContext {
                                             processor: request_body_processor,
+                                            pcre_error: state.pcre_error(),
+                                            pcre_limits_exceeded: state.pcre_limits_exceeded(),
                                             request_body_error: state.request_body_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
@@ -3670,7 +3754,9 @@ pub(super) fn request_headers(
                                         crate::extension::OperatorFailure::into_transaction_error,
                                     )?
                                 }
-                                MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::UnconditionalMatch => {
+                                    crate::operators::unconditional_match()
+                                }
                                 MethodOperator::Numeric(operator) => {
                                     operator.evaluate(transformed, &rhs)
                                 }
@@ -3765,7 +3851,9 @@ pub(super) fn request_headers(
                                 MethodOperator::Custom(op) => op
                                     .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
-                                MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::UnconditionalMatch => {
+                                    crate::operators::unconditional_match()
+                                }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
@@ -3840,7 +3928,9 @@ pub(super) fn request_headers(
                                 MethodOperator::Custom(op) => op
                                     .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
-                                MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::UnconditionalMatch => {
+                                    crate::operators::unconditional_match()
+                                }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
@@ -3887,6 +3977,9 @@ pub(super) fn request_headers(
                         )
                     }
                 };
+                if diagnostic_started && let Some(trace) = rule_outcomes.as_deref_mut() {
+                    trace.condition_returned(diagnostic_id, member_position, leaf_matches);
+                }
                 if !leaf_matches {
                     if member_capture && chain_member {
                         captures = prior_captures;
@@ -4534,10 +4627,34 @@ pub(super) fn request_headers(
             .then(|| tx_regex_matches.last().cloned())
             .flatten()
         });
+            // Appended targets do not turn an original query pattern into a
+            // scalar lookup. Retain its final successful dictionary candidate for
+            // text expansion, independently of the first condition context and
+            // per-candidate TX replay. A successful appended target still wins.
+            let updated_query_pattern_metadata = (phase == 1
+                && !is_chain
+                && !rule.multi_match
+                && matches!(&rule.condition,
+                    RuleCondition::RequestVariables { selectors, updated_target_indices, negated: false, .. }
+                    if !updated_target_indices.is_empty()
+                        && selectors.iter().enumerate()
+                            .filter(|(index, _)| !updated_target_indices.contains(index))
+                            .all(|(_, selector)| selector.split_once(':').is_some_and(|(family, key)|
+                                family.eq_ignore_ascii_case("ARGS_GET")
+                                    && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')))))
+                .then(|| {
+                    updated_target_context.clone().or_else(|| {
+                        bare_name_context_indices(&matched_values)
+                            .last()
+                            .and_then(|index| matched_values.get(*index))
+                            .cloned()
+                    })
+                })
+                .flatten();
             let retained_metadata_match = if ordinary_mixed_effects {
                 matched_values.last().cloned()
             } else {
-                legacy_retained_metadata_match
+                updated_query_pattern_metadata.or(legacy_retained_metadata_match)
             };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
@@ -4745,9 +4862,23 @@ pub(super) fn request_headers(
                         })
                     })
                 );
+                // Ordinary positive TX collection actions replay singular candidates,
+                // but plural macros must keep the first selected collection entry.
+                // Clearing it here made the final replay candidate overwrite a
+                // MATCHED_VARS_NAMES assignment with the singular name instead.
+                let ordinary_tx_projection = !is_chain
+                    && !rule.multi_match
+                    && matches!(
+                        &rule.condition,
+                        RuleCondition::TxSelected { negated: false, targets, .. }
+                            if targets.len() == 1
+                                && matches!(targets[0], crate::TxProjection::Pattern(_) | crate::TxProjection::Whole)
+                    );
                 if !has_explicit_target_union(rule)
                     && !ordinary_header_projection
+                    && !ordinary_tx_projection
                     && !is_slash_query_name_selector(rule)
+                    && !ordinary_pattern_query_effects
                 {
                     state.set_plural_matched(None);
                 }
@@ -4981,6 +5112,16 @@ pub(super) fn request_headers(
                             candidate_contexts =
                                 bare_query_context_indices(matched_values, request)
                                     .into_iter()
+                                    .map(|index| (index, &matched_values[index]))
+                                    .collect();
+                        } else if ordinary_pattern_query_effects && has_target_updates {
+                            // Only original-pattern matches are grouped here. Appended
+                            // selectors remain after that prefix in declaration order.
+                            let original_len = original_target_contexts.len();
+                            candidate_contexts =
+                                bare_name_context_indices(&matched_values[..original_len])
+                                    .into_iter()
+                                    .chain(original_len..matched_values.len())
                                     .map(|index| (index, &matched_values[index]))
                                     .collect();
                         } else if reverse_named_argument_effects

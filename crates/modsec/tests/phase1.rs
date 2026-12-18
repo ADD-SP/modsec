@@ -2433,24 +2433,71 @@ fn tx_regex_positive_negative_and_missing_values() {
 
 #[test]
 fn regex_runtime_errors_are_typed_and_sticky() {
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@rx (*LIMIT_MATCH=1)(a|b)+$\" \"id:22,phase:1,deny\"\n",
-        ))
-        .unwrap();
-    let input = "a".repeat(128);
-    let mut tx = rules.transaction(Request::new(input.as_str()));
-    assert!(matches!(
-        tx.process_request_headers(),
-        Err(modsec::TransactionError::Regex(_))
-    ));
-    assert!(matches!(
-        tx.process_request_headers(),
-        Err(modsec::TransactionError::State(
-            modsec::state::StateError::PreviousExecutionFailed
-        ))
-    ));
+    // Validate an ordinary malformed expanded operand, not backend-dependent
+    // match-budget exhaustion. Compilation occurs during transaction evaluation.
+    for operator in ["@rx", "@rxGlobal"] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\n\
+                 SecAction \"id:21,phase:1,pass,nolog,setvar:TX.pattern=[\"\n\
+                 SecRule REQUEST_METHOD \"{operator} %{{TX.pattern}}\" \"id:22,phase:1,deny,nolog\"\n\
+                 SecAction \"id:23,phase:1,pass,nolog,setvar:TX.after=yes\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        let error = tx.process_request_headers().unwrap_err();
+        assert!(matches!(error, modsec::TransactionError::Regex(_)));
+        assert!(std::error::Error::source(&error).is_some());
+        assert_eq!(tx.tx_get("after").unwrap(), None);
+        for _ in 0..2 {
+            assert!(matches!(
+                tx.process_request_headers(),
+                Err(modsec::TransactionError::State(
+                    modsec::state::StateError::PreviousExecutionFailed
+                ))
+            ));
+        }
+        assert!(matches!(
+            tx.process_request_body(),
+            Err(modsec::TransactionError::State(
+                modsec::state::StateError::PreviousExecutionFailed
+            ))
+        ));
+        // Failure is transaction-local even when the immutable ruleset is reused.
+        let mut next = rules.transaction(Request::new("POST"));
+        assert!(matches!(
+            next.process_request_headers(),
+            Err(modsec::TransactionError::Regex(_))
+        ));
+    }
+}
+
+#[test]
+fn ordinary_regex_matches_and_captures_are_transaction_local() {
+    for operator in ["@rx", "@rxGlobal"] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\n\
+                 SecRule REQUEST_METHOD \"{operator} ^(pear|plum)$\" \"id:24,phase:1,deny,status:409,nolog,capture\"\n"
+            ))
+            .unwrap();
+        for method in ["pear", "fig", "", "plum", "pear"] {
+            let mut tx = rules.transaction(Request::new(method));
+            let expected = if matches!(method, "pear" | "plum") {
+                Outcome::Deny {
+                    status: 409,
+                    rule_id: 24,
+                }
+            } else {
+                Outcome::Continue
+            };
+            assert_eq!(tx.process_request_headers().unwrap(), expected);
+            let capture = matches!(method, "pear" | "plum").then_some(method.as_bytes());
+            assert_eq!(tx.tx_get("0").unwrap(), capture);
+            assert_eq!(tx.tx_get("1").unwrap(), capture);
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        }
+    }
 }
 
 #[test]

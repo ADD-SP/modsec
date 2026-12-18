@@ -1,0 +1,402 @@
+CASE case-duplicate.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 200 file=host.txt;all=host.txt;name=fruit
+log 213 FILES=3
+log 223 FILES:fruit=3
+log 233 FILES_NAMES=3
+log 240 match=first.txt
+log 241 match=second.txt
+log 242 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 313 FILES=3
+log 323 FILES:fruit=3
+log 333 FILES_NAMES=3
+log 340 match=first.txt
+log 341 match=second.txt
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE duplicate.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 200 file=host.txt;all=host.txt;name=fruit
+log 213 FILES=3
+log 223 FILES:fruit=3
+log 233 FILES_NAMES=3
+log 240 match=first.txt
+log 241 match=second.txt
+log 242 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 313 FILES=3
+log 323 FILES:fruit=3
+log 333 FILES_NAMES=3
+log 340 match=first.txt
+log 341 match=second.txt
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE empty-file.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 200 file=host.txt;all=host.txt;name=fruit
+log 212 FILES=2
+log 222 FILES:fruit=2
+log 232 FILES_NAMES=2
+log 240 match=first.txt
+log 242 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 312 FILES=2
+log 322 FILES:fruit=2
+log 332 FILES_NAMES=2
+log 340 match=first.txt
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE empty-filename.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 200 file=host.txt;all=host.txt;name=fruit
+log 211 FILES=1
+log 221 FILES:fruit=1
+log 231 FILES_NAMES=1
+log 242 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 311 FILES=1
+log 321 FILES:fruit=1
+log 331 FILES_NAMES=1
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE empty-name.body
+transaction 0
+headers Ok(Continue)
+body Err(RequestBodyProcessing("multipart: MalformedPart"))
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 311 FILES=1
+log 321 FILES:fruit=1
+log 331 FILES_NAMES=1
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE empty.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 200 file=host.txt;all=host.txt;name=fruit
+log 211 FILES=1
+log 221 FILES:fruit=1
+log 231 FILES_NAMES=1
+log 242 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 311 FILES=1
+log 321 FILES:fruit=1
+log 331 FILES_NAMES=1
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE filename-star.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 200 file=host.txt;all=host.txt;name=fruit
+log 212 FILES=2
+log 222 FILES:fruit=2
+log 232 FILES_NAMES=2
+log 240 match=first.txt
+log 242 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 312 FILES=2
+log 322 FILES:fruit=2
+log 332 FILES_NAMES=2
+log 340 match=first.txt
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE incomplete.body
+transaction 0
+headers Ok(Continue)
+body Err(RequestBodyProcessing("multipart: MalformedPart"))
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 311 FILES=1
+log 321 FILES:fruit=1
+log 331 FILES_NAMES=1
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE ordinary.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 200 file=host.txt;all=host.txt;name=fruit
+log 212 FILES=2
+log 222 FILES:fruit=2
+log 232 FILES_NAMES=2
+log 240 match=first.txt
+log 242 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 312 FILES=2
+log 322 FILES:fruit=2
+log 332 FILES_NAMES=2
+log 340 match=first.txt
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE same-filename.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 200 file=host.txt;all=host.txt;name=fruit
+log 213 FILES=3
+log 222 FILES:fruit=2
+log 233 FILES_NAMES=3
+log 240 match=first.txt
+log 242 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 313 FILES=3
+log 322 FILES:fruit=2
+log 333 FILES_NAMES=3
+log 340 match=first.txt
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+CASE text.body
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=host.txt;all=host.txt;name=fruit
+log 111 FILES=1
+log 121 FILES:fruit=1
+log 131 FILES_NAMES=1
+log 142 match=host.txt
+log 200 file=host.txt;all=host.txt;name=fruit
+log 211 FILES=1
+log 221 FILES:fruit=1
+log 231 FILES_NAMES=1
+log 242 match=host.txt
+log 300 file=host.txt;all=host.txt;name=fruit
+log 311 FILES=1
+log 321 FILES:fruit=1
+log 331 FILES_NAMES=1
+log 342 match=host.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0

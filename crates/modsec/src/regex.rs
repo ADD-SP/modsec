@@ -34,7 +34,10 @@ impl StdError for RegexError {
 
 /// An immutable compiled PCRE2 expression that can be reused on byte subjects.
 #[derive(Debug, Clone)]
-pub struct Regex(pcre2::bytes::Regex);
+pub struct Regex {
+    inner: pcre2::bytes::Regex,
+    match_limit: Option<u32>,
+}
 
 impl Regex {
     /// Compile a PCRE2 pattern using the safe `pcre2` crate API.
@@ -43,14 +46,33 @@ impl Regex {
     /// [`RegexError`]; they are never converted into a non-match.
     pub fn new(pattern: &str) -> Result<Self, RegexError> {
         pcre2::bytes::Regex::new(pattern)
-            .map(Self)
+            .map(|inner| Self {
+                inner,
+                match_limit: None,
+            })
             .map_err(RegexError)
     }
 
     pub(super) fn new_with_match_limit(pattern: &str, limit: u32) -> Result<Self, RegexError> {
-        pcre2::bytes::Regex::new(&format!("(*LIMIT_MATCH={limit}){pattern}"))
-            .map(Self)
+        // Native v3.0.17 attempts JIT compilation before falling back to the
+        // interpreter. Match-limit accounting differs between those backends,
+        // even for an ordinary short literal/alternation.
+        pcre2::bytes::RegexBuilder::new()
+            .jit_if_available(true)
+            .build(&format!("(*LIMIT_MATCH={limit}){pattern}"))
+            .map(|inner| Self {
+                inner,
+                match_limit: Some(limit),
+            })
             .map_err(RegexError)
+    }
+
+    /// Recompile an expanded operand without losing its ruleset policy.
+    pub(super) fn with_pattern(&self, pattern: &str) -> Result<Self, RegexError> {
+        match self.match_limit {
+            Some(limit) => Self::new_with_match_limit(pattern, limit),
+            None => Self::new(pattern),
+        }
     }
 
     /// Return whether `subject` contains a match.
@@ -62,7 +84,7 @@ impl Regex {
     }
 
     pub(super) fn is_match_raw(&self, subject: &[u8]) -> Result<bool, pcre2::Error> {
-        self.0.is_match(subject)
+        self.inner.is_match(subject)
     }
 
     /// Return capture byte ranges into `subject`, or `None` if there is no match.
@@ -75,7 +97,7 @@ impl Regex {
         subject: &[u8],
     ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
         Ok(self
-            .0
+            .inner
             .captures(subject)
             .map_err(RegexError)?
             .map(|captures| {
@@ -89,27 +111,32 @@ impl Regex {
             }))
     }
 
-    /// Return global captures using PCRE2's safe iterator, retaining the first
-    /// participating value for each capture slot across repeated matches.
+    /// Return global captures in the transaction slot order used by rxGlobal.
+    /// Each full match and its participating groups occupy successive slots;
+    /// later matches do not replace the first match's slots.
     pub(super) fn captures_global(
         &self,
         subject: &[u8],
     ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
-        let mut first: Option<Vec<Option<Range<usize>>>> = None;
-        for result in self.0.captures_iter(subject) {
+        let mut slots = Vec::new();
+        let mut stored = 0;
+        for result in self.inner.captures_iter(subject) {
             let captures = result.map_err(RegexError)?;
-            if first.is_none() {
-                first = Some(vec![None; captures.len()]);
-            }
-            if let Some(slots) = first.as_mut() {
-                for (index, slot) in slots.iter_mut().enumerate() {
-                    if slot.is_none() {
-                        *slot = captures.get(index).map(|m| m.start()..m.end());
+            // Native global numbering starts each match at the number of
+            // participating captures already stored, not the group count.
+            let base = stored;
+            for index in 0..captures.len() {
+                if let Some(matched) = captures.get(index) {
+                    let slot = base + index;
+                    if slots.len() <= slot {
+                        slots.resize(slot + 1, None);
                     }
+                    slots[slot] = Some(matched.start()..matched.end());
+                    stored += 1;
                 }
             }
         }
-        Ok(first)
+        Ok((!slots.is_empty()).then_some(slots))
     }
 
     /// Return all non-overlapping captures in subject order.
@@ -124,7 +151,7 @@ impl Regex {
         &self,
         subject: &[u8],
     ) -> Result<Vec<Vec<Option<Range<usize>>>>, RegexError> {
-        self.0
+        self.inner
             .captures_iter(subject)
             .map(|result| {
                 let captures = result.map_err(RegexError)?;

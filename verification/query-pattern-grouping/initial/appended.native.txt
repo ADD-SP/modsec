@@ -1,0 +1,16 @@
+/garden?plot_a=pear&plot_b=plum&plot_a=lime
+68902|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_a|ARGS_GET:plot_b|plum
+68903|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_a|ARGS_GET:plot_b
+/garden?plot_a=pear&plot_a=lime&plot_b=plum
+68902|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_a|ARGS_GET:plot_b|plum
+68903|seed/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime/ARGS_GET:plot_b:plum|ARGS_GET:plot_a|ARGS_GET:plot_b
+/garden?plot_b=plum&plot_a=pear&plot_a=lime
+68902|seed/ARGS_GET:plot_b:plum/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime|ARGS_GET:plot_b|ARGS_GET:plot_a|lime
+68903|seed/ARGS_GET:plot_b:plum/ARGS_GET:plot_a:pear/ARGS_GET:plot_a:lime|ARGS_GET:plot_b|ARGS_GET:plot_a
+/garden?plot_a=pear
+68902|seed/ARGS_GET:plot_a:pear|ARGS_GET:plot_a|ARGS_GET:plot_a|pear
+68903|seed/ARGS_GET:plot_a:pear|ARGS_GET:plot_a|ARGS_GET:plot_a
+/garden?other=pear
+68903|seed||
+/garden
+68903|seed||

@@ -79,6 +79,8 @@ fn hex(byte: u8) -> Option<u8> {
 /// Keep registration collision checks tied to the resolver's supported names.
 pub(crate) fn supports_name(name: &str) -> bool {
     const NAMES: &[&str] = &[
+        "MSC_PCRE_ERROR",
+        "MSC_PCRE_LIMITS_EXCEEDED",
         "REQBODY_ERROR",
         "REQBODY_PROCESSOR_ERROR",
         "REQBODY_ERROR_MSG",
@@ -182,6 +184,8 @@ pub struct Value<'a> {
 /// Transaction-local metadata supplied while resolving named variables.
 pub(crate) struct RequestVariableContext<'a> {
     pub(crate) processor: &'a str,
+    pub(crate) pcre_error: bool,
+    pub(crate) pcre_limits_exceeded: bool,
     pub(crate) request_body_error: Option<bool>,
     pub(crate) request_body_processor_error: Option<bool>,
     pub(crate) request_body_error_message: Option<&'a str>,
@@ -243,6 +247,8 @@ impl RequestVariables {
             selector,
             RequestVariableContext {
                 processor: "",
+                pcre_error: false,
+                pcre_limits_exceeded: false,
                 request_body_error: Some(false),
                 request_body_processor_error: None,
                 request_body_error_message: None,
@@ -448,6 +454,12 @@ impl RequestVariables {
             }])
         };
         match name {
+            b"MSC_PCRE_ERROR" => one(if context.pcre_error { b"1" } else { b"0" }),
+            b"MSC_PCRE_LIMITS_EXCEEDED" => one(if context.pcre_limits_exceeded {
+                b"1"
+            } else {
+                b"0"
+            }),
             b"REQBODY_ERROR" => one(match context.request_body_error {
                 Some(true) => b"1",
                 Some(false) => b"0",
@@ -897,17 +909,55 @@ fn multipart_name_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) ->
 }
 
 fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
-    request
-        .upload_metadata()
-        .unwrap_or(&[])
+    // A parsed multipart snapshot is authoritative, including an empty one.
+    // Never merge host labels into native processor output.
+    let parsed = request.multipart_file_metadata();
+    let multipart_input = request.headers().iter().any(|header| {
+        header.name.eq_ignore_ascii_case(b"content-type")
+            && header
+                .value
+                .split(|byte| *byte == b';')
+                .next()
+                .is_some_and(|media| {
+                    media
+                        .trim_ascii()
+                        .eq_ignore_ascii_case(b"multipart/form-data")
+                })
+    });
+    let uploads = parsed
+        .or_else(|| {
+            (!multipart_input)
+                .then(|| request.upload_metadata())
+                .flatten()
+        })
+        .unwrap_or(&[]);
+    let mut values: Vec<_> = uploads
         .iter()
-        .chain(request.multipart_file_metadata().unwrap_or(&[]))
         .filter(|upload| wanted.is_none_or(|name| name.eq_ignore_ascii_case(upload.field_name)))
         .map(|upload| Value {
             key: Some(upload.field_name),
             bytes: Cow::Borrowed(upload.file_name),
         })
-        .collect()
+        .collect();
+    if parsed.is_some() {
+        if wanted.is_some() {
+            // Native equal_range/resolveFirst observes newest duplicate first;
+            // bare resolution has the opposite traversal policy.
+            values.reverse();
+        } else {
+            let names: Vec<_> = values
+                .iter()
+                .map(|value| value.key.unwrap_or_default())
+                .collect();
+            if let Some(indices) = collection_indices(&names) {
+                values = indices
+                    .into_iter()
+                    .map(|index| values[index].clone())
+                    .collect();
+            }
+        }
+    }
+    values
 }
 
 fn file_size_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {

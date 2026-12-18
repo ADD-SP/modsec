@@ -1,0 +1,20 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=21
+transaction=1 method=GET
+result=1
+retained rule=267901 msg="before"
+retained rule=267902 msg="fern"
+retained rule=267905 msg="near"
+transaction=2 method=POST
+result=1
+retained rule=267903 msg="lily"
+retained rule=267906 msg="after"
+transaction=3 method=HEAD
+result=1
+retained rule=267904 msg="middle"
+retained rule=267907 msg="witness"
+transaction=4 method=GET
+result=1
+retained rule=267901 msg="before"
+retained rule=267902 msg="fern"
+retained rule=267905 msg="near"

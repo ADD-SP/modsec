@@ -1,0 +1,174 @@
+[179756015123.382673] [] [4] Initializing transaction
+[179756015123.382673] [] [4] Transaction context created.
+[179756015123.382673] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179756015123.382673] [] [9] This phase consists of 0 rule(s).
+[179756015123.382673] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179756015123.382673] [/meadow] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179756015123.382673] [/meadow] [9] This phase consists of 4 rule(s).
+[179756015123.382673] [/meadow] [4] (Rule: 268601) Executing unconditional rule...
+[179756015123.382673] [/meadow] [4] Running [independent] (non-disruptive) action: setvar
+[179756015123.382673] [/meadow] [8] Saving variable: TX:petals with value: aster
+[179756015123.382673] [/meadow] [9] Running action: nolog
+[179756015123.382673] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015123.382673] [/meadow] [8] Running action pass
+[179756015123.382673] [/meadow] [9] Matched vars cleaned.
+[179756015123.382673] [/meadow] [4] (Rule: 268602) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015123.382673] [/meadow] [9] Target value: "BLOOM" (Variable: REQUEST_METHOD)
+[179756015123.382673] [/meadow] [9] Matched vars updated.
+[179756015123.382673] [/meadow] [4] Rule returned 1.
+[179756015123.382673] [/meadow] [4] Running (non-disruptive) action: tag
+[179756015123.382673] [/meadow] [9] Rule tag: meadow
+[179756015123.382673] [/meadow] [9] Saving msg: clover
+[179756015123.382673] [/meadow] [9] Running action: log
+[179756015123.382673] [/meadow] [9] Saving transaction to logs
+[179756015123.382673] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015123.382673] [/meadow] [8] Running action pass
+[179756015123.382673] [/meadow] [9] Matched vars cleaned.
+[179756015123.382673] [/meadow] [4] (Rule: 268603) Executing operator "Pm" with param "meadow arbor" against REQUEST_URI.
+[179756015123.382673] [/meadow] [9] Target value: "/meadow" (Variable: REQUEST_URI)
+[179756015123.382673] [/meadow] [9] Matched vars updated.
+[179756015123.382673] [/meadow] [4] Rule returned 1.
+[179756015123.382673] [/meadow] [9] Saving msg: aster
+[179756015123.382673] [/meadow] [9] Running action: log
+[179756015123.382673] [/meadow] [9] Saving transaction to logs
+[179756015123.382673] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015123.382673] [/meadow] [8] Running action pass
+[179756015123.382673] [/meadow] [9] Matched vars cleaned.
+[179756015123.382673] [/meadow] [4] (Rule: 268604) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015123.382673] [/meadow] [9] Target value: "BLOOM" (Variable: REQUEST_METHOD)
+[179756015123.382673] [/meadow] [9] Matched vars updated.
+[179756015123.382673] [/meadow] [4] Rule returned 1.
+[179756015123.382673] [/meadow] [4] Executing chained rule.
+[179756015123.382673] [/meadow] [4] (Rule: 0) Executing operator "StrEq" with param "/meadow" against REQUEST_URI.
+[179756015123.382673] [/meadow] [9] Target value: "/meadow" (Variable: REQUEST_URI)
+[179756015123.382673] [/meadow] [9] Matched vars updated.
+[179756015123.382673] [/meadow] [4] Rule returned 1.
+[179756015123.382673] [/meadow] [9] Running action: nolog
+[179756015123.382673] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015123.382673] [/meadow] [8] Running action pass
+[179756015123.382673] [/meadow] [9] Matched vars cleaned.
+[179756015123.382673] [/meadow] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[179756015123.382673] [/meadow] [9] This phase consists of 2 rule(s).
+[179756015123.382673] [/meadow] [4] (Rule: 268605) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015123.382673] [/meadow] [9] Target value: "BLOOM" (Variable: REQUEST_METHOD)
+[179756015123.382673] [/meadow] [9] Matched vars updated.
+[179756015123.382673] [/meadow] [4] Rule returned 1.
+[179756015123.382673] [/meadow] [9] Running action: nolog
+[179756015123.382673] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015123.382673] [/meadow] [8] Running action pass
+[179756015123.382673] [/meadow] [9] Matched vars cleaned.
+[179756015123.382673] [/meadow] [4] (Rule: 268606) Executing operator "Eq" with param "0" against REQUEST_METHOD.
+[179756015123.382673] [/meadow] [9] Target value: "BLOOM" (Variable: REQUEST_METHOD)
+[179756015123.382673] [/meadow] [9] Matched vars updated.
+[179756015123.382673] [/meadow] [4] Rule returned 1.
+[179756015123.382673] [/meadow] [9] Running action: nolog
+[179756015123.382673] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015123.382673] [/meadow] [8] Running action pass
+[179756015123.382673] [/meadow] [9] Matched vars cleaned.
+[179756015138.423194] [] [4] Initializing transaction
+[179756015138.423194] [] [4] Transaction context created.
+[179756015138.423194] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179756015138.423194] [] [9] This phase consists of 0 rule(s).
+[179756015138.423194] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179756015138.423194] [/glade] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179756015138.423194] [/glade] [9] This phase consists of 4 rule(s).
+[179756015138.423194] [/glade] [4] (Rule: 268601) Executing unconditional rule...
+[179756015138.423194] [/glade] [4] Running [independent] (non-disruptive) action: setvar
+[179756015138.423194] [/glade] [8] Saving variable: TX:petals with value: aster
+[179756015138.423194] [/glade] [9] Running action: nolog
+[179756015138.423194] [/glade] [4] Running (disruptive)     action: pass.
+[179756015138.423194] [/glade] [8] Running action pass
+[179756015138.423194] [/glade] [9] Matched vars cleaned.
+[179756015138.423194] [/glade] [4] (Rule: 268602) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015138.423194] [/glade] [9] Target value: "DRIFT" (Variable: REQUEST_METHOD)
+[179756015138.423194] [/glade] [4] Rule returned 0.
+[179756015138.423194] [/glade] [9] Matched vars cleaned.
+[179756015138.423194] [/glade] [4] (Rule: 268603) Executing operator "Pm" with param "meadow arbor" against REQUEST_URI.
+[179756015138.423194] [/glade] [9] Target value: "/glade" (Variable: REQUEST_URI)
+[179756015138.423194] [/glade] [4] Rule returned 0.
+[179756015138.423194] [/glade] [9] Matched vars cleaned.
+[179756015138.423194] [/glade] [4] (Rule: 268604) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015138.423194] [/glade] [9] Target value: "DRIFT" (Variable: REQUEST_METHOD)
+[179756015138.423194] [/glade] [4] Rule returned 0.
+[179756015138.423194] [/glade] [9] Matched vars cleaned.
+[179756015138.423194] [/glade] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[179756015138.423194] [/glade] [9] This phase consists of 2 rule(s).
+[179756015138.423194] [/glade] [4] (Rule: 268605) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015138.423194] [/glade] [9] Target value: "DRIFT" (Variable: REQUEST_METHOD)
+[179756015138.423194] [/glade] [4] Rule returned 0.
+[179756015138.423194] [/glade] [9] Matched vars cleaned.
+[179756015138.423194] [/glade] [4] (Rule: 268606) Executing operator "Eq" with param "0" against REQUEST_METHOD.
+[179756015138.423194] [/glade] [9] Target value: "DRIFT" (Variable: REQUEST_METHOD)
+[179756015138.423194] [/glade] [9] Matched vars updated.
+[179756015138.423194] [/glade] [4] Rule returned 1.
+[179756015138.423194] [/glade] [9] Running action: nolog
+[179756015138.423194] [/glade] [4] Running (disruptive)     action: pass.
+[179756015138.423194] [/glade] [8] Running action pass
+[179756015138.423194] [/glade] [9] Matched vars cleaned.
+[179756015112.503376] [] [4] Initializing transaction
+[179756015112.503376] [] [4] Transaction context created.
+[179756015112.503376] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179756015112.503376] [] [9] This phase consists of 0 rule(s).
+[179756015112.503376] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179756015112.503376] [/meadow] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179756015112.503376] [/meadow] [9] This phase consists of 4 rule(s).
+[179756015112.503376] [/meadow] [4] (Rule: 268601) Executing unconditional rule...
+[179756015112.503376] [/meadow] [4] Running [independent] (non-disruptive) action: setvar
+[179756015112.503376] [/meadow] [8] Saving variable: TX:petals with value: aster
+[179756015112.503376] [/meadow] [9] Running action: nolog
+[179756015112.503376] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015112.503376] [/meadow] [8] Running action pass
+[179756015112.503376] [/meadow] [9] Matched vars cleaned.
+[179756015112.503376] [/meadow] [4] (Rule: 268602) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015112.503376] [/meadow] [9] Target value: "BLOOM" (Variable: REQUEST_METHOD)
+[179756015112.503376] [/meadow] [9] Matched vars updated.
+[179756015112.503376] [/meadow] [4] Rule returned 1.
+[179756015112.503376] [/meadow] [4] Running (non-disruptive) action: tag
+[179756015112.503376] [/meadow] [9] Rule tag: meadow
+[179756015112.503376] [/meadow] [9] Saving msg: clover
+[179756015112.503376] [/meadow] [9] Running action: log
+[179756015112.503376] [/meadow] [9] Saving transaction to logs
+[179756015112.503376] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015112.503376] [/meadow] [8] Running action pass
+[179756015112.503376] [/meadow] [9] Matched vars cleaned.
+[179756015112.503376] [/meadow] [4] (Rule: 268603) Executing operator "Pm" with param "meadow arbor" against REQUEST_URI.
+[179756015112.503376] [/meadow] [9] Target value: "/meadow" (Variable: REQUEST_URI)
+[179756015112.503376] [/meadow] [9] Matched vars updated.
+[179756015112.503376] [/meadow] [4] Rule returned 1.
+[179756015112.503376] [/meadow] [9] Saving msg: aster
+[179756015112.503376] [/meadow] [9] Running action: log
+[179756015112.503376] [/meadow] [9] Saving transaction to logs
+[179756015112.503376] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015112.503376] [/meadow] [8] Running action pass
+[179756015112.503376] [/meadow] [9] Matched vars cleaned.
+[179756015112.503376] [/meadow] [4] (Rule: 268604) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015112.503376] [/meadow] [9] Target value: "BLOOM" (Variable: REQUEST_METHOD)
+[179756015112.503376] [/meadow] [9] Matched vars updated.
+[179756015112.503376] [/meadow] [4] Rule returned 1.
+[179756015112.503376] [/meadow] [4] Executing chained rule.
+[179756015112.503376] [/meadow] [4] (Rule: 0) Executing operator "StrEq" with param "/meadow" against REQUEST_URI.
+[179756015112.503376] [/meadow] [9] Target value: "/meadow" (Variable: REQUEST_URI)
+[179756015112.503376] [/meadow] [9] Matched vars updated.
+[179756015112.503376] [/meadow] [4] Rule returned 1.
+[179756015112.503376] [/meadow] [9] Running action: nolog
+[179756015112.503376] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015112.503376] [/meadow] [8] Running action pass
+[179756015112.503376] [/meadow] [9] Matched vars cleaned.
+[179756015112.503376] [/meadow] [4] Starting phase REQUEST_BODY. (SecRules 2)
+[179756015112.503376] [/meadow] [9] This phase consists of 2 rule(s).
+[179756015112.503376] [/meadow] [4] (Rule: 268605) Executing operator "StrEq" with param "BLOOM" against REQUEST_METHOD.
+[179756015112.503376] [/meadow] [9] Target value: "BLOOM" (Variable: REQUEST_METHOD)
+[179756015112.503376] [/meadow] [9] Matched vars updated.
+[179756015112.503376] [/meadow] [4] Rule returned 1.
+[179756015112.503376] [/meadow] [9] Running action: nolog
+[179756015112.503376] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015112.503376] [/meadow] [8] Running action pass
+[179756015112.503376] [/meadow] [9] Matched vars cleaned.
+[179756015112.503376] [/meadow] [4] (Rule: 268606) Executing operator "Eq" with param "0" against REQUEST_METHOD.
+[179756015112.503376] [/meadow] [9] Target value: "BLOOM" (Variable: REQUEST_METHOD)
+[179756015112.503376] [/meadow] [9] Matched vars updated.
+[179756015112.503376] [/meadow] [4] Rule returned 1.
+[179756015112.503376] [/meadow] [9] Running action: nolog
+[179756015112.503376] [/meadow] [4] Running (disruptive)     action: pass.
+[179756015112.503376] [/meadow] [8] Running action pass
+[179756015112.503376] [/meadow] [9] Matched vars cleaned.

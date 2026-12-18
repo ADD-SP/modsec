@@ -1,0 +1,4 @@
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+3.0.17
+src/rule_with_operator.cc archive matches installed source: True
+src/debug_log/debug_log.cc archive matches installed source: True

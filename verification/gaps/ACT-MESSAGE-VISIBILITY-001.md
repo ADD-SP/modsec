@@ -1,6 +1,6 @@
 # ACT-MESSAGE-VISIBILITY-001 — SecAction tags without `msg`
 
-- **Class/status:** partial fix in PR #141; tag-only visibility is corrected and independently replayed here, but explicit-empty-`msg` load parity remains an open semantic difference.
+- **Class/status:** historical semantic difference, repaired by later fixes; current bounded author-side reconciliation found no difference. **Independent confirmation pending**; not closed. See the T-2674 follow-up below. Earlier open/acceptance statements are historical.
 - **Scope:** host-visible transaction message records for unconditional SecActions. Does not assert parity for backend logger callbacks/stderr.
 - **First observed:** Rust SHA `2b2721a6f70a06dc3c16d9ffc634994ce9eb57a6`; public #133 observation [comment 7709846685](https://github.com/ADD-SP/modsec/pull/133#issuecomment-7709846685), original paired report artifact `9eb316b0-1286-4682-9e39-3cabde65d1c7` (SHA-256 `c5c228fad09ba4557b1cce50f9ef9f66d4f88151fc30bd3ba554d9d7891740aa`).
 
@@ -98,3 +98,23 @@ A fresh public-API probe against the installed, unmodified ModSecurity 3.0.17 us
 | `nolog,nolog` | 1 | 0 |
 
 Reproduction used a temporary C++ probe linked with `$(pkg-config --cflags --libs modsecurity)` (`pkg-config --modversion modsecurity` reported `3.0.17`); the observable was the public transaction message list, not stderr. This confirms last-action-wins visibility for the tested `log`/`nolog` sequences. PR #284's Rust regression covers these sequences alongside defaults, neighboring actions, and independent transactions; native evidence is limited to the listed ordinary `SecAction` cases and does not establish backend logger or audit-log parity.
+
+## Current bounded reconciliation (T-2674)
+
+At baseline `dd33f44312c7eb75878142b81898e922a3695c55`, explicit literal-empty
+SecAction/SecRule messages already reject. The historical remaining admission
+claim is stale after `426992a6310e3f39183c0463857cb925a46c8578` and
+`533ab71bdeab6590fb2de8fb5c2ab3f21b312a7a`; no new production fix was needed.
+Fresh pristine v3.0.17/public Rust pairing covers 24 ordinary configs, memory/file
+loading (48 paired loads), and 108 accepted fresh GET/HEAD/GET transactions.
+Literal-empty final/nonfinal and bare-empty reject; absent/tag-only, nonempty,
+one-space, runtime-empty and ordered logging controls agree, including surrounding
+actions, native retained/callback and Rust retained/observer streams.
+
+Exact inputs, executable sources, raw deterministic outputs, reproduction commands,
+normalization and limitations: [English report](ACT-MESSAGE-VISIBILITY-001/reconcile/REPORT.md)
+/ [Chinese report](ACT-MESSAGE-VISIBILITY-001/reconcile/REPORT.zh-CN.md).
+Permanent regression: `cargo test -p modsec --test message_logging --locked empty_message_reconcile`.
+No numeric framing or TX destination scope, unsafe/FFI production impact, broader
+log/audit-byte parity, or acceptance claim. **Author exclusion evidence only;
+independent confirmation remains pending.** Historical inputs/evidence remain above.

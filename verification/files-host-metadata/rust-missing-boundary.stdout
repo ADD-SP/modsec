@@ -1,0 +1,28 @@
+transaction 0
+headers Ok(Continue)
+body Err(RequestBodyProcessing("multipart: MissingBoundary"))
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 100 file=;all=;name=
+log 110 FILES=0
+log 120 FILES:fruit=0
+log 130 FILES_NAMES=0
+log 200 file=;all=;name=
+log 210 FILES=0
+log 220 FILES:fruit=0
+log 230 FILES_NAMES=0
+log 300 file=;all=;name=
+log 310 FILES=0
+log 320 FILES:fruit=0
+log 330 FILES_NAMES=0

@@ -1,0 +1,24 @@
+CASE ordinary
+version ModSecurity v3.0.17 (Linux) load 1
+transaction 0
+headers 1
+body 1
+log 701 error=0;processor=0;file=first.txt
+response 1
+transaction 1
+headers 1
+body 1
+log 701 error=0;processor=0;file=
+response 1
+CASE incomplete
+version ModSecurity v3.0.17 (Linux) load 1
+transaction 0
+headers 1
+body 1
+log 701 error=1;processor=1;file=
+response 1
+transaction 1
+headers 1
+body 1
+log 701 error=0;processor=0;file=
+response 1
