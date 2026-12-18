@@ -1,0 +1,11 @@
+/garden?leaf=PEAR&stem=PLUM&leaf=APPLE
+262811|capture=plum;saved=plum
+262812|capture=plum;saved=plum
+/garden?stem=PLUM&leaf=PEAR&stem=GUAVA
+262811|capture=pear;saved=pear
+262812|capture=pear;saved=pear
+/garden?leaf=MOSS&stem=FERN
+262812|capture=GET;saved=
+/garden?leaf=&stem=PLUM
+262811|capture=plum;saved=plum
+262812|capture=plum;saved=plum
