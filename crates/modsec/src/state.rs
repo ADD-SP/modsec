@@ -1479,7 +1479,28 @@ impl TransactionState {
                         source: std::sync::Arc::new(source),
                     })?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                if let Some(value) = values.first() {
+                // A singular size macro uses native resolveFirst: newest
+                // equal-name occurrence for a key, selected dictionary order
+                // for a bare collection. Rule targets still visit all values.
+                let size_keyed = selector
+                    .split(|byte| *byte == b':')
+                    .next()
+                    .is_some_and(|family| family.eq_ignore_ascii_case(b"FILES_SIZES"))
+                    && selector.contains(&b':');
+                let value = if size_keyed {
+                    values.last()
+                } else if selector.eq_ignore_ascii_case(b"FILES_SIZES") {
+                    let names: Vec<_> = values
+                        .iter()
+                        .map(|value| value.key.unwrap_or_default())
+                        .collect();
+                    crate::variables::collection_indices(&names)
+                        .and_then(|indices| indices.first().copied())
+                        .and_then(|index| values.get(index))
+                } else {
+                    values.first()
+                };
+                if let Some(value) = value {
                     output.extend_from_slice(&value.bytes);
                 }
                 remaining = &after[end + 1..];

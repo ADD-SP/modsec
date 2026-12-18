@@ -107,8 +107,8 @@ fn parse_into<'a>(
         if name.is_empty() {
             // Native finalization ignores parts with an empty field name.
         } else if headers.lines_contains(b"filename=") {
-            file_sizes.push((name.to_vec(), end - value_start));
             if let Some(file_name) = disposition_filename(headers) {
+                file_sizes.push((name.to_vec(), end - value_start));
                 file_metadata.push(UploadMetadata {
                     field_name: name,
                     file_name,

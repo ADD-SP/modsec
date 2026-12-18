@@ -8103,6 +8103,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .map(|header| header.value)
                     .unwrap_or_default();
                 let parsed = multipart::parse_with_headers(body, content_type);
+                self.request_body_file_sizes = Some(parsed.data.3);
                 self.request_body_file_metadata = Some(parsed.data.5);
                 if let Some(error) = parsed.error {
                     // No phase-2 rules run, but parser failure remains

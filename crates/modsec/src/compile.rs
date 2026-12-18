@@ -1895,6 +1895,7 @@ pub(super) fn compile(
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
+                        "FILES_COMBINED_SIZE",
                         "GLOBAL",
                         "RESOURCE",
                         "REQUEST_METHOD",

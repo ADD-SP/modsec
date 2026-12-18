@@ -1,0 +1,4 @@
+SecRuleEngine On
+SecRequestBodyAccess On
+SecAction "id:901,phase:2,pass,setvar:'tx.size=%{FILES_SIZES.herb}'"
+SecRule TX:size "@streq 5" "id:902,phase:3,pass,log,msg:'later',logdata:'%{TX.size};%{FILES_SIZES.HERB}'"
