@@ -200,6 +200,14 @@ per-database mutex; no new Cargo dependency was added. Native library/license,
 Linux `/proc/self/fd` portability boundary, and bilingual documentation are in
 the PR.
 
+The implementation omits zero `latitude`, `longitude`, `area_code`, and
+`dma_code` values: inspection of pristine v3.0.17
+`src/utils/geo_lookup.cc` confirms each is guarded by a truth/nonzero check
+before publishing. The nonzero fixture case verifies positive projection; a
+database record carrying all-zero values was not available in the supplied
+local fixture, so that boundary is based on the directly inspected upstream
+guard rather than a synthesized database.
+
 PR tests are author-run, not independent confirmation. T-3221 still records the
 pre-change result; no independent integrated rerun is claimed here. Backend
 selection when optional components are absent, country-only/other legacy
