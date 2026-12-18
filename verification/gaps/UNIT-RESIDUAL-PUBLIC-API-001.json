@@ -1,0 +1,41 @@
+{
+  "id": "UNIT-RESIDUAL-PUBLIC-API-001",
+  "category": "verification_fault",
+  "status": "open_pending_independent_verification",
+  "discovery_sha": "24d73d9730f3d96bb6293a319bbc9e3005220505",
+  "task": "T-2861",
+  "prior_evidence": "verification/unit-inventory/evidence/T2844/residuals.json",
+  "scope": [
+    {
+      "source": "operators/geoLookup.json",
+      "positions_zero_based": [1],
+      "prior_actual": "native init true and false boolean; Rust public engine rejected original nonempty operand",
+      "expected": "original ret 0 unchanged",
+      "root_cause": "Rust admission rejected a native ignored operand",
+      "remedy": "accept ignored operand, retain selected-value lookup and existing database semantics"
+    },
+    {
+      "source": "operators/validateByteRange.json",
+      "positions_zero_based": [1, 2, 3],
+      "prior_actual": "native init false then booleans true,true,false; Rust strict constructor rejected without public component handle",
+      "expected": "original ret 1,1,0 unchanged",
+      "root_cause": "missing public verification initialization receipt",
+      "remedy": "feature-gated public API returns actual shared initializer state and typed error; production admission remains strict"
+    }
+  ],
+  "counterexamples": "Prior raw source_case, native and Rust request/stdout/stderr retained at prior_evidence; new sources/results retained under verification/unit-replay/evidence/T2861.",
+  "regressions": [
+    "validation::component_api_tests::initialization_preserves_only_completed_items",
+    "label_semantics::geo_lookup::ignored_geo_operand_is_accepted_without_expansion_or_state_leak",
+    "label_semantics::geo_lookup::ignored_geo_operand_keeps_configured_lookup_and_field_effects",
+    "operators::tests::failed_byte_range_initialization_is_observed_not_fabricated",
+    "verification/unit-replay/test_residual_operators.py"
+  ],
+  "remaining_holds": [
+    {"source": "operators/detectSQLi.json", "positions_zero_based": [0, 1, 2], "impediment": "operator/security-language execution outside inert-only assignment", "alternative": "retain original rows unexecuted; ordinary validation component tests do not replace them"},
+    {"source": "operators/detectXSS.json", "positions_zero_based": [0, 1, 2], "impediment": "operator/security-language execution outside inert-only assignment", "alternative": "retain original rows unexecuted; no payload adaptation"},
+    {"source": "operators/rx.json", "positions_zero_based": [8, 11, 12], "impediment": "non-ordinary security-language fixtures outside bounded ordinary policy", "alternative": "ordinary independent regex KATs only, never counted as original execution"},
+    {"source": "operators/rxGlobal.json", "positions_zero_based": [8, 11, 12], "impediment": "non-ordinary security-language fixtures outside bounded ordinary policy", "alternative": "ordinary independent regex KATs only, never counted as original execution"}
+  ],
+  "limitations": "No self-closure, no complete official suite or full stage/log/state compatibility assertion; no rerun of 3939 prior pairs or source registration receipt."
+}

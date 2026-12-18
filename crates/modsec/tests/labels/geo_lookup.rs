@@ -539,3 +539,24 @@ fn ignored_geo_operand_is_accepted_without_expansion_or_state_leak() {
         }
     }
 }
+
+#[test]
+fn ignored_geo_operand_keeps_configured_lookup_and_field_effects() {
+    for operand in ["cloth", "%{TX:missing}", "linen cotton"] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecGeoLookupDb {}\nSecRule REQUEST_METHOD \"@geoLookup {operand}\" \"id:286102,phase:1,pass,log\"\n",
+                fixture().display()
+            ))
+            .unwrap();
+        for (input, hit) in [(b"200.249.12.31".as_slice(), true), (b"", false)] {
+            let mut tx = rules.transaction(Request::with_uri(input, b"/"));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(!tx.messages().is_empty(), hit);
+            assert_eq!(
+                tx.geo_value("COUNTRY_CODE"),
+                hit.then_some(b"BR".as_slice())
+            );
+        }
+    }
+}
