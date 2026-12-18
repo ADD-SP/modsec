@@ -91,6 +91,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
         "REQUEST_METHOD",
+        "AUTH_TYPE",
         // v3.0.17 reports the release/build identifier as a scalar.
         "MODSEC_BUILD",
         "REQUEST_PROTOCOL",
@@ -529,6 +530,24 @@ impl RequestVariables {
             // v3.0.17 public variable value (major/minor/patch/build).
             b"MODSEC_BUILD" => one(b"030017100"),
             b"REQUEST_METHOD" => one(request.method()),
+            // AUTH_TYPE is the authentication scheme only; never expose or
+            // retain the credential portion of Authorization.
+            b"AUTH_TYPE" => {
+                let value = request
+                    .headers()
+                    .iter()
+                    .find(|header| header.name.eq_ignore_ascii_case(b"authorization"))
+                    .map(|header| {
+                        let value = header.value;
+                        let end = value
+                            .iter()
+                            .position(u8::is_ascii_whitespace)
+                            .unwrap_or(value.len());
+                        &value[..end]
+                    })
+                    .unwrap_or_default();
+                one(value)
+            }
             // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
             // The host-facing protocol field is a version token, not that formatted value.
             b"REQUEST_PROTOCOL" => request.protocol().map(|version| {
@@ -1602,6 +1621,39 @@ mod tests {
                 .bytes
                 .as_ref(),
             b""
+        );
+    }
+
+    #[test]
+    fn auth_type_projects_only_authorization_scheme() {
+        let headers = [Header {
+            name: b"Authorization",
+            value: b"Basic synthetic-placeholder",
+        }];
+        let request = Request::with_uri(b"GET", b"/").with_headers(&headers);
+        assert_eq!(
+            RequestVariables::resolve(&request, b"AUTH_TYPE").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"Basic"
+        );
+        let absent = Request::with_uri(b"GET", b"/");
+        assert_eq!(
+            RequestVariables::resolve(&absent, b"AUTH_TYPE").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b""
+        );
+        let unknown = [Header {
+            name: b"Authorization",
+            value: b"NovelScheme synthetic-placeholder",
+        }];
+        let request = Request::with_uri(b"GET", b"/").with_headers(&unknown);
+        assert_eq!(
+            RequestVariables::resolve(&request, b"AUTH_TYPE").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"NovelScheme"
         );
     }
 }
