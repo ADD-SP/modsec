@@ -1095,7 +1095,7 @@ pub(super) fn request_headers(
         let mut tx_selector_plural_contexts = Vec::new();
         let mut ordinary_query_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
-        let mut ordinary_pattern_query_effects = false;
+        let mut ordinary_pattern_argument_effects = false;
         let mut ordinary_post_capture_replay = false;
         let mut ordinary_mixed_effects = false;
         let early_query_rounds = is_chain
@@ -1230,37 +1230,32 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
-                // Standalone positive query value patterns expose physical member
-                // identity and the final successful candidate, with per-candidate captures.
-                // Keep this separate from literal keyed reverse traversal and form rules.
-                let standalone_query_value_pattern = phase == 1
-                    && request.form_arguments().is_none()
-                    && !is_chain
+                // Positive argument value patterns expose physical member identity in
+                // every phase where their source is available. Appending targets
+                // does not turn the original pattern into a literal keyed lookup.
+                let standalone_argument_value_pattern = !is_chain
                     && !multi_match
                     && matches!(condition,
                         RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
                         if updated_target_indices.is_empty() && selectors.len() == 1
                             && selectors[0].split_once(':').is_some_and(|(family, key)|
-                                (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET"))
+                                (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                     && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')));
-                // Appending an ordinary query member does not change how the
-                // original name-pattern selector groups its own successful values.
-                // Query-only ARGS uses the same dictionary as ARGS_GET.
+                // Appending an argument member does not change how the original
+                // value-pattern selector groups its own successful values.
                 // Added literal or pattern selectors keep their declaration-order suffix.
-                let updated_query_value_pattern = phase == 1
-                    && request.form_arguments().is_none()
-                    && !is_chain
+                let updated_argument_value_pattern = !is_chain
                     && !multi_match
                     && matches!(condition,
                     RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
                     if !updated_target_indices.is_empty()
                         && selectors.iter().enumerate().filter(|(index, _)| !updated_target_indices.contains(index)).count() == 1
                         && selectors.iter().enumerate().all(|(index, selector)| selector.split_once(':').is_some_and(|(family, key)|
-                            (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS")) && !key.is_empty()
+                            (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_POST")) && !key.is_empty()
                                 && (updated_target_indices.contains(&index)
                                     || (key.len() >= 2 && key.starts_with('/') && key.ends_with('/'))))));
-                let query_value_pattern_effects =
-                    standalone_query_value_pattern || updated_query_value_pattern;
+                let argument_value_pattern_effects =
+                    standalone_argument_value_pattern || updated_argument_value_pattern;
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -1285,7 +1280,7 @@ pub(super) fn request_headers(
                                 && selectors.iter().any(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                             && (!*negated || matches!(operator, MethodOperator::String(_))))
                     );
-                ordinary_pattern_query_effects |= query_value_pattern_effects;
+                ordinary_pattern_argument_effects |= argument_value_pattern_effects;
                 // Bare query traversal already groups physical occurrences by
                 // source name. Keep each successful regex snapshot paired with
                 // that occurrence, both for TX RHS replay and the final capture.
@@ -1304,7 +1299,7 @@ pub(super) fn request_headers(
                     ordinary_bare_query_capture && ordinary_bare_query_rule(rule, request, phase);
                 ordinary_query_capture_replay |= (ordinary_query_effects
                     || ordinary_bare_query_capture
-                    || query_value_pattern_effects)
+                    || argument_value_pattern_effects)
                     && member_capture;
                 ordinary_mixed_effects |= ordinary_query_effects
                     && matches!(condition,
@@ -1391,12 +1386,12 @@ pub(super) fn request_headers(
                         let prior_match_context = matched.clone();
                         let mut any = false;
                         let mut has_candidate = false;
-                        // Newly compiled combined-value patterns are enabled only in
-                        // the measured query-only standalone scope. Existing literal,
-                        // form, chain and multiMatch resolution stays on its prior path.
+                        // Combined-value patterns require compiled selection for both
+                        // query and form sources. Chain and multiMatch resolution
+                        // stays on its prior path.
                         let selected = compiled_targets
                             .as_ref()
-                            .filter(|_| standalone_query_value_pattern || !matches!(selectors.as_slice(), [selector]
+                            .filter(|_| standalone_argument_value_pattern || !matches!(selectors.as_slice(), [selector]
                                 if selector.split_once(':').is_some_and(|(family, key)|
                                     family.eq_ignore_ascii_case("ARGS") && key.starts_with('/') && key.ends_with('/'))))
                             .map(|targets| targets.select(request))
@@ -2196,8 +2191,7 @@ pub(super) fn request_headers(
                                 // Keep this projection local to rule evaluation: the
                                 // request's stored arguments and host readback remain
                                 // in their original order.
-                                let query_pattern = phase == 1
-                                    && request.form_arguments().is_none()
+                                let query_pattern = request.form_arguments().is_none()
                                     && !is_chain
                                     && !multi_match
                                     && !*negated
@@ -2363,7 +2357,7 @@ pub(super) fn request_headers(
                                                     || has_tx_target_updates
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
-                                                    || query_value_pattern_effects
+                                                    || argument_value_pattern_effects
                                                     || standalone_form_value_pattern
                                                     || chain_member
                                                     || captures.is_none()
@@ -2497,27 +2491,19 @@ pub(super) fn request_headers(
                                                 [family.as_bytes(), b":", key].concat()
                                             }
                                             Some(key)
-                                                if standalone_query_value_pattern
+                                                if standalone_argument_value_pattern
                                                     || standalone_form_value_pattern
-                                                    // Query-only ARGS patterns, including appended
-                                                    // patterns, retain their borrowed physical key.
-                                                    // Original ARGS_GET patterns share this path;
-                                                    // ByMsg additions have their own provenance.
-                                                    // Project metadata only; do not change candidate
-                                                    // selection, scheduling, counts or captures.
-                                                    || (phase == 1
-                                                        && !is_chain
-                                                        && !multi_match
-                                                        && !*negated
+                                                    // Appended selectors retain physical identity too;
+                                                    // preserve the declared collection family.
+                                                    || (!is_chain && !multi_match && !*negated
                                                         && !updated_target_indices.is_empty()
+                                                        && !updated_target_indices.contains(&selector_index)
                                                         && selector.split_once(':').is_some_and(|(family, key)|
-                                                            ((family.eq_ignore_ascii_case("ARGS_GET")
-                                                                && !updated_target_indices.contains(&selector_index))
-                                                                || (family.eq_ignore_ascii_case("ARGS")
-                                                                    && request.form_arguments().is_none()))
-                                                                && key.len() >= 2
-                                                                && key.starts_with('/')
-                                                                && key.ends_with('/'))) =>
+                                                            family.eq_ignore_ascii_case("ARGS_GET")
+                                                                && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')))
+                                                    || (updated_argument_value_pattern
+                                                        && selector.split_once(':').is_some_and(|(_, key)|
+                                                            key.len() >= 2 && key.starts_with('/') && key.ends_with('/'))) =>
                                             {
                                                 let family = selector
                                                     .split_once(':')
@@ -2785,7 +2771,7 @@ pub(super) fn request_headers(
                                                 || (bare_argument_name_collection && !chain_member)
                                                 || (unkeyed_header_collection && !chain_member)
                                                 || single_request_name_pattern
-                                                || standalone_query_value_pattern)
+                                                || standalone_argument_value_pattern)
                                         {
                                             matched_context =
                                                 Some((candidate.to_vec(), matched_name.clone()));
@@ -2978,7 +2964,7 @@ pub(super) fn request_headers(
                         }
                         if !updated_target_indices.is_empty()
                             && !has_tx_target_updates
-                            && !updated_query_value_pattern
+                            && !updated_argument_value_pattern
                             && same_keyed_query_contexts(&original_target_contexts)
                             && !chain_member
                             && !multi_match
@@ -3026,7 +3012,7 @@ pub(super) fn request_headers(
                             && !chain_member
                             && !multi_match
                             && !ordinary_name_pattern
-                            && !query_value_pattern_effects
+                            && !argument_value_pattern_effects
                             && !standalone_form_value_pattern
                         {
                             leaf_matched_contexts.reverse();
@@ -3128,7 +3114,7 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
-                        if standalone_query_value_pattern
+                        if standalone_argument_value_pattern
                             && let Some(index) = bare_name_context_indices(&leaf_matched_contexts)
                                 .last()
                                 .copied()
@@ -4796,24 +4782,23 @@ pub(super) fn request_headers(
             .then(|| tx_regex_matches.last().cloned())
             .flatten()
         });
-            // Appended targets do not turn an original query collection into a
+            // Appended targets do not turn an original argument pattern into a
             // scalar lookup. Retain its final successful dictionary candidate for
             // text expansion, independently of the first condition context and
             // per-candidate TX replay. A successful appended target still wins.
-            let updated_query_pattern_metadata = (phase == 1
-                && !is_chain
+            let updated_argument_pattern_metadata = (!is_chain
                 && !rule.multi_match
                 && matches!(&rule.condition,
                     RuleCondition::RequestVariables { selectors, updated_target_indices, negated: false, .. }
                     if !updated_target_indices.is_empty()
                         && selectors.iter().enumerate()
                             .filter(|(index, _)| !updated_target_indices.contains(index))
-                            .all(|(_, selector)| (selector.eq_ignore_ascii_case("ARGS")
+                            .all(|(_, selector)| (phase == 1 && selector.eq_ignore_ascii_case("ARGS")
                                 && request.form_arguments().is_none())
                                 || selector.split_once(':').is_some_and(|(family, key)|
                                 (family.eq_ignore_ascii_case("ARGS_GET")
-                                    || (family.eq_ignore_ascii_case("ARGS")
-                                        && request.form_arguments().is_none()))
+                                    || family.eq_ignore_ascii_case("ARGS_POST")
+                                    || family.eq_ignore_ascii_case("ARGS"))
                                     && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')))))
                 .then(|| {
                     updated_target_context.clone().or_else(|| {
@@ -4847,7 +4832,7 @@ pub(super) fn request_headers(
                 matched_values.last().cloned()
             } else {
                 aggregate_argument_metadata
-                    .or(updated_query_pattern_metadata)
+                    .or(updated_argument_pattern_metadata)
                     .or(legacy_retained_metadata_match)
             };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
@@ -5135,7 +5120,7 @@ pub(super) fn request_headers(
                     && !ordinary_header_projection
                     && !ordinary_tx_projection
                     && !is_slash_query_name_selector(rule)
-                    && !ordinary_pattern_query_effects
+                    && !ordinary_pattern_argument_effects
                 {
                     state.set_plural_matched(None);
                 }
@@ -5225,6 +5210,7 @@ pub(super) fn request_headers(
                     && matched_values.len() > 1
                     && (replay_count
                         || pattern_named_argument_effects
+                        || ordinary_pattern_argument_effects
                         || form_value_pattern_effects
                         || header_projection.is_some()
                         || (has_target_updates
@@ -5311,7 +5297,7 @@ pub(super) fn request_headers(
                                     .into_iter()
                                     .map(|index| (index, &matched_values[index]))
                                     .collect();
-                        } else if ordinary_pattern_query_effects && has_target_updates {
+                        } else if ordinary_pattern_argument_effects && has_target_updates {
                             // Only original-pattern matches are grouped here. Appended
                             // selectors remain after that prefix in declaration order.
                             let original_len = original_target_contexts.len();
@@ -5327,7 +5313,7 @@ pub(super) fn request_headers(
                             candidate_contexts.reverse();
                         } else if bare_named_argument_effects
                             || pattern_named_argument_effects
-                            || ordinary_pattern_query_effects
+                            || ordinary_pattern_argument_effects
                             || form_value_pattern_effects
                         {
                             let indices = if !is_chain
