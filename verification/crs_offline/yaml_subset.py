@@ -41,9 +41,16 @@ def loads(text: str) -> Any:
             if s[0] == "{":
                 if not s.endswith("}"): raise YamlSubsetError(f"line {line}: malformed flow mapping")
                 result={}
+                if not s[1:-1].strip():
+                    return result
                 for part in split_flow(s[1:-1], line):
                     kv=keyval(part,line)
-                    if kv is None: raise YamlSubsetError(f"line {line}: malformed flow mapping entry")
+                    if kv is None:
+                        key = parse_scalar(part, line)
+                        if not isinstance(key, str):
+                            raise YamlSubsetError(f"line {line}: mapping key must be text")
+                        result[key] = None
+                        continue
                     k,v=kv; result[k]=parse_scalar(v,line)
                 return result
             if not s.endswith("]"):
@@ -51,7 +58,11 @@ def loads(text: str) -> Any:
             return [parse_scalar(x, line) for x in split_flow(s[1:-1], line)] if s[1:-1].strip() else []
         if s[0] in "'\"":
             try:
-                return ast.literal_eval(s) if s[0] == '"' else s[1:-1].replace("''", "'")
+                if s[0] == "'":
+                    if len(s) < 2 or s[-1] != "'":
+                        raise ValueError("unterminated single-quoted scalar")
+                    return s[1:-1].replace("''", "'")
+                return ast.literal_eval(s)
             except (ValueError, SyntaxError) as e:
                 raise YamlSubsetError(f"line {line}: malformed quoted scalar: {e}") from e
         s = strip_comment(s)
@@ -111,11 +122,18 @@ def loads(text: str) -> Any:
             _, content, ln=meaningful[pos]
             if is_seq:
                 if not (content == "-" or content.startswith("- ")): break
-                tail=content[1:].strip(); pos+=1
+                tail=strip_comment(content[1:].strip()).strip(); pos+=1
                 if not tail:
                     value=block(meaningful[pos][0]) if pos<len(meaningful) and meaningful[pos][0]>indent else None
                 elif keyval(tail,ln):
-                    k,v=keyval(tail,ln); value={k:parse_scalar(v,ln) if v else None}
+                    k,v=keyval(tail,ln)
+                    if v:
+                        value = {k: parse_scalar(v, ln)}
+                    elif pos < len(meaningful) and meaningful[pos][0] > indent + 2:
+                        child_indent = meaningful[pos][0]
+                        value = {k: block(child_indent)}
+                    else:
+                        value = {k: None}
                     if pos<len(meaningful) and meaningful[pos][0]>indent:
                         more=block(meaningful[pos][0])
                         if not isinstance(more,dict): raise YamlSubsetError(f"line {ln}: expected mapping continuation")
