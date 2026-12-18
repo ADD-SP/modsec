@@ -16,6 +16,12 @@
   "fix_sha": "7867ce85ab1d261f9de80eaecf4b34ad1d736b1a",
   "author_verification": "Confirmed original on e004aee19701ef9de863d23c588474fc4e8ffa43; after fix original 14/14 and additional 10/10 targeted pairs agree. Independent verification pending.",
   "independent_reverification": "pending",
+  "current_main_independent_retest": {
+    "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
+    "repro_command": "CARGO_NET_OFFLINE=true cargo test -p modsec --test collection_state --locked --offline",
+    "result": "142 collection_state tests passed; retained-IP-logdata regression is integrated. Original and post-fix native paired artifacts remain 719ef917-a286-4cb3-8a13-b7fe931310af and f6eebc45-aa85-4d7f-9ca6-92b1850bd2e7. No fresh native pair execution in this retest.",
+    "status": "implemented; integrated regression passed; original evidence preserved; gap remains open pending fresh native pair and merge"
+  },
   "limits": [
     "Comparator certifies reliable completion/status/retained messages only; other raw channels retained, not certified",
     "Direct IP macros in message templates / TX assignment operands not added; separate resolver paths",
