@@ -1,0 +1,20 @@
+{
+  "id": "AUDIT-STORAGE-EEXIST-001",
+  "category": "semantic_difference",
+  "status": "implemented; independent recheck pending",
+  "task": "T-2845",
+  "discovered_sha": "18cdda9eef2608c349c956f50ba6fffc28e1704b",
+  "expected": "Existing regular file at StorageDir: native accepts initialization, then both transactions succeed at logging with transaction-associated ENOTDIR diagnostics and no records/index rows.",
+  "actual": "Baseline Rust diagnoses AlreadyExists at initialization and installs no writer, losing the transaction-associated diagnostics.",
+  "root_cause": "Rust additionally required is_dir for mkdir AlreadyExists; native createDir accepts any EEXIST.",
+  "fix_sha": "a261251f5bc10df8c7fd71165c11c42d501fcb73",
+  "fixed_actual": "Writer installed on AlreadyExists; each transaction retains typed NotADirectory record-creation diagnostic; both indexes empty, existing storage file unchanged.",
+  "evidence": "49b583e7-ce68-40dc-be8f-ed18ae913ba4",
+  "report": "verification/audit-index-init-recheck/REPORT.md",
+  "regression": "audit_harness::concurrent::configured_existing_storage_file_defers_failure_to_each_transaction",
+  "related": [
+    "VERIF-AUDIT-INIT-CWD-001",
+    "AUDIT-CONFIGURED-RUNTIME-RESIDUALS-001"
+  ],
+  "independent_retest": "pending; no closure or full audit parity claim"
+}
