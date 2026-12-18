@@ -74,6 +74,7 @@ fn process_line(line: &str) -> String {
             "urlDecodeUni" => Some(Transformation::UrlDecodeUni),
             "hexEncode" => Some(Transformation::HexEncode),
             "sha1" => Some(Transformation::Sha1),
+            "md5" => Some(Transformation::Md5),
             "htmlEntityDecode" => Some(Transformation::HtmlEntityDecode),
             "jsDecode" => Some(Transformation::JsDecode),
             "escapeSeqDecode" => Some(Transformation::EscapeSeqDecode),
@@ -877,6 +878,10 @@ mod tests {
         assert_eq!(
             process_line("transform-base64Encode\t6170706c65"),
             "595842776247553d"
+        );
+        assert_eq!(
+            process_line("transform-md5\t616263"),
+            "900150983cd24fb0d6963f7d28e17f72"
         );
         assert_eq!(
             process_line("transform-hexDecode\t36313730373036633635"),

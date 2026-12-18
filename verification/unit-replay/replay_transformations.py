@@ -156,7 +156,7 @@ def run_adapter(request):
                 "returncode": None, "failure": "adapter_timeout"}
 
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
-SUPPORTED = {"none", "lowercase", "uppercase", "utf8toUnicode", "trim", "trimLeft", "trimRight", "compressWhitespace", "cmdLine", "removeWhitespace", "removeNulls", "replaceNulls", "urlDecode", "urlDecodeUni", "hexEncode", "sha1", "htmlEntityDecode", "jsDecode", "escapeSeqDecode", "cssDecode", "normalizePath", "normalizePathWin", "base64Decode", "base64DecodeExt", "length", "replaceComments", "removeComments", "removeCommentsChar", "parityEven7bit", "parityOdd7bit", "parityZero7bit"}
+SUPPORTED = {"none", "lowercase", "uppercase", "utf8toUnicode", "trim", "trimLeft", "trimRight", "compressWhitespace", "cmdLine", "removeWhitespace", "removeNulls", "replaceNulls", "urlDecode", "urlDecodeUni", "hexEncode", "sha1", "md5", "htmlEntityDecode", "jsDecode", "escapeSeqDecode", "cssDecode", "normalizePath", "normalizePathWin", "base64Decode", "base64DecodeExt", "base64Encode", "length", "replaceComments", "removeComments", "removeCommentsChar", "parityEven7bit", "parityOdd7bit", "parityZero7bit"}
 
 # Official fixtures retain their upstream names. Resolve only aliases whose
 # implementations are already present; do not rewrite source metadata.
