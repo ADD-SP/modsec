@@ -3288,6 +3288,8 @@ SecRule REQUEST_METHOD "@streq POST" "id:704,phase:1,pass,log,msg:sibling"
 }
 #[path = "phase1/ctl_targets.rs"]
 mod ctl_targets;
+#[path = "phase1/env_native_callers.rs"]
+mod env_native_callers;
 
 #[test]
 fn explicit_environment_values_are_used_without_process_environment() {
