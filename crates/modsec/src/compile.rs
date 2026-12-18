@@ -2885,11 +2885,10 @@ pub(super) fn compile(
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
                         ) if is_plain_string_count_family(family) => operator,
-                        MethodOperator::Regex { global: false, .. }
-                            if family.starts_with("REQUEST_HEADERS") =>
-                        {
-                            operator
-                        }
+                        // Count selectors produce decimal bytes, just like the
+                        // already-supported header/TX counts. Ordinary regex
+                        // admission does not depend on the collection family.
+                        MethodOperator::Regex { global: false, .. } => operator,
                         _ => {
                             return Err(LoadError::new(
                                 line,

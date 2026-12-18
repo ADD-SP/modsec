@@ -3967,9 +3967,21 @@ pub(super) fn request_headers(
                                 MethodOperator::String(operator) => {
                                     operator.evaluate(transformed, &rhs)
                                 }
-                                MethodOperator::Regex { regex, negated, .. } => {
-                                    let _ = negated;
-                                    regex.is_match(transformed)?
+                                MethodOperator::Regex { regex, .. } => {
+                                    let found = match_regex_operand(
+                                        operator,
+                                        regex,
+                                        parameter.as_bytes(),
+                                        &rhs,
+                                        transformed,
+                                        member_capture.then_some(&mut *state),
+                                    )?;
+                                    let current = found.is_some();
+                                    if member_capture && current {
+                                        captures = found;
+                                        capture_subject = Some(transformed.clone());
+                                    }
+                                    current
                                 }
                                 _ => false,
                             };
