@@ -2432,9 +2432,9 @@ fn tx_regex_positive_negative_and_missing_values() {
 }
 
 #[test]
-fn regex_runtime_errors_are_typed_and_sticky() {
-    // Validate an ordinary malformed expanded operand, not backend-dependent
-    // match-budget exhaustion. Compilation occurs during transaction evaluation.
+fn malformed_expanded_regex_does_not_abort_phase_execution() {
+    // Upstream treats a dynamically expanded invalid pattern as a rule
+    // non-match and continues processing later rules in the phase.
     for operator in ["@rx", "@rxGlobal"] {
         let rules = Engine
             .load(&format!(
@@ -2445,30 +2445,17 @@ fn regex_runtime_errors_are_typed_and_sticky() {
             ))
             .unwrap();
         let mut tx = rules.transaction(Request::new("GET"));
-        let error = tx.process_request_headers().unwrap_err();
-        assert!(matches!(error, modsec::TransactionError::Regex(_)));
-        assert!(std::error::Error::source(&error).is_some());
-        assert_eq!(tx.tx_get("after").unwrap(), None);
-        for _ in 0..2 {
-            assert!(matches!(
-                tx.process_request_headers(),
-                Err(modsec::TransactionError::State(
-                    modsec::state::StateError::PreviousExecutionFailed
-                ))
-            ));
-        }
-        assert!(matches!(
-            tx.process_request_body(),
-            Err(modsec::TransactionError::State(
-                modsec::state::StateError::PreviousExecutionFailed
-            ))
-        ));
-        // Failure is transaction-local even when the immutable ruleset is reused.
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.tx_get("after").unwrap().as_deref(),
+            Some(b"yes".as_slice())
+        );
         let mut next = rules.transaction(Request::new("POST"));
-        assert!(matches!(
-            next.process_request_headers(),
-            Err(modsec::TransactionError::Regex(_))
-        ));
+        assert_eq!(next.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            next.tx_get("after").unwrap().as_deref(),
+            Some(b"yes".as_slice())
+        );
     }
 }
 
