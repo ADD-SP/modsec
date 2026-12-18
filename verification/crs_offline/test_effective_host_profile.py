@@ -45,6 +45,25 @@ class EffectiveHostProfileTests(unittest.TestCase):
             rendered = Path(receipt['effective_profile_path']).read_text()
             self.assertIn(str(out / 'etc/modsecurity.d/modsecurity.conf'), rendered)
             self.assertEqual(receipt['effective_profile_sha256'], __import__('hashlib').sha256(Path(receipt['effective_profile_path']).read_bytes()).hexdigest())
+            self.assertNotIn('rust_read_receipt', receipt)
+            self.assertEqual(receipt['status'], 'materialized')
+
+    def test_duplicate_include_is_preserved_but_active_cycle_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'ref'
+            host = root / 'host/modsecurity'
+            host.mkdir(parents=True)
+            (host / 'setup.conf').write_text(
+                'Include /etc/modsecurity.d/shared.conf\n'
+                'Include /etc/modsecurity.d/shared.conf\n')
+            (host / 'shared.conf').write_text('SecRuleEngine DetectionOnly\n')
+            receipt = materialize_effective_profile(Path(tmp) / 'out', root)
+            self.assertEqual([s['virtual_path'] for s in receipt['ordered_configuration_sources']], [
+                '/etc/modsecurity.d/setup.conf', '/etc/modsecurity.d/shared.conf',
+                '/etc/modsecurity.d/shared.conf'])
+            (host / 'shared.conf').write_text('Include /etc/modsecurity.d/setup.conf\n')
+            with self.assertRaisesRegex(MaterializationError, 'include cycle'):
+                materialize_effective_profile(Path(tmp) / 'cycle-out', root)
 
     def test_rejects_unmapped_virtual_include(self):
         with tempfile.TemporaryDirectory() as tmp:

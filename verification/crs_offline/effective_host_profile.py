@@ -32,7 +32,7 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
         raise MaterializationError('destination must be outside reference source')
     virtual_base = '/etc/modsecurity.d/'
     sources = []
-    seen = set()
+    active = set()
     ordered = []
 
     def resolve_virtual(spec):
@@ -56,11 +56,11 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
         if source != allowed and allowed not in source.parents:
             if crs_root is None or (source != crs_root and crs_root not in source.parents):
                 raise MaterializationError(f'resolved source escapes captured roots: {source}')
-        if source in seen:
-            raise MaterializationError(f'include cycle or duplicate source: {virtual}')
+        if source in active:
+            raise MaterializationError(f'include cycle: {virtual}')
         if not source.is_file():
             raise MaterializationError(f'missing captured include: {virtual} -> {source}')
-        seen.add(source)
+        active.add(source)
         original = source.read_bytes()
         sha = hashlib.sha256(original).hexdigest()
         sources.append({'path': str(source), 'virtual_path': virtual,
@@ -87,7 +87,7 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
                 rewritten.append(match.group(1) + str(child_target) + match.group(3))
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text('\n'.join(rewritten) + '\n')
-        seen.remove(source)
+        active.remove(source)
 
     entry = root / 'host/modsecurity/setup.conf'
     entry_virtual = virtual_base + 'setup.conf'
@@ -95,9 +95,9 @@ def materialize_effective_profile(destination, root=REF, crs_root=None):
     visit(entry, entry_virtual, profile)
     # Bind source identity, order and exact emitted profile bytes.
     receipt = {
-        'status': 'observed', 'effective_profile_path': str(profile),
+        'status': 'materialized', 'effective_profile_path': str(profile),
         'ordered_configuration_sources': sources,
-        'rust_read_receipt': {'status': 'observed', 'paths': ordered, 'errors': []},
+        'materialization_receipt': {'status': 'materialized', 'paths': ordered, 'errors': []},
         'tree_fingerprint': hashlib.sha256(json.dumps(sources, sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
         'effective_profile_sha256': hashlib.sha256(profile.read_bytes()).hexdigest(),
     }
