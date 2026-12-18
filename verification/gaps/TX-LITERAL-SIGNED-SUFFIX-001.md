@@ -17,3 +17,16 @@ Author public API comparison on production/test tree `54883eb7e0264796621696dc44
 No claim for chains, generalized name punctuation, defaults/updates, providers, intervention/audit serialization, official suites, random acceptance or final compatibility. Baseline evidence, repaired evidence and independent confirmation are distinct obligations; the last remains pending.
 
 §6.4 applicability: safe rule-only string normalization and safe public-API tests only. No new/modified/indirectly affected unsafe function/method/block/impl, FFI wrapper, safety contract, generic bound, lifetime or dependency invariant identified. Existing byte slices/owned TX storage and detector wrappers retain their invariants; detector calls are unchanged. This is an applicability inventory, not safety clearance. Exact-head inventory and separate build/test/Clippy/format outcomes are posted in the PR.
+
+## Author check ledger
+
+Commands use inherited Cargo settings on production/test revision `54883eb7e0264796621696dc44c9dfc9651ee32a`; subsequent commits change evidence only.
+
+- Clean build: `cargo build -p modsec --lib --locked -v`, clean=true scratch without preheat/shared sccache, passed (stable rustc includes inherited `-D warnings`).
+- Tests: `cargo test -p modsec --test ordinary_macro_setvars --locked`: 112 passed. `cargo test -p modsec --lib --locked state::`: 19 passed; `action_list::`: 13 passed.
+- Tests: `cargo test -p modsec --test phase1 --locked`: **112 passed, 1 failed**, existing `regex_runtime_errors_are_typed_and_sticky`. The §2.1 `three_independent_transactions` passed. The full target was broader than this ordinary-only assignment; the unrelated failing fixture was not inspected, changed or rerun. This is not a full phase1 pass, nor a blanket baseline exclusion claim. The change is limited to rule-only TX name acceptance and does not alter phase1.rs, regex execution or error handling.
+- Clippy: `cargo clippy -p modsec --all-targets --locked -- -D warnings`: passed.
+- Format: `cargo +nightly fmt --all -- --check`: passed.
+- Native functional/source evidence: artifact `5a26cd96-252e-4fb0-ba4c-2f769ed8d3fd`, SHA-256 `d6f623b1d9feee1f77a5fbe32df13b14659c4402ae31a46eddb8e07834f01f8a`. Checks job `job-0000000000004729` retains separate step outcomes in artifact `cf93781c-b74e-4adb-a905-142f374314c7`, SHA-256 `4c00469b6bb9327d482a3e29179099d02a79c48c5dc137d9284e0870a045ba54`.
+
+No broad workspace, official corpus, random, coverage or Safety acceptance run is claimed. The single new grouped test failed before the fix with the reproduced InvalidName and passed after it; no assertion was weakened. Early temporary native-client compilation errors were corrected before collecting native results.
