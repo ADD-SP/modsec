@@ -23,14 +23,18 @@ class EngineStageManifestTests(unittest.TestCase):
         ])
         self.assertEqual(unsupported, ["stage_0:assertions_not_evaluated"])
 
-    def test_preparsed_encoder_rejects_bad_order_missing_method_and_invalid_headers(self):
+    def test_preparsed_encoder_rejects_bad_order_and_invalid_headers(self):
         for stage, message in [
             (SimpleNamespace(index=1, input={"method": "GET"}, predictions=None), "stage ordering"),
-            (SimpleNamespace(index=0, input={"uri": "/"}, predictions=None), "missing method"),
             (SimpleNamespace(index=0, input={"method": "GET", "headers": ["bad"]}, predictions=None), "malformed header pair"),
         ]:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 encode_stage_records(b"", SimpleNamespace(stages=[stage]))
+
+    def test_preparsed_encoder_applies_go_ftw_method_default(self):
+        stage = SimpleNamespace(index=0, input={"uri": "/"}, predictions=None)
+        wire, _ = encode_stage_records(b"", SimpleNamespace(stages=[stage]))
+        self.assertIn(b"STAGE\t0\t474554\t2f\t485454502f312e31", wire)
 
     def test_response_without_status_is_explicitly_unsupported(self):
         stage = SimpleNamespace(index=0, input={"method": "GET", "uri": "/",

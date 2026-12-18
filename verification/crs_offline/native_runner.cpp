@@ -7,18 +7,16 @@
 #include <cstdint>
 #include <iomanip>
 #include <stdexcept>
-#include <regex>
 #include <algorithm>
 
-// FTW carries the protocol token (for example HTTP/1.1); processURI expects
-// only the numeric version and itself prefixes HTTP/ to REQUEST_PROTOCOL.
+// processURI accepts a version payload and unconditionally prefixes HTTP/ when
+// constructing REQUEST_PROTOCOL. Preserve FTW's token as far as that public
+// API permits: remove only its conventional HTTP/ prefix. Nonstandard tokens
+// are passed through verbatim instead of being rejected by this adapter.
 static std::string apiVersion(const std::string &token) {
-    static const std::regex numeric(R"(^[0-9]+\.[0-9]+$)");
-    static const std::regex protocol(R"(^HTTP/([0-9]+\.[0-9]+)$)");
-    std::smatch match;
-    if (std::regex_match(token, numeric)) return token;
-    if (std::regex_match(token, match, protocol)) return match[1].str();
-    throw std::invalid_argument("invalid_http_version");
+    static const std::string prefix = "HTTP/";
+    if (token.compare(0, prefix.size(), prefix) == 0) return token.substr(prefix.size());
+    return token;
 }
 
 // Binary stdin protocol: MRQ3 carries destination plus response; MRQ4 destination only.

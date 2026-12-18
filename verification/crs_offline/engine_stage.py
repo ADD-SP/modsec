@@ -15,7 +15,7 @@ from pathlib import Path
 def _unknown_paths(value: object, prefix: str) -> list[str]:
     """Return nested input keys the stage bridge does not interpret."""
     known = {"method", "uri", "version", "headers", "data", "body", "response_status",
-             "response_headers", "response_body"}
+             "response_headers", "response_body", "data_bytes"}
     found: list[str] = []
     if isinstance(value, dict):
         for key, child in value.items():
@@ -197,11 +197,12 @@ def invocation_ledger(case: object, output: str, fixture_path: str = "",
                 observed[(stage_index, phase)] = ("error", "unrecognized bridge status: " + fields[3])
     ledger: list[dict[str, object]] = []
     for stage in case.stages:
-        values = stage.input
+        from adapter import materialize_request, header_string
+        values = materialize_request(stage.input)
         candidates = [("HEADERS", True, "host always invokes request headers"),
-            ("BODY", bool(values.get("data", values.get("body", ""))),
-             ("host skips request body: body field is absent" if "data" not in values and "body" not in values else
-              "host skips request body: body bytes are empty") if values.get("data", values.get("body", "")) == ""
+            ("BODY", bool(values.get("data_bytes", values.get("data", values.get("body", "")))),
+             ("host skips request body: body field is absent" if not any(k in values for k in ("data_bytes", "data", "body")) else
+              "host skips request body: body bytes are empty") if values.get("data_bytes", values.get("data", values.get("body", ""))) == b"" or values.get("data_bytes", values.get("data", values.get("body", ""))) == ""
              else "host invokes request body only for non-empty bytes"),
                       ("RESPONSE_HEADERS", values.get("response_status") is not None,
                        "response status absent"),
@@ -414,6 +415,7 @@ def encode(rules: bytes, fixture: Path, test_id: str, ordinal: int | None = None
 
 def encode_stage_records(rules: bytes, case: object) -> tuple[bytes, list[str]]:
     """Encode a pre-parsed case, without re-reading or reparsing source YAML."""
+    from adapter import materialize_request, header_string
     if not case.stages:
         raise ValueError("fixture has no stages")
     lines = ["RULES\t" + rules.hex()]
@@ -421,15 +423,13 @@ def encode_stage_records(rules: bytes, case: object) -> tuple[bytes, list[str]]:
     for index, stage in enumerate(case.stages):
         if stage.index != index:
             raise ValueError("malformed stage ordering")
-        values = stage.input
+        values = materialize_request(stage.input)
         unsupported.extend(f"stage_{index}:input.{path}" for path in _unknown_paths(values, "")
                            if path not in values)
-        if "method" not in values:
-            raise ValueError(f"stage {index}: missing method")
         method = values["method"]
         if not isinstance(method, str):
             raise ValueError(f"stage {index}: method is not text")
-        allowed = {"method", "uri", "version", "headers", "data", "body", "response_status", "response_headers", "response_body"}
+        allowed = {"method", "uri", "version", "headers", "data", "body", "data_bytes", "encoded_request", "response_status", "response_headers", "response_body"}
         unsupported.extend(f"stage_{index}:{field}" for field in sorted(set(values) - allowed))
         uri = values.get("uri", "")
         version = values.get("version", "")
@@ -450,17 +450,25 @@ def encode_stage_records(rules: bytes, case: object) -> tuple[bytes, list[str]]:
                 name, value = pair
             else:
                 raise ValueError(f"stage {index}: malformed header pair")
-            if not isinstance(name, str) or not isinstance(value, str):
-                raise ValueError(f"stage {index}: header names and values must be text")
-            lines.append(f"HEADER\t{index}\t{name.encode().hex()}\t{value.encode().hex()}")
+            if not isinstance(name, str):
+                raise ValueError(f"stage {index}: header name must be text")
+            if isinstance(value, bytes):
+                value_bytes = value
+            else:
+                value_bytes = header_string(value).encode()
+            lines.append(f"HEADER\t{index}\t{name.encode().hex()}\t{value_bytes.hex()}")
         if "data" in values and "body" in values:
             raise ValueError(f"stage {index}: both data and body supplied")
-        body_field = "data" if "data" in values else "body" if "body" in values else None
+        body_field = "data_bytes" if "data_bytes" in values else "data" if "data" in values else "body" if "body" in values else None
         if body_field is not None:
             body = values[body_field]
-            if not isinstance(body, str):
-                raise ValueError(f"stage {index}: {body_field} must be text")
-            lines.append(f"BODY\t{index}\t{body.encode().hex()}")
+            if isinstance(body, bytes):
+                body_bytes = body
+            elif isinstance(body, str):
+                body_bytes = body.encode()
+            else:
+                raise ValueError(f"stage {index}: {body_field} must be bytes or text")
+            lines.append(f"BODY\t{index}\t{body_bytes.hex()}")
         response_status = values.get("response_status")
         response_headers = values.get("response_headers", [])
         response_body = values.get("response_body")

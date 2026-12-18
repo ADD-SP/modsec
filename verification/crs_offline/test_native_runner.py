@@ -47,6 +47,31 @@ class NativeRunnerTests(unittest.TestCase):
             result.stdout=result.stdout.decode(); result.stderr=result.stderr.decode()
             return result
 
+    def test_encoded_binary_body_reaches_native_transaction(self):
+        import base64, sys
+        sys.path.insert(0, str(ROOT))
+        from adapter import parse_fixture
+        from engine_stage import encode
+        raw = b'POST /binary HTTP/1.1\r\nContent-Length: 3\r\n\r\n\xff\x00A'
+        fixture = b'tests:\n- test_id: binary\n  stages:\n  - input:\n      encoded_request: ' + base64.b64encode(raw) + b'\n'
+        rules = b'SecRuleEngine On\nSecRule REQUEST_BODY "@contains A" "id:919991,phase:2,pass,log,msg:\'binary body\'"\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'rules.conf'
+            fixture_path = Path(tmp) / 'fixture.yaml'
+            fixture_path.write_bytes(fixture)
+            case = parse_fixture(fixture_path.read_bytes(), fixture_path.as_posix())[0]
+            wire, unsupported = encode(rules, fixture_path, 'binary')
+            self.assertEqual(unsupported, [])
+            fields = [line.split('\t') for line in wire.decode().splitlines()]
+            stage = next(row for row in fields if row[0] == 'STAGE')
+            headers = [(bytes.fromhex(row[2]), bytes.fromhex(row[3])) for row in fields if row[0] == 'HEADER']
+            body = bytes.fromhex(next(row[2] for row in fields if row[0] == 'BODY'))
+            request = self.frame(bytes.fromhex(stage[2]), bytes.fromhex(stage[3]), headers, body)
+            path.write_bytes(rules)
+            result = subprocess.run([str(self.binary), str(path)], input=request, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(b'919991', result.stdout)
+
     def test_match_logs_exact_identifier_and_disrupts(self) -> None:
         result = self.run_rules('''SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:910001,phase:1,deny,status:403,log,msg:'known match'"
@@ -143,15 +168,14 @@ SecRule REQUEST_METHOD "@streq POST" "id:71011,phase:1,deny,status:403"
         self.assertEqual([line for line in result.stdout.splitlines() if line.startswith(b"rule\t")],
                          [b"rule\t71011\tphase=1"])
 
-    def test_native_sequence_rejects_invalid_second_transaction(self) -> None:
+    def test_native_sequence_preserves_nonstandard_second_transaction_version(self) -> None:
         malformed=self.frame().replace(b"1.1",b"1.x",1)
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"sequence.conf"; path.write_text("SecRuleEngine On\n")
             result=subprocess.run([str(self.binary),str(path)],input=self.sequence(self.frame(),malformed),capture_output=True)
-        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(result.returncode,0,result.stderr)
         self.assertIn(b"request\t1",result.stdout)
-        self.assertIn(b"stage\t2\tresult=2",result.stdout)
-        self.assertIn(b"invalid_http_version",result.stderr)
+        self.assertIn(b"stage\t2\tresult=0",result.stdout)
 
     def test_callback_identifier_is_not_a_nearby_expected_identifier(self) -> None:
         result = self.run_rules('''SecRuleEngine On
@@ -409,13 +433,37 @@ SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:910031,phase:1,pass,log,msg:'nume
             self.assertIn(b"rule\t910031",result.stdout)
             self.assertNotIn(b"rule\t910030",result.stdout)
 
-    def test_malformed_protocol_tokens_rejected(self):
-        for token in (b"HTTP/1.1x",b"HTTP/",b"1",b"HTTP/HTTP/1.1"):
-            frame=b"MRQ4"+b"".join(struct.pack(">I",len(x))+x for x in (b"GET",b"/",token,b"127.0.0.1",b"80"))+struct.pack(">I",0)+struct.pack(">I",0)
+    def test_nonstandard_protocol_tokens_follow_process_uri_public_api(self):
+        import base64
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from engine_stage import encode
+        rules='''SecRuleEngine On
+SecRule REQUEST_PROTOCOL "@contains HTTP/" "id:910032,phase:1,pass,log,msg:'protocol present'"
+'''
+        for token in (b"HTTP\\1.0", b"JUNK/1.0"):
+            raw=b"GET / "+token+b"\r\n\r\n"
+            fixture=b"tests:\n- test_id: odd-version\n  stages:\n  - input:\n      encoded_request: "+base64.b64encode(raw)+b"\n"
             with tempfile.TemporaryDirectory() as tmp:
-                path=Path(tmp)/"protocol.conf"; path.write_text("SecRuleEngine On\n")
+                path=Path(tmp)/"protocol.conf"; path.write_text(rules)
+                fixture_path=Path(tmp)/"protocol.yaml"; fixture_path.write_bytes(fixture)
+                wire, unsupported=encode(rules.encode(),fixture_path,"odd-version")
+                self.assertEqual(unsupported,[])
+                fields=[line.split("\t") for line in wire.decode().splitlines()]
+                stage=next(row for row in fields if row[0]=="STAGE")
+                headers=[(bytes.fromhex(row[2]),bytes.fromhex(row[3])) for row in fields if row[0]=="HEADER"]
+                body=bytes.fromhex(next((row[2] for row in fields if row[0]=="BODY"),""))
+                def item(value): return struct.pack(">I",len(value))+value
+                frame=b"MRQ1"+item(bytes.fromhex(stage[2]))+item(bytes.fromhex(stage[3]))+item(bytes.fromhex(stage[4]))+struct.pack(">I",len(headers))+b"".join(item(k)+item(v) for k,v in headers)+item(body)
                 result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
-            self.assertEqual(result.returncode,2)
+            self.assertEqual(result.returncode,0,result.stderr.decode())
+            self.assertIn(b"rule\t910032",result.stdout)
+
+    def test_malformed_protocol_frame_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"protocol.conf"; path.write_text("SecRuleEngine On\n")
+            result=subprocess.run([str(self.binary),str(path)],input=b"MRQ4\x00",capture_output=True)
+        self.assertNotEqual(result.returncode,0)
 
     def test_malformed_mrq3_connection_and_trailing_frame_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

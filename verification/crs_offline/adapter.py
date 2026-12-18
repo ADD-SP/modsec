@@ -13,10 +13,75 @@ from pathlib import Path
 from typing import Any, Iterator, Mapping
 
 import yaml
+import base64
+import re
 
 
 class FixtureError(ValueError):
     """Malformed fixture with source identity."""
+
+
+def materialize_request(input_record: Mapping[str, Any]) -> dict[str, Any]:
+    """Apply go-ftw request defaults and decode its verbatim raw request form.
+
+    FTW's encoded_request is standard base64 of an HTTP request. Parse only the
+    ASCII framing and retain body bytes verbatim; headers remain an ordered
+    pair list so duplicates and source ordering survive the adapter.
+    """
+    result = dict(input_record)
+    if "encoded_request" not in result:
+        result.setdefault("method", "GET")
+        result.setdefault("uri", "/status/200")
+        result.setdefault("version", "HTTP/1.1")
+        return result
+    encoded = result["encoded_request"]
+    if not isinstance(encoded, str):
+        raise FixtureError("input.encoded_request: expected base64 text")
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+    except ValueError as error:
+        raise FixtureError(f"input.encoded_request: invalid base64 HTTP request: {error}") from error
+    if result.get("data") not in (None, ""):
+        raise FixtureError("input: nonempty data conflicts with encoded_request")
+    head, sep, body = raw.partition(b"\r\n\r\n")
+    if not sep:
+        head, sep, body = raw.partition(b"\n\n")
+    lines = head.splitlines()
+    request = re.fullmatch(rb"([^ ]+) ([^ ]+) ([^ ]+)", lines[0]) if lines else None
+    if request is None:
+        raise FixtureError("input.encoded_request: malformed HTTP request line")
+    try:
+        parsed_request = tuple(part.decode("ascii") for part in request.groups())
+    except UnicodeDecodeError as error:
+        raise FixtureError("input.encoded_request: non-ASCII request line") from error
+    # go-ftw returns NewRawRequest directly: explicit structured fields are
+    # not merged into or allowed to override this wire request.
+    result["method"], result["uri"], result["version"] = parsed_request
+    parsed_headers: list[list[str]] = []
+    for line in lines[1:]:
+        if b":" not in line:
+            raise FixtureError("input.encoded_request: malformed HTTP header")
+        name, value = line.split(b":", 1)
+        try:
+            parsed_headers.append([name.decode("ascii"), value.lstrip(b" \t")])
+        except UnicodeDecodeError as error:
+            raise FixtureError("input.encoded_request: non-ASCII header name") from error
+    result["headers"] = parsed_headers
+    if body and "data" not in result and "body" not in result:
+        result["data_bytes"] = body
+    result.setdefault("method", "GET")
+    result.setdefault("uri", "/status/200")
+    result.setdefault("version", "HTTP/1.1")
+    return result
+
+
+def header_string(value: Any) -> str:
+    """Mirror go-ftw's scalar-to-header text conversion without float loss."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (str, int, float)):
+        return str(value)
+    raise FixtureError(f"header value must be scalar, got {type(value).__name__}")
 
 
 @dataclass(frozen=True)
