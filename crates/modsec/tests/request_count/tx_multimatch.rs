@@ -155,3 +155,38 @@ fn count_rounds_publish_optional_groups_only_at_their_own_commit() {
         "tx-count-multimatch",
     );
 }
+
+#[test]
+fn distinguishable_round_captures_and_later_optional_group_match_native() {
+    replay_at(&["distinct-rounds"], "tx-count-multimatch");
+    let source =
+        include_str!("../../../../verification/tx-count-multimatch/inputs/distinct-rounds.conf");
+    let rules = Engine.load(source).unwrap();
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        let logs = tx
+            .messages()
+            .iter()
+            .map(|m| m.logdata.as_deref().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            logs,
+            [
+                "0|TX:Bloom|0|0|seedtwo|1",
+                "30|TX:Bloom|30|3|0|2",
+                "0|TX:Bloom|0|0|0|3",
+            ]
+        );
+        assert_eq!(
+            tx.tx_get("walk").unwrap(),
+            Some(b">0:0:0>30:30:3>0:0:0".as_slice())
+        );
+        assert_eq!(tx.tx_get("2").unwrap(), Some(b"0".as_slice()));
+        tx.process_request_body().unwrap();
+        assert_eq!(
+            tx.messages().last().unwrap().logdata.as_deref(),
+            Some("3|0|0|>0:0:0>30:30:3>0:0:0|0|0|0")
+        );
+    }
+}

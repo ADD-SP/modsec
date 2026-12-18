@@ -17,8 +17,8 @@ from pathlib import Path
 sys.path.insert(0, 'verification/tx-count-capture')
 from compare import compare
 root = Path(sys.argv[1])
-for name in ['optional-rounds', 'unchanged-rounds']:
+for name in ['optional-rounds', 'unchanged-rounds', 'distinct-rounds']:
     assert compare((root / f'{name}.native.out').read_text(),
                    (root / f'{name}.rust.out').read_text(), 3, False), name
-print('2 additional file pairs / 6 transactions: equal')
+print('3 additional file pairs / 9 transactions: equal')
 PY
