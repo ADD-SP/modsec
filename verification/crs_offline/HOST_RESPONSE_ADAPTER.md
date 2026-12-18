@@ -73,3 +73,11 @@ Known-answer tests:
 python3 -m unittest discover -s verification/crs_offline -p 'test_host_connector.py' -v
 python3 -m unittest discover -s verification/crs_offline -p 'test_host_response.py' -v
 ```
+
+### Faulted response plans
+
+An explicit malformed response fixture now has `HostPlan.response = None`; a
+faulted fixture cannot be mistaken for an empty/default 200 by downstream
+callers. This applies to absent/invalid/out-of-range status, malformed headers,
+and unsupported body types. The default empty 200 remains available only when
+no explicit response fields are supplied.

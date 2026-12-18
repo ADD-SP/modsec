@@ -20,13 +20,15 @@ class HostResponse:
 
 @dataclass(frozen=True)
 class HostPlan:
-    response: HostResponse
+    # None when malformed fixture response data could otherwise be mistaken
+    # for a usable synthetic 200 response.
+    response: HostResponse | None
     phases: tuple[str, ...]
     unsupported: tuple[str, ...] = ()
     faults: tuple[str, ...] = ()
 
 
-def _response(stage: Mapping[str, object]) -> tuple[HostResponse, tuple[str, ...]]:
+def _response(stage: Mapping[str, object]) -> tuple[HostResponse | None, tuple[str, ...]]:
     """Build upstream response from explicit stage input or Albedo default."""
     supplied = any(k in stage for k in ("response_status", "response_headers", "response_body", "response_data"))
     if not supplied:
@@ -67,7 +69,9 @@ def _response(stage: Mapping[str, object]) -> tuple[HostResponse, tuple[str, ...
     else:
         body_bytes = b""
         faults.append("response_body_unsupported_type")
-    return HostResponse(code, tuple(headers), body_bytes, "explicit-fixture"), tuple(faults)
+    if faults:
+        return None, tuple(faults)
+    return HostResponse(code, tuple(headers), body_bytes, "explicit-fixture"), ()
 
 
 def plan_stage(stage: Mapping[str, object]) -> HostPlan:
