@@ -1,0 +1,16 @@
+{
+  "total": 381,
+  "sources": 35,
+  "states": {
+    "executed": 380,
+    "held": 1
+  },
+  "compatible": 379,
+  "inventory_sha256": "595873d91d7419fa09f2ba1c8f7e5366ae0a389e1ab864d635234796319962db",
+  "snapshot_sha256": "d0d54cf9ccda06536cf1e7dae8fff016183f547701418a33f1404641879a039a",
+  "results_sha256": "48eaf2c613852724aacc59686d8f77286bf57582f4c70458d3bce5fb44e05097",
+  "commands": {
+    "rust": "/workspace/target/debug/modsec-unit-replay",
+    "native": "/tmp/modsec-reference-runner"
+  }
+}

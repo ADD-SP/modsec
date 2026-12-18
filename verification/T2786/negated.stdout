@@ -1,0 +1,17 @@
+ModSecurity v3.0.17 (Linux)
+verifyCC	18	0	5	1	1	413	413
+verifyCC	18	1	5	1	1	411	411
+verifyCC	garden	0	5	1	1	412	412
+verifyCC	garden	1	5	1	1	412	412
+verifySSN	123-45-6788	0	5	1	1	413	413
+verifySSN	123-45-6788	1	5	1	1	411	411
+verifySSN	garden	0	5	1	1	412	412
+verifySSN	garden	1	5	1	1	412	412
+verifyCPF	00000000191	0	5	1	1	413	413
+verifyCPF	00000000191	1	5	1	1	411	411
+verifyCPF	garden	0	5	1	1	412	412
+verifyCPF	garden	1	5	1	1	412	412
+verifySVNR	0006000001	0	5	1	1	413	413
+verifySVNR	0006000001	1	5	1	1	411	411
+verifySVNR	garden	0	5	1	1	412	412
+verifySVNR	garden	1	5	1	1	412	412

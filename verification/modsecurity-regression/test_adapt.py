@@ -11,6 +11,18 @@ from adapt import extract, main, stage, CaseFailures
 
 
 class ExtractTests(unittest.TestCase):
+    def test_numeric_version_preserves_original_lexeme_without_rewriting_input(self):
+        for token in ('1.10', '1e0', '1E+00', '2', '-0.0'):
+            raw = '[{"request":{"http_version":' + token + '},"expected":{"http_code":200},"rules":[]}]'
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'version.json'
+                path.write_text(raw)
+                r = extract(path)[0]
+                self.assertEqual(path.read_text(), raw)
+            self.assertEqual(r['request_http_version_token'], token)
+            self.assertEqual(r['metadata'], json.loads(raw)[0])
+            self.assertEqual(r['expected'], {'http_code':200})
+
     def test_upstream_header_object_projects_duplicate_members_as_ordered_pairs(self):
         # YAJL's regression consumer iterates object members into a vector of
         # pairs, and the runner adds them in that vector order. JSON dicts lose

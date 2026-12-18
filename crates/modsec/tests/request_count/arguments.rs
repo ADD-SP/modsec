@@ -22,3 +22,6 @@ mod name_pattern_integration;
 
 #[path = "../arguments/name_pattern_effects.rs"]
 mod name_pattern_effects;
+
+#[path = "../arguments/aggregate_args_retained.rs"]
+mod aggregate_args_retained;

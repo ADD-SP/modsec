@@ -25,3 +25,11 @@ names use `transform-*`; native observations come from the unchanged native
 client, never the binding model. All other original fixtures remain held.
 A bridge fix and independent revalidation of affected historical evidence are
 separate follow-up work; this record does not close the defect.
+
+## T-2776 follow-up
+
+Merged #1323 corrects the prefix; T-2776 uses the corrected factory route on
+baseline 41cff9b5c. Real-client KATs and 380 original transformation occurrences
+were re-executed (job-0000000000004802). See TRANSFORMATION-EXECUTION.md for
+results and explicit HELD scope. This supersedes the narrow client's execution
+boundary, not historical observations or untested historical evidence.

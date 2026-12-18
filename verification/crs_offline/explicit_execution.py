@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Execute explicit byte records locally; never infer an HTTP/upstream response."""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import ipaddress
+import json
+import platform
+from pathlib import Path
+import re
+import struct
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+CRS = Path('/opt/owasp-crs-4.31.0')
+PHASES = ['CONNECTION', 'REQUEST_HEADERS', 'REQUEST_BODY',
+          'RESPONSE_HEADERS', 'RESPONSE_BODY', 'LOGGING']
+FIELDS = {'method', 'uri', 'protocol', 'remote_addr', 'remote_port',
+          'server_addr', 'server_port', 'headers', 'body', 'response_status',
+          'response_protocol', 'response_headers', 'response_body'}
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def blob(raw):
+    return {'sha256': digest(raw), 'size': len(raw),
+            'base64': base64.b64encode(raw).decode('ascii')}
+
+
+def decode(value):
+    if not isinstance(value, str) or not re.fullmatch(r'(?:[0-9a-f]{2})*', value):
+        raise ValueError('byte field must be lowercase even-length hex')
+    raw = bytes.fromhex(value)
+    if len(raw) > 16 * 1024 * 1024:
+        raise ValueError('byte field exceeds client limit')
+    return raw
+
+
+def field(raw):
+    return struct.pack('>I', len(raw)) + raw
+
+
+def encode(record):
+    """Encode without defaults. Unsupported/absent fields become held, not omitted."""
+    if not isinstance(record, dict) or set(record) - {'identity', 'input', 'expectations'}:
+        raise ValueError('record requires identity/input; unknown record fields')
+    if not isinstance(record.get('identity'), dict) or not record['identity']:
+        raise ValueError('explicit nonempty source identity required')
+    values = record.get('input')
+    if not isinstance(values, dict) or set(values) != FIELDS:
+        raise ValueError('input fields must be explicit, including response; missing/extra: ' +
+                         str(sorted(FIELDS.symmetric_difference(values if isinstance(values, dict) else {}))))
+    decoded = {k: decode(values[k]) for k in FIELDS - {'headers', 'response_headers', 'response_status'}}
+    for key in ('method', 'uri', 'protocol', 'remote_addr', 'server_addr', 'remote_port', 'server_port', 'response_protocol'):
+        if b'\0' in decoded[key]:
+            raise ValueError(key + ' cannot be represented by native NUL-terminated API')
+    for key in ('protocol', 'response_protocol'):
+        if not re.fullmatch(rb'HTTP/[0-9]+\.[0-9]+', decoded[key]):
+            raise ValueError(key + ' must be explicit HTTP/numeric-version')
+    for key in ('remote_addr', 'server_addr'):
+        try:
+            if not ipaddress.ip_address(decoded[key].decode('ascii')).is_loopback:
+                raise ValueError('only inert loopback connection metadata permitted')
+        except (UnicodeError, ValueError) as error:
+            raise ValueError(key + ': invalid/non-loopback address') from error
+    for key in ('remote_port', 'server_port'):
+        if not re.fullmatch(rb'[0-9]{1,5}', decoded[key]) or int(decoded[key]) > 65535:
+            raise ValueError(key + ': invalid port')
+    status = values['response_status']
+    if isinstance(status, bool) or not isinstance(status, int) or not 100 <= status <= 599:
+        raise ValueError('explicit integer response_status 100..599 required')
+    def headers(key):
+        pairs = values[key]
+        if not isinstance(pairs, list) or len(pairs) > 10000:
+            raise ValueError(key + ': ordered list required, max 10000')
+        out = struct.pack('>I', len(pairs))
+        for pair in pairs:
+            if not isinstance(pair, list) or len(pair) != 2:
+                raise ValueError(key + ': each pair must contain name/value hex')
+            out += field(decode(pair[0])) + field(decode(pair[1]))
+        return out
+    return (b''.join(field(decoded[k]) for k in
+                    ('method', 'uri', 'protocol', 'remote_addr', 'remote_port', 'server_addr', 'server_port')) +
+            headers('headers') + field(decoded['body']) + struct.pack('>I', status) +
+            field(decoded['response_protocol']) + headers('response_headers') + field(decoded['response_body']))
+
+
+def observe(raw, count):
+    """Structural completeness only; neither successful behavior nor equivalence."""
+    rows = raw.decode('utf-8', errors='replace').splitlines()
+    result = []
+    for ordinal in range(count):
+        phase_rows = [line.split('\t') for line in rows
+                      if line.startswith('PHASE\t' + str(ordinal) + '\t') and len(line.split('\t')) >= 5]
+        phases = [row[3] for row in phase_rows]
+        starts = [line.split('\t')[2] for line in rows if line.startswith('TX\t' + str(ordinal) + '\t')]
+        ends = [line.split('\t')[2] for line in rows if line.startswith('END\t' + str(ordinal) + '\t')]
+        complete = (phases == PHASES and len(starts) == 1 and ends == starts
+                    and all(row[2] == starts[0] for row in phase_rows))
+        result.append({'ordinal': ordinal, 'phases': phases,
+                       'transaction_ids': starts, 'raw_lifecycle_complete': complete,
+                       'compatibility': 'held', 'expectations': 'held'})
+    return result
+
+
+def sources(profile, full_crs):
+    paths = [profile]
+    if full_crs:
+        rules = sorted((CRS / 'rules').glob('*.conf'))
+        if len(rules) != 27:
+            raise ValueError('expected exactly 27 official CRS rule files')
+        expected = [f'Include {CRS}/crs-setup.conf.example'] + [f'Include {p}' for p in rules]
+        actual = [line for line in profile.read_text().splitlines() if line.startswith('Include ')]
+        if actual != expected:
+            raise ValueError('profile does not include the complete unaltered ordered graph')
+        paths += [CRS / 'crs-setup.conf.example', *rules, *sorted((CRS / 'rules').glob('*.data'))]
+    return [{'path': str(p.resolve()), 'sha256': digest(p.read_bytes()), 'size': p.stat().st_size}
+            for p in paths]
+
+
+def rust_read_receipts(raw, snapshots, full_crs):
+    """Validate loader-provided byte receipts; snapshots alone are not read proof."""
+    expected = {row['path']: row for row in snapshots}
+    observed = []
+    errors = []
+    for line in raw.splitlines():
+        if not line.startswith(b'SOURCE\t'):
+            continue
+        try:
+            _, index, path, size, fnv = line.split(b'\t')
+            path = bytes.fromhex(path.decode('ascii')).decode('utf-8')
+            row = expected[path]
+            content = Path(path).read_bytes()
+            checksum = 0xcbf29ce484222325
+            for byte in content:
+                checksum = ((checksum ^ byte) * 0x100000001b3) & ((1 << 64) - 1)
+            if (int(index) != len(observed) or int(size) != len(content) or
+                    int(fnv, 16) != checksum or digest(content) != row['sha256']):
+                raise ValueError('receipt/content mismatch')
+            observed.append(path)
+        except (ValueError, KeyError, OSError, UnicodeError) as error:
+            errors.append(str(error))
+    required = [row['path'] for row in snapshots if not row['path'].endswith('.data')]
+    if full_crs and observed[:len(required)] != required:
+        # Data-file reads may occur between rule-file reads; preserve their order
+        # while checking the official declaration sequence separately.
+        if [path for path in observed if path in required] != required:
+            errors.append('complete ordered CRS graph read receipts missing')
+    if not observed:
+        errors.append('no loader read receipts')
+    return {'status': 'observed' if not errors else 'held', 'paths': observed, 'errors': errors}
+
+
+def execute(raw, output, rust, native, profile=None):
+    """Run both fixed public clients on identical explicit records, preserving raw I/O."""
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=False)
+    (output / 'records.json').write_bytes(raw)
+    profile = Path(profile) if profile else HERE / 'fixed-startup-profile.conf'
+    full_crs = profile.resolve() == (HERE / 'fixed-startup-profile.conf').resolve()
+    before = sources(profile, full_crs)
+    (output / 'profile.conf').write_bytes(profile.read_bytes())
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('duplicate JSON key: ' + key)
+            result[key] = value
+        return result
+    document = json.loads(raw, object_pairs_hook=unique)
+    if not isinstance(document, list) or len(document) > 10000:
+        raise ValueError('record document must be a list, max 10000')
+    frames, records = [], []
+    for ordinal, record in enumerate(document):
+        try:
+            frame = encode(record)
+            records.append({'source_ordinal': ordinal, 'identity': record['identity'],
+                            'execution_ordinal': len(frames), 'dispatch': 'ready',
+                            'expectations': 'held', 'compatibility': 'held'})
+            frames.append(frame)
+        except ValueError as error:
+            records.append({'source_ordinal': ordinal, 'dispatch': 'held', 'reason': str(error),
+                            'expectations': 'held', 'compatibility': 'held'})
+    frame = b'MEX1' + struct.pack('>I', len(frames)) + b''.join(frames)
+    (output / 'input.mex1').write_bytes(frame)
+    clients = {}
+    for name, client in [('rust', rust), ('native', native)]:
+        argv = [str(Path(client).resolve()), str(profile.resolve())]
+        if not frames:
+            clients[name] = {'dispatch': 'held', 'reason': 'no representable explicit records'}
+            continue
+        try:
+            process = subprocess.run(argv, input=frame, capture_output=True, timeout=180, cwd=ROOT, check=False)
+            stdout, stderr, code = process.stdout, process.stderr, process.returncode
+            state = 'observed'
+        except subprocess.TimeoutExpired as error:
+            stdout, stderr, code = error.stdout or b'', error.stderr or b'', None
+            state = 'held_timeout'
+        except OSError as error:
+            stdout, stderr, code = b'', str(error).encode(), None
+            state = 'held_launch_error'
+        (output / (name + '.stdout')).write_bytes(stdout)
+        (output / (name + '.stderr')).write_bytes(stderr)
+        clients[name] = {'dispatch': state, 'argv': argv, 'returncode': code,
+                         'stdout': blob(stdout), 'stderr': blob(stderr),
+                         'transactions': observe(stdout, len(frames))}
+    after = sources(profile, full_crs)
+    unchanged = before == after
+    receipts = rust_read_receipts((output / 'rust.stdout').read_bytes(), before, full_crs) if frames else {'status': 'held', 'errors': ['no execution']}
+    def tool(argv):
+        try:
+            p = subprocess.run(argv, cwd=ROOT, capture_output=True, timeout=15, check=False)
+            return {'argv': argv, 'returncode': p.returncode, 'stdout': p.stdout.decode(errors='replace'),
+                    'stderr': p.stderr.decode(errors='replace')}
+        except (OSError, subprocess.TimeoutExpired) as error:
+            return {'argv': argv, 'held': str(error)}
+    environment = {'python': platform.python_version(), 'system': platform.system(),
+                   'machine': platform.machine(),
+                   'tools': [tool(a) for a in [['rustc', '-Vv'], ['cargo', '-V'], ['c++', '--version'],
+                        ['pkg-config', '--modversion', 'modsecurity'],
+                        ['pkg-config', '--cflags', '--libs', 'modsecurity']]],
+                   'build_configuration': 'Inherited Cargo configuration; no flag override, no environment dump'}
+    report = {'schema': 'explicit-execution-v1', 'records': records, 'clients': clients,
+              'environment': environment,
+              'binaries': [{'producer': name, 'sha256': digest(Path(client).read_bytes()) if Path(client).is_file() else None}
+                           for name, client in [('rust', rust), ('native', native)]],
+              'input': blob(raw), 'transport': blob(frame), 'sources_before': before,
+              'sources_after': after, 'source_snapshot_unchanged': unchanged,
+              'full_crs_graph_selected': full_crs, 'rust_read_receipts': receipts,
+              'observation_limits': [
+                  'Rust messages use public Debug and indexed byte projections, not native formatted log bytes',
+                  'Retained Rust messages outside legacy message/context view lack public per-entry transaction/phase association',
+                  'Request URI/headers are preattached in Rust; native processURI/addRequestHeader occur after connection',
+                  'Host runs every phase once despite earlier interventions/errors; supplied response is never rewritten',
+                  'Native intervention() is called after every phase and may consume pending intervention; raw fields retained'], 'native_read_receipts': 'held: public loader supplies no read receipts',
+              'upstream_semantics': 'held: no HTTP server, reflect mapping or status feedback inferred',
+              'comparison': 'held: raw observation is not compatibility',
+              'audit_sink': 'held: callback and retained messages only, no audit sink equivalence',
+              'source_sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+              'client_sources': [ {'path': str(p.relative_to(ROOT)), 'sha256': digest(p.read_bytes())}
+                  for p in [HERE / 'explicit_native.cpp', ROOT / 'verification/unit-replay/src/bin/modsec-explicit-execution.rs', Path(__file__).resolve()]]}
+    for record in records:
+        if record['dispatch'] == 'ready':
+            index = record['execution_ordinal']
+            complete = unchanged and receipts['status'] == 'observed' and all(
+                c.get('returncode') == 0 and c.get('transactions', [{}] * (index+1))[index].get('raw_lifecycle_complete')
+                for c in clients.values())
+            record['dispatch'] = 'observed' if complete else 'held_incomplete_execution'
+    (output / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('records', type=Path)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--rust', required=True, type=Path)
+    parser.add_argument('--native', required=True, type=Path)
+    args = parser.parse_args()
+    report = execute(args.records.read_bytes(), args.output, args.rust, args.native)
+    print(json.dumps({'report': str(args.output / 'report.json'), 'records': report['records']}))
+
+
+if __name__ == '__main__':
+    main()
