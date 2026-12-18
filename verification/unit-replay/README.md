@@ -1,5 +1,52 @@
 # Rust unit fixture replay (incremental)
 
+## Reproducible official-source snapshot (UNIT scope)
+
+The source snapshot consumed by `replay.py` is now reproducibly built from the
+unmodified local v3.0.17 source tree; it is not hand-authored and no network is
+used. From the repository root:
+
+```sh
+python3 verification/unit-replay/build_source_snapshot.py \
+  /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests \
+  /tmp/modsec-v317-unit-sources.json
+python3 verification/unit-replay/replay.py \
+  --source-snapshot /tmp/modsec-v317-unit-sources.json --mode batch \
+  --output /tmp/modsec-v317-unit-results.jsonl
+```
+
+The builder selects only manifest entries under `operators/`, validates each
+source SHA-256 and declared case count, and embeds the exact source bytes. The
+replay joins each case by original source path and zero-based ordinal, then
+checks equality against the unchanged extracted inventory before invoking the
+public Rust component adapter. It never treats a path as a filesystem path.
+Builder KATs: `python3 -m unittest discover -s verification/unit-replay -p
+'test_source_snapshot.py' -v`. They cover the real local tree and reject a
+modified source. This is an operator-fixture adapter, not execution of native
+unit tests or an end-to-end comparison against the reference implementation.
+
+On the authorized offline image, source archive SHA-256 was
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`;
+the builder emitted 29 operator files (snapshot SHA-256
+`924da913a8a26666398016cf803b9d547b0af47e4a2156e4505d8604d074b297`). The
+actual batch replay produced 3,955 original-identity rows: 3,829 boolean
+observations whose fixture assertions passed, 122 unsupported operator rows,
+and four ordinary adapter errors with no assertion: `ipMatch.json` ordinal 16
+(`invalid_ipmatch_parameter`) and `validateByteRange.json` ordinals 1, 2, 3
+(`invalid_byte_range_parameter`). Thus 3,829 + 122 = 3,951, not 3,955; the
+four remaining rows are errors, not omitted or passed rows. Raw JSONL SHA-256:
+`bdda458497fc016107761a0d840117e75d6751855962275c7b656a24fcdfa189`.
+This replay's raw output includes the complete ordered identities and records.
+
+The historical inventory denominator is 4,336: 3,955 operator cases plus
+381 transformation cases across 35 transformation files (64 fixture files
+total). The other 381 are outside this UNIT operator adapter and held here;
+REG fixtures are a separately staffed deliverable. No SecRules-language
+operator fixture is implicitly omitted: all 29 operator files in the manifest
+were included and verified. This does not establish registration or coverage
+of all upstream unit tests, CRS regressions, or any complete compatibility
+claim. Assertions not executed by this adapter remain held, not passed.
+
 This test-only workspace binary directly invokes implemented public byte and
 numeric operator APIs (`modsec::operators`) using hexadecimal byte fields on
 stdin. `replay.py` streams/batches every operator row in the tracked v3.0.17

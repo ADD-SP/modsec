@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/verification/processor-error-copy/compare.py", line 55, in <module>
+    print("compared case-phases:", check(*(messages(Path(p).read_text()) for p in sys.argv[1:])))
+                                   ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/verification/processor-error-copy/compare.py", line 35, in check
+    assert rust[name] == native[name], ("paired difference", name, rust[name], native[name])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('paired difference', 'json-empty', [(275803, 'direct=[];single=[];independent=[];repeated=[]'), (275810, ''), (275811, ''), (275812, ''), (275813, ''), (275903, 'direct=[0];single=[];independent=[];repeated=[]'), (275911, ''), (275912, ''), (275913, ''), (275914, ''), (276003, 'direct=[0];single=[];independent=[];repeated=[]'), (276011, ''), (276012, ''), (276013, ''), (276014, ''), (276103, 'direct=[0];single=[];independent=[];repeated=[]'), (276111, ''), (276112, ''), (276113, ''), (276114, ''), (276203, 'direct=[0];single=[];independent=[];repeated=[]'), (276211, ''), (276212, ''), (276213, ''), (276214, '')], [(275803, 'direct=[];single=[];independent=[];repeated=[]'), (275810, ''), (275811, ''), (275812, ''), (275813, ''), (275903, 'direct=[0];single=[0];independent=[0];repeated=[0]'), (275914, ''), (275915, ''), (275916, ''), (275917, ''), (276003, 'direct=[0];single=[0];independent=[0];repeated=[0]'), (276014, ''), (276015, ''), (276016, ''), (276017, ''), (276103, 'direct=[0];single=[0];independent=[0];repeated=[0]'), (276114, ''), (276115, ''), (276116, ''), (276117, ''), (276203, 'direct=[0];single=[0];independent=[0];repeated=[0]'), (276214, ''), (276215, ''), (276216, ''), (276217, '')])

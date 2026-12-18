@@ -1,0 +1,46 @@
+e90239181bbcf26587f30616b2f0eb0e53074089
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007dc477f18000)
+9fb7fb3a7d45aa1d1dee17ca864a0a0560ebfba7dfdcf18497e5ecc930225dde  verification/numeric-open-framing/cases/accuracy-2147483647-crlf-apostrophe.conf
+ec6b98ed76cecf6c23847e22ff917ddd866af05470594778d34fdb09612b9a1a  verification/numeric-open-framing/cases/accuracy-2147483647-crlf-bare.conf
+908daf2dae6d49d71abfdf5165f8a46bc2317a946d0a73ea01a2f7d6a62b255c  verification/numeric-open-framing/cases/accuracy-2147483647-crlf-terminal.conf
+a4374866861a17f07ded13e33dfb66cccaf04b2b31c74ef7eeb0cf8f24c31af0  verification/numeric-open-framing/cases/accuracy-2147483647-eof-apostrophe.conf
+0f3c87d0c33a08aa922bf26bf58ba91a9e30c9466ee646821967bb3c88cd2aec  verification/numeric-open-framing/cases/accuracy-2147483647-eof-bare.conf
+e18e92fd7b53efdf60b9619dfbede3aed0f3793e5e0e4cfdd6b345a6d5b0f686  verification/numeric-open-framing/cases/accuracy-2147483647-eof-terminal.conf
+a17e23d77f3747a2428a8b25dd4ebd40c7391a9aac38327b906e25f5becf0137  verification/numeric-open-framing/cases/accuracy-2147483647-lf-apostrophe.conf
+9eb9e5fdf9909d952f8513142374279109551c8f6e767b0c89e54db223397d20  verification/numeric-open-framing/cases/accuracy-2147483647-lf-bare.conf
+2359c880bd3ef19f7edfcd1309eb3a8e451d1d06e984acb2d2a72082dc27d369  verification/numeric-open-framing/cases/accuracy-2147483647-lf-terminal.conf
+06321859079cc4a71621035cf77f1a92a0fcec6b31c55740052e7abaf07352ea  verification/numeric-open-framing/cases/accuracy-2147483648-crlf-apostrophe.conf
+0cf53790094fb91f0784d86a15e491711c501f16ba30147f79daf974ec867671  verification/numeric-open-framing/cases/accuracy-2147483648-crlf-bare.conf
+42c79eee14f41bce730eb2d675d5b239e47fe23ab7400a1e085c70fe6f9b73d5  verification/numeric-open-framing/cases/accuracy-2147483648-crlf-terminal.conf
+5cf09762b8d5dc999fb49425594d53a71e481867a4d88e7f60e45371ae0fd19a  verification/numeric-open-framing/cases/accuracy-2147483648-eof-apostrophe.conf
+df85abf44e9ebd9495d9dc13997d68ba7064dbe835f06518561642bc1c03d4f9  verification/numeric-open-framing/cases/accuracy-2147483648-eof-bare.conf
+11e3ea93056a6511e816541b6394627a528fafdb245302a9a394ba7db3dd0474  verification/numeric-open-framing/cases/accuracy-2147483648-eof-terminal.conf
+653033103927bc6b207e5e57073fd1c0e8757977a8a2fbaaa2aed7e09639521f  verification/numeric-open-framing/cases/accuracy-2147483648-lf-apostrophe.conf
+a54679a761452180efba3266f6e7a61f52ea2583024254cf455355c834ec108e  verification/numeric-open-framing/cases/accuracy-2147483648-lf-bare.conf
+37d47f95ffe20213903c5bfb0dd67e0a440383b8c58c0b0413199e9e712b337a  verification/numeric-open-framing/cases/accuracy-2147483648-lf-terminal.conf
+d926ee8b12092f0a4d043e36297820461de20f426e9cca75a30da177526fde62  verification/numeric-open-framing/cases/accuracy-7-crlf-apostrophe.conf
+3e4fab0c15a9e05e930187a14c7098cf5fb497faaec9e4e8969c508bf53f9989  verification/numeric-open-framing/cases/accuracy-7-crlf-bare.conf
+f4726edea0b110d02df68168ac483c2f5dc8525d2f981c443ee6877f091b092b  verification/numeric-open-framing/cases/accuracy-7-crlf-terminal.conf
+c3168632bb55f70ea48694b299e35ca70440e2262a0dce7eabf2c73d54a79417  verification/numeric-open-framing/cases/accuracy-7-eof-apostrophe.conf
+c5b687c4cb917e2148ef6a775aa9a47a821e557896fee1f892399229f43e59df  verification/numeric-open-framing/cases/accuracy-7-eof-bare.conf
+d4b97101df6e10897a5601e097d3b9db2e81576b311f06d59aea430d2f41b47a  verification/numeric-open-framing/cases/accuracy-7-eof-terminal.conf
+e13ec013a49a426075422d0e6d8150c75497baa2e7d859284b6a4c012e24a897  verification/numeric-open-framing/cases/accuracy-7-lf-apostrophe.conf
+891a79ecbaf1ef88239d0899d8e28d422e7f170399153accc782c570d3d4bc75  verification/numeric-open-framing/cases/accuracy-7-lf-bare.conf
+dcdf35f34c99178b2deef29c3ce72352802026bfba0700177ee75aae15ce278d  verification/numeric-open-framing/cases/accuracy-7-lf-terminal.conf
+24003324ec175027dee8e72ba8b97d9366d6401332ee492781f0d38ae6c29c82  verification/numeric-open-framing/cases/maturity--2147483648-crlf-apostrophe.conf
+c72997059b097fe39cfa7239707f08588bd78af0c393f589f9f8d1d52a057973  verification/numeric-open-framing/cases/maturity--2147483648-crlf-bare.conf
+4b24649c89fdcc62040dff288e0d21f70d2bdde0c85c517508ad6ce0e2b1d42f  verification/numeric-open-framing/cases/maturity--2147483648-crlf-terminal.conf
+1294645a36dae65f0ba59fd7729e2bc66ccea6655de50eb14d686bb2665420be  verification/numeric-open-framing/cases/maturity--2147483648-eof-apostrophe.conf
+2b1536dd88317075f0a0a81f398edcaf0493ad0e76831ea91554af20bd1ba140  verification/numeric-open-framing/cases/maturity--2147483648-eof-bare.conf
+948d93fc19e9f5f20991f658429bbee588f2b02d99c0808253f2c5d352085eaa  verification/numeric-open-framing/cases/maturity--2147483648-eof-terminal.conf
+df7b282d4c4ffcf053faaf0a4d4374547886fd24173179aefe6d9bcead1be246  verification/numeric-open-framing/cases/maturity--2147483648-lf-apostrophe.conf
+4d6760733d32db08b483c7aaa103a0bf9e8534722de86e586e8574103e443ead  verification/numeric-open-framing/cases/maturity--2147483648-lf-bare.conf
+ff947906da3d228a2e39951539da78a8f6069e0cf564a877ef89ce27761136fb  verification/numeric-open-framing/cases/maturity--2147483648-lf-terminal.conf
+ec6b98ed76cecf6c23847e22ff917ddd866af05470594778d34fdb09612b9a1a  verification/numeric-open-framing/cases/tail-limits-crlf.conf
+61f2bee8992090fbcf622d1df3a2df8e01e1cbffc3e78326e7e18d10e91d3d23  verification/numeric-open-framing/cases/tail-min-crlf.conf

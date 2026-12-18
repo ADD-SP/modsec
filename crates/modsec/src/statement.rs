@@ -13,7 +13,7 @@ pub struct SecRule<'a> {
     pub targets: &'a str,
     /// Quoted operator spelling, including its quote delimiters.
     pub operator: &'a str,
-    /// Quoted action-list spelling, including its quote delimiters.
+    /// Action-list spelling, including available quote delimiters.
     pub actions: &'a str,
     /// Whether the action field ended with its outer quote delimiter.
     pub actions_closed: bool,
@@ -25,12 +25,12 @@ pub struct SecRule<'a> {
     pub span: Range<usize>,
 }
 
-/// A syntactically complete `SecAction` statement with its quoted actions.
+/// A `SecAction` statement with a closed or terminal-numeric action envelope.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SecAction<'a> {
-    /// Quoted action-list spelling, including its quote delimiters.
+    /// Action-list spelling, including available quote delimiters.
     pub actions: &'a str,
-    /// Exact source extent of the quoted action field in the logical statement.
+    /// Exact source extent of the action field in the logical statement.
     pub actions_span: Range<usize>,
     /// Byte range of the statement in the logical line.
     pub span: Range<usize>,
@@ -197,7 +197,16 @@ peg::parser! {
                } else { Err("terminal open tag suffix") }
             }
         pub rule sec_action() -> (usize, usize) =
-            ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
+            ws0() "SecAction" ws() a0:position!()
+            (quoted() / "\"" payload:$([_]*) {?
+                // Numeric free text owns physical newlines and outer quotes.
+                // Recognize its open envelope before logical-line syntax can
+                // reject it. The loader must still resolve the token against
+                // the original physical suffix (including later apostrophes).
+                if crate::action_list::terminal_numeric_end(payload).is_some() {
+                    Ok(())
+                } else { Err("terminal numeric operand") }
+            }) a1:position!() ws0() ![_]
             { (a0, a1) }
         rule recommended_directive() =
             // PEG ordered choice commits to the first successful literal. Put
