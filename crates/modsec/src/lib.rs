@@ -4553,9 +4553,21 @@ impl Engine {
                 physical_ending.as_deref()
             };
             if let Ok(action) = statement::parse_action(text) {
+                // SecAction uses the same native action scanner as SecRule:
+                // a bare numeric metadata value is a free-text operand and,
+                // absent an apostrophe boundary, consumes all following
+                // action-looking bytes in the physical source. Keep the
+                // action-list lowering aligned with the conditional-rule
+                // path below rather than parsing that suffix as actions.
+                let mut action_text = action.actions.trim_matches('"').to_owned();
+                if let Some(end) = action_list::terminal_numeric_end(&action_text)
+                    && !action_text[end..].contains('\'')
+                {
+                    action_text.truncate(end);
+                }
                 let recovered = resource_ending.and_then(|ending| {
                     action_list::recover_terminal_resource(
-                        action.actions.trim_matches('"'),
+                        &action_text,
                         &format!(
                             "{}{ending}",
                             &text[text.trim_end_matches([' ', '\t']).len()..]
@@ -4564,8 +4576,7 @@ impl Engine {
                 });
                 let resource_tail = recovered.is_some();
                 statements.push(compile::Statement::Action {
-                    actions: recovered
-                        .unwrap_or_else(|| action.actions.trim_matches('"').to_owned()),
+                    actions: recovered.unwrap_or(action_text),
                     line,
                 });
                 if resource_tail {
@@ -10980,6 +10991,24 @@ mod empty_literal_message_tests {
                 format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{message}\"");
             assert!(Engine.load(&source).is_ok(), "{source}");
         }
+    }
+}
+
+#[cfg(test)]
+mod secaction_numeric_framing_tests {
+    use super::{Engine, Request};
+
+    #[test]
+    fn bare_numeric_operand_owns_action_looking_suffix_in_secaction() {
+        let rules = Engine
+            .load("SecRuleEngine On\nSecAction \"id:265101,phase:1,pass,msg:'apple',accuracy:'7',maturity:3,nolog\"\n")
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("apple"));
+        assert_eq!(tx.messages()[0].accuracy, Some(7));
+        assert_eq!(tx.messages()[0].maturity, Some(3));
     }
 }
 
