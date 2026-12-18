@@ -78,9 +78,7 @@ fn filename_charset_variable_projects_real_fields_and_omits_missing_parameters()
             "SecRule MULTIPART_FILENAME_CHARSET:two \"@streq f-8\" \"id:304221,phase:2,pass\"\n",
             "SecRule &MULTIPART_FILENAME_LANGUAGE \"@eq 1\" \"id:304222,phase:2,pass\"\n",
             "SecRule MULTIPART_FILENAME_LANGUAGE:one \"@streq en\" \"id:304223,phase:2,deny,status:403\"\n",
-            "SecRule MULTIPART_FILENAME_LANGUAGE:two \"@rx .+\" \"id:304224,phase:2,deny,status:404\"\n",
-            "SecRule MULTIPART_FILENAME_CHARSET:plain \"@rx .+\" \"id:304225,phase:2,deny,status:405\"\n",
-        ))
+         ))
         .unwrap();
     let mut tx = rules.transaction(request(body));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
@@ -91,6 +89,28 @@ fn filename_charset_variable_projects_real_fields_and_omits_missing_parameters()
             rule_id: 304223
         }
     );
+
+    // The positive selector above denies, so exercise each negative selector
+    // in its own transaction to prove both are reached and remain absent.
+    for (rule, id) in [
+        (
+            "SecRule MULTIPART_FILENAME_LANGUAGE:two \"@rx .+\" \"id:304224,phase:2,deny,status:404\"\n",
+            304224,
+        ),
+        (
+            "SecRule MULTIPART_FILENAME_CHARSET:plain \"@rx .+\" \"id:304225,phase:2,deny,status:405\"\n",
+            304225,
+        ),
+    ] {
+        let rules = Engine.load(&format!("SecRuleEngine On\n{rule}")).unwrap();
+        let mut tx = rules.transaction(request(body));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Continue,
+            "rule {id}"
+        );
+    }
 }
 
 #[test]
