@@ -6819,7 +6819,10 @@ pub(super) fn request_headers(
                             let storage_key = if web_app_id.is_empty() {
                                 key
                             } else {
-                                format!("{}:{key}", crate::collections::scoped_ip_namespace(web_app_id))
+                                format!(
+                                    "{}:{key}",
+                                    crate::collections::scoped_ip_namespace(web_app_id)
+                                )
                             };
                             pending_ip_key = Some((storage_key, display_key));
                         }
@@ -7845,7 +7848,8 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new(),
+                &mut None,
+                &mut String::new()
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
@@ -7891,7 +7895,8 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new(),
+                &mut None,
+                &mut String::new()
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
@@ -7934,7 +7939,8 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new(),
+                &mut None,
+                &mut String::new()
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
@@ -8052,7 +8058,8 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new(),
+                &mut None,
+                &mut String::new()
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
@@ -8135,7 +8142,8 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
-                &mut String::new(),
+                &mut None,
+                &mut String::new()
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
