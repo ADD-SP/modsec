@@ -28,7 +28,13 @@ ARGS:json.apple/quince; Rust ARGS:json.apple/pear. Both count two hits.
 Retained direct singular data already agrees. This is different from T1518
 retained ARGS:<name> macro source precedence: these values come from successful
 operator candidates and TX actions, not argument interpolation in logdata.
-Root cause beyond this ordering observation is HELD.
+T-2881 author investigation at baseline 960803a7f41c46230d80b8ed88a07e58c821bc21
+confirms reverse successful-candidate TX ordering, per-hit capture provenance,
+and literal source spelling differences. Bounded ordinary literal ARGS fix and
+108 paired fixtures are in verification/evidence/T2881-selected/REPORT.md.
+Baseline 72/108 exact callback/retained rows agree; fixed author source 108/108.
+Independent validation, merge/fix SHA and closure remain pending; status OPEN.
+Bare and multiMatch work is separate and is not redone by T-2881.
 
 ## T2782-ARGS-GET-BARE-PHASE2-NAME-001 — semantic difference, OPEN
 

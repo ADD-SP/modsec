@@ -73,3 +73,15 @@ T2884 measures its RESOURCE repair and T2897 measures the later TX repair;
 the observations refer to different revisions and must not be conflated.
 The merge itself does not close any Gap or turn a debug-predicate omission
 into a typed State failure. See PR #1405 comment 7838342512 for the conflict.
+
+## T2897 integration including RULE.msg IP repair (not closure)
+
+The subsequent integration includes public main
+`e004aee19701ef9de863d23c588474fc4e8ffa43` from granted T2913,
+including #1402. The T2884 and T2897 observations above remain historical,
+revision-specific evidence; the new RULE.msg/IP evidence is separately retained
+in `REG-RULE-MSG-IP-001.json` and `../rule-msg-ip/`. No original debug
+predicate failure is reclassified or erased. The composition regression
+`collection_state::rule_msg_ip::expanded_tx_destination_composes_with_ip_rule_message_assignment`
+checks expanded TX punctuation readback into RULE.msg/IP with persistent readback.
+Integration tests are not new native paired evidence and do not close any Gap.
