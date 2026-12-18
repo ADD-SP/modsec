@@ -8,6 +8,43 @@ fn context() -> AuditTextContext<'static> {
     }
 }
 
+#[test]
+fn json_audit_interruption_tracks_enforced_disruption_not_detection_only() {
+    for (engine, rule, expected) in [("On", "deny", "true"), ("DetectionOnly", "deny", "false")] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine {engine}\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AZ\nSecRule REQUEST_METHOD \"@streq GET\" \"id:322914,phase:1,{rule},status:403\"\n"
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"Host",
+            value: b"basket.invalid",
+        }];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"GET", b"/garden")
+                .with_headers(&headers)
+                .with_protocol(b"1.1")
+                .with_response_status(if engine == "On" { 403 } else { 200 })
+                .with_remote_addr(b"192.0.2.1")
+                .with_remote_port(b"1234")
+                .with_server_addr(b"192.0.2.2")
+                .with_server_port(b"80"),
+        );
+        let outcome = tx.process_request_headers().unwrap();
+        if engine == "On" {
+            assert!(matches!(outcome, modsec::Outcome::Deny { .. }));
+        } else {
+            assert_eq!(outcome, modsec::Outcome::Continue);
+        }
+        tx.process_logging().unwrap();
+        let json = String::from_utf8(tx.serialize_audit_json(context()).unwrap().unwrap()).unwrap();
+        assert!(
+            json.contains(&format!("\"is_interrupted\":{expected}")),
+            "{json}"
+        );
+    }
+}
+
 fn request<'a>(headers: &'a [Header<'a>], response: &'a [Header<'a>]) -> Request<'a> {
     Request::with_uri(b"GET", b"/garden")
         .with_headers(headers)
