@@ -113,7 +113,7 @@ def reconcile(operator_bound, transform_bound, operator_rows, transform_rows):
         if observed:
             raise ValueError('orphan producer occurrence')
     summary = {
-        'fixed_engine_revision': BASE,
+        'fixed_engine_revision': None,
         'declared': dict(Counter(row['category'] for row in ledger)),
         'total': len(ledger),
         'registration': dict(Counter(row['registration'] for row in ledger)),
@@ -139,26 +139,19 @@ def reconcile(operator_bound, transform_bound, operator_rows, transform_rows):
     return ledger, summary
 
 
-# A later verification-only commit may reproduce the same fixed engine. Bind
-# both the producing checkout and the current adapter implementations to BASE.
-FIXED_PATHS = ('Cargo.toml', 'Cargo.lock', 'crates', 'native',
-               'verification/unit-replay',
-               'verification/unit-inventory/reference_runner.cpp',
-               'verification/unit-inventory/run_reference.py',
-               'verification/unit-inventory/sources.json',
-               'verification/unit-inventory/cases.jsonl')
-
-
+# Bind fresh output to the exact checkout that produced it. Historical fixed-SHA
+# claims are intentionally not inferred from a different current checkout.
 def producing_revision(directory):
     log = (directory / 'commands.log').read_text()
     match = re.search(r'^\+ git rev-parse HEAD\n([0-9a-f]{40})$', log, re.MULTILINE)
     if match is None:
         raise ValueError('missing producing checkout revision')
     revision = match[1]
-    for comparison in ((BASE, revision), (BASE,)):
-        subprocess.run(['git', 'diff', '--exit-code', *comparison, '--', *FIXED_PATHS],
-                       cwd=ROOT, check=True, capture_output=True)
-    return {'checkout': revision, 'fixed_code_equal_to': BASE,
+    current = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, check=True,
+                             capture_output=True, text=True).stdout.strip()
+    if revision != current:
+        raise ValueError('replay checkout differs from reconciliation checkout')
+    return {'checkout': revision, 'claim': 'fresh_receipt_on_recorded_checkout',
             'commands_sha256': sha((directory / 'commands.log').read_bytes())}
 
 
@@ -176,6 +169,7 @@ def main():
     ledger, summary = reconcile(op, tf, read_rows(args.operators / 'replay/results.jsonl'),
                                 read_rows(args.transformations / 'replay/results.jsonl'))
     summary['provenance'] = provenance
+    summary['current_engine_revision'] = provenance['operators']['checkout']
     args.output.mkdir(parents=True, exist_ok=True)
     raw = ''.join(json.dumps(row, sort_keys=True) + '\n' for row in ledger).encode()
     (args.output / 'ledger.jsonl').write_bytes(raw)

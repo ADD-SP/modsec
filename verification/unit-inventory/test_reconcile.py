@@ -4,6 +4,8 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 
 spec = importlib.util.spec_from_file_location('reconcile', Path(__file__).with_name('reconcile.py'))
@@ -12,6 +14,23 @@ spec.loader.exec_module(r)
 
 
 class ReconcileTests(unittest.TestCase):
+    def test_producing_revision_matches_current_checkout_and_rejects_mismatch(self):
+        current = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=r.ROOT,
+                                 check=True, capture_output=True, text=True).stdout.strip()
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / 'commands.log'
+            log.write_text(f'+ git rev-parse HEAD\n{current}\n')
+            result = r.producing_revision(Path(directory))
+            self.assertEqual(result['checkout'], current)
+            self.assertEqual(result['claim'], 'fresh_receipt_on_recorded_checkout')
+            self.assertEqual(len(result['commands_sha256']), 64)
+            log.write_text(f'+ git rev-parse HEAD\n{"0" * 40}\n')
+            with self.assertRaisesRegex(ValueError, 'differs'):
+                r.producing_revision(Path(directory))
+            log.write_text('no checkout receipt\n')
+            with self.assertRaisesRegex(ValueError, 'missing'):
+                r.producing_revision(Path(directory))
+
     def setUp(self):
         self.case = dict(type='op', name='streq', input='pear', param='pear', ret=1)
         self.meta = dict(source='operators/local.json', original_ordinal_zero_based=0,
