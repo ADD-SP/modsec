@@ -1,8 +1,8 @@
 {
   "id": "CHAIN-MEMBER-STATUS-001",
   "category": "semantic difference",
-  "status": "partial fix; issue-2423 TX regex regression reproduced in Rust; fix and independent verification pending; not closed",
-  "task": "T-2970",
+  "status": "partial fix; issue-2423 TX regex regression reproduced; T-3080 production fix pending; not closed",
+  "task": "T-3080",
   "discovered_sha": "8dc3adb58cf80f21294495814787e83016c6e4a9",
   "reproduced_sha": "dec73c2b93e33a1a92050b6922a83998cacdfb9a",
   "fix_sha": "6d63512b0623ac54428054b97357c503185361be",
@@ -48,5 +48,7 @@
     "sha": "00b7c8e8157936cb7abd0bc8e87f732201116268",
     "report": "../chain-member-status/independent-verification-T3011.md",
     "evidence": "Independent run confirms the six permanent member_status regressions and 16 native control configurations. On unchanged issue-2423 originals, native/Rust HTTP statuses are 437/437 for cases 1-3 and 437/200 for case 4. Full observable assertions remain held/failed as described in the report; this does not close the gap."
-  }
+  },
+  "pr": "https://github.com/ADD-SP/modsec/pull/1488",
+  "evidence_case_4": "../issue-2423/case-4/README.txt"
 }

@@ -1,0 +1,1 @@
+{"fixture":"/opt/modsecurity-3.0.17/test/test-cases/regression/issue-2423-msg-in-chain.json#4","method":"GET","uri":"/","headers":[["Host","localhost"],["Restricted","attack"],["Other","Value"],["Content-Length","0"]],"expected":{"phase2":"Deny","status":437,"rule_id":500065}}
