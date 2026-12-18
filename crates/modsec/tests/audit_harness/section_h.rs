@@ -77,6 +77,78 @@ fn native_h_retains_message_metadata_uri_identity_and_actual_save_order() {
         assert!(String::from_utf8(bytes).unwrap().contains(expected));
     }
 }
+
+#[test]
+fn h_source_provenance_tracks_host_load_path_and_physical_rule_line() {
+    // The paired artifact loads a native `fresh.conf`, while its Rust client
+    // uses Engine::load (which intentionally has no source path).  Recreate
+    // the same line layout through the equivalent in-memory API.
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecAuditEngine On\n",
+        "SecAuditLogType Serial\n",
+        "SecAuditLogParts AHZ\n",
+        "SecAction \"id:98230,phase:1,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:98231,phase:1,deny,status:419,msg:'fresh pear'\"\n",
+    );
+    let rules = Engine.load_with_source(source, "fresh.conf").unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"PATCH", b"/fresh-patch-1")
+            .with_protocol(b"HTTP/1.1")
+            .with_unique_id(b"fresh-patch-1")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny { status: 419, .. }
+    ));
+    tx.attach_response_status(419).unwrap();
+    tx.attach_response_headers(&[modsec::Header {
+        name: b"Content-Length",
+        value: b"0",
+    }])
+    .unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_logging().unwrap();
+    let serial = String::from_utf8(
+        tx.serialize_audit_serial(serial_context())
+            .unwrap()
+            .unwrap(),
+    )
+    .unwrap();
+    assert!(serial.contains("[file \"fresh.conf\"] [line \"6\"] [id \"98231\"]"));
+
+    // This is the paired client's different host call: an in-memory source
+    // without provenance. Do not fabricate a filename to imitate native.
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"PATCH", b"/fresh-patch-1")
+            .with_unique_id(b"fresh-patch-1")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.attach_response_status(419).unwrap();
+    tx.attach_response_headers(&[modsec::Header {
+        name: b"Content-Length",
+        value: b"0",
+    }])
+    .unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_logging().unwrap();
+    let serial = String::from_utf8(
+        tx.serialize_audit_serial(serial_context())
+            .unwrap()
+            .unwrap(),
+    )
+    .unwrap();
+    assert!(serial.contains("[file \"\"] [line \"0\"] [id \"98231\"]"));
+}
 #[test]
 fn json_h_has_native_schema_producer_and_messages_with_escaped_fields() {
     let rules = Engine.load_with_source(concat!("SecRuleEngine DetectionOnly\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AHZ\nSecComponentSignature \"orchard/1\"\n",

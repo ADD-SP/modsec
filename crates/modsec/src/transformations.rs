@@ -145,14 +145,24 @@ pub(crate) fn apply_prepared_sequence_failure<'a>(
     transformations: &[PreparedTransformation],
     map: Option<&UnicodeMap>,
 ) -> Result<Cow<'a, [u8]>, crate::extension::TransformationFailure> {
+    apply_prepared_sequence_observed(input, transformations, map, |_, _, _, _| {})
+}
+
+/// Runs the same sequence once; callbacks report only successfully completed steps.
+pub(crate) fn apply_prepared_sequence_observed<'a>(
+    input: &'a [u8],
+    transformations: &[PreparedTransformation],
+    map: Option<&UnicodeMap>,
+    mut completed: impl FnMut(usize, &PreparedTransformation, &[u8], &[u8]),
+) -> Result<Cow<'a, [u8]>, crate::extension::TransformationFailure> {
     let start = transformations
         .iter()
         .rposition(|item| matches!(item, PreparedTransformation::BuiltIn(Transformation::None)))
         .map_or(0, |index| index + 1);
     let mut value: Option<Vec<u8>> = None;
-    for transformation in &transformations[start..] {
+    for (index, transformation) in transformations.iter().enumerate().skip(start) {
         let current = value.as_deref().unwrap_or(input);
-        value = Some(match transformation {
+        let next = match transformation {
             PreparedTransformation::Custom(_) => apply_prepared_failure(current, transformation)?,
             PreparedTransformation::BuiltIn(builtin) => apply_transformations_with_unicode_map(
                 current,
@@ -160,7 +170,9 @@ pub(crate) fn apply_prepared_sequence_failure<'a>(
                 map.map(UnicodeMap::table),
             )
             .into_owned(),
-        });
+        };
+        completed(index, transformation, current, &next);
+        value = Some(next);
     }
     Ok(value.map_or(Cow::Borrowed(input), Cow::Owned))
 }

@@ -1,0 +1,59 @@
+{
+  "source_sha": "45b9e55ade553c49fc1a65577df42c6901885514",
+  "final_source_equivalent_head": "14505550b58891ddef79045c895db27828977097",
+  "evidence_artifact": "b8e1b7c8-3c27-4c1c-a374-ef4f32890b2a",
+  "configuration": {
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "dependencies": "Cargo.lock unchanged, offline locked",
+    "warnings": "inherited -D warnings",
+    "reference": "reused archived unmodified /usr/local v3.0.17 observations, no new native execution"
+  },
+  "checks": [
+    {
+      "kind": "build",
+      "command": "cargo build -p modsec --locked --offline",
+      "environment": "clean=true scratch, base plus exact source patch; local registry copied after initial offline cache miss; no network/shared sccache",
+      "result": "passed"
+    },
+    {
+      "kind": "tests",
+      "command": "cargo test -p modsec --lib --test extension_regressions --test phase1 --locked --offline",
+      "environment": "same clean scratch",
+      "result": "347 + 164 + 131 passed; includes section 2.1"
+    },
+    {
+      "kind": "clippy",
+      "command": "cargo clippy -p modsec --lib --test extension_regressions --locked --offline -- -D warnings",
+      "environment": "workspace",
+      "result": "passed"
+    },
+    {
+      "kind": "format",
+      "command": "cargo +nightly fmt --all -- --check",
+      "environment": "workspace",
+      "result": "passed"
+    },
+    {
+      "kind": "doctest",
+      "command": "cargo test -p modsec --doc --locked --offline on_trim",
+      "environment": "workspace",
+      "result": "1 intended test passed"
+    },
+    {
+      "kind": "coverage",
+      "command": "cargo llvm-cov --no-clean -p modsec --test extension_regressions --locked --offline --json --summary-only --output-path /tmp/trim-coverage.json -- trim_observer",
+      "environment": "workspace, instrumented target/llvm-cov-target; normal warmed target retained",
+      "result": "7 passed; 3837/24613 measured lines 15.5893%; evaluate 1377/5865 23.4783%, lib 685/5317 12.8832%, transformations 169/1148 14.7213%; targeted subset only, no acceptance coverage claim"
+    }
+  ],
+  "unsafe": {
+    "direct": "none added/modified",
+    "indirect": "No affected unsafe object identified: same transformation/provider calls once, no FFI, ownership, contracts or Send/Sync changes; existing unrelated FFI operator and resolver paths unchanged"
+  },
+  "limits": [
+    "No workspace-wide integrated test run required for bounded rapid-iteration scope; broad regression coverage limited to listed targets",
+    "No new validation tools or dependencies; tool-specific KAT/fault requirements not applicable; observer query/callback and transform fault controls are permanent tests",
+    "No native text projection; no closure of seven upstream trim failures; no chains/multiMatch or other evaluator paths",
+    "Independent review and merge decision pending"
+  ]
+}

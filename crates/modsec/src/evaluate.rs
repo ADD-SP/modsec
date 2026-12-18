@@ -2456,11 +2456,28 @@ pub(super) fn request_headers(
                                     .map_err(crate::extension::TransformationFailure::into_transaction_error)?
                                     } else {
                                         vec![
-                                            apply_rule_transformations(
+                                            crate::transformations::apply_prepared_sequence_observed(
                                                 &combined_size_match_bytes(selector, &value.bytes),
                                                 transformations,
                                                 unicode_map,
-                                            )?
+                                                |transformation_index, transformation, before, after| {
+                                                    if is_chain || !matches!(transformation,
+                                                        crate::transformations::PreparedTransformation::BuiltIn(crate::Transformation::Trim)) {
+                                                        return;
+                                                    }
+                                                    if let Some(observer) = observer {
+                                                        let enabled = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| observer.trim_observation_level()))
+                                                            .unwrap_or_default() == crate::TrimObservationLevel::Values;
+                                                        if enabled {
+                                                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| observer.on_trim(crate::TrimObservation {
+                                                                transaction_id, phase, rule_id: diagnostic_id,
+                                                                selector, key: value.key, candidate_index: value_index,
+                                                                transformation_index, changed: before != after, value: after,
+                                                            })));
+                                                        }
+                                                    }
+                                                },
+                                            ).map_err(crate::extension::TransformationFailure::into_transaction_error)?
                                             .into_owned(),
                                         ]
                                     };

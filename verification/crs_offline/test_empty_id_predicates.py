@@ -33,10 +33,18 @@ class EmptyIdPredicateTests(unittest.TestCase):
                 self.assertEqual(verdict(result), 'pass')
 
     def test_nonempty_controls_still_require_and_check_observed_ids(self):
-        expected = expectation(expect_ids=[41], no_expect_ids=[42])
+        expected = mapping([('log', mapping([('expect_id', scalar(41, 'int'))]))])
         self.assertEqual(verdict(evaluate(True, expected, log_ids=[41])), 'pass')
         self.assertEqual(verdict(evaluate(True, expected, log_ids=[])), 'fail')
         self.assertEqual(verdict(evaluate(True, expected)), 'held')
+
+    def test_nonempty_plural_expectations_use_pinned_all_none_semantics(self):
+        expected = expectation(expect_ids=[41, 42])
+        self.assertEqual(evaluate(True, expected, log_ids=[41, 42])[0]['result'], 'pass')
+        self.assertEqual(evaluate(True, expected, log_ids=[41])[0]['result'], 'fail')
+        forbidden = expectation(no_expect_ids=[41, 42])
+        self.assertEqual(evaluate(True, forbidden, log_ids=[])[0]['result'], 'pass')
+        self.assertEqual(evaluate(True, forbidden, log_ids=[42])[0]['result'], 'fail')
 
 
 if __name__ == '__main__':

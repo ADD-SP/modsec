@@ -34,6 +34,41 @@ The structural inventory uses the existing safe YAML parser and does not execute
 
 ## Local stage adapter
 
+### Source-bound original paired stage runner
+
+`original_stage_pair.py` consumes the existing parsed inventory JSON without a
+YAML runtime dependency, then verifies both the inventory digest and the exact
+selected original YAML bytes before using source path, test ordinal and stage
+ordinal. It preserves the original input and expectation mappings, applies only
+the documented go-ftw defaults, and uses `host_response.plan_stages` for the
+Albedo response. It executes the complete ordered test case (never a partial
+subset) through the fixed full CRS startup profile on both local clients.
+Unsupported request/response semantics are explicit holds.
+
+The explicit clients emit a `STORED` record after every phase: Rust reads the
+public transaction-owned stored message view; the reference client snapshots
+the unmodified v3.0.17 transaction's stored ordered rule messages. `CALLBACK`
+records remain a separate channel and cannot fill or replace an absent stored
+snapshot. `stored_observations.py` validates transaction and phase ordering,
+message order, count, IDs, and complete empty snapshots before original
+ID-predicate evaluation. Other expectation families remain held. Run a bounded
+source-bound case with the already parsed inventory artifact:
+
+```sh
+cargo build --locked -p modsec-unit-replay --bin modsec-explicit-execution --bin modsec-unit-replay
+c++ -std=c++17 -Wall -Wextra -Werror verification/crs_offline/explicit_native.cpp \
+  $(pkg-config --cflags --libs modsecurity) -o /tmp/explicit-native
+python3 verification/crs_offline/original_stage_pair.py \
+  /path/to/crs-4.31-local-inventory.json \
+  /opt/owasp-crs-4.31.0/tests/regression/tests \
+  REQUEST-911-METHOD-ENFORCEMENT/911100.yaml 0 /tmp/crs-911100-0 \
+  --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native
+```
+
+The inventory SHA-256 must be the pinned `ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391` unless the caller deliberately updates the source-binding contract. Reports include actual per-engine stage results and original assertion outcomes, but compatibility remains held for missing native read receipts, local connection metadata, generated host response headers/connector details, or unbound CRS commit provenance. Only a row with no explicit holds counts as a fully reliable paired original stage.
+
+The runner also consumes these pre-parsed inputs through `engine_stage.encode_stage_records` and launches `modsec-unit-replay --stage --file-profile … --ftw-host`. This host mode follows the pinned connector's request-body processing call after reading a request even when its body chain is empty (`ngx_http_modsecurity_pre_access.c`). The legacy generic stage policy is unchanged by default. The report keeps this file-profile result separate from the six-phase explicit paired-client observations; any disagreement remains visible and held.
+
 ### Rust public-API lifecycle control (partial)
 
 `cargo test -p modsec-unit-replay --locked` includes a benign known-answer
