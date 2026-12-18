@@ -1,0 +1,81 @@
+# Combined query ARGS appended-pattern context (T-2724)
+
+Initial baseline: clean bf61480a6a58eea5d512fc8faf834f632f78112b.
+The selectable `target_update::combined_args_append_native_parity` fails there;
+`before/regression.log` preserves the run (one test actually ran).
+`before/` contains fresh public native/Rust query measurements, using the
+installed unmodified v3.0.17 (source/archive and link checks in provenance.txt).
+No native instrumentation. Inputs are local, ordinary inert synthetic requests.
+
+The public clients and reproduce.sh retain exact inputs, commands and output.
+The temporary Rust binary depends on /workspace/crates/modsec by path; it is not
+a workspace member or production dependency. Original invocations used
+/tmp/combined-native and /tmp/combined-probe/target/debug/combined-probe, with
+each inputs/*.conf and the eight lines in inputs/uris.txt as positional args.
+The first build was `cargo build --manifest-path /tmp/combined-probe/Cargo.toml --offline`.
+Body checks additionally set FORM=1 and use phase-two configs with body access.
+The final script also reruns the shared T-2713 variant matrix.
+
+Only deterministic LOAD/TX/CALL/KEEP/TXREAD/IDENTITY rows are asserted by the
+permanent tests. Phase outcomes are asserted separately as Continue. Native
+return values, intervention, reason/reference, severity and tags are retained
+raw, not rewritten. Full debug/audit/explanation equivalence is not claimed.
+
+## Root cause
+
+The compiler stores the original selector token plus appended selector indexes.
+Compiled::append_positioned extends the compiled union at the new source
+position; it neither renames nor loses the original regex. Compiled::select
+selects physical argument occurrences by name (literal case-insensitive lookup
+or compiled regex), retaining name/value/position. Combined ARGS draws from
+combined_argument_slices; query-only ARGS and ARGS_GET see the same occurrences.
+The evaluator reconstructs Value.key directly from Candidate.name.
+
+The loss happens later: selector-count/target-update gates disable the
+standalone combined-pattern projection. Three follow-up gates only recognized
+ARGS_GET: physical name construction, original-pattern TX effect grouping, and
+retained final successful pattern context. Thus the candidate remains correct
+but its published identity becomes the selector token, and the retained value
+remains the first match instead of the final dictionary match. TX/setvar replay
+and later message expansion consume these incorrect contexts.
+
+msg_physical_identity_indices marks *appended* ByMsg ARGS_GET selectors, not
+the original pattern. Adding the original ARGS selector to that list cannot
+repair the distinct effect/retained-context paths. No compile change is needed.
+T2202's #1278 physical-name repair and #1291 retained-name repair were explicitly
+ARGS_GET-only. #1306 correctly ordered query-only ARGS candidates but did not
+broaden those prior context gates: this is a residual, not evidence of a new
+#1306 regression.
+
+The fix applies existing query-pattern context policies to query-only ARGS,
+including appended patterns, keeping borrowed key/value association. Original
+pattern effects remain a prefix; appended selectors keep declaration order.
+No value-equality provenance recovery or special rule/input identifiers.
+
+## Scope and limits
+
+Positive standalone phase-one query patterns, without form arguments, chains or
+multiMatch. Tests cover absent literal/pattern append, no append, ARGS_GET
+controls, unequal values, reverse input order, decoded names, unrelated names,
+misses, empty query, fresh transactions, matching appended selectors, plural
+metadata, ordered TX writes, phase-two consumer, callback/retained association,
+and rejected missing update syntax.
+
+Body investigation: phase-two ARGS_POST+append and ARGS+append exhibit similar
+physical-name fallback, but combined ARGS noappend additionally has a distinct
+selection failure (standalone compiled-pattern fallback disabled outside the
+measured query scope). Raw FORM=1 evidence is retained in after/*.form.*.
+These broader body/form paths are not changed or claimed repaired here.
+
+Shared T-2713 report 4738bf9d-96d8-4bce-b31d-83f518932d2d and bundle
+8406540a-ce36-45bf-88de-762b35e9020a were read. variants/ contains its disclosed
+six renamed configs and 16-request sequences, freshly rerun with these clients.
+
+## Section 6.4 inventory
+
+No new/modified unsafe functions, unsafe blocks, unsafe impls, FFI definitions,
+contracts, dependency versions or unsafe-dependent invariants. All changes are
+safe context projection/scheduling predicates over existing owned/borrowed
+values. Existing regex selection/operator calls and their input/lifetime
+contracts are unchanged; no additional FFI entry point or ownership path.
+Affected unsafe/FFI object inventory: none. Ordinary tests are not a safety proof.

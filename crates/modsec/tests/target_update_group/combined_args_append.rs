@@ -1,0 +1,100 @@
+// Native v3.0.17 paired fixtures include callbacks, retained text and TX readback.
+use modsec::{Engine, MessageObservation, Observer, Outcome, PhaseEvent, Request};
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Debug, Default)]
+struct Messages(Arc<Mutex<Vec<String>>>);
+impl Observer for Messages {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_message(&self, event: MessageObservation<'_>) {
+        self.0.lock().unwrap().push(format!(
+            "CALL|{}|{}|{}",
+            event.message.rule_id,
+            event.message.message.as_deref().unwrap_or_default(),
+            event.message.logdata.as_deref().unwrap_or_default()
+        ));
+    }
+}
+
+#[test]
+fn compare_matrix(variants: bool) {
+    let root = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/combined-args-append/"
+    );
+    let uri_file = if variants {
+        "variants/ARGS-none.uris"
+    } else {
+        "inputs/uris.txt"
+    };
+    let uris = std::fs::read_to_string(format!("{root}{uri_file}")).unwrap();
+    for family in ["ARGS", "ARGS_GET"] {
+        for update in ["none", "literal", "pattern"] {
+            let config = if variants {
+                format!("{family}-{update}")
+            } else {
+                format!("{family}-1-{update}")
+            };
+            let input_dir = if variants { "variants" } else { "inputs" };
+            let output_dir = if variants { "variants" } else { "before" };
+            let source =
+                std::fs::read_to_string(format!("{root}{input_dir}/{config}.conf")).unwrap();
+            let native =
+                std::fs::read_to_string(format!("{root}{output_dir}/{config}.native.out")).unwrap();
+            let delivered = Messages::default();
+            let rules = Engine
+                .load(&source)
+                .unwrap()
+                .with_phase_observer(delivered.clone());
+            let mut actual = vec!["LOAD|OK".to_owned()];
+            for (index, uri) in uris.lines().enumerate() {
+                actual.push(format!("TX|{index}|{uri}"));
+                let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+                assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+                actual.extend(delivered.0.lock().unwrap().drain(..));
+                for (message, context) in tx.messages().iter().zip(tx.message_contexts()) {
+                    assert_eq!(context.transaction_id, tx.observer_transaction_id());
+                    actual.push(format!(
+                        "KEEP|{}|{}|{}|{}",
+                        context.phase,
+                        message.rule_id,
+                        message.message.as_deref().unwrap_or_default(),
+                        message.logdata.as_deref().unwrap_or_default()
+                    ));
+                }
+                for key in ["count", "last", "walk", "snap"] {
+                    actual.push(format!(
+                        "TXREAD|{key}|{}",
+                        String::from_utf8_lossy(tx.tx_get(key).unwrap().unwrap_or_default())
+                    ));
+                }
+                actual.push("IDENTITY|OWNED".to_owned());
+            }
+            let expected: Vec<_> = native
+                .lines()
+                .filter(|line| {
+                    ["LOAD|", "TX|", "CALL|", "KEEP|", "TXREAD|", "IDENTITY|"]
+                        .iter()
+                        .any(|prefix| line.starts_with(prefix))
+                })
+                .collect();
+            assert_eq!(actual, expected, "{config}");
+        }
+    }
+}
+
+#[test]
+fn combined_args_append_empty_update_is_rejected() {
+    assert!(Engine.load("SecRuleEngine On\nSecRule ARGS:/^birch_/ \"@rx bronze\" \"id:879201,phase:1,pass,msg:'Birch'\"\nSecRuleUpdateTargetByMsg Birch\n").is_err());
+}
+
+#[test]
+fn combined_args_append_native_parity() {
+    compare_matrix(false);
+}
+
+#[test]
+fn combined_args_append_plural_and_effect_order() {
+    compare_matrix(true);
+}

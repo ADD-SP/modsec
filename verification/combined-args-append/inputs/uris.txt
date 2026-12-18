@@ -1,0 +1,8 @@
+/f?birch_a=bronze
+/f?birch_a=bronze&birch_b=nickel
+/f?birch_b=nickel&birch_a=bronze
+/f?other=skip&birch_a=bronze&birch_b=nickel
+/f?birch_a=skip
+/f
+/f?birch_%61=bronze
+/f?birch_a=bronze&basket=nickel
