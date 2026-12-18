@@ -281,6 +281,7 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
     instance = lines[3].split("\t")
     if instance[1] != "0" or instance[2] != "return=" + load[1]:
         raise ValueError("native load instance disagrees with load result")
+    load_instance_id = "native-load-0"
     stages: dict[int, dict[str, Any]] = {}
     transactions: dict[int, str] = {}
     transaction_load_instances: dict[int, str] = {}
@@ -294,7 +295,7 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
                 for value in (f[4], f[5], f[6]):
                     if len(value) % 2 or any(c not in "0123456789abcdef" for c in value): raise ValueError()
                 transactions[n] = txid
-                transaction_load_instances[n] = f[2]
+                transaction_load_instances[n] = load_instance_id if f[2] == "0" else ""
                 stages[n] = {"messages": [], "snapshots": {}, "logging": False}
                 returns[n] = {}
             elif f[0] == "ENGINE_STATE" and len(f) == 3:
@@ -336,14 +337,17 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
     for n, stage in stages.items():
         messages=[m for m in stage["messages"] if m["message_phase"] == "LOGGING"]
         if [m["position"] for m in messages] != list(range(len(messages))): raise ValueError("native retained message positions are incomplete")
-        output.append({**_identity(source,n,"native"),"logging_completed":True,"native_stage_boundary":True,"stored_channel_observed":True,"actual_ordered_ids":[m["rule_id"] for m in messages],"stored_messages":messages,"status":"complete",
+        association = {"load_instance": transaction_load_instances[n],
+                       "profile_identity": {"kind": "inline_rules", "input_hex": input_fields[2]},
+                       "startup_observations": [["ENGINE_STATE", str(stage["engine_state"])]]}
+        output.append({**_identity(source,n,"native"),"logging_completed":True,"native_stage_boundary":True,"stored_channel_observed":True,"actual_ordered_ids":[m["rule_id"] for m in messages],"status":"complete",
                        "observed_return_codes": returns[n], "engine_state": stages[n]["engine_state"],
                        "producer_transaction_id": transactions[n],
                        "producer_load_instance": transaction_load_instances[n],
                        # Preserve the exact bytes consumed by this producer's
                        # load; this is evidence, not an inventory identity.
                        "producer_load_input_hex": input_fields[2],
-                       "producer_load_return": load[1]})
+                       "producer_load_return": load[1], "transaction_association": association})
     return output
 
 
