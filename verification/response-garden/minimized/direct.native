@@ -1,0 +1,4 @@
+LOAD
+T|0
+D|direct-3|RESPONSE_HEADERS:X-Garden:pear
+R|direct-3|RESPONSE_HEADERS:X-Garden:pear

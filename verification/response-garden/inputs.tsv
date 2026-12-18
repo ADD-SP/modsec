@@ -1,0 +1,10 @@
+X-Garden:pear	X-Plant:mint
+x-garden:pear	X-Plant:mint
+X-Garden:pear	X-Plant:mint	X-Garden:plum
+X-Garden:plum	X-Plant:mint	X-Garden:pear
+X-Garden:pear	x-garden:plum	X-Plant:mint
+x-garden:plum	X-Garden:pear	X-Plant:mint
+X-Garden:
+X-Plant:mint
+
+X-Garden:pear	X-Plant:mint
