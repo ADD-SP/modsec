@@ -44,8 +44,8 @@ issue is filed for the already-fixed literal case.
 
 Diagnostic candidate 3ea245405e41a38d6f87e724e2e5b93f545b2b52 plus temporary
 adapter agrees on 53 matrix transactions, seven reductions and one minimal
-T2689 check (61 paired transactions). Exact-head evidence will supersede this
-qualified result after repaired main integration. `after/` stores raw native
+T2689 check (61 paired transactions). Exact-head evidence below supersedes this qualified candidate result after
+repaired main integration. `after/` stores raw native
 and Rust results; source clients are retained. Native pkg-config/runtime report
 3.0.17; Appendix A archive SHA-256 matches. No instrumentation; installed
 /usr/local native implementation is unmodified. `provenance.txt` is the shared
@@ -76,12 +76,33 @@ is directed verification, not random-validation credit. Permanent tests compare
 all corresponding callback/retained/TX rows, phase results and owning identity;
 no regex explanation equivalence is asserted.
 
-## Checks (separate scopes; provisional diagnostics)
+## Checks (separate scopes)
 
 - Build: baseline external-client `cargo build --manifest-path /tmp/t2698/Cargo.toml --locked --offline` FAILED, unrelated MultipartParse E0308; preserved log.
 - Targeted tests: candidate plus temporary adapter, `cargo test -p modsec --test ordinary_macro_setvars query_pattern_source_order --locked`: PASS, exactly 3 tests.
 - Scoped regressions: candidate plus adapter, `cargo test -p modsec --test ordinary_macro_setvars --test message_logging --test target_update --test request_fields --test phase1 --locked`: PASS, 789 tests (116/274/114/171/114). An initial invocation named nonexistent `arguments` target and ran zero tests; corrected above. No workspace run claimed.
-- Clean locked build, exact-head tests, Clippy, formatting: final results pending repaired-main integration; provisional runs do not clear these gates.
+### Final exact-source validation
+
+Repaired main `3e669376db4b040c38b95ff487cce227ea5f2b3b` (#1304) was
+merged into candidate `b9f02e485755443bbf44dc8e8a5a8f248f487fbc`.
+No temporary adapter is present. Job `job-0000000000004751` used a fresh
+checkout of that revision with inherited Cargo settings. Raw logs, native and
+Rust observations and revision are archived as artifact
+`91700f44-b621-4d6b-b611-9a88a0841a72` (T2699-exact-head-final-gates.tgz).
+
+Each command below exited 0, independently recorded:
+- Targeted: `cargo test -p modsec --test ordinary_macro_setvars query_pattern_source_order --locked`: 3 passed.
+- Regression: `cargo test -p modsec --test ordinary_macro_setvars --test message_logging --test target_update --test request_fields --test phase1 --locked`: 789 passed.
+- Library: `cargo test -p modsec --lib --locked`: 321 passed.
+- Locked build: `cargo build --workspace --locked`: passed in the fresh job checkout (shared build cache retained; not an uncached build).
+- Clippy: `cargo clippy --workspace --all-targets --locked -- -D warnings`: passed.
+- Formatting: `cargo +nightly fmt --all -- --check`: passed.
+- Native and standalone Rust builds and the reproduction command above:
+  all 61 directed transactions agree (16 none, 16 literal, 16 pattern,
+  3 recorded, 2 residual, 7 minimal, 1 minimal-T2689). Native pkg-config
+  version 3.0.17 and Appendix A source archive hash rechecked.
+No workspace test suite run or independent clearance is claimed. The final
+documentation-only evidence commit does not change tested Rust sources.
 
 ## Project-owned unsafe/FFI inventory
 
