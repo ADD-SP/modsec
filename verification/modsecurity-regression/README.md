@@ -2,6 +2,10 @@
 
 ## English
 
+A working opt-in public Engine executor now consumes these staged records; see
+[EXECUTION.md](EXECUTION.md) for reproduction, real assertion outcomes and holds.
+The staging-only statements below describe `adapt.py`, not that executor.
+
 `adapt.py` is the first, intentionally staged part of the §5.2 adapter. It extracts
 all case inputs and upstream `expected` assertions from unmodified upstream
 regression JSON files into JSON Lines records. It computes a source-file SHA-256
@@ -60,9 +64,9 @@ names and name/value bytes survive; duplicate keys elsewhere and non-string
 header members fail explicitly. Synthetic tests do not load or execute any
 fixture or policy. Successful parse/projection means only `supported`;
 `expected` remains unevaluated and `actual.status=not_run` plus
-`assertion=not_run` distinguish the lack of engine observations. The staging
-adapter is still not connected to the Rust replay protocol or public Engine;
-it makes no engine acceptance or compatibility claim.
+`assertion=not_run` distinguish the lack of engine observations. The staging adapter itself does not invoke the Rust replay protocol or public
+Engine; `execute.py` provides that separate connection. Staging alone makes
+no engine acceptance or compatibility claim.
 
 Source inspection used `/opt/modsecurity-v3.0.17.tar.gz` with SHA-256
 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50` (the
@@ -71,6 +75,9 @@ files followed by source-only `grep`/`sed`. No upstream case files were
 opened.
 
 ## 中文
+
+现已有可选的公开 Engine 执行器消费这些记录；复现、真实断言结果及 held 范围
+见 [EXECUTION.md](EXECUTION.md)。以下仅暂存说明针对 `adapt.py`，不针对执行器。
 
 `adapt.py` 是 §5.2 适配器的第一阶段。它从未经修改的上游回归 JSON 文件提取
 每个用例的输入和原始 `expected` 断言，输出 JSON Lines 记录，并计算源文件
@@ -117,8 +124,8 @@ python3 -m unittest discover -s verification/modsecurity-regression -p 'test_*.p
 `[名称, 值]` 对。重复名称及名称/值字节均保留；其他位置的重复键和非字符串请求头
 成员会明确拒绝。合成测试不加载或执行任何夹具或策略。解析/投影成功只表示
 `supported`；`expected` 不求值，`actual.status=not_run` 和 `assertion=not_run`
-明确表示没有引擎观测。该 staging 适配器仍未连接 Rust replay 协议或公开 Engine，
-不声称引擎接受或行为兼容。
+明确表示没有引擎观测。该 staging 适配器自身不调用 Rust replay 协议或公开 Engine；独立的
+`execute.py` 提供连接。仅暂存仍不声称引擎接受或行为兼容。
 
 源码检查使用 `/opt/modsecurity-v3.0.17.tar.gz`，SHA-256 为
 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`
