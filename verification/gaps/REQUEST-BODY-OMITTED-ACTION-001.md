@@ -1,7 +1,7 @@
 # REQUEST-BODY-OMITTED-ACTION-001
 
 - Category: semantic difference.
-- Status: partial correction; independent verification and append integration open.
+- Status: partial correction; independent verification open.
 - Found on: 44ccd12406e7d321eedbd58e27714ca4a108b81d.
 - Original/minimized input: SecRuleEngine On; SecRequestBodyLimit 4;
   SecRequestBodyNoFilesLimit 64; omitted SecRequestBodyLimitAction; POST
@@ -17,7 +17,10 @@
 - Permanent regression: request_body_contracts::omitted_limit_action, with
   explicit controls, DetectionOnly, exact/empty/zero/no-files limits, invalid
   action and last-declaration behavior.
-- Remaining: #1335 append predicate must explicitly test Reject when integrated;
-  engine Off and transaction-local effective phase modes remain outside this
-  correction and coordinated with Modes T-2803. Scalar projection is #1331.
+- Integration: merged #1335; submit intervention now tests explicit Reject.
+  Permanent submitted-action regression covers all three modes/actions and
+  empty/exact/oversized chunks, append return, retention and optional phase entry.
+- Remaining: complete-body engine Off semantics and processor details are not
+  newly reconciled. Effective ctl mode policy is owned by Modes T-2803; scalar
+  projection was supplied by #1331. No independent closure is claimed.
 - Independent closure: not performed by implementer.

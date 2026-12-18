@@ -92,3 +92,21 @@ minimal original difference directly rather than inferring it from source.
 Existing Off total-retention and explicit append/phase differences remain open;
 this replay does not claim they are resolved. Raw regression output is separately
 retained in `rust-after.raw`.
+
+## Integration after #1335
+
+Merged main cc97d6ab82c8134017e0fa09f2a665bfe899afbe (including #1335,
+#1331 and Modes). The only merge conflict was the shared request-body test
+module list; all modules were preserved. The actual submission predicate used
+!ProcessPartial, which would incorrectly give Unspecified an immediate 403.
+It now requires explicit Reject. No duplicate Reject handling was introduced.
+
+Permanent submitted_omission_preserves_append_and_phase_distinctions regression
+covers three modes × three actions × empty/exact/oversized inert chunks:
+append bool, immediate intervention, retained bytes, no rules before phase,
+optional phase continuation, size-error projection and phase suppression in Off.
+The native matrix already records this identical oversized input and all modes;
+its sources/inputs/expectations are unchanged. Existing native raw results remain
+the reference. Existing explicit Reject regressions remain selected in the full
+request_body_contracts target. Complete-body Off retention, processor-specific
+no-files detail and broad phase/log equivalence are still not newly corrected.

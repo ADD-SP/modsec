@@ -7389,7 +7389,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Submit one complete borrowed request-body chunk, separating append policy
     /// from phase-two evaluation. Unlike [`Self::set_request_body`], this applies
-    /// the ordinary size limit immediately. Reject discards the entire chunk;
+    /// the ordinary size limit immediately. Reject and an omitted action discard
+    /// the entire oversized chunk; only explicit Reject requests intervention.
     /// ProcessPartial retains the bounded prefix. No rules execute here.
     ///
     /// The host must honor `intervention_status`. If it explicitly elects to
@@ -7458,7 +7459,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         });
         Ok(RequestBodySubmission {
             append_succeeded: !exceeds || !partial,
-            intervention_status: (exceeds && !partial && self.mode == RuleEngineMode::On)
+            intervention_status: (exceeds
+                && policy.action == request_body::BodyLimitAction::Reject
+                && self.mode == RuleEngineMode::On)
                 .then_some(403),
             retained_len,
         })
