@@ -181,7 +181,7 @@ impl ConcurrentAuditStore {
             prefix.push(b' ');
         }
         prefix.extend_from_slice(local.as_bytes());
-        prefix.extend_from_slice(&[b' ', b'"']);
+        prefix.extend_from_slice(b" \"");
         field(&mut prefix, metadata.method);
         prefix.push(b' ');
         prefix.extend_from_slice(metadata.uri);
@@ -190,7 +190,7 @@ impl ConcurrentAuditStore {
         prefix
             .extend_from_slice(format!("\" {} {} ", metadata.status, metadata.body_len).as_bytes());
         field(&mut prefix, metadata.referer);
-        prefix.extend_from_slice(&[b' ', b'"']);
+        prefix.extend_from_slice(b" \"");
         field(&mut prefix, metadata.agent);
         prefix.extend_from_slice(b"\" ");
         prefix.extend_from_slice(metadata.id);
@@ -364,10 +364,10 @@ impl Transaction<'_, '_> {
                 encoded,
                 &[crate::transformations::Transformation::Base64Decode],
             );
-            if let std::borrow::Cow::Owned(decoded) = decoded {
-                if let Some(colon) = decoded.iter().position(|b| *b == b':') {
-                    user.extend_from_slice(&decoded[..colon]);
-                }
+            if let std::borrow::Cow::Owned(decoded) = decoded
+                && let Some(colon) = decoded.iter().position(|b| *b == b':')
+            {
+                user.extend_from_slice(&decoded[..colon]);
             }
         }
         // The native index reports the appended response stream length, not
