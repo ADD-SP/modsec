@@ -156,10 +156,15 @@ def main():
     raw = args.source.read_bytes()
     bindings_raw = args.bindings.read_bytes()
     original = ingest(raw, args.source_path)
-    report, records = bind(original, json.loads(bindings_raw, object_pairs_hook=unique), encode)
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / 'source.yaml').write_bytes(raw)
     (args.output / 'bindings.json').write_bytes(bindings_raw)
+    try:
+        report, records = bind(original, json.loads(bindings_raw, object_pairs_hook=unique), encode)
+    except ValueError as error:
+        report = {'adapter': VERSION, 'original': original, 'official_execution': 'held',
+                  'compatibility': 'held', 'local_ready_count': 0, 'reason': str(error)}
+        records = []
     report['bindings_sha256'] = hashlib.sha256(bindings_raw).hexdigest()
     (args.output / 'mapping.json').write_text(json.dumps(report, indent=2) + '\n')
     (args.output / 'records.json').write_text(json.dumps(records, indent=2) + '\n')
