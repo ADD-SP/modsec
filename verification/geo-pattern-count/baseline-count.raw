@@ -1,0 +1,7 @@
+INPUT
+SecRuleEngine On
+SecGeoLookupDb crates/modsec/tests/fixtures/geo-city.mmdb
+SecRule REQUEST_HEADERS:X-Address "@geoLookup" "id:279301,phase:1,pass,setvar:tx.hit=1"
+SecRule &GEO "@streq 7" "id:279302,phase:2,deny,status:409,msg:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.name=%{MATCHED_VAR_NAME},setvar:tx.value=%{MATCHED_VAR}"
+SecRule REQUEST_METHOD "@geoLookup" "id:279303,phase:1,pass"
+LOAD 0
