@@ -1,0 +1,1104 @@
+{
+  "scope": "T2809 additional ordinary original REG execution, no self-closure",
+  "measured_sha": "0a1c81b1e6cbbc8f566abda5b7425314db16345e",
+  "entries": [
+    {
+      "id": "REG-UPDATE-ID-ARGS-NAMES-EXCLUSION-001",
+      "category": "under_investigation",
+      "status": "open",
+      "discovered_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+      "case_ids": [
+        "config-update-target-by-id.json#4"
+      ],
+      "observed_cause": "Original ARGS regex exclusion update suppresses the ARGS_NAMES match in pristine native (200); Rust still denies (403). Distinct from runtime ctl target removal; exact selector-family root not adjudicated.",
+      "minimized_case": 2,
+      "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+      "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null,
+      "related_gaps": []
+    },
+    {
+      "id": "REG-UPDATE-ACTION-ALLOW-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+      "case_ids": [
+        "config-update-action-by-id.json#1",
+        "config-update-action-by-id.json#5"
+      ],
+      "observed_cause": "Native accepts allow update; Rust compile.rs RuleUpdateActionById dispatch rejects it as unsupported.",
+      "minimized_case": 3,
+      "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+      "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null,
+      "related_gaps": []
+    },
+    {
+      "id": "REG-UPDATE-ACTION-PASS-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+      "case_ids": [
+        "config-update-action-by-id.json#3",
+        "config-update-action-by-id.json#4"
+      ],
+      "observed_cause": "Native accepts pass update; Rust compile.rs RuleUpdateActionById dispatch rejects it as unsupported.",
+      "minimized_case": 4,
+      "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+      "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null,
+      "related_gaps": []
+    },
+    {
+      "id": "REG-UPDATE-ACTION-REDIRECT-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+      "case_ids": [
+        "config-update-action-by-id.json#6"
+      ],
+      "observed_cause": "Native accepts redirect update; Rust RuleUpdateActionById dispatch rejects it, distinct from the ordinary redirect operand restriction.",
+      "minimized_case": 5,
+      "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+      "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null,
+      "related_gaps": []
+    },
+    {
+      "id": "REG-ABSOLUTE-REDIRECT-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+      "case_ids": [
+        "actions.json#2",
+        "actions.json#3"
+      ],
+      "observed_cause": "Native accepts an absolute URL as host-only redirect data; Rust rejects requiring a literal relative path. No URL is fetched.",
+      "minimized_case": 6,
+      "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+      "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null,
+      "related_gaps": [
+        "REDIRECT-HOST-001"
+      ]
+    },
+    {
+      "id": "REG-DROP-LOAD-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+      "case_ids": [
+        "action-disruptive.json#6"
+      ],
+      "observed_cause": "Native accepts drop; Rust rejects unsupported action drop.",
+      "minimized_case": 7,
+      "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+      "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null,
+      "related_gaps": []
+    },
+    {
+      "id": "REG-UPDATE-MSG-EXCLUDE-ARGS-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+      "case_ids": [
+        "config-update-target-by-msg.json#1"
+      ],
+      "observed_cause": "Native accepts exclusion of the whole ARGS collection by message; Rust update-by-message supports only a bounded positive named target shape.",
+      "minimized_case": 8,
+      "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+      "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null,
+      "related_gaps": []
+    },
+    {
+      "id": "REG-UPDATE-TAG-EXCLUDE-ARGS-001",
+      "category": "functionality_missing",
+      "status": "open",
+      "discovered_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+      "case_ids": [
+        "config-update-target-by-tag.json#1",
+        "config-update-target-by-tag.json#4",
+        "config-update-target-by-tag.json#7"
+      ],
+      "observed_cause": "Native accepts these tag-based exclusions; Rust reports invalid update-by-tag syntax. Whole-collection minimization retained; named and pattern subshapes remain individually traceable rather than presumed fixed.",
+      "minimized_case": 9,
+      "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+      "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null,
+      "related_gaps": []
+    }
+  ],
+  "residual_index": "verification/modsecurity-regression/evidence/T2809/residuals.json",
+  "observed_differences": [
+    {
+      "case_id": "action-block.json#1",
+      "source_sha256": "028756d6be46f5d3d3ae823caeb24b9611fd1751ec3c97f5757e58cad174719e",
+      "comparison": {
+        "load_acceptance": "same",
+        "coverage": "load_only"
+      },
+      "native_kind": "load_rejection",
+      "rust_kind": "load_rejection",
+      "native_http_code": null,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: missing disruptive action (block alone is not disruptive) at byte 0",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_engine.json#1",
+      "source_sha256": "3fc3657bd495b16931831941fe5b8798333711a39a600154db2160da20fe4a42",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 4: invalid ctl ruleEngine value",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_engine.json#2",
+      "source_sha256": "3fc3657bd495b16931831941fe5b8798333711a39a600154db2160da20fe4a42",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 4: invalid ctl ruleEngine value",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_engine.json#3",
+      "source_sha256": "3fc3657bd495b16931831941fe5b8798333711a39a600154db2160da20fe4a42",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 302,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid ctl ruleEngine value",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_engine.json#4",
+      "source_sha256": "3fc3657bd495b16931831941fe5b8798333711a39a600154db2160da20fe4a42",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 302,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid ctl ruleEngine value",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_engine.json#5",
+      "source_sha256": "3fc3657bd495b16931831941fe5b8798333711a39a600154db2160da20fe4a42",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid ctl ruleEngine value",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_engine.json#6",
+      "source_sha256": "3fc3657bd495b16931831941fe5b8798333711a39a600154db2160da20fe4a42",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid ctl ruleEngine value",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_engine.json#7",
+      "source_sha256": "3fc3657bd495b16931831941fe5b8798333711a39a600154db2160da20fe4a42",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid ctl ruleEngine value",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#1",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported or malformed ctl action",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#2",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 2: unsupported or malformed ctl action",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#3",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 2: unsupported or malformed ctl action",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#4",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported or malformed ctl action",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#5",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported or malformed ctl action",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_tag.json#1",
+      "source_sha256": "43166a3b377ffce82769d86e2f25578272946261ed093882f9b55175c657e925",
+      "comparison": {
+        "load_acceptance": "same",
+        "phase_interventions": "different",
+        "http_status": "different",
+        "ordinary_retained_message_phase_ids_and_payloads": "same",
+        "ordinary_message_mapping": "public_ordinary_retained_projection",
+        "native_phase_returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+        "coverage": "partial",
+        "uncompared": [
+          "complete debug/error/audit semantics",
+          "captures and collections not exposed to later rules or host",
+          "severity/version/revision metadata and disruptive message records",
+          "connection/URI separate return values"
+        ]
+      },
+      "native_kind": "execution",
+      "rust_kind": "rejection",
+      "native_http_code": 200,
+      "rust_http_code": 403,
+      "rust_load_diagnostic": null,
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-disruptive.json#6",
+      "source_sha256": "77b80d761c8819987cf8887229bcf365f5d639ab709fa4497cc1b77648e6f46a",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 403,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported action `drop`",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-id.json#1",
+      "source_sha256": "d0489101089f92c24d9dedb45fec4aba309ca95a1f5fa8c6f0d494c9f9bed8eb",
+      "comparison": {
+        "load_acceptance": "same",
+        "coverage": "load_only"
+      },
+      "native_kind": "load_rejection",
+      "rust_kind": "load_rejection",
+      "native_http_code": null,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid id",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-id.json#2",
+      "source_sha256": "d0489101089f92c24d9dedb45fec4aba309ca95a1f5fa8c6f0d494c9f9bed8eb",
+      "comparison": {
+        "load_acceptance": "same",
+        "coverage": "load_only"
+      },
+      "native_kind": "load_rejection",
+      "rust_kind": "load_rejection",
+      "native_http_code": null,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid id",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-id.json#5",
+      "source_sha256": "d0489101089f92c24d9dedb45fec4aba309ca95a1f5fa8c6f0d494c9f9bed8eb",
+      "comparison": {
+        "load_acceptance": "same",
+        "coverage": "load_only"
+      },
+      "native_kind": "load_rejection",
+      "rust_kind": "load_rejection",
+      "native_http_code": null,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid action list at byte 25 for action `id`",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-id.json#6",
+      "source_sha256": "d0489101089f92c24d9dedb45fec4aba309ca95a1f5fa8c6f0d494c9f9bed8eb",
+      "comparison": {
+        "load_acceptance": "same",
+        "coverage": "load_only"
+      },
+      "native_kind": "load_rejection",
+      "rust_kind": "load_rejection",
+      "native_http_code": null,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid action list at byte 4 for action `id`",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-msg.json#1",
+      "source_sha256": "6455b5d7499f4c02de6e363deae3c240a9fc1fe9c1b152b0d62470966babfaa0",
+      "comparison": {
+        "load_acceptance": "same",
+        "phase_interventions": "same",
+        "http_status": "same",
+        "ordinary_retained_message_phase_ids_and_payloads": "different",
+        "ordinary_message_mapping": "public_ordinary_retained_projection",
+        "native_phase_returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+        "coverage": "partial",
+        "uncompared": [
+          "complete debug/error/audit semantics",
+          "captures and collections not exposed to later rules or host",
+          "severity/version/revision metadata and disruptive message records",
+          "connection/URI separate return values"
+        ]
+      },
+      "native_kind": "execution",
+      "rust_kind": "acceptance",
+      "native_http_code": 200,
+      "rust_http_code": 200,
+      "rust_load_diagnostic": null,
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-msg.json#2",
+      "source_sha256": "6455b5d7499f4c02de6e363deae3c240a9fc1fe9c1b152b0d62470966babfaa0",
+      "comparison": {
+        "load_acceptance": "same",
+        "phase_interventions": "same",
+        "http_status": "same",
+        "ordinary_retained_message_phase_ids_and_payloads": "different",
+        "ordinary_message_mapping": "public_ordinary_retained_projection",
+        "native_phase_returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+        "coverage": "partial",
+        "uncompared": [
+          "complete debug/error/audit semantics",
+          "captures and collections not exposed to later rules or host",
+          "severity/version/revision metadata and disruptive message records",
+          "connection/URI separate return values"
+        ]
+      },
+      "native_kind": "execution",
+      "rust_kind": "acceptance",
+      "native_http_code": 200,
+      "rust_http_code": 200,
+      "rust_load_diagnostic": null,
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-tag.json#2",
+      "source_sha256": "84cad0cf732ba58f5935857f0e056c17f7f6f6ef6f271323542327dd10bffd8a",
+      "comparison": {
+        "load_acceptance": "same",
+        "phase_interventions": "same",
+        "http_status": "same",
+        "ordinary_retained_message_phase_ids_and_payloads": "different",
+        "ordinary_message_mapping": "public_ordinary_retained_projection",
+        "native_phase_returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+        "coverage": "partial",
+        "uncompared": [
+          "complete debug/error/audit semantics",
+          "captures and collections not exposed to later rules or host",
+          "severity/version/revision metadata and disruptive message records",
+          "connection/URI separate return values"
+        ]
+      },
+      "native_kind": "execution",
+      "rust_kind": "acceptance",
+      "native_http_code": 200,
+      "rust_http_code": 200,
+      "rust_load_diagnostic": null,
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "actions.json#2",
+      "source_sha256": "9d260c9e37b467810253ab5669b6d5b2c75ded05e27c1f324414722bb9e5a5b8",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 302,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: redirect requires a literal relative path",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "actions.json#3",
+      "source_sha256": "9d260c9e37b467810253ab5669b6d5b2c75ded05e27c1f324414722bb9e5a5b8",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 306,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: redirect requires a literal relative path",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-tx.json#6",
+      "source_sha256": "d45d7300cf4069cf3714e02d059399156a227ce590833e9e237f3444b5f5c58a",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 5: unsupported action `multimatch`",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-secdefaultaction.json#2",
+      "source_sha256": "68c100da149e3c7b39e84cac265a5095b9f02bafab314838957f1633b87ada69",
+      "comparison": {
+        "load_acceptance": "same",
+        "phase_interventions": "same",
+        "http_status": "same",
+        "ordinary_retained_message_phase_ids_and_payloads": "different",
+        "ordinary_message_mapping": "public_ordinary_retained_projection",
+        "native_phase_returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+        "coverage": "partial",
+        "uncompared": [
+          "complete debug/error/audit semantics",
+          "captures and collections not exposed to later rules or host",
+          "severity/version/revision metadata and disruptive message records",
+          "connection/URI separate return values"
+        ]
+      },
+      "native_kind": "execution",
+      "rust_kind": "acceptance",
+      "native_http_code": 200,
+      "rust_http_code": 200,
+      "rust_load_diagnostic": null,
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-secdefaultaction.json#3",
+      "source_sha256": "68c100da149e3c7b39e84cac265a5095b9f02bafab314838957f1633b87ada69",
+      "comparison": {
+        "load_acceptance": "same",
+        "coverage": "load_only"
+      },
+      "native_kind": "load_rejection",
+      "rust_kind": "load_rejection",
+      "native_http_code": null,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: `t:none` is not valid in SecDefaultAction at byte 8",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-secdefaultaction.json#4",
+      "source_sha256": "68c100da149e3c7b39e84cac265a5095b9f02bafab314838957f1633b87ada69",
+      "comparison": {
+        "load_acceptance": "same",
+        "phase_interventions": "same",
+        "http_status": "same",
+        "ordinary_retained_message_phase_ids_and_payloads": "different",
+        "ordinary_message_mapping": "public_ordinary_retained_projection",
+        "native_phase_returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+        "coverage": "partial",
+        "uncompared": [
+          "complete debug/error/audit semantics",
+          "captures and collections not exposed to later rules or host",
+          "severity/version/revision metadata and disruptive message records",
+          "connection/URI separate return values"
+        ]
+      },
+      "native_kind": "execution",
+      "rust_kind": "acceptance",
+      "native_http_code": 200,
+      "rust_http_code": 200,
+      "rust_load_diagnostic": null,
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-secdefaultaction.json#5",
+      "source_sha256": "68c100da149e3c7b39e84cac265a5095b9f02bafab314838957f1633b87ada69",
+      "comparison": {
+        "load_acceptance": "same",
+        "coverage": "load_only"
+      },
+      "native_kind": "load_rejection",
+      "rust_kind": "load_rejection",
+      "native_http_code": null,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported default action at byte 8",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-secdefaultaction.json#6",
+      "source_sha256": "68c100da149e3c7b39e84cac265a5095b9f02bafab314838957f1633b87ada69",
+      "comparison": {
+        "load_acceptance": "same",
+        "coverage": "load_only"
+      },
+      "native_kind": "load_rejection",
+      "rust_kind": "load_rejection",
+      "native_http_code": null,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 4: SecDefaultAction can only be placed once per phase",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-secdefaultaction.json#7",
+      "source_sha256": "68c100da149e3c7b39e84cac265a5095b9f02bafab314838957f1633b87ada69",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 302,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported default action at byte 32",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-action-by-id.json#1",
+      "source_sha256": "9f2290443b2333a7e3777d1dcfbc6a621f682ef735d26be82d6b210ce06695ee",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported rule-update action `allow`",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-action-by-id.json#3",
+      "source_sha256": "9f2290443b2333a7e3777d1dcfbc6a621f682ef735d26be82d6b210ce06695ee",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported rule-update action `pass`",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-action-by-id.json#4",
+      "source_sha256": "9f2290443b2333a7e3777d1dcfbc6a621f682ef735d26be82d6b210ce06695ee",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported rule-update action `pass`",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-action-by-id.json#5",
+      "source_sha256": "9f2290443b2333a7e3777d1dcfbc6a621f682ef735d26be82d6b210ce06695ee",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported rule-update action `allow`",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-action-by-id.json#6",
+      "source_sha256": "9f2290443b2333a7e3777d1dcfbc6a621f682ef735d26be82d6b210ce06695ee",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 302,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported rule-update action `redirect`",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-target-by-id.json#4",
+      "source_sha256": "d1c111bc1122cb15b70ea6da5ae8e1b92ed57fe7b5bfeafdb9a051db0d061f55",
+      "comparison": {
+        "load_acceptance": "same",
+        "phase_interventions": "different",
+        "http_status": "different",
+        "ordinary_retained_message_phase_ids_and_payloads": "different",
+        "ordinary_message_mapping": "public_ordinary_retained_projection",
+        "native_phase_returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+        "coverage": "partial",
+        "uncompared": [
+          "complete debug/error/audit semantics",
+          "captures and collections not exposed to later rules or host",
+          "severity/version/revision metadata and disruptive message records",
+          "connection/URI separate return values"
+        ]
+      },
+      "native_kind": "execution",
+      "rust_kind": "rejection",
+      "native_http_code": 200,
+      "rust_http_code": 403,
+      "rust_load_diagnostic": null,
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-target-by-msg.json#1",
+      "source_sha256": "1c39c699ddc6e15578dce3213f5204ca4cbddddec989cfc952a716df1029ebf4",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: only one positive named argument, REQUEST_HEADERS, RESOURCE or literal TX selector is supported for SecRuleUpdateTargetByMsg",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-target-by-tag.json#1",
+      "source_sha256": "51e4f702010c02510f76f4bcc738088129b8e8e6511bbc080b82f9b242ff5148",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid SecRuleUpdateTargetByTag syntax",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-target-by-tag.json#4",
+      "source_sha256": "51e4f702010c02510f76f4bcc738088129b8e8e6511bbc080b82f9b242ff5148",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid SecRuleUpdateTargetByTag syntax",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-target-by-tag.json#7",
+      "source_sha256": "51e4f702010c02510f76f4bcc738088129b8e8e6511bbc080b82f9b242ff5148",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: invalid SecRuleUpdateTargetByTag syntax",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#23",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#24",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#30",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "secruleengine.json#3",
+      "source_sha256": "88955d5fe76ac74a72f098a6e486e7cabfa23d46bd4e06b89699b6d908ada1e0",
+      "comparison": {
+        "load_acceptance": "same",
+        "phase_interventions": "same",
+        "http_status": "same",
+        "ordinary_retained_message_phase_ids_and_payloads": "different",
+        "ordinary_message_mapping": "public_ordinary_retained_projection",
+        "native_phase_returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rust_phase_returns": "typed Outcome; no native integer equivalence assumed",
+        "coverage": "partial",
+        "uncompared": [
+          "complete debug/error/audit semantics",
+          "captures and collections not exposed to later rules or host",
+          "severity/version/revision metadata and disruptive message records",
+          "connection/URI separate return values"
+        ]
+      },
+      "native_kind": "execution",
+      "rust_kind": "acceptance",
+      "native_http_code": 200,
+      "rust_http_code": 200,
+      "rust_load_diagnostic": null,
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-AUTH_TYPE.json#1",
+      "source_sha256": "829354ac7ef96b6ae955ecca8676d404226871458a8242cef6dfc70424e03f04",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-AUTH_TYPE.json#2",
+      "source_sha256": "829354ac7ef96b6ae955ecca8676d404226871458a8242cef6dfc70424e03f04",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-OUTBOUND_DATA_ERROR.json#1",
+      "source_sha256": "b46ab936bf3295eddc8f48d9d59450ca40e0d7b0e09ef240e2c033a9c1efe43c",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 4: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REMOTE_USER.json#1",
+      "source_sha256": "e711df0a69175e239a34a0806c5592ea99ec538c9709610c2f310bae7a0ffa63",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-URLENCODED_ERROR.json#1",
+      "source_sha256": "3b0b591f5e537c10f60a6264f2b0db60277c93c35a3fdc78b31ac92dde879890",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-URLENCODED_ERROR.json#2",
+      "source_sha256": "3b0b591f5e537c10f60a6264f2b0db60277c93c35a3fdc78b31ac92dde879890",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-URLENCODED_ERROR.json#3",
+      "source_sha256": "3b0b591f5e537c10f60a6264f2b0db60277c93c35a3fdc78b31ac92dde879890",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-URLENCODED_ERROR.json#4",
+      "source_sha256": "3b0b591f5e537c10f60a6264f2b0db60277c93c35a3fdc78b31ac92dde879890",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-URLENCODED_ERROR.json#5",
+      "source_sha256": "3b0b591f5e537c10f60a6264f2b0db60277c93c35a3fdc78b31ac92dde879890",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-URLENCODED_ERROR.json#6",
+      "source_sha256": "3b0b591f5e537c10f60a6264f2b0db60277c93c35a3fdc78b31ac92dde879890",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-URLENCODED_ERROR.json#7",
+      "source_sha256": "3b0b591f5e537c10f60a6264f2b0db60277c93c35a3fdc78b31ac92dde879890",
+      "comparison": {
+        "load_acceptance": "different",
+        "coverage": "load_only"
+      },
+      "native_kind": "execution",
+      "rust_kind": "load_rejection",
+      "native_http_code": 200,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 3: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-WEBSERVER_ERROR_LOG.json#1",
+      "source_sha256": "55b88f1854b13b693461c45562ebca422ebae3c8e81b8933aa8c52528754ef9c",
+      "comparison": {
+        "load_acceptance": "same",
+        "coverage": "load_only"
+      },
+      "native_kind": "load_rejection",
+      "rust_kind": "load_rejection",
+      "native_http_code": null,
+      "rust_http_code": null,
+      "rust_load_diagnostic": "line 2: unsupported variable",
+      "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    }
+  ],
+  "discovery_evidence_artifact": "8c740ff3-1d66-4dc9-9b64-f9eb79fbd90c",
+  "final_evidence_artifact": "65e7f8bd-c9ef-4867-b8b5-df3399bd39aa"
+}

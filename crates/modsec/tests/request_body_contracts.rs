@@ -42,3 +42,6 @@ mod form_error_state;
 mod native_composition;
 #[path = "request_body_contracts/reject_submission.rs"]
 mod reject_submission;
+
+#[path = "request_body_contracts/host_attachment.rs"]
+mod host_attachment;

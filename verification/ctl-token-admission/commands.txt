@@ -1,0 +1,28 @@
+# Run from repository root. Offline only; no official source/input edits.
+# Baseline public adapter was built before production edits at
+# 805fc99e3aa21e535d4261e0041a30a066767040. Fixed production:
+# 702f123602682ac2acfd206c50f8f1c4950405ef.
+sha256sum /opt/modsecurity-v3.0.17.tar.gz
+pkg-config --modversion modsecurity
+pkg-config --cflags --libs modsecurity
+c++ -std=c++17 verification/ctl-token-admission/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/ctl-native
+cp verification/ctl-token-admission/public.rs crates/modsec/examples/ctl_token_probe.rs
+cargo build -p modsec --example ctl_token_probe --locked
+mkdir -p /tmp/ctl-token-rerun
+for f in verification/ctl-token-admission/cases/*.conf; do
+    /tmp/ctl-native "$f" > "/tmp/ctl-token-rerun/$(basename "$f").native" 2> "/tmp/ctl-token-rerun/$(basename "$f").native.stderr"
+    target/debug/examples/ctl_token_probe "$f" > "/tmp/ctl-token-rerun/$(basename "$f").rust" 2> "/tmp/ctl-token-rerun/$(basename "$f").rust.stderr"
+done
+rm crates/modsec/examples/ctl_token_probe.rs
+# Compare acceptance plus three methods' Continue/no-intervention and message IDs;
+# do not compare diagnostic text, nondeterministic native transaction IDs, or
+# the numeric phase return value to the Rust Outcome representation.
+cargo test -p modsec --test phase1 ctl_token_admission --locked
+cargo test -p modsec --lib --test phase1 --locked
+cargo run -p modsec --example three_transactions --locked
+cargo +nightly fmt --all -- --check
+cargo clippy -p modsec --all-targets --locked -- -D warnings
+cargo llvm-cov -p modsec --lib --test phase1 --locked --summary-only
+# Separate clean=true scratch container: exact compile.rs patch applied to
+# baseline 805fc99e3aa21e535d4261e0041a30a066767040, then:
+cargo build -p modsec --locked
