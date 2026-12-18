@@ -70,3 +70,4 @@ engine behavior from verification-adapter faults.
 - [ORDINARY-MULTIMATCH-MESSAGES-001](ORDINARY-MULTIMATCH-MESSAGES-001.json) — ordinary successful-round message multiplicity/context correction; pending independent recheck, original action spelling and unchanged-round suppression remain separate #1358 scope.
 
 - [T-2999 independent recheck](T-2999-independent-recheck.md) — fixed-main bounded pass: library unit target passes; requested paired fixture/public API rechecks remain pending and no record was closed.
+- [TX-REGEX-MULTIMEMBER-CAPTURE-001](TX-REGEX-MULTIMEMBER-CAPTURE-001.md) — ordinary positive regex-selected TX capture publishes the final matching member; paired v3.0.17 observations, permanent regression, baseline failure, and bounded scope recorded.
