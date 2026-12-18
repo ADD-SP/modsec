@@ -30,6 +30,8 @@ pub struct SecRule<'a> {
 pub struct SecAction<'a> {
     /// Quoted action-list spelling, including its quote delimiters.
     pub actions: &'a str,
+    /// Exact source extent of the quoted action field in the logical statement.
+    pub actions_span: Range<usize>,
     /// Byte range of the statement in the logical line.
     pub span: Range<usize>,
 }
@@ -568,6 +570,7 @@ pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
     })?;
     Ok(SecAction {
         actions: &source[start..end],
+        actions_span: start..end,
         span: 0..source.len(),
     })
 }

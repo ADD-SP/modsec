@@ -1906,36 +1906,38 @@ fn severity_textual_and_numeric_operands_are_retained_and_validated() {
 
 #[test]
 fn accuracy_maturity_are_numeric_rule_message_metadata() {
-    let rules = Engine.load(concat!(
+    // Keep the original combined input: the first bare numeric operand owns
+    // later physical source and its next apostrophe makes the document invalid.
+    let source = concat!(
         "SecRuleEngine On\n",
         "SecAction \"id:881,phase:1,pass,msg:'green apple',tag:'fruit:green',severity:4,accuracy:0,maturity:255\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:882,phase:1,pass,msg:'red apple',accuracy:-1,maturity:2147483647\"\n",
-    )).unwrap();
-    let mut tx = rules.transaction(Request::new("POST"));
-    tx.process_request_headers().unwrap();
-    assert_eq!(tx.messages().len(), 2);
-    assert_eq!(
-        (
-            tx.messages()[0].rule_id,
-            tx.messages()[0].accuracy,
-            tx.messages()[0].maturity
-        ),
-        (881, Some(0), Some(0))
     );
-    assert_eq!(tx.messages()[0].tags, ["fruit:green"]);
-    assert_eq!(tx.messages()[0].severity, Some(Severity::Numeric(4)));
-    assert_eq!(
-        (
-            tx.messages()[1].rule_id,
-            tx.messages()[1].accuracy,
-            tx.messages()[1].maturity
-        ),
-        (882, Some(-1), Some(0))
-    );
-    let mut other = rules.transaction(Request::new("GET"));
-    other.process_request_headers().unwrap();
-    assert_eq!(other.messages().len(), 1);
-    assert_eq!(other.messages()[0].rule_id, 881);
+    assert!(Engine.load(source).is_err());
+    // Numeric projection is still checked on each original declaration, without
+    // a subsequent declaration becoming part of its physical numeric token.
+    for (declaration, (id, accuracy)) in source.lines().skip(1).zip([(881, 0), (882, -1)]) {
+        let rules = Engine
+            .load(&format!("SecRuleEngine On\n{declaration}\n"))
+            .unwrap();
+        for method in ["POST", "GET", "POST"] {
+            let mut tx = rules.transaction(Request::new(method));
+            tx.process_request_headers().unwrap();
+            let matched = id == 881 || method == "POST";
+            assert_eq!(tx.messages().len(), usize::from(matched));
+            if matched {
+                let message = &tx.messages()[0];
+                assert_eq!(
+                    (message.rule_id, message.accuracy, message.maturity),
+                    (id, Some(accuracy), Some(0))
+                );
+                if id == 881 {
+                    assert_eq!(message.tags, ["fruit:green"]);
+                    assert_eq!(message.severity, Some(Severity::Numeric(4)));
+                }
+            }
+        }
+    }
 }
 
 #[test]

@@ -1,0 +1,4 @@
+load=1
+method=HEAD headers=Continue fruit=None
+method=GET headers=Continue fruit=None
+method=HEAD headers=Continue fruit=None

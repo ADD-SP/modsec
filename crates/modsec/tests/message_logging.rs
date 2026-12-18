@@ -100,5 +100,7 @@ mod empty_message_reconcile;
 mod deny_capture_expansion;
 #[path = "message_logging/operator_rendering.rs"]
 mod operator_rendering;
+#[path = "message_logging/secaction_numeric_boundary.rs"]
+mod secaction_numeric_boundary;
 #[path = "message_logging/skip_after_debug.rs"]
 mod skip_after_debug;

@@ -1,10 +1,10 @@
 {
   "id": "T2531-001",
   "category": "semantic difference",
-  "status": "open; partial implementation in T-2651, independent verification pending",
+  "status": "open; partial implementations in T-2651 and T-2683, independent verification pending",
   "task": "T-2531",
   "discovered_sha": "901da338e7d8ace8532e1ffa60626dd44b8ca4f6",
-  "root_cause": "SecAction lowering did not truncate the action-looking suffix owned by a terminal bare numeric metadata operand, unlike conditional-rule lowering.",
+  "root_cause": "SecAction lowering handled terminal bare numeric metadata only within its local action list; unlike conditional lowering it did not resolve apostrophe boundaries and continuation ownership against physical source.",
   "minimal": "SecRuleEngine On\nSecAction \"id:252101,phase:1,pass,msg:'apple',accuracy:'7',maturity:3,nolog\"\n",
   "expected": "Native retains apple message with accuracy 7/maturity 3: nolog is consumed numeric operand text.",
   "actual": "Rust applies suffix nolog and emits no message. Other controls apply suffix msg:peach instead of retaining apple, or admit bare-maturity/quoted-accuracy source rejected by native.",
@@ -56,11 +56,25 @@
     "mixed-190",
     "mixed-191"
   ],
-  "evidence": "../mixed-numeric-projection/REPORT.md; raw matrix archive referenced there; ../secaction-numeric-framing/REPORT.md (paired changed-path typed errors and boundary admission, independent verification pending)",
+  "evidence": "../mixed-numeric-projection/REPORT.md; raw matrix archive referenced there; ../secaction-numeric-framing/REPORT.md (paired changed-path typed errors and boundary admission, independent verification pending); ../secaction-numeric-boundary/REPORT.md (mixed-150..155 and fresh ordinary physical-boundary/continuation controls, independent confirmation pending)",
   "reproduce": "bash verification/mixed-numeric-projection/reproduce.sh /tmp/t2531; python3 verification/mixed-numeric-projection/summarize.py /tmp/t2531",
-  "limits": "46 existing SecAction source-framing differences retained after projection repair. No conditional-rule difference remains in this 334-case matrix. Do not infer general scanner compatibility.",
+  "limits": "Historical 46-case residual matrix is retained above. T-2683 repairs physical apostrophe-boundary admission and apostrophe-free continuation in mixed-150..155 plus fresh accuracy/maturity and conditional controls. Only the bounded 23-case public-API comparison was rerun here; other residual matrix cases and independent confirmation remain pending. Do not infer general scanner compatibility.",
   "related": [
     "T2525-002",
     "T2525-001"
-  ]
+  ],
+  "partial_fix": {
+    "task": "T-2683",
+    "production_sha": "d4884d7c9e755879fc7f596f1639e768ced50d53",
+    "cases": [
+      "mixed-150",
+      "mixed-151",
+      "mixed-152",
+      "mixed-153",
+      "mixed-154",
+      "mixed-155"
+    ],
+    "report": "../secaction-numeric-boundary/REPORT.md",
+    "independent_confirmation": "pending"
+  }
 }
