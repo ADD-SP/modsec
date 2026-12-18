@@ -245,7 +245,7 @@ deviations and base64Decode NUL discrepancy remain preserved, not self-closed.
   or full coverage/compatibility assertion is made.
 
 §6.2 direct/transitive/build/dev dependency inventory: no additions, upgrades,
-features or lockfile changes; existing locked dependencies only. The native
+dependency features or lockfile changes; existing locked dependencies only. The native
 reference client remains verification-only and never links into production.
 
 §6.4 direct modified Rust objects: private `operators::process` and
@@ -259,8 +259,8 @@ contract, generic constraint or lifetime/thread invariant is added or modified.
 Indirect affected production inventory: `Engine::load`, `RuleSet::transaction`,
 `Request::with_uri`, `Transaction::{process_request_headers,messages,tx_get}`;
 existing checksum/regex compilation and evaluation; `PhraseMatcher::{from_file_relative_to,
-from_file_relative_to_with_receipt,from_file_with_receipt,from_file_contents,
-from_phrases,is_match}`, filesystem/path loading and `RegexOperator::compile`,
+from_file,from_file_contents,
+from_phrases,is_match}`, filesystem/path loading and `regex::Regex::{new,is_match,captures_iter}`,
 `ByteRange::parse` existing constructor routes; `TransactionState::lookup_geo`
 only its no-database early return. These are safe Rust and unchanged. Third-party
 PCRE2 FFI is indirectly reached through the unchanged safe regex API. Existing
@@ -272,3 +272,12 @@ are unchanged library calls in reference-only C++; adding names/local resource
 resolution does not add a Rust FFI wrapper. This is an inventory, not a safety
 proof; independent review must recheck scope. All gaps remain open pending
 independent verification and any production work.
+
+Full existing/new Python regression run additionally passed **61 tests, no
+skips**, using real transformation clients (artifact
+`b7382d29-d09b-4d4b-963f-0984f0dee59a`). Its first run exposed baseline Cargo
+binary ambiguity (10 failures, one error; artifact
+`2621eb10-15b1-4f85-837e-d804e154455b`). The package now explicitly selects the
+historical `modsec-unit-replay` default binary; both binary entry points and all
+assertions are preserved. This manifest-only command-selection repair adds no
+dependency or unsafe scope. See `UNIT-RESIDUAL-ADAPTATION-001.md`.

@@ -78,3 +78,112 @@ verifyCC、既有字节组件；均未修改，也未改变 unsafe 契约或不�
 明确不提交执行，因此没有受影响的项目 Rust unsafe/FFI 对象。
 PCRE2 经既有安全第三方 API 调用；原生 C++ 工厂/init/evaluate/TX 读取/析构是未修改
 参考库调用，不是 Rust FFI 包装。该清单不构成安全证明，独立审查须随接口变化重核范围。
+
+## 剩余适配跟进（T-2808）
+
+本节仅更新上述实测数量与剩余范围，不覆盖历史记录。以 #1341 的 38 条
+操作符待测记录及 #1334 的转换清单为起点，仅修改验证工具，使用现有公开
+校验操作符、固定本地短语文件和**未配置数据库**的地理查询。不修改生产代码、
+官方来源、原始输入/预期、依赖或锁文件。
+
+实测可执行版本 `d3bed59ce991c21a34b3a3c63e3f361a11581074`，任务
+`job-0000000000004845`，证据包 `cd0b3be5-a691-460f-b9f1-3513ed3180e5`，
+SHA-256 `86e59021750f4aeae84ee0749aae422e4a266724fe458edc6e79553d947e8d38`。
+仍用上文复现命令，保存全部 3,955 条原始记录、原始进程请求/结果、固定来源快照、
+版本、运行时 v3.0.17 标识、GeoIP/MaxMind 构建配置、本地资源摘要、源码/归档核验、
+命令和白名单环境变量。无插桩、数据库配置、域名解析或外部流量；原生
+`Utils::GeoLookup::lookup` 在 `NOT_LOADED` 状态先返回 false，不进入解析器或数据库。
+每个全新原生上下文不加载任何配置。
+
+| 实测 | 之前 | 现在 |
+|---|---:|---:|
+| 原始操作符记录 | 3,955 | 3,955 |
+| 双端布尔相同 | 3,917 | 3,939 |
+| 双端布尔不同 | 0 | 0 |
+| 双端待测 | 38 | 16 |
+| 初始化双端观测 | 3,692 | 3,769 |
+| 原生 ret 断言通过 / 待测 | 3,920 / 35 | 3,943 / 12 |
+| Rust ret 断言通过 / 待测 | 3,917 / 38 | 3,939 / 16 |
+
+实际新增：12 条原始 verifyssn/verifycpf/verifysvnr、六条 pmFromFile、四条
+geoLookup，新增双端记录的原始 ret 断言均通过。校验参数与输入原样传递，不用
+合成标识符替换。文件原始相对参数在两端采用相同
+`/opt/modsecurity-3.0.17/test` 来源上下文；调度前按归档及
+`local-resources.json` 验证资源内容。原有 pm/rx/rxGlobal/validateByteRange
+新增 55 条构造初始化观测，新增 22 条双端记录各增加一条，合计 +77。
+公开引擎接纳明确标记 `public_engine_load`，不宣称它等价于原生组件初始化的全部语义。
+
+另外 170 条无状态 Rust 函数调用没有适用的公开初始化接口，明确记为
+`not_applicable_stateless_public_component`，不伪造 true。12 条排除记录无观测，
+四条尝试双端执行保留原生观测和 Rust 错误后无求值。25 条内部 `re_groups`
+元数据保持单列；原始用例未声明捕获/输出断言。另有 12 个真实双端 KAT 与六个
+原生协议错误控制通过，不加入官方分母。
+
+### 精确剩余阻塞（原始零基位置）
+
+`evidence/T2808/original-residuals.json` 逐条保存原始 38 条的当前状态、实际观测和错误。
+剩余 **16** 条：
+
+* `operators/geoLookup.json#1`：原始参数 `TestCase`；原生初始化成功，无数据库
+  返回 false。Rust `compile.rs` 明确拒绝非空参数。适配器不得删除参数；这是公开加载
+  限制，而非缺少资源或可推测的 false。
+* `operators/validateByteRange.json#1,#2,#3`：保留原生初始化失败后继续求值的
+  实测结果。Rust `ByteRange::parse` 严格拒绝，公开 API 没有失败后仍可执行的组件。
+* `operators/detectSQLi.json#0–2`、`operators/detectXSS.json#0–2`：任务仅允许
+  惰性普通数据，因此排除安全语言操作符/载荷执行。
+* `operators/rx.json#8,#11,#12`、`operators/rxGlobal.json#8,#11,#12`：非普通
+  安全语言夹具被排除，不执行。
+
+配置数据库的地理查询不在本次范围；原始 UNIT 上下文没有配置数据库，镜像存在
+数据库不能作为改变原始上下文的理由。不宣称完整阶段、日志或状态等价。
+
+`transformations/escapeSeqDecode.json#5` 仍为待测，不计新增。
+原版 `unit_test.cc::json2bin` 匹配 `\\xga`，随后 `%3x` 未消费十六进制且没有赋值，
+局部 `unsigned int p` 保持未初始化。原始输入和预期输出的转换均分别不确定，
+执行该转换不能提供可信确定基准。原例、最小转换输入和永久禁止调度回归位于
+`verification/gaps/UNIT-RESIDUAL-ADAPTATION-001/`。不伪造值、不插桩、不修补官方来源。
+#1334 的 11 条 phpArgsNames 共同预期偏离及 base64Decode NUL 差异保留，不自行关闭。
+
+### 检查、依赖和受影响对象
+
+* 锁定离线构建与 41 条 Rust 测试（24 单元、三工厂、14 阶段）通过，含 §2.1
+  有序事务回归。七条 Python 操作符正常/错误/认证/故障测试、12 条真实双端 KAT、
+  六条原生协议错误控制在证据任务通过。
+* 11 条转换测试使用真实双端客户端全部通过，无跳过，含原始不确定转换禁止调度回归；
+  证据 `b5879d68-adb2-466c-b31c-69bb07b4fcd0`。
+* 无预热/共享 sccache 的干净容器，转入的仅为 Cargo 注册表源/缓存；在
+  `965fc4a1a2a2ba8b21a41e1a3894775cb0ab6132` 锁定离线构建和 40 条测试通过，
+  证据 `d4edbaa0-625f-4bf8-b259-4a46cab2a0e3`。随后同一干净环境对新增地理
+  Rust 源码重新构建并通过全部 41 条测试，证据
+  `7e87f6b6-5387-44ea-ba68-e3d8910881aa`；源码 SHA-256
+  `21cf7578548d08096256542cc78b1e47aaae84d47aa6d0c3921436d040b44dde`。
+* 受影响全部目标 Clippy `-D warnings` 与 nightly 全工作区格式检查在实测任务
+  分别通过。不重复全工作区测试，不宣称完整覆盖或兼容。
+
+§6.2：无直接、传递、构建、开发依赖新增/升级、依赖特性或锁文件变更。
+原生参考客户端仅用于验证，不链接到生产引擎。
+
+§6.4 直接修改的 Rust 对象：私有 `operators::process`、`paired_operators::execute`
+及其安全测试；通过未变的 `process_line` 调度。Python 修改 `execute`、`parse`、
+`local_resource`、`summary`、常量与测试；Shell、资源清单、C++ reference main 均仅验证。
+无新增/修改 unsafe 函数、内部含项目 unsafe 的安全函数、unsafe impl、Rust FFI
+声明/包装、契约、泛型约束或生命周期/线程不变量。
+
+间接受影响生产对象：`Engine::load`、`RuleSet::transaction`、`Request::with_uri`、
+`Transaction::{process_request_headers,messages,tx_get}`、既有校验/正则编译求值；
+`PhraseMatcher::{from_file_relative_to,from_file,from_file_contents,from_phrases,is_match}`、文件/路径读取、
+`regex::Regex::{new,is_match,captures_iter}`、`ByteRange::parse`；
+`TransactionState::lookup_geo` 仅无数据库的提前返回。以上均未修改且为安全 Rust。
+第三方 PCRE2 FFI 经既有安全 API 间接使用。项目 libinjection FFI
+`detector::{detect_sqli,detect_xss}` 与 C ABI 未执行，相关操作符仍排除。
+无项目自写 unsafe/FFI 对象或 unsafe impl 受影响。原生工厂/init/evaluate、上下文/
+事务/规则析构和 TX 查询仍是仅验证 C++ 对未变库的调用，增加名称/本地资源路径
+不构成 Rust FFI 包装。这是对象清单而非安全证明，独立审查须复核。
+所有 Gap 保持开放，等待独立复验和适用生产修复。
+
+全部既有及新增 Python 回归另实测 **61 条通过、无跳过**，启用真实转换客户端，
+证据 `b7382d29-d09b-4d4b-963f-0984f0dee59a`。首次执行发现基线 Cargo
+多可执行程序选择不明确（10 失败、一错误；证据
+`2621eb10-15b1-4f85-837e-d804e154455b`）。包配置现明确默认选择历史
+`modsec-unit-replay`，保留两个程序入口与全部断言。该清单命令选择修复不增加
+依赖或 unsafe 范围，详见 `UNIT-RESIDUAL-ADAPTATION-001.md`。
