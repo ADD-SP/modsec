@@ -6510,31 +6510,51 @@ pub(super) fn request_headers(
                                 });
                             }
                         }
-                        RuleAction::Redirect { path, status } => {
+                        RuleAction::Redirect {
+                            path,
+                            status,
+                            expand,
+                        } => {
                             if *mode == RuleEngineMode::On {
-                                let expanded = state.expand_logdata_for_rule(
-                                    path.as_bytes(),
-                                    matched
-                                        .as_ref()
-                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                    matched
-                                        .as_ref()
-                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                    Some(request.method()),
-                                    request,
-                                    (
-                                        global_binding,
-                                        global_collection_key.as_deref().unwrap_or(""),
-                                        rule.revision.as_deref(),
-                                        collections,
-                                        resources,
-                                        ip_collection_key.as_deref(),
-                                        resource_collection_key.as_deref(),
-                                    ),
-                                )?;
-                                let path = String::from_utf8_lossy(&expanded);
-                                // Native returns a C string; embedded NUL terminates host data.
-                                let path = path.split('\0').next().unwrap_or("");
+                                let path = if *expand {
+                                    let expanded = state.expand_bytes_with_request(
+                                        path.as_bytes(),
+                                        None,
+                                        Some(request.method()),
+                                        Some(request),
+                                    )?;
+                                    String::from_utf8(expanded).map_err(|_| {
+                                        StateError::InvalidMacro(
+                                            "non-UTF-8 redirect destination".to_owned(),
+                                        )
+                                    })?
+                                } else {
+                                    let expanded = state.expand_logdata_for_rule(
+                                        path.as_bytes(),
+                                        matched.as_ref().map(|(value, name)| {
+                                            (value.as_slice(), name.as_slice())
+                                        }),
+                                        matched.as_ref().map(|(value, name)| {
+                                            (value.as_slice(), name.as_slice())
+                                        }),
+                                        Some(request.method()),
+                                        request,
+                                        (
+                                            global_binding,
+                                            global_collection_key.as_deref().unwrap_or(""),
+                                            rule.revision.as_deref(),
+                                            collections,
+                                            resources,
+                                            ip_collection_key.as_deref(),
+                                            resource_collection_key.as_deref(),
+                                        ),
+                                    )?;
+                                    let path = String::from_utf8_lossy(&expanded);
+                                    // Native returns a C string; embedded NUL terminates host data.
+                                    let path = path.split('\0').next().unwrap_or("");
+
+                                    path.to_owned()
+                                };
                                 if let Some(observer) = observer {
                                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
                                         || {
@@ -6543,7 +6563,7 @@ pub(super) fn request_headers(
                                                 phase,
                                                 rule_id: rule.id,
                                                 status: *status,
-                                                path,
+                                                path: &path,
                                             })
                                         },
                                     ));

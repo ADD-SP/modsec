@@ -23,3 +23,14 @@ Redirect 选择 301–307，否则回退至 302（包括继承的状态码）。
 作者成对证据和局限见 `verification/host-redirect-drop/README.md`。
 不声称完整原生 debug/error/audit 及破坏性消息元数据等价。
 Gap 保持开放，等待独立审查和复验。
+
+## 加载时更新的重定向
+
+动作更新另行接受非空字面目标（包括绝对 URL），以及 `REQUEST_METHOD`、
+`REQUEST_URI` 和具名 `REQUEST_HEADERS` 值的宏。目标仍只是惰性的宿主元数据，
+不会获取 URL。其他宏族和字面控制字节在加载时拒绝；展开后非 UTF-8 的目标
+返回强类型执行错误。此有界宏集合避免改变相对于声明中可变动作的展开时机。
+显式声明的状态码会保留，即使超出普通重定向的 301–307 规范化范围；否则
+保留 301–307 的阶段默认状态码，无此默认值时使用 302。
+此更新路径与普通 redirect/drop 准入分开。证据及消息/适配器限制见
+`verification/gaps/evidence/T2839/REPORT.md`。

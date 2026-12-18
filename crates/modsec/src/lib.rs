@@ -1726,6 +1726,8 @@ enum RuleAction {
     Redirect {
         path: String,
         status: u16,
+        // Update redirects retain bounded expansion and strict UTF-8 errors.
+        expand: bool,
     },
     /// Apply a compiled TX setvar expression after a rule matches.
     SetVar {

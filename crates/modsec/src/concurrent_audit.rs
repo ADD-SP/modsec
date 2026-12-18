@@ -717,7 +717,9 @@ impl crate::RuleSet {
         };
         match directory_with_mode(&root, self.audit_directory_mode) {
             Ok(()) => {}
-            Err(error) if error.kind() == io::ErrorKind::AlreadyExists && root.is_dir() => {}
+            // Native createDir accepts EEXIST even for an ordinary file. Keep
+            // the writer: record creation then reports ENOTDIR per transaction.
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
             Err(source) => {
                 self.configured_audit_diagnostics
                     .push(ConfiguredAuditDiagnostic {

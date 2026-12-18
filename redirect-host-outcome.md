@@ -34,3 +34,16 @@ Permanent tests are grouped in `message_logging::redirect_host_outcome`:
 Author paired evidence and limits are in `verification/host-redirect-drop/README.md`.
 Full native debug/error/audit and disruptive message metadata equivalence are not
 claimed. Gap records remain open pending independent review/retest.
+
+## Load-time update redirects
+
+Action updates separately accept nonempty literal destinations (including absolute
+URLs), and macros for `REQUEST_METHOD`, `REQUEST_URI`, and named
+`REQUEST_HEADERS` values. Destinations remain inert host metadata: no URL is
+fetched. Other macro families and literal control bytes reject at load time;
+non-UTF-8 expanded destinations return a typed execution error. This bounded
+macro set avoids changing expansion timing relative to declared mutable actions.
+An explicit declared status is retained even outside ordinary redirect's 301–307
+normalization; otherwise a 301–307 phase default is retained, or 302 is used.
+This update path remains separate from ordinary redirect/drop admission. Evidence
+and message/adapter limitations: `verification/gaps/evidence/T2839/REPORT.md`.
