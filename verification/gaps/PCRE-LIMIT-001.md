@@ -1,5 +1,7 @@
 # PCRE limit directives: backend enforcement boundary
 
+## Historical PR #195 record (superseded within the T-2663 scope below)
+
 - **Category/status:** compatibility difference; open (partial support).
 - **Scope:** `SecPcreMatchLimit` and `SecPcreMatchLimitRecursion` configuration and regex execution.
 - **Found on:** PR #195, initial implementation `585adbe0b9646134cca684015b4082a8ada2e432`.
