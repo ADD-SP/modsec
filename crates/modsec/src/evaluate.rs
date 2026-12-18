@@ -1120,6 +1120,7 @@ pub(super) fn request_headers(
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     removed_targets: &mut Vec<crate::RuntimeTargetRemoval>,
     ip_collection_key: &mut Option<String>,
+    ip_collection_display_key: &mut Option<String>,
     resource_collection_key: &mut Option<String>,
     global_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
@@ -6808,10 +6809,22 @@ pub(super) fn request_headers(
                             if expanded.is_empty() {
                                 continue;
                             }
-                            pending_ip_key = Some(
-                                String::from_utf8(expanded)
-                                    .map_err(|_| StateError::InvalidCollectionKey)?,
-                            );
+                            let key = String::from_utf8(expanded)
+                                .map_err(|_| StateError::InvalidCollectionKey)?;
+                            let display_key = if web_app_id.is_empty() {
+                                key.clone()
+                            } else {
+                                format!("{web_app_id}:{key}")
+                            };
+                            let storage_key = if web_app_id.is_empty() {
+                                key
+                            } else {
+                                format!(
+                                    "{}:{key}",
+                                    crate::collections::scoped_ip_namespace(web_app_id)
+                                )
+                            };
+                            pending_ip_key = Some((storage_key, display_key));
                         }
                         RuleAction::InitGlobal { key } => {
                             pending_global_key = Some(key.clone());
@@ -6900,8 +6913,9 @@ pub(super) fn request_headers(
                                         origin: rule.message_origin.clone(),
                                     });
                                 }
-                                if let Some(key) = pending_ip_key.take() {
+                                if let Some((key, display_key)) = pending_ip_key.take() {
                                     *ip_collection_key = Some(key);
+                                    *ip_collection_display_key = Some(display_key);
                                 }
                                 if let Some(key) = pending_resource_key.take() {
                                     *resource_collection_key = Some(key);
@@ -7431,8 +7445,9 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                if let Some(key) = pending_ip_key {
+                if let Some((key, display_key)) = pending_ip_key {
                     *ip_collection_key = Some(key);
+                    *ip_collection_display_key = Some(display_key);
                 }
                 if let Some(key) = pending_resource_key {
                     *resource_collection_key = Some(key);
@@ -7833,6 +7848,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
+                &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
@@ -7879,6 +7895,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
+                &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
@@ -7919,6 +7936,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut None,
                 &mut None,
                 &mut None,
                 &mut None,
@@ -8040,6 +8058,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &mut None,
+                &mut None,
                 &mut String::new(),
                 crate::request_body::XmlArgsMode::Off,
                 "",
@@ -8120,6 +8139,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut None,
                 &mut None,
                 &mut None,
                 &mut None,
