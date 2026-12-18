@@ -1,0 +1,76 @@
+PHASE	whole	phase1	1
+APPEND	whole	1	6	0	200
+PHASE	whole	phase2	1
+LOG	whole	41702	phase2 body=<banana> inbound=<0> processor_error=<0>
+LOG	whole	41703	fruit control matched banana
+PHASE	whole	logging	1
+BODY	whole	banana
+PHASE	split	phase1	1
+APPEND	split	1	2	0	200
+APPEND	split	1	4	0	200
+APPEND	split	1	6	0	200
+PHASE	split	phase2	1
+LOG	split	41702	phase2 body=<banana> inbound=<0> processor_error=<0>
+LOG	split	41703	fruit control matched banana
+PHASE	split	logging	1
+BODY	split	banana
+PHASE	split-empty	phase1	1
+APPEND	split-empty	1	2	0	200
+APPEND	split-empty	1	2	0	200
+APPEND	split-empty	1	6	0	200
+PHASE	split-empty	phase2	1
+LOG	split-empty	41702	phase2 body=<banana> inbound=<0> processor_error=<0>
+LOG	split-empty	41703	fruit control matched banana
+PHASE	split-empty	logging	1
+BODY	split-empty	banana
+PHASE	empty-only	phase1	1
+APPEND	empty-only	1	0	0	200
+PHASE	empty-only	phase2	1
+LOG	empty-only	41702	phase2 body=<> inbound=<0> processor_error=<0>
+PHASE	empty-only	logging	1
+BODY	empty-only	
+PHASE	absent	phase1	1
+PHASE	absent	phase2	1
+LOG	absent	41702	phase2 body=<> inbound=<0> processor_error=<0>
+PHASE	absent	logging	1
+BODY	absent	
+PHASE	boundary-whole	phase1	1
+APPEND	boundary-whole	1	8	0	200
+PHASE	boundary-whole	phase2	1
+LOG	boundary-whole	41702	phase2 body=<bananaaa> inbound=<0> processor_error=<0>
+PHASE	boundary-whole	logging	1
+BODY	boundary-whole	bananaaa
+PHASE	boundary-split	phase1	1
+APPEND	boundary-split	1	4	0	200
+APPEND	boundary-split	1	8	0	200
+PHASE	boundary-split	phase2	1
+LOG	boundary-split	41702	phase2 body=<bananaaa> inbound=<0> processor_error=<0>
+PHASE	boundary-split	logging	1
+BODY	boundary-split	bananaaa
+PHASE	beyond-whole	phase1	1
+APPEND	beyond-whole	0	8	0	200
+PHASE	beyond-whole	phase2	1
+LOG	beyond-whole	41702	phase2 body=<bananaaa> inbound=<1> processor_error=<0>
+PHASE	beyond-whole	logging	1
+BODY	beyond-whole	bananaaa
+PHASE	beyond-split	phase1	1
+APPEND	beyond-split	1	4	0	200
+APPEND	beyond-split	0	8	0	200
+PHASE	beyond-split	phase2	1
+LOG	beyond-split	41702	phase2 body=<bananaaa> inbound=<1> processor_error=<0>
+PHASE	beyond-split	logging	1
+BODY	beyond-split	bananaaa
+PHASE	beyond-after-boundary	phase1	1
+APPEND	beyond-after-boundary	1	8	0	200
+APPEND	beyond-after-boundary	0	8	0	200
+PHASE	beyond-after-boundary	phase2	1
+LOG	beyond-after-boundary	41702	phase2 body=<bananaaa> inbound=<1> processor_error=<0>
+PHASE	beyond-after-boundary	logging	1
+BODY	beyond-after-boundary	bananaaa
+PHASE	fresh-whole	phase1	1
+APPEND	fresh-whole	1	6	0	200
+PHASE	fresh-whole	phase2	1
+LOG	fresh-whole	41702	phase2 body=<banana> inbound=<0> processor_error=<0>
+LOG	fresh-whole	41703	fruit control matched banana
+PHASE	fresh-whole	logging	1
+BODY	fresh-whole	banana

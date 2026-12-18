@@ -1,0 +1,20 @@
+{
+  "gap_id": "REQUEST-BODY-CHUNK-APPEND-001",
+  "task_id": "T-2885",
+  "status": "bounded-implementation-independent-verification-pending",
+  "discovered_sha": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+  "implementation_sha": "cd03d2e8fd3ab54d21ce65e7f93001639777efde",
+  "paired_cases": 22,
+  "reference": "pristine local ModSecurity v3.0.17; earlier unchanged native-request-body-matrix/matrix.cpp and configs",
+  "reproduce": "verification/gaps/REQUEST-BODY-CHUNK-APPEND-001/t2885/run.sh",
+  "evidence": ["environment.txt", "reject.native.raw.txt", "reject.rust.raw.txt", "partial.native.raw.txt", "partial.rust.raw.txt", "check-results.txt", "checker-tests.txt"],
+  "permanent_regression": "cargo test -p modsec --test request_body_contracts --locked append_lifecycle",
+  "remaining": ["independent review/reproduction", "incremental processor parsing", "file/disk input", "response append", "scatter/gather phase evaluation", "general processor and limit compatibility", "engine allocator-failure injection"],
+  "unsafe_scope": {
+    "direct": [],
+    "indirect_input_paths": ["modsec::detector::detect_sqli", "modsec::detector::detect_xss", "modsec::geo::GeoDatabase::lookup"],
+    "indirect_thread_lifetime_objects": ["unsafe impl Send for modsec::geo::GeoDatabase", "unsafe impl Sync for modsec::geo::GeoDatabase", "modsec::geo::GeoDatabase::open", "modsec::geo::GeoDatabase::drop"],
+    "reason": "new borrowed/coalesced request-body input and scoped Send transfer can reach existing safe FFI boundaries; no FFI code or contracts changed; independent Safety must confirm per-object scope and results"
+  },
+  "dependencies": "no added/upgraded direct, transitive, build or dev dependency; Cargo.lock unchanged"
+}
