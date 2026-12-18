@@ -203,3 +203,61 @@ build, 19 adapter/reader methods, 9 backend controls, locked workspace tests,
 nightly fmt and affected all-target Clippy. Separate logs and the baseline Geo
 indirect-safety inventory delta are indexed in the gap record. No new official
 assertion or Safety conclusion is claimed; existing merge blockers remain open.
+
+## Conservative corpus-wide local host profile
+
+`local_profile.py` is a separate, opt-in **local experiment**, not a reconstruction
+of the upstream FTW host. It indexes every original source and retains failures,
+bytes, typed declared IDs, test/stage ordinals and original expectations in
+`mapping.json`. It selects whole tests only when all stages have supported
+metadata and every declared request value belongs to a fixed, exact ordinary
+vocabulary. This is not an attack detector: all unknown values are held as data;
+no corpus payloads are transformed or generated. Eligibility never reads output
+expectations, IDs, descriptions or filenames. There is no hook, socket, HTTP
+server, Docker, external response generation or instrumentation.
+
+The archived `profile.json` declares deterministic local values for *absent*
+request fields: GET `/`, HTTP/1.1, loopback server port 80, empty ordered headers
+and body. Source-present fields override them byte-for-byte, retaining header
+order; empty, absent and null remain distinct in the original record (null is
+unsupported). Both clients receive the same explicit loopback source
+127.0.0.1:12345 and constant HTTP/1.1 200, Content-Type text/plain response body
+`local ordinary response\n`. These are local configuration choices, **not
+upstream defaults**. Source-present conflicts/unsupported values are held, not
+replaced. No `/reflect` response or response derived from expectations is used.
+The exact small accepted vocabulary is in `local_profile.py` and archived with
+each run. Arbitrary printable ASCII is not sufficient for eligibility.
+
+```sh
+# Validation/inventory only (no binaries invoked):
+/opt/venv/bin/python verification/crs-source-reader/local_profile.py \
+  /opt/owasp-crs-4.31.0/tests/regression/tests /tmp/fresh-local-plan
+# Actual identical in-process replay, using the existing explicit clients:
+/opt/venv/bin/python verification/crs-source-reader/local_profile.py \
+  /opt/owasp-crs-4.31.0/tests/regression/tests /tmp/fresh-local-run \
+  --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native
+PYTHONPATH=verification/crs_offline /opt/venv/bin/python -m unittest discover \
+  -s verification/crs-source-reader -p 'test*.py' -v
+```
+
+The existing backend loads the complete unchanged ordered startup graph on both
+sides. `execution/records.json`, `input.mex1`, raw stdout/stderr and `report.json`
+retain the actual inputs, phase return/error/intervention and log channels,
+source hashes, Rust read receipts, native loader result and environment.
+`mapping.json.files[]` are the existing per-source binding reports; their stage
+`execution` and `clients` links join immutable identity to execution ordinal and
+actual client transaction IDs. Logs remain in their raw channels, not fabricated
+from expectations. Missing/failed producer results stay held. Six reported
+phases mean structural observation, **not successful behavior**. Native read
+receipts, complete error/audit sinks, all log associations, official host
+termination, omitted cross-test persistence and upstream expectations remain
+unresolved. Neither local materialization nor dispatch earns official suite,
+expectation or compatibility credit; §2.2 and the host gap remain open.
+
+The producer/scorer boundary stays `explicit-execution-v1`; `local_profile.py`
+does not change its transport or observations. Dedicated predicate work may
+consume each per-source mapping plus the same execution report without treating
+local status or absent callbacks as a complete upstream HTTP/error-log result.
+Dependencies and direct/indirect safety inventory are unchanged from the explicit
+backend; this broader ordinary execution still requires independent affected
+Safety review. No production API, Cargo dependency, lockfile or Rust code changes.

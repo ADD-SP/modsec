@@ -1,0 +1,20 @@
+{
+  "id": "INHERITED-BLOCK-INPUT-PAIR-001",
+  "category": "verification_fault",
+  "status": "open_pending_independent_retest",
+  "scope": "Public PR1339 comment7831939354 ordinary inherited deny/block POST versus GET comparison",
+  "discovered_sha": "44ccd12406e7d321eedbd58e27714ca4a108b81d",
+  "current_main_checked": "a1da699659925445e127c30173bb6297bdc07b48",
+  "original_evidence": "2ef9a987-63ea-4900-87b1-c5e6984e7bae; sha256 2f1af79d2132c0486f0e1f2ec5067764f1ab1b7d4677c317ae448d44a30acf55; evidence/T2821/original/",
+  "expected": "Identical POST /ordinary inputs produce request_headers intervention418 and disruptive rule28001; GET produces no intervention and following rule28002",
+  "reported_actual": "Native POST denied, Rust all stages Continue and only following message",
+  "root_cause": "Original Rust command supplied only identical rule-source paths to GET-only action_flow_probe; native frames supplied POST versus GET /ordinary. Neither native method nor URI was fed into Rust.",
+  "author_retest": "Direct public API POST/GET/GET/POST reuse and existing framed adapter agree on phase/intervention/message identity; explicit method/URI example agrees; default GET example reproduces original Rust observation.",
+  "fix": "Evidence example accepts explicit method/URI and prints effective input; permanent grouped exact-source reuse regression and example known-answer/error controls",
+  "regression": "cargo test -p modsec --test default_action_groups inherited_block_pair --locked; cargo test -p modsec --example action_flow_probe --locked",
+  "evidence": "evidence/T2821/REPORT.md",
+  "task": "T-2821",
+  "related": ["ACT-001", "REG-ACTION-BLOCK-DEFAULT-001"],
+  "independent_retest": "pending; no self-closure",
+  "held": ["Historical engine direct execution not rerun", "No complete debug/error/audit equality claim", "No other operator/phase/chain/CRS/random parity claim", "Related pre-existing gaps remain open"]
+}

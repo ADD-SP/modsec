@@ -256,13 +256,14 @@ fn validate_retained_text(
     variables: &crate::VariableRegistry,
     validate_macro_families: bool,
 ) -> Result<(), LoadError> {
-    let mut rest = value;
-    while let Some(start) = rest.find("%{") {
-        let after_open = &rest[start + 2..];
-        let Some(end) = after_open.find('}') else {
-            break;
+    for part in crate::retained_text::parts(value.as_bytes()) {
+        let part = part.map_err(|message| LoadError::new(line, message))?;
+        let crate::retained_text::Part::Macro(bytes) = part else {
+            continue;
         };
-        let variable = &after_open[..end];
+        // The input is UTF-8 and ASCII token boundaries preserve its validity.
+        let variable = std::str::from_utf8(&bytes[2..bytes.len() - 1])
+            .map_err(|_| LoadError::new(line, "non-UTF-8 retained macro"))?;
         // RULE is a recognized macro family only when it names a member or
         // is the bare scalar. The delimiters introduce a mandatory member;
         // native rejects either empty spelling while compiling retained text.
@@ -379,7 +380,6 @@ fn validate_retained_text(
                 "MODSEC_BUILD is a scalar and does not accept a key",
             ));
         }
-        rest = &after_open[end + 1..];
     }
     Ok(())
 }
@@ -518,21 +518,33 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+/// Match the released scanner alphabet, then consume the first two fields as
+/// v3.0.17 does. Its getline-based split keeps interior empty fields but does
+/// not create a field after a final delimiter; further fields are ignored.
 fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
     let (name, value) = control.split_once('=')?;
-    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag") {
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag")
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
+    {
         return None;
     }
-    let (tag, target) = value.split_once(';')?;
-    let valid = |s: &str| {
-        !s.is_empty()
-            && s.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
-    };
-    if !valid(tag) || !valid(target) || target.contains(';') || target.contains('|') {
-        return None;
-    }
+    let mut fields = value.split_terminator(';');
+    let tag = fields.next()?;
+    let target = fields.next()?;
     Some((tag.to_owned(), target.to_owned()))
+}
+
+fn ctl_remove_target_by_id(control: &str) -> Option<(u32, String)> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetById") {
+        return None;
+    }
+    let (id, target) = value.split_once(';')?;
+    // Share the existing target-token admission with the tag control.
+    let (_, target) = ctl_remove_target_by_tag(&format!("ruleRemoveTargetByTag=id;{target}"))?;
+    Some((parse_rule_id_selector(id).ok()?, target))
 }
 
 fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
@@ -583,6 +595,8 @@ fn ctl_rule_engine(control: &str) -> Option<RuleAction> {
         return None;
     }
     let mode = match value.to_ascii_lowercase().as_str() {
+        "on" => crate::RuleEngineMode::On,
+        "off" => crate::RuleEngineMode::Off,
         "detectiononly" => crate::RuleEngineMode::DetectionOnly,
         _ => return None,
     };
@@ -1171,6 +1185,7 @@ pub(super) fn compile(
                         if value.is_empty() {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
+                        validate_retained_text(value, line, variables, true)?;
                         message = Some(format!("{value}{ending}"));
                     } else if entry.name.eq_ignore_ascii_case("severity") {
                         let value = entry.argument.unwrap_or("");
@@ -1180,6 +1195,7 @@ pub(super) fn compile(
                         if value.is_empty() {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
+                        validate_retained_text(value, line, variables, true)?;
                         logdata = Some(value.to_owned());
                     } else if entry.name.eq_ignore_ascii_case("log") {
                         if entry.argument.is_some() {
@@ -1207,6 +1223,7 @@ pub(super) fn compile(
                         if tag.is_empty() {
                             return Err(LoadError::new(line, "tag requires a non-empty value"));
                         }
+                        validate_retained_text(tag, line, variables, false)?;
                         updated_tags.push(format!("{tag}{ending}"));
                     } else if entry.name.eq_ignore_ascii_case("setvar")
                         || entry
@@ -1393,6 +1410,7 @@ pub(super) fn compile(
                         let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
+                        validate_retained_text(tag, line, variables, false)?;
                         tags.push(tag.to_owned());
                     } else if action.eq_ignore_ascii_case("ver") {
                         let ver = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
@@ -1463,8 +1481,23 @@ pub(super) fn compile(
                         let Some(control) = argument else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
+                        // The released lexer permits separator whitespace before a
+                        // comma, but not a terminal whitespace token after this ctl.
+                        if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                            && !actions[entry.span.end..].is_empty()
+                            && actions[entry.span.end..].trim().is_empty()
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid terminal ctl ruleEngine whitespace",
+                            ));
+                        }
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((id, target)) = ctl_remove_target_by_id(control) {
+                            compiled.push(RuleAction::RemoveTargetById { id, target });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
                             compiled.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
@@ -1486,6 +1519,11 @@ pub(super) fn compile(
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
                         {
                             return Err(LoadError::new(line, "invalid ctl auditEngine value"));
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                        {
+                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else if control
                             .split_once('=')
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditLogParts"))
@@ -1914,6 +1952,23 @@ pub(super) fn compile(
                             .map_err(|e| LoadError::new(line, e.to_string()))
                     })
                     .transpose()?;
+                // This native scalar has no keyed or regex selector grammar.
+                // Reject malformed scalar selection as syntax, not a missing
+                // variable capability, before collection lowering.
+                if crate::target_list::parse(&variable).is_ok_and(|targets| {
+                    targets.iter().any(|target| {
+                        let name = target.variable.trim_start_matches('&');
+                        (name.eq_ignore_ascii_case("URLENCODED_ERROR") && target.selector.is_some())
+                            || name.split_once('.').is_some_and(|(family, _)| {
+                                family.eq_ignore_ascii_case("URLENCODED_ERROR")
+                            })
+                    })
+                }) {
+                    return Err(LoadError::new(
+                        line,
+                        "URLENCODED_ERROR does not accept a selector",
+                    ));
+                }
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
@@ -1936,7 +1991,9 @@ pub(super) fn compile(
                         "ARGS_POST_NAMES",
                         "MSC_PCRE_ERROR",
                         "MSC_PCRE_LIMITS_EXCEEDED",
+                        "INBOUND_DATA_ERROR",
                         "REQBODY_ERROR",
+                        "URLENCODED_ERROR",
                         "REQBODY_PROCESSOR",
                         "REQBODY_PROCESSOR_ERROR",
                         "REQBODY_ERROR_MSG",
@@ -2448,7 +2505,7 @@ pub(super) fn compile(
                                     .map_err(|message| LoadError::new(line, message))?,
                             ),
                         }
-                    } else if action == "multiMatch" {
+                    } else if action.eq_ignore_ascii_case("multiMatch") {
                         if value.is_some() {
                             return Err(LoadError::new(line, "multiMatch takes no argument"));
                         }
@@ -2457,6 +2514,7 @@ pub(super) fn compile(
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
+                        validate_retained_text(tag, line, variables, false)?;
                         tags.push(tag.to_owned());
                     } else if action.eq_ignore_ascii_case("ver") {
                         let ver = value.filter(|v| !v.is_empty()).ok_or_else(|| {
@@ -2518,8 +2576,23 @@ pub(super) fn compile(
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
+                        // The released lexer permits separator whitespace before a
+                        // comma, but not a terminal whitespace token after this ctl.
+                        if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                            && !actions[entry.span.end..].is_empty()
+                            && actions[entry.span.end..].trim().is_empty()
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid terminal ctl ruleEngine whitespace",
+                            ));
+                        }
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((id, target)) = ctl_remove_target_by_id(control) {
+                            compiled_actions.push(RuleAction::RemoveTargetById { id, target });
                         } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
                             compiled_actions.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
@@ -2532,6 +2605,8 @@ pub(super) fn compile(
                             compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled_actions.push(policy);
+                        } else if let Some(mode) = ctl_rule_engine(control) {
+                            compiled_actions.push(mode);
                         } else if let Some(parts) = ctl_audit_log_parts(control) {
                             compiled_actions.push(parts);
                         } else if control
@@ -2848,7 +2923,13 @@ pub(super) fn compile(
                         negated,
                         transformations: transformations.clone(),
                     }
-                } else if variable.starts_with('&') && tx_count.is_none() {
+                } else if variable.starts_with('&')
+                    && tx_count.is_none()
+                    && !variable
+                        .split([':', '|', ','])
+                        .next()
+                        .is_some_and(crate::geo_selector::is_geo)
+                {
                     return Err(LoadError::unsupported(line, "unsupported count target"));
                 } else if let Some(name) = ip_value {
                     if name.is_empty()
@@ -3045,16 +3126,18 @@ pub(super) fn compile(
                         }
                     }
                     for target in &targets {
-                        if target.variable.eq_ignore_ascii_case("GEO")
-                            && target.selector.is_some_and(|name| {
-                                name.is_empty()
-                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                            })
+                        if crate::geo_selector::is_geo(target.variable)
+                            && target
+                                .selector
+                                .is_some_and(|s| s.starts_with('/') && s.contains('|'))
                         {
-                            return Err(LoadError::unsupported(
+                            return Err(LoadError::new(
                                 line,
-                                "GEO currently supports whole or ordinary literal members only",
+                                "GEO name patterns containing a pipe must be quoted",
                             ));
+                        }
+                        if target.excluded && target.variable.eq_ignore_ascii_case("&GEO") {
+                            return Err(LoadError::new(line, "a GEO count cannot be an exclusion"));
                         }
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
@@ -3143,7 +3226,7 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = family == "GEO"
+                        let supported = crate::geo_selector::is_geo(&family)
                             || (family == "GLOBAL"
                                 && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
@@ -3165,6 +3248,7 @@ pub(super) fn compile(
                                     | "MSC_PCRE_ERROR"
                                     | "MSC_PCRE_LIMITS_EXCEEDED"
                                     | "REQBODY_ERROR"
+                                    | "URLENCODED_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
                                     | "INBOUND_DATA_ERROR"
                                     | "REQBODY_ERROR_MSG"
@@ -3278,6 +3362,13 @@ pub(super) fn compile(
                             .iter()
                             .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
                             .collect(),
+                        geo_selectors: targets
+                            .iter()
+                            .map(|t| {
+                                crate::geo_selector::GeoSelector::compile(t, &targets)
+                                    .map_err(|e| LoadError::new(line, e.to_string()))
+                            })
+                            .collect::<Result<_, _>>()?,
                         custom_exclusions: targets
                             .iter()
                             .map(|target| {
@@ -3307,7 +3398,16 @@ pub(super) fn compile(
                                 // not be treated as positive legacy selectors.
                                 // Keep an empty slot so compiled candidate positions
                                 // continue to correspond to the original target order.
-                                if !matches!(
+                                if crate::geo_selector::is_geo(t.variable) {
+                                    if t.excluded {
+                                        String::new()
+                                    } else {
+                                        t.selector.map_or_else(
+                                            || t.variable.to_owned(),
+                                            |s| format!("{}:{s}", t.variable),
+                                        )
+                                    }
+                                } else if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
                                     "REQUEST_HEADERS"
                                         | "REQUEST_HEADERS_NAMES"
@@ -3947,6 +4047,25 @@ pub(super) fn compile(
                             line,
                             "literal TX message additions support ordinary positive query string or regex rules only",
                         ));
+                    }
+                    // A bare/literal original has no regex IR yet. Compile its
+                    // argument dictionary before appending a pattern, rather than
+                    // falling back to a literal slash-key lookup at execution.
+                    if compiled_targets.is_none()
+                        && ["ARGS", "ARGS_GET", "ARGS_POST"]
+                            .iter()
+                            .any(|family| parsed[0].variable.eq_ignore_ascii_case(family))
+                        && selectors.iter().all(|target| {
+                            let family = target.split(':').next().unwrap_or("");
+                            ["ARGS", "ARGS_GET", "ARGS_POST"]
+                                .iter()
+                                .any(|name| family.eq_ignore_ascii_case(name))
+                        })
+                    {
+                        *compiled_targets = Some(
+                            crate::target_list::Compiled::new(&selectors.join("|"))
+                                .map_err(|error| LoadError::new(line, error.to_string()))?,
+                        );
                     }
                     if !addition.starts_with("RESOURCE:")
                         && !addition.starts_with("TX:")

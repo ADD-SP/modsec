@@ -146,3 +146,27 @@ only; configured counts, other families, debug/audit, optional builds and tails
 remain HELD. Mixed/two-count unions are separately preserved as
 COUNT-TARGET-UNION-001; no closure or compatibility claim beyond measured scope.
 Independent functional/Safety confirmation remains HELD.
+
+## T-2805 ordinary GEO pattern/count extension (OPEN)
+
+Baseline `44ccd12406e7d321eedbd58e27714ca4a108b81d` rejects native-accepted
+pattern/count GEO selectors. Safe compiled GEO selection now shares ordinary
+candidate evaluation, freezes fields per selector, uses the existing GNU
+anchored-dictionary order and canonical field/count identity, and replays each
+successful TX action. Native scanner rejections (unquoted pattern pipes,
+count/exclusion prefix combinations, empty members) are retained as load errors.
+Implementation checkpoints: `1916b9ddb`, `8eefa042f`, `81556edac`.
+
+Evidence and minimized originals: `verification/geo-pattern-count/` (38 inputs,
+33 accepted/198 transactions and five rejections, both complete raw outputs,
+commands/programs/versions and limitations). Permanent existing integration
+module `label_semantics::geo_lookup` now has 17 tests including multihit order,
+assignment count, identity, counts including zero, exclusions, combined targets,
+prior hit/miss, phase/thread/transaction isolation and error paths.
+
+Independent confirmation and scoped Safety remain pending; this is not a
+closure. Earlier pattern/count HELD statements are superseded only for this
+measured ordinary scope. Multiple successful lookups/duplicate accumulation,
+malformed patterns, backend/reload behavior and other exclusions in the new
+README remain open. #1345 ARGS-only metadata coordination is recorded there;
+no unrelated backend/reload issue is closed by this work.

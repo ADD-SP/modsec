@@ -12,8 +12,22 @@
   rust-after.txt, comparison.txt. Original missing automatic writer distinction is
   preserved in baseline receipts; no claim of complete storage parity follows.
 - Remaining / held (not executed as native pairs in this task):
+  - T-2795 original counterexamples remain preserved in artifacts
+    `88ef17fc-1ea9-49b8-991c-aa455e38f5b5` (report) and
+    `d4848042-a5e1-46a7-8f5a-70794c9c31e7` (raw inputs/results), on integrated
+    discovery SHA `5eac8011e6b3a0ae3a59c93b4ce746bd466910e6`.
+    Author fixes are implemented at `d5e7aa57ae1333b832a9447d6cfd554bdabbf1e9`
+    (missing primary/secondary index-parent acceptance with typed retained
+    diagnostics and disabled writer) and `9c407c8119f4e2cbb9a6f9b878ef0b3677482619`
+    (explicit H in Native/text/JSON). Status: implemented, independent
+    re-verification pending; **not closed**. Root causes were a serializer part
+    admission/renderer gap and promoting native nonfatal writer initialization
+    failure into fatal Rust authorization. No fixture-specific detection is used.
+    Permanent regressions: audit_harness::section_h::* and concurrent::configured_*.
+    Author paired receipts and remaining limits: verification/audit-storage-residuals/T2795.md.
+    The explicit host authorization boundary is unchanged; no parse-only I/O.
   - Serial/JSON automatic configured writers and general Native serializer sections
-    beyond A/B/C/E/F/Z, default selected unsupported sections, intervened/failed
+    beyond A/B/C/E/F/H/Z, default selected unsupported sections, intervened/failed
     inspection. Existing serializer exclusions are returned as typed errors rather
     than silently dropping configured output. Existing serialization gaps remain.
   - Independent/multiple-process writers and their shared index/record locking;
@@ -22,7 +36,8 @@
   - Native repeated processLogging/replay side effects. Existing Rust default phase
     idempotency remains; automatic writes attempt once. Explicit replay APIs do not
     themselves dispatch additional configured records.
-  - Native persistence failure diagnostics/phase returns, filesystem mutation,
+  - Native persistence failure diagnostics/phase returns beyond the missing-index-parent
+    exception above, filesystem mutation,
     unusual filenames/IDs, locale/timezone variations, alternate permission lexical
     forms and platform-specific permission behavior. Rust preserves typed failures
     and disables blind retry after an attempted write. No adversarial/security or
@@ -35,3 +50,63 @@
   concurrent_audit::configured_tests::*; existing host-owned TSV tests are unchanged.
 - Closure requires separately scoped implementation and independent native evidence
   for remaining runtime behavior; no unrelated audit gap is closed by T-2722.
+
+## T-2817 selected Native placeholder increment (independent verification pending)
+
+- Baseline be2847dcc4b1294b7461e124f4f28122ef41f6be accepts H already, but
+  recommended ABIJDEFHZ serial output fails with UnsupportedSection(D).
+- Native public observations and permanent regressions now preserve D/G/I/J/K
+  empty framed sections, canonical ordering and the unconditional post-F separator.
+  This narrows the earlier general-Native-section limitation; it does not close
+  the original H or runtime residual record. Legacy text/JSON limits remain.
+- Evidence/commands/raw results: verification/audit-parts/REPORT.md. Fix production
+  commit d8f75e702842f2752c02ecbae40b71f834f7c9a9. Status: implemented,
+  independent re-verification pending, not closed. No destination setup fix here.
+
+## T-2818: initialization-error generalization (Open; independent recheck pending)
+
+- Discovery baseline: `be2847dcc4b1294b7461e124f4f28122ef41f6be` (#1346).
+- Category: semantic difference; same writer-initialization promotion root cause
+  as the retained missing-parent observation, but affecting additional errno paths.
+- Minimal originals: zero-rule AZ Concurrent config and inert GET /garden in a
+  private tree; directory-as-primary/secondary and missing/file-blocked StorageDir
+  parent. Native accepts, diagnoses and disables persistence; baseline Rust returns
+  fatal authorization Storage errors. Existing missing-index-parent cases remain
+  preserved and are rerun as controls.
+- Original author raw artifact: `a9f9d6cd-3b8e-44d2-a32a-f59316eebaaa`.
+  Fixed-author matrix, complete snapshots/programs/commands/environment and
+  limitations: `06a441e8-faa6-4dbd-a3c0-e27192357b58` and
+  `verification/audit-index-init/REPORT.md`.
+- Fix: `98a5d2cd1`, tested source checkpoint
+  `c860c46de440c1434b9224b10af6acac83f7aa8e`; general nonfatal index-open and
+  storage-mkdir initialization diagnostics, no installed writer/no silent retry.
+  No recursive parent creation or authorization widening beyond the owned tree.
+- Permanent regression:
+  `audit_harness::concurrent::configured_initialization_failures_are_nonfatal_and_retain_typed_diagnostics`;
+  existing missing-parent, explicit retry, outside-root and healthy index regressions
+  retained. Runtime typed/sticky failures and other held scopes above remain.
+- Status: implemented, author paired seven cases; **not independently confirmed or
+  closed**. Original T-2795 evidence and all remaining parent scopes stay Open.
+
+## T-2827: ordinary runtime record-creation failures (Open)
+
+- Discovery baseline: `805fc99e3aa21e535d4261e0041a30a066767040`, fetched main and
+  initial branch, containing #1346 and #1362.
+- Category: semantic difference. Successful initialization followed by a preexisting
+  ordinary-file day/minute component, or directory at an ordinary record filename,
+  makes native logging succeed with a level-1 diagnostic; baseline Rust returned a
+  fatal `ConfiguredAudit(Storage(Io))` phase error. No writer-live tree mutation,
+  permissions tricks, special files or external destinations are needed.
+- Minimized originals, commands, programs, raw baseline/fixed receipts and limits:
+  `verification/audit-runtime-failure/REPORT.md` and its immutable artifacts.
+- Implemented source checkpoint: `2175b6250e8629c5cd027583513af50175bd8555`.
+  Record directory/file creation errors now retain a typed transaction-local
+  diagnostic and level-1 debug event, without failing logging or disabling the
+  shared writer. Repeated calls stay idempotent without implicit retry. Explicit
+  host-owned sinks and all authorization remain unchanged.
+- Permanent regression:
+  `concurrent_audit::configured_tests::configured_runtime_creation_failures_are_nonfatal_and_transaction_local`.
+  Existing healthy/selection/authorization/serialization/index-failure regressions
+  remain. Author paired four cases; independent integrated recheck still required.
+- Not closed. Record/index write failures, partial writes, replay, unusual IDs,
+  independent writers, rotation and every other held scope above remain Open.

@@ -46,21 +46,28 @@ filesystem mutation. Cleanup is host-owned and only occurs after users are dropp
   A writer-local Mutex orders complete record/index writes, with no global lock,
   worker or async runtime. No cross-process coordination or durability is promised.
 - The default `process_logging` lifecycle stays idempotent: one automatic attempt
-  per selected transaction. Failed attempts are sticky and are never blindly
-  retried; subsequent calls return `PreviousFailure`. An index failure retains the
-  completed record and disables that store. Drop all users and inspect the private
+  per selected transaction. Record directory/file creation failures are nonfatal,
+  retained in `Transaction::configured_audit_runtime_diagnostics()` and reported at
+  debug level 1. Repeated logging succeeds without retry or duplicate diagnostics;
+  later transactions can still use the writer. Other failed attempts are sticky
+  and never blindly retried; subsequent calls return `PreviousFailure`. An index
+  failure retains the completed record and disables that store. Drop all users and inspect the private
   tree before recovery. Initializing multiple paths is not atomic.
 
 ## Limits and errors
 
 This integration deliberately does not enable filesystem access merely by loading
-rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/Z),
+rules. It supports the existing bounded ordinary Native serializer (A/B/C/E/F/H/Z),
 not arbitrary native audit sections or JSON/Serial configured writers. Supply
 complete connection and request protocol facts. Unsupported selected sections,
-incomplete facts, clock projection and storage failures return structured
+incomplete facts, clock projection and record/index write failures return structured
 `ConfiguredAuditError` (wrapped in `TransactionError::ConfiguredAudit` at logging),
-not silently dropped records. Error causes are preserved. Native success integers
-and its diagnostic-only persistence failures are not emulated as Rust error types.
+not silently dropped records. Error causes are preserved. Record creation failures
+instead preserve the operation and original typed I/O cause as transaction-local
+nonfatal diagnostics, matching native successful phase returns. Debug messages are
+associated with that transaction; exact native wording is not promised. Partial
+record writes and index failures remain outside diagnostic-only parity.
+Initialization diagnostics are described below.
 
 The existing clock policy restricts process timezone lookup; native arbitrary TZ
 paths and locale-specific month names are not claimed. No parity claim covers
@@ -73,3 +80,25 @@ or cross-process locking. These are **held**, not passed. See
 The older `ConcurrentAuditStore::create` remains unchanged by default: independently
 chosen fresh root, exclusive files, 0700/0600 and safe TSV index. Its HTTP index
 sink remains separately opt-in. See [concurrent-audit.md](concurrent-audit.md).
+
+### Nonfatal writer initialization diagnostics
+
+After explicit authorization, index-open and storage-directory creation failures
+are nonfatal native-compatible initialization failures. This includes missing
+index/storage parents, directory-as-index destinations and a regular-file storage
+parent. Authorization succeeds; inspect `RuleSet::configured_audit_diagnostics()`
+for the path, operation and original `io::Error`. Display distinguishes
+`Failed to open file` from `Not able to create directory`. Initialization does not
+recursively create missing parents.
+
+The writer remains disabled: all phases can run, but no records are stored, even
+if the destination becomes available later. Explicit re-authorization retries
+initialization. An already opened index can remain empty if secondary-index or
+storage initialization fails. Parsing alone still performs no I/O. Configuration,
+path-authorization and path-inspection failures remain fatal; an ordinary file
+blocking an authorized descendant path is an initialization failure, not an escape.
+Runtime record directory/file creation failures use the separate transaction-local
+nonfatal diagnostic API above. Runtime record/index write failures retain their
+existing typed/sticky behavior; partial writes, recovery and replay remain held.
+
+Selected H support and limits: [audit-section-h.md](audit-section-h.md).

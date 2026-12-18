@@ -547,7 +547,11 @@ fn authorized_path(parent: &Path, configured: &str) -> Result<PathBuf, Configure
                         return Err(ConfiguredAuditError::OutsideRoot);
                     }
                     Ok(_) => {}
-                    Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                    Err(error)
+                        if matches!(
+                            error.kind(),
+                            io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+                        ) => {}
                     Err(error) => return Err(configured_io("inspect authorized path", error)),
                 }
             }
@@ -559,7 +563,44 @@ fn authorized_path(parent: &Path, configured: &str) -> Result<PathBuf, Configure
     }
     Ok(result)
 }
+/// A nonfatal configured-writer initialization diagnostic.
+///
+/// Parsing alone does not perform I/O. After explicit authorization, index-open
+/// and storage-directory initialization failures disable this writer, as in native,
+/// without rejecting the rules. Authorization failures remain fatal.
+#[derive(Debug, Clone)]
+pub struct ConfiguredAuditDiagnostic {
+    /// Configured index or storage directory that could not be initialized.
+    pub path: PathBuf,
+    /// Failed initialization operation (index open or storage directory creation).
+    pub operation: &'static str,
+    /// Original filesystem failure, retained without string parsing.
+    pub source: std::sync::Arc<io::Error>,
+}
+impl std::fmt::Display for ConfiguredAuditDiagnostic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let message = if self.operation == "create configured storage directory" {
+            "Not able to create directory"
+        } else {
+            "Failed to open file"
+        };
+        write!(f, "{message}: {}: {}", self.path.display(), self.source)
+    }
+}
+impl std::error::Error for ConfiguredAuditDiagnostic {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(self.source.as_ref())
+    }
+}
 impl crate::RuleSet {
+    /// Read nonfatal diagnostics from the latest authorized writer initialization.
+    ///
+    /// An empty slice means no nonfatal failure was observed. Fatal configuration
+    /// and path-authorization errors still return from `with_configured_audit`.
+    pub fn configured_audit_diagnostics(&self) -> &[ConfiguredAuditDiagnostic] {
+        &self.configured_audit_diagnostics
+    }
+
     /// Authorize automatic configured concurrent audit persistence in a private tree.
     ///
     /// Loading rules alone still performs no audit filesystem I/O. This consuming
@@ -575,7 +616,11 @@ impl crate::RuleSet {
     /// with no symlinks or parent components. The host must not mutate this tree
     /// while any ruleset clone or transaction uses it. Only one writer may own the
     /// tree; no cross-process coordination, rotation or crash recovery is promised.
-    /// Index parents must exist. The host owns eventual cleanup. No hooks run.
+    /// Index-open and storage-directory initialization failures accept the rules
+    /// with a diagnostic accessible via `configured_audit_diagnostics`, but disable
+    /// persistence for this ruleset. Later phases succeed without records; no
+    /// implicit retry creates missing parents. Configuration and authorization
+    /// failures remain errors. The host owns cleanup. No hooks run.
     ///
     /// Native-format Concurrent output is supported; unsupported serializers fail
     /// at logging rather than silently discarding output. Supply complete connection
@@ -643,27 +688,48 @@ impl crate::RuleSet {
             .transpose()?;
         // Native initializes both indexes, but routes rows only to the secondary
         // when both were configured. Index mode comes from fopen, not FileMode.
-        let primary_file = primary
-            .map(|path| {
-                append_file(&path, 0o666)
-                    .map_err(|error| configured_io("open configured index", error))
-            })
-            .transpose()?;
+        self.configured_audit = None;
+        self.configured_audit_diagnostics.clear();
+        let mut open_index = |path: &Path, operation| match append_file(path, 0o666) {
+            Ok(file) => Some(file),
+            Err(source) => {
+                self.configured_audit_diagnostics
+                    .push(ConfiguredAuditDiagnostic {
+                        path: path.to_path_buf(),
+                        operation,
+                        source: std::sync::Arc::new(source),
+                    });
+                None
+            }
+        };
+        let primary_file = if let Some(path) = primary {
+            let Some(file) = open_index(&path, "open configured index") else {
+                return Ok(self);
+            };
+            Some(file)
+        } else {
+            None
+        };
         let (file, primary_file) = if let Some(path) = secondary {
-            (
-                Some(
-                    append_file(&path, 0o666)
-                        .map_err(|error| configured_io("open configured secondary index", error))?,
-                ),
-                primary_file,
-            )
+            let Some(file) = open_index(&path, "open configured secondary index") else {
+                return Ok(self);
+            };
+            (Some(file), primary_file)
         } else {
             (primary_file, None)
         };
         match directory_with_mode(&root, self.audit_directory_mode) {
             Ok(()) => {}
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists && root.is_dir() => {}
-            Err(error) => return Err(configured_io("create configured storage directory", error)),
+            Err(source) => {
+                self.configured_audit_diagnostics
+                    .push(ConfiguredAuditDiagnostic {
+                        path: root,
+                        operation: "create configured storage directory",
+                        source: std::sync::Arc::new(source),
+                    });
+                return Ok(self);
+            }
         }
         self.configured_audit = Some(std::sync::Arc::new(ConcurrentAuditStore {
             root,
@@ -680,6 +746,23 @@ impl crate::RuleSet {
         Ok(self)
     }
 }
+impl Transaction<'_, '_> {
+    /// Read nonfatal configured audit record-creation failures for this transaction.
+    ///
+    /// After successful writer initialization, failures to create the record's
+    /// directories or open its file do not fail `process_logging`, matching native.
+    /// This slice retains the original typed I/O cause and operation. The failed
+    /// transaction is not retried on repeated logging; subsequent transactions
+    /// may still use the shared writer. No diagnostic means no such failure was
+    /// observed, not proof that a record was selected or delivered.
+    ///
+    /// Serialization, authorization, record-write and index-write errors retain
+    /// their existing error-return behavior. Host-owned explicit sinks are unchanged.
+    pub fn configured_audit_runtime_diagnostics(&self) -> &[ConcurrentAuditError] {
+        &self.configured_audit_runtime_diagnostics
+    }
+}
+
 impl ConcurrentAuditStore {
     pub(crate) fn persist(&self, tx: &Transaction<'_, '_>) -> Result<(), ConfiguredAuditError> {
         if let Some(error) = tx.configured_audit_identity_failure {
@@ -827,16 +910,87 @@ mod configured_tests {
         assert!(std::fs::read(path).unwrap().ends_with(b"---Z--\n\n"));
     }
     #[test]
-    fn unsupported_selected_section_is_explicit_not_silently_discarded() {
+    fn configured_runtime_creation_failures_are_nonfatal_and_transaction_local() {
+        let instant = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+        let (stamp, _) = crate::clock::audit_stamp_at(instant).unwrap();
+        let compact = crate::audit_timestamp_to_iso(&stamp).unwrap();
+        for case in ["day", "minute", "record"] {
+            let scratch = Scratch::new();
+            let storage = scratch.0.join("records");
+            directory(&storage).unwrap();
+            let day = storage.join(&compact[..8]);
+            let minute = day.join(&compact[..13]);
+            let blocked = match case {
+                "day" => day,
+                "minute" => {
+                    directory(&day).unwrap();
+                    minute
+                }
+                _ => {
+                    std::fs::create_dir_all(&minute).unwrap();
+                    minute.join(format!("{compact}-apple"))
+                }
+            };
+            if case == "record" {
+                directory(&blocked).unwrap();
+            } else {
+                std::fs::write(&blocked, b"garden\n").unwrap();
+            }
+            // Preexisting ordinary fixtures do not interfere with initialization.
+            // The host never mutates the authorized tree while a writer is alive.
+            let rules = scratch.rules("");
+            assert!(rules.configured_audit_diagnostics().is_empty());
+            let mut tx = rules.transaction(request());
+            tx.configured_audit_started = Some(instant);
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+            let diagnostics = tx.configured_audit_runtime_diagnostics();
+            assert_eq!(diagnostics.len(), 1, "{case}");
+            assert!(matches!(diagnostics[0], ConcurrentAuditError::Io { .. }));
+            tx.process_logging().unwrap();
+            assert_eq!(tx.configured_audit_runtime_diagnostics().len(), 1);
+            assert!(
+                std::fs::read(scratch.0.join("index.log"))
+                    .unwrap()
+                    .is_empty()
+            );
+            if case != "record" {
+                assert_eq!(std::fs::read(&blocked).unwrap(), b"garden\n");
+            } else {
+                assert!(blocked.is_dir());
+                assert_eq!(std::fs::read_dir(&blocked).unwrap().count(), 0);
+            }
+            // A different transaction still attempts persistence; an ordinary
+            // record-open failure must not globally disable the shared writer.
+            let mut next = rules.transaction(request().with_unique_id(b"pear"));
+            next.configured_audit_started = Some(instant);
+            next.process_request_headers().unwrap();
+            next.process_logging().unwrap();
+            assert_eq!(
+                next.configured_audit_runtime_diagnostics().len(),
+                usize::from(case != "record")
+            );
+            assert_eq!(
+                std::fs::read_to_string(scratch.0.join("index.log"))
+                    .unwrap()
+                    .lines()
+                    .count(),
+                usize::from(case == "record")
+            );
+        }
+    }
+
+    #[test]
+    fn missing_selected_section_facts_are_explicit_not_silently_discarded() {
         let scratch = Scratch::new();
-        let rules = scratch.rules("SecAuditLogParts AHZ\n");
+        let rules = scratch.rules("SecAuditLogParts AFZ\n");
         let mut tx = rules.transaction(request());
         tx.process_request_headers().unwrap();
         assert!(matches!(
             tx.process_logging(),
             Err(crate::TransactionError::ConfiguredAudit(
-                ConfiguredAuditError::Serialization(crate::AuditTextError::UnsupportedSection(
-                    crate::AuditLogPart::H
+                ConfiguredAuditError::Serialization(crate::AuditTextError::MissingSectionFacts(
+                    crate::AuditLogPart::F
                 ))
             ))
         ));

@@ -41,3 +41,12 @@ mod form_error_state;
 
 #[path = "request_body_contracts/omitted_limit_action.rs"]
 mod omitted_limit_action;
+#[path = "request_body_contracts/native_composition.rs"]
+mod native_composition;
+#[path = "request_body_contracts/reject_submission.rs"]
+mod reject_submission;
+
+#[path = "request_body_contracts/host_attachment.rs"]
+mod host_attachment;
+#[path = "request_body_contracts/urlencoded_error.rs"]
+mod urlencoded_error;

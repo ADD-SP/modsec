@@ -165,3 +165,47 @@ all-target Clippy 均通过。两个普通原始请求在显式声明的本地�
 测试、nightly fmt 和受影响包的 all-target Clippy。分项日志与基线新增 Geo 间接
 安全对象清单索引见 Gap 记录。不据此声明新增官方断言或 Safety 结论；现有合并阻塞
 仍未关闭。
+
+## 保守的全语料本地主机配置
+
+`local_profile.py` 是独立、显式启用的**本地实验**，不是上游 FTW 主机的重建。
+它索引每个原始文件，在 `mapping.json` 保留失败、原始字节、带类型的声明 ID、
+测试/阶段序号和原始预期。只有整个测试的所有阶段元数据受支持、每个已声明请求值
+都属于固定的精确普通值词表时才执行。它不是攻击检测器：未知值仅作为数据保留并
+标为 HELD，不转换或生成语料载荷。选择过程不读取预期、ID、描述或文件名。
+不执行钩子，不创建套接字、HTTP 服务或 Docker，不生成外部响应，不插桩。
+
+归档的 `profile.json` 为**缺失**请求字段定义确定性的本地值：GET `/`、HTTP/1.1、
+回环服务地址和端口 80、空的有序头列表和请求体。源中存在的字段逐字节覆盖，保留
+头顺序；原始记录仍区分空值、缺失和 null（null 不受支持）。两端使用相同的显式
+源地址 127.0.0.1:12345，以及恒定 HTTP/1.1 200、Content-Type text/plain、响应体
+`local ordinary response\n`。这些是本地配置，**不是上游默认值**。不替换冲突或
+不支持的源字段，不实现 `/reflect`，不依据预期生成响应。精确的小词表见代码和
+每次运行的归档；仅为可打印 ASCII 不足以获得执行资格。
+
+```sh
+# 仅校验和索引，不启动执行客户端：
+/opt/venv/bin/python verification/crs-source-reader/local_profile.py \
+  /opt/owasp-crs-4.31.0/tests/regression/tests /tmp/fresh-local-plan
+# 使用现有显式客户端执行相同的进程内输入：
+/opt/venv/bin/python verification/crs-source-reader/local_profile.py \
+  /opt/owasp-crs-4.31.0/tests/regression/tests /tmp/fresh-local-run \
+  --rust target/debug/modsec-explicit-execution --native /tmp/explicit-native
+PYTHONPATH=verification/crs_offline /opt/venv/bin/python -m unittest discover \
+  -s verification/crs-source-reader -p 'test*.py' -v
+```
+
+现有后端在两端加载完整、未修改、有序的启动规则图。`execution/records.json`、
+`input.mex1`、原始 stdout/stderr 和 `report.json` 保留输入、各阶段返回值/错误/
+干预和日志通道、源文件哈希、Rust 读取回执、原版加载结果及环境。
+`mapping.json.files[]` 仍是现有逐源绑定报告，阶段的 `execution` 和 `clients`
+把不可变身份关联到执行序号和实际事务 ID。日志保留在原始通道，不由预期合成。
+缺失或失败的客户端结果保持 HELD。六个阶段仅代表结构完整观测，**不是行为成功**。
+原版读取回执、完整错误/审计日志、全部日志关联、官方提前终止、遗漏测试间状态及
+上游预期仍未解决。本地物化和派发均不计官方套件、预期或兼容性通过；§2.2 和宿主
+Gap 仍未关闭。
+
+生产者/判定器边界仍为 `explicit-execution-v1`，本工具不改传输或观测格式。
+独立预期判定工作可使用逐源报告及同一执行报告，不得把本地状态码或无回调视为完整
+上游 HTTP/错误日志结果。依赖及直接/间接安全清单与现有显式后端相同；扩大普通
+执行仍需独立 Safety 审查。不改生产 API、Cargo 依赖、锁文件或 Rust 代码。

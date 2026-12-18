@@ -1,0 +1,28 @@
+file	verification/gaps/evidence/T2803/body-DetectionOnly-On.conf
+load	accept
+stage	1	0	Continue
+stage	2	403	RequestBodyRejected { status: 403 }
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/body-On-DetectionOnly.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/body-On-Off.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+file	verification/gaps/evidence/T2803/body-default.conf
+load	accept
+stage	1	0	Continue
+stage	2	403	RequestBodyRejected { status: 403 }
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue

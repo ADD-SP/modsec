@@ -1,0 +1,130 @@
+CASE AHZ
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogParts AHZ
+PHASES 1 1 1 1 1
+---fruit---A--
+[18/Dec/2026:06:11:34 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---fruit---H--
+
+---fruit---Z--
+
+END
+CASE ADZ
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogParts ADZ
+PHASES 1 1 1 1 1
+---fruit---A--
+[18/Dec/2026:06:11:34 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+---fruit---D--
+
+
+---fruit---Z--
+
+END
+CASE AGZ
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogParts AGZ
+PHASES 1 1 1 1 1
+---fruit---A--
+[18/Dec/2026:06:11:34 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---fruit---G--
+
+---fruit---Z--
+
+END
+CASE AIZ
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogParts AIZ
+PHASES 1 1 1 1 1
+---fruit---A--
+[18/Dec/2026:06:11:34 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---fruit---I--
+
+---fruit---Z--
+
+END
+CASE AJZ
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogParts AJZ
+PHASES 1 1 1 1 1
+---fruit---A--
+[18/Dec/2026:06:11:34 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---fruit---J--
+
+---fruit---Z--
+
+END
+CASE AKZ
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogParts AKZ
+PHASES 1 1 1 1 1
+---fruit---A--
+[18/Dec/2026:06:11:34 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+
+---fruit---K--
+
+---fruit---Z--
+
+END
+CASE ABIJDEFHZ
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogParts ABIJDEFHZ
+PHASES 1 1 1 1 1
+---fruit---A--
+[18/Dec/2026:06:11:34 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+---fruit---B--
+GET /garden HTTP/1.1
+
+---fruit---D--
+
+---fruit---F--
+HTTP/1.1 200
+
+---fruit---H--
+
+---fruit---I--
+
+---fruit---J--
+
+---fruit---Z--
+
+END
+CASE AKJIHGFEDCBZ
+SecRuleEngine On
+SecAuditEngine On
+SecAuditLogParts AKJIHGFEDCBZ
+PHASES 1 1 1 1 1
+---fruit---A--
+[18/Dec/2026:06:11:34 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+---fruit---B--
+GET /garden HTTP/1.1
+
+---fruit---D--
+
+---fruit---F--
+HTTP/1.1 200
+
+---fruit---G--
+
+---fruit---H--
+
+---fruit---I--
+
+---fruit---J--
+
+---fruit---K--
+
+---fruit---Z--
+
+END

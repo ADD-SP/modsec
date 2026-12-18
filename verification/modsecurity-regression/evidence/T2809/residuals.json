@@ -1,0 +1,4226 @@
+{
+  "completion_claim": false,
+  "records": [
+    {
+      "case_id": "action-ctl_audit_engine.json#1",
+      "source_sha256": "4adb2714f38ad895ca9eb43cd7467c2515131eb51b98f6d8ec5075c66942796e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_request_body_access.json#1",
+      "source_sha256": "fb18a4827fdd8eb466b467b2f3800c386e384059940b73389e97189695785685",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_request_body_access.json#2",
+      "source_sha256": "fb18a4827fdd8eb466b467b2f3800c386e384059940b73389e97189695785685",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_request_body_access.json#3",
+      "source_sha256": "fb18a4827fdd8eb466b467b2f3800c386e384059940b73389e97189695785685",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_request_body_processor.json#1",
+      "source_sha256": "0f7dc4c9a6353fa4c43dcb8238e4f2e1fb6cc4d55f1715add3acd32faca9cce9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_request_body_processor.json#2",
+      "source_sha256": "0f7dc4c9a6353fa4c43dcb8238e4f2e1fb6cc4d55f1715add3acd32faca9cce9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_request_body_processor.json#3",
+      "source_sha256": "0f7dc4c9a6353fa4c43dcb8238e4f2e1fb6cc4d55f1715add3acd32faca9cce9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_by_id.json#3",
+      "source_sha256": "d8fdba611a9347ab3d863c635daeac02548b0698996eea8c3aa86c7bcb0f66f9",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_by_tag.json#3",
+      "source_sha256": "57154929206f7c575e45130fffcc2a19c3cf818f20d9aac87a4c01b4b9eb22ed",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#6",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#7",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#8",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#9",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#10",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_id.json#11",
+      "source_sha256": "65ba6b3c514a4af2cc826741b03578e16b79e7582f529038cf5c00fa0a307893",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_tag.json#4",
+      "source_sha256": "43166a3b377ffce82769d86e2f25578272946261ed093882f9b55175c657e925",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_tag.json#5",
+      "source_sha256": "43166a3b377ffce82769d86e2f25578272946261ed093882f9b55175c657e925",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_tag.json#6",
+      "source_sha256": "43166a3b377ffce82769d86e2f25578272946261ed093882f9b55175c657e925",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_tag.json#7",
+      "source_sha256": "43166a3b377ffce82769d86e2f25578272946261ed093882f9b55175c657e925",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_tag.json#8",
+      "source_sha256": "43166a3b377ffce82769d86e2f25578272946261ed093882f9b55175c657e925",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-ctl_rule_remove_target_by_tag.json#9",
+      "source_sha256": "43166a3b377ffce82769d86e2f25578272946261ed093882f9b55175c657e925",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-exec.json#1",
+      "source_sha256": "e0316a399063e44adaddff1b3797f100468f29d736346729c34ff2fc05f40939",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-exec.json#2",
+      "source_sha256": "e0316a399063e44adaddff1b3797f100468f29d736346729c34ff2fc05f40939",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-exec.json#3",
+      "source_sha256": "e0316a399063e44adaddff1b3797f100468f29d736346729c34ff2fc05f40939",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-expirevar.json#1",
+      "source_sha256": "60367c61a1b7fec039d9fea7cb6c17745ea941bf526b0fd3d1b608cd4960c4b2",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-expirevar.json#2",
+      "source_sha256": "60367c61a1b7fec039d9fea7cb6c17745ea941bf526b0fd3d1b608cd4960c4b2",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-expirevar.json#3",
+      "source_sha256": "60367c61a1b7fec039d9fea7cb6c17745ea941bf526b0fd3d1b608cd4960c4b2",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-expirevar.json#4",
+      "source_sha256": "60367c61a1b7fec039d9fea7cb6c17745ea941bf526b0fd3d1b608cd4960c4b2",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-initcol.json#1",
+      "source_sha256": "65175850279a37ac7d34fff7c3a16f5f63bc0ffc1038a171afef00ef495dc6e7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-setenv.json#1",
+      "source_sha256": "40feddc27a954c6522df7e6190c3f4f0d78b6351ab18832d1ee30ac632c94eec",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-setenv.json#2",
+      "source_sha256": "40feddc27a954c6522df7e6190c3f4f0d78b6351ab18832d1ee30ac632c94eec",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-setenv.json#3",
+      "source_sha256": "40feddc27a954c6522df7e6190c3f4f0d78b6351ab18832d1ee30ac632c94eec",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-setrsc.json#1",
+      "source_sha256": "d643bf62a69ea07311bee11ef8c3a274e9401a31bf8100b139dac56b71f95395",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-setsid.json#1",
+      "source_sha256": "6a160e6dcf6d0ea6ae32d2249126dc7535b7efe154a533bfbc9806bcd8e05dba",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-setuid.json#1",
+      "source_sha256": "160080e60efba1694970f3f4f2df1a5268cde9eda371a2e4d88c093ecfed3b4e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-skip.json#1",
+      "source_sha256": "331749f8b500a0eb0433916891c78da3609a499e2182560af2e7d8e31812d64e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-skip.json#2",
+      "source_sha256": "331749f8b500a0eb0433916891c78da3609a499e2182560af2e7d8e31812d64e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-skip.json#3",
+      "source_sha256": "331749f8b500a0eb0433916891c78da3609a499e2182560af2e7d8e31812d64e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-xmlns.json#1",
+      "source_sha256": "841347618d649dded3a22391f67c20f96696835af6e40d3172959f5cbcf64886",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-xmlns.json#2",
+      "source_sha256": "841347618d649dded3a22391f67c20f96696835af6e40d3172959f5cbcf64886",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-xmlns.json#3",
+      "source_sha256": "841347618d649dded3a22391f67c20f96696835af6e40d3172959f5cbcf64886",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "action-xmlns.json#4",
+      "source_sha256": "841347618d649dded3a22391f67c20f96696835af6e40d3172959f5cbcf64886",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#1",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#2",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#3",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#4",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#5",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#6",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#7",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#8",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#9",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#10",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#11",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#12",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#13",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#14",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "auditlog.json#15",
+      "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-lua.json#1",
+      "source_sha256": "6ce0fca9bc9263f0ca2fb058deba1221d55637a1ad7ede750f8b969544bfa877",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-lua.json#2",
+      "source_sha256": "6ce0fca9bc9263f0ca2fb058deba1221d55637a1ad7ede750f8b969544bfa877",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-lua.json#3",
+      "source_sha256": "6ce0fca9bc9263f0ca2fb058deba1221d55637a1ad7ede750f8b969544bfa877",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-lua.json#4",
+      "source_sha256": "6ce0fca9bc9263f0ca2fb058deba1221d55637a1ad7ede750f8b969544bfa877",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-lua.json#5",
+      "source_sha256": "6ce0fca9bc9263f0ca2fb058deba1221d55637a1ad7ede750f8b969544bfa877",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-lua.json#6",
+      "source_sha256": "6ce0fca9bc9263f0ca2fb058deba1221d55637a1ad7ede750f8b969544bfa877",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-lua.json#7",
+      "source_sha256": "6ce0fca9bc9263f0ca2fb058deba1221d55637a1ad7ede750f8b969544bfa877",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-regular_expression_selection.json#1",
+      "source_sha256": "71ab642e40ad15f384cde8b5171530170b309e5fdb758c1af9d11aab8c688832",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-regular_expression_selection.json#2",
+      "source_sha256": "71ab642e40ad15f384cde8b5171530170b309e5fdb758c1af9d11aab8c688832",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-resource.json#1",
+      "source_sha256": "99772c9372d37209686796ccfd3b51846c32ce51918a7dad1b11b53b42cec33e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-resource.json#2",
+      "source_sha256": "99772c9372d37209686796ccfd3b51846c32ce51918a7dad1b11b53b42cec33e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "collection-tx-with-macro.json#2",
+      "source_sha256": "2727feb420c198ba9f73bb9f257ba5fa331e54174850a44788f69a4a58705e0d",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-body_limits.json#3",
+      "source_sha256": "a64165a60e60b5e5ad95d4fd96571d4da8cf3cbfad7e18ecd4d9648a610eb8be",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-body_limits.json#4",
+      "source_sha256": "a64165a60e60b5e5ad95d4fd96571d4da8cf3cbfad7e18ecd4d9648a610eb8be",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-body_limits.json#5",
+      "source_sha256": "a64165a60e60b5e5ad95d4fd96571d4da8cf3cbfad7e18ecd4d9648a610eb8be",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-body_limits.json#6",
+      "source_sha256": "a64165a60e60b5e5ad95d4fd96571d4da8cf3cbfad7e18ecd4d9648a610eb8be",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-body_limits.json#13",
+      "source_sha256": "a64165a60e60b5e5ad95d4fd96571d4da8cf3cbfad7e18ecd4d9648a610eb8be",
+      "execution_hold": [
+        "resource_condition_unmapped"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-body_limits.json#14",
+      "source_sha256": "a64165a60e60b5e5ad95d4fd96571d4da8cf3cbfad7e18ecd4d9648a610eb8be",
+      "execution_hold": [
+        "resource_condition_unmapped"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-body_limits.json#15",
+      "source_sha256": "a64165a60e60b5e5ad95d4fd96571d4da8cf3cbfad7e18ecd4d9648a610eb8be",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-body_limits.json#16",
+      "source_sha256": "a64165a60e60b5e5ad95d4fd96571d4da8cf3cbfad7e18ecd4d9648a610eb8be",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include-bad.json#1",
+      "source_sha256": "60ff289abe0f52f0996aa8583eab4bb6ea585fcdeb57d5133ba9b87c39c5f835",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include-bad.json#2",
+      "source_sha256": "60ff289abe0f52f0996aa8583eab4bb6ea585fcdeb57d5133ba9b87c39c5f835",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include-bad.json#3",
+      "source_sha256": "60ff289abe0f52f0996aa8583eab4bb6ea585fcdeb57d5133ba9b87c39c5f835",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include-bad.json#4",
+      "source_sha256": "60ff289abe0f52f0996aa8583eab4bb6ea585fcdeb57d5133ba9b87c39c5f835",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include.json#1",
+      "source_sha256": "498a2baf629ac3027f07e5a448d51c71ed7d598bef89538b7628ca75bdb0f101",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include.json#2",
+      "source_sha256": "498a2baf629ac3027f07e5a448d51c71ed7d598bef89538b7628ca75bdb0f101",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include.json#3",
+      "source_sha256": "498a2baf629ac3027f07e5a448d51c71ed7d598bef89538b7628ca75bdb0f101",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include.json#4",
+      "source_sha256": "498a2baf629ac3027f07e5a448d51c71ed7d598bef89538b7628ca75bdb0f101",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include.json#5",
+      "source_sha256": "498a2baf629ac3027f07e5a448d51c71ed7d598bef89538b7628ca75bdb0f101",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include.json#6",
+      "source_sha256": "498a2baf629ac3027f07e5a448d51c71ed7d598bef89538b7628ca75bdb0f101",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include.json#7",
+      "source_sha256": "498a2baf629ac3027f07e5a448d51c71ed7d598bef89538b7628ca75bdb0f101",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-include.json#8",
+      "source_sha256": "498a2baf629ac3027f07e5a448d51c71ed7d598bef89538b7628ca75bdb0f101",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-response_type.json#3",
+      "source_sha256": "e21f347697c4a7cf4667afa46375ac93f225a834995fd4540e9c5185d3152d41",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-secremoterules.json#1",
+      "source_sha256": "3e12b8e42d9db26d7adc00b63c645bffcbde2fe9bfa59d03795422018d38390b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-secremoterules.json#2",
+      "source_sha256": "3e12b8e42d9db26d7adc00b63c645bffcbde2fe9bfa59d03795422018d38390b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-secremoterules.json#3",
+      "source_sha256": "3e12b8e42d9db26d7adc00b63c645bffcbde2fe9bfa59d03795422018d38390b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-target-by-tag.json#2",
+      "source_sha256": "51e4f702010c02510f76f4bcc738088129b8e8e6511bbc080b82f9b242ff5148",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-target-by-tag.json#3",
+      "source_sha256": "51e4f702010c02510f76f4bcc738088129b8e8e6511bbc080b82f9b242ff5148",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-target-by-tag.json#5",
+      "source_sha256": "51e4f702010c02510f76f4bcc738088129b8e8e6511bbc080b82f9b242ff5148",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-update-target-by-tag.json#6",
+      "source_sha256": "51e4f702010c02510f76f4bcc738088129b8e8e6511bbc080b82f9b242ff5148",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-xml_external_entity.json#1",
+      "source_sha256": "6c432c147c10f1d904cbfdf61cdde45f593023877b58dd8a575fc56d051e934c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-xml_external_entity.json#2",
+      "source_sha256": "6c432c147c10f1d904cbfdf61cdde45f593023877b58dd8a575fc56d051e934c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "config-xml_external_entity.json#3",
+      "source_sha256": "6c432c147c10f1d904cbfdf61cdde45f593023877b58dd8a575fc56d051e934c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "directive-sec_rule_script.json#1",
+      "source_sha256": "25f7e7a8cb3716ca40e249baf39464434cbc065a7aedead9fcd83e82f81d7d96",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "directive-sec_rule_script.json#2",
+      "source_sha256": "25f7e7a8cb3716ca40e249baf39464434cbc065a7aedead9fcd83e82f81d7d96",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "directive-sec_rule_script.json#3",
+      "source_sha256": "25f7e7a8cb3716ca40e249baf39464434cbc065a7aedead9fcd83e82f81d7d96",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "directive-sec_rule_script.json#4",
+      "source_sha256": "25f7e7a8cb3716ca40e249baf39464434cbc065a7aedead9fcd83e82f81d7d96",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1152.json#1",
+      "source_sha256": "60ca1792d6ebd6e7b0d5068d6efc499b019fc2daecee4fade21c68875db7e3da",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1152.json#2",
+      "source_sha256": "60ca1792d6ebd6e7b0d5068d6efc499b019fc2daecee4fade21c68875db7e3da",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1152.json#3",
+      "source_sha256": "60ca1792d6ebd6e7b0d5068d6efc499b019fc2daecee4fade21c68875db7e3da",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1152.json#4",
+      "source_sha256": "60ca1792d6ebd6e7b0d5068d6efc499b019fc2daecee4fade21c68875db7e3da",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1528.json#1",
+      "source_sha256": "8cacd226faa76146210a92b3fe0f367c94cdb4011a2e5671bb9a4bbf8d74b95a",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1565.json#1",
+      "source_sha256": "b5deb72dc2c16587248c7b6aec31f536036a9f79d2b9a95745f66a0b520f5c8f",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1565.json#2",
+      "source_sha256": "b5deb72dc2c16587248c7b6aec31f536036a9f79d2b9a95745f66a0b520f5c8f",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1576.json#1",
+      "source_sha256": "58de6fcce2d6796986c5cb8492620227fc73280e314d60e9a43491e10b3eb15c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1576.json#2",
+      "source_sha256": "58de6fcce2d6796986c5cb8492620227fc73280e314d60e9a43491e10b3eb15c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1576.json#3",
+      "source_sha256": "58de6fcce2d6796986c5cb8492620227fc73280e314d60e9a43491e10b3eb15c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1591.json#1",
+      "source_sha256": "ff0d3240a8c93130270154bb32686ea24e0481e7b3aa2458336d12fa234f53f4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1591.json#2",
+      "source_sha256": "ff0d3240a8c93130270154bb32686ea24e0481e7b3aa2458336d12fa234f53f4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1591.json#3",
+      "source_sha256": "ff0d3240a8c93130270154bb32686ea24e0481e7b3aa2458336d12fa234f53f4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1725.json#1",
+      "source_sha256": "516d0e7c146794748c7c6952b8362c4e6b506ff89f76e90b3dc586a3a9c94329",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1743.json#1",
+      "source_sha256": "45d3886b20a774b4b13c6d892f6323849e59931b3a1dd6f657d14f0dfedd5a88",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1743.json#2",
+      "source_sha256": "45d3886b20a774b4b13c6d892f6323849e59931b3a1dd6f657d14f0dfedd5a88",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1785.json#1",
+      "source_sha256": "3345665e071ba60db7cdc98c731bb018f2edfedb43f945c3fd6a5284b2f5ce9e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1812.json#1",
+      "source_sha256": "2b1cca0ba8a789b0fab2a139e1f4d69c0ce62cdf2851d54fa776d696b9f3ca16",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1825.json#1",
+      "source_sha256": "bc11be77a5fbed1a146f33b839e569e1fe52881135fe4fd38e521d57fe9b2bb1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1825.json#2",
+      "source_sha256": "bc11be77a5fbed1a146f33b839e569e1fe52881135fe4fd38e521d57fe9b2bb1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1825.json#3",
+      "source_sha256": "bc11be77a5fbed1a146f33b839e569e1fe52881135fe4fd38e521d57fe9b2bb1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1825.json#4",
+      "source_sha256": "bc11be77a5fbed1a146f33b839e569e1fe52881135fe4fd38e521d57fe9b2bb1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1825.json#5",
+      "source_sha256": "bc11be77a5fbed1a146f33b839e569e1fe52881135fe4fd38e521d57fe9b2bb1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1825.json#6",
+      "source_sha256": "bc11be77a5fbed1a146f33b839e569e1fe52881135fe4fd38e521d57fe9b2bb1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1825.json#7",
+      "source_sha256": "bc11be77a5fbed1a146f33b839e569e1fe52881135fe4fd38e521d57fe9b2bb1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1831.json#1",
+      "source_sha256": "49b612d44418d204d5e0ddc123c604ff0e3a860f0c592ea0ed11aa3d700e830b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1831.json#2",
+      "source_sha256": "49b612d44418d204d5e0ddc123c604ff0e3a860f0c592ea0ed11aa3d700e830b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1831.json#3",
+      "source_sha256": "49b612d44418d204d5e0ddc123c604ff0e3a860f0c592ea0ed11aa3d700e830b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1831.json#4",
+      "source_sha256": "49b612d44418d204d5e0ddc123c604ff0e3a860f0c592ea0ed11aa3d700e830b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1844.json#1",
+      "source_sha256": "64a7453aad3db5f94fc8dea763694a4ed501c85b67eaf6af1e5e2cae7f01221c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1844.json#2",
+      "source_sha256": "64a7453aad3db5f94fc8dea763694a4ed501c85b67eaf6af1e5e2cae7f01221c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1844.json#3",
+      "source_sha256": "64a7453aad3db5f94fc8dea763694a4ed501c85b67eaf6af1e5e2cae7f01221c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1844.json#4",
+      "source_sha256": "64a7453aad3db5f94fc8dea763694a4ed501c85b67eaf6af1e5e2cae7f01221c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1844.json#5",
+      "source_sha256": "64a7453aad3db5f94fc8dea763694a4ed501c85b67eaf6af1e5e2cae7f01221c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1844.json#6",
+      "source_sha256": "64a7453aad3db5f94fc8dea763694a4ed501c85b67eaf6af1e5e2cae7f01221c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1850.json#1",
+      "source_sha256": "43d1a76d2b68fa1643702aff5d6d088951775fff78d7781c4a050c01c343ca85",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1941.json#1",
+      "source_sha256": "c517cc9b190bfcd78c5a2d494b718c417d83b674c7d9c7b92d50bb4edca0595b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1941.json#2",
+      "source_sha256": "c517cc9b190bfcd78c5a2d494b718c417d83b674c7d9c7b92d50bb4edca0595b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1941.json#3",
+      "source_sha256": "c517cc9b190bfcd78c5a2d494b718c417d83b674c7d9c7b92d50bb4edca0595b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1941.json#4",
+      "source_sha256": "c517cc9b190bfcd78c5a2d494b718c417d83b674c7d9c7b92d50bb4edca0595b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1941.json#5",
+      "source_sha256": "c517cc9b190bfcd78c5a2d494b718c417d83b674c7d9c7b92d50bb4edca0595b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1943.json#1",
+      "source_sha256": "b11bd248c2bd3c9370f00638f84810198cea44c4cc830858a8d2a5e529e5d0ba",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1943.json#2",
+      "source_sha256": "b11bd248c2bd3c9370f00638f84810198cea44c4cc830858a8d2a5e529e5d0ba",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "variable_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1956.json#1",
+      "source_sha256": "b8570b474551f828dc7e3024ae8409716705536e095176d934a9467eeca33657",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1956.json#2",
+      "source_sha256": "b8570b474551f828dc7e3024ae8409716705536e095176d934a9467eeca33657",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1956.json#3",
+      "source_sha256": "b8570b474551f828dc7e3024ae8409716705536e095176d934a9467eeca33657",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1956.json#4",
+      "source_sha256": "b8570b474551f828dc7e3024ae8409716705536e095176d934a9467eeca33657",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1956.json#5",
+      "source_sha256": "b8570b474551f828dc7e3024ae8409716705536e095176d934a9467eeca33657",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-1960.json#1",
+      "source_sha256": "bf20f4574dc0e43c1286f151d76831906d192af6887cf24eb0cd76d67939c22d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2000.json#1",
+      "source_sha256": "59b5d57730bb619dc1dba2ffdd8d0e81a3ff3a56b540fc8b3beb21a2671b42a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2099.json#1",
+      "source_sha256": "6832685b7b84201b31817918d949c43cc2a0dde66bd58772a0f5f169af7ee11e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2099.json#2",
+      "source_sha256": "6832685b7b84201b31817918d949c43cc2a0dde66bd58772a0f5f169af7ee11e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2099.json#3",
+      "source_sha256": "6832685b7b84201b31817918d949c43cc2a0dde66bd58772a0f5f169af7ee11e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2099.json#4",
+      "source_sha256": "6832685b7b84201b31817918d949c43cc2a0dde66bd58772a0f5f169af7ee11e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2099.json#5",
+      "source_sha256": "6832685b7b84201b31817918d949c43cc2a0dde66bd58772a0f5f169af7ee11e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2099.json#6",
+      "source_sha256": "6832685b7b84201b31817918d949c43cc2a0dde66bd58772a0f5f169af7ee11e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2111.json#1",
+      "source_sha256": "930720255788a9f7ab7ac3be477c00bf2c470ce9b69e34e23ca754eb0738978b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2196.json#1",
+      "source_sha256": "acea0e82fb1caa42fe8064687de75dc30850160b444ac610733ba3f8ec01d087",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#1",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#2",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#3",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#4",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#5",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#6",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#7",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#8",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#9",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2296.json#10",
+      "source_sha256": "803dde0e1e454365a989c22a9ccee15135592fe6ee00822f1d67b4d88a475555",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2423-msg-in-chain.json#1",
+      "source_sha256": "941922315483f677c22a9df012b0d2c8fac455a88c5f70fcac2f744549511af7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2423-msg-in-chain.json#2",
+      "source_sha256": "941922315483f677c22a9df012b0d2c8fac455a88c5f70fcac2f744549511af7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2423-msg-in-chain.json#3",
+      "source_sha256": "941922315483f677c22a9df012b0d2c8fac455a88c5f70fcac2f744549511af7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2423-msg-in-chain.json#4",
+      "source_sha256": "941922315483f677c22a9df012b0d2c8fac455a88c5f70fcac2f744549511af7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2427.json#1",
+      "source_sha256": "726561f656bcb8adecdf5167360643ecb39995f90f72f4076d71eefc4c3174e0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-2427.json#2",
+      "source_sha256": "726561f656bcb8adecdf5167360643ecb39995f90f72f4076d71eefc4c3174e0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-3340.json#1",
+      "source_sha256": "0ed87662f05d72fb0a28f24f22de2cd49d2585b0b928c68b0a5837d03b84c42f",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-3489-inspectfile-posix.json#1",
+      "source_sha256": "9b706c60a90171f7967737e937cc3aca5919901f166b56433728bc867eaa91e8",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-3489-inspectfile-posix.json#2",
+      "source_sha256": "9b706c60a90171f7967737e937cc3aca5919901f166b56433728bc867eaa91e8",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-3489-inspectfile-posix.json#3",
+      "source_sha256": "9b706c60a90171f7967737e937cc3aca5919901f166b56433728bc867eaa91e8",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-394.json#1",
+      "source_sha256": "3fcdac0883477c1c032844b0bfc5ecc04aa423ef356757e7eadbf141d4f4a437",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-849.json#1",
+      "source_sha256": "a43bb76c2c991e9528125da7d5a4ea1ce2542d00a41fbc02454539f06c206513",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-849.json#2",
+      "source_sha256": "a43bb76c2c991e9528125da7d5a4ea1ce2542d00a41fbc02454539f06c206513",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-960.json#1",
+      "source_sha256": "6c0cfb7d44624dcb68ca7782cdc5562f173dc2d4f4f7866dbfe2728d2ee66ae7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-960.json#2",
+      "source_sha256": "6c0cfb7d44624dcb68ca7782cdc5562f173dc2d4f4f7866dbfe2728d2ee66ae7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "issue-960.json#3",
+      "source_sha256": "6c0cfb7d44624dcb68ca7782cdc5562f173dc2d4f4f7866dbfe2728d2ee66ae7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "version_condition_not_v3_0_17",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "misc-escaped-quote-after-macro-expansion.json#1",
+      "source_sha256": "f288559b85e9c01932d4ec40ee98c3c54fdfd3eafb8e9aff30187e6c45e2df90",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "misc-escaped-quote-after-macro-expansion.json#2",
+      "source_sha256": "f288559b85e9c01932d4ec40ee98c3c54fdfd3eafb8e9aff30187e6c45e2df90",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "misc-escaped-quote-after-macro-expansion.json#3",
+      "source_sha256": "f288559b85e9c01932d4ec40ee98c3c54fdfd3eafb8e9aff30187e6c45e2df90",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "misc-escaped-quote-after-macro-expansion.json#4",
+      "source_sha256": "f288559b85e9c01932d4ec40ee98c3c54fdfd3eafb8e9aff30187e6c45e2df90",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "misc-escaped-quote-after-macro-expansion.json#5",
+      "source_sha256": "f288559b85e9c01932d4ec40ee98c3c54fdfd3eafb8e9aff30187e6c45e2df90",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "misc-variable-under-quotes.json#1",
+      "source_sha256": "cc3ee64897fca6c590bd0a6a69ca074ae4ac650e00950a3be9988adf1225b33e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "misc-variable-under-quotes.json#2",
+      "source_sha256": "cc3ee64897fca6c590bd0a6a69ca074ae4ac650e00950a3be9988adf1225b33e",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#31",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#32",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#33",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#34",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#35",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#36",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#37",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#38",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#39",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#40",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#41",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#42",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#43",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#44",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#45",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#46",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#47",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#48",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "offset-variable.json#49",
+      "source_sha256": "c4f458cf0ee1e14ce05a007bc0e47b3cdd2c5d93fed110e026ac7a41fbbb41c1",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#1",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#2",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#3",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#4",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#5",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#6",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#7",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#8",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#9",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectsqli.json#10",
+      "source_sha256": "22502d8660349bbd69885f0c1da7e2465967a71b0de30e5b7360aef3da61b816",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectxss.json#1",
+      "source_sha256": "2a497ff9166cc8f75e10e1aeafc6048a6233d177b730f6de658bac95f1e212f1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectxss.json#2",
+      "source_sha256": "2a497ff9166cc8f75e10e1aeafc6048a6233d177b730f6de658bac95f1e212f1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectxss.json#3",
+      "source_sha256": "2a497ff9166cc8f75e10e1aeafc6048a6233d177b730f6de658bac95f1e212f1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectxss.json#4",
+      "source_sha256": "2a497ff9166cc8f75e10e1aeafc6048a6233d177b730f6de658bac95f1e212f1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectxss.json#5",
+      "source_sha256": "2a497ff9166cc8f75e10e1aeafc6048a6233d177b730f6de658bac95f1e212f1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectxss.json#6",
+      "source_sha256": "2a497ff9166cc8f75e10e1aeafc6048a6233d177b730f6de658bac95f1e212f1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectxss.json#7",
+      "source_sha256": "2a497ff9166cc8f75e10e1aeafc6048a6233d177b730f6de658bac95f1e212f1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectxss.json#8",
+      "source_sha256": "2a497ff9166cc8f75e10e1aeafc6048a6233d177b730f6de658bac95f1e212f1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-detectxss.json#9",
+      "source_sha256": "2a497ff9166cc8f75e10e1aeafc6048a6233d177b730f6de658bac95f1e212f1",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-fuzzyhash.json#1",
+      "source_sha256": "76dc3b6a5fa5df5c2e09eb5a1a6a6470ff35f1fbbd9b18f5712861672622b088",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-fuzzyhash.json#2",
+      "source_sha256": "76dc3b6a5fa5df5c2e09eb5a1a6a6470ff35f1fbbd9b18f5712861672622b088",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#1",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#2",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#3",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#4",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#5",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#6",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#7",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#8",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#9",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-inpectFile.json#10",
+      "source_sha256": "1c687abd0e49b7e3565fe318f5d4b703cbda308cfacf4bd5170de2a6020724a4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-ipMatchFromFile.json#1",
+      "source_sha256": "034e9ccb83b0c94f0dc5163953cc83f075b45c3c25d1156b09e091e9b302bc67",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-ipMatchFromFile.json#2",
+      "source_sha256": "034e9ccb83b0c94f0dc5163953cc83f075b45c3c25d1156b09e091e9b302bc67",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-ipMatchFromFile.json#3",
+      "source_sha256": "034e9ccb83b0c94f0dc5163953cc83f075b45c3c25d1156b09e091e9b302bc67",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-pmfromfile.json#1",
+      "source_sha256": "ae6bdfa1d22e8b6244876ebd2c0cd60a7588676770df26a063b974ea230ddb72",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#1",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#2",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#3",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#4",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#5",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#6",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#7",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#8",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "variable_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#9",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rx.json#10",
+      "source_sha256": "2de72ba4081c7d77b5373577c54e64d575b444ad42416d8789d7f847492e92aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "admitted_but_not_selected_scope",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rxGlobal.json#1",
+      "source_sha256": "886af456a3aa378d9bfa26baaa6761e212a13f7f2aed2f5aa216e27810dca049",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rxGlobal.json#2",
+      "source_sha256": "886af456a3aa378d9bfa26baaa6761e212a13f7f2aed2f5aa216e27810dca049",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rxGlobal.json#3",
+      "source_sha256": "886af456a3aa378d9bfa26baaa6761e212a13f7f2aed2f5aa216e27810dca049",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rxGlobal.json#4",
+      "source_sha256": "886af456a3aa378d9bfa26baaa6761e212a13f7f2aed2f5aa216e27810dca049",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rxGlobal.json#5",
+      "source_sha256": "886af456a3aa378d9bfa26baaa6761e212a13f7f2aed2f5aa216e27810dca049",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-rxGlobal.json#6",
+      "source_sha256": "886af456a3aa378d9bfa26baaa6761e212a13f7f2aed2f5aa216e27810dca049",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-verifycc.json#1",
+      "source_sha256": "0a8de11c9363295fc560e3490cedefa5540e3e6ee61a4174504afe5ebe728ec4",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-verifycpf.json#1",
+      "source_sha256": "b0e8d9f04da4bb9467b51be919607e68120a19f92f7faf0d61b0c2b268775649",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-verifyssn.json#1",
+      "source_sha256": "7edf626656d11f112f95325ed0ca59430f56e541608a6114af1d4e0ab2249c78",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "operator-verifysvnr.json#1",
+      "source_sha256": "0cd8c0bb2f3c0b795811a30d6427c854640c34bc89b7aa169f0b12b0fb40d158",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "operator_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart-crlf.json#1",
+      "source_sha256": "1699e43484aef3e9edc84e8794c34d2515f1e420c4a79318a63c7fde5e9d858c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart-crlf.json#2",
+      "source_sha256": "1699e43484aef3e9edc84e8794c34d2515f1e420c4a79318a63c7fde5e9d858c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#1",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#2",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#3",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#4",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#5",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#6",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#7",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#8",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#9",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#10",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#11",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#12",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#13",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#14",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#15",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#16",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#17",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#18",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#19",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#20",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#21",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#22",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#23",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#24",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#25",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#26",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#27",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#28",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#29",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#30",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#31",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#32",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#33",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#34",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#35",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#36",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#37",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#38",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#39",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#40",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#41",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#42",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#43",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#44",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#45",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#46",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#47",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#48",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#49",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#50",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#51",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#52",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#53",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#54",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#55",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-multipart.json#56",
+      "source_sha256": "016f068742fc5930b206c83e43830dc532b11a9750d69cc9466a1898d0b56c1d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-xml-validade-dtd.json#1",
+      "source_sha256": "6298d96b951a914e3c28a1d1ce9b7b0073e373e17337b0dc1e7404cabf50722f",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-xml-validade-dtd.json#2",
+      "source_sha256": "6298d96b951a914e3c28a1d1ce9b7b0073e373e17337b0dc1e7404cabf50722f",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-xml-validade-dtd.json#3",
+      "source_sha256": "6298d96b951a914e3c28a1d1ce9b7b0073e373e17337b0dc1e7404cabf50722f",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-xml-validade-dtd.json#4",
+      "source_sha256": "6298d96b951a914e3c28a1d1ce9b7b0073e373e17337b0dc1e7404cabf50722f",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-xml.json#1",
+      "source_sha256": "3a823514cf33ae9702d320e0ef70c2e02eeb6c8a3419e91e187cf73a397b8fb5",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-xml.json#2",
+      "source_sha256": "3a823514cf33ae9702d320e0ef70c2e02eeb6c8a3419e91e187cf73a397b8fb5",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-xml.json#3",
+      "source_sha256": "3a823514cf33ae9702d320e0ef70c2e02eeb6c8a3419e91e187cf73a397b8fb5",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-xml.json#4",
+      "source_sha256": "3a823514cf33ae9702d320e0ef70c2e02eeb6c8a3419e91e187cf73a397b8fb5",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "request-body-parser-xml.json#5",
+      "source_sha256": "3a823514cf33ae9702d320e0ef70c2e02eeb6c8a3419e91e187cf73a397b8fb5",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "rule-920120.json#1",
+      "source_sha256": "604c65cb98f0b3ef3f6ddbcbb867c3901db9963f9fdf8692501014c1606d8024",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "rule-920200.json#1",
+      "source_sha256": "f6055f684262cd09feca392872fdae48a78e28e5b185904a5e57c9abd34f8bc8",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "rule-920274.json#1",
+      "source_sha256": "917a1b8b3827eb9e57b1b3962b56b539c15ffccdc9d0f9e3a6a01ce5363d312d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "transformations.json#3",
+      "source_sha256": "cc37266af10278a41ab6d1a8b0e4c11bc78dcbedd43a8680925eb3d889c76cfc",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "transformations.json#4",
+      "source_sha256": "cc37266af10278a41ab6d1a8b0e4c11bc78dcbedd43a8680925eb3d889c76cfc",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "transformations.json#5",
+      "source_sha256": "cc37266af10278a41ab6d1a8b0e4c11bc78dcbedd43a8680925eb3d889c76cfc",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "transformations.json#6",
+      "source_sha256": "cc37266af10278a41ab6d1a8b0e4c11bc78dcbedd43a8680925eb3d889c76cfc",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "transformations.json#7",
+      "source_sha256": "cc37266af10278a41ab6d1a8b0e4c11bc78dcbedd43a8680925eb3d889c76cfc",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "transformations.json#8",
+      "source_sha256": "cc37266af10278a41ab6d1a8b0e4c11bc78dcbedd43a8680925eb3d889c76cfc",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-ARGS_NAMES.json#5",
+      "source_sha256": "fe2442197806eaacd3edf6c57345e7dd9a1f527389c2940907ec6b4d0155d418",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-ARGS_POST_NAMES.json#3",
+      "source_sha256": "31fb152bf8ae0d869fa5b1023bcd710cabe0d6843dd171301e7147b03c671550",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-ARGS_POST_NAMES.json#4",
+      "source_sha256": "31fb152bf8ae0d869fa5b1023bcd710cabe0d6843dd171301e7147b03c671550",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-ENV.json#1",
+      "source_sha256": "8a325deb3f45f9de639f35c266cb2947b7ee3aabc77619ae2f9f9f15eaead023",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "variable_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-ENV.json#2",
+      "source_sha256": "8a325deb3f45f9de639f35c266cb2947b7ee3aabc77619ae2f9f9f15eaead023",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "variable_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-ENV.json#3",
+      "source_sha256": "8a325deb3f45f9de639f35c266cb2947b7ee3aabc77619ae2f9f9f15eaead023",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-ENV.json#4",
+      "source_sha256": "8a325deb3f45f9de639f35c266cb2947b7ee3aabc77619ae2f9f9f15eaead023",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "variable_outside_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FILES.json#1",
+      "source_sha256": "ed3218a613edad8e4f1b75076efaf1f755af069cf73f31dd79ca09921a0af6aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FILES.json#2",
+      "source_sha256": "ed3218a613edad8e4f1b75076efaf1f755af069cf73f31dd79ca09921a0af6aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FILES.json#3",
+      "source_sha256": "ed3218a613edad8e4f1b75076efaf1f755af069cf73f31dd79ca09921a0af6aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FILES.json#4",
+      "source_sha256": "ed3218a613edad8e4f1b75076efaf1f755af069cf73f31dd79ca09921a0af6aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FILES.json#5",
+      "source_sha256": "ed3218a613edad8e4f1b75076efaf1f755af069cf73f31dd79ca09921a0af6aa",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FILES_COMBINED_SIZE.json#1",
+      "source_sha256": "cb639e35f0716d8bac98286f07e8311c0a4eebf7ff6df05b6b32d02c8b40cefb",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FILES_NAMES.json#1",
+      "source_sha256": "af48e71732279b2063c2f06b03604cac25fc8e255f670252fb9b0fda89c730ce",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FILES_SIZES.json#1",
+      "source_sha256": "6d17532f7196947ea7aba68893e73b0a9ed630b1feff0c5730150b0bf15afa10",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FULL_REQUEST.json#1",
+      "source_sha256": "54a44c435afc29dc02840eeb499a86e8f67d3226de834c4ad81f33e9d082cedf",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-FULL_REQUEST_LENGTH.json#1",
+      "source_sha256": "0bce2178efaf503286b3fecb68e116520f6c4b426520c9dac304666ca015ad25",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#1",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#2",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#3",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#4",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#5",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#6",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#7",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#8",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#9",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#10",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#11",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#12",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#13",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#14",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#15",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#16",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#17",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-GEO.json#18",
+      "source_sha256": "9e323bbe7c81368a554e29b826c4101e0a4221617156d8de75a03426f41c19b9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-INBOUND_DATA_ERROR.json#2",
+      "source_sha256": "3c6d7f617cfbad1f12681410860be37c9b0188bd3dc15366ffb6afc5157ddbef",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MATCHED_VAR.json#5",
+      "source_sha256": "ad20a7c5e8b2ee9ab04ed3791ccbc7dbe4624682ceadbed6fbda9eb0392ea485",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MATCHED_VARS.json#6",
+      "source_sha256": "0d867085a0a768ee1508a4024922c4c8346b04899254398b9a803f2657ed0214",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MATCHED_VARS_NAMES.json#4",
+      "source_sha256": "888e8dc287cb9448c9910e4fda8b4a8e4f5beb560053f79bee0291fbac03aaf7",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MATCHED_VARS_NAMES.json#5",
+      "source_sha256": "888e8dc287cb9448c9910e4fda8b4a8e4f5beb560053f79bee0291fbac03aaf7",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MATCHED_VAR_NAME.json#7",
+      "source_sha256": "8fec80f9c3f9f6b23e6ee9335f8bb97dfeb1516f379789352bc8fb26a53072b1",
+      "execution_hold": [
+        "rule_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "rule_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_CRLF_LF_LINES.json#1",
+      "source_sha256": "56e56606db87a0232b15f65f0440fe7a9463c5aa7eb855ce71b10ceb9173a386",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_CRLF_LF_LINES.json#2",
+      "source_sha256": "56e56606db87a0232b15f65f0440fe7a9463c5aa7eb855ce71b10ceb9173a386",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME.json#1",
+      "source_sha256": "07cb743815b781bd4c69758350081dd8fdfdf1069584658d9e04df09058bfc2d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME.json#2",
+      "source_sha256": "07cb743815b781bd4c69758350081dd8fdfdf1069584658d9e04df09058bfc2d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME.json#3",
+      "source_sha256": "07cb743815b781bd4c69758350081dd8fdfdf1069584658d9e04df09058bfc2d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME.json#4",
+      "source_sha256": "07cb743815b781bd4c69758350081dd8fdfdf1069584658d9e04df09058bfc2d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME.json#5",
+      "source_sha256": "07cb743815b781bd4c69758350081dd8fdfdf1069584658d9e04df09058bfc2d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME.json#6",
+      "source_sha256": "07cb743815b781bd4c69758350081dd8fdfdf1069584658d9e04df09058bfc2d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME.json#7",
+      "source_sha256": "07cb743815b781bd4c69758350081dd8fdfdf1069584658d9e04df09058bfc2d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME.json#8",
+      "source_sha256": "07cb743815b781bd4c69758350081dd8fdfdf1069584658d9e04df09058bfc2d",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#1",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#2",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#3",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#4",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#5",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#6",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#7",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#8",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#9",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#10",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#11",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_FILENAME_CHARSET.json#12",
+      "source_sha256": "68e28d949d7b511a2e19032a0cc1549aa3b50c2dd71d6b096997b832ca43c503",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_INVALID_HEADER_FOLDING.json#1",
+      "source_sha256": "ed0b044e600133a5ac9ad9f51d7e5d028e5a87901c2cae48d8b08ffa322628c3",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_NAME.json#1",
+      "source_sha256": "aa47aec50aae2a71492cb9f661617f507999ce5f1d119dbf50460be1b248cc5b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_NAME.json#2",
+      "source_sha256": "aa47aec50aae2a71492cb9f661617f507999ce5f1d119dbf50460be1b248cc5b",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_PART_HEADERS.json#1",
+      "source_sha256": "92820d580d1241d8f9500b20c800358d85a49003762ef33d87c970f23585827c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_PART_HEADERS.json#2",
+      "source_sha256": "92820d580d1241d8f9500b20c800358d85a49003762ef33d87c970f23585827c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_PART_HEADERS.json#3",
+      "source_sha256": "92820d580d1241d8f9500b20c800358d85a49003762ef33d87c970f23585827c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_PART_HEADERS.json#4",
+      "source_sha256": "92820d580d1241d8f9500b20c800358d85a49003762ef33d87c970f23585827c",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#1",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#2",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#3",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#4",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#5",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#6",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#7",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#8",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#9",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#10",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#11",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#12",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#13",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#14",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_STRICT_ERROR.json#15",
+      "source_sha256": "bd6a366770bfe8719b3effb523432ca7df43ece78c6c6461f9c7bca29998c4b7",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-MULTIPART_UNMATCHED_BOUNDARY.json#1",
+      "source_sha256": "3bc62596957d8d48fed5f94fd5d50d0e775d0ab8743d9fd3a0f92d77249051ab",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-OUTBOUND_DATA_ERROR.json#2",
+      "source_sha256": "b46ab936bf3295eddc8f48d9d59450ca40e0d7b0e09ef240e2c033a9c1efe43c",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQBODY_PROCESSOR.json#1",
+      "source_sha256": "808837ae043fb85e8d0a8c10f462d0a37c7bf07556f53a186b5f32f4b1627139",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQBODY_PROCESSOR.json#2",
+      "source_sha256": "808837ae043fb85e8d0a8c10f462d0a37c7bf07556f53a186b5f32f4b1627139",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQBODY_PROCESSOR_ERROR.json#1",
+      "source_sha256": "70281a8b7f16629c50021c00d799b2d7cb653c65336534a0adb3b9b743a1b80c",
+      "execution_hold": [
+        "resource_condition_unmapped"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQBODY_PROCESSOR_ERROR.json#2",
+      "source_sha256": "70281a8b7f16629c50021c00d799b2d7cb653c65336534a0adb3b9b743a1b80c",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQUEST_BODY.json#1",
+      "source_sha256": "ab57e3a26f62123b3fa6f98b3d3348db2b3f05ce06dffc108d99547ad635de72",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQUEST_BODY_LENGTH.json#1",
+      "source_sha256": "c72f4348733f8f8d14d85cdf9b105fefad9b9196fd3a953fc3025fbcc2f65a3e",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQUEST_HEADERS.json#1",
+      "source_sha256": "95c5ca295d0c2a38c9adb76e3c8c71810e63bf471e4946f77bb624de0310c40d",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQUEST_HEADERS_NAMES.json#1",
+      "source_sha256": "beea0d07b04899a42fba0acaffa717a58befa5dc1c60a364cafbc0985d3f33df",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQUEST_HEADERS_NAMES.json#2",
+      "source_sha256": "beea0d07b04899a42fba0acaffa717a58befa5dc1c60a364cafbc0985d3f33df",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQUEST_HEADERS_NAMES.json#3",
+      "source_sha256": "beea0d07b04899a42fba0acaffa717a58befa5dc1c60a364cafbc0985d3f33df",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQUEST_HEADERS_NAMES.json#4",
+      "source_sha256": "beea0d07b04899a42fba0acaffa717a58befa5dc1c60a364cafbc0985d3f33df",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQUEST_HEADERS_NAMES.json#5",
+      "source_sha256": "beea0d07b04899a42fba0acaffa717a58befa5dc1c60a364cafbc0985d3f33df",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-REQUEST_HEADERS_NAMES.json#6",
+      "source_sha256": "beea0d07b04899a42fba0acaffa717a58befa5dc1c60a364cafbc0985d3f33df",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-RESPONSE_HEADERS.json#1",
+      "source_sha256": "b69de4fe7a85e805b9461cf63b22eec4110cd308bd5e1faa07aab1eca9f5c5c7",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-RESPONSE_HEADERS_NAMES.json#1",
+      "source_sha256": "7c23141ca8731c634d6644a678a9b260872fa95ef8dc6a971450d54b319eca18",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-RESPONSE_HEADERS_NAMES.json#2",
+      "source_sha256": "7c23141ca8731c634d6644a678a9b260872fa95ef8dc6a971450d54b319eca18",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-RESPONSE_HEADERS_NAMES.json#3",
+      "source_sha256": "7c23141ca8731c634d6644a678a9b260872fa95ef8dc6a971450d54b319eca18",
+      "execution_hold": [
+        "multipart_processor_file_effects_not_admitted"
+      ],
+      "admission_analysis": "multipart_processor_file_effects_not_admitted",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-RULE.json#7",
+      "source_sha256": "371be67da97a812bc3b73544cf6bb85b9fbd47aa3ceb19776c5f72748129959e",
+      "execution_hold": [
+        "action_outside_paired_inert_subset"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-SESSIONID.json#1",
+      "source_sha256": "2eb0fb6a075b1793ce132d57ee04eec262343bdc9cef73c68817de06e19b59bc",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-SESSIONID.json#2",
+      "source_sha256": "2eb0fb6a075b1793ce132d57ee04eec262343bdc9cef73c68817de06e19b59bc",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-USERID.json#1",
+      "source_sha256": "8ac94827e3eab24f1f902b2d4cdded773aadb4d4134560126ec849697e75e0e9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-USERID.json#2",
+      "source_sha256": "8ac94827e3eab24f1f902b2d4cdded773aadb4d4134560126ec849697e75e0e9",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "action_outside_paired_inert_subset",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#1",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#2",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#3",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#4",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#5",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#6",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#7",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#8",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#9",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#10",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#11",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#12",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#13",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#14",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    },
+    {
+      "case_id": "variable-XML.json#15",
+      "source_sha256": "3ebb0fb2eff7e5ac62b86fbdfe69153db5f65b4a5f92771d0e83416a658dcec0",
+      "execution_hold": [
+        "not_selected_offline_scope"
+      ],
+      "admission_analysis": "resource_condition_unmapped",
+      "original_record": "paired-evidence.tar.gz:T2809/pairs/results.jsonl"
+    }
+  ]
+}

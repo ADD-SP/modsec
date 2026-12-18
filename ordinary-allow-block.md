@@ -24,3 +24,20 @@ default allow, action updates, multiple disruptive defaults, ctl On/Off,
 complete log streams, and unmeasured phase/body/chain combinations are HELD.
 See verification/gaps/evidence/T2785/REPORT.md for inputs, commands, measured
 results and limits; Gap closure requires independent verification.
+
+## Supplying request inputs to the evidence example
+
+`action_flow_probe` reads local rule files, not native transaction frames. Its
+backward-compatible defaults are `GET /path1?key=value`; a rule containing POST
+does not make the request POST. Every run now prints the effective method and
+URI. Supply both explicitly for a comparison, for example:
+
+```sh
+cargo run -p modsec --example action_flow_probe --locked -- \
+  --method POST --uri /ordinary verification/gaps/evidence/T2821/original/hit.conf
+```
+
+The matching request denies with status 418; `--method GET` continues and emits
+`after`. The public #1339 report accidentally compared different request inputs;
+see `verification/gaps/evidence/T2821/REPORT.md` for preserved originals,
+current paired results and limitations. This is not a general parity claim.

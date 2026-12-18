@@ -1,14 +1,25 @@
 //! Local source-indexed replay adapter. Input is hex framed by the Python corpus
 //! driver; it is deliberately separate from the production engine.
 use modsec::{
-    DebugObservation, DebugObservationLevel, Engine, Header, Observer, Outcome, PhaseEvent, Request,
+    DebugObservation, DebugObservationLevel, Engine, Header, LogDeliveryObservation, Observer,
+    Outcome, PhaseEvent, Request, RuleMessage, RuleMessageDecision,
 };
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Debug, Default)]
-struct DebugCapture(Arc<Mutex<String>>, Arc<Mutex<String>>);
+struct DebugCapture(
+    Arc<Mutex<String>>,
+    Arc<Mutex<String>>,
+    Arc<Mutex<Vec<(u8, RuleMessage)>>>,
+    Arc<Mutex<String>>,
+);
 impl Observer for DebugCapture {
     fn on_phase(&self, _: PhaseEvent) {}
+    fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+        if let Ok(mut deliveries) = self.2.lock() {
+            deliveries.push((event.phase, event.message.clone()));
+        }
+    }
     fn on_debug(&self, event: DebugObservation<'_>) {
         if let Ok(mut text) = self.0.lock() {
             text.push_str(&format!("[{}] {}\n", event.level, event.event));
@@ -16,6 +27,21 @@ impl Observer for DebugCapture {
     }
 }
 use std::io::{self, BufRead};
+
+// A missing or conflicting association is not evidence of ordinary delivery.
+fn classify_decisions(decisions: &[RuleMessageDecision]) -> &'static str {
+    match decisions.first() {
+        Some(first) if decisions.iter().all(|decision| decision == first) => match first {
+            RuleMessageDecision::Ordinary => "0\n",
+            RuleMessageDecision::Deny => "1\n",
+        },
+        _ => "?\n",
+    }
+}
+
+fn encode(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
 
 fn decode(s: &str) -> Result<Vec<u8>, &'static str> {
     if !s.len().is_multiple_of(2) {
@@ -54,6 +80,15 @@ fn process_with_debug(line: &str, capture_debug: bool) -> String {
 }
 
 fn process_with_options(line: &str, capture_debug: bool, regression_host: bool) -> String {
+    process_with_contract(line, capture_debug, regression_host, false)
+}
+
+fn process_with_contract(
+    line: &str,
+    capture_debug: bool,
+    regression_host: bool,
+    observation_contract: bool,
+) -> String {
     let capture = DebugCapture::default();
     let result = (|| -> Result<String, ReplayError> {
         let mut it = line.split('\t');
@@ -241,7 +276,7 @@ fn process_with_options(line: &str, capture_debug: bool, regression_host: bool) 
         ] {
             if regression_host {
                 let attachment = if name == "request_body" && body_present {
-                    tx.set_request_body(&body).map_err(|e| e.to_string())
+                    tx.attach_request_body(&body).map_err(|e| e.to_string())
                 } else if name == "response_headers" {
                     tx.attach_response_status(host_status)
                         .map_err(|e| e.to_string())
@@ -286,6 +321,28 @@ fn process_with_options(line: &str, capture_debug: bool, regression_host: bool) 
                 };
                 if let Ok(mut messages) = capture.1.lock() {
                     for message in tx.retained_messages().iter().skip(ordinary_seen) {
+                        // Legacy contexts are parallel to messages(), NOT retained_messages().
+                        // Associate by complete record and phase, refusing ambiguous decisions.
+                        let mut decisions = tx
+                            .messages()
+                            .iter()
+                            .zip(tx.message_contexts())
+                            .filter(|(legacy, context)| {
+                                *legacy == message && context.phase == phase
+                            })
+                            .map(|(_, context)| context.decision)
+                            .collect::<Vec<_>>();
+                        if let Ok(deliveries) = capture.2.lock()
+                            && deliveries
+                                .iter()
+                                .any(|(p, delivered)| *p == phase && delivered == message)
+                        {
+                            decisions.push(RuleMessageDecision::Ordinary);
+                        }
+                        let classification = classify_decisions(&decisions);
+                        if let Ok(mut classifications) = capture.3.lock() {
+                            classifications.push_str(classification);
+                        }
                         let hex = |value: &str| {
                             value
                                 .as_bytes()
@@ -371,14 +428,21 @@ fn process_with_options(line: &str, capture_debug: bool, regression_host: bool) 
                 );
                 if regression_host {
                     match capture.1.lock() {
-                        Ok(messages) => format!(
-                            "{output}\t{}",
-                            messages
-                                .as_bytes()
-                                .iter()
-                                .map(|b| format!("{b:02x}"))
-                                .collect::<String>()
-                        ),
+                        Ok(messages) => {
+                            let output = format!("{output}\t{}", encode(messages.as_bytes()));
+                            if observation_contract {
+                                match capture.3.lock() {
+                                    Ok(classes) => {
+                                        format!("{output}\t{}", encode(classes.as_bytes()))
+                                    }
+                                    Err(_) => {
+                                        "frame_error\tclassification_capture_poisoned".to_owned()
+                                    }
+                                }
+                            } else {
+                                output
+                            }
+                        }
                         Err(_) => "frame_error\tmessage_capture_poisoned\t\t".to_owned(),
                     }
                 } else {
@@ -424,7 +488,10 @@ fn parse_optional_hex(value: Option<&str>, field: &str) -> Result<Option<Vec<u8>
 /// Replay a line-oriented batch without sharing transaction state. Each input line
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
-    let regression_host = std::env::args().any(|arg| arg == "--regression-host-feedback");
+    let observation_contract =
+        std::env::args().any(|arg| arg == "--regression-observation-contract");
+    let regression_host =
+        observation_contract || std::env::args().any(|arg| arg == "--regression-host-feedback");
     let capture_debug =
         regression_host || std::env::args().any(|arg| arg == "--debug-observations");
     for line in io::stdin().lock().lines() {
@@ -432,7 +499,7 @@ fn main() {
             Ok(s) => println!(
                 "{}",
                 if capture_debug {
-                    process_with_options(&s, true, regression_host)
+                    process_with_contract(&s, true, regression_host, observation_contract)
                 } else {
                     process(&s)
                 }
@@ -458,6 +525,31 @@ mod tests {
             "2f"
         )
     }
+    #[test]
+    fn observation_contract_preserves_legacy_and_ambiguous_decisions() {
+        use modsec::RuleMessageDecision::{Deny, Ordinary};
+        assert_eq!(super::classify_decisions(&[]), "?\n");
+        assert_eq!(super::classify_decisions(&[Deny, Ordinary]), "?\n");
+        assert_eq!(super::classify_decisions(&[Deny, Deny]), "1\n");
+        assert_eq!(super::classify_decisions(&[Ordinary]), "0\n");
+        let input = frame(
+            "SecRuleEngine On\nSecDebugLogLevel 9\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71,phase:1,pass,log,msg:'pear'\"",
+            "GET",
+        );
+        let legacy = super::process_with_options(&input, true, true);
+        let contracted = super::process_with_contract(&input, true, true, true);
+        let (prefix, classes) = contracted.rsplit_once('\t').unwrap();
+        assert_eq!(prefix, legacy);
+        assert_eq!(super::decode(classes).unwrap(), b"0\n");
+        let denied = input.replace(
+            &super::encode(b"phase:1,pass"),
+            &super::encode(b"phase:1,deny"),
+        );
+        let result = super::process_with_contract(&denied, true, true, true);
+        let classes = result.rsplit_once('\t').unwrap().1;
+        assert_eq!(super::decode(classes).unwrap(), b"1\n");
+    }
+
     #[test]
     fn opt_in_debug_preserves_legacy_and_error_framing() {
         let input = frame("SecRuleEngine On\nSecDebugLogLevel 9", "GET");

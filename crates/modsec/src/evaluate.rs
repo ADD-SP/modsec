@@ -48,7 +48,8 @@ fn argument_context_indices(
     let combined = family.eq_ignore_ascii_case("ARGS_NAMES")
         || (family.eq_ignore_ascii_case("ARGS") && key.is_empty());
     let query = family.eq_ignore_ascii_case("ARGS_GET_NAMES");
-    let form = family.eq_ignore_ascii_case("ARGS_POST_NAMES");
+    let form = family.eq_ignore_ascii_case("ARGS_POST_NAMES")
+        || (family.eq_ignore_ascii_case("ARGS_POST") && key.is_empty());
     if !(combined || query || form) || (!key.is_empty() && (!pattern || query)) {
         return bare_name_context_indices(contexts);
     }
@@ -943,6 +944,14 @@ fn form_value_pattern(condition: &RuleCondition) -> bool {
             family.eq_ignore_ascii_case("ARGS_POST") && key.starts_with('/') && key.ends_with('/')))
 }
 
+// A single unmodified form-value collection has dictionary-group traversal.
+// Appended selectors, unions, chains and multiMatch use their separate paths.
+fn ordinary_bare_form_values(condition: &RuleCondition) -> bool {
+    matches!(condition, RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
+        if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("ARGS_POST")
+            && updated_target_indices.is_empty())
+}
+
 fn ordinary_query_effect_selector(selector: &str) -> bool {
     selector.split_once(':').is_some_and(|(family, key)| {
         ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
@@ -975,7 +984,7 @@ pub(super) fn request_headers(
     extension_context: &mut crate::ExtensionContext,
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
-    removed_targets_by_tag: &mut Vec<(String, String)>,
+    removed_targets: &mut Vec<crate::RuntimeTargetRemoval>,
     ip_collection_key: &mut Option<String>,
     resource_collection_key: &mut Option<String>,
     global_collection_key: &mut Option<String>,
@@ -1096,6 +1105,7 @@ pub(super) fn request_headers(
         let mut ordinary_query_capture_replay = false;
         let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_pattern_argument_effects = false;
+        let mut updated_argument_context_indices = Vec::new();
         let mut ordinary_post_capture_replay = false;
         let mut ordinary_mixed_effects = false;
         let early_query_rounds = is_chain
@@ -1149,6 +1159,17 @@ pub(super) fn request_headers(
             ) in members.by_ref()
             {
                 let chain_member = member_actions.is_some();
+                let member_id = member_actions.map_or(rule.id, |(_, id, _)| id);
+                let active_target_removals = removed_targets
+                    .iter()
+                    .filter(|removal| match removal {
+                        crate::RuntimeTargetRemoval::Id(id, _) => u64::from(*id) == member_id,
+                        crate::RuntimeTargetRemoval::Tag(tag, _) => {
+                            rule.tags.iter().any(|t| t == tag)
+                        }
+                    })
+                    .collect::<Vec<_>>();
+
                 let member_capture = member_actions.map_or_else(
                     || {
                         rule.actions
@@ -1256,6 +1277,17 @@ pub(super) fn request_headers(
                                     || (key.len() >= 2 && key.starts_with('/') && key.ends_with('/'))))));
                 let argument_value_pattern_effects =
                     standalone_argument_value_pattern || updated_argument_value_pattern;
+                // Preserve each updated argument selector's own identity and traversal.
+                // A literal lookup runs in reverse occurrence order; bare/pattern
+                // lookups follow dictionary groups, independently for each target.
+                let updated_argument_values = !is_chain
+                    && !multi_match
+                    && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
+                    if !updated_target_indices.is_empty() && selectors.iter().all(|selector| {
+                        let (family, _) = selector.split_once(':').unwrap_or((selector, ""));
+                        ["ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|name| family.eq_ignore_ascii_case(name))
+                    }));
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -1322,11 +1354,12 @@ pub(super) fn request_headers(
                             |(family, key)| (family.eq_ignore_ascii_case("ARGS_NAMES")
                                 || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
                                 && key.starts_with('/') && key.ends_with('/')));
-                // Form value patterns retain one capture snapshot per physical hit.
-                // Unlike literal keyed forms, replay preserves occurrence order.
-                let standalone_form_value_pattern =
-                    !is_chain && !multi_match && form_value_pattern(condition);
-                ordinary_post_capture_replay |= standalone_form_value_pattern && member_capture;
+                // Bare and pattern form values retain captures per physical hit.
+                // Source-name projection later keeps each snapshot with its field.
+                let standalone_form_values = !is_chain
+                    && !multi_match
+                    && (form_value_pattern(condition) || ordinary_bare_form_values(condition));
+                ordinary_post_capture_replay |= standalone_form_values && member_capture;
                 let mut query_effects = Vec::new();
                 let (leaf_matches, leaf_matched) = match condition {
                     // `conditions` recursively flattens groups, so reaching this arm
@@ -1340,6 +1373,7 @@ pub(super) fn request_headers(
                         msg_physical_identity_indices,
                         custom_variables,
                         custom_exclusions,
+                        geo_selectors,
                         compiled_targets,
                         operator,
                         parameter,
@@ -1394,7 +1428,7 @@ pub(super) fn request_headers(
                             .filter(|_| standalone_argument_value_pattern || !matches!(selectors.as_slice(), [selector]
                                 if selector.split_once(':').is_some_and(|(family, key)|
                                     family.eq_ignore_ascii_case("ARGS") && key.starts_with('/') && key.ends_with('/'))))
-                            .map(|targets| targets.select(request))
+                            .map(|targets| targets.select_with_appended(request, if updated_argument_values { updated_target_indices } else { &[] }))
                             .transpose()
                             .map_err(|error| match error {
                                 crate::target_list::SelectionError::Regex(error) => {
@@ -1408,6 +1442,9 @@ pub(super) fn request_headers(
                         let mut selector_state = has_tx_target_updates.then(|| state.clone());
                         let mut selector_original_contexts = Vec::new();
                         for (selector_index, selector) in selectors.iter().enumerate() {
+                            if target_removed(&active_target_removals, selector, None) {
+                                continue;
+                            }
                             let selector_context_start = leaf_matched_contexts.len();
                             let selector_parameter = selector_state
                                 .as_ref()
@@ -1711,12 +1748,6 @@ pub(super) fn request_headers(
                                 }
                                 continue;
                             }
-                            if removed_targets_by_tag.iter().any(|(tag, target)| {
-                                rule.tags.iter().any(|rule_tag| rule_tag == tag)
-                                    && selector.eq_ignore_ascii_case(target)
-                            }) {
-                                continue;
-                            }
                             if selector.is_empty() {
                                 continue;
                             }
@@ -1763,11 +1794,9 @@ pub(super) fn request_headers(
                             // selector keeps an owned value while its candidates execute.
                             // Freeze candidate keys as well as values: @geoLookup may update
                             // the transaction while evaluating this same collection.
-                            let geo_snapshot = (selector.eq_ignore_ascii_case("GEO")
-                                || selector
-                                    .get(..4)
-                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:")))
-                            .then(|| state.geo_values.clone());
+                            let geo_selector =
+                                geo_selectors.get(selector_index).and_then(Option::as_ref);
+                            let geo_snapshot = geo_selector.map(|_| state.geo_values.clone());
                             let candidate_values = if let Some((family, name)) =
                                 selector.split_once(':')
                                 && family.eq_ignore_ascii_case("TX")
@@ -1783,33 +1812,15 @@ pub(super) fn request_headers(
                                             bytes: std::borrow::Cow::Owned(bytes.to_vec()),
                                         }]
                                     })
-                            } else if selector.eq_ignore_ascii_case("GEO")
-                                || selector
-                                    .get(..4)
-                                    .is_some_and(|p| p.eq_ignore_ascii_case("GEO:"))
+                            } else if let (Some(geo), Some(fields)) =
+                                (geo_selector, geo_snapshot.as_ref())
                             {
-                                let member = selector.get(4..);
-                                Some(
-                                    geo_snapshot
-                                        .iter()
-                                        .flat_map(|fields| fields.iter())
-                                        .filter(|(name, _)| {
-                                            member.is_none_or(|m| name.eq_ignore_ascii_case(m))
-                                                && !custom_exclusions
-                                                    .get(selector_index)
-                                                    .into_iter()
-                                                    .flatten()
-                                                    .any(|excluded| {
-                                                        name.as_bytes()
-                                                            .eq_ignore_ascii_case(excluded)
-                                                    })
-                                        })
-                                        .map(|(name, value)| crate::variables::Value {
-                                            key: Some(name.as_bytes()),
-                                            bytes: std::borrow::Cow::Owned(value.clone()),
-                                        })
-                                        .collect(),
-                                )
+                                Some(geo.select(fields).map_err(|e| match e {
+                                    crate::target_list::SelectionError::Regex(e) => {
+                                        TransactionError::Regex(e)
+                                    }
+                                    _ => TransactionError::InvalidTxSelector(e.to_string()),
+                                })?)
                             } else if selector.eq_ignore_ascii_case("&RESPONSE_HEADERS") {
                                 Some(vec![crate::variables::Value {
                                     key: None,
@@ -2070,7 +2081,9 @@ pub(super) fn request_headers(
                                             processor: request_body_processor,
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
+                                            inbound_data_error: state.inbound_data_error(),
                                             request_body_error: state.request_body_error(),
+                                            urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
                                             request_body_error_message,
@@ -2135,7 +2148,9 @@ pub(super) fn request_headers(
                                         processor: request_body_processor,
                                         pcre_error: state.pcre_error(),
                                         pcre_limits_exceeded: state.pcre_limits_exceeded(),
+                                        inbound_data_error: state.inbound_data_error(),
                                         request_body_error: state.request_body_error(),
+                                        urlencoded_error: state.urlencoded_error(),
                                         request_body_processor_error: state
                                             .request_body_processor_error(),
                                         request_body_error_message,
@@ -2223,9 +2238,9 @@ pub(super) fn request_headers(
                                     } else {
                                         values
                                     };
-                                // The native named-query lookup traverses the selected
+                                // Native named-query and request-header lookups traverse the selected
                                 // physical occurrences in reverse order. Keep this local
-                                // to one ordinary named ARGS_GET selector in non-chain
+                                // to one ordinary named selector in non-chain
                                 // multiMatch rules and the starter of an ordinary
                                 // named-query chain; transformation rounds still run
                                 // forward within each occurrence. In particular, don't
@@ -2236,7 +2251,8 @@ pub(super) fn request_headers(
                                         || query_member_rounds)
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
-                                        family.eq_ignore_ascii_case("ARGS_GET")
+                                        (family.eq_ignore_ascii_case("ARGS_GET")
+                                            || family.eq_ignore_ascii_case("REQUEST_HEADERS"))
                                             && !key.is_empty()
                                             && !key.starts_with('/')
                                             && !key.ends_with('/')
@@ -2273,6 +2289,10 @@ pub(super) fn request_headers(
                                     ranks
                                 });
                                 for (value_index, value) in values.into_iter().enumerate() {
+                                    if target_removed(&active_target_removals, selector, value.key)
+                                    {
+                                        continue;
+                                    }
                                     has_candidate = true;
                                     let candidates: Vec<Vec<u8>> = if multi_match {
                                         crate::transformations::prepared_transformation_rounds_with_map(
@@ -2292,21 +2312,27 @@ pub(super) fn request_headers(
                                         ]
                                     };
                                     let mut previous_candidate: Option<&[u8]> = None;
-                                    let mut previous_method_round: Option<&[u8]> = None;
+                                    // Compare only adjacent rounds within this physical candidate.
+                                    // Equal-valued headers remain independent subjects.
+                                    let distinct_adjacent_rounds = selector
+                                        .eq_ignore_ascii_case("REQUEST_METHOD")
+                                        || selector
+                                            .split_once(':')
+                                            .map_or(selector.as_str(), |(family, _)| family)
+                                            .eq_ignore_ascii_case("REQUEST_HEADERS");
+                                    let mut previous_distinct_round: Option<&[u8]> = None;
                                     for candidate in &candidates {
-                                        // A scalar method emits one round for each distinct
+                                        // Methods and header values emit one round for each distinct
                                         // adjacent transformation result. Returning to an earlier
                                         // spelling after another round is a new successful round.
                                         if multi_match
-                                            && selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                            && previous_method_round == Some(candidate.as_slice())
+                                            && distinct_adjacent_rounds
+                                            && previous_distinct_round == Some(candidate.as_slice())
                                         {
                                             continue;
                                         }
-                                        if multi_match
-                                            && selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                        {
-                                            previous_method_round = Some(candidate);
+                                        if multi_match && distinct_adjacent_rounds {
+                                            previous_distinct_round = Some(candidate);
                                         }
                                         let mut substring_offset = None;
                                         // Keep the physical hit snapshot separate from the retained
@@ -2373,22 +2399,12 @@ pub(super) fn request_headers(
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
                                                     || argument_value_pattern_effects
-                                                    || standalone_form_value_pattern
+                                                    || standalone_form_values
                                                     || chain_member
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
                                                     || standalone_uri_rounds
-                                                    || (multi_match
-                                                        && selectors.iter().all(|selector| {
-                                                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                                                || selector.eq_ignore_ascii_case("ARGS_GET")
-                                                                || selector
-                                                                    .split_once(':')
-                                                                    .is_some_and(|(family, key)| {
-                                                                        (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
-                                                                            && !key.is_empty()
-                                                                    })
-                                                        })))
+                                                    || multi_match)
                                             {
                                                 captures = found;
                                                 capture_subject = Some(candidate.to_vec());
@@ -2437,6 +2453,11 @@ pub(super) fn request_headers(
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
                                         let mut matched_name = match value.key {
+                                            Some(key) if updated_argument_values => {
+                                                let family = selector.split_once(':').map_or(selector.as_str(), |(family, _)| family);
+                                                [family.as_bytes(), b":", key].concat()
+                                            }
+                                            _ if geo_selector.and_then(|g| g.count_identity()).is_some() => geo_selector.and_then(|g| g.count_identity()).unwrap_or_default().to_vec(),
                                             Some(key) if selector.eq_ignore_ascii_case("GEO") || selector.get(..4).is_some_and(|family| family.eq_ignore_ascii_case("GEO:")) => {
                                                 [b"GEO:", key].concat()
                                             }
@@ -2510,7 +2531,7 @@ pub(super) fn request_headers(
                                             }
                                             Some(key)
                                                 if standalone_argument_value_pattern
-                                                    || standalone_form_value_pattern
+                                                    || (standalone_form_values && selector.contains(':'))
                                                     // Appended selectors retain physical identity too;
                                                     // preserve the declared collection family.
                                                     || (!is_chain && !multi_match && !*negated
@@ -2627,21 +2648,23 @@ pub(super) fn request_headers(
                                             }
                                             Some(key)
                                                 if !selector.contains(':')
-                                                    && selector
-                                                        .eq_ignore_ascii_case("ARGS_GET") =>
+                                                    && (selector.eq_ignore_ascii_case("ARGS_GET")
+                                                        || selector.eq_ignore_ascii_case("ARGS_POST")) =>
                                             {
-                                                // Ordinary standalone query collections retain the
+                                                // Ordinary standalone argument collections retain the
                                                 // physical key, qualified by its source family.
                                                 // Do not derive identity from transformed values or
                                                 // change candidate/capture traversal to obtain it.
-                                                if phase == 1
+                                                if (!is_chain || (phase == 1 && selector.eq_ignore_ascii_case("ARGS_GET")))
                                                     && !chain_member
                                                     && !multi_match
                                                     && !*negated
                                                     && !has_target_updates
                                                     && selectors.len() == 1
                                                 {
-                                                    [b"ARGS_GET:".as_slice(), key].concat()
+                                                    [if selector.eq_ignore_ascii_case("ARGS_GET") { b"ARGS_GET:".as_slice() } else { b"ARGS_POST:".as_slice() }, key].concat()
+                                                } else if selector.eq_ignore_ascii_case("ARGS_POST") {
+                                                    selector.as_bytes().to_vec()
                                                 } else {
                                                     key.to_vec()
                                                 }
@@ -2770,7 +2793,8 @@ pub(super) fn request_headers(
                                         if effective_match
                                             && (selectors.iter().any(|target| {
                                                 target.eq_ignore_ascii_case("&RESPONSE_HEADERS")
-                                            }) || matched_context.is_none()
+                                            }) || geo_selector.is_some()
+                                                || matched_context.is_none()
                                                 || (ordinary_keyed_request_value
                                                     && keyed_request_context_selector.is_none_or(
                                                         |prior| selector_index > prior,
@@ -2877,6 +2901,29 @@ pub(super) fn request_headers(
                                         }
                                     }
                                 }
+                            }
+                            if updated_argument_values {
+                                let contexts = &leaf_matched_contexts[selector_context_start..];
+                                let literal = selector.split_once(':').is_some_and(|(_, key)| {
+                                    !key.starts_with('/') || !key.ends_with('/')
+                                });
+                                let indices: Vec<_> = if literal {
+                                    (0..contexts.len()).rev().collect()
+                                } else {
+                                    bare_name_context_indices(contexts)
+                                };
+                                if let Some(index) = indices.last() {
+                                    let context = contexts[*index].clone();
+                                    matched_context = Some(context.clone());
+                                    if updated_target_indices.contains(&selector_index) {
+                                        updated_target_context = Some(context);
+                                    }
+                                }
+                                updated_argument_context_indices.extend(
+                                    indices
+                                        .into_iter()
+                                        .map(|index| selector_context_start + index),
+                                );
                             }
                             if let Some(planning_state) = selector_state.as_mut() {
                                 let mut contexts: Vec<_> = leaf_matched_contexts
@@ -3018,7 +3065,8 @@ pub(super) fn request_headers(
                         // that the declared selector was keyed. Bare query hits
                         // keep their existing occurrence order even for one key.
                         let ordinary_keyed_query = !(selectors.len() == 1
-                            && selectors[0].eq_ignore_ascii_case("ARGS_GET"))
+                            && (selectors[0].eq_ignore_ascii_case("ARGS_GET")
+                                || selectors[0].eq_ignore_ascii_case("ARGS_POST")))
                             && same_keyed_query_contexts(&leaf_matched_contexts);
                         let ordinary_name_pattern = matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
@@ -3026,12 +3074,13 @@ pub(super) fn request_headers(
                             |(family, key)| family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                 && key.starts_with('/') && key.ends_with('/')));
                         if ordinary_keyed_query
+                            && !updated_argument_values
                             && !has_tx_target_updates
                             && !chain_member
                             && !multi_match
                             && !ordinary_name_pattern
                             && !argument_value_pattern_effects
-                            && !standalone_form_value_pattern
+                            && !standalone_form_values
                         {
                             leaf_matched_contexts.reverse();
                             leaf_query_captures.reverse();
@@ -3089,7 +3138,7 @@ pub(super) fn request_headers(
                         if !chain_member
                             && !multi_match
                             && selectors.len() == 1
-                            && (standalone_form_value_pattern
+                            && (standalone_form_values
                                 || selectors.iter().any(|selector| {
                                     matches!(
                                         selector.to_ascii_uppercase().as_str(),
@@ -3123,8 +3172,7 @@ pub(super) fn request_headers(
                             };
                             if let Some(index) = indices.last().copied() {
                                 matched_context = Some(leaf_matched_contexts[index].clone());
-                                if (standalone_argument_name_pattern
-                                    || standalone_form_value_pattern)
+                                if (standalone_argument_name_pattern || standalone_form_values)
                                     && let Some((ranges, subject)) = leaf_query_captures.get(index)
                                 {
                                     captures = ranges.clone();
@@ -3171,9 +3219,15 @@ pub(super) fn request_headers(
                             }
                             crate::state::TxValue::Missing => Vec::new(),
                         };
+                        if target_removed(&active_target_removals, &reference_text, None) {
+                            candidate_values.clear();
+                        }
                         let original_candidate_count = candidate_values.len();
                         has_target_updates = !updated_targets.is_empty();
                         for selector in updated_targets {
+                            if target_removed(&active_target_removals, selector, None) {
+                                continue;
+                            }
                             let resolved = selector
                                 .split_once(':')
                                 .filter(|(family, _)| {
@@ -3207,6 +3261,9 @@ pub(super) fn request_headers(
                                 }));
                             }
                         }
+                        candidate_values.retain(|(_, name)| {
+                            !target_removed_name(&active_target_removals, name)
+                        });
                         let rhs = state.expand_operator_operand_with_request(
                             parameter.as_bytes(),
                             Some(request.method()),
@@ -3467,6 +3524,9 @@ pub(super) fn request_headers(
                             } else {
                                 name.clone()
                             };
+                            if target_removed_name(&active_target_removals, &context_name) {
+                                continue;
+                            }
                             let selected = match regex {
                                 _ if !*is_tx || !targets.is_empty() => true,
                                 None => true,
@@ -3856,7 +3916,9 @@ pub(super) fn request_headers(
                                             processor: request_body_processor,
                                             pcre_error: state.pcre_error(),
                                             pcre_limits_exceeded: state.pcre_limits_exceeded(),
+                                            inbound_data_error: state.inbound_data_error(),
                                             request_body_error: state.request_body_error(),
+                                            urlencoded_error: state.urlencoded_error(),
                                             request_body_processor_error: state
                                                 .request_body_processor_error(),
                                             request_body_error_message,
@@ -4703,7 +4765,7 @@ pub(super) fn request_headers(
             {
                 matched = Some(context.clone());
             }
-            let execute_count_rounds = matches!(
+            let existing_count_rounds = matches!(
                 &rule.condition,
                 RuleCondition::RequestCount { selector, .. }
                     if rule.multi_match
@@ -4722,7 +4784,20 @@ pub(super) fn request_headers(
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                         })
                 })));
-            let execute_count_rounds = (execute_count_rounds
+            // Ordinary multiMatch logs are successful-round events, not one
+            // aggregate rule event. Commit each context with its TX actions so
+            // message expansion observes the state at that round, including
+            // repeated physical candidates with equal values.
+            let execute_count_rounds = rule.multi_match
+                && !is_chain
+                && !rule.actions.iter().any(|action| {
+                    matches!(
+                        action,
+                        RuleAction::Deny { .. } | RuleAction::Redirect { .. }
+                    )
+                });
+            let execute_count_rounds = (existing_count_rounds
+                || execute_count_rounds
                 || (early_uri_rounds && starter_commit.is_some())
                 || standalone_uri_rounds
                 || uri_member_commit)
@@ -4831,28 +4906,40 @@ pub(super) fn request_headers(
             // dictionary context in text. This is not necessarily the last physical
             // occurrence: repeated caseless names remain in their first-seen group.
             // Keep condition/capture context, physical matches and TX replay intact.
-            let aggregate_argument_rule = !is_chain
-                && !rule.multi_match
-                && matches!(&rule.condition,
-                    RuleCondition::RequestVariables { selectors, updated_target_indices, .. }
-                        if selectors.len() == 1
-                            && selectors[0].eq_ignore_ascii_case("ARGS")
-                            && updated_target_indices.is_empty());
-            let aggregate_argument_metadata = aggregate_argument_rule
-                .then(|| {
-                    argument_context_indices(&matched_values, request, "ARGS")
-                        .last()
-                        .and_then(|index| matched_values.get(*index))
-                        .cloned()
-                })
-                .flatten();
-            let retained_metadata_match = if ordinary_mixed_effects {
-                matched_values.last().cloned()
+            let aggregate_argument_selector = if !is_chain && !rule.multi_match {
+                match &rule.condition {
+                    RuleCondition::RequestVariables {
+                        selectors,
+                        updated_target_indices,
+                        ..
+                    } if selectors.len() == 1
+                        && (selectors[0].eq_ignore_ascii_case("ARGS")
+                            || ordinary_bare_form_values(&rule.condition))
+                        && updated_target_indices.is_empty() =>
+                    {
+                        Some(selectors[0].as_str())
+                    }
+                    _ => None,
+                }
             } else {
-                aggregate_argument_metadata
-                    .or(updated_argument_pattern_metadata)
-                    .or(legacy_retained_metadata_match)
+                None
             };
+            let aggregate_argument_metadata = aggregate_argument_selector.and_then(|selector| {
+                argument_context_indices(&matched_values, request, selector)
+                    .last()
+                    .and_then(|index| matched_values.get(*index))
+                    .cloned()
+            });
+            let retained_metadata_match =
+                if let Some(index) = updated_argument_context_indices.last() {
+                    matched_values.get(*index).cloned()
+                } else if ordinary_mixed_effects {
+                    matched_values.last().cloned()
+                } else {
+                    aggregate_argument_metadata
+                        .or(updated_argument_pattern_metadata)
+                        .or(legacy_retained_metadata_match)
+                };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
                 let round_values;
@@ -4911,18 +4998,6 @@ pub(super) fn request_headers(
                 // This preserves the capture values and action replay schedule; only
                 // expansion now observes the current operator result.
                 if execute_count_rounds
-                    && (early_uri_rounds && starter_commit.is_some()
-                        || standalone_uri_rounds
-                        || uri_member_commit
-                        || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
-                        if selectors.iter().all(|selector| {
-                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                ||
-                            selector.eq_ignore_ascii_case("ARGS_GET")
-                                || selector.split_once(':').is_some_and(|(family, key)| {
-                                    family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                                })
-                        })))
                     && let Some((round_captures, round_subject)) =
                         query_round_captures.get(round_index)
                 {
@@ -5222,14 +5297,19 @@ pub(super) fn request_headers(
                                 .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS")
                                     && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))
                     );
-                let form_value_pattern_effects =
-                    !is_chain && !rule.multi_match && form_value_pattern(&rule.condition);
+                let form_value_effects = !is_chain
+                    && !rule.multi_match
+                    && (form_value_pattern(&rule.condition)
+                        || ordinary_bare_form_values(&rule.condition));
                 let replay_query = !is_chain
                     && matched_values.len() > 1
-                    && (replay_count
+                    && (!updated_argument_context_indices.is_empty()
+                        || replay_count
+                        || matches!(&rule.condition, RuleCondition::RequestVariables { geo_selectors, .. }
+                            if geo_selectors.iter().any(Option::is_some))
                         || pattern_named_argument_effects
                         || ordinary_pattern_argument_effects
-                        || form_value_pattern_effects
+                        || form_value_effects
                         || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
@@ -5332,11 +5412,13 @@ pub(super) fn request_headers(
                         } else if bare_named_argument_effects
                             || pattern_named_argument_effects
                             || ordinary_pattern_argument_effects
-                            || form_value_pattern_effects
+                            || form_value_effects
                         {
                             let indices = if !is_chain
                                 && !rule.multi_match
-                                && (bare_named_argument_effects || pattern_named_argument_effects)
+                                && (bare_named_argument_effects
+                                    || pattern_named_argument_effects
+                                    || ordinary_bare_form_values(&rule.condition))
                             {
                                 // These flags require exactly one RequestVariables selector.
                                 if let RuleCondition::RequestVariables { selectors, .. } =
@@ -5352,6 +5434,14 @@ pub(super) fn request_headers(
                             candidate_contexts = indices
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
+                                .collect();
+                        }
+                        if !updated_argument_context_indices.is_empty() {
+                            // Selector-local traversal is authoritative: regrouping the
+                            // whole suffix would discard appended literal lookup order.
+                            candidate_contexts = updated_argument_context_indices
+                                .iter()
+                                .map(|index| (*index, &matched_values[*index]))
                                 .collect();
                         }
                         for (candidate_index, context) in candidate_contexts {
@@ -5478,9 +5568,11 @@ pub(super) fn request_headers(
                         }
                         RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker.clone()),
                         RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
-                        RuleAction::RemoveTargetByTag { tag, target } => {
-                            removed_targets_by_tag.push((tag.clone(), target.clone()))
-                        }
+                        RuleAction::RemoveTargetByTag { tag, target } => removed_targets.push(
+                            crate::RuntimeTargetRemoval::Tag(tag.clone(), target.clone()),
+                        ),
+                        RuleAction::RemoveTargetById { id, target } => removed_targets
+                            .push(crate::RuntimeTargetRemoval::Id(*id, target.clone())),
                         RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
                         RuleAction::SetRuleEngine(new_mode) => *mode = *new_mode,
                         RuleAction::ModifyAuditPart { part, add } => {
@@ -6366,6 +6458,21 @@ pub(super) fn request_headers(
                                     state
                                         .ordinary_retained
                                         .push(messages[messages.len() - 1].clone());
+                                    state.audit_message_facts.push(
+                                        crate::audit_message::RetainedFacts {
+                                            origin: rule.message_origin.clone(),
+                                            phase,
+                                            disruptive: true,
+                                            text: None,
+                                            tags: None,
+                                            reason: retained_match_reason(
+                                                rule,
+                                                request.method(),
+                                                matched_values,
+                                                &argument_substring_matches,
+                                            ),
+                                        },
+                                    );
                                     state.ordinary_server_log.push(false);
                                     state.ordinary_logdata.push(None);
                                     message_logdata_bytes.push(None);
@@ -6606,7 +6713,7 @@ pub(super) fn request_headers(
                                 state
                                     .expand_message_with_request(
                                         template.as_bytes(),
-                                        if aggregate_argument_rule
+                                        if aggregate_argument_selector.is_some()
                                             || matches!(
                                                 &rule.condition,
                                                 RuleCondition::TxSelected { negated: false, .. }
@@ -6681,6 +6788,21 @@ pub(super) fn request_headers(
                         {
                             state.ordinary_relevant |= message.audit_logging != Some(false);
                             state.ordinary_retained.push(message.clone());
+                            state
+                                .audit_message_facts
+                                .push(crate::audit_message::RetainedFacts {
+                                    origin: rule.message_origin.clone(),
+                                    phase,
+                                    disruptive: false,
+                                    text: retained_message_bytes.clone(),
+                                    tags: retained_tags_bytes.clone(),
+                                    reason: retained_match_reason(
+                                        rule,
+                                        request.method(),
+                                        matched_values,
+                                        &argument_substring_matches,
+                                    ),
+                                });
                             state.ordinary_server_log.push(true);
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }
@@ -7081,6 +7203,7 @@ mod tests {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
+                    geo_selectors: Vec::new(),
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
                     msg_physical_identity_indices: Vec::new(),
@@ -7123,6 +7246,7 @@ mod tests {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
+                    geo_selectors: Vec::new(),
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
                     msg_physical_identity_indices: Vec::new(),
@@ -7165,6 +7289,7 @@ mod tests {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
+                    geo_selectors: Vec::new(),
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
                     msg_physical_identity_indices: Vec::new(),
@@ -7344,6 +7469,7 @@ mod tests {
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
                 custom_exclusions: vec![Vec::new()],
+                geo_selectors: Vec::new(),
                 selectors: vec!["REQUEST_METHOD".into()],
                 updated_target_indices: Vec::new(),
                 msg_physical_identity_indices: Vec::new(),
@@ -7617,4 +7743,40 @@ mod bare_name_context_tests {
         assert_eq!(bare_name_context_indices(&contexts), [0, 2, 1, 3, 5, 4]);
         assert_eq!(contexts[2].1, b"ARGS_NAMES:nAsHi");
     }
+}
+
+/// Whole selectors are compared before resolving values (ID controls are
+/// caseless here); resolved member identities are compared byte-for-byte.
+fn target_removed(
+    removals: &[&crate::RuntimeTargetRemoval],
+    selector: &str,
+    key: Option<&[u8]>,
+) -> bool {
+    if removals.is_empty() {
+        return false;
+    }
+    if removals.iter().any(|removal| match removal {
+        crate::RuntimeTargetRemoval::Id(_, target) => selector.eq_ignore_ascii_case(target),
+        crate::RuntimeTargetRemoval::Tag(_, target) => selector == target,
+    }) {
+        return true;
+    }
+    let Some(key) = key else { return false };
+    let family = selector
+        .split(':')
+        .next()
+        .unwrap_or(selector)
+        .to_ascii_uppercase();
+    let name = [family.as_bytes(), b":", key].concat();
+    target_removed_name(removals, &name)
+}
+
+fn target_removed_name(removals: &[&crate::RuntimeTargetRemoval], name: &[u8]) -> bool {
+    removals.iter().any(|removal| {
+        let target = match removal {
+            crate::RuntimeTargetRemoval::Id(_, target)
+            | crate::RuntimeTargetRemoval::Tag(_, target) => target,
+        };
+        target.as_bytes() == name
+    })
 }

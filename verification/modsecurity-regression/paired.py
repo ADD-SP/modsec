@@ -13,9 +13,9 @@ import execute
 import adapt
 
 # This is a bounded admission grammar, not a sandbox for arbitrary SecLang.
-# No includes, file operators, hooks, persistent collections or body processors.
-VARIABLES = set('URLENCODED_ERROR REQBODY_PROCESSOR REQBODY_PROCESSOR_ERROR INBOUND_DATA_ERROR OUTBOUND_DATA_ERROR AUTH_TYPE REMOTE_HOST REMOTE_USER REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY'.split())
-OPERATORS = set('rx contains containsWord streq strmatch beginsWith endsWith within eq ge gt le lt pm unconditionalMatch'.lower().split())
+# No includes, file operators, hooks or persistent collections; JSON/form only.
+VARIABLES = set('URLENCODED_ERROR REQBODY_PROCESSOR REQBODY_PROCESSOR_ERROR INBOUND_DATA_ERROR OUTBOUND_DATA_ERROR AUTH_TYPE REMOTE_HOST REMOTE_USER REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY REQBODY_ERROR REQBODY_ERROR_MSG REQBODY_PROCESSOR_ERROR_MSG MODSEC_BUILD WEBAPPID WEBSERVER_ERROR_LOG DURATION UNIQUE_ID TIME TIME_DAY TIME_EPOCH TIME_HOUR TIME_MIN TIME_MON TIME_SEC TIME_WDAY TIME_YEAR'.split())
+OPERATORS = set('rx contains containsWord streq strmatch beginsWith endsWith within eq ge gt le lt pm unconditionalMatch validateByteRange'.lower().split())
 TRANSFORMS = set('none lowercase uppercase trim trimLeft trimRight length urlDecode urlDecodeUni urlEncode compressWhitespace removeWhitespace replaceComments removeNulls replaceNulls hexEncode hexDecode base64Encode base64Decode'.lower().split())
 
 
@@ -51,14 +51,26 @@ def eligibility(case, http_version_token=None):
             continue
         if re.fullmatch(r'Sec(?:Request|Response)BodyLimit(?:Action)? (?:[0-9]+|Reject|ProcessPartial)', rule, re.I):
             continue
+        if re.fullmatch(r'Sec(?:RequestBodyNoFilesLimit|RequestBodyJsonDepthLimit|ArgumentsLimit) [0-9]+', rule, re.I):
+            continue
+        if re.fullmatch(r'Sec(?:WebAppId|ComponentSignature) (?:[a-zA-Z0-9_./-]+|"[a-zA-Z0-9_./ -]+")', rule, re.I):
+            continue
         if re.fullmatch(r'SecMarker [A-Za-z0-9_-]+', rule, re.I):
             continue
         if re.fullmatch(r'SecRuleRemoveById [0-9 -]+', rule, re.I):
             continue
         if re.fullmatch(r'SecRuleRemoveBy(?:Msg|Tag) [A-Za-z0-9_-]+', rule, re.I):
             continue
-        m = re.fullmatch(r'SecRule ([A-Za-z0-9_!:&|.\-/]+) "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)"', rule, re.I)
-        a = re.fullmatch(r'Sec(?:Action|DefaultAction) "((?:[^"\\]|\\.)*)"', rule, re.I)
+        update = re.fullmatch(r'SecRuleUpdateActionById [0-9]+ (\"(?:[^\"\\]|\\.)*\")', rule, re.I)
+        admission_rule = 'SecAction ' + update[1] if update else rule
+        target_update = re.fullmatch(r'SecRuleUpdateTargetBy(?:Id|Msg|Tag) [a-zA-Z0-9_-]+ ([\"a-zA-Z0-9_!:&|.\-/^$?()+*]+)', rule, re.I)
+        if target_update:
+            target = target_update[1].strip('\"')
+            if all(v.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() in VARIABLES for v in target.split('|')):
+                continue
+            return 'variable_outside_inert_subset'
+        m = re.fullmatch(r'SecRule ([A-Za-z0-9_!:&|.\-/^$?()+*]+) "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)"', admission_rule, re.I)
+        a = re.fullmatch(r'Sec(?:Action|DefaultAction) "((?:[^"\\]|\\.)*)"', admission_rule, re.I)
         if m:
             for variable in m[1].split('|'):
                 if variable.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() not in VARIABLES:
@@ -75,9 +87,11 @@ def eligibility(case, http_version_token=None):
             action = action.strip()
             if not action:
                 continue
-            if re.fullmatch(r"(?:id:[0-9'\-]+|phase:(?:[1-5]|request|response|logging)|status:[1-5][0-9]{2}|pass|deny|block|allow(?::(?:phase|request))?|log|nolog|auditlog|noauditlog|capture|chain|multiMatch|skip:[0-9]+|skipAfter:[A-Za-z0-9_-]+)", action, re.I):
+            if re.fullmatch(r"(?:id:[0-9'\-]+|phase:(?:[1-5]|request|response|logging)|status:[1-5][0-9]{2}|pass|deny|block|drop|allow(?::(?:phase|request))?|log|nolog|auditlog|noauditlog|capture|chain|multiMatch|skip:[0-9]+|skipAfter:[A-Za-z0-9_-]+)", action, re.I):
                 continue
-            if re.fullmatch(r'ctl:(?:ruleEngine=(?:On|Off|DetectionOnly)|requestBodyAccess=(?:On|Off)|ruleRemoveById=[0-9-]+|ruleRemoveByTag=[A-Za-z0-9_-]+|ruleRemoveTargetById=[0-9-]+;[A-Za-z0-9_:.-]+|ruleRemoveTargetByTag=[A-Za-z0-9_-]+;[A-Za-z0-9_:.-]+)', action, re.I):
+            if re.fullmatch(r'ctl:(?:ruleEngine=(?:On|Off|DetectionOnly)|requestBodyAccess=(?:On|Off)|requestBodyProcessor=(?:JSON|URLENCODED)|ruleRemoveById=[0-9-]+|ruleRemoveByTag=[A-Za-z0-9_-]+|ruleRemoveTargetById=[0-9-]+;[A-Za-z0-9_:.-]+|ruleRemoveTargetByTag=[A-Za-z0-9_-]+;[A-Za-z0-9_:.-]+)', action, re.I):
+                continue
+            if re.fullmatch(r"redirect:'?(?:https?://|/)[a-zA-Z0-9 _./%{}:!?=+&-]*'?", action, re.I):
                 continue
             if action.lower().startswith('t:') and action[2:].lower() in TRANSFORMS:
                 continue
@@ -119,7 +133,7 @@ def native_observation(stdout):
                 result['messages'].append(':'.join(parts[:2] + parts[3:]))
         elif f[0] == 'runtime':
             result['runtime'] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
-        elif f[0] in ('debug', 'error'):
+        elif f[0] in ('debug', 'error', 'audit'):
             result[f[0]] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
         else:
             raise ValueError('native_unknown_frame')
@@ -132,41 +146,8 @@ def native_observation(stdout):
     return result
 
 
-def assertions(expected, actual, side, pcre):
-    checks = {}
-    for key, value in {**dict(http_code=200, debug_log='', error_log='', audit_log='', parser_error=''), **expected}.items():
-        check = dict(expected=value, explicit=key in expected, outcome='held', observed=None, assertion_class='diagnostic_stream' if key == 'debug_log' else 'host_observable')
-        checks[key] = check
-        if expected.get('parser_error') and actual['kind'] != 'load_rejection' and key != 'parser_error':
-            check.update(outcome='not_reached', reason='upstream_expected_parser_error_branch')
-            continue
-        if actual['kind'] == 'load_rejection':
-            if key != 'parser_error':
-                check.update(outcome='not_reached', reason='upstream_load_branch_not_reached')
-                continue
-            subject = actual.get('parser_error', actual.get('reason', ''))
-            check.update(observed=subject, outcome='passed' if value and pcre(value.encode('utf-8', 'surrogateescape'), subject.encode('utf-8', 'surrogateescape')) else 'failed')
-            continue
-        if actual['kind'] not in ('execution', 'acceptance', 'rejection'):
-            check['reason'] = 'execution_incomplete'
-        elif key == 'http_code' and type(value) is int:
-            check.update(observed=actual['http_code'], outcome='passed' if actual['http_code'] == value else 'failed')
-        elif key == 'parser_error':
-            check.update(observed='', outcome='failed' if value else 'passed')
-        elif key in ('debug_log', 'error_log') and isinstance(value, str):
-            subject = actual['debug' if key == 'debug_log' else 'error']
-            if subject is None:
-                check.update(outcome='passed' if not value else 'held', reason='empty_predicate' if not value else 'server_log_rendering_unavailable')
-                continue
-            matched = pcre(value.encode('utf-8', 'surrogateescape'), subject.encode('utf-8', 'surrogateescape'))
-            check.update(observed=subject, predicate_matched=matched, predicate_outcome='passed' if matched else 'failed', outcome='passed' if matched else 'failed')
-            if side == 'rust' and key == 'debug_log' and value:
-                check.update(outcome='held', reason='bounded_debug_not_complete_native_contract')
-        elif key == 'audit_log' and not value:
-            check.update(outcome='passed', reason='upstream_empty_audit_noop')
-        else:
-            check['reason'] = 'assertion_mapping_unavailable'
-    return checks
+# Keep the existing public test/import entry point.
+from observations import assertions, compare_messages, decode_classifications
 
 
 def comparison(native, rust):
@@ -175,15 +156,12 @@ def comparison(native, rust):
     if rust['kind'] not in ('acceptance', 'rejection'):
         return {'coverage': 'incomplete_execution', 'outcome': 'held'}
     ns = [(s['stage'], s.get('status', 0), s.get('url', '')) for s in native['stages'][2:]]
-    rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_hex', '')).decode('utf-8', 'surrogateescape')) for s in rust['stages']]
-    # The Rust retained-message API currently mixes disruptive records into its
-    # documented ordinary view. Do not turn that contract boundary into a false
-    # ordinary-message engine mismatch. Keep all raw records for investigation.
-    disruptive = any(m.split(':')[2] == '1' for m in native.get('all_retained_messages', []))
-    messages = 'held' if disruptive else 'same' if native['messages'] == rust['messages'] else 'different'
+    rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_utf8_hex', s.get('path_hex', ''))).decode('utf-8', 'surrogateescape')) for s in rust['stages']]
+    messages, mapping, classified = compare_messages(native, rust)
     return {'load_acceptance': 'same', 'phase_interventions': 'same' if ns == rs else 'different',
             'http_status': 'same' if native['http_code'] == rust['http_code'] else 'different',
-            'ordinary_retained_message_phase_ids_and_payloads': messages, 'ordinary_message_mapping': 'disruptive_record_classification_unavailable' if disruptive else 'public_ordinary_retained_projection',
+            'ordinary_retained_message_phase_ids_and_payloads': messages, 'ordinary_message_mapping': mapping,
+            'classified_retained_messages': classified,
             'native_phase_returns': [s['return'] for s in native['stages']],
             'rust_phase_returns': 'typed Outcome; no native integer equivalence assumed',
             'coverage': 'partial', 'uncompared': ['complete debug/error/audit semantics', 'captures and collections not exposed to later rules or host', 'severity/version/revision metadata and disruptive message records', 'connection/URI separate return values']}
@@ -207,7 +185,7 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
         return result
     result['actual'] = {'status': 'paired_partial'}
     result['execution'] = dict(frames=frames, rules_source=execute.bridge.engine_rule_source(case['rules']), prelude=execute.PRELUDE)
-    for side, command in [('native', [str(native_binary)]), ('rust', [str(rust_binary), '--regression-host-feedback'])]:
+    for side, command in [('native', [str(native_binary)]), ('rust', [str(rust_binary), '--regression-observation-contract'])]:
         entry = {'command': command}
         result['sides'][side] = entry
         try:
@@ -221,12 +199,13 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
                 lines = child.stdout.splitlines()
                 if len(lines) != 1:
                     raise ValueError('rust_response_cardinality')
-                status, observation, debug_hex, messages_hex = lines[0].split('\t')
+                status, observation, debug_hex, messages_hex, classes_hex = lines[0].split('\t')
                 parsers = dict(observed=execute.bridge.parse_observation, load_error=execute.bridge.parse_load_error, execution_error=execute.bridge.parse_stage_error)
                 if status not in parsers:
                     raise ValueError('rust_frame_error')
                 actual = parsers[status](observation)
                 actual.update(debug=bytes.fromhex(debug_hex).decode('utf-8', 'surrogateescape'), error=None, messages=bytes.fromhex(messages_hex).decode('utf-8', 'surrogateescape').splitlines())
+                actual['message_classifications'] = decode_classifications(classes_hex, len(actual['messages']))
                 if actual['kind'] in ('acceptance', 'rejection'):
                     actual['http_code'] = next((s['status'] for s in reversed(actual['stages']) if 'status' in s), 200)
             entry['actual'] = actual
@@ -282,7 +261,7 @@ def main():
             else:
                 record.update(assertion='held', held_reasons=['not_selected_offline_scope'])
                 results.append(record)
-    sources = [Path(__file__), Path(__file__).with_name('native.cpp'), Path(execute.__file__), Path(adapt.__file__), execute.SHARED / 'run_rust_batch.py', execute.SHARED / 'run_batch.py', execute.SHARED / 'rust-replay/src/main.rs', execute.matcher.PCRE_HELPER]
+    sources = [Path(__file__), Path(__file__).with_name('native.cpp'), Path(execute.__file__), Path(adapt.__file__), Path(__file__).with_name('observations.py'), execute.SHARED / 'run_rust_batch.py', execute.SHARED / 'run_batch.py', execute.SHARED / 'rust-replay/src/main.rs', execute.matcher.PCRE_HELPER]
     for source in sources:
         dest = args.output / 'sources' / source.relative_to(repo)
         dest.parent.mkdir(parents=True, exist_ok=True)

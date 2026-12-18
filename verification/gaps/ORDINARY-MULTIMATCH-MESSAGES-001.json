@@ -1,0 +1,19 @@
+{
+  "id": "ORDINARY-MULTIMATCH-MESSAGES-001",
+  "category": "semantic_difference",
+  "status": "open_pending_independent_reverification",
+  "task": "T-2819",
+  "discovered_sha": "be2847dcc4b1294b7461e124f4f28122ef41f6be",
+  "scope": "Ordinary non-disruptive unchained multiMatch successful-round message commits",
+  "expected": "Pristine v3.0.17 retains/delivers each successful changed round with its own context and current TX state",
+  "observed_before": "Two keyed request headers times three changed rounds produce six native messages but one Rust message with final TX state",
+  "root_cause": "Aggregate rule action/message commit used for header multiMatch instead of existing successful-round commit loop; capture snapshots retained only first success",
+  "implementation_commits": ["bcaa24a32d7b653c2aae837276f849723f90d6b9", "65783bb2cce68b2309b3354998fb9d71e1d38aa4"],
+  "original": "verification/ordinary-message-rounds/collection-tx.original.json#6",
+  "original_limitation": "Original lowercase multimatch admission and unchanged adjacent header rounds belong to #1358; original not counted as newly completed by this PR",
+  "minimal_counterexample": "verification/ordinary-message-rounds/inputs/changed.conf",
+  "evidence": "verification/ordinary-message-rounds/REPORT.md",
+  "permanent_regression": "crates/modsec/tests/message_logging/multimatch_round_messages.rs",
+  "exclusions": ["chain and disruptive parity", "audit relevance and audit/debug byte rendering", "persistent collection effects", "complete target-family coverage", "unchanged adjacent header rounds before #1358"],
+  "independent_reverification": null
+}

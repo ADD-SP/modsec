@@ -1,0 +1,16 @@
+ef13112321af354055a931e909d985ae7d1bb506
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000071da75196000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000071da74c19000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000071da74a23000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000071da74930000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000071da74914000)
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  Cargo.lock
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+RUSTFLAGS=
+CARGO_ENCODED_RUSTFLAGS=

@@ -175,9 +175,11 @@ fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) ->
         None => SourceError::Rule(error),
     }
 }
+mod audit_message;
 pub mod clock;
 pub mod concurrent_audit;
 mod geo;
+mod geo_selector;
 pub use geo::{GeoDatabase, GeoError};
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -283,6 +285,7 @@ pub mod request_body;
 pub mod request_body_buffer;
 pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
 pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError, RequestBodySegments};
+mod retained_text;
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -1588,6 +1591,7 @@ enum RuleCondition {
         msg_physical_identity_indices: Vec<usize>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         custom_exclusions: Vec<Vec<Vec<u8>>>,
+        geo_selectors: Vec<Option<geo_selector::GeoSelector>>,
         compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
@@ -1758,9 +1762,14 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
-    /// Exclude one scalar target from later rules carrying an exact tag.
+    /// Exclude a target or collection member from later rules carrying an exact tag.
     RemoveTargetByTag {
         tag: String,
+        target: String,
+    },
+    /// Exclude a target or collection member from a later rule with this ID.
+    RemoveTargetById {
+        id: u32,
         target: String,
     },
     /// Override the audit engine policy for this transaction.
@@ -2150,6 +2159,7 @@ pub struct RuleSet {
     audit_file_mode: u32,
     audit_directory_mode: u32,
     configured_audit: Option<Arc<concurrent_audit::ConcurrentAuditStore>>,
+    configured_audit_diagnostics: Vec<concurrent_audit::ConfiguredAuditDiagnostic>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
@@ -2624,6 +2634,10 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
+        state.record_urlencoded_error(fields::query_urlencoded_error(
+            request.uri(),
+            self.argument_separator,
+        ));
         state.geo_database = self.geo_database.clone();
         let mut transaction = Transaction {
             ruleset: self,
@@ -2636,6 +2650,7 @@ impl RuleSet {
                 .map(|_| std::time::SystemTime::now()),
             configured_audit_delivered: false,
             configured_audit_attempted: false,
+            configured_audit_runtime_diagnostics: Vec::new(),
             configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             host_state_event_count: 0,
@@ -2645,6 +2660,7 @@ impl RuleSet {
             request_headers_intervened: false,
             body_processed: false,
             request_body_decision: None,
+            request_body_submission_error: false,
             response_headers_processed: false,
             response_headers_call_count: 0,
             request_headers_call_count: 0,
@@ -2673,7 +2689,7 @@ impl RuleSet {
             message_match_reasons: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
-            removed_targets_by_tag: Vec::new(),
+            removed_targets: Vec::new(),
             request_body_processor: request
                 .headers()
                 .iter()
@@ -5047,6 +5063,7 @@ impl Engine {
             audit_file_mode,
             audit_directory_mode,
             configured_audit: None,
+            configured_audit_diagnostics: Vec::new(),
             audit_storage_dir,
             audit_relevant_status,
             rules: compiled.rules,
@@ -5476,6 +5493,7 @@ pub struct Transaction<'s, 'r> {
     configured_audit_started: Option<std::time::SystemTime>,
     configured_audit_delivered: bool,
     configured_audit_attempted: bool,
+    configured_audit_runtime_diagnostics: Vec<concurrent_audit::ConcurrentAuditError>,
     configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
     host_state_event_count: u64,
@@ -5486,6 +5504,7 @@ pub struct Transaction<'s, 'r> {
     request_headers_intervened: bool,
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
+    request_body_submission_error: bool,
     response_headers_processed: bool,
     response_headers_call_count: u64,
     request_headers_call_count: u64,
@@ -5523,7 +5542,7 @@ pub struct Transaction<'s, 'r> {
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
-    removed_targets_by_tag: Vec<(String, String)>,
+    removed_targets: Vec<RuntimeTargetRemoval>,
     request_body_processor: String,
     request_body_error: bool,
     request_body_error_message: Option<String>,
@@ -5594,6 +5613,18 @@ impl Error for ResponseSegmentError {
             Self::Buffer(error) => Some(error),
         }
     }
+}
+
+/// Result of submitting one complete request-body chunk before phase two.
+/// A rejection is a host decision, not a request to run subsequent phases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RequestBodySubmission {
+    /// Native append success: false for an overflowing ProcessPartial chunk.
+    pub append_succeeded: bool,
+    /// Independent host intervention requested at submission.
+    pub intervention_status: Option<u16>,
+    /// Bytes retained from this complete chunk for subsequent processing.
+    pub retained_len: usize,
 }
 
 /// Result of synchronously submitting one complete borrowed response body.
@@ -5793,6 +5824,10 @@ pub struct RequestHeaderMatchCandidate {
 
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Read a transaction-local GEO field populated by successful lookup.
+    ///
+    /// Field names are ASCII-case-insensitive. A lookup miss retains earlier
+    /// fields in this transaction; a new transaction starts with none. Rule
+    /// pattern/count selection does not mutate these host-visible field bytes.
     pub fn geo_value(&self, name: &str) -> Option<&[u8]> {
         self.state
             .geo_values
@@ -5837,8 +5872,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// This is read-only host readback: it does not change transaction or
     /// ruleset configuration. The value reflects startup configuration and any
-    /// supported transaction-local rule action applied so far. A newly created
-    /// transaction reports its configured initial mode.
+    /// `ctl:ruleEngine=On`, `Off`, or `DetectionOnly` action applied so far.
+    /// Controls execute before disruption on the matching rule. Switching Off
+    /// does not stop the remaining rules in the current phase; subsequent phases
+    /// skip evaluation. A newly created transaction reports its configured
+    /// initial mode.
     pub fn rule_engine_mode(&self) -> RuleEngineMode {
         self.mode
     }
@@ -6274,6 +6312,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Unlike `messages()`, these include audit-only records and exclude records
     /// whose commit-time delivery gate disables saving. Positive standalone
     /// multiMatch request rounds may be saved before final log actions run.
+    /// Non-disruptive unchained multiMatch records retain each successful round
+    /// separately, including its local match/capture context and TX effects.
     pub fn retained_messages(&self) -> &[RuleMessage] {
         &self.state.ordinary_retained
     }
@@ -6466,7 +6506,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize a finalized ordinary transaction as a compact native-shaped JSON object in memory.
-    /// This explicitly bounded API supports selected A, C, E and Z parts;
+    /// This explicitly bounded API supports selected A, C, E, H and Z parts;
     /// any other selected part returns `UnsupportedSection`. No destination
     /// is opened and no sink is called. `transaction_id` supplies `unique_id`,
     /// `boundary` supplies deployment `server_id`, and `timestamp` supplies
@@ -6512,7 +6552,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
             !matches!(
                 p,
-                AuditLogPart::A | AuditLogPart::C | AuditLogPart::E | AuditLogPart::Z
+                AuditLogPart::A
+                    | AuditLogPart::C
+                    | AuditLogPart::E
+                    | AuditLogPart::H
+                    | AuditLogPart::Z
             )
         }) {
             return Err(AuditTextError::UnsupportedSection(part));
@@ -6651,7 +6695,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             out.push_str(",\"body\":");
             quoted(&mut out, body);
         }
-        out.push_str("}}}\n");
+        out.push('}');
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::H) {
+            self.append_audit_json_h(&mut out)?;
+        }
+        out.push_str("}}\n");
         Ok(Some(out.into_bytes()))
     }
 
@@ -6728,7 +6776,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
         native_f_protocol: bool,
-        body_parts: bool,
+        serial_parts: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
         // This initial serializer contract excludes transactions for which the
         // request-header phase already requested host intervention. Audit
@@ -6758,8 +6806,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
             !matches!(
                 p,
-                AuditLogPart::A | AuditLogPart::B | AuditLogPart::F | AuditLogPart::Z
-            ) && !(body_parts && matches!(p, AuditLogPart::C | AuditLogPart::E))
+                AuditLogPart::A
+                    | AuditLogPart::B
+                    | AuditLogPart::F
+                    | AuditLogPart::H
+                    | AuditLogPart::Z
+            ) && !serial_parts
         }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
@@ -6861,6 +6913,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                     bytes.push(b'\n');
                 }
+                AuditLogPart::H => {
+                    bytes.extend_from_slice(b"--");
+                    bytes.extend_from_slice(context.boundary.as_bytes());
+                    bytes.extend_from_slice(b"-H--\n");
+                    bytes.extend_from_slice(&self.audit_h_text(context.transaction_id));
+                    bytes.push(b'\n');
+                }
                 _ => {}
             }
         }
@@ -6871,7 +6930,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize supported selected Native Serial sections, including nonempty
-    /// request/response body sections C/E and framing A/Z. Body bytes are emitted
+    /// request/response body sections C/E and framing A/Z. Native D/G/I/J/K
+    /// are emitted as empty framed sections, matching v3.0.17 placeholders.
+    /// Body bytes are emitted
     /// only when selected and attached; empty or absent bodies are omitted. The
     /// legacy text adapter remains separate and keeps its typed unsupported
     /// section contract. Uses this transaction's effective identity, never a
@@ -6962,24 +7023,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let facts = self
             .finalized_audit_record()
             .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::A))?;
-        let has_native_header_sections = facts
-            .sections
-            .iter()
-            .any(|section| matches!(section.part, AuditLogPart::B | AuditLogPart::F));
-        let has_nonempty_body_section = facts.sections.iter().any(|section| {
-            matches!(section.part, AuditLogPart::C | AuditLogPart::E)
-                && if section.part == AuditLogPart::C {
-                    section.request_body.is_some_and(|body| !body.is_empty())
-                } else {
-                    section.response_body.is_some_and(|body| !body.is_empty())
-                }
-        });
-        bytes.extend_from_slice(if has_native_header_sections || has_nonempty_body_section {
-            b"\n"
-        } else {
-            b"\n\n"
-        });
+        bytes.push(b'\n');
+        // Native inserts a separator after the F slot even when F is absent.
+        let mut separated = false;
         for section in &facts.sections {
+            if !separated
+                && matches!(
+                    section.part,
+                    AuditLogPart::G
+                        | AuditLogPart::H
+                        | AuditLogPart::I
+                        | AuditLogPart::J
+                        | AuditLogPart::K
+                        | AuditLogPart::Z
+                )
+            {
+                bytes.push(b'\n');
+                separated = true;
+            }
             if matches!(section.part, AuditLogPart::C | AuditLogPart::E) {
                 let body = if section.part == AuditLogPart::C {
                     section.request_body
@@ -6995,8 +7056,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let marker = match section.part {
                 AuditLogPart::B => b"B".as_slice(),
                 AuditLogPart::C => b"C".as_slice(),
+                AuditLogPart::D => b"D".as_slice(),
                 AuditLogPart::E => b"E".as_slice(),
                 AuditLogPart::F => b"F".as_slice(),
+                AuditLogPart::G => b"G".as_slice(),
+                AuditLogPart::H => b"H".as_slice(),
+                AuditLogPart::I => b"I".as_slice(),
+                AuditLogPart::J => b"J".as_slice(),
+                AuditLogPart::K => b"K".as_slice(),
                 _ => continue,
             };
             bytes.extend_from_slice(b"---");
@@ -7092,32 +7159,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         bytes.push(b'\n');
                     }
                 }
-                _ => {}
+                AuditLogPart::H => bytes.extend_from_slice(&self.audit_h_text(identity)),
+                _ => {} // Native D/G/I/J/K are framed, empty placeholders.
             }
-            bytes.extend_from_slice(b"\n");
-        }
-        if facts
-            .sections
-            .iter()
-            .rev()
-            .find(|section| section.part != AuditLogPart::Z)
-            .is_some_and(|section| section.part == AuditLogPart::B)
-        {
-            bytes.push(b'\n');
-        }
-        if facts
-            .sections
-            .iter()
-            .rev()
-            .find(|section| match section.part {
-                AuditLogPart::B | AuditLogPart::F => true,
-                AuditLogPart::C => section.request_body.is_some_and(|body| !body.is_empty()),
-                AuditLogPart::E => section.response_body.is_some_and(|body| !body.is_empty()),
-                _ => false,
-            })
-            .is_some_and(|section| matches!(section.part, AuditLogPart::C | AuditLogPart::E))
-        {
-            bytes.push(b'\n');
+            if section.part != AuditLogPart::F {
+                bytes.push(b'\n');
+            }
         }
         bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
@@ -7225,6 +7272,60 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.request_body()
     }
 
+    /// Attach host-owned request bytes after header processing and before phase two.
+    ///
+    /// Unlike [`set_request_body`](Self::set_request_body), this attachment also
+    /// accepts a disabled engine or an earlier header intervention. Attaching
+    /// bytes does not resume skipped rules, clear an intervention, parse the body,
+    /// or apply body limits. The subsequent phase calls retain their normal
+    /// semantics. A failed execution or an already entered later phase still
+    /// prevents attachment. Errors leave the transaction unchanged.
+    ///
+    /// The slice is borrowed without copying for the transaction lifetime;
+    /// present-empty is distinct from absent. A construction-time body counts as
+    /// already attached. Use this method for hosts that continue supplying input
+    /// after an intervention, and `set_request_body` for the stricter enabled,
+    /// uninterrupted host lifecycle.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine Off\n")?;
+    /// let bytes = [0, 0xff, b'p'];
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// tx.attach_request_body(&bytes)?;
+    /// assert_eq!(tx.request_body(), Some(bytes.as_slice()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn attach_request_body(&mut self, body: &'r [u8]) -> Result<(), TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        self.request = self.request.with_request_body(body);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len(),
+        });
+        Ok(())
+    }
+
     /// Attach the complete borrowed body after successful header processing and before phase two.
     ///
     /// The slice is retained without copying for the transaction lifetime. The host
@@ -7284,6 +7385,83 @@ impl<'s, 'r> Transaction<'s, 'r> {
             byte_len: body.len(),
         });
         Ok(())
+    }
+
+    /// Submit one complete borrowed request-body chunk, separating append policy
+    /// from phase-two evaluation. Unlike [`Self::set_request_body`], this applies
+    /// the ordinary size limit immediately. Reject discards the entire chunk;
+    /// ProcessPartial retains the bounded prefix. No rules execute here.
+    ///
+    /// The host must honor `intervention_status`. If it explicitly elects to
+    /// continue, [`Self::process_request_body`] processes the retained bytes and
+    /// preserves INBOUND_DATA_ERROR independently of processor errors. This API
+    /// accepts exactly one chunk, not a streaming sequence. Off mode still applies
+    /// append retention policy but requests no intervention and executes no rules.
+    ///
+    /// # Example
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRequestBodyLimit 3\nSecRequestBodyLimitAction Reject\n")?;
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// let append = tx.submit_request_body(b"pear")?;
+    /// assert_eq!(append.intervention_status, Some(403));
+    /// assert_eq!(append.retained_len, 0);
+    /// // The host should stop here unless it intentionally elects to continue.
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// # Errors
+    /// Returns a typed attachment error if a body is already present, headers have
+    /// not run, or processing has failed or advanced beyond body attachment.
+    pub fn submit_request_body(
+        &mut self,
+        body: &'r [u8],
+    ) -> Result<RequestBodySubmission, TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
+            || self.request_headers_intervened
+            || self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        let policy = self.ruleset.request_body_policy;
+        let exceeds = policy.limit > 0 && body.len() > policy.limit;
+        let partial = policy.action == request_body::BodyLimitAction::ProcessPartial;
+        let retained_len = if exceeds {
+            if partial { policy.limit } else { 0 }
+        } else {
+            body.len()
+        };
+        self.request = self.request.with_request_body(&body[..retained_len]);
+        self.request_body_submission_error = exceeds;
+        self.state.set_inbound_data_error(exceeds);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: retained_len,
+        });
+        Ok(RequestBodySubmission {
+            append_succeeded: !exceeds || !partial,
+            intervention_status: (exceeds && !partial && self.mode == RuleEngineMode::On)
+                .then_some(403),
+            retained_len,
+        })
     }
 
     /// Complete borrowed segments into caller-owned storage and attach them in this
@@ -7467,10 +7645,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_LINE`,
     /// `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_HEADERS[:name]`,
-    /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
+    /// `URLENCODED_ERROR`, `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
     /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
+    /// `URLENCODED_ERROR` is always one ASCII `0` or `1`: query decoding status
+    /// is available on transaction creation; form-body processing (even with
+    /// body-rule inspection Off) can set it to `1` at phase 2. Once set, it persists for this transaction.
+    /// Keys and pattern selectors are not supported for this scalar.
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
@@ -7578,6 +7760,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // typed field accessors: None is unavailable, while an empty protocol
         // is a present value. Status is exposed as decimal ASCII for the
         // ordinary SecLang scalar representation; protocol remains raw bytes.
+        if upper == b"URLENCODED_ERROR" {
+            return Ok(Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(if self.state.urlencoded_error() {
+                    b"1"
+                } else {
+                    b"0"
+                }),
+            }]));
+        }
         if upper == b"RESPONSE_STATUS" {
             return Ok(self.request.response_status().map(|status| {
                 vec![VariableValue {
@@ -7937,7 +8129,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag,
+            &mut self.removed_targets,
             &mut self.ip_collection_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
@@ -8106,7 +8298,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag,
+            &mut self.removed_targets,
             &mut self.ip_collection_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
@@ -8260,16 +8452,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn process_request_body_evaluate(&mut self) -> Result<Outcome, TransactionError> {
-        let decision = self
-            .ruleset
-            .request_body_policy
-            .inspect_with_no_files_limit(
-                self.request.request_body().unwrap_or_default(),
-                self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
-            );
+        // A phase-one ctl changes this transaction's policy, not the shared
+        // ruleset's configured initial mode.
+        let policy = request_body::BodyPolicy {
+            engine: match self.mode {
+                RuleEngineMode::On => request_body::EngineMode::On,
+                RuleEngineMode::Off => request_body::EngineMode::Off,
+                RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
+            },
+            ..self.ruleset.request_body_policy
+        };
+        let decision = policy.inspect_with_no_files_limit(
+            self.request.request_body().unwrap_or_default(),
+            self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
+        );
         self.request_body_decision = Some(decision);
-        self.state
-            .set_inbound_data_error(decision.inbound_data_error());
+        self.state.set_inbound_data_error(
+            decision.inbound_data_error() || self.request_body_submission_error,
+        );
         // Native form extraction does not assign a success status. Preserve
         // its present-empty scalar instead of fabricating numeric zero; policy
         // failures still publish an explicit error independently of the processor.
@@ -8287,6 +8487,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::RequestBodyRejected { status: 403 });
         }
         if !decision.inspection_enabled() {
+            // Native form decoding still updates this marker when body-rule
+            // inspection is Off, just as multipart finalization below still
+            // publishes metadata. Do not run phase-2 rules or expose body data.
+            if !self.body_processed
+                && self.mode != RuleEngineMode::Off
+                && !decision.inbound_data_error()
+                && self.request_body_processor == "URLENCODED"
+            {
+                self.state.record_urlencoded_error(fields::urlencoded_error(
+                    self.request.request_body().unwrap_or_default(),
+                    self.ruleset.argument_separator,
+                ));
+            }
             // Native multipart finalization still publishes FILES for later
             // phases when request-body rule inspection is disabled. Keep the
             // original borrowed body; the disabled inspected view is empty.
@@ -8376,6 +8589,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
+            self.state.record_urlencoded_error(fields::urlencoded_error(
+                decision.inspected_body(),
+                self.ruleset.argument_separator,
+            ));
             match crate::fields::parse_form_with_separator(
                 decision.inspected_body(),
                 FormLimits {
@@ -9054,15 +9271,31 @@ impl<'s, 'r> Transaction<'s, 'r> {
             // Mark before I/O: a failed append may already have committed bytes.
             // Repeated logging must never blindly retry a partial delivery.
             if self.configured_audit_attempted {
+                if !self.configured_audit_runtime_diagnostics.is_empty() {
+                    return Ok(outcome);
+                }
                 return Err(TransactionError::ConfiguredAudit(
                     concurrent_audit::ConfiguredAuditError::PreviousFailure,
                 ));
             }
             self.configured_audit_attempted = true;
-            store
-                .persist(self)
-                .map_err(TransactionError::ConfiguredAudit)?;
-            self.configured_audit_delivered = true;
+            match store.persist(self) {
+                Ok(()) => self.configured_audit_delivered = true,
+                Err(concurrent_audit::ConfiguredAuditError::Storage(
+                    error @ concurrent_audit::ConcurrentAuditError::Io {
+                        operation: "create record directory" | "create record",
+                        ..
+                    },
+                )) => {
+                    // Native reports these pre-delivery filesystem failures as
+                    // diagnostics, not phase failures. Preserve the typed cause;
+                    // the shared writer remains available to later transactions.
+                    let event = format!("Cannot save the audit log: {error}");
+                    self.configured_audit_runtime_diagnostics.push(error);
+                    self.write_debug_event_at(1, &event)?;
+                }
+                Err(error) => return Err(TransactionError::ConfiguredAudit(error)),
+            }
         }
         Ok(outcome)
     }
@@ -9344,7 +9577,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.extension_context,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag,
+            &mut self.removed_targets,
             &mut self.ip_collection_key,
             &mut self.resource_collection_key,
             &mut self.global_collection_key,
@@ -11416,4 +11649,12 @@ fn write_debug_event_at(
         TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
     })?;
     writeln!(file, "transaction:{} {event}", transaction_id).map_err(TransactionError::DebugLog)
+}
+
+/// Transaction-local control; selector removal and resolved-member removal have
+/// different comparison rules in v3.0.17.
+#[derive(Debug, Clone)]
+enum RuntimeTargetRemoval {
+    Id(u32, String),
+    Tag(String, String),
 }

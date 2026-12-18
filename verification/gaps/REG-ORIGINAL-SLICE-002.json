@@ -16,8 +16,11 @@
       "root_cause": "SecRule control dispatch omits ctl_rule_engine despite the SecAction path calling it.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 1,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author implementation and measurements only; status remains open",
+      "fix_sha": null,
+      "implementation_task": "T-2803",
+      "author_evidence": "verification/gaps/evidence/T2803/REPORT.md",
+      "regression": "crates/modsec/tests/default_action_groups/rule_engine_control.rs"
     },
     {
       "id": "REG-CTL-RULEENGINE-ON-OFF-001",
@@ -33,8 +36,11 @@
       "root_cause": "ctl_rule_engine only admits DetectionOnly, not On/Off; SecRule dispatch also omits this helper.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 1,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author implementation and measurements only; status remains open",
+      "fix_sha": null,
+      "implementation_task": "T-2803",
+      "author_evidence": "verification/gaps/evidence/T2803/REPORT.md",
+      "regression": "crates/modsec/tests/default_action_groups/rule_engine_control.rs"
     },
     {
       "id": "REG-CTL-TARGET-ID-001",
@@ -51,8 +57,12 @@
       "root_cause": "SecRule control compilation has no executable ruleRemoveTargetById branch; native accepts, Rust reports unsupported or malformed ctl.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 2,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author reproduction is not independent closure",
+      "fix_sha": null,
+      "implementation_task": "T-2806",
+      "candidate_fix_sha": "ef7f82041112dc4cb3e2b4c9afd58cc6502f7736",
+      "candidate_fix_evidence": "verification/ctl-targets/README.md",
+      "remaining_scope": "Ordinary nonempty ID/tag controls and resolved member filtering implemented; native permissive control-token parsing and chained/dynamic tag matching not claimed complete. Original REG diagnostic assertion holds are separate observations work."
     },
     {
       "id": "REG-CTL-TARGET-TAG-MEMBER-001",
@@ -65,8 +75,12 @@
       "root_cause": "evaluate.rs compares whole selector against removed target. ARGS does not equal ARGS:pwd, so a member of a bare collection remains eligible. Native HTTP 200, Rust 403.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 3,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author reproduction is not independent closure",
+      "fix_sha": null,
+      "implementation_task": "T-2806",
+      "candidate_fix_sha": "ef7f82041112dc4cb3e2b4c9afd58cc6502f7736",
+      "candidate_fix_evidence": "verification/ctl-targets/README.md",
+      "remaining_scope": "Ordinary nonempty ID/tag controls and resolved member filtering implemented; native permissive control-token parsing and chained/dynamic tag matching not claimed complete. Original REG diagnostic assertion holds are separate observations work."
     },
     {
       "id": "REG-MACRO-TERMINAL-PERCENT-001",
@@ -84,7 +98,15 @@
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": 4,
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "fix_sha": null,
+      "remediation": {
+        "task": "T-2807",
+        "candidate_sha": "becd07eede0264e794eb24e68c25dc729c3eb5ac",
+        "root_cause": "Native runtime-string scanner consumes }% except adjacent }%{. Escaped macro introducers are free-text tokens, not variable tokens; literal standalone percent and unfinished macro tokens reject loading. Rust previously searched raw %{ substrings and retained all suffix bytes.",
+        "scope": "Retained msg/logdata/tag load boundaries and evaluation; preserve raw compiled metadata. No operator/setvar/control changes.",
+        "evidence": "verification/retained-label-tokens/REPORT.md",
+        "independent_retest": "pending; keep open"
+      }
     },
     {
       "id": "REG-VARIABLE-AUTH-TYPE-001",
@@ -149,8 +171,12 @@
       "root_cause": "Rust compilation rejects URLENCODED_ERROR; pristine native accepts the same original rules. No equivalence inferred for unexecuted transactions.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": null,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author implementation and measurements do not close the Gap",
+      "fix_sha": null,
+      "implementation_task": "T-2814",
+      "implementation_scope": "Query and ordinary form scalar (including body access Off), counts, macros, host readback; existing body policy/processor contracts unchanged.",
+      "implementation_evidence": "verification/urlencoded-error/REPORT.md",
+      "implementation_sha": "0c8aab1c64c99d29a470a4add6878c1fe5a603d7"
     },
     {
       "id": "REG-SECRULE-MULTIMATCH-001",
@@ -160,11 +186,15 @@
       "case_ids": [
         "collection-tx.json#6"
       ],
-      "root_cause": "SecRule rejects multimatch on this target/action combination; native accepts. Target-specific dispatch scope is not generalized to every multiMatch rule.",
+      "root_cause": "Original collection-tx.json#6 spells multimatch in lowercase; SecRule compiler compared only exact multiMatch. Canonical spelling loads on the measured baseline. Not a target/action-combination admission failure for this original.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": null,
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "fix_sha": null,
+      "task": "T-2813",
+      "implementation": "37dac568b84d6b44856558288e883b44bcf9e783",
+      "follow_up_evidence": "verification/ordinary-multimatch/REPORT.md",
+      "author_retest": "Original now loads and completes all stages; tx.anomaly_score=40 regression passes. Native retains six rule-4 messages whereas Rust retains one; full log/message compatibility remains open. No self-closure."
     },
     {
       "id": "REG-SECACTION-STATUS-001",
@@ -218,7 +248,23 @@
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": null,
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "fix_sha": null,
+      "author_followups": [
+        {
+          "task": "T-2809",
+          "sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+          "implementation_sha": "f5a987eb138edd0453766147a4357b984d72d61b",
+          "evidence": "artifact:8c740ff3-1d66-4dc9-9b64-f9eb79fbd90c",
+          "result": "All ten original IDs now complete five Rust phases using the distinct safe attach_request_body API. Legacy set_request_body contract unchanged. Not closed; independent review and retest pending."
+        },
+        {
+          "task": "T-2809",
+          "sha": "0a1c81b1e6cbbc8f566abda5b7425314db16345e",
+          "implementation_sha": "40fcddf1684ad707acf69047490502cd4be53be0",
+          "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+          "result": "Final host continuation evidence includes explicit-logging boundary regression fix. All ten original IDs complete five Rust phases, no stage execution errors. Independent review/retest pending; remains open."
+        }
+      ]
     }
   ],
   "parser_diagnostic_investigations": [

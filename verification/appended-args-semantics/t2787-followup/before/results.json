@@ -1,0 +1,134 @@
+[
+  {
+    "name": "reduced-name-multi-two",
+    "uri": "/grove?aster=pear&birch=fig",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": false,
+    "accepted": true,
+    "current_equal": false
+  },
+  {
+    "name": "reduced-name-multi-one",
+    "uri": "/grove?aster=pear",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": false,
+    "accepted": true,
+    "current_equal": false
+  },
+  {
+    "name": "reduced-name-multi-case",
+    "uri": "/grove?Aster=pear&aster=plum&birch=fig",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": false,
+    "accepted": true,
+    "current_equal": false
+  },
+  {
+    "name": "reduced-name-multi-negative",
+    "uri": "/grove?fern=plain",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": true,
+    "accepted": true,
+    "current_equal": true
+  },
+  {
+    "name": "reduced-value-append-overlap",
+    "uri": "/grove?bed_a=pear",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": false,
+    "accepted": true,
+    "current_equal": true
+  },
+  {
+    "name": "reduced-value-append-absent",
+    "uri": "/grove?bed_a=pear",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": true,
+    "accepted": true,
+    "current_equal": true
+  },
+  {
+    "name": "reduced-value-append-disjoint",
+    "uri": "/grove?bed_a=pear&extra=fig",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": true,
+    "accepted": true,
+    "current_equal": true
+  },
+  {
+    "name": "reduced-value-append-negative",
+    "uri": "/grove?other=plain",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": true,
+    "accepted": true,
+    "current_equal": true
+  },
+  {
+    "name": "reduced-identity-case-order",
+    "uri": "/grove?EXTRA=Fig&extra=Plum",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": false,
+    "accepted": true,
+    "current_equal": false
+  },
+  {
+    "name": "reduced-identity-id-spelling",
+    "uri": "/grove?EXTRA=Fig",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": false,
+    "accepted": true,
+    "current_equal": true
+  },
+  {
+    "name": "reduced-identity-msg-spelling-control",
+    "uri": "/grove?EXTRA=Fig",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": true,
+    "accepted": true,
+    "current_equal": true
+  },
+  {
+    "name": "reduced-identity-negative",
+    "uri": "/grove?other=plain",
+    "body": "",
+    "original": false,
+    "native_exit": 0,
+    "rust_exit": 0,
+    "equal": true,
+    "accepted": true,
+    "current_equal": true
+  }
+]
