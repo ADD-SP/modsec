@@ -1,7 +1,12 @@
 # T-2932 UNIT residual disposition and registration bridge
 
+Evidence path verification: the linked JSON is tracked in the PR tree at
+`verification/unit-inventory/evidence/T2844/residuals.json` (Git blob
+`aafa275956cadf528463d3f20f55df52db8def00`, SHA-256
+`18ec77507654afa9dc942ffe0795207fcc35a3a22f9b08d816ecd73b8771fe27`).
+
 This note makes the 28 positions that were residual at the T-2844 cutoff
-individually addressable. `evidence/T2844/residuals.json` remains the primary
+individually addressable. [`evidence/T2844/residuals.json`](evidence/T2844/residuals.json) remains the primary
 machine-readable record: its `source`, `ordinal`, `source_sha256`, original
 `source_case`, `classification`, conversion/execution state, each side's raw
 process bytes, actual bytes and original assertion outcomes are authoritative.
@@ -51,7 +56,7 @@ bash verification/unit-inventory/reproduce_reconciliation.sh /tmp/unit-accountin
 
 The runner is offline and retains unsupported, held, conversion-indeterminate,
 and failed assertion outcomes. `evidence/T2844/summary.json` and the detailed
-records in `evidence/T2844/residuals.json` provide counts and raw evidence.
+records in [`evidence/T2844/residuals.json`](evidence/T2844/residuals.json) provide counts and raw evidence.
 Actual original-runner receipts for the remaining 4323 positions are not
 available in this evidence set. The 12 excluded cases, 4 public adapter
 limitations, and 1 conversion defect are not represented as successful

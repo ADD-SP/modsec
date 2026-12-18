@@ -1,7 +1,12 @@
 # T-2932 UNIT 残余用例处置与注册桥接
 
+证据路径核验：链接的 JSON 已纳入 PR 跟踪，路径为
+`verification/unit-inventory/evidence/T2844/residuals.json`（Git blob
+`aafa275956cadf528463d3f20f55df52db8def00`，SHA-256
+`18ec77507654afa9dc942ffe0795207fcc35a3a22f9b08d816ecd73b8771fe27`）。
+
 本文将 T-2844 截止时的 28 个残余位置逐项列明。机器可读主记录仍为
-`evidence/T2844/residuals.json`：其中 `source`、`ordinal`、`source_sha256`、原始
+[`evidence/T2844/residuals.json`](evidence/T2844/residuals.json)：其中 `source`、`ordinal`、`source_sha256`、原始
 `source_case`、`classification`、转换/执行状态、双方原始进程字节、实际字节及原始断言结果均为权威数据。本文不修改任何原始输入或预期。
 
 | 来源位置 | 逐项适用的处置 |
@@ -15,7 +20,7 @@
 | `transformations/escapeSeqDecode.json` #5 | `reference_harness_indeterminate_conversion`：原始 `%3x` 对 `\\xga` 的转换使输入及预期均不确定；双方不执行，不推断实际值或比较结果。 |
 | `transformations/phpArgsNames.json` #2–#12 | `shared_reference_expectation_deviation`：双方按未修改的通用工厂回退执行并保留输入；每一原始预期输出断言在双方均失败。失败不是通过，也不是引擎间差异。 |
 
-历史 `base64Decode.json` #5 不是上述 28 项之一，而是额外的历史残余；固定 SHA 重跑已观测到一致。完整 29 项历史仍保留在 `evidence/T2844/residuals.json`。
+历史 `base64Decode.json` #5 不是上述 28 项之一，而是额外的历史残余；固定 SHA 重跑已观测到一致。完整 29 项历史仍保留在 [`evidence/T2844/residuals.json`](evidence/T2844/residuals.json)。
 
 ## 注册/计数桥接状态
 
@@ -31,4 +36,4 @@
 bash verification/unit-inventory/reproduce_reconciliation.sh /tmp/unit-accounting
 ```
 
-该 runner 离线运行，并保留不支持、held、转换不确定及断言失败结果。`evidence/T2844/summary.json` 与 `evidence/T2844/residuals.json` 提供计数和详细原始证据。本证据集没有其余 4323 个位置的原 runner 回执。12 个排除项、4 个公共适配器限制和 1 个转换缺陷均未表示为成功执行。本工作不涉及生产引擎或依赖变更。
+该 runner 离线运行，并保留不支持、held、转换不确定及断言失败结果。`evidence/T2844/summary.json` 与 [`evidence/T2844/residuals.json`](evidence/T2844/residuals.json) 提供计数和详细原始证据。本证据集没有其余 4323 个位置的原 runner 回执。12 个排除项、4 个公共适配器限制和 1 个转换缺陷均未表示为成功执行。本工作不涉及生产引擎或依赖变更。
