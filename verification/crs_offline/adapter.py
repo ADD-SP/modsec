@@ -54,9 +54,9 @@ def materialize_request(input_record: Mapping[str, Any]) -> dict[str, Any]:
         parsed_request = tuple(part.decode("ascii") for part in request.groups())
     except UnicodeDecodeError as error:
         raise FixtureError("input.encoded_request: non-ASCII request line") from error
-    result.setdefault("method", parsed_request[0])
-    result.setdefault("uri", parsed_request[1])
-    result.setdefault("version", parsed_request[2])
+    # go-ftw returns NewRawRequest directly: explicit structured fields are
+    # not merged into or allowed to override this wire request.
+    result["method"], result["uri"], result["version"] = parsed_request
     parsed_headers: list[list[str]] = []
     for line in lines[1:]:
         if b":" not in line:
@@ -66,7 +66,7 @@ def materialize_request(input_record: Mapping[str, Any]) -> dict[str, Any]:
             parsed_headers.append([name.decode("ascii"), value.lstrip(b" \t")])
         except UnicodeDecodeError as error:
             raise FixtureError("input.encoded_request: non-ASCII header name") from error
-    result.setdefault("headers", parsed_headers)
+    result["headers"] = parsed_headers
     if body and "data" not in result and "body" not in result:
         result["data_bytes"] = body
     result.setdefault("method", "GET")

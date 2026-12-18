@@ -445,13 +445,14 @@ sys.exit(p.returncode)
             with self.assertRaises(FixtureError):
                 encode(b"", path, "x")
 
-    def test_missing_method_is_rejected_by_encoder(self):
+    def test_missing_method_uses_go_ftw_default(self):
         self.assertEqual(parse_fixture(b"tests: [{test_id: x, stages: [{input: {uri: /}}]}]")[0].stages[0].input, {"uri": "/"})
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "missing.yaml"
             path.write_text("tests: [{test_id: x, stages: [{input: {uri: /}}]}]")
-            with self.assertRaisesRegex(ValueError, "missing method"):
-                encode(b"", path, "x")
+            wire, unsupported = encode(b"", path, "x")
+            self.assertIn(b"STAGE\t0\t474554\t2f\t485454502f312e31", wire)
+            self.assertEqual(unsupported, [])
 
     def test_phase_five_runs_after_prior_intervention_and_load_failure_is_distinct(self):
         root = Path(__file__).resolve().parents[2]
