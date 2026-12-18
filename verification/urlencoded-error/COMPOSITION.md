@@ -93,3 +93,54 @@ listed in REPORT.md and remain unchanged by composition. No ABI, pointer,
 callback, lifetime, ownership, destructor, synchronization or FFI precondition
 change was introduced; static status bytes still traverse existing safe operator
 interfaces. No affected dedicated-Safety object identified; not a safety proof.
+
+## Refreshed integrated checks (supersedes earlier merge blocker)
+
+The mode owner repaired the stale tests on main. This task merged baseline
+`7c9afeb7a` in `b51c0d26012824c8db7d4ddb3af069b9733baa04`, preserving both
+the incoming host-attachment tests and URLENCODED_ERROR tests. Commit
+`4feb5cf27e4fa592fac09bfc1efa5afdc517d918` only orders those module declarations
+for nightly rustfmt. No URLENCODED_ERROR semantics changed.
+
+Source-only `refreshed-evidence.tar.gz` SHA256:
+`06b0ad4cdbca3351260b7231cbfbcc4248691912276e499730d7bbddc306f80a`.
+It retains all raw outputs, manifests, source snapshots, commands and failed
+attempts. Jobs `job-0000000000004914` and `job-0000000000004917` provide
+separately attributable results:
+
+| Check | Revision | Result |
+|---|---|---|
+| clean=true isolated locked affected build, inherited Cargo settings | b51c0d260 | `cargo build -p modsec --locked` passed, uncached |
+| ordinary affected build | b51c0d260 | same command passed |
+| section 2.1 | b51c0d260 | `cargo run -p modsec --example three_transactions --locked`: GET Continue / POST403 / GET Continue |
+| affected all-target Clippy | b51c0d260 | `cargo clippy -p modsec --all-targets --locked -- -D warnings` passed |
+| nightly formatting | 4feb5cf27 | `cargo +nightly fmt --all -- --check` passed |
+| focused tests | 4feb5cf27 | `cargo test -p modsec --lib --test request_body_contracts --test request_fields --test request_count --test audit_harness --test default_action_groups --test message_logging --locked` passed |
+
+Actual test counts: library 331, request_body_contracts 63, request_fields 171,
+request_count 187, audit_harness 75, default_action_groups 76 (two existing
+ignored tests unchanged), message_logging 286. The grouped URLENCODED_ERROR
+tests and previously failing mode tests ran and passed. The previous integrated
+mode-test blocker is resolved by the owner's upstream changes, not suppressed.
+
+The first refreshed test command named the nonexistent phase_diagnostics target
+and executed no tests. Its corrected command above ran all intended existing
+targets. Initial formatting failure was fixed by module declaration ordering;
+formatting and tests were rerun first. Successful build/example/Clippy results
+are reused because the sole subsequent source change is declaration ordering.
+
+The replay client locked build passed at b51c0d260. Fresh native/Rust pairs at
+that revision preserve the prior observation: seven unchanged originals load
+and agree on the measured projection, native assertions seven pass, Rust
+complete-debug assertions seven fail (paired exit 1); twenty synthetic cases
+pass on both sides (exit 0). No full-log compatibility is claimed. Exact argv,
+reference source hashes, native configuration/linkage and raw records are in the
+archive; reference remains pristine local v3.0.17 without instrumentation.
+No external target traffic occurred. The original Gap remains open; independent
+current-head review and applicable mainline native verification are outstanding.
+
+Relative to baseline 7c9afeb7a, the complete §6.2 and §6.4 inventories above and in
+REPORT.md are unchanged: no dependency/manifest/lock/system-linkage changes;
+no directly or indirectly affected unsafe object or invariant identified.
+The merge preserved upstream changes, whose independent evidence belongs to
+their original PRs. No workspace-wide rerun or new coverage claim is made.
