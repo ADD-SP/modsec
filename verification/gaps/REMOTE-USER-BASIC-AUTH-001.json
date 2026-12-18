@@ -1,0 +1,24 @@
+{
+  "id": "REMOTE-USER-BASIC-AUTH-001",
+  "category": "feature-missing",
+  "status": "open",
+  "scope": "REMOTE_USER variable resolution",
+  "discovered_sha": "4e5526a977e8348b2e1430319cc6048821a04636",
+  "expected": "Match the observable REMOTE_USER behavior of pristine ModSecurity v3.0.17 for allowed, non-credential metadata inputs.",
+  "actual": "No production resolution or populated-value behavior is implemented or claimed. Prior worker's benign native public-API probe loaded with no headers and with an unrelated header (load=1), but both cases emitted zero rule messages; this did not distinguish absent value from empty or unsupported observation and is inconclusive.",
+  "source": {
+    "version": "ModSecurity v3.0.17",
+    "path": "/opt/modsecurity-3.0.17/src/variables/remote_user.cc",
+    "lines": "39-77",
+    "behavior": "REMOTE_USER resolves the authorization request header, accepts only a Basic prefix, base64-decodes it, and assigns the bytes before the first colon. No separate host identity setter is present in this implementation."
+  },
+  "evidence": {
+    "paired_probe": "Prior worker native observation only; exact command and raw outputs were not retained, so it is not accepted as a reproducible paired result.",
+    "limitations": [
+      "No retained Rust public-API observation was available for comparison.",
+      "No populated REMOTE_USER cases were tested or are permitted under this assignment's no-credential constraint.",
+      "No reliable production semantics have been established for absent, empty, or unrelated-header cases."
+    ]
+  },
+  "resolution": "Open: obtain independently reproducible benign absence-case observations before implementing. Populated behavior remains held because the source derives it from Basic Authorization and credential-bearing tests are prohibited."
+}
