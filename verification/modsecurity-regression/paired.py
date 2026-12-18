@@ -15,7 +15,7 @@ import full_inventory
 
 # This is a bounded admission grammar, not a sandbox for arbitrary SecLang.
 # No includes, file operators, hooks or persistent collections; JSON/form only.
-VARIABLES = set('URLENCODED_ERROR REQBODY_PROCESSOR REQBODY_PROCESSOR_ERROR INBOUND_DATA_ERROR OUTBOUND_DATA_ERROR AUTH_TYPE REMOTE_HOST REMOTE_USER REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY REQBODY_ERROR REQBODY_ERROR_MSG REQBODY_PROCESSOR_ERROR_MSG MODSEC_BUILD WEBAPPID WEBSERVER_ERROR_LOG DURATION UNIQUE_ID TIME TIME_DAY TIME_EPOCH TIME_HOUR TIME_MIN TIME_MON TIME_SEC TIME_WDAY TIME_YEAR'.split())
+VARIABLES = set('URLENCODED_ERROR REQBODY_PROCESSOR REQBODY_PROCESSOR_ERROR INBOUND_DATA_ERROR OUTBOUND_DATA_ERROR AUTH_TYPE REMOTE_HOST REMOTE_USER REQUEST_METHOD REQUEST_URI REQUEST_URI_RAW REQUEST_LINE REQUEST_PROTOCOL REQUEST_FILENAME REQUEST_BASENAME PATH_INFO QUERY_STRING REQUEST_HEADERS REQUEST_HEADERS_NAMES REQUEST_COOKIES REQUEST_COOKIES_NAMES ARGS ARGS_NAMES ARGS_GET ARGS_GET_NAMES ARGS_POST ARGS_POST_NAMES ARGS_COMBINED_SIZE REQUEST_BODY REQUEST_BODY_LENGTH RESPONSE_BODY RESPONSE_HEADERS RESPONSE_HEADERS_NAMES RESPONSE_STATUS RESPONSE_CONTENT_TYPE RESPONSE_CONTENT_LENGTH RESPONSE_PROTOCOL REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_PORT SERVER_NAME TX IP MATCHED_VAR MATCHED_VARS MATCHED_VAR_NAME MATCHED_VARS_NAMES RULE HIGHEST_SEVERITY REQBODY_ERROR REQBODY_ERROR_MSG REQBODY_PROCESSOR_ERROR_MSG MODSEC_BUILD WEBAPPID WEBSERVER_ERROR_LOG DURATION UNIQUE_ID TIME TIME_DAY TIME_EPOCH TIME_HOUR TIME_MIN TIME_MON TIME_SEC TIME_WDAY TIME_YEAR'.split())
 OPERATORS = set('rx contains containsWord streq strmatch beginsWith endsWith within eq ge gt le lt pm unconditionalMatch validateByteRange'.lower().split())
 TRANSFORMS = set('none lowercase uppercase trim trimLeft trimRight length urlDecode urlDecodeUni urlEncode compressWhitespace removeWhitespace replaceComments removeNulls replaceNulls hexEncode hexDecode base64Encode base64Decode'.lower().split())
 
@@ -108,6 +108,15 @@ def eligibility(case, http_version_token=None):
             if re.fullmatch(r"(?:msg|logdata|tag|ver|rev|severity|accuracy|maturity):'?[a-zA-Z0-9 _.,%{}:!+*/?=<>-]*'?", action, re.I):
                 continue
             if re.fullmatch(r"setvar:'?!?tx\.[a-zA-Z0-9_.-]+(?:%\{tx\.[A-Za-z0-9_.-]+\})?(?:=[a-zA-Z0-9 _.,%{}:!+*/?=<>-]*)?'?", action, re.I):
+                continue
+            # Only an in-memory IP namespace with literal keys and bounded
+            # integer lifetimes is safe for this single-transaction runner.
+            # GLOBAL/RESOURCE and SESSION persistence remain held.
+            if re.fullmatch(r"initcol:ip=(?:'[0-9A-Fa-f:.]+'|[0-9A-Fa-f:.]+)", action, re.I):
+                continue
+            if re.fullmatch(r"setvar:'?!?ip\.[a-zA-Z0-9_.-]+(?:=[a-zA-Z0-9_-]*)?'?", action, re.I):
+                continue
+            if re.fullmatch(r"expirevar:'?ip\.[a-zA-Z0-9_.-]+=[0-9]{1,9}'?", action, re.I):
                 continue
             return 'action_outside_paired_inert_subset'
     return None
