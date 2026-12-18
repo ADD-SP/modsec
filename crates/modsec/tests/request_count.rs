@@ -2180,3 +2180,72 @@ fn combined_args_single_pattern_count_retains_public_metadata() {
         b"1"
     );
 }
+
+mod standalone_count_rounds {
+    use super::*;
+
+    #[test]
+    fn regex_rounds_publish_captures_before_actions_and_records() {
+        let rules = Engine
+            .load(include_str!(
+                "../../../verification/count-multimatch-rounds/inputs/reduced.conf"
+            ))
+            .unwrap();
+        for (uri, values) in [
+            (&b"/basket?mango=a&mango=b"[..], ["2", "32", "3332"]),
+            (&b"/basket"[..], ["0", "30", "3330"]),
+        ] {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+            tx.process_request_headers().unwrap();
+            let expected: Vec<_> = values
+                .iter()
+                .enumerate()
+                .map(|(i, value)| format!("{value}|{value}|{value}|{}", i + 1))
+                .collect();
+            let actual: Vec<_> = tx
+                .messages()
+                .iter()
+                .filter(|m| m.rule_id == 286301)
+                .map(|m| m.logdata.as_deref().unwrap())
+                .collect();
+            assert_eq!(actual, expected);
+            assert_eq!(tx.tx_get("tx.count").unwrap(), Some(&b"3"[..]));
+            assert_eq!(tx.tx_get("tx.1").unwrap(), Some(values[2].as_bytes()));
+        }
+    }
+
+    #[test]
+    fn negation_numeric_noop_reset_partial_miss_and_disabled_controls() {
+        let base =
+            include_str!("../../../verification/count-multimatch-rounds/inputs/reduced.conf");
+        for (operator, transforms, multimatch, expected) in [
+            ("!@rx ^2$", "t:hexEncode,t:hexEncode", true, 2),
+            ("@ge 0", "t:hexEncode,t:hexEncode", true, 3),
+            ("@rx ([0-9]+)", "t:lowercase,t:lowercase", true, 1),
+            ("@rx ([0-9]+)", "t:hexEncode,t:none,t:hexEncode", true, 2),
+            ("@rx ^(33[0-9]+)$", "t:hexEncode,t:hexEncode", true, 1),
+            ("@rx ^z$", "t:hexEncode,t:hexEncode", true, 0),
+            ("@rx ([0-9]+)", "t:hexEncode,t:hexEncode", false, 1),
+        ] {
+            let mut source = base
+                .replace("@rx ([0-9]+)", operator)
+                .replace("t:hexEncode,t:hexEncode", transforms);
+            if !multimatch {
+                source = source.replace("multiMatch,", "");
+            }
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?mango=a&mango=b"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages().iter().filter(|m| m.rule_id == 286301).count(),
+                expected,
+                "{operator}/{transforms}/{multimatch}"
+            );
+            assert_eq!(
+                tx.tx_get("tx.count").unwrap(),
+                Some(expected.to_string().as_bytes())
+            );
+        }
+        assert!(Engine.load(&base.replace("@rx ([0-9]+)", "@rx (")).is_err());
+    }
+}

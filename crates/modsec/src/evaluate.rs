@@ -3930,7 +3930,7 @@ pub(super) fn request_headers(
                                 })
                         };
                         let bytes = count.to_string().into_bytes();
-                        let rounds = if multi_match {
+                        let mut rounds = if multi_match {
                             crate::transformations::prepared_transformation_rounds_with_map(
                                 &bytes,
                                 transformations,
@@ -3945,6 +3945,13 @@ pub(super) fn request_headers(
                                     .into_owned(),
                             ]
                         };
+                        if multi_match && !chain_member {
+                            // Native does not invoke the operator again when an
+                            // applied transformation leaves the subject unchanged.
+                            // Only adjacent equality suppresses a round: returning
+                            // to an earlier value after a change is a new round.
+                            rounds.dedup();
+                        }
                         let rhs = state.expand_operator_operand_with_request(
                             parameter.as_bytes(),
                             Some(request.method()),
@@ -3988,20 +3995,27 @@ pub(super) fn request_headers(
                                 }
                                 _ => false,
                             };
-                            matched |= current;
-                            if current
-                                && multi_match
-                                && !chain_member
-                                && matches!(operator, MethodOperator::String(_))
-                                && leaf_matched_contexts
-                                    .iter()
-                                    .all(|(prior, _)| prior != transformed)
-                            {
+                            // Standalone count rounds are individual operator
+                            // applications. Negation and capture ownership belong
+                            // to each round, before successful actions are replayed.
+                            let successful = if multi_match && !chain_member {
+                                crate::operators::negate(current, *negated)
+                            } else {
+                                current
+                            };
+                            matched |= successful;
+                            if successful && multi_match && !chain_member {
                                 leaf_matched_contexts
                                     .push((transformed.clone(), selector.as_bytes().to_vec()));
+                                leaf_query_captures
+                                    .push((captures.clone(), capture_subject.clone()));
                             }
                         }
-                        let yes = crate::operators::negate(matched, *negated);
+                        let yes = if multi_match && !chain_member {
+                            matched
+                        } else {
+                            crate::operators::negate(matched, *negated)
+                        };
                         // Native count variables expose a regex-specific name in
                         // MATCHED_VAR_NAME, rather than the slash-delimited rule
                         // spelling. Keep this metadata projection distinct from
