@@ -127,3 +127,44 @@ construction/matching/capture wrappers and native PCRE2/libinjection. No project
 unsafe impl is added. Independent per-object Safety evidence for the current
 head is still required; ordinary tests are not a safety proof. Miri cannot
 qualify the real C++/PCRE2/libinjection paths.
+
+## Revision-bound self-test evidence
+
+Job `job-0000000000005019` ran from a fresh dedicated checkout of
+`737339a78ff6f1f79c981f12aee9cb053a195875` (source status empty), offline,
+with inherited Cargo settings and warmed artifacts preserved. Artifact
+`c27742ab-7965-44b1-bf5e-68de9aed9534` is the complete checks/paired archive
+(SHA-256 `ee541993b7a44e231b120328a3758479afbd308c660e673e69b765f384e4c1a1`).
+Artifact `3ae84154-ecc7-48b6-8507-4b59b233835c` separately retains commands,
+revision and exit status. All ten listed steps exited 0:
+
+| Scope | Outcome |
+| --- | --- |
+| Locked affected Rust binary build | pass |
+| Locked replay package tests | 25 + 3 + 14 passed; explicit binary has no Rust unit tests |
+| Locked engine phase1 regression including §2.1 | 131 passed |
+| Explicit execution Python KAT/integration tests | 13 passed |
+| Identity manifest Python tests | 3 passed |
+| Affected package all-target Clippy with `-D warnings` | pass |
+| Nightly whole-workspace formatting check | pass |
+| Replay-package LLVM coverage command | pass; **74.80% lines**, not final acceptance |
+| Native C++17 public client with `-Wall -Wextra -Werror` | pass |
+| Actual paired recommended-profile GET/HEAD/POST/GET | four observed lifecycles; nine settings and eight final TX readbacks agree |
+
+Coverage is Rust-package-only: the explicit binary reports 0% in that command
+because its external Python integration tests were not instrumented. Python and
+C++ coverage are not measured; no exclusion or threshold claim is made.
+The POST uses only `fruit=pear`, with explicitly supplied form content type and
+length. This is not an official test. Expectations and general compatibility
+remain held in the retained report, even when the finite readbacks agree.
+
+The archive retains both raw streams, MEX1, exact input records, profile and
+report. Extract it under `/tmp` and replay its four records with the CLI above,
+substituting `/tmp/t2898-checks/paired/records.json` for the fixture and
+`/tmp/t2898-checks/recommended.conf` for the profile, using rebuilt clients and
+a fresh output directory. The job's complete argv also retains the construction
+and finite assertions. Toolchain: rustc/cargo 1.100.1, x86_64 GNU; pkg-config
+and native runtime both report ModSecurity 3.0.17. The original source tarball
+SHA-256 is `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
+This evidence does not establish upstream test-host provenance or an official
+suite pass, and does not close the remaining effective-semantics Gap.

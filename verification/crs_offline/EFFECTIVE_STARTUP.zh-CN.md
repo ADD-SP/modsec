@@ -98,3 +98,39 @@ cargo +nightly fmt --all -- --check
 到达安全的 `modsec::regex::Regex` 构造、匹配、捕获封装和原版 PCRE2/libinjection。
 未新增项目 unsafe impl。仍需当前完整 head 上独立逐对象 Safety 证据；常规测试不是
 安全证明，Miri 不能证明真实 C++/PCRE2/libinjection 路径。
+
+## 绑定版本的自测证据
+
+任务 `job-0000000000005019` 在全新独立检出
+`737339a78ff6f1f79c981f12aee9cb053a195875`（源码状态为空）中离线运行，
+继承 Cargo 设置并保留预热产物。完整检查及双端实际执行归档为
+`c27742ab-7965-44b1-bf5e-68de9aed9534`，SHA-256 为
+`ee541993b7a44e231b120328a3758479afbd308c660e673e69b765f384e4c1a1`。
+单独的命令、版本及退出码表为 `3ae84154-ecc7-48b6-8507-4b59b233835c`。
+十项步骤均退出 0：
+
+| 范围 | 结果 |
+| --- | --- |
+| 锁定依赖的受影响 Rust 二进制构建 | 通过 |
+| 锁定依赖的 replay 包测试 | 25 + 3 + 14 通过；explicit 二进制无 Rust 单元测试 |
+| 锁定依赖的引擎 phase1 回归（含 §2.1） | 131 通过 |
+| explicit execution Python 已知答案及集成测试 | 13 通过 |
+| identity manifest Python 测试 | 3 通过 |
+| 受影响包全目标 Clippy，`-D warnings` | 通过 |
+| nightly 全工作区格式检查 | 通过 |
+| replay 包 LLVM 覆盖率命令 | 通过；行覆盖率 **74.80%**，不作最终验收声明 |
+| C++17 原版公开客户端，`-Wall -Wextra -Werror` | 通过 |
+| 推荐配置实际双端 GET/HEAD/POST/GET | 四个生命周期均观测到；九个设置及八个最终 TX 读数一致 |
+
+覆盖率仅含 Rust 包：外部 Python 集成测试未插桩，因此该命令中 explicit 二进制
+为 0%。Python/C++ 覆盖率未测；无排除或达标声明。POST 仅用 `fruit=pear`，
+明确给定表单类型及长度，不是官方用例。保留报告仍将官方预期及总体兼容性设为
+held；有限读数一致不提升该结论。
+
+归档保留双端原始输出、MEX1、准确输入、配置和报告。在 `/tmp` 解压，按上文 CLI
+重放：输入换成 `/tmp/t2898-checks/paired/records.json`，配置换成
+`/tmp/t2898-checks/recommended.conf`，重新构建客户端并使用新输出目录。
+任务完整 argv 也保留了构造及有限断言。工具链为 rustc/cargo 1.100.1、x86_64 GNU；
+pkg-config 及原版运行时均报告 ModSecurity 3.0.17。原版源码压缩包 SHA-256 为
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`。
+本证据不证明上游宿主来源、官方套件通过或剩余有效语义 Gap 已关闭。
