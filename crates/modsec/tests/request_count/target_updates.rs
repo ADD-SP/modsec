@@ -91,10 +91,10 @@ fn count_target_updates_replay_original_native_observations() {
 }
 
 #[test]
-fn count_target_updates_replay_native_captures_for_each_candidate() {
+fn count_target_updates_replay_native_operator_variants_and_captures() {
     let root =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../verification/count-target-updates");
-    let uris = std::fs::read_to_string(root.join("uris.txt")).unwrap();
+    let uris = std::fs::read_to_string(root.join("variant-uris.txt")).unwrap();
     for entry in std::fs::read_dir(root.join("captures/inputs")).unwrap() {
         let path = entry.unwrap().path();
         let case = path.file_stem().unwrap().to_str().unwrap();
@@ -155,7 +155,13 @@ fn count_target_updates_replay_native_captures_for_each_candidate() {
                         "{case}/{mode}/{uri}: {actual}"
                     );
                 }
-                assert_eq!(tx.messages().first().unwrap().tags, ["orchard".to_owned()]);
+                for message in tx
+                    .messages()
+                    .iter()
+                    .filter(|message| message.rule_id == 879501)
+                {
+                    assert_eq!(message.tags, ["orchard".to_owned()]);
+                }
             }
         }
     }
