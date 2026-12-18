@@ -84,3 +84,9 @@ requirements.lock，无依赖升级：纯 ruamel.yaml 0.18.6，wheel SHA-256
 `57b53ba33def16c4f3d807c0ccbc00f8a6081827e81ba2491691b76882d0c636`。
 pkg-config 报告 ModSecurity 3.0.17，官方源码包哈希符合附录 A。
 未修改原始文件、断言或原生参考源码。
+
+## 后续权威来源调查
+
+[HOST_AUTHORITY.zh-CN.md](HOST_AUTHORITY.zh-CN.md) 区分已安装回归 CI 的 go-ftw
+版本与旧 Python 依赖，并记录宿主配置声明，不将声明当作序列化或响应行为。
+上述本地宿主保持不变，不据此推导上游等价性。

@@ -1,0 +1,26 @@
+{
+  "id": "CRS-HOST-AUTHORITY-2889",
+  "category": "verification-capability-missing",
+  "status": "open",
+  "parent": "CRS-HOST-MATERIALIZATION-001",
+  "related": ["CRS-HOST-PROVENANCE-2828"],
+  "discovered_sha": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+  "implementation_sha": "ade48e4f4ae53aaf4003d3e1ca0192c1b71ec09c",
+  "task": "T-2889",
+  "scope": "regression host selection and configured declarations; no HTTP or engine execution",
+  "expected": "trusted pinned serializer, backend response and connector lifecycle contracts before official original dispatch",
+  "actual": "regression workflow declares go-ftw 2.3.0, distinct from legacy ftw 1.3.0 and quantitative 2.5.0; compose identifies unavailable implementations but does not implement them",
+  "smallest_missing_input": "trusted offline go-ftw 2.3.0 Input/default and serializer implementation or equivalent versioned contract, beginning with absent-body/header behavior for an ordinary original GET",
+  "remaining": ["pinned albedo route responses and HEAD handling", "pinned server connector and rendered configuration", "connection metadata and intervention/phase feedback", "marker/log and persistence contract"],
+  "permitted_alternative": "inert configuration authority receipt; explicitly local experiments remain local, never official substitutes",
+  "official_execution_count": 0,
+  "official_assertion_passes": 0,
+  "evidence": {
+    "nginx_receipt": "8faa8737-d59e-406c-9214-00f2662fe43e",
+    "apache_receipt": "7ee1eacf-0633-43d1-a4a8-80e4bdeccf1e",
+    "clean_tool_checks": "abdc205c-e35d-4ecf-bf46-fbf0a645f6a5",
+    "regressions": "fb055f10-803c-43c3-817b-45f011d14a1e"
+  },
+  "reproduction": "verification/crs_offline/HOST_AUTHORITY.md",
+  "independent_reverification": "pending; no closure claimed"
+}
