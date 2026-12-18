@@ -381,6 +381,18 @@ fn macro_resolved_tx_label_is_written_and_read_back() {
 }
 
 #[test]
+fn macro_resolved_tx_label_with_control_byte_is_visible_to_later_rule() {
+    let rules = Engine
+        .load("SecRule ARGS_NAMES \"@rx .\" \"id:98194,phase:1,pass,nolog,setvar:tx.%{MATCHED_VAR}=saved\"\nSecRule TX \"@contains saved\" \"id:98195,phase:1,pass,nolog,setvar:tx.observed=yes\"\n")
+        .unwrap();
+    let name = b"label\x01";
+    let args = [Argument { name, value: b"x" }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("observed").unwrap(), Some(b"yes".as_slice()));
+}
+
+#[test]
 fn public_response_header_readback_is_typed_and_tracks_availability() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let headers = [
