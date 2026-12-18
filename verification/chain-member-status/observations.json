@@ -1,0 +1,166 @@
+[
+  {
+    "case_id": "issue-2423-msg-in-chain.json#1",
+    "source_sha256": "941922315483f677c22a9df012b0d2c8fac455a88c5f70fcac2f744549511af7",
+    "before": {
+      "native": {
+        "kind": "execution",
+        "http_code": 437
+      },
+      "rust": {
+        "kind": "rejection",
+        "http_code": 403
+      }
+    },
+    "after": {
+      "native": {
+        "kind": "execution",
+        "http_code": 437,
+        "checks": {
+          "http_code": "passed",
+          "debug_log": "passed",
+          "error_log": "passed",
+          "audit_log": "passed",
+          "parser_error": "passed"
+        }
+      },
+      "rust": {
+        "kind": "rejection",
+        "http_code": 437,
+        "checks": {
+          "http_code": "passed",
+          "debug_log": "passed",
+          "error_log": "held",
+          "audit_log": "passed",
+          "parser_error": "passed"
+        }
+      }
+    },
+    "held_reasons": [
+      "partial_observables_not_full_compatibility"
+    ]
+  },
+  {
+    "case_id": "issue-2423-msg-in-chain.json#2",
+    "source_sha256": "941922315483f677c22a9df012b0d2c8fac455a88c5f70fcac2f744549511af7",
+    "before": {
+      "native": {
+        "kind": "execution",
+        "http_code": 437
+      },
+      "rust": {
+        "kind": "rejection",
+        "http_code": 403
+      }
+    },
+    "after": {
+      "native": {
+        "kind": "execution",
+        "http_code": 437,
+        "checks": {
+          "http_code": "passed",
+          "debug_log": "passed",
+          "error_log": "passed",
+          "audit_log": "passed",
+          "parser_error": "passed"
+        }
+      },
+      "rust": {
+        "kind": "rejection",
+        "http_code": 437,
+        "checks": {
+          "http_code": "passed",
+          "debug_log": "passed",
+          "error_log": "held",
+          "audit_log": "passed",
+          "parser_error": "passed"
+        }
+      }
+    },
+    "held_reasons": [
+      "partial_observables_not_full_compatibility"
+    ]
+  },
+  {
+    "case_id": "issue-2423-msg-in-chain.json#3",
+    "source_sha256": "941922315483f677c22a9df012b0d2c8fac455a88c5f70fcac2f744549511af7",
+    "before": {
+      "native": {
+        "kind": "execution",
+        "http_code": 437
+      },
+      "rust": {
+        "kind": "rejection",
+        "http_code": 403
+      }
+    },
+    "after": {
+      "native": {
+        "kind": "execution",
+        "http_code": 437,
+        "checks": {
+          "http_code": "passed",
+          "debug_log": "passed",
+          "error_log": "passed",
+          "audit_log": "passed",
+          "parser_error": "passed"
+        }
+      },
+      "rust": {
+        "kind": "rejection",
+        "http_code": 437,
+        "checks": {
+          "http_code": "passed",
+          "debug_log": "passed",
+          "error_log": "held",
+          "audit_log": "passed",
+          "parser_error": "passed"
+        }
+      }
+    },
+    "held_reasons": [
+      "partial_observables_not_full_compatibility"
+    ]
+  },
+  {
+    "case_id": "issue-2423-msg-in-chain.json#4",
+    "source_sha256": "941922315483f677c22a9df012b0d2c8fac455a88c5f70fcac2f744549511af7",
+    "before": {
+      "native": {
+        "kind": "execution",
+        "http_code": 437
+      },
+      "rust": {
+        "kind": "acceptance",
+        "http_code": 200
+      }
+    },
+    "after": {
+      "native": {
+        "kind": "execution",
+        "http_code": 437,
+        "checks": {
+          "http_code": "passed",
+          "debug_log": "passed",
+          "error_log": "passed",
+          "audit_log": "passed",
+          "parser_error": "passed"
+        }
+      },
+      "rust": {
+        "kind": "acceptance",
+        "http_code": 200,
+        "checks": {
+          "http_code": "failed",
+          "debug_log": "passed",
+          "error_log": "failed",
+          "audit_log": "passed",
+          "parser_error": "passed"
+        }
+      }
+    },
+    "held_reasons": [
+      "partial_observables_not_full_compatibility"
+    ]
+  }
+]

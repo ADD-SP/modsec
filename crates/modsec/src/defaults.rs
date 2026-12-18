@@ -70,6 +70,8 @@ pub struct DefaultAction {
 /// public `DefaultAction` value.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Metadata {
+    /// Explicit runtime status, distinct from the implicit deny fallback.
+    pub(crate) status: Option<u16>,
     pub(crate) message: Option<String>,
     pub(crate) logdata: Option<String>,
     pub(crate) tags: Vec<String>,
@@ -248,6 +250,7 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
             "missing disruptive action (block alone is not disruptive)",
         )
     })?;
+    metadata.status = status;
     Ok((
         DefaultAction {
             phase,

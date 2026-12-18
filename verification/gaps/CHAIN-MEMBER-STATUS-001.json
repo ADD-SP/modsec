@@ -1,0 +1,40 @@
+{
+  "id": "CHAIN-MEMBER-STATUS-001",
+  "category": "semantic difference",
+  "status": "partial fix; independent verification pending; not closed",
+  "task": "T-2970",
+  "discovered_sha": "8dc3adb58cf80f21294495814787e83016c6e4a9",
+  "reproduced_sha": "dec73c2b93e33a1a92050b6922a83998cacdfb9a",
+  "fix_sha": "6d63512b0623ac54428054b97357c503185361be",
+  "scope": "Literal status-only continuation contribution to fully matched ordinary chain starter Deny, including ancestor/default ordering. No message-family closure.",
+  "root_cause": "Continuation status has no disruptive action of its own. ID-indexed declarations cannot retain physical continuation statuses; compiler discarded the runtime status contribution to starter denial.",
+  "expected_actual": "Originals 1-3 native 437, prior Rust 403, fixed Rust 437. Original 4 native 437, Rust 200 before and after (independent chain match/candidate behavior remains).",
+  "original_inputs": "../chain-member-status/original.json",
+  "original_report": "https://github.com/ADD-SP/modsec/pull/1419",
+  "original_archive": {
+    "id": "6f826f81-b552-47f3-b242-c5aa1a31c535",
+    "member": "tmp/T2933-full/results.jsonl",
+    "extraction_job": "job-0000000000005141",
+    "four_row_artifact": "031fb437-ee37-439f-86d3-08118dccdda5"
+  },
+  "after_artifact": {
+    "id": "a06d5ef3-5359-4d47-b441-b710dd94683f",
+    "sha256": "a89101ed055b7551ffc794ca5858ad78d69f1ce4056251fe82d826630596e141",
+    "engine_sha": "6d63512b0623ac54428054b97357c503185361be"
+  },
+  "paired_observations": "../chain-member-status/observations.json",
+  "reduced_case": "../chain-member-status/matched.conf",
+  "negative_case": "../chain-member-status/member-miss.conf",
+  "regression": "crates/modsec/tests/chained_rules/member_status.rs",
+  "reproduce": [
+    "cargo test -p modsec --test chained_rules member_status --locked --offline",
+    "python3 verification/chain-member-status/reproduce.py /tmp/status-probe",
+    "python3 verification/chain-member-status/original_pair.py /tmp/status-originals target/debug/modsec-reference-regression-replay"
+  ],
+  "residuals": [
+    "Original 4 TX-pattern/header-name chain still fails to match in Rust; not solved by status folding.",
+    "Original 1-3 nonempty Rust error-log expectations remain held by existing adapter.",
+    "Standalone/cross-rule status effects, redirect status, broader chain actions/messages and invalid native status-range admission are not claimed."
+  ],
+  "independent_verification": "pending"
+}
