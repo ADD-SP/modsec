@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+import subprocess
 
 import paired_operators as pair
 
@@ -69,6 +71,15 @@ class PairedOperators(unittest.TestCase):
                 if mutate == 'bytes': snapshot['sources'][0]['bytes_base64'] = base64.b64encode(b'[]').decode()
                 path.write_text(json.dumps(snapshot))
                 with self.assertRaises(ValueError): pair.bind(path)
+
+    def test_process_faults_are_held_with_raw_partial_output(self):
+        for error in (OSError('local missing executable'), subprocess.TimeoutExpired(['local'], 1, output=b'partial')):
+            with patch.object(pair.subprocess, 'run', side_effect=error):
+                value = pair.invoke(['local'], b'ordinary')
+            self.assertIsNone(value['returncode'])
+            self.assertIn('error', value)
+            with self.assertRaises(ValueError):
+                pair.parse(value, 'rust', 'id', '')
 
     def test_recursive_conversion_known_answers(self):
         self.assertEqual(pair.json2bin(r'\x5cx41'), b'A')

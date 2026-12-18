@@ -21,9 +21,9 @@ sha256sum /opt/modsecurity-v3.0.17.tar.gz /usr/local/lib/libmodsecurity.so.3 \
   Cargo.lock /opt/modsecurity-3.0.17/test/unit/unit{,_test}.cc \
   verification/unit-inventory/{sources.json,cases.jsonl} \
   verification/unit-replay/{paired_operators.py,paired_operators_native.cpp,src/paired_operators.rs}
-cargo build --locked -p modsec-unit-replay
-cargo test --locked -p modsec-unit-replay
-cargo clippy --locked -p modsec-unit-replay --all-targets -- -D warnings
+cargo build --offline --locked -p modsec-unit-replay
+cargo test --offline --locked -p modsec-unit-replay
+cargo clippy --offline --locked -p modsec-unit-replay --all-targets -- -D warnings
 cargo +nightly fmt --all -- --check
 g++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-parameter \
   -isystem /opt/modsecurity-3.0.17 -isystem /opt/modsecurity-3.0.17/test/common -isystem /usr/local/include \
