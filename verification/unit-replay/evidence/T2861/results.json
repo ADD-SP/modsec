@@ -1,0 +1,207 @@
+[
+  {
+    "source": "operators/geoLookup.json",
+    "position": 1,
+    "source_sha256": "1fdb9290df7145d8e7698311bcbbb3cbb2d45a23de9d07873ff7ec8b33633007",
+    "case": {
+      "type": "op",
+      "ret": 0,
+      "resource": "geoip",
+      "name": "geoLookup",
+      "param": "TestCase",
+      "input": ""
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "",
+    "effective_param_hex": "5465737443617365",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItMTA1NWM0MGY5NmJiZDNiMzY4MDQyODA3NGJmMzA4OTNhM2U0Yjc1NWFmZmUxZmI3OTI4NTVkOWViNjY2ZDVkYwkJMQlOT19NQVRDSAkJCg==",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzEzMDM1MzU2MzM0MzA2NjM5MzY2MjYyNjQzMzYyMzMzNjM4MzAzNDMyMzgzMDM3MzQ2MjY2MzMzMDM4MzkzMzYxMzM2NTM0NjIzNzM1MzU2MTY2NjY2NTMxNjY2MjM3MzkzMjM4MzUzNTY0Mzk2NTYyMzYzNjM2NjQzNTY0NjMJNmY3MAk2NzY1NmY0YzZmNmY2Yjc1NzAJNTQ2NTczNzQ0MzYxNzM2NQkJMzAJCg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": ""
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "cmVzdWx0CTEJMAkK",
+      "stderr_base64": "",
+      "request_base64": "cGFpcmVkLW9wZXJhdG9yCWdlb0xvb2t1cAkJNTQ2NTczNzQ0MzYxNzM2NQkwCg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": true,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_engine_load",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "operators/validateByteRange.json",
+    "position": 1,
+    "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+    "case": {
+      "param": "",
+      "input": "TestCase",
+      "name": "validateByteRange",
+      "ret": 1,
+      "type": "op"
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "5465737443617365",
+    "effective_param_hex": "",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItYzkwMTQ5NmEyMGFiNTRjMTRlNzRkNzlmMWE2ODlhODNhMWI3NWUyZThkYjI3NmE2MWFhMDk4MDA3ZjMxZDkzYQk1NDY1NzM3NDQzNjE3MzY1CTAJTUFUQ0gJCTRlNmY3NDIwNjE2MjZjNjUyMDc0NmYyMDYzNmY2ZTc2NjU3Mjc0MjAyNzI3MjA2OTZlNzQ2ZjIwNjEyMDZlNzU2ZDYyNjU3Mgo=",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkNjMzOTMwMzEzNDM5MzY2MTMyMzA2MTYyMzUzNDYzMzEzNDY1MzczNDY0MzczOTY2MzE2MTM2MzgzOTYxMzgzMzYxMzE2MjM3MzU2NTMyNjUzODY0NjIzMjM3MzY2MTM2MzE2MTYxMzAzOTM4MzAzMDM3NjYzMzMxNjQzOTMzNjEJNmY3MAk3NjYxNmM2OTY0NjE3NDY1NDI3OTc0NjU1MjYxNmU2NzY1CQk1NDY1NzM3NDQzNjE3MzY1CTMwCTU0NjU3Mzc0NDM2MTczNjUK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": false,
+        "matched": true,
+        "captured_hex": "",
+        "initialization_error_hex": "4e6f742061626c6520746f20636f6e7665727420272720696e746f2061206e756d626572"
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "aW5pdGlhbGl6ZWQJMAlvYnNlcnZlZAkxCg==",
+      "stderr_base64": "",
+      "request_base64": "aW5pdGlhbGl6ZWQtdmFsaWRhdGVCeXRlUmFuZ2UJNTQ2NTczNzQ0MzYxNzM2NQkK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": false,
+        "matched": true,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_component_constructor",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "operators/validateByteRange.json",
+    "position": 2,
+    "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+    "case": {
+      "param": "xxx",
+      "input": "TestCase",
+      "type": "op",
+      "ret": 1,
+      "name": "validateByteRange"
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "5465737443617365",
+    "effective_param_hex": "787878",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItZmY3NmNjZjhmYzkxYjgyZWJmNmZkOGQwZjU4M2E5NmMwNjRhMmVlODg5OTFiYzhjYjA3ZjQ3MmZlMGM4ZTIwNAk1NDY1NzM3NDQzNjE3MzY1CTAJTUFUQ0gJCTRlNmY3NDIwNjE2MjZjNjUyMDc0NmYyMDYzNmY2ZTc2NjU3Mjc0MjAyNzc4Nzg3ODI3MjA2OTZlNzQ2ZjIwNjEyMDZlNzU2ZDYyNjU3Mgo=",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkNjY2NjM3MzY2MzYzNjYzODY2NjMzOTMxNjIzODMyNjU2MjY2MzY2NjY0Mzg2NDMwNjYzNTM4MzM2MTM5MzY2MzMwMzYzNDYxMzI2NTY1MzgzODM5MzkzMTYyNjMzODYzNjIzMDM3NjYzNDM3MzI2NjY1MzA2MzM4NjUzMjMwMzQJNmY3MAk3NjYxNmM2OTY0NjE3NDY1NDI3OTc0NjU1MjYxNmU2NzY1CTc4Nzg3OAk1NDY1NzM3NDQzNjE3MzY1CTMwCTU0NjU3Mzc0NDM2MTczNjUK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": false,
+        "matched": true,
+        "captured_hex": "",
+        "initialization_error_hex": "4e6f742061626c6520746f20636f6e7665727420277878782720696e746f2061206e756d626572"
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "aW5pdGlhbGl6ZWQJMAlvYnNlcnZlZAkxCg==",
+      "stderr_base64": "",
+      "request_base64": "aW5pdGlhbGl6ZWQtdmFsaWRhdGVCeXRlUmFuZ2UJNTQ2NTczNzQ0MzYxNzM2NQk3ODc4NzgK",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": false,
+        "matched": true,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_component_constructor",
+    "re_groups": "not_declared"
+  },
+  {
+    "source": "operators/validateByteRange.json",
+    "position": 3,
+    "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+    "case": {
+      "param": "xxx",
+      "input": "\u0000",
+      "type": "op",
+      "ret": 0,
+      "name": "validateByteRange"
+    },
+    "state": "executed",
+    "reason": null,
+    "effective_input_hex": "",
+    "effective_param_hex": "787878",
+    "native": {
+      "returncode": 0,
+      "stdout_base64": "b3BlcmF0b3ItNzdhMzhmNzYxYTE1Zjk4MTM0NTI5MWUyYTI2MDQxNGRmMWFjYjVhNjA4NGVkNzA1YTkwZDM1MTkyODQwNmY2YgkJMAlOT19NQVRDSAkJNGU2Zjc0MjA2MTYyNmM2NTIwNzQ2ZjIwNjM2ZjZlNzY2NTcyNzQyMDI3Nzg3ODc4MjcyMDY5NmU3NDZmMjA2MTIwNmU3NTZkNjI2NTcyCg==",
+      "stderr_base64": "",
+      "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzczNzYxMzMzODY2MzczNjMxNjEzMTM1NjYzOTM4MzEzMzM0MzUzMjM5MzE2NTMyNjEzMjM2MzAzNDMxMzQ2NDY2MzE2MTYzNjIzNTYxMzYzMDM4MzQ2NTY0MzczMDM1NjEzOTMwNjQzMzM1MzEzOTMyMzgzNDMwMzY2NjM2NjIJNmY3MAk3NjYxNmM2OTY0NjE3NDY1NDI3OTc0NjU1MjYxNmU2NzY1CTc4Nzg3OAkJMzAJCg==",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": false,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": "4e6f742061626c6520746f20636f6e7665727420277878782720696e746f2061206e756d626572"
+      }
+    },
+    "rust": {
+      "returncode": 0,
+      "stdout_base64": "aW5pdGlhbGl6ZWQJMAlvYnNlcnZlZAkwCg==",
+      "stderr_base64": "",
+      "request_base64": "aW5pdGlhbGl6ZWQtdmFsaWRhdGVCeXRlUmFuZ2UJCTc4Nzg3OAo=",
+      "boolean_assertion": "pass",
+      "capture_assertion": "not_declared",
+      "observation": {
+        "initialized": false,
+        "matched": false,
+        "captured_hex": "",
+        "initialization_error_hex": null
+      }
+    },
+    "boolean_compatible": true,
+    "capture_compatible": true,
+    "initialization_compatible": true,
+    "compatible": true,
+    "resource": null,
+    "initialization_scope": "public_component_constructor",
+    "re_groups": "not_declared"
+  }
+]

@@ -2337,14 +2337,8 @@ pub(super) fn compile(
                 } else {
                     (name, parameter)
                 };
-                if name.eq_ignore_ascii_case("@geoLookup")
-                    && !parameter.trim_matches(' ').is_empty()
-                {
-                    return Err(LoadError::unsupported(
-                        line,
-                        "@geoLookup with a nonempty tail is not implemented",
-                    ));
-                }
+                // v3.0.17 GeoLookup inherits the default successful init and
+                // ignores the operand; lookup uses only the selected value.
                 if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
                     return Err(LoadError::new(
                         line,

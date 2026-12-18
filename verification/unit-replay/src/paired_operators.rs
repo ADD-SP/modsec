@@ -81,10 +81,7 @@ mod tests {
     fn unconfigured_geo_is_local_and_nonmatching() {
         assert_eq!(run("geoLookup", "", "", "0"), "result\t1\t0\t");
         assert_eq!(run("geoLookup", "127.0.0.1", "", "0"), "result\t1\t0\t");
-        assert_eq!(
-            run("geoLookup", "", "TestCase", "0"),
-            "error\tengine_load_rejected"
-        );
+        assert_eq!(run("geoLookup", "", "TestCase", "0"), "result\t1\t0\t");
     }
 
     #[test]
