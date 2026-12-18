@@ -7225,6 +7225,57 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.request_body()
     }
 
+    /// Attach host-owned request bytes after header processing and before phase two.
+    ///
+    /// Unlike [`set_request_body`](Self::set_request_body), this attachment also
+    /// accepts a disabled engine or an earlier header intervention. Attaching
+    /// bytes does not resume skipped rules, clear an intervention, parse the body,
+    /// or apply body limits. The subsequent phase calls retain their normal
+    /// semantics. A failed execution or an already entered later phase still
+    /// prevents attachment. Errors leave the transaction unchanged.
+    ///
+    /// The slice is borrowed without copying for the transaction lifetime;
+    /// present-empty is distinct from absent. A construction-time body counts as
+    /// already attached. Use this method for hosts that continue supplying input
+    /// after an intervention, and `set_request_body` for the stricter enabled,
+    /// uninterrupted host lifecycle.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine Off\n")?;
+    /// let bytes = [0, 0xff, b'p'];
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// tx.attach_request_body(&bytes)?;
+    /// assert_eq!(tx.request_body(), Some(bytes.as_slice()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn attach_request_body(&mut self, body: &'r [u8]) -> Result<(), TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        self.request = self.request.with_request_body(body);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len(),
+        });
+        Ok(())
+    }
+
     /// Attach the complete borrowed body after successful header processing and before phase two.
     ///
     /// The slice is retained without copying for the transaction lifetime. The host

@@ -241,7 +241,7 @@ fn process_with_options(line: &str, capture_debug: bool, regression_host: bool) 
         ] {
             if regression_host {
                 let attachment = if name == "request_body" && body_present {
-                    tx.set_request_body(&body).map_err(|e| e.to_string())
+                    tx.attach_request_body(&body).map_err(|e| e.to_string())
                 } else if name == "response_headers" {
                     tx.attach_response_status(host_status)
                         .map_err(|e| e.to_string())
