@@ -221,3 +221,36 @@ SecRule ENV:PROTO_MEMBER "@streq member" "id:83173,phase:1,pass,setvar:TX.member
     assert_eq!(failed.tx_get("root_seen").unwrap(), None);
     assert_eq!(failed.tx_get("member_seen").unwrap(), None);
 }
+
+#[test]
+fn same_rule_setenv_and_setvar_expand_in_action_order_on_cold_and_warm_transactions() {
+    let rules = Engine.load(r#"
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:83181,phase:1,pass,setenv:PROTO_ORDER=ready,setvar:TX.observed=%{ENV.PROTO_ORDER}"
+SecRule TX:observed "@streq ready" "id:83182,phase:1,deny,status:419"
+"#).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 419,
+                rule_id: 83182
+            }
+        );
+        assert_eq!(tx.tx_get("observed").unwrap(), Some(b"ready".as_slice()));
+    }
+}
+
+#[test]
+fn same_rule_reverse_action_order_and_initialized_env_control() {
+    let rules = Engine.load(r#"
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:83191,phase:1,pass,setvar:TX.before=%{ENV.PROTO_REV},setenv:PROTO_REV=ready"
+SecRule TX:before "@streq ready" "id:83192,phase:1,deny,status:418"
+"#).unwrap();
+    let host = [(b"PROTO_REV".as_slice(), b"initial".as_slice())];
+    let mut tx = rules.transaction(Request::new("GET").with_environment(&host));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("before").unwrap(), Some(b"initial".as_slice()));
+}
