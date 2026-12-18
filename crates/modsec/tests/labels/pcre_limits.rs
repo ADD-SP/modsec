@@ -118,6 +118,12 @@ fn static_and_expanded_operands_share_ruleset_policy_and_capture_results() {
                 ] {
                     let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
                     let actual = tx.process_request_headers();
+                    println!(
+                        "operator={operator} limit={limit} dynamic={dynamic} uri={} outcome={actual:?} capture0={:?} capture1={:?}",
+                        String::from_utf8_lossy(uri),
+                        tx.tx_get("0").unwrap(),
+                        tx.tx_get("1").unwrap()
+                    );
                     assert_eq!(
                         actual.unwrap(),
                         expected,
@@ -161,5 +167,36 @@ fn expanded_operand_keeps_limit_on_interpreter_path_and_errors_are_not_nonmatche
                 }
             );
         }
+    }
+}
+
+#[test]
+fn expanded_budget_precedence_clone_and_ruleset_isolation_are_observable() {
+    fn rules(settings: &str) -> modsec::RuleSet {
+        Engine.load(&format!(
+            "SecRuleEngine On\n{settings}\
+             SecAction \"id:73130,phase:1,pass,nolog,setvar:TX.pattern=(*NO_JIT)^/(apple|pear|plum)$\"\n\
+             SecRule REQUEST_URI \"@rx %{{TX.pattern}}\" \"id:73131,phase:1,deny,status:409\"\n"
+        )).unwrap()
+    }
+    let high = rules("SecPcreMatchLimit 1\nSecPcreMatchLimit 25\n");
+    let low = rules("SecPcreMatchLimit 25\nSecPcreMatchLimit 1\n");
+    let cloned = low.clone();
+    for _ in 0..2 {
+        for set in [&low, &cloned] {
+            let mut tx = set.transaction(Request::with_uri(b"GET", b"/pear"));
+            assert!(matches!(
+                tx.process_request_headers(),
+                Err(modsec::TransactionError::Regex(_))
+            ));
+        }
+        let mut tx = high.transaction(Request::with_uri(b"GET", b"/pear"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 409,
+                rule_id: 73131
+            }
+        );
     }
 }

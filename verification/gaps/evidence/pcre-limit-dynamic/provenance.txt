@@ -1,0 +1,21 @@
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+3.0.17
+10.46
+Selected original source comparisons: regex.cc rx.cc rx_global.cc seclang-parser.yy all identical to archive
+Reference optional component build metadata (not exercised):
+CURL_FOUND = 1
+CURL_VERSION = 8.14.1
+GEOIP_FOUND = 1
+GEOIP_VERSION = 1.6.12
+LIBXML2_FOUND = 1
+LIBXML2_VERSION = 2.9.14
+LMDB_FOUND = 2
+LMDB_VERSION = 0.9.31
+LUA_FOUND = 1
+LUA_VERSION = 5.4.7
+MAXMIND_FOUND = 1
+MAXMIND_VERSION = 1.12.2
+PCRE2_FOUND = 1
+PCRE2_VERSION = 10.46
+YAJL_FOUND = 1
+YAJL_VERSION = 2.1.0
