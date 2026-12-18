@@ -30,3 +30,19 @@ This is design-side evidence, not independent verification or proof of general
 compatibility. Native has no corresponding Rust Option<bool> getter; its direct
 value is observed through rule predicates and logdata. Scope and held cases:
 see the separate structured gap record. No official fixtures/expectations changed.
+
+## Design-side fixed run
+
+Production fix commit: `0fd246d7d` (full SHA in Git history); the following
+checkpoint additionally preserved initial raw after-run output. The completed
+`after.stdout` agrees with native on all 35 case/phases. The affected
+`ordinary_macro_setvars` suite ran 118 tests, including the failing regression,
+and all passed. Broad/clean/Clippy checks are separately archived job results.
+No dependencies, public API, body producer, unsafe code or FFI contracts changed.
+The changed expansion routine is safe byte-vector manipulation. It does not
+alter an unsafe wrapper, ownership, thread trait, allocator, lifetime or FFI
+input contract; no indirectly affected project unsafe object was identified.
+Existing PCRE2-backed predicates use their unchanged safe contracts.
+
+Unexecuted scope is held, not compatible: see the gap exclusions. Parent gap
+and this copy gap remain open for the independent reviewer and merger.
