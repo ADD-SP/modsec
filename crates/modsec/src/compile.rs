@@ -3627,6 +3627,7 @@ pub(super) fn compile(
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
+                                    | "AUTH_TYPE"
                                     | "XML"
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"
