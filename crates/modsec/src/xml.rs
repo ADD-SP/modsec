@@ -6,6 +6,7 @@
 //! prefixed QNames are rejected rather than treated as unmatched local names.
 
 use roxmltree::{Document, Node};
+use std::collections::BTreeMap;
 use std::error::Error;
 use std::fmt;
 
@@ -74,6 +75,17 @@ fn element_string_value(node: Node<'_, '_>) -> String {
 
 /// Parse and select against an XML document without resolving external data.
 pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
+    select_with_namespaces(source, selector, &BTreeMap::new())
+}
+
+/// Select elements using caller-provided XPath prefix-to-namespace bindings.
+/// Prefixes are resolved against the supplied table (not declarations in the
+/// document); unbound and unknown prefixes are reported as selector errors.
+pub fn select_with_namespaces(
+    source: &str,
+    selector: &str,
+    namespaces: &BTreeMap<String, String>,
+) -> Result<Vec<XmlValue>, XmlError> {
     if source.contains("<!DOCTYPE") || source.contains("<!doctype") {
         return Err(XmlError("DOCTYPE declarations are unsupported".into()));
     }
@@ -103,12 +115,29 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
             if parts.is_empty()
                 || parts
                     .iter()
-                    .any(|part| part.is_empty() || !valid_name(part))
+                    .any(|part| part.is_empty() || !valid_qname(part))
             {
                 return Err(XmlError(format!("unsupported XML selector: {selector}")));
             }
+            let expanded: Result<Vec<_>, _> = parts
+                .iter()
+                .map(|part| {
+                    if let Some((prefix, local)) = part.split_once(':') {
+                        let uri = namespaces.get(prefix).ok_or_else(|| {
+                            XmlError(format!("unbound or unknown XML namespace prefix: {prefix}"))
+                        })?;
+                        if !valid_name(prefix) || !valid_name(local) {
+                            return Err(XmlError(format!("unsupported XML selector: {selector}")));
+                        }
+                        Ok((Some(uri.as_str()), local))
+                    } else {
+                        Ok((None, *part))
+                    }
+                })
+                .collect();
+            let expanded = expanded?;
             let mut current = vec![root];
-            for (index, part) in parts.iter().enumerate() {
+            for (index, _part) in parts.iter().enumerate() {
                 current = current
                     .into_iter()
                     .flat_map(|node| {
@@ -119,7 +148,10 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
                         };
                         candidates
                             .into_iter()
-                            .filter(|child| child.tag_name().name() == *part)
+                            .filter(|child| {
+                                child.tag_name().name() == expanded[index].1
+                                    && child.tag_name().namespace() == expanded[index].0
+                            })
                             .collect::<Vec<_>>()
                     })
                     .collect();
@@ -151,6 +183,15 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
                 .collect())
         }
         _ => Err(XmlError(format!("unsupported XML selector: {selector}"))),
+    }
+}
+
+fn valid_qname(name: &str) -> bool {
+    let mut parts = name.split(':');
+    match (parts.next(), parts.next(), parts.next()) {
+        (Some(local), None, None) => valid_name(local),
+        (Some(prefix), Some(local), None) => valid_name(prefix) && valid_name(local),
+        _ => false,
     }
 }
 
@@ -219,6 +260,32 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn caller_namespace_bindings_select_expanded_names_and_report_unbound_prefixes() {
+        let xml = "<r xmlns:a='urn:one' xmlns:b='urn:two'><a:item>one</a:item><b:item>two</b:item><item>plain</item></r>";
+        let bindings = BTreeMap::from([
+            ("x".to_owned(), "urn:one".to_owned()),
+            ("x2".to_owned(), "urn:two".to_owned()),
+        ]);
+        let values = select_with_namespaces(xml, "/r/x:item", &bindings).unwrap();
+        assert_eq!(
+            values.iter().map(|v| v.value.as_str()).collect::<Vec<_>>(),
+            ["one"]
+        );
+        assert_eq!(
+            select_with_namespaces(xml, "/r/x2:item", &bindings).unwrap()[0].value,
+            "two"
+        );
+        assert!(
+            select_with_namespaces(xml, "/r/missing:item", &bindings)
+                .unwrap_err()
+                .to_string()
+                .contains("prefix")
+        );
+        assert!(select_with_namespaces(xml, "/r/x:item", &BTreeMap::new()).is_err());
+        assert!(select_with_namespaces(xml, "/r/item", &bindings).unwrap()[0].value == "plain");
     }
 
     #[test]

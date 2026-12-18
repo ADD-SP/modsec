@@ -2243,12 +2243,14 @@ pub(super) fn request_headers(
                                     let source = std::str::from_utf8(body).map_err(|_| {
                                         TransactionError::State(StateError::PreviousExecutionFailed)
                                     })?;
-                                    let values =
-                                        crate::xml::select(source, query).map_err(|_| {
-                                            TransactionError::State(
-                                                StateError::PreviousExecutionFailed,
-                                            )
-                                        })?;
+                                    let values = crate::xml::select_with_namespaces(
+                                        source,
+                                        query,
+                                        &rule.xml_namespaces,
+                                    )
+                                    .map_err(|_| {
+                                        TransactionError::State(StateError::PreviousExecutionFailed)
+                                    })?;
                                     Some(
                                         values
                                             .into_iter()
@@ -7659,6 +7661,7 @@ mod tests {
         let rules = [
             Rule {
                 phase_default_actions: 0..0,
+                xml_namespaces: Default::default(),
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7704,6 +7707,7 @@ mod tests {
             },
             Rule {
                 phase_default_actions: 0..0,
+                xml_namespaces: Default::default(),
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7749,6 +7753,7 @@ mod tests {
             },
             Rule {
                 phase_default_actions: 0..0,
+                xml_namespaces: Default::default(),
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
@@ -7931,6 +7936,7 @@ mod tests {
     fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
         let make = |id, actions| Rule {
             phase_default_actions: 0..0,
+            xml_namespaces: Default::default(),
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
                 custom_exclusions: vec![Vec::new()],
