@@ -37,7 +37,12 @@ with (root / 'native-after.txt').open('w') as native, (root / 'rust-after.txt').
             assert 'LOAD true' in b.stdout, (key, b.stdout)
             am = [line for line in a.stdout.splitlines() if line.startswith('MSG ')]
             bm = [line for line in b.stdout.splitlines() if line.startswith('MSG ')]
+            if path.name == '001.conf' and uri == '/plants?tree=cedar':
+                expected = ['MSG plant-label|TX:LeAf|maple|ARGS_GET:tree|cedar',
+                            'MSG readback|maple|2|TX:LeAf|maple|ARGS_GET:tree|cedar']
+                assert am == expected and bm == expected, (am, bm)
             if am != bm:
+                assert 'SecRuleUpdateTargetByMsg plant-label TX:LeAf' not in path.read_text(), (key, am, bm)
                 differences.append((key, am, bm))
             count += 1
 (root / 'differences.txt').write_text('\n'.join(map(str, differences)) + '\n')
