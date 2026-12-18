@@ -24,3 +24,18 @@ SecAction 支持普通 allow、deny、block 和 status。
 以及未测量的阶段/请求体/规则链组合均为 HELD（待验证）。
 输入、命令、实测结果与限制见 verification/gaps/evidence/T2785/REPORT.md；
 关闭 Gap 需要独立复验。
+
+## 为证据示例提供请求输入
+
+`action_flow_probe` 读取本地规则文件，不读取原生事务帧。为兼容既有用法，
+默认输入仍为 `GET /path1?key=value`；规则中出现 POST 不会将请求变为 POST。
+每次运行现在都会打印实际使用的方法及 URI。对照时请显式提供两者，例如：
+
+```sh
+cargo run -p modsec --example action_flow_probe --locked -- \
+  --method POST --uri /ordinary verification/gaps/evidence/T2821/original/hit.conf
+```
+
+匹配请求会以状态码 418 拒绝；`--method GET` 会继续并产生 `after` 消息。
+公开 #1339 报告误将不同请求输入进行比较；原始证据、当前配对结果及局限见
+`verification/gaps/evidence/T2821/REPORT.md`。这不代表全面兼容性结论。

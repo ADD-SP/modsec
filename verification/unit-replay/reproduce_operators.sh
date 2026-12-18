@@ -11,6 +11,7 @@ cargo --version
 python3 --version
 g++ --version
 pkg-config --modversion modsecurity libpcre2-8
+grep -E '^(GEOIP|MAXMIND)_(FOUND|VERSION|CFLAGS)=' /opt/modsecurity-3.0.17/config.log
 python3 - <<'PY'
 import json, os
 # No credentials, arbitrary environment, machine identifiers, or host metadata.
@@ -27,6 +28,7 @@ root = pathlib.Path('/opt/modsecurity-3.0.17')
 with tarfile.open('/opt/modsecurity-v3.0.17.tar.gz') as archive:
     members = {m.name.split('/', 1)[1]: m for m in archive.getmembers() if '/' in m.name and m.isfile()}
     paths = ['test/unit/unit.cc', 'test/unit/unit_test.cc', 'test/common/modsecurity_test_context.h', 'test/common/custom_debug_log.cc']
+    paths += ['test/test-cases/secrules-language-tests/operators/op/pmFromFile-01.dat']
     paths += [str(p.relative_to(root)) for p in (root / 'src/operators').glob('*.cc')]
     rows = []
     for path in paths:
@@ -64,11 +66,16 @@ sys.path.insert(0, 'verification/unit-replay')
 import paired_operators as pair
 out = pathlib.Path(sys.argv[1])
 cases = [('streq', 'pear', 'pear', 1, 0, ''), ('streq', 'plum', 'pear', 0, 0, ''),
+         ('geoLookup', '', '', 0, 0, ''),
+         ('geoLookup', '127.0.0.1', '', 0, 0, ''),
          ('ipMatch', '127.0.0.1', '127.0.0.0/8', 1, 0, ''),
          ('verifyCC', '18', '(1)(8)', 1, 1, '18'),
          ('verifyCC', '19', '[0-9]{2}', 0, 1, ''),
          ('rx', 'pear', '(pear)', 1, 1, 'pear'),
-         ('rxGlobal', 'pear plum', 'p[a-z]+', 1, 1, 'pear')]
+         ('rxGlobal', 'pear plum', 'p[a-z]+', 1, 1, 'pear'),
+         ('verifyssn', '', r'\\d{3}-?\\d{2}-?\\d{4}', 0, 0, ''),
+         ('verifycpf', '', '[0-9]+', 0, 0, ''),
+         ('verifysvnr', '', '[0-9]+', 0, 0, '')]
 rows = []
 for ordinal, (name, inp, param, ret, capture, output) in enumerate(cases):
     case = dict(type='op', name=name, input=inp, param=param, ret=ret, capture=capture, output=output)
@@ -87,7 +94,7 @@ def frame(fields):
     return ('\t'.join(x.hex() for x in fields) + '\n').encode()
 base = [b'fault-local', b'op', b'streq', b'pear', b'pear', b'0', b'pear']
 requests = [b'bad\n', frame([*base, b'extra']), b'zz\t' + frame(base[1:]),
-            frame([base[0], b'op', b'pmFromFile', *base[3:]]),
+            frame([base[0], b'op', b'pmFromFile', b'../outside', *base[4:]]),
             frame([*base[:5], b'2', base[6]]), frame([*base[:6], b'plum'])]
 rows = []
 for request in requests:

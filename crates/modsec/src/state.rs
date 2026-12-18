@@ -30,6 +30,7 @@ fn is_rule_logdata_selector(selector: &[u8]) -> bool {
 pub struct TransactionState {
     pub(crate) allow_scope: Option<crate::AllowScope>,
     pub(crate) ordinary_retained: Vec<crate::RuleMessage>,
+    pub(crate) audit_message_facts: Vec<crate::audit_message::RetainedFacts>,
     pub(crate) ordinary_server_log: Vec<bool>,
     pub(crate) ordinary_relevant: bool,
     pub(crate) ordinary_logdata: Vec<Option<Vec<u8>>>,
@@ -57,6 +58,7 @@ impl Default for TransactionState {
         Self {
             allow_scope: None,
             ordinary_retained: Vec::new(),
+            audit_message_facts: Vec::new(),
             ordinary_server_log: Vec::new(),
             ordinary_relevant: false,
             ordinary_logdata: Vec::new(),
@@ -540,15 +542,17 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(
-            input,
-            matched,
-            request_method,
-            Some(request),
-            (true, true),
-            None,
-            None,
-        )
+        crate::retained_text::expand(input, |input| {
+            self.expand_bytes_with_context_inner(
+                input,
+                matched,
+                request_method,
+                Some(request),
+                (true, true),
+                None,
+                None,
+            )
+        })
     }
 
     /// Expand retained rule messages with the transaction's selected GLOBAL collection.
@@ -567,20 +571,51 @@ impl TransactionState {
             Option<&str>,
         )>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(
-            input,
-            matched,
-            request_method,
-            Some(request),
-            (true, true),
-            Some((global, scope)),
-            resource,
-        )
+        crate::retained_text::expand(input, |input| {
+            self.expand_bytes_with_context_inner(
+                input,
+                matched,
+                request_method,
+                Some(request),
+                (true, true),
+                Some((global, scope)),
+                resource,
+            )
+        })
     }
 
     /// Apply native v3.0.17's empty expansion for revision selectors in
     /// retained logdata before the ordinary transaction macro pass.
     pub(crate) fn expand_logdata_for_rule(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        logdata_match: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+        context: (
+            &crate::collections::GlobalBinding,
+            &str,
+            Option<&str>,
+            &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
+            Option<&str>,
+            Option<&str>,
+        ),
+    ) -> Result<Vec<u8>, StateError> {
+        crate::retained_text::expand(input, |input| {
+            self.expand_logdata_token_for_rule(
+                input,
+                matched,
+                logdata_match,
+                request_method,
+                request,
+                context,
+            )
+        })
+    }
+
+    fn expand_logdata_token_for_rule(
         &self,
         input: &[u8],
         matched: Option<(&[u8], &[u8])>,
