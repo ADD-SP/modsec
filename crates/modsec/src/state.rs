@@ -1167,6 +1167,18 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            if reference.eq_ignore_ascii_case("REQBODY_PROCESSOR_ERROR") {
+                // Setvar expansion must use the same transaction-local outcome
+                // as direct resolution, not the request-only default context.
+                // Unset is distinct from a processor that explicitly succeeded.
+                match self.request_body_processor_error {
+                    None => {}
+                    Some(false) => output.extend_from_slice(b"0"),
+                    Some(true) => output.extend_from_slice(b"1"),
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("REQBODY_ERROR") {
                 // Retained macro is empty before body inspection and numeric
                 // afterward, independently of the direct variable's native

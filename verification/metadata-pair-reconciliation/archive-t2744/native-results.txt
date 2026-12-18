@@ -1,0 +1,46 @@
+===mo_SecAction.conf
+load=1
+message id=912301 text=synthetic accuracy=7 maturity=8 severity=0 data=
+headers=1 intervention=0 status=0
+===mo_SecRule.conf
+load=1
+message id=912302 text=synthetic accuracy=7 maturity=8 severity=0 data=
+headers=1 intervention=0 status=0
+===mr_SecAction.conf
+load=-1
+Rules error. File: pair. Line: 2. Column: 79. Expecting an action, got:  '8'"
+===mr_SecRule.conf
+load=-1
+Rules error. File: pair. Line: 2. Column: 103. Expecting an action, got:  '8'"
+===qf_SecAction.conf
+load=1
+message id=912301 text=synthetic accuracy=7 maturity=8 severity=0 data=
+headers=1 intervention=0 status=0
+===qf_SecRule.conf
+load=1
+message id=912302 text=synthetic accuracy=7 maturity=8 severity=0 data=
+headers=1 intervention=0 status=0
+===qr_SecAction.conf
+load=1
+message id=912301 text=synthetic accuracy=7 maturity=8 severity=0 data=
+headers=1 intervention=0 status=0
+===qr_SecRule.conf
+load=1
+message id=912302 text=synthetic accuracy=7 maturity=8 severity=0 data=
+headers=1 intervention=0 status=0
+===ra_SecAction.conf
+load=1
+message id=912301 text=synthetic accuracy=1 maturity=0 severity=0 data=
+headers=1 intervention=0 status=0
+===ra_SecRule.conf
+load=1
+message id=912302 text=synthetic accuracy=1 maturity=0 severity=0 data=
+headers=1 intervention=0 status=0
+===rm_SecAction.conf
+load=1
+message id=912301 text=synthetic accuracy=0 maturity=8 severity=0 data=
+headers=1 intervention=0 status=0
+===rm_SecRule.conf
+load=1
+message id=912302 text=synthetic accuracy=0 maturity=8 severity=0 data=
+headers=1 intervention=0 status=0

@@ -1,0 +1,7 @@
+json-empty	application/json	empty.json
+json-exact	application/json	exact.json
+json-extra	application/json	extra.json
+plain	text/plain	plain.txt
+form-exact	application/x-www-form-urlencoded	exact.form
+form-extra	application/x-www-form-urlencoded	extra.form
+json-fresh	application/json	exact.json

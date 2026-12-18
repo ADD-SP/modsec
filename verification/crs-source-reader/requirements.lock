@@ -1,0 +1,2 @@
+# Verification only. Install with --no-deps --require-hashes; pure parser only.
+ruamel.yaml==0.18.6 --hash=sha256:57b53ba33def16c4f3d807c0ccbc00f8a6081827e81ba2491691b76882d0c636

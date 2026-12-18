@@ -33,3 +33,6 @@ mod query_pattern_grouping;
 
 #[path = "ordinary_macro_setvars/query_pattern_source_order.rs"]
 mod query_pattern_source_order;
+
+#[path = "ordinary_macro_setvars/processor_error_copy.rs"]
+mod processor_error_copy;
