@@ -7255,6 +7255,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             Some(RequestBodyAttachError::AlreadyPresent)
         } else if self.processing_failed
             || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
             || self.response_headers_processed
             || self.response_body_phase_entered
             || self.logging_processed

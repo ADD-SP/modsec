@@ -63,7 +63,7 @@ fn empty_is_present_and_late_attachment_is_rejected_without_mutation() {
     tx.process_request_headers().unwrap();
     tx.attach_request_body(b"").unwrap();
     assert_eq!(tx.request_body(), Some(b"".as_slice()));
-    for later in ["body", "response", "logging"] {
+    for later in ["body", "response", "logging", "logging_evaluation"] {
         let mut tx = rules.transaction(Request::new("POST"));
         tx.process_request_headers().unwrap();
         match later {
@@ -72,6 +72,9 @@ fn empty_is_present_and_late_attachment_is_rejected_without_mutation() {
             }
             "response" => {
                 tx.process_response_headers().unwrap();
+            }
+            "logging_evaluation" => {
+                tx.evaluate_logging().unwrap();
             }
             _ => {
                 tx.process_logging().unwrap();
