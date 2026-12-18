@@ -1,8 +1,10 @@
 use modsec::{Engine, LogDeliveryObservation, Observer, Outcome, Request};
 use std::sync::{Arc, Mutex};
 
+type DeliveredMessages = Vec<(u64, Option<String>)>;
+
 #[derive(Clone, Debug, Default)]
-struct Host(Arc<Mutex<Vec<(u64, Option<String>)>>>);
+struct Host(Arc<Mutex<DeliveredMessages>>);
 impl Observer for Host {
     fn on_phase(&self, _: modsec::PhaseEvent) {}
     fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
