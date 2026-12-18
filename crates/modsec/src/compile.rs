@@ -2837,7 +2837,10 @@ pub(super) fn compile(
                                 | "ARGS_NAMES"
                                 | "ARGS_POST_NAMES"
                                 | "ARGS_POST"
-                        ) {
+                        ) || (targets.len() == 1
+                            && !target.excluded
+                            && target.variable.eq_ignore_ascii_case("ARGS"))
+                        {
                             target.selector.is_some_and(|selector| {
                                 let selector = selector.trim_matches(['\'', '"']);
                                 selector.starts_with('/') && selector.ends_with('/')
@@ -3211,6 +3214,24 @@ pub(super) fn compile(
                                     .map(|(_, target)| {
                                         let prefix = if target.excluded { "!" } else { "" };
                                         match target.selector {
+                                            Some(selector)
+                                                if !has_exclusions
+                                                    && targets.len() == 1
+                                                    && target
+                                                        .variable
+                                                        .eq_ignore_ascii_case("ARGS")
+                                                    && selector.starts_with('/')
+                                                    && selector.ends_with('/') =>
+                                            {
+                                                // New ordinary combined-query patterns are caseless.
+                                                // Keep existing exclusion/form matcher behavior separate;
+                                                // inline PCRE case overrides still take precedence.
+                                                format!(
+                                                    "{}:/(?i){}/",
+                                                    target.variable,
+                                                    &selector[1..selector.len() - 1]
+                                                )
+                                            }
                                             Some(selector) => {
                                                 format!("{prefix}{}:{selector}", target.variable)
                                             }

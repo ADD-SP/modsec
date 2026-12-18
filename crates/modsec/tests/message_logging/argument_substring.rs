@@ -258,8 +258,11 @@ fn ordinary_garden_multiple_and_lowercase_references() {
                 _ => None,
             };
             println!(
-                "CASE={label} TX={ordinal} REF={actual:?} MESSAGES={}",
-                tx.messages().len()
+                "CASE={label} TX={ordinal} REF={actual:?} MESSAGES={} SELECTED={:?}",
+                tx.messages().len(),
+                tx.messages()
+                    .first()
+                    .and_then(|message| message.logdata.as_deref())
             );
             if *expected == "-" {
                 assert!(tx.messages().is_empty());
@@ -270,9 +273,10 @@ fn ordinary_garden_multiple_and_lowercase_references() {
                 if actual.as_deref() != Some(*expected) {
                     differences.push(label.to_string());
                 }
-                // The last fixture column preserves the historical observation.
-                // The integrated bare-selection fix now agrees with the native
-                // column, independently of physical provenance ordering.
+                // Main aligns singular source-group selection without changing
+                // physical substring provenance. Historical observations remain
+                // in the retained baseline evidence.
+                assert_eq!(native_selected, selected, "{label}");
                 assert_eq!(
                     tx.messages()[0].logdata.as_deref(),
                     Some(*native_selected),

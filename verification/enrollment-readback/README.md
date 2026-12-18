@@ -29,3 +29,34 @@ Historical evidence in earlier revisions (`0,0,182,294,43,105,13` and native dig
 
 
 The versioned `retained_members_v1`, `extent_histogram_v1`, and `standalone_groups_v1` fields report actual retained member extents from the returned load. Strict report parsing requires all three; it checks group and member totals and standalone bounds. Cross-producer comparison includes each field. These aggregate fields reveal no rule IDs or content and are not inferred from the fixed declaration.
+
+## Opt-in ordered Rust source receipts
+
+`cargo run -p enrollment-readback --locked -- fixed-crs-source-receipts-only`
+adds a separate, canonical `rust-fixed-source-receipts-v1` record. Use only after
+independently establishing eligibility of the unchanged trusted load path,
+including any secondary resource accesses. It accepts no extra arguments or
+caller-selected paths. It verifies the pristine 2165-byte root and all 28 fixed
+canonical Include source paths/hashes before loading, then consumes the ordered
+`SourceRead` snapshots from **the same call** used by `load_fixed_crs`. It checks
+count, requested/resolved path, direct-root ancestry and each actual snapshot's
+SHA-256 against the pinned declaration, followed by another identity check.
+These checks assume trusted local files do not change during the call; they do
+not make the filesystem snapshot atomic or authenticate upstream origin.
+
+Output has `count=29`, `ordered=0:<sha256>,1:<sha256>,...,28:<sha256>` and
+`ordered_sha256=<sha256>`. Index 0 identifies the root; indices 1–28 identify
+the Includes in the existing fixed declaration. The sequence hash covers ASCII
+`index:sha256` records, each followed by LF, in actual receipt order. No paths,
+source contents, individual rule IDs, environment settings or stored data are
+printed. Failure is anonymous and nonzero; partial receipts are never printed.
+The validator `fixed_receipts::validate_fixed_crs_source_receipts` checks the
+exact canonical framing, complete pinned hash order/count/indices and sequence
+hash. A validated supplied string alone is **not** proof that loading occurred.
+Synthetic declaration-generated records are KATs, not actual observations.
+
+This opt-in report does not change the old startup output, Python schemas,
+launcher, native client or strict comparison. Native ordered receipts remain
+**unavailable**. Source receipts cover successful configuration-source reads,
+not secondary phrase/IP resource reads, all filesystem operations, transactions,
+effective-rule order or execution equivalence. No native rerun is needed.

@@ -81,3 +81,6 @@ mod debug_prelude_load;
 
 #[path = "message_logging/ordinary_args_singular.rs"]
 mod ordinary_args_singular;
+
+#[path = "phase_diagnostics/memory_garden.rs"]
+mod memory_garden;
