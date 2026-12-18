@@ -267,7 +267,7 @@ fn strip_setvar_quotes(value: &str, line: usize) -> Result<&str, LoadError> {
 }
 
 fn is_plain_string_count_family(selector: &str) -> bool {
-    let family = selector.split(':').next().unwrap_or("");
+    let family = selector.split([':', '.']).next().unwrap_or("");
     [
         "ARGS",
         "ARGS_NAMES",
@@ -275,6 +275,7 @@ fn is_plain_string_count_family(selector: &str) -> bool {
         "ARGS_GET_NAMES",
         "ARGS_POST",
         "ARGS_POST_NAMES",
+        "IP",
         "RESPONSE_HEADERS",
         "RESPONSE_HEADERS_NAMES",
         "RESPONSE_CONTENT_TYPE",
@@ -2295,6 +2296,7 @@ pub(super) fn compile(
                         "FILES_NAMES",
                         "FILES_SIZES",
                         "FILES_COMBINED_SIZE",
+                        "IP",
                         "GLOBAL",
                         "SESSION",
                         "RESOURCE",
@@ -3148,6 +3150,30 @@ pub(super) fn compile(
                     if family.is_empty() {
                         return Err(LoadError::new(line, "empty request collection selector"));
                     }
+                    // IP counts use the bound persistent namespace rather than
+                    // RequestVariables. Preserve literal member spelling for
+                    // MATCHED_VAR_NAME; lookup itself is case-insensitive.
+                    let ip_count = family
+                        .split([':', '.'])
+                        .next()
+                        .is_some_and(|name| name.eq_ignore_ascii_case("IP"));
+                    let ip_selector = if ip_count {
+                        let member = family.split_once([':', '.']).map(|(_, member)| member);
+                        if member.is_some_and(str::is_empty) {
+                            return Err(LoadError::new(line, "empty IP count member"));
+                        }
+                        if family.contains(['|', ','])
+                            || member.is_some_and(|name| name.contains(['/', '%', '{', '}']))
+                        {
+                            return Err(LoadError::unsupported(
+                                line,
+                                "IP counts support a single literal member or bare collection only",
+                            ));
+                        }
+                        Some(member.map_or_else(|| "IP".to_owned(), |name| format!("IP:{name}")))
+                    } else {
+                        None
+                    };
                     let global_count = family
                         .split_once(':')
                         .or_else(|| family.split_once('.'))
@@ -3155,7 +3181,7 @@ pub(super) fn compile(
                             family.eq_ignore_ascii_case("GLOBAL") && !name.is_empty()
                         });
                     let count_operator = match operator {
-                        MethodOperator::UnconditionalMatch if global_count => operator,
+                        MethodOperator::UnconditionalMatch if global_count || ip_count => operator,
                         MethodOperator::GeoLookup => operator,
                         MethodOperator::Numeric(_) => operator,
                         MethodOperator::Custom(_) => operator,
@@ -3191,7 +3217,7 @@ pub(super) fn compile(
                             ));
                         }
                     };
-                    let count_selector =
+                    let count_selector = ip_selector.as_deref().unwrap_or_else(|| {
                         argument_count_family(variable.strip_prefix('&').unwrap_or(&variable))
                             .or_else(|| {
                                 let raw = variable.strip_prefix('&').unwrap_or(&variable);
@@ -3207,7 +3233,8 @@ pub(super) fn compile(
                                     })
                                     .then_some(raw)
                             })
-                            .unwrap_or(family);
+                            .unwrap_or(family)
+                    });
                     RuleCondition::RequestCount {
                         selector: count_selector.to_owned(),
                         custom_provider: variables.get(family.split(':').next().unwrap_or("")),
