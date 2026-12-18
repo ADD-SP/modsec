@@ -1,0 +1,115 @@
+# T2804 ordinary single-collection argument metadata
+
+Author evidence only; independent review/reproduction and Gap closure remain pending.
+Baseline: 44ccd12406e7d321eedbd58e27714ca4a108b81d.
+Production source: 6fec1df5b8ff8dc7f10c6294ad1a84b363508e79.
+Reference: unmodified installed ModSecurity v3.0.17. Versions, archive checksum,
+link flags and allowlisted Cargo environment are in versions.txt. The reference's
+runtime version is preserved in each raw stderr record. No instrumentation,
+external traffic, official-source/input/expectation edits, or sensitive data.
+
+## Design and scope
+
+The public variable producer already supplies physical keys for both collections.
+The evaluator dropped GET's family outside phase one and dropped POST's key
+entirely. It also treated bare POST as a scalar for retained text; repeated form
+names did not use the complete source dictionary's first-seen caseless groups.
+
+Ordinary positive, unmodified, single bare GET/POST selectors now qualify their
+physical key with canonical family, independent of phase and transformations.
+The preexisting phase-one GET chain qualification gate is preserved. POST uses
+the existing safe source-index projection for singular context, capture pairing,
+retained msg/data/tag and per-candidate ordinary TX writes. An early nonmatching
+field still anchors its source-name group. Bare POST must not accidentally enter
+the keyed-query reversal heuristic after its names become qualified. No operator
+invocation or transformation count is changed; physical occurrence vectors remain
+available for their existing plural metadata projection.
+
+Appended target work in #1345 is excluded, coordinated directly with its author.
+No target_list changes, appended-selector gates, dependency/API/ownership changes,
+JSON parser edits or native source changes. Chains, unions, exclusions, target
+updates, multiMatch, generalized plural/capture semantics, negated bare selectors,
+large dictionaries and malformed body conformance are not newly claimed here.
+The selected JSON/query collision, combined-ARGS interleaved TX replay and
+multiMatch delivery Gaps remain OPEN. No self-closure is requested.
+
+## Evidence and reproduction
+
+The unchanged public clients are ../T2782-args-json/native.cpp and client.rs.
+run.py adapts the already retained T2782 benign generator; it emits physical
+shared local rule/body files in inputs/ and preserves subprocess outputs including
+stderr in raw.json. Known-answer, changed-value, rejected-load, failed-phase and
+failed-client controls run on every execution. Failed clients cannot count as
+completed comparisons. It compares full ordered callback and retained message,
+logdata and tag rows; native integer phase success and Rust typed Continue are
+validated separately, not called identical ABI values. All phases are invoked;
+only request-header/body returns are serialized by these inherited clients.
+Native later phase outcome parity, logging/audit/persistence and exhaustive §5.3
+compatibility remain unclaimed. Readback text is retained raw but not compared
+across differing API representations.
+
+```
+g++ -std=c++17 verification/evidence/T2782-args-json/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t2782-native
+cp verification/evidence/T2782-args-json/client.rs crates/modsec/examples/t2782_client.rs
+cargo build -p modsec --example t2782_client --locked
+python3 verification/evidence/T2804-argument-context/run.py /tmp/t2804-replay
+cmp verification/evidence/T2804-argument-context/after/comparison.json /tmp/t2804-replay/comparison.json
+rm crates/modsec/examples/t2782_client.rs
+```
+
+Run at the baseline for before/ and fixed production for after/. Baseline replay
+used a default isolated container verified at the baseline SHA, with the identical
+script and unchanged clients copied in; no source modifications were made there.
+Of 500 deterministic paired fixtures, baseline has 373 equal log projections;
+fixed source has 500. These are not random/official test counts. All 500 native-only
+snapshots are permanent regressions, including empty/missed/fresh transactions,
+GET/POST phases 1/2/3/5, case-insensitive family spelling, equal/caseless/interleaved
+source names, early nonmatches, empty key, captures, uppercase, msg/tag and no-action
+controls, scalar string/number/boolean/null JSON, nested/array JSON and query/form
+isolation. Invalid-regex rejection then valid empty form tests load-error recovery.
+No assertion is generated from the Rust result.
+
+original-before/ and original-after/ retain a replay of the exact original 336
+T2782 fixture labels at this assignment baseline/fixed source. Equality increases
+from 268 to 278; none of the 268 equal cases regresses. All ten repaired original
+GET/POST examples remain addressable by their original labels. The other 58
+unequal observations remain visible and OPEN, not removed to improve a total.
+
+## Checks and limitations
+
+Focused test command: `cargo test -p modsec --test request_count bare_argument_context --locked`.
+Two tests passed, including the full snapshot matrix; no ignored tests.
+An intermediate compile failed after renaming the retained-selector flag without
+updating its tag caller; corrected and rerun. Lowercase-family variants then found
+POST's earlier pattern branch preserving lowercase family; bare POST is now routed
+to the canonical-family branch and all 500 paired fixtures agree. These failures
+are not counted as passes. Final affected suite, clean locked build, §2.1 example,
+nightly formatting and all-target affected Clippy results will be appended when
+available. Workspace-wide tests are coordinated rather than duplicated.
+
+## §6.2 dependency inventory
+
+No Cargo.toml/Cargo.lock/feature/build-script changes; no direct, transitive,
+build, development or native dependency/version changes. Existing dependency
+admission, licenses and sources are unchanged; no new admission is requested.
+
+## §6.4 direct and indirect inventory
+
+Changed safe production objects in modsec::evaluate: argument_context_indices,
+new private ordinary_bare_form_values, and request_headers (candidate labels,
+POST capture/singular projection, retained metadata/tag context and action replay).
+No public API, unsafe fn/block/impl, ABI, pointer, resource lifetime or Send/Sync
+contract is added or modified. The project has no unsafe impl at this revision.
+
+Conservative indirect inventory: corrected POST TX values may be consumed by a
+later rule invoking modsec::detector::detect_sqli or detect_xss, each a safe byte
+slice wrapper containing its existing unsafe call to modsec_detect_sqli or
+modsec_detect_xss. Those extern declarations, detector_abi.c bridge entrypoints,
+and vendored libinjection paths are unchanged. No pointer validity, buffer length,
+allocation, call lifecycle or thread-safety invariant changes; however new downstream
+byte values are possible, so Driver was notified for dedicated Safety/second-review
+assessment rather than treating ordinary functional tests as safety evidence.
+PCRE2 wrappers/regex execution, XML parser and nix clock paths likewise retain
+contracts, lifetimes and call mechanisms; downstream operands can change through
+TX but remain ordinary owned/borrowed byte slices. No unsafe operation consumes
+source indices. No ordinary test is claimed as independent Safety certification.
