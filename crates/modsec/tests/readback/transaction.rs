@@ -369,6 +369,36 @@ fn public_readback_preserves_repeated_query_bytes_and_tx_compatibility() {
 }
 
 #[test]
+fn macro_resolved_tx_label_is_written_and_read_back() {
+    let rules = Engine
+        .load("SecRule ARGS_NAMES \"@rx .\" \"id:98192,phase:1,pass,nolog,setvar:tx.%{MATCHED_VAR}=saved\"\nSecRule TX:%{MATCHED_VAR} \"@streq saved\" \"id:98193,phase:1,pass,nolog,setvar:tx.readback=ok\"\n")
+        .unwrap();
+    let name = b"fruit";
+    let args = [Argument { name, value: b"x" }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"saved".as_slice()));
+}
+
+#[test]
+fn macro_resolved_tx_label_with_control_byte_is_visible_to_later_rule() {
+    let rules = Engine
+        .load("SecRule ARGS_NAMES \"@rx .\" \"id:98194,phase:1,pass,nolog,setvar:tx.%{MATCHED_VAR}=saved\"\nSecRule TX \"@contains saved\" \"id:98195,phase:1,pass,nolog,setvar:tx.observed=yes\"\n")
+        .unwrap();
+    let name = b"label\x01";
+    let args = [Argument { name, value: b"x" }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("observed").unwrap(), Some(b"yes".as_slice()));
+    let tx_values = tx.readback(b"TX").unwrap().unwrap();
+    assert!(
+        tx_values.iter().any(|value| {
+            value.key == Some(name.as_slice()) && value.bytes.as_ref() == b"saved"
+        })
+    );
+}
+
+#[test]
 fn public_response_header_readback_is_typed_and_tracks_availability() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let headers = [

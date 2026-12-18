@@ -443,7 +443,7 @@ impl<'a> TxReference<'a> {
     }
 
     pub(crate) fn parse_rule(reference: &'a str) -> Result<Self, StateError> {
-        Self::parse_with_name_validator(reference, normalize_resolved_rule_name)
+        Self::parse_with_name_validator(reference, normalize_static_rule_name)
     }
 
     fn parse_with_name_validator(
@@ -619,7 +619,7 @@ impl TransactionState {
         if name.eq_ignore_ascii_case("TX.") {
             return Ok(());
         }
-        let key = normalize_assignment_name(name, true)?;
+        let key = normalize_resolved_rule_name(name)?;
         self.store_value(name, key, value);
         Ok(())
     }
@@ -2608,6 +2608,13 @@ fn normalize_assignment_name(name: &str, allow_rule_hyphen: bool) -> Result<Stri
 // equals supplied by a macro must not be parsed again as an operation.
 // Keep the public host API and literal assignment admission separate.
 fn normalize_resolved_rule_name(name: &str) -> Result<String, StateError> {
+    if name.is_empty() {
+        return Err(StateError::InvalidName(name.to_owned()));
+    }
+    Ok(name.to_ascii_lowercase())
+}
+
+fn normalize_static_rule_name(name: &str) -> Result<String, StateError> {
     if name.is_empty()
         || !name
             .bytes()
@@ -2638,6 +2645,14 @@ pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateErr
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn resolved_tx_member_accepts_nonprinting_synthetic_label() {
+        let label = "paramcounter_ARGS_NAMES\u{1}";
+        let mut state = super::TransactionState::default();
+        state.set_resolved_rule_bytes(label, b"1".to_vec()).unwrap();
+        assert_eq!(state.values.get(&label.to_ascii_lowercase()).unwrap(), b"1");
+    }
+
     #[test]
     fn pcre_failure_markers_are_sticky_and_transaction_local() {
         let mut first = super::TransactionState::default();
