@@ -2083,6 +2083,7 @@ pub(super) fn compile(
                         "FILES_SIZES",
                         "FILES_COMBINED_SIZE",
                         "GLOBAL",
+                        "SESSION",
                         "RESOURCE",
                         "REQUEST_METHOD",
                         "MODSEC_BUILD",
@@ -3301,7 +3302,7 @@ pub(super) fn compile(
                         );
                         let family = target.variable.to_ascii_uppercase();
                         let supported = crate::geo_selector::is_geo(&family)
-                            || (family == "GLOBAL"
+                            || ((family == "GLOBAL" || family == "SESSION")
                                 && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
                                 !name.is_empty()

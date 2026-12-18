@@ -4,6 +4,8 @@ mod dynamic_initcol;
 mod global_regressions;
 #[path = "collection_state/ip_member_logdata.rs"]
 mod ip_member_logdata;
+#[path = "collection_state/persistent_assignments.rs"]
+mod persistent_assignments;
 #[path = "collection_state/resource_binding_action.rs"]
 mod resource_binding_action;
 #[path = "collection_state/resource_selector.rs"]
