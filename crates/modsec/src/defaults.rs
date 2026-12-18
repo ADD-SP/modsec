@@ -144,12 +144,9 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
             }
             ("pass", None) => disruptive = Some(DisruptiveAction::Pass),
             ("deny", None) => disruptive = Some(DisruptiveAction::Deny),
-            ("block", None) => {
-                return Err(err(
-                    a.span.start,
-                    "`block` default is not executable by this engine",
-                ));
-            }
+            // Native block is a runtime marker, not itself a disruptive
+            // default. A separate pass/deny remains required below.
+            ("block", None) => {}
             (name, None) if name.eq_ignore_ascii_case("log") => log = true,
             (name, None) if name.eq_ignore_ascii_case("nolog") => log = false,
             (name, Some(_)) if name.eq_ignore_ascii_case("log") => {
