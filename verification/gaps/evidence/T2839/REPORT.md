@@ -83,3 +83,19 @@ complete audit/error/debug streams, metadata/captures/collections not exposed
 through later rules, and separate native connection/URI return equivalence are
 not claimed. No random-validation count is claimed. The original three Gaps
 remain open pending independent retest and remaining scope; no self-closure.
+
+## Current-main reconciliation
+
+Integrated main `ebf56700fc911c6e59ed9756e267a952526f665f` cleanly after the
+merger's baseline request. This includes #1373's ordinary collection-count regex
+admission/capture evaluation and #1335's request-body rejection changes. The
+compiler overlap is in variable admission/count operator selection, not flow
+update lowering; evaluator overlap is in body metadata/count matching, not the
+redirect branch. No manual merge resolution or production-code change was
+needed. Existing grouped `target_update`, `request_count` and
+`request_body_contracts` suites cover the affected integrated paths; full locked
+workspace checks and paired local fixtures are rerun on this publication head.
+Exact commands, outcomes and artifacts are recorded in the PR after completion,
+not inferred from earlier revisions. All residuals above remain unchanged and
+open. Ordinary redirect coordination is tracked separately from count admission;
+redirect destinations remain host-only data, never traffic.
