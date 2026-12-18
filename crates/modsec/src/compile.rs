@@ -617,6 +617,9 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@rx" => "@rx",
         "@rxglobal" => "@rxGlobal",
         "@verifycc" => "@verifyCC",
+        "@verifyssn" => "@verifySSN",
+        "@verifycpf" => "@verifyCPF",
+        "@verifysvnr" => "@verifySVNR",
         "@streq" => "@streq",
         "@containsword" => "@containsWord",
         "@strmatch" => "@strmatch",
@@ -2186,6 +2189,24 @@ pub(super) fn compile(
                         global: false,
                         negated,
                     },
+                    "@verifySSN" | "@verifyCPF" | "@verifySVNR" => {
+                        if parameter.is_empty() {
+                            return Err(LoadError::new(
+                                line,
+                                "verification requires a regex operand",
+                            ));
+                        }
+                        let kind = match name {
+                            "@verifySSN" => crate::regex::Verification::Ssn,
+                            "@verifyCPF" => crate::regex::Verification::Cpf,
+                            _ => crate::regex::Verification::Svnr,
+                        };
+                        MethodOperator::Regex {
+                            regex: crate::regex::Regex::new_verification(parameter, kind),
+                            global: false,
+                            negated,
+                        }
+                    }
                     "@rx" | "@rxGlobal" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new_with_match_limit(
                             parameter,
