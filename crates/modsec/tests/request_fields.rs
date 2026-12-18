@@ -706,7 +706,8 @@ fn multipart_single_quote_filename_does_not_panic_and_sets_invalid_quoting() {
         name: b"Content-Type",
         value: b"multipart/form-data; boundary=b",
     }];
-    let body = b"--b\r\nContent-Disposition: form-data; name=\"f\"; filename=\"\r\n\r\nx\r\n--b--\r\n";
+    let body =
+        b"--b\r\nContent-Disposition: form-data; name=\"f\"; filename=\"\r\n\r\nx\r\n--b--\r\n";
     let mut tx = rules.transaction(
         Request::new("POST")
             .with_headers(&headers)
