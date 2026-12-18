@@ -21,6 +21,21 @@ class HostPrepareTests(unittest.TestCase):
         self.assertTrue(all(x['manifest_match'] for x in report['source_files'].values()))
         self.assertTrue(report['unresolved'])
 
+    def test_tampered_profile_is_not_promoted_as_provable(self):
+        source = Path('/opt/crs-reference')
+        if not source.is_dir(): self.skipTest('offline reference unavailable')
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            import shutil
+            shutil.copytree(source, root, dirs_exist_ok=True)
+            profile = root / 'profile.json'
+            profile.write_text(profile.read_text().replace('DetectionOnly', 'On'))
+            report = host_prepare.prepare(root)
+            self.assertFalse(report['source_files']['profile.json']['manifest_match'])
+            self.assertIsNone(report['provable_values']['environment.MODSEC_RULE_ENGINE'])
+            self.assertIsNone(report['provable_values']['environment.BLOCKING_PARANOIA'])
+            self.assertTrue(any('profile.json' in x['field'] for x in report['unresolved']))
+
     def test_missing_source_is_explicit_blocker(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); (root/'SHA256SUMS').write_text('')

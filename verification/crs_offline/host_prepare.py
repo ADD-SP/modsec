@@ -49,10 +49,14 @@ def prepare(root):
         if expected != actual:
             unresolved.append({'field': rel, 'reason': 'source hash absent from or differs from SHA256SUMS'})
     profile_path = root / 'profile.json'
-    profile = json.loads(profile_path.read_text()) if profile_path.is_file() else {}
+    # Unverified metadata must never be promoted as evidence-backed values.
+    profile_verified = sources.get('profile.json', {}).get('manifest_match', False)
+    profile = (json.loads(profile_path.read_text())
+               if profile_verified and profile_path.is_file() else {})
     env = profile.get('environment', {})
     start_path = root / 'host/entrypoint.d/95-configure-rules.sh'
-    start = start_path.read_text() if start_path.exists() else ''
+    start = (start_path.read_text() if sources.get(
+        'host/entrypoint.d/95-configure-rules.sh', {}).get('manifest_match', False) else '')
     setup = root / 'host/modsecurity/setup.conf'
     setup_text = setup.read_text() if setup.exists() else ''
     # This is the literal, hash-bound template topology. Keep it distinct from
@@ -65,8 +69,9 @@ def prepare(root):
     # These are source-level transformation dependencies, not values silently
     # defaulted by this reader. profile.json describes the image environment;
     # it does not prove the exact process environment at entrypoint execution.
-    transform_source = '\n'.join(
-        (root / name).read_text() for name in STARTUP_FILES if (root / name).is_file())
+    verified_startup = [name for name in STARTUP_FILES
+                        if sources.get(name, {}).get('manifest_match', False)]
+    transform_source = '\n'.join((root / name).read_text() for name in verified_startup)
     referenced = sorted(set(re.findall(r'\$\{([A-Z][A-Z0-9_]*)\}', transform_source)))
     # Shell locals written in uppercase are not process inputs.
     referenced = [name for name in referenced if name not in {'CRS_VERSION'}]
@@ -76,7 +81,7 @@ def prepare(root):
                 'host/modsecurity/modsecurity-override.conf',
                 'host/modsecurity/crs-setup.conf'):
         p = root / rel
-        if p.is_file():
+        if p.is_file() and sources.get(rel, {}).get('manifest_match', False):
             directives = []
             for line in p.read_text().splitlines():
                 stripped = line.strip()
