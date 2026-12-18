@@ -1,0 +1,19 @@
+{
+  "id": "CTL-REQUEST-BODY-ACCESS-001",
+  "category": "missing_functionality",
+  "status": "implemented_awaiting_independent_review",
+  "task": "T-2967",
+  "discovered_sha": "dec73c2b93e33a1a92050b6922a83998cacdfb9a",
+  "implementation_sha": "2c61124b3fdee5a8a8bcc0b034110f76c1d4ab5b",
+  "scope": "Ordinary phase-one transaction-local ctl:requestBodyAccess On/Off; no broad ctl compatibility claim",
+  "original": "../T2967/original.conf",
+  "reduced": "../T2967/reduced.conf",
+  "native_observed": "Both fixtures accepted. On/Off phase-two selection and isolation match native.txt matrix.",
+  "baseline_observed": "Syntax load rejection: unsupported or malformed ctl action, original line 4/reduced line 1",
+  "current_observed": "3 permanent tests pass; effective phase-two selection, isolation, boundaries and explicit invalid/unsupported errors",
+  "root_cause": "Missing ctl compiler action and transaction-local policy override",
+  "regression": "crates/modsec/tests/request_body_contracts/access_control.rs",
+  "evidence": "../T2967/README.md",
+  "independent_retest": null,
+  "remaining": "Independent review/Safety scope assessment and native verification; processor-specific/later-phase/repeated-call compatibility unclaimed"
+}
