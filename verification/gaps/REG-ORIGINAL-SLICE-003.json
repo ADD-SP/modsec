@@ -82,10 +82,17 @@
       "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
       "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null,
+      "fix_sha": "6883a88f9a5b0fba862138f4fbfba0f03ce30aa8",
       "related_gaps": [
         "REDIRECT-HOST-001"
-      ]
+      ],
+      "fix_task": "T-2840",
+      "author_followup": {
+        "scope": "General inert ordinary/SecAction redirect admission and supported macro expansion; deny-like drop, explicit selection, status fallbacks. No destination is fetched.",
+        "regression": "crates/modsec/tests/phase_diagnostics/redirect_host_outcome.rs (message_logging test target)",
+        "evidence": "verification/host-redirect-drop/README.md; PR author evidence archive",
+        "limitations": "Not full log/disruptive message metadata compatibility; unsupported macro names still explicitly rejected; independent retest pending."
+      }
     },
     {
       "id": "REG-DROP-LOAD-001",
@@ -100,8 +107,15 @@
       "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
       "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null,
-      "related_gaps": []
+      "fix_sha": "6883a88f9a5b0fba862138f4fbfba0f03ce30aa8",
+      "related_gaps": [],
+      "fix_task": "T-2840",
+      "author_followup": {
+        "scope": "General inert ordinary/SecAction redirect admission and supported macro expansion; deny-like drop, explicit selection, status fallbacks. No destination is fetched.",
+        "regression": "crates/modsec/tests/phase_diagnostics/redirect_host_outcome.rs (message_logging test target)",
+        "evidence": "verification/host-redirect-drop/README.md; PR author evidence archive",
+        "limitations": "Not full log/disruptive message metadata compatibility; unsupported macro names still explicitly rejected; independent retest pending."
+      }
     },
     {
       "id": "REG-UPDATE-MSG-EXCLUDE-ARGS-001",
