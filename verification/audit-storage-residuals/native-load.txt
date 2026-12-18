@@ -1,0 +1,36 @@
+ModSecurity v3.0.17 (Linux)
+"SecAuditLogStorageDir garden
+" => 0
+"secauditlogstoragedir garden
+" => 0
+"SecAuditLogStorageDir \"garden path\"
+" => 0
+"SecAuditLogStorageDir garden path
+" => 0
+"SecAuditLogStorageDir ./Garden_01-(pear):*\\branch
+" => 0
+"SecAuditLogStorageDir \"\"
+" => -1
+"SecAuditLogStorageDir
+" => -1
+"SecAuditLogStorageDir garden?
+" => -1
+"SecAuditLogStorageDir garden+pear
+" => -1
+"SecAuditLogStorageDir 'garden'
+" => -1
+"SecAuditLogStorageDir \"garden
+" => -1
+"SecAuditLogStorageDir garden\"
+" => -1
+"SecAuditLogStorageDir \"garden\" pear
+" => -1
+"SecAuditLogStorageDir garden	pear
+" => -1
+"SecAuditLogStorageDir garden # pear
+" => 0
+"SecAuditLogStorageDir \" \"
+" => 0
+"SecAuditLogStorageDir garden
+SecAuditLogStorageDir pear
+" => 0
