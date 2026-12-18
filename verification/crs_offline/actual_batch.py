@@ -213,7 +213,10 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     attributed=[]
     for batch_row in rows:
         report=batch_row.get('report')
-        if (not isinstance(report,dict) or report.get('manifest',{}).get('sha256') != digest
+        # A report left behind by a failing child is useful raw diagnostic
+        # output, but its claimed observations are not execution evidence.
+        if (batch_row.get('returncode') != 0 or not isinstance(report,dict)
+                or report.get('manifest',{}).get('sha256') != digest
                 or report.get('source',{}).get('path') != batch_row['source_path']
                 or report.get('source',{}).get('ordinal') != batch_row['ordinal']
                 or report.get('source',{}).get('sha256') != batch_row.get('source_sha256')):

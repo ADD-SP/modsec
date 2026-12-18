@@ -53,6 +53,26 @@ class ActualBatchTests(unittest.TestCase):
   with patch.object(actual_batch.subprocess,'run',bad):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertEqual(r['rows'][0]['status'],'failed'); self.assertEqual(r['rows'][0]['stderr'],'fault')
+ def test_failed_child_report_is_retained_but_not_counted_as_execution(self):
+  stage={'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':0},
+   'rust':{'phase_returns':[0]*6},'native':{'phase_returns':[0]*6},
+   'original_assertions':{'rust':{'predicates':[{'result':'pass'}]},
+                          'native':{'predicates':[{'result':'pass'}]}}}
+  def invoke(cmd,**kw):
+   dest=Path(cmd[6]); dest.mkdir(parents=True)
+   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
+    'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,
+    'observations':[stage]}
+   (dest/'original-stage-pair.json').write_text(json.dumps(report))
+   return type('P',(),{'returncode':1,'stdout':b'partial','stderr':b'child failure'})()
+  with patch.object(actual_batch.subprocess,'run',invoke):
+   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'failed-report',
+    Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(result['rows'][0]['report']['observations'],[stage])
+  self.assertEqual(result['accounting']['distinct_actual_paired_executions'],0)
+  self.assertEqual(result['accounting']['distinct_actual_executions_by_side'],{'rust':0,'native':0})
+  self.assertEqual(result['accounting']['original_assertions_by_side'],
+   {'rust':{'pass':0,'fail':0,'missing':0},'native':{'pass':0,'fail':0,'missing':0}})
  def test_zero_exit_held_report_and_wrong_identity_are_not_success(self):
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
