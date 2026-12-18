@@ -1,0 +1,22 @@
+CASE ordinary
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 701 error=0;processor=0;file=first.txt
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 701 error=0;processor=;file=
+CASE incomplete
+transaction 0
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 701 error=1;processor=1;file=
+transaction 1
+headers Ok(Continue)
+body Ok(Continue)
+response Ok(Continue)
+log 701 error=0;processor=;file=

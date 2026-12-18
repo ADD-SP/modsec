@@ -10,3 +10,16 @@
 - **Rust regressions:** `crates/modsec/tests/json_argument_limit.rs`, `json_count_caps_combined_arguments_and_preserves_processor_error`, contrasts JSON exact and one-extra query+body argument counts through phase-two `REQBODY_PROCESSOR_ERROR` and `REQBODY_ERROR` markers; `non_json_body_processor_status_stays_empty` distinguishes blank from numeric zero for a URL-encoded body; `plain_unknown_format_status_is_zero_through_phase_three` checks explicit `0` markers and transaction getter through phases 2 and 3 for `text/plain`. These are Rust self-tests, not an independent paired execution against the native archive.
 - **Original observation gap:** the originally reported #678 rule/input/raw output and the earlier original adapter versions were not present in the author checkout. The archive preserves the follow-up native adapter's failed versions, not the missing original #678 fixture. Do not claim it is the original case.
 - **Closure:** pending independent Rust verification against the native archive and preservation of the native case/source artifacts in repository verification storage. Keep open until independently reproduced and permanently regression-tested.
+
+## T-2659 adjacent non-processor control
+
+- At `7d6a600250497289671bb560874c830789ce7d1f` (still observed at
+  `46fa4ac80d04c91e594896e972b49c483ea54c70`), a fresh ordinary GET without
+  Content-Type/body under `SecRequestBodyAccess Off` returns phase-3
+  `REQBODY_PROCESSOR_ERROR` macro bytes empty in Rust, versus `0` in native.
+  `REQBODY_ERROR=0` and empty FILES agree. This is not the JSON/form scope above.
+- Public C++ runner/shared rules and complete traces:
+  `verification/files-host-metadata/{native.cpp,off-status.rules,native-off-status.stdout,rust-off-status.stdout}`.
+  Commands: `verification/files-host-metadata/run.sh` then
+  `python3 verification/files-host-metadata/compare.py`. The comparison explicitly
+  reports, rather than normalizing, this difference. No fix in T-2659; pending.
