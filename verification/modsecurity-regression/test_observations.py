@@ -39,3 +39,13 @@ class ObservationContractTests(unittest.TestCase):
         self.assertEqual(observations.compare_messages(native, rust)[0], 'different')
         rust['message_classifications'] = ['?', '1']
         self.assertEqual(observations.compare_messages(native, rust)[0], 'held')
+
+    def test_redirect_metadata_is_not_an_invented_upstream_assertion(self):
+        for side, stages in [('native', [{'url':'/pear'}, {'url':'/apple'}]),
+                             ('rust', [{'path_utf8_hex':b'/pear'.hex()}, {'path_utf8_hex':b'/apple'.hex()}])]:
+            actual = dict(kind='execution', http_code=302, debug='', error='', stages=stages)
+            for expected, supplemental in [('/pear/apple', 'passed'), ('/wrong', 'failed')]:
+                c = observations.assertions({'redirect_url':expected}, actual, side, lambda p,s:p in s)['redirect_url']
+                self.assertEqual(c['outcome'], 'not_asserted')
+                self.assertEqual(c['observed'], '/pear/apple')
+                self.assertEqual(c['supplemental_exact_outcome'], supplemental)

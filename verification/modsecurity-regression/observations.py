@@ -24,6 +24,16 @@ def assertions(expected, actual, side, pcre):
             check['reason'] = 'execution_incomplete'
         elif key == 'http_code' and type(value) is int:
             check.update(observed=actual['http_code'], outcome='passed' if actual['http_code'] == value else 'failed')
+        elif key == 'redirect_url' and isinstance(value, str):
+            # v3.0.17 parses this field but never asserts it in regression.cc.
+            # actions() appends intervention URLs; preserve that actual location
+            # and a supplemental comparison without inventing an original check.
+            urls = [stage.get('url', '') if side == 'native' else bytes.fromhex(stage.get('path_utf8_hex', stage.get('path_hex', ''))).decode('utf-8', 'surrogateescape') for stage in actual.get('stages', [])]
+            subject = ''.join(urls)
+            check.update(outcome='not_asserted', observed=subject,
+                         assertion_class='upstream_unasserted_metadata',
+                         reason='upstream_parsed_metadata_without_assertion',
+                         supplemental_exact_outcome='passed' if subject == value else 'failed')
         elif key == 'parser_error':
             check.update(observed='', outcome='failed' if value else 'passed')
         elif key in ('debug_log', 'error_log', 'audit_log') and isinstance(value, str):

@@ -125,6 +125,33 @@ class PublicPairTests(unittest.TestCase):
             self.assertEqual(checks['debug_log']['outcome'], 'failed')
         self.assertEqual(r['sides']['native']['actual']['audit'], '')
 
+    def test_public_redirect_metadata_retains_actual_unasserted_location(self):
+        # Direct, fixed local control, not a relaxation of corpus admission.
+        case = fixture(['SecRuleEngine On', 'SecResponseBodyAccess On',
+                        'SecRule REQUEST_METHOD "@streq GET" "id:83,phase:4,redirect:/fruit/pear"'])
+        case['response'] = {'headers': [['Content-Type', 'text/plain']], 'body':['pear']}
+        case = paired.execute.prepared_case(record(case))
+        native = subprocess.run([str(self.native)], input=paired.native_frame(case, 'control.json'),
+                                text=True, capture_output=True, check=True)
+        actuals = {'native': paired.native_observation(native.stdout)}
+        rust = subprocess.run([str(BINARY), '--regression-observation-contract'],
+                              input=paired.execute.bridge.frame(case)+'\n', text=True,
+                              capture_output=True, check=True)
+        status, observation, _, _, _ = rust.stdout.strip('\n').split('\t')
+        self.assertEqual(status, 'observed', rust.stdout)
+        actuals['rust'] = paired.execute.bridge.parse_observation(observation)
+        actuals['rust'].update(http_code=302, debug='', error=None)
+        self.assertEqual(paired.comparison(actuals['native'], actuals['rust'])['phase_interventions'], 'same')
+        wrong = copy.deepcopy(actuals['rust'])
+        wrong['stages'][3]['path_utf8_hex'] = b'/fruit/wrong'.hex()
+        self.assertEqual(paired.comparison(actuals['native'], wrong)['phase_interventions'], 'different')
+        for side, actual in actuals.items():
+            for expected, supplemental in [('/fruit/pear', 'passed'), ('/wrong', 'failed')]:
+                c = paired.assertions({'redirect_url':expected}, actual, side, lambda p,s:p in s)['redirect_url']
+                self.assertEqual(c['outcome'], 'not_asserted')
+                self.assertEqual(c['observed'], '/fruit/pear')
+                self.assertEqual(c['supplemental_exact_outcome'], supplemental)
+
     def test_host_feedback_and_distinct_actual_public_api_limitation(self):
         r=self.run_case(fixture(['SecRuleEngine On','SecRule REQUEST_METHOD "@streq GET" "id:51,phase:1,deny,status:403"']))
         self.assertEqual(r['sides']['native']['actual']['http_code'],403)

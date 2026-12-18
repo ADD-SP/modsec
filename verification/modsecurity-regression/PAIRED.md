@@ -116,3 +116,9 @@ Original predicate scoring, public decision association, 243 actual pairs, the
 780-record preservation audit and remaining observables are documented in
 [evidence/T2812/REPORT.md](evidence/T2812/REPORT.md). No full suite or compatibility
 completion is claimed.
+
+The known `redirect_url` expected field is parsed but not asserted by pristine
+v3.0.17's regression harness: record `not_asserted` with the actual concatenated
+intervention URLs and separately labeled supplemental exact comparison. Do not
+count that metadata as an original passed assertion. Actual phase URL comparison
+remains required. Legacy parser path restrictions remain unchanged by T2812.

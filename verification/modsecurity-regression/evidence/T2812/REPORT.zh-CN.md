@@ -99,3 +99,22 @@ Engine/Transaction/Observer/调试/消息接口，不改变生产 FFI 包装、�
 线程或依赖不变量。C++ 验证器增加公开审计路径观测，不增加修改 Rust FFI 边界。
 现有生产 PCRE2/libinjection/XML FFI 路径被执行，但代码、契约、不变量均未改变。
 未识别到受影响项目自写 unsafe 对象，仍需独立审查确认此范围。
+
+## 与 RegExecution 协调的跳转元数据补充
+
+RegExecution 另行扩展的 actions.json#2/#3 含 redirect_url。未修改 v3.0.17 仅解析、
+序列化此字段（regression_test.cc:213/437），regression.cc:103 将实际干预 URL
+累加到 r.location，但判定分支**没有断言该值**。适配器将此已知元数据记为
+`outcome=not_asserted`，保留实际拼接 URL 及单列补充精确比较。错误元数据不会计为
+原始断言通过；永久测试补充正/错答案。实际阶段干预比较仍要求 URL 相同，修正为
+识别旧解析器实际输出的 `path_utf8_hex`，兼容显式帧的 `path_hex`。
+
+redirect-control.json 保存真实本地 `/fruit/pear` phase 4 跳转的输入、双端命令、帧、
+原始结果与补充正/错结果，不计官方原始数量。旧解析器只支持 `/fruit/`，本 PR 不
+扩展解析器或准入，不声称任意 URL 支持，相关扩展由 RegExecution 负责。首次控制
+因缺少 prepared 默认值和不支持路径出错，修正为既有 prepared-case 和受支持本地
+路径，不改生产或上游。不会访问跳转目标。
+
+最终 Python **46 个通过**，含实际 URL 损坏检测，见 checks/redirect-tests.log。
+先前 243 对归档保持精确原样，其选中原始用例没有 redirect_url 预期或准入跳转，
+因此此次补充不改变其评分或比较。Rust/native 生产、依赖和 unsafe 清单不变。

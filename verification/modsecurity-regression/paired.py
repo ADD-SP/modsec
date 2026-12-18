@@ -142,7 +142,7 @@ def comparison(native, rust):
     if rust['kind'] not in ('acceptance', 'rejection'):
         return {'coverage': 'incomplete_execution', 'outcome': 'held'}
     ns = [(s['stage'], s.get('status', 0), s.get('url', '')) for s in native['stages'][2:]]
-    rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_hex', '')).decode('utf-8', 'surrogateescape')) for s in rust['stages']]
+    rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_utf8_hex', s.get('path_hex', ''))).decode('utf-8', 'surrogateescape')) for s in rust['stages']]
     messages, mapping, classified = compare_messages(native, rust)
     return {'load_acceptance': 'same', 'phase_interventions': 'same' if ns == rs else 'different',
             'http_status': 'same' if native['http_code'] == rust['http_code'] else 'different',

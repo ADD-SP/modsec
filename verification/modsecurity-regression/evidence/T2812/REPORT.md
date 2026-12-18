@@ -140,3 +140,32 @@ observation; no Rust FFI boundary or wrapper is added/changed. Existing producti
 PCRE2/libinjection/XML FFI paths are exercised but their code/contracts/invariants
 are unchanged, not indirectly modified. No affected project-authored unsafe
 object identified; independent review must confirm this scope.
+
+## Redirect metadata follow-up (RegExecution coordination)
+
+For newly selected actions.json#2/#3 in RegExecution's separate extension,
+pristine v3.0.17 **parses but never asserts** expected.redirect_url:
+regression_test.cc:213/437 parse/serialize it; regression.cc:103 appends actual
+intervention URLs to r.location, but its verdict branch does not check location.
+The adapter now records `outcome=not_asserted` for this known metadata, retaining
+actual concatenated intervention URLs and a separately labeled supplemental exact
+comparison. Wrong expected metadata is never reported as a passed assertion.
+Both real and wrong supplementary comparisons are permanently tested. Existing
+phase-intervention compatibility comparison still requires actual URLs to agree.
+Its Rust URL projection now recognizes the actual legacy parser's
+`path_utf8_hex` field (with `path_hex` supported for other explicit frames).
+
+`redirect-control.json` retains a real local `/fruit/pear` phase-four redirect,
+input, both commands/frames/raw results, and supplemental positive/wrong metadata
+results; it is not an official-original count. The existing legacy parser only
+supports `/fruit/` redirects; this PR does **not** broaden that parser/admission
+or claim arbitrary URL support. RegExecution owns any such extension. Initial
+control errors from missing prepared defaults and an unsupported relative path
+were corrected to use the existing prepared-case and supported local path; no
+production or upstream fix. No traffic follows any redirect.
+
+Final Python suite: **46 passed** including actual URL-corruption detection;
+checks/redirect-tests.log. Previous 243-pair archive remains exactly as measured:
+its selected originals have no redirect_url expectations or admitted redirects,
+so this follow-up does not change their scoring or compatibility projections.
+Rust/native production, dependency and unsafe inventories above are unchanged.
