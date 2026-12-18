@@ -6,18 +6,97 @@ use modsec::{
 };
 use std::sync::{Arc, Mutex};
 
+// Match public variants rather than interpreting Display text. Nested typed causes
+// remain intact in the separately hex-framed Debug observation.
+fn severity_number(severity: modsec::Severity) -> i32 {
+    use modsec::Severity;
+    match severity {
+        Severity::Emergency => 0,
+        Severity::Alert => 1,
+        Severity::Critical => 2,
+        Severity::Error => 3,
+        Severity::Warning => 4,
+        Severity::Notice => 5,
+        Severity::Info => 6,
+        Severity::Debug => 7,
+        Severity::Numeric(number) => number,
+    }
+}
+
+fn transaction_error_type(error: &modsec::TransactionError) -> &'static str {
+    use modsec::TransactionError;
+    match error {
+        TransactionError::DebugLog(..) => "TransactionError::DebugLog",
+        TransactionError::Geo(..) => "TransactionError::Geo",
+        TransactionError::ConfiguredAudit(..) => "TransactionError::ConfiguredAudit",
+        TransactionError::RequestBodyUnavailable(..) => "TransactionError::RequestBodyUnavailable",
+        TransactionError::RequestBodyBuffer(..) => "TransactionError::RequestBodyBuffer",
+        TransactionError::State(..) => "TransactionError::State",
+        TransactionError::Regex(..) => "TransactionError::Regex",
+        TransactionError::InvalidTxSelector(..) => "TransactionError::InvalidTxSelector",
+        TransactionError::InvalidAuditRelevantStatus(..) => {
+            "TransactionError::InvalidAuditRelevantStatus"
+        }
+        TransactionError::RequestBodyProcessing(..) => "TransactionError::RequestBodyProcessing",
+        TransactionError::Operator(..) => "TransactionError::Operator",
+        TransactionError::OperatorFailure(..) => "TransactionError::OperatorFailure",
+        TransactionError::Transformation(..) => "TransactionError::Transformation",
+        TransactionError::TransformationFailure(..) => "TransactionError::TransformationFailure",
+        TransactionError::Variable(..) => "TransactionError::Variable",
+        TransactionError::Action(..) => "TransactionError::Action",
+        TransactionError::ActionFailure(..) => "TransactionError::ActionFailure",
+        TransactionError::DetectorBackend(..) => "TransactionError::DetectorBackend",
+        TransactionError::VariableResolution(..) => "TransactionError::VariableResolution",
+        TransactionError::ProcessClock(..) => "TransactionError::ProcessClock",
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 struct DebugCapture(
     Arc<Mutex<String>>,
     Arc<Mutex<String>>,
     Arc<Mutex<Vec<(u8, RuleMessage)>>>,
     Arc<Mutex<String>>,
+    Arc<Mutex<String>>,
+    bool,
 );
 impl Observer for DebugCapture {
     fn on_phase(&self, _: PhaseEvent) {}
     fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+        if self.5
+            && let Ok(mut host) = self.4.lock()
+        {
+            host.push_str(&format!(
+                "log_delivery\t{}\t{}\n",
+                event.phase,
+                encode(format!("{event:?}").as_bytes())
+            ));
+        }
         if let Ok(mut deliveries) = self.2.lock() {
             deliveries.push((event.phase, event.message.clone()));
+        }
+    }
+    fn on_tx_assignment(&self, event: modsec::TxAssignment<'_>) {
+        if self.5
+            && let Ok(mut host) = self.4.lock()
+        {
+            host.push_str(&format!(
+                "tx_assignment\t{}\t{}\t{}\t{}\n",
+                event.phase,
+                event.rule_id.map_or_else(String::new, |id| id.to_string()),
+                encode(event.name.as_bytes()),
+                encode(event.value)
+            ));
+        }
+    }
+    fn on_tx_deletion(&self, event: modsec::TxDeletion<'_>) {
+        if self.5
+            && let Ok(mut host) = self.4.lock()
+        {
+            host.push_str(&format!(
+                "tx_deletion\t{}\n",
+                encode(format!("{event:?}").as_bytes())
+            ));
         }
     }
     fn on_debug(&self, event: DebugObservation<'_>) {
@@ -89,7 +168,26 @@ fn process_with_contract(
     regression_host: bool,
     observation_contract: bool,
 ) -> String {
-    let capture = DebugCapture::default();
+    process_with_full_observations(
+        line,
+        capture_debug,
+        regression_host,
+        observation_contract,
+        false,
+    )
+}
+
+fn process_with_full_observations(
+    line: &str,
+    capture_debug: bool,
+    regression_host: bool,
+    observation_contract: bool,
+    full: bool,
+) -> String {
+    let capture = DebugCapture {
+        5: full,
+        ..DebugCapture::default()
+    };
     let result = (|| -> Result<String, ReplayError> {
         let mut it = line.split('\t');
         let rule_count: usize = it
@@ -254,14 +352,20 @@ fn process_with_contract(
         // Invoke stages in order. Do not eagerly build an array of Results:
         // that evaluates every phase even after an earlier phase errored.
         let mut failed_stage = None;
-        let mut run_stage = |name: &str, result: Result<Outcome, _>| match result {
-            Ok(outcome) => {
-                stages.push(format!("{name}={}", describe(outcome)));
-                Ok(())
-            }
-            Err(error) => {
-                failed_stage = Some(format!("{name}:{error}"));
-                Err(())
+        let mut run_stage = |name: &str, result: Result<Outcome, modsec::TransactionError>| {
+            match result {
+                Ok(outcome) => {
+                    stages.push(format!("{name}={}", describe(outcome)));
+                    Ok(())
+                }
+                Err(error) => {
+                    failed_stage = Some(format!(
+                        "{name}:{error};failure_origin=engine_phase;error_type={};error_debug_hex={}",
+                        transaction_error_type(&error),
+                        encode(format!("{error:?}").as_bytes())
+                    ));
+                    Err(())
+                }
             }
         };
         let mut ordinary_seen = 0;
@@ -299,7 +403,10 @@ fn process_with_contract(
                 };
                 if let Err(error) = attachment {
                     drop(run_stage);
-                    failed_stage = Some(format!("{name}:host_attachment:{error}"));
+                    failed_stage = Some(format!(
+                        "{name}:host_attachment:{error};failure_origin=host_attachment;error_display_hex={}",
+                        encode(error.as_bytes())
+                    ));
                     failed = true;
                     break;
                 }
@@ -366,6 +473,47 @@ fn process_with_contract(
                 }
                 ordinary_seen = tx.retained_messages().len();
             }
+            if full && let Ok(mut host) = capture.4.lock() {
+                for (side, body) in [
+                    ("request", tx.request_body()),
+                    ("response", tx.response_body()),
+                ] {
+                    host.push_str(&format!(
+                        "host_body\t{name}\t{side}\t{}\n",
+                        body.map_or_else(|| "-".to_owned(), encode)
+                    ));
+                }
+                for (side, headers) in [
+                    ("request", Some(tx.request_headers())),
+                    ("response", tx.response_headers()),
+                ] {
+                    if let Some(headers) = headers {
+                        for header in headers {
+                            host.push_str(&format!(
+                                "host_header\t{name}\t{side}\t{}\t{}\n",
+                                encode(header.name),
+                                encode(header.value)
+                            ));
+                        }
+                    }
+                }
+                host.push_str(&format!("metadata_snapshot\t{name}\n"));
+                for message in tx.retained_messages() {
+                    host.push_str(&format!(
+                        "message_metadata\t{name}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                        message.rule_id,
+                        severity_number(message.message_severity()),
+                        encode(message.version.as_deref().unwrap_or("").as_bytes()),
+                        encode(message.revision.as_deref().unwrap_or("").as_bytes()),
+                        message.accuracy.unwrap_or(0),
+                        message.maturity.unwrap_or(0),
+                    ));
+                    host.push_str(&format!(
+                        "retained_metadata\t{name}\t{}\n",
+                        encode(format!("{message:?}").as_bytes())
+                    ));
+                }
+            }
             if let Ok(ref outcome) = result {
                 match outcome {
                     Outcome::Deny { status, .. }
@@ -378,6 +526,43 @@ fn process_with_contract(
             if run_stage(name, result).is_err() {
                 failed = true;
                 break;
+            }
+        }
+        if full && let Ok(mut host) = capture.4.lock() {
+            let context = modsec::AuditTextContext {
+                transaction_id: "reg-observed-1",
+                boundary: "regboundary",
+                timestamp: "20261218-000000",
+            };
+            let audit = if ruleset.audit_log_format() == modsec::AuditLogFormat::Json {
+                tx.serialize_audit_json(context)
+            } else {
+                tx.serialize_audit_text_native(context)
+            };
+            // These are actual public serializer results, not reference text
+            // reconstructed from expected predicates. Context is explicitly synthetic.
+            host.push_str(
+                "audit_context\tsynthetic 20261218-000000; reg-observed-1; regboundary\n",
+            );
+            match audit {
+                Ok(bytes) => {
+                    host.push_str(&format!(
+                        "audit_candidate\t{}\n",
+                        encode(bytes.as_deref().unwrap_or_default())
+                    ));
+                    if ruleset.audit_destination().is_some() {
+                        host.push_str(&format!(
+                            "audit\t{}\n",
+                            encode(bytes.as_deref().unwrap_or_default())
+                        ));
+                    } else {
+                        host.push_str("audit\t\n");
+                    }
+                }
+                Err(error) => host.push_str(&format!(
+                    "audit_error\t{}\n",
+                    encode(error.to_string().as_bytes())
+                )),
             }
         }
         if failed {
@@ -433,7 +618,20 @@ fn process_with_contract(
                             if observation_contract {
                                 match capture.3.lock() {
                                     Ok(classes) => {
-                                        format!("{output}\t{}", encode(classes.as_bytes()))
+                                        let output =
+                                            format!("{output}\t{}", encode(classes.as_bytes()));
+                                        if full {
+                                            match capture.4.lock() {
+                                                Ok(host) => {
+                                                    format!("{output}\t{}", encode(host.as_bytes()))
+                                                }
+                                                Err(_) => {
+                                                    "frame_error\thost_capture_poisoned".to_owned()
+                                                }
+                                            }
+                                        } else {
+                                            output
+                                        }
                                     }
                                     Err(_) => {
                                         "frame_error\tclassification_capture_poisoned".to_owned()
@@ -488,8 +686,9 @@ fn parse_optional_hex(value: Option<&str>, field: &str) -> Result<Option<Vec<u8>
 /// Replay a line-oriented batch without sharing transaction state. Each input line
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
+    let full = std::env::args().any(|arg| arg == "--regression-full-observations");
     let observation_contract =
-        std::env::args().any(|arg| arg == "--regression-observation-contract");
+        full || std::env::args().any(|arg| arg == "--regression-observation-contract");
     let regression_host =
         observation_contract || std::env::args().any(|arg| arg == "--regression-host-feedback");
     let capture_debug =
@@ -499,7 +698,13 @@ fn main() {
             Ok(s) => println!(
                 "{}",
                 if capture_debug {
-                    process_with_contract(&s, true, regression_host, observation_contract)
+                    process_with_full_observations(
+                        &s,
+                        true,
+                        regression_host,
+                        observation_contract,
+                        full,
+                    )
                 } else {
                     process(&s)
                 }
@@ -576,6 +781,39 @@ mod tests {
             process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue")
         );
     }
+    #[test]
+    fn typed_phase_error_retains_cause_and_never_calls_later_phases() {
+        let input = frame(
+            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,setvar:session.score=+1\"",
+            "GET",
+        );
+        let output = super::process_with_contract(&input, true, true, true);
+        assert!(
+            output.starts_with("execution_error\tattempted=request_headers;"),
+            "{output}"
+        );
+        assert!(
+            output.contains("failure_origin=engine_phase;error_type=TransactionError::State;"),
+            "{output}"
+        );
+        assert!(
+            output.contains("skipped=request_body,response_headers,response_body,logging"),
+            "{output}"
+        );
+        let diagnostic = output.split('\t').nth(1).unwrap();
+        let debug = diagnostic
+            .split("error_debug_hex=")
+            .nth(1)
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap();
+        let debug = String::from_utf8(super::decode(debug).unwrap()).unwrap();
+        assert!(debug.starts_with("State("), "{debug}");
+        // A fresh, ordinary successful transaction must not inherit the error.
+        assert!(process(&frame("SecRuleEngine On", "GET")).starts_with("observed\t"));
+    }
+
     #[test]
     fn malformed_and_bad_frame_are_errors() {
         assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));

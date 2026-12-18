@@ -31,9 +31,17 @@
       "minimized_case": 3,
       "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
       "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
-      "independent_retest": "pending; author measurements only",
+      "independent_retest": "pending; T2839 author evidence only; no closure",
       "fix_sha": null,
-      "related_gaps": []
+      "related_gaps": [],
+      "implementation_update": {
+        "task": "T-2839",
+        "code_sha": "f2686fdebc0a25761b3096f8d59a0271a03cd353",
+        "scope": "Bounded allow scopes, pass, inert redirect replacement of declared disruption; unsupported macro families and ctl:ruleEngine combinations remain typed rejections.",
+        "author_evidence": "verification/gaps/evidence/T2839/REPORT.md",
+        "result": "139 paired host stage/status/destination matches; ordinary message projection 126 same, 1 different, 12 held; not complete parity.",
+        "remaining": "Independent retest pending; redirect then pass message-classification residual REG-UPDATE-ACTION-MESSAGE-001 remains open."
+      }
     },
     {
       "id": "REG-UPDATE-ACTION-PASS-001",
@@ -48,9 +56,17 @@
       "minimized_case": 4,
       "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
       "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
-      "independent_retest": "pending; author measurements only",
+      "independent_retest": "pending; T2839 author evidence only; no closure",
       "fix_sha": null,
-      "related_gaps": []
+      "related_gaps": [],
+      "implementation_update": {
+        "task": "T-2839",
+        "code_sha": "f2686fdebc0a25761b3096f8d59a0271a03cd353",
+        "scope": "Bounded allow scopes, pass, inert redirect replacement of declared disruption; unsupported macro families and ctl:ruleEngine combinations remain typed rejections.",
+        "author_evidence": "verification/gaps/evidence/T2839/REPORT.md",
+        "result": "139 paired host stage/status/destination matches; ordinary message projection 126 same, 1 different, 12 held; not complete parity.",
+        "remaining": "Independent retest pending; redirect then pass message-classification residual REG-UPDATE-ACTION-MESSAGE-001 remains open."
+      }
     },
     {
       "id": "REG-UPDATE-ACTION-REDIRECT-001",
@@ -64,9 +80,17 @@
       "minimized_case": 5,
       "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
       "minimized_evidence": "verification/modsecurity-regression/evidence/T2809/minimized-evidence.tar.gz",
-      "independent_retest": "pending; author measurements only",
+      "independent_retest": "pending; T2839 author evidence only; no closure",
       "fix_sha": null,
-      "related_gaps": []
+      "related_gaps": [],
+      "implementation_update": {
+        "task": "T-2839",
+        "code_sha": "f2686fdebc0a25761b3096f8d59a0271a03cd353",
+        "scope": "Bounded allow scopes, pass, inert redirect replacement of declared disruption; unsupported macro families and ctl:ruleEngine combinations remain typed rejections.",
+        "author_evidence": "verification/gaps/evidence/T2839/REPORT.md",
+        "result": "139 paired host stage/status/destination matches; ordinary message projection 126 same, 1 different, 12 held; not complete parity.",
+        "remaining": "Independent retest pending; redirect then pass message-classification residual REG-UPDATE-ACTION-MESSAGE-001 remains open."
+      }
     },
     {
       "id": "REG-ABSOLUTE-REDIRECT-001",
@@ -136,6 +160,24 @@
       "independent_retest": "pending; author measurements only",
       "fix_sha": null,
       "related_gaps": []
+    },
+    {
+      "id": "REG-UPDATE-ACTION-MESSAGE-001",
+      "category": "semantic_difference",
+      "status": "open",
+      "discovered_sha": "f2686fdebc0a25761b3096f8d59a0271a03cd353",
+      "case_ids": [
+        "T2839/variants.json#124"
+      ],
+      "observed_cause": "Repeated redirect then pass cancels the intervention on both sides but native retains disruptive message classification whereas Rust emits an ordinary rule message.",
+      "evidence": "verification/gaps/evidence/T2839/paired-evidence.tar.gz:t2839-validation/pairs/results.jsonl",
+      "reproduce": "bash verification/gaps/evidence/T2839/validate.sh",
+      "independent_retest": "pending; author measurements only",
+      "fix_sha": null,
+      "related_gaps": [
+        "REG-UPDATE-ACTION-PASS-001",
+        "REG-UPDATE-ACTION-REDIRECT-001"
+      ]
     }
   ],
   "residual_index": "verification/modsecurity-regression/evidence/T2809/residuals.json",

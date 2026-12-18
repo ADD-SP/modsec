@@ -11,6 +11,7 @@ import subprocess
 import sys
 import execute
 import adapt
+import full_inventory
 
 # This is a bounded admission grammar, not a sandbox for arbitrary SecLang.
 # No includes, file operators, hooks or persistent collections; JSON/form only.
@@ -131,6 +132,8 @@ def native_observation(stdout):
             result.setdefault('all_retained_messages', []).append(f[1])
             if parts[2] == '0':
                 result['messages'].append(':'.join(parts[:2] + parts[3:]))
+        elif f[0] in ('host_body', 'host_header', 'intervention', 'metadata_snapshot', 'message_metadata'):
+            result.setdefault('public_host_observations', []).append(f)
         elif f[0] == 'runtime':
             result['runtime'] = bytes.fromhex(f[1]).decode('utf-8', 'surrogateescape')
         elif f[0] in ('debug', 'error', 'audit'):
@@ -147,14 +150,15 @@ def native_observation(stdout):
 
 
 # Keep the existing public test/import entry point.
-from observations import assertions, compare_messages, decode_classifications
+from observations import assertions, compare_messages, decode_classifications, compare_host_channels, execution_evidence
 
 
 def comparison(native, rust):
     if native['kind'] == 'load_rejection' or rust['kind'] == 'load_rejection':
         return {'load_acceptance': 'same' if native['kind'] == rust['kind'] else 'different', 'coverage': 'load_only'}
     if rust['kind'] not in ('acceptance', 'rejection'):
-        return {'coverage': 'incomplete_execution', 'outcome': 'held'}
+        return {'coverage': 'incomplete_execution', 'outcome': 'held',
+                'load_acceptance': 'same', 'rust_execution_evidence': execution_evidence(rust)}
     ns = [(s['stage'], s.get('status', 0), s.get('url', '')) for s in native['stages'][2:]]
     rs = [(s['stage'], s.get('status', 0), bytes.fromhex(s.get('path_utf8_hex', s.get('path_hex', ''))).decode('utf-8', 'surrogateescape')) for s in rust['stages']]
     messages, mapping, classified = compare_messages(native, rust)
@@ -167,10 +171,10 @@ def comparison(native, rust):
             'coverage': 'partial', 'uncompared': ['complete debug/error/audit semantics', 'captures and collections not exposed to later rules or host', 'severity/version/revision metadata and disruptive message records', 'connection/URI separate return values']}
 
 
-def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search):
+def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search, *, full=None):
     result = copy.deepcopy(record)
     result.update(actual={'status': 'held'}, assertion='held', held_reasons=[], sides={})
-    reason = eligibility(record['metadata'], record.get('request_http_version_token'))
+    reason = (eligibility if full is None else full_inventory.eligibility)(record['metadata'], record.get('request_http_version_token'))
     if reason:
         result['held_reasons'].append(reason)
         return result
@@ -186,10 +190,13 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
     result['actual'] = {'status': 'paired_partial'}
     result['execution'] = dict(frames=frames, rules_source=execute.bridge.engine_rule_source(case['rules']), prelude=execute.PRELUDE)
     for side, command in [('native', [str(native_binary)]), ('rust', [str(rust_binary), '--regression-observation-contract'])]:
+        if full is not None:
+            command.append('--full-observations' if side == 'native' else '--regression-full-observations')
         entry = {'command': command}
         result['sides'][side] = entry
         try:
-            child = subprocess.run(command, input=frames[side], text=True, capture_output=True, timeout=30, check=False)
+            runner = subprocess.run if full is None else lambda command, **kwargs: full.run(record['case_id'], side, command, **kwargs)
+            child = runner(command, input=frames[side], text=True, capture_output=True, timeout=30, check=False)
             entry['raw'] = dict(stdout=child.stdout, stderr=child.stderr, returncode=child.returncode)
             if child.returncode:
                 raise ValueError('process_fault')
@@ -199,16 +206,29 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
                 lines = child.stdout.splitlines()
                 if len(lines) != 1:
                     raise ValueError('rust_response_cardinality')
-                status, observation, debug_hex, messages_hex, classes_hex = lines[0].split('\t')
+                fields = lines[0].split('\t')
+                if full is not None:
+                    if len(fields) != 6:
+                        raise ValueError('rust_full_observation_frame')
+                    host_observation = bytes.fromhex(fields.pop()).decode('utf-8', 'surrogateescape')
+                status, observation, debug_hex, messages_hex, classes_hex = fields
                 parsers = dict(observed=execute.bridge.parse_observation, load_error=execute.bridge.parse_load_error, execution_error=execute.bridge.parse_stage_error)
                 if status not in parsers:
                     raise ValueError('rust_frame_error')
                 actual = parsers[status](observation)
                 actual.update(debug=bytes.fromhex(debug_hex).decode('utf-8', 'surrogateescape'), error=None, messages=bytes.fromhex(messages_hex).decode('utf-8', 'surrogateescape').splitlines())
+                if full is not None:
+                    actual['public_host_observations'] = [line.split('\t') for line in host_observation.splitlines()]
+                    audit = [f for f in actual['public_host_observations'] if f[0] == 'audit']
+                    actual['audit'] = bytes.fromhex(audit[0][1]).decode('utf-8', 'surrogateescape') if audit else None
                 actual['message_classifications'] = decode_classifications(classes_hex, len(actual['messages']))
                 if actual['kind'] in ('acceptance', 'rejection'):
                     actual['http_code'] = next((s['status'] for s in reversed(actual['stages']) if 'status' in s), 200)
             entry['actual'] = actual
+            entry['execution_evidence'] = execution_evidence(actual)
+            if full is not None:
+                entry['resource_available'] = full.capabilities.get(record['metadata'].get('resource'), True)
+                entry['environment_contract'] = 'disposable identical image fixtures; sockets denied; no original edits'
             entry['checks'] = assertions(record['expected'], actual, side, pcre)
             values = [c['outcome'] for c in entry['checks'].values()]
             entry['assertion'] = 'failed' if 'failed' in values else 'held' if 'held' in values else 'passed'
@@ -216,18 +236,34 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search)
             entry.update(assertion='held', fault='harness_fault', diagnostic=str(error))
     if all('actual' in s and 'fault' not in s for s in result['sides'].values()):
         result['comparison'] = comparison(result['sides']['native']['actual'], result['sides']['rust']['actual'])
+        if full is not None:
+            result['comparison']['public_host_channels'] = compare_host_channels(result['sides']['native']['actual'], result['sides']['rust']['actual'])
     result['held_reasons'].append('partial_observables_not_full_compatibility')
     return result
 
+
+# Manually inspected ordinary local fixtures only. No regex-limit, malformed body,
+# XML, CRS attack/protocol or external-resource originals are admitted here.
+BENIGN_INCOMPLETE_CASES = frozenset({
+    'action-setrsc.json#1', 'action-skip.json#1', 'action-skip.json#3',
+    'collection-resource.json#1', 'collection-resource.json#2',
+    'collection-tx-with-macro.json#2', 'issue-1831.json#3', 'variable-RULE.json#7',
+    *('variable-' + name + '.json#1' for name in
+      ('TIME', 'TIME_DAY', 'TIME_HOUR', 'TIME_MIN', 'TIME_MON', 'TIME_SEC', 'TIME_WDAY', 'TIME_YEAR')),
+})
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
     parser.add_argument('--execute-file', action='append', default=[], help='Explicit local functional file names; all other records held')
+    parser.add_argument('--complete-inventory', action='store_true', help='Exact pinned inventory; isolated local resources, no external fetches')
+    parser.add_argument('--benign-incomplete', action='store_true', help='Pinned, manually inspected local subset of T2843 incomplete originals; all other cases held')
     parser.add_argument('--selection', type=Path, help='JSON list of explicit local functional file names')
     parser.add_argument('--rust', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    if args.benign_incomplete and (args.complete_inventory or args.selection or args.execute_file):
+        parser.error('--benign-incomplete is exclusive with other selections')
     if args.output.resolve().is_relative_to(args.root.resolve()):
         parser.error('output must be outside original root')
     args.output.mkdir(parents=True, exist_ok=False)
@@ -235,10 +271,12 @@ def main():
     flags = subprocess.check_output(['pkg-config', '--cflags', '--libs', 'modsecurity'], text=True).split()
     command = ['g++', '-std=c++17', '-Wall', '-Wextra', '-Werror', str(Path(__file__).with_name('native.cpp')), *flags, '-o', str(args.output / 'native')]
     subprocess.run(command, check=True)
-    pcre_command = ['g++', '-std=c++17', str(execute.matcher.PCRE_HELPER), *subprocess.check_output(['pkg-config', '--cflags', '--libs', 'libpcre2-8'], text=True).split(), '-o', str(args.output / 'pcre-match')]
+    pcre_command = ['g++', '-std=c++17', '-DMODSECURITY_REG_PREDICATES', str(execute.matcher.PCRE_HELPER), *subprocess.check_output(['pkg-config', '--cflags', '--libs', 'libpcre2-8'], text=True).split(), '-o', str(args.output / 'pcre-match')]
     subprocess.run(pcre_command, check=True)
     execute.matcher._pcre_binary = (args.output / 'pcre-match').resolve()
     files, results = [], []
+    resources = full_inventory.verify_originals(args.root) if args.complete_inventory or args.benign_incomplete else None
+    full = full_inventory.IsolatedRunner(args.output, [args.rust.resolve(), (args.output / 'native').resolve()]) if args.complete_inventory or args.benign_incomplete else None
     selected, seen = set(args.execute_file), set()
     if args.selection:
         names = json.loads(args.selection.read_text())
@@ -248,7 +286,7 @@ def main():
     for path in sorted(args.root.rglob('*.json')):
         entry, records = adapt.stage(path, args.root)
         files.append(entry)
-        if entry['source'] in selected:
+        if args.complete_inventory or args.benign_incomplete or entry['source'] in selected:
             seen.add(entry['source'])
             destination = args.output / 'inputs' / entry['source']
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -256,12 +294,17 @@ def main():
         for failure in entry.get('case_failures', []):
             results.append(dict(case_id=f"{entry['source']}#{failure['ordinal']}", source=entry['source'], source_sha256=entry['sha256'], assertion='held', held_reasons=['staging_failure: '+failure['error']]))
         for record in records:
-            if entry['source'] in selected:
-                results.append(replay(record, args.rust.resolve(), (args.output / 'native').resolve()))
+            if args.complete_inventory or record['case_id'] in BENIGN_INCOMPLETE_CASES and args.benign_incomplete or entry['source'] in selected:
+                results.append(replay(record, args.rust.resolve(), (args.output / 'native').resolve(), full=full))
             else:
-                record.update(assertion='held', held_reasons=['not_selected_offline_scope'])
+                record.update(assertion='held', held_reasons=[
+                    full_inventory.eligibility(record['metadata'], record.get('request_http_version_token'))
+                    or ('not_selected_benign_followup' if args.benign_incomplete else 'not_selected_offline_scope')])
                 results.append(record)
-    sources = [Path(__file__), Path(__file__).with_name('native.cpp'), Path(execute.__file__), Path(adapt.__file__), Path(__file__).with_name('observations.py'), execute.SHARED / 'run_rust_batch.py', execute.SHARED / 'run_batch.py', execute.SHARED / 'rust-replay/src/main.rs', execute.matcher.PCRE_HELPER]
+    if full is not None:
+        (args.output/'isolation.json').write_text(json.dumps(dict(commands=full.commands, capabilities=full.capabilities, resources=resources, environment_files=full.environment_files), indent=2)+'\n')
+        full.close()
+    sources = [Path(full_inventory.__file__), Path(__file__), Path(__file__).with_name('native.cpp'), Path(execute.__file__), Path(adapt.__file__), Path(__file__).with_name('observations.py'), execute.SHARED / 'run_rust_batch.py', execute.SHARED / 'run_batch.py', execute.SHARED / 'rust-replay/src/main.rs', execute.matcher.PCRE_HELPER]
     for source in sources:
         dest = args.output / 'sources' / source.relative_to(repo)
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -272,7 +315,8 @@ def main():
     (args.output/'results.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=True)+'\n' for r in results))
     if selected-seen or not files or any(r.get('fault') for r in results) or any(s.get('fault') for r in executed for s in r['sides'].values()):
         return 2
-    return int(any(s['assertion']=='failed' for r in executed for s in r['sides'].values()))
+    return int(any(s['assertion'] != 'passed' for r in executed for s in r['sides'].values())
+               or any(r.get('comparison', {}).get('coverage') == 'incomplete_execution' for r in executed))
 
 if __name__ == '__main__':
     raise SystemExit(main())

@@ -135,3 +135,18 @@ v3.0.17's regression harness: record `not_asserted` with the actual concatenated
 intervention URLs and separately labeled supplemental exact comparison. Do not
 count that metadata as an original passed assertion. Actual phase URL comparison
 remains required. Legacy parser path restrictions remain unchanged by T2812.
+
+## T2843 pinned inventory mode
+
+For the exact Appendix A inventory, `--complete-inventory` enables isolated local
+resource/script/multipart/audit execution, validates archive-bound originals and
+denies network creation. It requires root/chroot and libseccomp; do not use it for
+arbitrary rules. It retains all 780 records and executes 776 actual pairs on fixed
+main `f0f4cdaf`, holding four forbidden remote-resource originals. Full observation
+mapping is still incomplete; **this is not suite completion or compatibility**.
+See [evidence/T2843/REPORT.md](evidence/T2843/REPORT.md) for reproduction, controls,
+per-case index, immutable raw evidence, failed assertions and outstanding limits.
+
+For the manually admitted incomplete-execution subset and typed error evidence,
+see [bounded follow-up](INCOMPLETE.md). Do not use complete inventory mode where
+current operator constraints exclude originals.

@@ -3,6 +3,8 @@ use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 // Related argument projection, variable and count suites share this process.
 #[path = "request_count/arguments.rs"]
 mod arguments;
+#[path = "request_count/capture_readback.rs"]
+mod capture_readback;
 #[path = "request_count/count_addition_prototype.rs"]
 mod count_addition_prototype;
 #[path = "request_count/host_selectors.rs"]
@@ -2183,3 +2185,5 @@ fn combined_args_single_pattern_count_retains_public_metadata() {
 
 #[path = "request_count/target_updates.rs"]
 mod target_updates;
+#[path = "request_count/tx_capture.rs"]
+mod tx_capture;

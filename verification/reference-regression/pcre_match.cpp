@@ -21,8 +21,16 @@ int main() {
         !decode(pattern_hex, pattern) || !decode(subject_hex, subject)) return 3;
     int error = 0;
     PCRE2_SIZE offset = 0;
+    // Official REG uses Utils::Regex, whose defaults differ from UT operators.
+#ifdef MODSECURITY_REG_PREDICATES
+    const uint32_t options = PCRE2_DOTALL | PCRE2_MULTILINE;
+    const PCRE2_SIZE length = PCRE2_ZERO_TERMINATED;
+#else
+    const uint32_t options = 0;
+    const PCRE2_SIZE length = pattern.size();
+#endif
     pcre2_code *code = pcre2_compile(reinterpret_cast<PCRE2_SPTR>(pattern.data()),
-        pattern.size(), 0, &error, &offset, nullptr);
+        length, options, &error, &offset, nullptr);
     if (!code) return 2;
     pcre2_match_data *data = pcre2_match_data_create_from_pattern(code, nullptr);
     int result = pcre2_match(code, reinterpret_cast<PCRE2_SPTR>(subject.data()),
