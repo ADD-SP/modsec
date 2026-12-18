@@ -5795,6 +5795,10 @@ pub struct RequestHeaderMatchCandidate {
 
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Read a transaction-local GEO field populated by successful lookup.
+    ///
+    /// Field names are ASCII-case-insensitive. A lookup miss retains earlier
+    /// fields in this transaction; a new transaction starts with none. Rule
+    /// pattern/count selection does not mutate these host-visible field bytes.
     pub fn geo_value(&self, name: &str) -> Option<&[u8]> {
         self.state
             .geo_values
