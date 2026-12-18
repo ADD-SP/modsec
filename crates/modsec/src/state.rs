@@ -792,7 +792,7 @@ impl TransactionState {
                 }
                 let member = std::str::from_utf8(member)
                     .map_err(|_| StateError::InvalidMacro("non-UTF-8 IP member".to_owned()))?;
-                let key = format!("{}:{}", ip_key.unwrap_or(""), member.to_ascii_lowercase());
+                let key = crate::collections::ip_storage_key(ip_key.unwrap_or(""), member);
                 // The caller supplies one original runtime-string token. Its
                 // collection value is data, not another expansion template.
                 // In particular, stored `%{...}` bytes must survive readback.
