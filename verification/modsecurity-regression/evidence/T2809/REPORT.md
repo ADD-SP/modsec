@@ -1,10 +1,13 @@
 # T2809: sequential host attachment and 311 original REG pairs
 
 Author measurements, not independent review or acceptance. Measured implementation
-revision: `b677081e37eb9f79ef260c55df365b8bb34bac01`; assigned base:
-`44ccd12406e7d321eedbd58e27714ca4a108b81d`. The later evidence commit changes
-only documentation, Gap records and the preservation audit, not measured Rust or
-adapter code. §2.2 remains unmet. No Gap is self-closed.
+revision: `0a1c81b1e6cbbc8f566abda5b7425314db16345e`; assigned base:
+`44ccd12406e7d321eedbd58e27714ca4a108b81d`. The later evidence-only update changes no measured Rust or adapter code.
+A prepublication boundary audit found that explicit `evaluate_logging` leaves its
+processed flag open: the first new-API guard therefore admitted attachment too
+late. A permanent failing regression was saved, then fixed by checking actual
+later-phase call counters as well as processed flags (`40fcddf1684ad707acf69047490502cd4be53be0`). The final
+checks and paired run below include that fix; before/after logs are retained. §2.2 remains unmet. No Gap is self-closed.
 
 ## Design / exact scope
 
@@ -100,7 +103,7 @@ receives author follow-up evidence but remains open pending independent retest.
 ## Reproduction / provenance
 
 ```sh
-git checkout b677081e37eb9f79ef260c55df365b8bb34bac01
+git checkout 0a1c81b1e6cbbc8f566abda5b7425314db16345e
 cargo build -p modsec-reference-regression-replay --locked
 python3 verification/modsecurity-regression/paired.py \
   /opt/modsecurity-3.0.17/test/test-cases/regression \
@@ -120,14 +123,14 @@ The original source archive SHA is
 Binaries are excluded from the evidence archives; client sources and build commands
 are included. Archive SHA-256:
 
-- `paired-evidence.tar.gz`: `5ae8c0b2564c1e4a137c6fa7758ae3b3b0543b51f386ba45eeb990d58252f82c`
-- `clean-build.tar.gz`: `1efc14809d8adbdd6e19282c576a3dcaff42786d791c71554e413f2c797b0a2d`
-- `minimized-evidence.tar.gz`: `aa6010e80ad64caa7556558e70563a8e240df4077c528a04605b838c16b22129`
+- `paired-evidence.tar.gz`: `ac940713b1166198d296194799d5459c06a7ef1a05bb70419a356d8028928fae`
+- `clean-build.tar.gz`: `fd9fc6a2e39e0ec79e8883351ceb75d4d495dc7daa58312ea7d33076ec3f9b35`
+- `minimized-evidence.tar.gz`: `e9defd8c771985c4f8090ca0227860d3fea3782728e99c21b2cdbda693699ad6`
 
 ## Checks, individually tracked
 
-Job `job-0000000000004848` at the measured revision archives all check logs. A
-separate clean=true container `e1b33067-3193-4d29-a583-c8bc43b84a42`, no preheat or
+Job `job-0000000000004857` at the measured revision archives all check logs. A
+separate clean=true container `0ae253ae-74dd-477e-8d16-c16d6d508481`, no preheat or
 shared sccache, imported the exact Git revision and passed the locked affected
 build. An initial oversized combined scratch check timed out; its unavailable
 check results are not relied on. The archived rerun resolved that evidence gap.

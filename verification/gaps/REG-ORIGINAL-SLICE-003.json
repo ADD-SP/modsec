@@ -1,6 +1,6 @@
 {
   "scope": "T2809 additional ordinary original REG execution, no self-closure",
-  "measured_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+  "measured_sha": "0a1c81b1e6cbbc8f566abda5b7425314db16345e",
   "entries": [
     {
       "id": "REG-UPDATE-ID-ARGS-NAMES-EXCLUSION-001",
@@ -1098,5 +1098,7 @@
       "rust_load_diagnostic": "line 2: unsupported variable",
       "raw_evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz:T2809/pairs/results.jsonl"
     }
-  ]
+  ],
+  "discovery_evidence_artifact": "8c740ff3-1d66-4dc9-9b64-f9eb79fbd90c",
+  "final_evidence_artifact": "65e7f8bd-c9ef-4867-b8b5-df3399bd39aa"
 }

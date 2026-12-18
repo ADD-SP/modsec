@@ -66,7 +66,7 @@ def main():
                 path = root / member.name.removeprefix('T2809/pairs/inputs/')
                 assert path.read_bytes() == archive.extractfile(member).read()
         results_sha = hashlib.sha256(archive.extractfile('T2809/pairs/results.jsonl').read()).hexdigest()
-    print(json.dumps(dict(measured_sha='b677081e37eb9f79ef260c55df365b8bb34bac01', inventory=780,
+    print(json.dumps(dict(measured_sha='0a1c81b1e6cbbc8f566abda5b7425314db16345e', inventory=780,
         identity_input_expectation_fields_verified=FIELDS, installed_sources_match_pristine_archive=True,
         pristine_files=198, previous_pairs=len(a), current_pairs=len(b), previous_pairs_lost=[],
         additional_original_ids=sorted(b-a), prior_host_incomplete_ids_now_five_phases=old_host,

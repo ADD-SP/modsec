@@ -1,5 +1,5 @@
 {
-  "measured_sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+  "measured_sha": "0a1c81b1e6cbbc8f566abda5b7425314db16345e",
   "inventory": 780,
   "identity_input_expectation_fields_verified": [
     "case_id",
@@ -98,7 +98,7 @@
     "variable-REQUEST_URI_RAW.json#2",
     "variable-REQUEST_URI_RAW.json#3"
   ],
-  "results_sha256": "c464b0e93d55a46d255b61befd3774b29f45c2ece4a8afa26ef88326a99bef2b",
+  "results_sha256": "f649068ef2cc7e734b4c4b9025366709778da265776efce499eb96f8a9387b31",
   "selected_source_bytes_verified": true,
   "controls": "one positive and three deliberate corruption controls passed"
 }

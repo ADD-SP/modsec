@@ -1,9 +1,11 @@
 # T2809：顺序宿主附加与 311 个原始 REG 双端执行
 
 这是参与实现者的实测，不是独立审查或验收。实测实现版本为
-`b677081e37eb9f79ef260c55df365b8bb34bac01`，指派基线为
-`44ccd12406e7d321eedbd58e27714ca4a108b81d`。后续证据提交仅增加文档、Gap 和保全
-核对程序，不改变实测 Rust 或适配器代码。§2.2 仍未满足；没有自行关闭 Gap。
+`0a1c81b1e6cbbc8f566abda5b7425314db16345e`，指派基线为
+`44ccd12406e7d321eedbd58e27714ca4a108b81d`。后续证据更新不改变实测 Rust 或适配器代码。发布前边界核对发现显式
+`evaluate_logging` 保留未完成标记，使最初的新接口允许过晚附加。已保存永久失败回归，
+通过同时检查后续阶段调用计数与完成标记修复（`40fcddf1684ad707acf69047490502cd4be53be0`）；以下最终检查和双端运行
+包含此修复，并保留修复前后日志。§2.2 仍未满足；没有自行关闭 Gap。
 
 ## 设计与精确范围
 
@@ -76,7 +78,7 @@ RegObservations/T2812 独立负责断言通道和有效消息分类；其并行�
 ## 复现与来源
 
 ```sh
-git checkout b677081e37eb9f79ef260c55df365b8bb34bac01
+git checkout 0a1c81b1e6cbbc8f566abda5b7425314db16345e
 cargo build -p modsec-reference-regression-replay --locked
 python3 verification/modsecurity-regression/paired.py \
   /opt/modsecurity-3.0.17/test/test-cases/regression \
@@ -93,14 +95,14 @@ python3 verification/modsecurity-regression/paired.py \
 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`。
 证据不含二进制，但含客户端源码和构建命令。归档 SHA-256：
 
-- `paired-evidence.tar.gz`：`5ae8c0b2564c1e4a137c6fa7758ae3b3b0543b51f386ba45eeb990d58252f82c`
-- `clean-build.tar.gz`：`1efc14809d8adbdd6e19282c576a3dcaff42786d791c71554e413f2c797b0a2d`
-- `minimized-evidence.tar.gz`：`aa6010e80ad64caa7556558e70563a8e240df4077c528a04605b838c16b22129`
+- `paired-evidence.tar.gz`：`ac940713b1166198d296194799d5459c06a7ef1a05bb70419a356d8028928fae`
+- `clean-build.tar.gz`：`fd9fc6a2e39e0ec79e8883351ceb75d4d495dc7daa58312ea7d33076ec3f9b35`
+- `minimized-evidence.tar.gz`：`e9defd8c771985c4f8090ca0227860d3fea3782728e99c21b2cdbda693699ad6`
 
 ## 分别跟踪的检查
 
-`job-0000000000004848` 在实测版本归档检查日志。独立 clean=true 容器
-`e1b33067-3193-4d29-a583-c8bc43b84a42` 无预热或共享 sccache，导入精确 Git 版本，
+`job-0000000000004857` 在实测版本归档检查日志。独立 clean=true 容器
+`0ae253ae-74dd-477e-8d16-c16d6d508481` 无预热或共享 sccache，导入精确 Git 版本，
 锁定受影响构建通过。首次过大的合并临时检查命令超时，不依赖其不可取得的结果；
 归档重跑补齐证据。保留继承 Cargo 设置与工作区缓存。
 

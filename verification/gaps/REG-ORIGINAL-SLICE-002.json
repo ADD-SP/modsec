@@ -224,8 +224,15 @@
           "task": "T-2809",
           "sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
           "implementation_sha": "f5a987eb138edd0453766147a4357b984d72d61b",
-          "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+          "evidence": "artifact:8c740ff3-1d66-4dc9-9b64-f9eb79fbd90c",
           "result": "All ten original IDs now complete five Rust phases using the distinct safe attach_request_body API. Legacy set_request_body contract unchanged. Not closed; independent review and retest pending."
+        },
+        {
+          "task": "T-2809",
+          "sha": "0a1c81b1e6cbbc8f566abda5b7425314db16345e",
+          "implementation_sha": "40fcddf1684ad707acf69047490502cd4be53be0",
+          "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+          "result": "Final host continuation evidence includes explicit-logging boundary regression fix. All ten original IDs complete five Rust phases, no stage execution errors. Independent review/retest pending; remains open."
         }
       ]
     }
