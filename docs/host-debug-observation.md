@@ -79,3 +79,19 @@ remain omitted. Native repeated-evaluation and cross-channel callback/debug
 ordering are not promised. Configured exclusions combined with runtime
 skip/marker controls are outside this measured scope. Paired garden-only raw
 outputs, commands and limits are in `verification/ordinary-rule-processing/`.
+
+## Bounded ordinary operator entry
+
+Level 4 also includes `operator_execution_started` at actual ordinary condition
+entry, after runtime skips/removals and before resolution and evaluation.
+An empty selection still enters the condition; this event does not mean that a
+value predicate ran. One entry is emitted per condition, not per candidate.
+Supported targets are a single REQUEST_METHOD or REQUEST_URI, an elementary
+literal TX target without added targets, or a single whole-TX projection, on
+non-chain, non-multiMatch pass/SetVar rules. Other operator-entry diagnostics
+remain omitted. The record carries phase/rule, operator kind, static target
+family, selection kind, configured operand byte length, literal/dynamic kind,
+and negation. No input, TX key/value, configured operand text, or expanded
+operand is retained. Errors after entry have no fabricated completion record.
+These events precede existing outcome records and actual log delivery; neither
+outcomes nor host effects change. See `verification/operator-dispatch/`.

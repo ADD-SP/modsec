@@ -176,6 +176,7 @@ fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) ->
     }
 }
 pub mod clock;
+pub mod concurrent_audit;
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
@@ -781,7 +782,7 @@ pub enum DebugObservationLevel {
     /// No host debug callbacks (the default).
     #[default]
     Off,
-    /// Supported ordinary phase, rule-outcome, and retention diagnostics (level 4).
+    /// Supported ordinary phase, operator-entry, rule-outcome, and retention diagnostics (level 4).
     Execution,
     /// Execution diagnostics plus the disabled-audit-engine notice (level 5).
     Audit,
@@ -797,6 +798,9 @@ pub enum DebugObservationLevel {
 /// Ordinary configured-removal and evaluation records are delivered during evaluation,
 /// in rule order relative to actual log delivery, not replayed after the phase.
 /// Retention summaries remain phase-end diagnostics, not additional log deliveries.
+/// Bounded ordinary operator-entry records include operator/target categories,
+/// configured operand length/kind and negation, never operand text or input values.
+/// Entry precedes resolution, including empty selection; it is not a per-value call trace.
 #[derive(Debug, Clone, Copy)]
 pub struct DebugObservation<'a> {
     /// Opaque process-local transaction correlation token.
@@ -4553,9 +4557,21 @@ impl Engine {
                 physical_ending.as_deref()
             };
             if let Ok(action) = statement::parse_action(text) {
+                // SecAction uses the same native action scanner as SecRule:
+                // a bare numeric metadata value is a free-text operand and,
+                // absent an apostrophe boundary, consumes all following
+                // action-looking bytes in the physical source. Keep the
+                // action-list lowering aligned with the conditional-rule
+                // path below rather than parsing that suffix as actions.
+                let mut action_text = action.actions.trim_matches('"').to_owned();
+                if let Some(end) = action_list::terminal_numeric_end(&action_text)
+                    && !action_text[end..].contains('\'')
+                {
+                    action_text.truncate(end);
+                }
                 let recovered = resource_ending.and_then(|ending| {
                     action_list::recover_terminal_resource(
-                        action.actions.trim_matches('"'),
+                        &action_text,
                         &format!(
                             "{}{ending}",
                             &text[text.trim_end_matches([' ', '\t']).len()..]
@@ -4564,8 +4580,7 @@ impl Engine {
                 });
                 let resource_tail = recovered.is_some();
                 statements.push(compile::Statement::Action {
-                    actions: recovered
-                        .unwrap_or_else(|| action.actions.trim_matches('"').to_owned()),
+                    actions: recovered.unwrap_or(action_text),
                     line,
                 });
                 if resource_tail {
@@ -8029,6 +8044,37 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::RequestBodyRejected { status: 403 });
         }
         if !decision.inspection_enabled() {
+            // Native multipart finalization still publishes FILES for later
+            // phases when request-body rule inspection is disabled. Keep the
+            // original borrowed body; the disabled inspected view is empty.
+            if !self.body_processed
+                && self.request_body_processor == "MULTIPART"
+                && let Some(body) = self.request.request_body()
+            {
+                let content_type = self
+                    .request
+                    .headers()
+                    .iter()
+                    .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                    .map(|header| header.value)
+                    .unwrap_or_default();
+                match multipart::parse_with_headers(body, content_type) {
+                    Ok((_, _, _, _, _, metadata)) => {
+                        self.request_body_file_metadata = Some(metadata);
+                        self.state.set_request_body_processor_error(false);
+                    }
+                    Err(error) => {
+                        // No phase-2 rules run, but parser failure remains
+                        // observable to the host and subsequent phases.
+                        self.request_body_error = true;
+                        let message = format!("multipart: {error:?}");
+                        self.request_body_processor_error_message = Some(message.clone());
+                        self.request_body_error_message = Some(message);
+                        self.state.set_request_body_error(true);
+                        self.state.set_request_body_processor_error(true);
+                    }
+                }
+            }
             self.body_processed = true;
             return Ok(Outcome::Continue);
         }
@@ -10979,6 +11025,84 @@ mod empty_literal_message_tests {
             let source =
                 format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{message}\"");
             assert!(Engine.load(&source).is_ok(), "{source}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod secaction_numeric_framing_tests {
+    use super::{Engine, Request};
+
+    #[test]
+    fn bare_numeric_operand_owns_action_looking_suffix_in_secaction() {
+        let rules = Engine
+            .load("SecRuleEngine On\nSecAction \"id:265101,phase:1,pass,msg:'apple',accuracy:'7',maturity:3,nolog\"\n")
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("apple"));
+        assert_eq!(tx.messages()[0].accuracy, Some(7));
+        assert_eq!(tx.messages()[0].maturity, Some(3));
+    }
+
+    #[test]
+    fn invalid_bare_numeric_operand_reports_secaction_load_error() {
+        // An unrelated unsupported action before the numeric operand remains
+        // an error. This is a general rejection control, not a discriminator
+        // for the numeric framing change.
+        let error = Engine
+            .load("SecRuleEngine On\nSecAction \"id:265102,phase:1,pass,not-an-action,accuracy:7,nolog\"\n")
+            .unwrap_err();
+        assert_eq!(error.kind(), super::LoadErrorKind::Unsupported);
+        assert_eq!(error.line(), 2);
+        assert!(error.to_string().contains("not-an-action"));
+        assert!(error.action_list_cause().is_none());
+    }
+
+    #[test]
+    fn numeric_framing_reports_operand_error_not_swallowed_suffix_syntax() {
+        for (field, value) in [("accuracy", "2147483648"), ("maturity", "-2147483649")] {
+            let action = format!("SecAction \"id:265105,phase:1,pass,{field}:{value},id:\"");
+            // Prove initial statement recognition succeeds and the modified
+            // branch has a boundary. The incomplete id belongs to the native
+            // numeric operand, not to the lowered action list.
+            let parsed = super::statement::parse_action(&action).unwrap();
+            let actions = parsed.actions.trim_matches('"');
+            let end = super::action_list::terminal_numeric_end(actions).unwrap();
+            assert!(!actions[end..].contains('\''));
+            assert!(super::action_list::parse(actions).is_err());
+            assert!(super::action_list::parse(&actions[..end]).is_ok());
+
+            let error = Engine
+                .load(&format!("SecRuleEngine On\n{action}\n"))
+                .unwrap_err();
+            assert_eq!(error.kind(), super::LoadErrorKind::Syntax);
+            assert_eq!(error.line(), 2);
+            assert!(error.action_list_cause().is_none());
+            assert!(error.rule_id_cause().is_none());
+            assert_eq!(error.to_string(), format!("line 2: invalid {field}"));
+        }
+    }
+
+    #[test]
+    fn numeric_framing_consumes_invalid_id_suffix_but_retains_numeric_boundary() {
+        for (field, value) in [("accuracy", "2147483647"), ("maturity", "-2147483648")] {
+            let source = format!(
+                "SecRuleEngine On\nSecAction \"id:265106,phase:1,pass,msg:'pear',{field}:{value},id:pear\"\n"
+            );
+            let rules = Engine.load(&source).unwrap();
+            let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages().len(), 1);
+            let message = &tx.messages()[0];
+            assert_eq!(message.rule_id, 265106);
+            assert_eq!(message.message.as_deref(), Some("pear"));
+            if field == "accuracy" {
+                assert_eq!(message.accuracy, Some(i32::MAX));
+            } else {
+                assert_eq!(message.maturity, Some(i32::MIN));
+            }
         }
     }
 }

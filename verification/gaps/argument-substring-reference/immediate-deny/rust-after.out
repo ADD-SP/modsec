@@ -1,0 +1,25 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 2.39s
+     Running tests/message_logging.rs (target/debug/build/modsec/a0a5ca2c5bacb43e/out/message_logging-a0a5ca2c5bacb43e)
+
+running 3 tests
+CASE=deny-mixed REF=Some("o4,5v18,9") OUTCOME=Deny { status: 409, rule_id: 266601 } MESSAGES=1 WARNINGS=0
+CASE=deny-mixed REF=Some("o4,5v18,9") OUTCOME=Deny { status: 409, rule_id: 266601 } MESSAGES=1 WARNINGS=0
+CASE=pass-mixed REF=Some("o4,5v18,9") OUTCOME=Continue MESSAGES=1 WARNINGS=1
+CASE=pass-mixed REF=Some("o4,5v18,9") OUTCOME=Continue MESSAGES=1 WARNINGS=1
+CASE=deny-multiple REF=Some("o4,5v30,9o0,5v18,5") OUTCOME=Deny { status: 409, rule_id: 266601 } MESSAGES=1 WARNINGS=0
+CASE=deny-multiple REF=Some("o4,5v30,9o0,5v18,5") OUTCOME=Deny { status: 409, rule_id: 266601 } MESSAGES=1 WARNINGS=0
+CASE=deny-miss REF=None OUTCOME=Continue MESSAGES=0 WARNINGS=0
+CASE=deny-miss REF=None OUTCOME=Continue MESSAGES=0 WARNINGS=0
+CASE=deny-empty REF=None OUTCOME=Continue MESSAGES=0 WARNINGS=0
+CASE=deny-empty REF=None OUTCOME=Continue MESSAGES=0 WARNINGS=0
+CASE=deny-missing REF=None OUTCOME=Continue MESSAGES=0 WARNINGS=0
+CASE=deny-missing REF=None OUTCOME=Continue MESSAGES=0 WARNINGS=0
+test immediate_deny_reason::immediate_deny_keeps_query_reason_without_warning_delivery ... ok
+test immediate_deny_reason::immediate_deny_preserves_prior_occurrences_and_stops_following_rules ... ok
+test immediate_deny_reason::immediate_deny_does_not_invent_unsupported_or_failed_query_origins ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 253 filtered out; finished in 0.01s
+

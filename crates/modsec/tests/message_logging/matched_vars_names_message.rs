@@ -186,3 +186,77 @@ SecAction \"id:93532,phase:1,pass,log,msg:'copy=%{{TX.copy}};scalar=%{{TX.scalar
         }
     }
 }
+
+#[test]
+fn original_query_pattern_metadata_keeps_physical_key_after_message_target_addition() {
+    // Public native v3.0.17 observations: verification/evidence/T2657-original-pattern/after/.
+    // The decoded physical key supplies metadata; appended selectors still
+    // supply singular/action context when both original and added targets match.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:81240,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=none\"\n",
+        "SecRule ARGS_GET:/^box_/ \"@streq GUAVA\" \"id:81241,phase:1,pass,log,msg:'box-label',logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VAR_NAME}|%{MATCHED_VARS}|%{MATCHED_VAR}',setvar:TX.name=%{MATCHED_VAR_NAME},setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR}\"\n",
+        "SecRule TX:saved \"@rx .+\" \"id:81242,phase:2,pass,log,msg:'later-box',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'\"\n",
+        "SecRuleUpdateTargetByMsg 'box-label' \"ARGS_GET:reserve\"\n",
+    )).unwrap();
+    for (uri, names, later) in [
+        (
+            b"/box?box_%37=GUAVA".as_slice(),
+            Some("ARGS_GET:box_7|ARGS_GET:box_7|GUAVA|GUAVA"),
+            "1|GUAVA|ARGS_GET:box_7",
+        ),
+        (
+            b"/box?box_7=FIG&box_8=GUAVA",
+            Some("ARGS_GET:box_8|ARGS_GET:box_8|GUAVA|GUAVA"),
+            "1|GUAVA|ARGS_GET:box_8",
+        ),
+        (
+            b"/box?reserve=GUAVA",
+            Some("ARGS_GET:reserve|ARGS_GET:reserve|GUAVA|GUAVA"),
+            "1|GUAVA|ARGS_GET:reserve",
+        ),
+        (
+            b"/box?box_7=GUAVA&reserve=GUAVA",
+            Some("ARGS_GET:box_7|ARGS_GET:reserve|GUAVA|GUAVA"),
+            "2|GUAVA|ARGS_GET:reserve",
+        ),
+        (
+            b"/box?reserve=GUAVA&box_7=GUAVA",
+            Some("ARGS_GET:box_7|ARGS_GET:reserve|GUAVA|GUAVA"),
+            "2|GUAVA|ARGS_GET:reserve",
+        ),
+        (b"/box?box_7=FIG&reserve=FIG", None, "0|empty|none"),
+        (b"/box", None, "0|empty|none"),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), usize::from(names.is_some()), "{uri:?}");
+        if let Some(names) = names {
+            assert_eq!(tx.messages()[0].rule_id, 81241);
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("box-label"));
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some(names), "{uri:?}");
+        }
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let witness = tx.messages();
+        let witness = witness.last().unwrap();
+        assert_eq!(witness.rule_id, 81242);
+        assert_eq!(witness.message.as_deref(), Some("later-box"));
+        assert_eq!(witness.logdata.as_deref(), Some(later), "{uri:?}");
+    }
+}
+
+#[test]
+fn original_query_pattern_rejects_empty_message_target_update() {
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:/^box_/ \"@streq GUAVA\" \"id:81243,phase:1,pass,log,msg:'box-label'\"\n",
+            "SecRuleUpdateTargetByMsg 'box-label' \"\"\n",
+        ))
+        .unwrap_err();
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
+    assert!(
+        error.to_string().contains("invalid target update list"),
+        "{error}"
+    );
+}

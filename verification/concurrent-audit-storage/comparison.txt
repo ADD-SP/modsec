@@ -1,0 +1,3 @@
+PASS: apple/pear A/Z records, distinct identity, date/minute/second-ID hierarchy, associated paths/lengths/MD5
+Normalized only generated boundaries and timestamp labels; retained identities, endpoints, section order and exact remaining bytes.
+LIMIT: native HTTP index and absolute paths differ intentionally from host TSV/relative paths; no full Concurrent parity claimed.

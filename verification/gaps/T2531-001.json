@@ -1,10 +1,10 @@
 {
   "id": "T2531-001",
   "category": "semantic difference",
-  "status": "open",
+  "status": "open; partial implementation in T-2651, independent verification pending",
   "task": "T-2531",
   "discovered_sha": "901da338e7d8ace8532e1ffa60626dd44b8ca4f6",
-  "root_cause": "SecAction lowering does not apply the conditional-rule physical-source framing for bare numeric operands.",
+  "root_cause": "SecAction lowering did not truncate the action-looking suffix owned by a terminal bare numeric metadata operand, unlike conditional-rule lowering.",
   "minimal": "SecRuleEngine On\nSecAction \"id:252101,phase:1,pass,msg:'apple',accuracy:'7',maturity:3,nolog\"\n",
   "expected": "Native retains apple message with accuracy 7/maturity 3: nolog is consumed numeric operand text.",
   "actual": "Rust applies suffix nolog and emits no message. Other controls apply suffix msg:peach instead of retaining apple, or admit bare-maturity/quoted-accuracy source rejected by native.",
@@ -56,7 +56,7 @@
     "mixed-190",
     "mixed-191"
   ],
-  "evidence": "../mixed-numeric-projection/REPORT.md; raw matrix archive referenced there",
+  "evidence": "../mixed-numeric-projection/REPORT.md; raw matrix archive referenced there; ../secaction-numeric-framing/REPORT.md (paired changed-path typed errors and boundary admission, independent verification pending)",
   "reproduce": "bash verification/mixed-numeric-projection/reproduce.sh /tmp/t2531; python3 verification/mixed-numeric-projection/summarize.py /tmp/t2531",
   "limits": "46 existing SecAction source-framing differences retained after projection repair. No conditional-rule difference remains in this 334-case matrix. Do not infer general scanner compatibility.",
   "related": [

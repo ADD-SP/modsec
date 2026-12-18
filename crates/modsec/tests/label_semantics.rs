@@ -68,3 +68,6 @@ mod tx_bare_query_exclusion;
 mod tx_positive_union;
 #[path = "labels/tx_union_capture.rs"]
 mod tx_union_capture;
+
+#[path = "labels/constant_operators.rs"]
+mod constant_operators;

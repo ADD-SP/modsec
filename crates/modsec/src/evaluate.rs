@@ -181,7 +181,8 @@ fn is_ordinary_tx_setvar(expression: &[u8]) -> bool {
 
 fn literal_tx_assignment(expression: &[u8]) -> Option<(&[u8], &[u8])> {
     let tail = ordinary_tx_tail(expression)?;
-    let separator = tail.iter().position(|byte| *byte == b'=')?;
+    let text = std::str::from_utf8(tail).ok()?;
+    let separator = crate::action_list::assignment_separator(text).ok()??;
     let (name, value) = (&tail[..separator], &tail[separator + 1..]);
     (!name.is_empty()
         && name
@@ -226,7 +227,7 @@ fn match_regex_operand(
         return match_regex_operator(operator, compiled, subject);
     }
     let pattern = String::from_utf8_lossy(expanded);
-    let regex = crate::regex::Regex::new(&pattern)?;
+    let regex = compiled.with_pattern(&pattern)?;
     match_regex_operator(operator, &regex, subject)
 }
 
@@ -427,6 +428,20 @@ fn argument_substring_reason(
     })
 }
 
+// Match provenance belongs to the successful evaluation, not to its action's
+// continuation policy. Both immediate denial and ordinary delivery retain the
+// same authentic candidate snapshots; neither re-evaluates the operator.
+fn retained_match_reason(
+    rule: &Rule,
+    method: &[u8],
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+    argument_hits: &[(usize, crate::ArgumentSubstringMatch)],
+) -> Option<crate::MatchReason> {
+    argument_substring_reason(argument_hits, matched_values.len())
+        .or_else(|| method_streq_reason(rule, method))
+        .or_else(|| header_streq_reason(rule, matched_values))
+}
+
 /// Diagnostic-only metadata; removed rules never enter the executable ruleset.
 #[derive(Debug, Clone)]
 pub(super) struct RemovedRuleDebug {
@@ -490,6 +505,77 @@ impl<'a> RuleDebugTrace<'a> {
                 self.phase
             ),
         );
+    }
+
+    fn operator_started(&mut self, rule: &Rule) {
+        // Only ordinary scalar request and elementary TX selectors are covered.
+        // Emit at condition entry, including empty selection, not once per value.
+        // Never copy a request value, collection key, or expanded operand here.
+        if !ordinary_debug_rule(rule) {
+            return;
+        }
+        let (operator, parameter, negated, target, selection) = match &rule.condition {
+            RuleCondition::RequestVariables {
+                selectors,
+                operator,
+                parameter,
+                negated,
+                ..
+            } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD") => {
+                (operator, parameter, negated, "REQUEST_METHOD", "scalar")
+            }
+            RuleCondition::RequestVariables {
+                selectors,
+                operator,
+                parameter,
+                negated,
+                ..
+            } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_URI") => {
+                (operator, parameter, negated, "REQUEST_URI", "scalar")
+            }
+            RuleCondition::TxValue {
+                operator,
+                parameter,
+                negated,
+                updated_targets,
+                ..
+            } if updated_targets.is_empty() => (operator, parameter, negated, "TX", "literal"),
+            RuleCondition::TxSelected {
+                operator,
+                parameter,
+                negated,
+                regex: None,
+                targets,
+                ..
+            } if matches!(targets.as_slice(), [crate::TxProjection::Whole]) => {
+                (operator, parameter, negated, "TX", "whole")
+            }
+            _ => return,
+        };
+        let kind = match operator {
+            MethodOperator::String(op) => format!("string:{op:?}"),
+            MethodOperator::Numeric(op) => format!("numeric:{op:?}"),
+            MethodOperator::Regex { .. } => "regex".to_owned(),
+            MethodOperator::Custom(_) => "custom".to_owned(),
+            MethodOperator::UnconditionalMatch => "unconditional".to_owned(),
+            MethodOperator::NoMatch => "no_match".to_owned(),
+            MethodOperator::Phrase(_) => "phrase".to_owned(),
+            MethodOperator::ValidateByteRange(_) => "byte_range".to_owned(),
+            MethodOperator::ValidateUrlEncoding => "url_encoding".to_owned(),
+            MethodOperator::ValidateUtf8Encoding => "utf8_encoding".to_owned(),
+            MethodOperator::IpMatch(_) => "ip_match".to_owned(),
+            MethodOperator::DetectSqli => "sqli".to_owned(),
+            MethodOperator::DetectXss => "xss".to_owned(),
+        };
+        let operand = if parameter.contains("%{") {
+            "dynamic"
+        } else {
+            "literal"
+        };
+        self.emit(4, &format!(
+            "operator_execution_started:phase:{}:rule:{}:operator:{kind}:target:{target}:selection:{selection}:operand:{operand}:configured_bytes:{}:negated:{negated}",
+            self.phase, rule.id, parameter.len()
+        ));
     }
 
     fn unconditional_started(&mut self, id: u64) {
@@ -852,6 +938,9 @@ pub(super) fn request_headers(
         }) {
             continue;
         }
+        if let Some(trace) = rule_outcomes.as_deref_mut() {
+            trace.operator_started(rule);
+        }
         let mut captures = None;
         let header_projection = ordinary_header(rule);
         let is_chain = matches!(rule.condition, RuleCondition::All(_));
@@ -1187,7 +1276,7 @@ pub(super) fn request_headers(
                                     MethodOperator::Custom(op) => op
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -1296,7 +1385,7 @@ pub(super) fn request_headers(
                                     )?;
                                     let candidate = transformed.as_ref();
                                     let matched = match operator {
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -1386,7 +1475,7 @@ pub(super) fn request_headers(
                                     MethodOperator::Custom(op) => op
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -1986,7 +2075,7 @@ pub(super) fn request_headers(
                                         MethodOperator::Custom(op) => op
                                             .try_evaluate(candidate, operator_parameter)
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
-                                        MethodOperator::UnconditionalMatch => true,
+                                        MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
@@ -2167,7 +2256,22 @@ pub(super) fn request_headers(
                                             }
                                             Some(key)
                                                 if standalone_query_value_pattern
-                                                    || standalone_form_value_pattern =>
+                                                    || standalone_form_value_pattern
+                                                    // An original query pattern keeps its physical
+                                                    // key even when target updates append selectors.
+                                                    // Project metadata only; do not change candidate
+                                                    // selection, scheduling, counts or captures.
+                                                    || (phase == 1
+                                                        && !is_chain
+                                                        && !multi_match
+                                                        && !*negated
+                                                        && !updated_target_indices.is_empty()
+                                                        && !updated_target_indices.contains(&selector_index)
+                                                        && selector.split_once(':').is_some_and(|(family, key)|
+                                                            family.eq_ignore_ascii_case("ARGS_GET")
+                                                                && key.len() >= 2
+                                                                && key.starts_with('/')
+                                                                && key.ends_with('/'))) =>
                                             {
                                                 let family = selector
                                                     .split_once(':')
@@ -2782,7 +2886,7 @@ pub(super) fn request_headers(
                                         .map_err(
                                         crate::extension::OperatorFailure::into_transaction_error,
                                     )?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                                     MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
@@ -3011,7 +3115,9 @@ pub(super) fn request_headers(
                                     MethodOperator::Custom(op) => op
                                         .evaluate(subject, &rhs)
                                         .map_err(crate::TransactionError::Operator)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::UnconditionalMatch => {
+                                        crate::operators::unconditional_match()
+                                    }
                                     MethodOperator::NoMatch => crate::operators::no_match(),
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
@@ -3409,7 +3515,9 @@ pub(super) fn request_headers(
                                         crate::extension::OperatorFailure::into_transaction_error,
                                     )?
                                 }
-                                MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::UnconditionalMatch => {
+                                    crate::operators::unconditional_match()
+                                }
                                 MethodOperator::Numeric(operator) => {
                                     operator.evaluate(transformed, &rhs)
                                 }
@@ -3504,7 +3612,9 @@ pub(super) fn request_headers(
                                 MethodOperator::Custom(op) => op
                                     .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
-                                MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::UnconditionalMatch => {
+                                    crate::operators::unconditional_match()
+                                }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
@@ -3579,7 +3689,9 @@ pub(super) fn request_headers(
                                 MethodOperator::Custom(op) => op
                                     .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
-                                MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::UnconditionalMatch => {
+                                    crate::operators::unconditional_match()
+                                }
                                 MethodOperator::NoMatch => crate::operators::no_match(),
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
@@ -4877,7 +4989,9 @@ pub(super) fn request_headers(
                                 .get(..10)
                                 .filter(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
                                 .map(|_| &expression[10..])
-                                && let Some(separator) = rest.iter().position(|b| *b == b'=')
+                                && let Ok(text) = std::str::from_utf8(rest)
+                                && let Ok(Some(separator)) =
+                                    crate::action_list::assignment_separator(text)
                             {
                                 let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
                                 if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
@@ -4894,7 +5008,7 @@ pub(super) fn request_headers(
                                         global_binding,
                                         global_collection_key.as_deref().unwrap_or(""),
                                     )?;
-                                    state.set_bytes(name, value)?;
+                                    state.set_resolved_rule_bytes(name, value)?;
                                     continue;
                                 }
                             }
@@ -4926,20 +5040,7 @@ pub(super) fn request_headers(
                             // Observe only literal ordinary TX assignments (no macros,
                             // arithmetic, regex candidates, chains, or other collections).
                             let observed_tx = if tx_regex_matches.is_empty() && !is_chain {
-                                expression
-                                    .get(..7)
-                                    .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
-                                    .map(|_| &expression[7..])
-                                    .filter(|tail| {
-                                        tail.get(..3)
-                                            .is_some_and(|p| p.eq_ignore_ascii_case(b"TX."))
-                                    })
-                                    .and_then(|tail| {
-                                        tail.iter()
-                                            .position(|b| *b == b'=')
-                                            .map(|sep| (&tail[..sep], &tail[sep + 1..]))
-                                    })
-                                    .filter(|(_, value)| !value.windows(2).any(|w| w == b"%{"))
+                                literal_tx_assignment(expression)
                             } else {
                                 None
                             };
@@ -5745,8 +5846,12 @@ pub(super) fn request_headers(
                                     ));
                                 }
                                 if let Some(message) = message_record.take() {
-                                    message_match_reasons
-                                        .push(method_streq_reason(rule, request.method()));
+                                    message_match_reasons.push(retained_match_reason(
+                                        rule,
+                                        request.method(),
+                                        matched_values,
+                                        &argument_substring_matches,
+                                    ));
                                     messages.push(message);
                                     message_logdata_bytes.push(None);
                                     message_text_bytes.push(None);
@@ -6130,12 +6235,12 @@ pub(super) fn request_headers(
                                     }),
                                     tags: retained_tags_bytes.as_deref(),
                                 };
-                                let reason = argument_substring_reason(
+                                let reason = retained_match_reason(
+                                    rule,
+                                    request.method(),
+                                    matched_values,
                                     &argument_substring_matches,
-                                    matched_values.len(),
-                                )
-                                .or_else(|| method_streq_reason(rule, request.method()))
-                                .or_else(|| header_streq_reason(rule, matched_values));
+                                );
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                         observer.on_log_delivery_with_match_reason(
@@ -6147,14 +6252,12 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
-                        message_match_reasons.push(
-                            argument_substring_reason(
-                                &argument_substring_matches,
-                                matched_values.len(),
-                            )
-                            .or_else(|| method_streq_reason(rule, request.method()))
-                            .or_else(|| header_streq_reason(rule, matched_values)),
-                        );
+                        message_match_reasons.push(retained_match_reason(
+                            rule,
+                            request.method(),
+                            matched_values,
+                            &argument_substring_matches,
+                        ));
                         messages.push(message.clone());
                         message_logdata_bytes.push(retained_logdata_bytes.clone());
                         message_text_bytes.push(retained_message_bytes.clone());
@@ -6337,7 +6440,8 @@ fn apply_assignment(
         .get(..10)
         .is_some_and(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
         && !providers.is_empty()
-        && let Some(separator) = expression.iter().position(|b| *b == b'=')
+        && let Ok(text) = std::str::from_utf8(expression)
+        && let Ok(Some(separator)) = crate::action_list::assignment_separator(text)
     {
         let rhs = &expression[separator + 1..];
         if let Some(selector) = rhs.strip_prefix(b"%{").and_then(|s| s.strip_suffix(b"}"))

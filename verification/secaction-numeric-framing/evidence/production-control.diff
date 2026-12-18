@@ -1,0 +1,22 @@
+--- /tmp/t2651-confirmed/without/crates/modsec/src/lib.rs	2026-12-18 01:44:06.656787357 +0000
++++ /tmp/t2651-confirmed/with/crates/modsec/src/lib.rs	2026-12-18 01:43:56.222810742 +0000
+@@ -4553,7 +4553,18 @@
+                 physical_ending.as_deref()
+             };
+             if let Ok(action) = statement::parse_action(text) {
+-                let action_text = action.actions.trim_matches('"').to_owned();
++                // SecAction uses the same native action scanner as SecRule:
++                // a bare numeric metadata value is a free-text operand and,
++                // absent an apostrophe boundary, consumes all following
++                // action-looking bytes in the physical source. Keep the
++                // action-list lowering aligned with the conditional-rule
++                // path below rather than parsing that suffix as actions.
++                let mut action_text = action.actions.trim_matches('"').to_owned();
++                if let Some(end) = action_list::terminal_numeric_end(&action_text)
++                    && !action_text[end..].contains('\'')
++                {
++                    action_text.truncate(end);
++                }
+                 let recovered = resource_ending.and_then(|ending| {
+                     action_list::recover_terminal_resource(
+                         &action_text,

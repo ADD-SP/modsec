@@ -1,5 +1,7 @@
 //! Shared integration-test binary for ordinary, isolated audit projection cases.
 
+#[path = "audit_harness/concurrent.rs"]
+mod concurrent;
 #[path = "audit_harness/destination.rs"]
 mod destination;
 #[path = "audit_harness/finalized_record.rs"]

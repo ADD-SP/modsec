@@ -1,0 +1,6 @@
+deny-mixed	ARGS:FrUiT	deny,status:409	/garden?fruit=ripeguava	o4,5v18,9
+pass-mixed	ARGS:FrUiT	pass	/garden?fruit=ripeguava	o4,5v18,9
+deny-multiple	ARGS:FrUiT	deny,status:409	/garden?fruit=guava&FRUIT=ripeguava	o4,5v30,9o0,5v18,5
+deny-miss	ARGS:FrUiT	deny,status:409	/garden?fruit=plum	-
+deny-empty	ARGS:FrUiT	deny,status:409	/garden?fruit=	-
+deny-missing	ARGS:FrUiT	deny,status:409	/garden?leaf=guava	-

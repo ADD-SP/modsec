@@ -1,0 +1,99 @@
+ModSecurity v3.0.17 (Linux)
+CASE=deny-mixed
+RULE=SecRuleEngine On
+SecRule ARGS:FrUiT "@contains guava" "id:266601,phase:1,deny,status:409,log,t:none,msg:'garden label',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?fruit=ripeguava
+STATUS=409 DISRUPTIVE=1
+RETAINED=1
+READBACK_REF=o4,5v18,9 DATA=ARGS:fruit=ripeguava
+LOGGING=1
+RET=1,1 INTERVENTION=1
+TX=1 URI=/garden?fruit=ripeguava
+STATUS=409 DISRUPTIVE=1
+RETAINED=1
+READBACK_REF=o4,5v18,9 DATA=ARGS:fruit=ripeguava
+LOGGING=1
+RET=1,1 INTERVENTION=1
+CASE=pass-mixed
+RULE=SecRuleEngine On
+SecRule ARGS:FrUiT "@contains guava" "id:266601,phase:1,pass,log,t:none,msg:'garden label',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?fruit=ripeguava
+REF=o4,5v18,9
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:fruit' (Value: `ripeguava' )
+SELECTED=ARGS:fruit=ripeguava
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:fruit' (Value: `ripeguava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "266601"] [rev ""] [msg "garden label"] [data "ARGS:fruit=ripeguava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179755815361.662186"] [ref "o4,5v18,9"] [hostname ""] [uri "/garden"] [unique_id "179755815361.662186"]
+STATUS=0 DISRUPTIVE=0
+RETAINED=1
+READBACK_REF=o4,5v18,9 DATA=ARGS:fruit=ripeguava
+LOGGING=1
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?fruit=ripeguava
+REF=o4,5v18,9
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:fruit' (Value: `ripeguava' )
+SELECTED=ARGS:fruit=ripeguava
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:fruit' (Value: `ripeguava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "266601"] [rev ""] [msg "garden label"] [data "ARGS:fruit=ripeguava"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179755815367.422562"] [ref "o4,5v18,9"] [hostname ""] [uri "/garden"] [unique_id "179755815367.422562"]
+STATUS=0 DISRUPTIVE=0
+RETAINED=1
+READBACK_REF=o4,5v18,9 DATA=ARGS:fruit=ripeguava
+LOGGING=1
+RET=1,1 INTERVENTION=0
+CASE=deny-multiple
+RULE=SecRuleEngine On
+SecRule ARGS:FrUiT "@contains guava" "id:266601,phase:1,deny,status:409,log,t:none,msg:'garden label',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?fruit=guava&FRUIT=ripeguava
+STATUS=409 DISRUPTIVE=1
+RETAINED=1
+READBACK_REF=o4,5v30,9o0,5v18,5 DATA=ARGS:fruit=guava
+LOGGING=1
+RET=1,1 INTERVENTION=1
+TX=1 URI=/garden?fruit=guava&FRUIT=ripeguava
+STATUS=409 DISRUPTIVE=1
+RETAINED=1
+READBACK_REF=o4,5v30,9o0,5v18,5 DATA=ARGS:fruit=guava
+LOGGING=1
+RET=1,1 INTERVENTION=1
+CASE=deny-miss
+RULE=SecRuleEngine On
+SecRule ARGS:FrUiT "@contains guava" "id:266601,phase:1,deny,status:409,log,t:none,msg:'garden label',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?fruit=plum
+STATUS=0 DISRUPTIVE=0
+RETAINED=0
+LOGGING=1
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?fruit=plum
+STATUS=0 DISRUPTIVE=0
+RETAINED=0
+LOGGING=1
+RET=1,1 INTERVENTION=0
+CASE=deny-empty
+RULE=SecRuleEngine On
+SecRule ARGS:FrUiT "@contains guava" "id:266601,phase:1,deny,status:409,log,t:none,msg:'garden label',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?fruit=
+STATUS=0 DISRUPTIVE=0
+RETAINED=0
+LOGGING=1
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?fruit=
+STATUS=0 DISRUPTIVE=0
+RETAINED=0
+LOGGING=1
+RET=1,1 INTERVENTION=0
+CASE=deny-missing
+RULE=SecRuleEngine On
+SecRule ARGS:FrUiT "@contains guava" "id:266601,phase:1,deny,status:409,log,t:none,msg:'garden label',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?leaf=guava
+STATUS=0 DISRUPTIVE=0
+RETAINED=0
+LOGGING=1
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?leaf=guava
+STATUS=0 DISRUPTIVE=0
+RETAINED=0
+LOGGING=1
+RET=1,1 INTERVENTION=0

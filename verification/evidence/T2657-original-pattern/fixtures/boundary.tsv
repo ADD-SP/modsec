@@ -1,0 +1,7 @@
+GET	/box?box_%37=GUAVA
+GET	/box?box_7=FIG&box_8=GUAVA
+GET	/box?reserve=GUAVA
+GET	/box?box_7=GUAVA&reserve=GUAVA
+GET	/box?reserve=GUAVA&box_7=GUAVA
+GET	/box?box_7=FIG&reserve=FIG
+GET	/box
