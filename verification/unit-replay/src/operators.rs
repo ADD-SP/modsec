@@ -5,13 +5,47 @@ use modsec::validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding}
 
 // Verification-only component calls; no fixture expectations enter this module.
 pub(crate) fn process(fields: &[&str]) -> String {
+    let initialized = fields
+        .first()
+        .and_then(|name| name.strip_prefix("initialized-"));
+    let mut normalized = fields.to_vec();
+    if let Some(name) = initialized {
+        normalized[0] = name;
+    }
+    let fields = normalized.as_slice();
     let result = (|| -> Result<bool, &'static str> {
         if fields.len() != 3 {
             return Err("adapter_field_count");
         }
+        if initialized.is_some()
+            && !matches!(
+                fields[0],
+                "rx" | "rxGlobal" | "pm" | "pmFromFile" | "validateByteRange"
+            )
+        {
+            return Err("no_component_initialization");
+        }
         let input = crate::decode(fields[1])?;
         let param = crate::decode(fields[2])?;
         Ok(match fields[0] {
+            "pmFromFile" if initialized.is_some() => {
+                let path = std::str::from_utf8(&param).map_err(|_| "invalid_local_path")?;
+                let path = std::path::Path::new(path);
+                if path.as_os_str().is_empty()
+                    || !path
+                        .components()
+                        .all(|c| matches!(c, std::path::Component::Normal(_)))
+                    || path.to_string_lossy().contains(':')
+                {
+                    return Err("invalid_local_path");
+                }
+                PhraseMatcher::from_file_relative_to(
+                    path,
+                    "/opt/modsecurity-3.0.17/test/unit-reference.conf",
+                )
+                .map_err(|_| "local_phrase_initialization_error")?
+                .is_match(&input)
+            }
             "pm" => {
                 // @pm operand bytes are ASCII-whitespace-separated; keep each
                 // phrase byte-oriented instead of rejecting valid non-UTF-8.
@@ -68,6 +102,7 @@ pub(crate) fn process(fields: &[&str]) -> String {
         })
     })();
     match result {
+        Ok(v) if initialized.is_some() => format!("initialized\t1\tobserved\t{}", u8::from(v)),
         Ok(v) => format!("observed\t{}", u8::from(v)),
         Err(e) => e.to_owned(),
     }
@@ -101,6 +136,48 @@ mod tests {
             assert_eq!(replay("noMatch", input, b""), "observed\t0");
             assert_eq!(replay("unconditionalMatch", input, b""), "observed\t1");
         }
+    }
+
+    #[test]
+    fn initialization_receipts_and_local_file_errors() {
+        for name in ["rx", "rxGlobal", "pm", "validateByteRange"] {
+            let parameter = if name == "validateByteRange" {
+                b"97".as_slice()
+            } else {
+                b"a"
+            };
+            assert!(
+                replay(&format!("initialized-{name}"), b"a", parameter)
+                    .starts_with("initialized\t1\tobserved\t")
+            );
+        }
+        assert_eq!(
+            replay("initialized-rx", b"a", b"["),
+            "invalid_regex_parameter"
+        );
+        assert_eq!(
+            replay("initialized-streq", b"a", b"a"),
+            "no_component_initialization"
+        );
+        for path in [
+            b"../outside".as_slice(),
+            b"/absolute",
+            b"https://local",
+            b"",
+        ] {
+            assert_eq!(
+                replay("initialized-pmFromFile", b"a", path),
+                "invalid_local_path"
+            );
+        }
+        assert_eq!(
+            replay(
+                "initialized-pmFromFile",
+                b"a",
+                b"missing-local-unit-resource"
+            ),
+            "local_phrase_initialization_error"
+        );
     }
 
     #[test]
