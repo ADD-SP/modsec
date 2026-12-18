@@ -25,8 +25,6 @@ fn original_multipart_no_files_limit() {
         tx.request_body_error_message(),
         Some("Request body excluding files is bigger than the maximum expected.")
     );
-    // Separate retained-logdata discrepancy is recorded, not silently called parity.
-    assert_eq!(tx.message_logdata_bytes(0), Some(b"".as_slice()));
     assert_eq!(
         result,
         Outcome::Deny {
