@@ -690,3 +690,19 @@ so the authoritative pinned commit provenance is recorded, but the local tree
 cannot be cryptographically proven identical to that commit. A measured tree
 hash is an identity for this run only. No full semantic compatibility or stage
 readiness follows from a startup receipt.
+
+### Bounded actual-run batch coordinator
+
+`actual_batch.py` is a separate coordinator over `original_stage_pair.py`; it
+runs only explicitly selected `(source_path, ordinal)` pairs and never selects a
+profile implicitly. Its inventory bytes are SHA-256 pinned in the batch report,
+per-row commands/stdout/stderr/return codes and complete child reports are
+retained, and duplicate selections, missing/unparsed identities, incomplete
+reports, nonzero exit and any held child make the batch incomplete. The bound
+`--limit` prevents accidental corpus-wide execution. `effective_host_claim` is
+always false: the profile supplied is configuration provenance, not evidence
+of effective host state.
+
+KATs: `python3 -m unittest discover -s verification/crs_offline -p 'test_actual_batch.py'`.
+A batch invocation takes a JSON selection array and explicit executables/profile;
+see `python3 verification/crs_offline/actual_batch.py --help`.

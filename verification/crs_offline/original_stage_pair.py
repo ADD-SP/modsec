@@ -400,11 +400,29 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                 holds.append("engine_stage_file_profile_observation_unavailable")
             elif stage_bridge_ids != rust_ids:
                 holds.append("engine_stage_and_explicit_rust_stored_ids_differ")
-            holds.append("host_connector_response_header_materialization_unverified")
-            holds.append("crs_commit_provenance_not_cryptographically_bound")
+            # These are independent evidence gates, not blanket labels: clear
+            # only when the report carries attributable evidence for the claim.
+            host_evidence = pair.get("host_response_evidence", {}).get(str(index))
+            if not isinstance(host_evidence, dict) or host_evidence.get("status") != "verified":
+                holds.append("host_connector_response_header_materialization_unverified")
+            provenance = pair.get("source_provenance", {})
+            if provenance.get("status") != "verified" or provenance.get("source_sha256") != detail["identity"].get("sha256"):
+                holds.append("crs_commit_provenance_not_cryptographically_bound")
             if not rust_row["snapshots"][-1]["ids"] == native_row["snapshots"][-1]["ids"]:
                 holds.append("stored_rule_message_id_sequences_differ")
             comparisons = ["ordered_stored_rule_message_ids"]
+            assertion_rows = [item for side in predicates.values() for item in side]
+            assertion_complete = bool(assertion_rows) and all(item.get("result") in {"pass", "fail"} for item in assertion_rows)
+            identity_complete = (detail["identity"].get("path") == pair["records"][index].get("source_path", detail["identity"].get("path"))
+                                 and detail["identity"].get("ordinal") == ordinal
+                                 and detail["identity"].get("stage_ordinal") == index)
+            evidence_complete = (identity_complete and assertion_complete and not holds and len(rust_row["phases"]) == 6
+                                 and len(native_row["phases"]) == 6
+                                 and len(rust_row["snapshots"]) == 6 and len(native_row["snapshots"]) == 6
+                                 and pair["records"][index].get("dispatch") == "observed")
+            same = rust_ids == native_ids
+            compatibility = ("held" if holds or not evidence_complete else
+                             "compatible" if same else "disagreement")
             observations.append({"identity": detail["identity"], "stage_index": index,
                 "source_input": detail["source_input"], "host_plan": detail["host_plan"],
                 "rust": {"phase_returns": rust_row["phases"], "stored_messages": rust_row["snapshots"]},
@@ -415,9 +433,11 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                                                 if row.get("stage_index") == index]},
                 "original_assertions": {name: {"predicates": result,
                     "outcome": _summary(result)} for name, result in predicates.items()},
-                "paired_stored_ids_equal": rust_ids == native_ids,
+                "paired_stored_ids_equal": same,
+                "assertions_complete": assertion_complete,
+                "evidence_complete": evidence_complete,
                 "comparison_scope": comparisons,
-                "compatibility": "held" if holds else "partial_observed",
+                "compatibility": compatibility,
                 "holds": holds})
     else:
         observations = [{"identity": detail["identity"], "source_input": detail["source_input"],
@@ -447,8 +467,10 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         "stage_count": len(test["stages"]),
         "paired_actual_stage_count": sum(row.get("rust") is not None and row.get("native") is not None
                                           for row in observations),
-        "fully_reliable_paired_original_stage_count": sum(row.get("compatibility") == "compatible"
+        "fully_reliable_paired_original_stage_count": sum(row.get("evidence_complete") is True
                                                           for row in observations),
+        "fully_observed_original_stage_count": sum(row.get("evidence_complete") is True
+                                                   for row in observations),
         "source_provenance": {"declared_commit": "af4996c059bb1bdfc269f685b5c816d33027f242",
             "status": "held", "reason": "installed source tree has no .git or pinned CRS archive; profile and SHA256SUMS corroborate but do not bind tree to commit"},
         "pair_report": pair}
