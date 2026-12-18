@@ -24,6 +24,10 @@ python3 - "$out/build.jsonl" > "$out/executable.txt" <<'PY'
 import json, sys
 executables = []
 for line in open(sys.argv[1]):
+    # Cargo -vv interleaves this crate's build-script transcript with JSON.
+    # Keep it in the raw log; reject all other non-JSON records.
+    if line.startswith('[modsec 0.1.0] '):
+        continue
     event = json.loads(line)
     if event.get('reason') == 'compiler-artifact' and event.get('target', {}).get('name') == 'message_logging' and event.get('executable'):
         executables.append(event['executable'])
