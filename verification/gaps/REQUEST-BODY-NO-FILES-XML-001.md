@@ -1,0 +1,11 @@
+# REQUEST-BODY-NO-FILES-XML-001
+
+- **Category/status:** semantic difference; partially repaired, awaiting independent native replay.
+- **Scope:** `SecRequestBodyNoFilesLimit` enforcement for a request body whose processor is selected as XML by a phase-1 `ctl:requestBodyProcessor=XML`.
+- **Discovery SHA:** `dec73c2b93e33a1a92050b6922a83998cacdfb9a`.
+- **Original case:** `config-body_limits.json#13` in archived paired report `6f826f81-b552-47f3-b242-c5aa1a31c535`, ZIP member `tmp/T2933-full/results.jsonl` (source SHA `a64165a60e60b5e5ad95d4fd96571d4da8cf3cbfad7e18ecd4d9648a610eb8be`). It sets the no-files limit to 20, selects XML, and submits a 77-byte XML body. Native v3.0.17 set `REQBODY_ERROR=1` at request-body phase and applied the phase-2 rule, intervening with 400. Rust accepted the transaction and continued through phases without a phase-2 intervention.
+- **Root cause:** the transaction limit decision enabled the no-files limit only for URL-encoded and JSON bodies, omitting XML despite XML being a selected processor.
+- **Fix:** treat selected XML like JSON when calculating the request-body decision; no processor parser behavior was changed.
+- **Reduced regression:** `crates/modsec/tests/request_fields.rs::xml_processor_applies_request_body_no_files_limit_before_phase_two_rules` uses a small local XML body, a 20-byte limit, and checks the phase-2 `REQBODY_ERROR` intervention plus the error text. Run with `cargo test -p modsec --test request_fields xml_processor_applies_request_body_no_files_limit_before_phase_two_rules --locked --offline`.
+- **Observed evidence:** the original native side's request-body phase returned 1 with status 400 and intervention set; the archived Rust side reported all request phases continuing. Both archive entries `#13` and `#15` were marked `paired_partial`, so they do not establish full compatibility. `#15` is multipart and deliberately remains out of scope here because its parser facts are owned by T-2960.
+- **Limits:** this patch addresses XML processor selection only. No claim is made about multipart non-file byte accounting, full audit/log equivalence, or broader body-limit compatibility. Independent clean replay of the original XML case remains required before closure.

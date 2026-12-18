@@ -8789,7 +8789,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         let decision = policy.inspect_with_no_files_limit(
             self.request.request_body().unwrap_or_default(),
-            self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
+            self.request_body_supports_no_files_limit
+                || matches!(self.request_body_processor.as_str(), "JSON" | "XML"),
         );
         self.request_body_decision = Some(decision);
         self.state.set_inbound_data_error(

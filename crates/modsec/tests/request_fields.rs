@@ -2258,6 +2258,35 @@ fn xml_processor_ctl_enables_phase_two_xpath_selection_per_transaction() {
 }
 
 #[test]
+fn xml_processor_applies_request_body_no_files_limit_before_phase_two_rules() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyNoFilesLimit 20\n",
+            "SecAction \"id:209940,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:209941,phase:2,deny,status:400\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_request_body(b"<root><fruit>apple</fruit><color>green</color></root>"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.request_body_processor(), "XML");
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 400,
+            rule_id: 209941
+        }
+    );
+    assert_eq!(
+        tx.request_body_error_message(),
+        Some("Request body excluding files is bigger than the maximum expected.")
+    );
+}
+
+#[test]
 fn xml_selector_errors_are_not_silently_accepted() {
     let rules = modsec::Engine
         .load(concat!(
