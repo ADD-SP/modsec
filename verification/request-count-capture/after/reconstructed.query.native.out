@@ -1,0 +1,177 @@
+LOAD|OK
+TX|0|/
+P1RET|1
+CALL|991001|count|0|ARGS:mango|
+CALL|991002|count|0|ARGS:mango|
+CALL|991004|count|0|ARGS:mango|0
+CALL|991005|count|0|ARGS:mango|0
+CALL|991006|count|0|ARGS:mango|0
+CALL|991008|dynamic|0|ARGS:mango|0
+CALL|991009|length|1|ARGS:mango
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|991001|count|0|ARGS:mango|
+META|2|991001|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:mango' (Value: `0' )|o0,1
+KEEP|2|991002|count|0|ARGS:mango|
+META|2|991002|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:mango' (Value: `0' )|o0,1
+KEEP|2|991004|count|0|ARGS:mango|0
+META|2|991004|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `0' )|o0,1o0,1
+KEEP|2|991005|count|0|ARGS:mango|0
+META|2|991005|0|
+REASON|Matched "Operator `Eq' with parameter `0' against variable `ARGS:mango' (Value: `0' )|
+KEEP|2|991006|count|0|ARGS:mango|0
+META|2|991006|0|
+REASON|Matched "Operator `StrEq' with parameter `0' against variable `ARGS:mango' (Value: `0' )|
+KEEP|2|991008|dynamic|0|ARGS:mango|0
+META|2|991008|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `0' )|o0,1o0,1
+KEEP|2|991009|length|1|ARGS:mango
+META|2|991009|0|
+REASON|Matched "Operator `Rx' with parameter `^1$' against variable `ARGS:mango' (Value: `0' )|o0,1t:length
+TXREAD|0|0
+TXREAD|1|0
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|0
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|1|/?mango=0
+P1RET|1
+CALL|991001|count|1|ARGS:mango|
+CALL|991003|count|1|ARGS:mango|
+CALL|991004|count|1|ARGS:mango|1
+CALL|991008|dynamic|1|ARGS:mango|1
+CALL|991009|length|1|ARGS:mango
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|991001|count|1|ARGS:mango|
+META|2|991001|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:mango' (Value: `1' )|o0,1
+KEEP|2|991003|count|1|ARGS:mango|
+META|2|991003|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:mango' (Value: `1' )|
+KEEP|2|991004|count|1|ARGS:mango|1
+META|2|991004|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `1' )|o0,1o0,1
+KEEP|2|991008|dynamic|1|ARGS:mango|1
+META|2|991008|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `1' )|o0,1o0,1
+KEEP|2|991009|length|1|ARGS:mango
+META|2|991009|0|
+REASON|Matched "Operator `Rx' with parameter `^1$' against variable `ARGS:mango' (Value: `1' )|o0,1t:length
+TXREAD|0|1
+TXREAD|1|1
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|1
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|2|/?mango=27&mango=other
+P1RET|1
+CALL|991001|count|2|ARGS:mango|
+CALL|991003|count|2|ARGS:mango|
+CALL|991004|count|2|ARGS:mango|2
+CALL|991008|dynamic|2|ARGS:mango|2
+CALL|991009|length|1|ARGS:mango
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|991001|count|2|ARGS:mango|
+META|2|991001|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:mango' (Value: `2' )|o0,1
+KEEP|2|991003|count|2|ARGS:mango|
+META|2|991003|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:mango' (Value: `2' )|
+KEEP|2|991004|count|2|ARGS:mango|2
+META|2|991004|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `2' )|o0,1o0,1
+KEEP|2|991008|dynamic|2|ARGS:mango|2
+META|2|991008|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `2' )|o0,1o0,1
+KEEP|2|991009|length|1|ARGS:mango
+META|2|991009|0|
+REASON|Matched "Operator `Rx' with parameter `^1$' against variable `ARGS:mango' (Value: `2' )|o0,1t:length
+TXREAD|0|2
+TXREAD|1|2
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|2
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|3|/?mango=8&mango=9
+P1RET|1
+CALL|991001|count|2|ARGS:mango|
+CALL|991003|count|2|ARGS:mango|
+CALL|991004|count|2|ARGS:mango|2
+CALL|991008|dynamic|2|ARGS:mango|2
+CALL|991009|length|1|ARGS:mango
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|991001|count|2|ARGS:mango|
+META|2|991001|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:mango' (Value: `2' )|o0,1
+KEEP|2|991003|count|2|ARGS:mango|
+META|2|991003|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:mango' (Value: `2' )|
+KEEP|2|991004|count|2|ARGS:mango|2
+META|2|991004|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `2' )|o0,1o0,1
+KEEP|2|991008|dynamic|2|ARGS:mango|2
+META|2|991008|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `2' )|o0,1o0,1
+KEEP|2|991009|length|1|ARGS:mango
+META|2|991009|0|
+REASON|Matched "Operator `Rx' with parameter `^1$' against variable `ARGS:mango' (Value: `2' )|o0,1t:length
+TXREAD|0|2
+TXREAD|1|2
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|2
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
+TX|4|/?other=a
+P1RET|1
+CALL|991001|count|0|ARGS:mango|
+CALL|991002|count|0|ARGS:mango|
+CALL|991004|count|0|ARGS:mango|0
+CALL|991005|count|0|ARGS:mango|0
+CALL|991006|count|0|ARGS:mango|0
+CALL|991008|dynamic|0|ARGS:mango|0
+CALL|991009|length|1|ARGS:mango
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|2|991001|count|0|ARGS:mango|
+META|2|991001|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS:mango' (Value: `0' )|o0,1
+KEEP|2|991002|count|0|ARGS:mango|
+META|2|991002|0|
+REASON|Matched "Operator `Rx' with parameter `^0$' against variable `ARGS:mango' (Value: `0' )|o0,1
+KEEP|2|991004|count|0|ARGS:mango|0
+META|2|991004|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `0' )|o0,1o0,1
+KEEP|2|991005|count|0|ARGS:mango|0
+META|2|991005|0|
+REASON|Matched "Operator `Eq' with parameter `0' against variable `ARGS:mango' (Value: `0' )|
+KEEP|2|991006|count|0|ARGS:mango|0
+META|2|991006|0|
+REASON|Matched "Operator `StrEq' with parameter `0' against variable `ARGS:mango' (Value: `0' )|
+KEEP|2|991008|dynamic|0|ARGS:mango|0
+META|2|991008|0|
+REASON|Matched "Operator `Rx' with parameter `^([0-9]+)$' against variable `ARGS:mango' (Value: `0' )|o0,1o0,1
+KEEP|2|991009|length|1|ARGS:mango
+META|2|991009|0|
+REASON|Matched "Operator `Rx' with parameter `^1$' against variable `ARGS:mango' (Value: `0' )|o0,1t:length
+TXREAD|0|0
+TXREAD|1|0
+TXREAD|2|
+TXREAD|count|
+TXREAD|last|0
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED
