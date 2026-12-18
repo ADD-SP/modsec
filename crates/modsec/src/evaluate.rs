@@ -1132,6 +1132,13 @@ pub(super) fn request_headers(
     'rules: for (index, rule) in rules.iter().enumerate().filter(|(_, rule)| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
     }) {
+        let environment_snapshot = state.environment_snapshot(request);
+        let environment_refs: Vec<_> = environment_snapshot
+            .iter()
+            .map(|(name, value)| (name.as_slice(), value.as_slice()))
+            .collect();
+        let current_request = (*request).with_environment(&environment_refs);
+        let request = &current_request;
         if let Some(trace) = rule_outcomes.as_deref_mut() {
             trace.before_rule(index, phase);
             if matches!(rule.condition, RuleCondition::Always) {
@@ -5851,6 +5858,15 @@ pub(super) fn request_headers(
                         continue;
                     }
                     match action {
+                        RuleAction::SetEnv { expression } => {
+                            state.apply_setenv(
+                                expression,
+                                request,
+                                matched
+                                    .as_ref()
+                                    .map(|(name, value)| (name.as_slice(), value.as_slice())),
+                            )?;
+                        }
                         RuleAction::Pass => {}
                         RuleAction::Allow(scope) => {
                             if *mode == RuleEngineMode::On {

@@ -3324,3 +3324,6 @@ fn explicit_environment_values_are_used_without_process_environment() {
         Outcome::Continue
     );
 }
+
+#[path = "phase1/setenv_prototype.rs"]
+mod setenv_prototype;

@@ -38,6 +38,7 @@ pub struct TransactionState {
     pub(crate) geo_database: Option<std::sync::Arc<crate::GeoDatabase>>,
     pub(crate) geo_values: BTreeMap<String, Vec<u8>>,
     values: BTreeMap<String, Vec<u8>>,
+    environment_updates: Vec<(Vec<u8>, Vec<u8>)>,
     whole_tx_names: Vec<String>,
     matched_value: Option<Vec<u8>>,
     matched_name: Option<Vec<u8>>,
@@ -69,6 +70,7 @@ impl Default for TransactionState {
             geo_database: None,
             geo_values: BTreeMap::new(),
             values: BTreeMap::new(),
+            environment_updates: Vec::new(),
             whole_tx_names: Vec::new(),
             matched_value: None,
             matched_name: None,
@@ -88,6 +90,62 @@ impl Default for TransactionState {
 }
 
 impl TransactionState {
+    // Prototype snapshot boundary: every top-level rule sees preceding ENV writes.
+    // Keep Request Copy and all resolver entry points on one coherent view.
+    pub(crate) fn environment_snapshot(
+        &self,
+        request: &crate::Request<'_>,
+    ) -> Vec<(Vec<u8>, Vec<u8>)> {
+        let mut values: Vec<_> = request
+            .environment()
+            .iter()
+            .filter(|(name, _)| {
+                !self
+                    .environment_updates
+                    .iter()
+                    .any(|(key, _)| crate::variables::environment_names_match(name, key))
+            })
+            .map(|(name, value)| (name.to_vec(), value.to_vec()))
+            .collect();
+        values.extend(self.environment_updates.iter().cloned());
+        values
+    }
+
+    pub(crate) fn apply_setenv(
+        &mut self,
+        expression: &[u8],
+        request: &crate::Request<'_>,
+        matched: MatchedContext<'_>,
+    ) -> Result<(), StateError> {
+        let expanded = self.expand_bytes_with_request(
+            expression,
+            matched,
+            Some(request.method()),
+            Some(request),
+        )?;
+        let equals = expanded.iter().position(|byte| *byte == b'=');
+        let (name, value) = equals.map_or((expanded.as_slice(), b"".as_slice()), |index| {
+            (&expanded[..index], &expanded[index + 1..])
+        });
+        // Native passes each side to C strings and ignores invalid-name failures.
+        let name = name.split(|byte| *byte == 0).next().unwrap_or_default();
+        let value = value.split(|byte| *byte == 0).next().unwrap_or_default();
+        if name.is_empty() || name.contains(&b'=') {
+            return Ok(());
+        }
+        if let Some((_, existing)) = self
+            .environment_updates
+            .iter_mut()
+            .find(|(key, _)| crate::variables::environment_names_match(key, name))
+        {
+            *existing = value.to_vec();
+        } else {
+            self.environment_updates
+                .push((name.to_vec(), value.to_vec()));
+        }
+        Ok(())
+    }
+
     pub(crate) fn lookup_geo(&mut self, input: &[u8]) -> Result<bool, crate::TransactionError> {
         let Some(database) = &self.geo_database else {
             return Ok(false);
@@ -1430,14 +1488,19 @@ impl TransactionState {
                 .split_once([':', '.'])
                 .filter(|(family, member)| family.eq_ignore_ascii_case("ENV") && !member.is_empty())
             {
-                if let Some(value) = request
-                    .and_then(|request| {
-                        request.environment().iter().find(|(name, _)| {
-                            crate::variables::environment_names_match(name, member.as_bytes())
+                let updated = self.environment_updates.iter().find(|(name, _)| {
+                    crate::variables::environment_names_match(name, member.as_bytes())
+                });
+                let value = updated.map(|(_, value)| value.as_slice()).or_else(|| {
+                    request
+                        .and_then(|request| {
+                            request.environment().iter().find(|(name, _)| {
+                                crate::variables::environment_names_match(name, member.as_bytes())
+                            })
                         })
-                    })
-                    .map(|(_, value)| *value)
-                {
+                        .map(|(_, value)| *value)
+                });
+                if let Some(value) = value {
                     output.extend_from_slice(value);
                 }
                 remaining = &after[end + 1..];
