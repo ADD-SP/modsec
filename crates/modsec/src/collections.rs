@@ -1058,6 +1058,20 @@ fn escape_regex_literal(value: &str) -> String {
 }
 
 #[cfg(test)]
+mod ip_pattern_tests {
+    use super::{Collection, CollectionStore};
+
+    #[test]
+    fn selector_keeps_binding_literal_and_colon_members_intact() {
+        let store = CollectionStore::default();
+        store.store(Collection::Ip, "a.b:fruit:tail", b"x").unwrap();
+        store.store(Collection::Ip, "axb:fruit", b"x").unwrap();
+        assert_eq!(store.count_ip_pattern("a.b", "fruit:tail").unwrap(), 1);
+        assert_eq!(store.count_ip_pattern("a.b", "fruit$").unwrap(), 0);
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
