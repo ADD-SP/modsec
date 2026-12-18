@@ -30,7 +30,11 @@ The unchanged official operator fixture is admitted for offline defensive confor
 is executed locally only, with no network traffic, generated variants, or external target.
 The four source occurrences are identified by `operator-libinjection-error.json`, ordinals
 0–3, and the upstream archive checksum above. A paired local replay of the unchanged input
-bytes was performed using `paired_operators_native.cpp` and `modsec-unit-replay`; it does
+bytes was performed using `replay_automake_operators.py`, `paired_operators_native.cpp`
+and `modsec-unit-replay`; the checked-in script and raw JSON evidence make the invocation
+reproducible. The runner binds each ordinal to the pinned source, retains exact adapter
+requests and raw stdout/stderr (base64), records executable hashes, and stores decoded
+observations/assertion comparisons. It does
 **not** reproduce the native UNIT harness's override injection. Consequently it is evidence
 for ordinary operator behavior on those byte strings, not a faithful run of all four
 upstream UNIT cases.
@@ -87,8 +91,11 @@ python3 verification/official-unit-replay/replay_automake_transformations.py
 # 19 executed, 19 pass
 g++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-parameter -isystem /opt/modsecurity-3.0.17 -isystem /opt/modsecurity-3.0.17/test/common -isystem /usr/local/include verification/unit-replay/paired_operators_native.cpp /opt/modsecurity-3.0.17/test/common/custom_debug_log.cc -L/usr/local/lib -lmodsecurity -Wl,-rpath,/usr/local/lib -o /tmp/t3158-native
 cargo build --offline --locked -p modsec-unit-replay
-# A one-off Python driver used paired_operators.execute for all four unchanged fixture inputs,
-# adding only these source ordinals to its allow-list; it does not pass the override field.
+python3 verification/official-unit-replay/replay_automake_operators.py \
+  --native /tmp/t3158-native --rust target/debug/modsec-unit-replay \
+  --output verification/official-unit-replay/operator-no-override-results.json
+# 4 source-bound observations; JSON SHA-256:
+# a7200ade982f538321b65c41f85726103ec60f2fbacdc6044b43cd0b2d551ae0
 (cd verification/official-unit-replay && python3 -m unittest test_registration.py)
 # 1 test passed
 (cd verification/unit-replay && python3 -m unittest test_transformation_execution.py)
