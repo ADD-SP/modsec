@@ -11513,9 +11513,11 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
         assert_eq!(events[3].result, Some(PhaseResult::Continue));
         drop(events);
 
-        let error = Engine.load(
-            "SecRuleEngine On\nSecAction \"id:994,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
-        ).expect_err("native rejects unknown assignment variables at load");
+        let error = Engine
+            .load(
+                "SecRuleEngine On\nSecAction \"id:994,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
+            )
+            .expect_err("native rejects unknown assignment variables at load");
         assert_eq!(error.line(), 2);
     }
 
@@ -11686,9 +11688,11 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
 
     #[test]
     fn unknown_assignment_variable_is_rejected_before_observer_execution() {
-        let error = Engine.load(
-            "SecRuleEngine On\nSecAction \"id:990,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
-        ).expect_err("unknown assignment variables fail while compiling");
+        let error = Engine
+            .load(
+                "SecRuleEngine On\nSecAction \"id:990,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
+            )
+            .expect_err("unknown assignment variables fail while compiling");
         assert_eq!(error.line(), 2);
     }
 }
