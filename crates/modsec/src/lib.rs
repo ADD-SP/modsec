@@ -9434,7 +9434,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         let exceeds = self.ruleset.response_body_limit > 0
             && size_checked.len() > self.ruleset.response_body_limit;
-        let limit_applies = self.response_body_submitted || self.response_body_is_selected();
+        // Submission records bytes independently of whether response-body
+        // inspection is configured for this media type. Keep phase four's
+        // observable limit result eligibility-aware; submission is not itself
+        // evidence that the configured response-body limit applies.
+        let limit_applies = self.response_body_is_selected()
+            || (self.response_body_submitted
+                && self.ruleset.response_body_mime_types_cleared
+                && !self.ruleset.response_body_mime_types.is_empty());
         self.state.set_outbound_data_error(limit_applies && exceeds);
         // The legacy attachment path decides Reject here, during explicit phase four.
         // The additive submission path made its independent decision before entering P4.

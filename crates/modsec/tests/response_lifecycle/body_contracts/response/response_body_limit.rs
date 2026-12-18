@@ -29,6 +29,27 @@ fn outbound_data_error_tracks_limits_and_is_transaction_local() {
     );
 }
 
+#[test]
+fn submitted_ineligible_response_does_not_become_outbound_data_error_in_phase_four() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 3\nSecResponseBodyLimitAction ProcessPartial\nSecRule OUTBOUND_DATA_ERROR \"@streq 1\" \"id:99005,phase:4,deny,status:418\"\n")
+        .unwrap();
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    tx.process_response_headers().unwrap();
+    tx.submit_response_body(b"oversized").unwrap();
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.readback(b"OUTBOUND_DATA_ERROR").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"0"
+    );
+}
+
 fn rules(action: &str) -> modsec::RuleSet {
     Engine.load(&format!("SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 3\nSecResponseBodyLimitAction {action}\nSecRule RESPONSE_BODY \"@contains d\" \"id:99001,phase:4,deny,status:418\"\n")).unwrap()
 }
