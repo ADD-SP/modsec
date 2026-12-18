@@ -54,6 +54,22 @@ fn measured_default_action_boundary_fixtures_preserve_chain_members() {
 }
 
 #[test]
+fn issue_2423_case_four_chain_setvar_is_visible_to_tx_regex_continuation() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS_NAMES \"^.*$\" \"phase:2,setvar:'tx.header_name_%{TX.0}=/%{TX.0}/',deny,t:lowercase,capture,id:500065,msg:'Illegal header [%{MATCHED_VAR}]',logdata:'Restricted header detected: %{MATCHED_VAR}',chain\"\n",
+        "SecRule TX:/^header_name_/ \"@within /name1/restricted/name3/\" \"status:437\"\n"
+    )).expect("issue 2423 rules load");
+    let headers = [
+        modsec::Header { name: b"Restricted", value: b"attack" },
+        modsec::Header { name: b"Other", value: b"Value" },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 437, rule_id: 500065 });
+}
+
+#[test]
 fn default_action_between_chain_members_preserves_chain() {
     let rules = Engine
         .load(concat!(
