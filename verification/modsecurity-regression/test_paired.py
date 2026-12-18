@@ -1,4 +1,5 @@
 """Independent known-answer/error controls for the original paired adapter."""
+import os
 import copy
 import json
 from pathlib import Path
@@ -187,6 +188,13 @@ class PublicPairTests(unittest.TestCase):
         self.assertEqual(r['comparison']['coverage'],'partial')
         r=self.run_case(fixture(expected={'http_code':418}))
         self.assertEqual([r['sides'][s]['checks']['http_code']['outcome'] for s in ('native','rust')],['failed','failed'])
+
+    def test_relative_executables_are_resolved_before_upstream_child_cwd(self):
+        relative_rust = Path(os.path.relpath(BINARY, Path.cwd()))
+        relative_native = Path(os.path.relpath(self.native, Path.cwd()))
+        result = paired.replay(record(fixture()), relative_rust, relative_native)
+        self.assertEqual([result['sides'][side]['assertion'] for side in ('native', 'rust')],
+                         ['passed', 'passed'], result)
 
     def test_in_memory_include_expansion_is_executed_by_both_public_replays(self):
         rules, receipts = paired.expand_include_source_map(
