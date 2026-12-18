@@ -61,7 +61,8 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(checks['http_code']['outcome'],'failed')
         self.assertEqual(checks['debug_log']['outcome'],'failed')
         checks = paired.assertions({'debug_log':'apple'},a,'rust',lambda p,s:p in s)
-        self.assertEqual(checks['debug_log']['outcome'],'held')
+        self.assertEqual(checks['debug_log']['outcome'],'failed')
+        self.assertFalse(checks['debug_log']['compatibility_claim'])
         self.assertFalse(checks['debug_log']['predicate_matched'])
         checks = paired.assertions({'parser_error':'syntax'},dict(kind='load_rejection',parser_error='syntax error'),'native',lambda p,s:p in s)
         self.assertEqual(checks['parser_error']['outcome'],'passed')
@@ -99,8 +100,57 @@ class PublicPairTests(unittest.TestCase):
         self.assertEqual(r['comparison']['ordinary_retained_message_phase_ids_and_payloads'],'same',r)
         self.assertTrue(r['sides']['native']['actual']['messages'])
         self.assertIn('70656172',r['sides']['native']['actual']['messages'][0])
-        wrong=copy.deepcopy(r['sides']['rust']['actual']);wrong['messages']=[]
+        wrong=copy.deepcopy(r['sides']['rust']['actual']);wrong['messages']=[];wrong['message_classifications']=[]
         self.assertEqual(paired.comparison(r['sides']['native']['actual'],wrong)['ordinary_retained_message_phase_ids_and_payloads'],'different')
+
+    def test_actual_phase_four_disruption_and_debug_subject_controls(self):
+        rules = ['SecRuleEngine On', 'SecResponseBodyAccess On',
+                 'SecRule REQUEST_METHOD "@streq GET" "id:81,phase:1,pass,log,msg:\'pear\'"',
+                 'SecRule REQUEST_METHOD "@streq GET" "id:82,phase:4,deny,status:409,msg:\'apple\'"']
+        case = fixture(rules, expected={'http_code':409})
+        case['response'] = {'headers': [['Content-Type', 'text/plain']], 'body': ['pear']}
+        r = self.run_case(case)
+        self.assertEqual(r['sides']['rust']['actual']['message_classifications'], ['0', '1'])
+        self.assertEqual(r['comparison']['classified_retained_messages'], 'same', r)
+        self.assertEqual(r['comparison']['ordinary_retained_message_phase_ids_and_payloads'], 'same')
+        for side in ('native', 'rust'):
+            actual = r['sides'][side]['actual']
+            self.assertEqual(actual['http_code'], 409)
+            self.assertTrue(actual['debug'])
+            subject = actual['debug'].encode('utf-8', 'surrogateescape')
+            pattern = subject.splitlines()[0]
+            checks = paired.assertions({'debug_log': pattern.decode('utf-8', 'surrogateescape')}, actual, side, lambda p,s:p in s)
+            self.assertEqual(checks['debug_log']['outcome'], 'passed')
+            checks = paired.assertions({'debug_log':'ABSENT_LOCAL_CONTROL_93481'}, actual, side, lambda p,s:p in s)
+            self.assertEqual(checks['debug_log']['outcome'], 'failed')
+        self.assertEqual(r['sides']['native']['actual']['audit'], '')
+
+    def test_public_redirect_metadata_retains_actual_unasserted_location(self):
+        # Direct, fixed local control, not a relaxation of corpus admission.
+        case = fixture(['SecRuleEngine On', 'SecResponseBodyAccess On',
+                        'SecRule REQUEST_METHOD "@streq GET" "id:83,phase:4,redirect:/fruit/pear"'])
+        case['response'] = {'headers': [['Content-Type', 'text/plain']], 'body':['pear']}
+        case = paired.execute.prepared_case(record(case))
+        native = subprocess.run([str(self.native)], input=paired.native_frame(case, 'control.json'),
+                                text=True, capture_output=True, check=True)
+        actuals = {'native': paired.native_observation(native.stdout)}
+        rust = subprocess.run([str(BINARY), '--regression-observation-contract'],
+                              input=paired.execute.bridge.frame(case)+'\n', text=True,
+                              capture_output=True, check=True)
+        status, observation, _, _, _ = rust.stdout.strip('\n').split('\t')
+        self.assertEqual(status, 'observed', rust.stdout)
+        actuals['rust'] = paired.execute.bridge.parse_observation(observation)
+        actuals['rust'].update(http_code=302, debug='', error=None)
+        self.assertEqual(paired.comparison(actuals['native'], actuals['rust'])['phase_interventions'], 'same')
+        wrong = copy.deepcopy(actuals['rust'])
+        wrong['stages'][3]['path_utf8_hex'] = b'/fruit/wrong'.hex()
+        self.assertEqual(paired.comparison(actuals['native'], wrong)['phase_interventions'], 'different')
+        for side, actual in actuals.items():
+            for expected, supplemental in [('/fruit/pear', 'passed'), ('/wrong', 'failed')]:
+                c = paired.assertions({'redirect_url':expected}, actual, side, lambda p,s:p in s)['redirect_url']
+                self.assertEqual(c['outcome'], 'not_asserted')
+                self.assertEqual(c['observed'], '/fruit/pear')
+                self.assertEqual(c['supplemental_exact_outcome'], supplemental)
 
     def test_host_feedback_and_distinct_actual_public_api_limitation(self):
         r=self.run_case(fixture(['SecRuleEngine On','SecRule REQUEST_METHOD "@streq GET" "id:51,phase:1,deny,status:403"']))

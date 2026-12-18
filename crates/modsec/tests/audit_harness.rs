@@ -8,5 +8,7 @@ mod destination;
 mod finalized_record;
 #[path = "audit_harness/log_parts.rs"]
 mod log_parts;
+#[path = "audit_harness/section_h.rs"]
+mod section_h;
 #[path = "audit_harness/text.rs"]
 mod text;
