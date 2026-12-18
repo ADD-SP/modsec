@@ -25,6 +25,17 @@ class AdapterTests(unittest.TestCase):
             with self.assertRaises(FixtureError):
                 materialize_request(value)
 
+    def test_encoded_request_is_authoritative_over_structured_fields(self) -> None:
+        import base64
+        raw = b"PUT /wire HTTP/1.0\r\nX-Wire: first\r\nX-Wire: second\r\n\r\n\xff"
+        result = materialize_request({"encoded_request": base64.b64encode(raw).decode(),
+            "method": "GET", "uri": "/structured", "version": "HTTP/1.1",
+            "headers": [["X-Structured", "ignored"]]})
+        self.assertEqual((result["method"], result["uri"], result["version"]),
+                         ("PUT", "/wire", "HTTP/1.0"))
+        self.assertEqual(result["headers"], [["X-Wire", b"first"], ["X-Wire", b"second"]])
+        self.assertEqual(result["data_bytes"], b"\xff")
+
     def test_preserves_order_absence_bytes_response_and_predictions(self) -> None:
         source = b'''rule_id: 42\ntests:\n- test_id: case-a\n  stages:\n  - input:\n      method: POST\n      uri: "/caf\\u00e9"\n      data: "a\\x00b"\n      response_status: "200 OK"\n      dest_addr: 127.0.0.1\n    output:\n      log:\n        expect_ids: [42]\n        no_expect_ids: [43]\n  - input: {method: GET}\n    output: {status: 200}\n'''
         cases = parse_fixture(source, "known.yaml")
