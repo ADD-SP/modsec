@@ -1,0 +1,4 @@
+contracts exit=0 revision=f12d79d217185ead7ab10242f5bb5e5fc92f596b
+library exit=0 revision=f12d79d217185ead7ab10242f5bb5e5fc92f596b
+fmt exit=0 revision=f12d79d217185ead7ab10242f5bb5e5fc92f596b
+clippy exit=0 revision=f12d79d217185ead7ab10242f5bb5e5fc92f596b

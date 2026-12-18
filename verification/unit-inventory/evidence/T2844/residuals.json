@@ -1,0 +1,1619 @@
+[
+  {
+    "category": "operators",
+    "source": "operators/detectSQLi.json",
+    "ordinal": 0,
+    "source_sha256": "41aa7876d3b398bf9e78298b89c18d14d244d879853f05cdc2a9213392577758",
+    "source_case": {
+      "input": "",
+      "name": "detectSQLi",
+      "ret": 0,
+      "type": "op"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "",
+        "name": "detectSQLi",
+        "ret": 0,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "",
+      "effective_param_hex": "",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 0,
+      "re_groups": "not_declared",
+      "reason": "held_security_language_not_authorized",
+      "resource": null,
+      "rust": null,
+      "source": "operators/detectSQLi.json",
+      "source_sha256": "41aa7876d3b398bf9e78298b89c18d14d244d879853f05cdc2a9213392577758",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/detectSQLi.json",
+    "ordinal": 1,
+    "source_sha256": "41aa7876d3b398bf9e78298b89c18d14d244d879853f05cdc2a9213392577758",
+    "source_case": {
+      "type": "op",
+      "ret": 0,
+      "name": "detectSQLi",
+      "input": "this is not isqli"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "this is not isqli",
+        "name": "detectSQLi",
+        "ret": 0,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "74686973206973206e6f74206973716c69",
+      "effective_param_hex": "",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 1,
+      "re_groups": "not_declared",
+      "reason": "held_security_language_not_authorized",
+      "resource": null,
+      "rust": null,
+      "source": "operators/detectSQLi.json",
+      "source_sha256": "41aa7876d3b398bf9e78298b89c18d14d244d879853f05cdc2a9213392577758",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/detectSQLi.json",
+    "ordinal": 2,
+    "source_sha256": "41aa7876d3b398bf9e78298b89c18d14d244d879853f05cdc2a9213392577758",
+    "source_case": {
+      "input": "ascii(substring(version() from 1 for 1))",
+      "type": "op",
+      "ret": 1,
+      "name": "detectSQLi"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "ascii(substring(version() from 1 for 1))",
+        "name": "detectSQLi",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "617363696928737562737472696e672876657273696f6e28292066726f6d203120666f7220312929",
+      "effective_param_hex": "",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 2,
+      "re_groups": "not_declared",
+      "reason": "held_security_language_not_authorized",
+      "resource": null,
+      "rust": null,
+      "source": "operators/detectSQLi.json",
+      "source_sha256": "41aa7876d3b398bf9e78298b89c18d14d244d879853f05cdc2a9213392577758",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/detectXSS.json",
+    "ordinal": 0,
+    "source_sha256": "8406364da2fea346be60ade75b5ecbcfe47068ef98e56c3875d500eab6ac9ab5",
+    "source_case": {
+      "input": "",
+      "type": "op",
+      "ret": 0,
+      "name": "detectXSS"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "",
+        "name": "detectXSS",
+        "ret": 0,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "",
+      "effective_param_hex": "",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 0,
+      "re_groups": "not_declared",
+      "reason": "held_security_language_not_authorized",
+      "resource": null,
+      "rust": null,
+      "source": "operators/detectXSS.json",
+      "source_sha256": "8406364da2fea346be60ade75b5ecbcfe47068ef98e56c3875d500eab6ac9ab5",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/detectXSS.json",
+    "ordinal": 1,
+    "source_sha256": "8406364da2fea346be60ade75b5ecbcfe47068ef98e56c3875d500eab6ac9ab5",
+    "source_case": {
+      "ret": 0,
+      "type": "op",
+      "name": "detectXSS",
+      "input": "this is not an XSS"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "this is not an XSS",
+        "name": "detectXSS",
+        "ret": 0,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "74686973206973206e6f7420616e20585353",
+      "effective_param_hex": "",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 1,
+      "re_groups": "not_declared",
+      "reason": "held_security_language_not_authorized",
+      "resource": null,
+      "rust": null,
+      "source": "operators/detectXSS.json",
+      "source_sha256": "8406364da2fea346be60ade75b5ecbcfe47068ef98e56c3875d500eab6ac9ab5",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/detectXSS.json",
+    "ordinal": 2,
+    "source_sha256": "8406364da2fea346be60ade75b5ecbcfe47068ef98e56c3875d500eab6ac9ab5",
+    "source_case": {
+      "input": "<a href=\"javascript:alert(1)\">)",
+      "ret": 1,
+      "type": "op",
+      "name": "detectXSS"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "<a href=\"javascript:alert(1)\">)",
+        "name": "detectXSS",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "3c6120687265663d226a6176617363726970743a616c657274283129223e29",
+      "effective_param_hex": "",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 2,
+      "re_groups": "not_declared",
+      "reason": "held_security_language_not_authorized",
+      "resource": null,
+      "rust": null,
+      "source": "operators/detectXSS.json",
+      "source_sha256": "8406364da2fea346be60ade75b5ecbcfe47068ef98e56c3875d500eab6ac9ab5",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/geoLookup.json",
+    "ordinal": 1,
+    "source_sha256": "1fdb9290df7145d8e7698311bcbbb3cbb2d45a23de9d07873ff7ec8b33633007",
+    "source_case": {
+      "type": "op",
+      "ret": 0,
+      "resource": "geoip",
+      "name": "geoLookup",
+      "param": "TestCase",
+      "input": ""
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "public_adapter_capability_limitation",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "",
+        "name": "geoLookup",
+        "param": "TestCase",
+        "resource": "geoip",
+        "ret": 0,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "",
+      "effective_param_hex": "5465737443617365",
+      "initialization_compatible": null,
+      "initialization_scope": "public_engine_load",
+      "native": {
+        "boolean_assertion": "pass",
+        "capture_assertion": "not_declared",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzEzMDM1MzU2MzM0MzA2NjM5MzY2MjYyNjQzMzYyMzMzNjM4MzAzNDMyMzgzMDM3MzQ2MjY2MzMzMDM4MzkzMzYxMzM2NTM0NjIzNzM1MzU2MTY2NjY2NTMxNjY2MjM3MzkzMjM4MzUzNTY0Mzk2NTYyMzYzNjM2NjQzNTY0NjMJNmY3MAk2NzY1NmY0YzZmNmY2Yjc1NzAJNTQ2NTczNzQ0MzYxNzM2NQkJMzAJCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "b3BlcmF0b3ItMTA1NWM0MGY5NmJiZDNiMzY4MDQyODA3NGJmMzA4OTNhM2U0Yjc1NWFmZmUxZmI3OTI4NTVkOWViNjY2ZDVkYwkJMQlOT19NQVRDSAkJCg=="
+      },
+      "position": 1,
+      "re_groups": "not_declared",
+      "reason": "rust_public_engine_rejected_original_geo_operand",
+      "resource": null,
+      "rust": {
+        "adapter_error": "rust_engine_status",
+        "boolean_assertion": "held",
+        "capture_assertion": "held",
+        "request_base64": "cGFpcmVkLW9wZXJhdG9yCWdlb0xvb2t1cAkJNTQ2NTczNzQ0MzYxNzM2NQkwCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "ZXJyb3IJZW5naW5lX2xvYWRfcmVqZWN0ZWQK"
+      },
+      "source": "operators/geoLookup.json",
+      "source_sha256": "1fdb9290df7145d8e7698311bcbbb3cbb2d45a23de9d07873ff7ec8b33633007",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/rx.json",
+    "ordinal": 8,
+    "source_sha256": "5f577dfd0a99051db88b27a437a1aececef7874965db1db1637867e1531b8ab4",
+    "source_case": {
+      "ret": 1,
+      "type": "op",
+      "name": "rx",
+      "param": "(?i:(sleep\\((\\s*?)(\\d*?)(\\s*?)\\)|benchmark\\((.*?)\\,(.*?)\\)))",
+      "input": "SELECT pg_sleep(10);"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "SELECT pg_sleep(10);",
+        "name": "rx",
+        "param": "(?i:(sleep\\((\\s*?)(\\d*?)(\\s*?)\\)|benchmark\\((.*?)\\,(.*?)\\)))",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "53454c4543542070675f736c656570283130293b",
+      "effective_param_hex": "283f693a28736c6565705c28285c732a3f29285c642a3f29285c732a3f295c297c62656e63686d61726b5c28282e2a3f295c2c282e2a3f295c292929",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 8,
+      "re_groups": "not_declared",
+      "reason": "held_outside_bounded_ordinary_policy",
+      "resource": null,
+      "rust": null,
+      "source": "operators/rx.json",
+      "source_sha256": "5f577dfd0a99051db88b27a437a1aececef7874965db1db1637867e1531b8ab4",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/rx.json",
+    "ordinal": 11,
+    "source_sha256": "5f577dfd0a99051db88b27a437a1aececef7874965db1db1637867e1531b8ab4",
+    "source_case": {
+      "type": "op",
+      "name": "rx",
+      "param": "<\\?(?!xml)",
+      "input": "<?php",
+      "ret": 1,
+      "re_groups": [
+        "<?"
+      ]
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {
+      "re_groups": "not_read_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "<?php",
+        "name": "rx",
+        "param": "<\\?(?!xml)",
+        "re_groups": [
+          "<?"
+        ],
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "3c3f706870",
+      "effective_param_hex": "3c5c3f283f21786d6c29",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 11,
+      "re_groups": "internal_metadata_not_read_or_asserted_by_upstream_unit_cc",
+      "reason": "held_outside_bounded_ordinary_policy",
+      "resource": null,
+      "rust": null,
+      "source": "operators/rx.json",
+      "source_sha256": "5f577dfd0a99051db88b27a437a1aececef7874965db1db1637867e1531b8ab4",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/rx.json",
+    "ordinal": 12,
+    "source_sha256": "5f577dfd0a99051db88b27a437a1aececef7874965db1db1637867e1531b8ab4",
+    "source_case": {
+      "type": "op",
+      "name": "rx",
+      "param": "<\\?(?!xml)",
+      "input": "<?xml",
+      "ret": 0
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "<?xml",
+        "name": "rx",
+        "param": "<\\?(?!xml)",
+        "ret": 0,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "3c3f786d6c",
+      "effective_param_hex": "3c5c3f283f21786d6c29",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 12,
+      "re_groups": "not_declared",
+      "reason": "held_outside_bounded_ordinary_policy",
+      "resource": null,
+      "rust": null,
+      "source": "operators/rx.json",
+      "source_sha256": "5f577dfd0a99051db88b27a437a1aececef7874965db1db1637867e1531b8ab4",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/rxGlobal.json",
+    "ordinal": 8,
+    "source_sha256": "f1a13264aa80db888fad1e348122c37f4a4d84befed67a6c34e4bfa50cb004de",
+    "source_case": {
+      "ret": 1,
+      "type": "op",
+      "name": "rxGlobal",
+      "param": "(?i:(sleep\\((\\s*?)(\\d*?)(\\s*?)\\)|benchmark\\((.*?)\\,(.*?)\\)))",
+      "input": "SELECT pg_sleep(10);"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "SELECT pg_sleep(10);",
+        "name": "rxGlobal",
+        "param": "(?i:(sleep\\((\\s*?)(\\d*?)(\\s*?)\\)|benchmark\\((.*?)\\,(.*?)\\)))",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "53454c4543542070675f736c656570283130293b",
+      "effective_param_hex": "283f693a28736c6565705c28285c732a3f29285c642a3f29285c732a3f295c297c62656e63686d61726b5c28282e2a3f295c2c282e2a3f295c292929",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 8,
+      "re_groups": "not_declared",
+      "reason": "held_outside_bounded_ordinary_policy",
+      "resource": null,
+      "rust": null,
+      "source": "operators/rxGlobal.json",
+      "source_sha256": "f1a13264aa80db888fad1e348122c37f4a4d84befed67a6c34e4bfa50cb004de",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/rxGlobal.json",
+    "ordinal": 11,
+    "source_sha256": "f1a13264aa80db888fad1e348122c37f4a4d84befed67a6c34e4bfa50cb004de",
+    "source_case": {
+      "type": "op",
+      "name": "rxGlobal",
+      "param": "<\\?(?!xml)",
+      "input": "<?php",
+      "ret": 1,
+      "re_groups": [
+        "<?"
+      ]
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {
+      "re_groups": "not_read_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "<?php",
+        "name": "rxGlobal",
+        "param": "<\\?(?!xml)",
+        "re_groups": [
+          "<?"
+        ],
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "3c3f706870",
+      "effective_param_hex": "3c5c3f283f21786d6c29",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 11,
+      "re_groups": "internal_metadata_not_read_or_asserted_by_upstream_unit_cc",
+      "reason": "held_outside_bounded_ordinary_policy",
+      "resource": null,
+      "rust": null,
+      "source": "operators/rxGlobal.json",
+      "source_sha256": "f1a13264aa80db888fad1e348122c37f4a4d84befed67a6c34e4bfa50cb004de",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/rxGlobal.json",
+    "ordinal": 12,
+    "source_sha256": "f1a13264aa80db888fad1e348122c37f4a4d84befed67a6c34e4bfa50cb004de",
+    "source_case": {
+      "type": "op",
+      "name": "rxGlobal",
+      "param": "<\\?(?!xml)",
+      "input": "<?xml",
+      "ret": 0
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "explicit_scope_exclusion_not_executed",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "<?xml",
+        "name": "rxGlobal",
+        "param": "<\\?(?!xml)",
+        "ret": 0,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "3c3f786d6c",
+      "effective_param_hex": "3c5c3f283f21786d6c29",
+      "initialization_compatible": null,
+      "initialization_scope": "not_observed",
+      "native": null,
+      "position": 12,
+      "re_groups": "not_declared",
+      "reason": "held_outside_bounded_ordinary_policy",
+      "resource": null,
+      "rust": null,
+      "source": "operators/rxGlobal.json",
+      "source_sha256": "f1a13264aa80db888fad1e348122c37f4a4d84befed67a6c34e4bfa50cb004de",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/validateByteRange.json",
+    "ordinal": 1,
+    "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+    "source_case": {
+      "param": "",
+      "input": "TestCase",
+      "name": "validateByteRange",
+      "ret": 1,
+      "type": "op"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "public_adapter_capability_limitation",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "TestCase",
+        "name": "validateByteRange",
+        "param": "",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "5465737443617365",
+      "effective_param_hex": "",
+      "initialization_compatible": null,
+      "initialization_scope": "public_component_constructor",
+      "native": {
+        "boolean_assertion": "pass",
+        "capture_assertion": "not_declared",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "4e6f742061626c6520746f20636f6e7665727420272720696e746f2061206e756d626572",
+          "initialized": false,
+          "matched": true
+        },
+        "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkNjMzOTMwMzEzNDM5MzY2MTMyMzA2MTYyMzUzNDYzMzEzNDY1MzczNDY0MzczOTY2MzE2MTM2MzgzOTYxMzgzMzYxMzE2MjM3MzU2NTMyNjUzODY0NjIzMjM3MzY2MTM2MzE2MTYxMzAzOTM4MzAzMDM3NjYzMzMxNjQzOTMzNjEJNmY3MAk3NjYxNmM2OTY0NjE3NDY1NDI3OTc0NjU1MjYxNmU2NzY1CQk1NDY1NzM3NDQzNjE3MzY1CTMwCTU0NjU3Mzc0NDM2MTczNjUK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "b3BlcmF0b3ItYzkwMTQ5NmEyMGFiNTRjMTRlNzRkNzlmMWE2ODlhODNhMWI3NWUyZThkYjI3NmE2MWFhMDk4MDA3ZjMxZDkzYQk1NDY1NzM3NDQzNjE3MzY1CTAJTUFUQ0gJCTRlNmY3NDIwNjE2MjZjNjUyMDc0NmYyMDYzNmY2ZTc2NjU3Mjc0MjAyNzI3MjA2OTZlNzQ2ZjIwNjEyMDZlNzU2ZDYyNjU3Mgo="
+      },
+      "position": 1,
+      "re_groups": "not_declared",
+      "reason": "rust_public_constructor_rejected_no_post_error_component",
+      "resource": null,
+      "rust": {
+        "adapter_error": "rust_component_error:invalid_byte_range_parameter",
+        "boolean_assertion": "held",
+        "capture_assertion": "held",
+        "request_base64": "aW5pdGlhbGl6ZWQtdmFsaWRhdGVCeXRlUmFuZ2UJNTQ2NTczNzQ0MzYxNzM2NQkK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "aW52YWxpZF9ieXRlX3JhbmdlX3BhcmFtZXRlcgo="
+      },
+      "source": "operators/validateByteRange.json",
+      "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/validateByteRange.json",
+    "ordinal": 2,
+    "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+    "source_case": {
+      "param": "xxx",
+      "input": "TestCase",
+      "type": "op",
+      "ret": 1,
+      "name": "validateByteRange"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "public_adapter_capability_limitation",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "TestCase",
+        "name": "validateByteRange",
+        "param": "xxx",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "5465737443617365",
+      "effective_param_hex": "787878",
+      "initialization_compatible": null,
+      "initialization_scope": "public_component_constructor",
+      "native": {
+        "boolean_assertion": "pass",
+        "capture_assertion": "not_declared",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "4e6f742061626c6520746f20636f6e7665727420277878782720696e746f2061206e756d626572",
+          "initialized": false,
+          "matched": true
+        },
+        "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkNjY2NjM3MzY2MzYzNjYzODY2NjMzOTMxNjIzODMyNjU2MjY2MzY2NjY0Mzg2NDMwNjYzNTM4MzM2MTM5MzY2MzMwMzYzNDYxMzI2NTY1MzgzODM5MzkzMTYyNjMzODYzNjIzMDM3NjYzNDM3MzI2NjY1MzA2MzM4NjUzMjMwMzQJNmY3MAk3NjYxNmM2OTY0NjE3NDY1NDI3OTc0NjU1MjYxNmU2NzY1CTc4Nzg3OAk1NDY1NzM3NDQzNjE3MzY1CTMwCTU0NjU3Mzc0NDM2MTczNjUK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "b3BlcmF0b3ItZmY3NmNjZjhmYzkxYjgyZWJmNmZkOGQwZjU4M2E5NmMwNjRhMmVlODg5OTFiYzhjYjA3ZjQ3MmZlMGM4ZTIwNAk1NDY1NzM3NDQzNjE3MzY1CTAJTUFUQ0gJCTRlNmY3NDIwNjE2MjZjNjUyMDc0NmYyMDYzNmY2ZTc2NjU3Mjc0MjAyNzc4Nzg3ODI3MjA2OTZlNzQ2ZjIwNjEyMDZlNzU2ZDYyNjU3Mgo="
+      },
+      "position": 2,
+      "re_groups": "not_declared",
+      "reason": "rust_public_constructor_rejected_no_post_error_component",
+      "resource": null,
+      "rust": {
+        "adapter_error": "rust_component_error:invalid_byte_range_parameter",
+        "boolean_assertion": "held",
+        "capture_assertion": "held",
+        "request_base64": "aW5pdGlhbGl6ZWQtdmFsaWRhdGVCeXRlUmFuZ2UJNTQ2NTczNzQ0MzYxNzM2NQk3ODc4NzgK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "aW52YWxpZF9ieXRlX3JhbmdlX3BhcmFtZXRlcgo="
+      },
+      "source": "operators/validateByteRange.json",
+      "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+      "state": "held"
+    }
+  },
+  {
+    "category": "operators",
+    "source": "operators/validateByteRange.json",
+    "ordinal": 3,
+    "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+    "source_case": {
+      "param": "xxx",
+      "input": "\u0000",
+      "type": "op",
+      "ret": 0,
+      "name": "validateByteRange"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "public_adapter_capability_limitation",
+    "internal_assertions": {},
+    "execution_evidence": {
+      "boolean_compatible": null,
+      "capture_compatible": null,
+      "case": {
+        "input": "\u0000",
+        "name": "validateByteRange",
+        "param": "xxx",
+        "ret": 0,
+        "type": "op"
+      },
+      "compatible": null,
+      "effective_input_hex": "",
+      "effective_param_hex": "787878",
+      "initialization_compatible": null,
+      "initialization_scope": "public_component_constructor",
+      "native": {
+        "boolean_assertion": "pass",
+        "capture_assertion": "not_declared",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "4e6f742061626c6520746f20636f6e7665727420277878782720696e746f2061206e756d626572",
+          "initialized": false,
+          "matched": false
+        },
+        "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzczNzYxMzMzODY2MzczNjMxNjEzMTM1NjYzOTM4MzEzMzM0MzUzMjM5MzE2NTMyNjEzMjM2MzAzNDMxMzQ2NDY2MzE2MTYzNjIzNTYxMzYzMDM4MzQ2NTY0MzczMDM1NjEzOTMwNjQzMzM1MzEzOTMyMzgzNDMwMzY2NjM2NjIJNmY3MAk3NjYxNmM2OTY0NjE3NDY1NDI3OTc0NjU1MjYxNmU2NzY1CTc4Nzg3OAkJMzAJCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "b3BlcmF0b3ItNzdhMzhmNzYxYTE1Zjk4MTM0NTI5MWUyYTI2MDQxNGRmMWFjYjVhNjA4NGVkNzA1YTkwZDM1MTkyODQwNmY2YgkJMAlOT19NQVRDSAkJNGU2Zjc0MjA2MTYyNmM2NTIwNzQ2ZjIwNjM2ZjZlNzY2NTcyNzQyMDI3Nzg3ODc4MjcyMDY5NmU3NDZmMjA2MTIwNmU3NTZkNjI2NTcyCg=="
+      },
+      "position": 3,
+      "re_groups": "not_declared",
+      "reason": "rust_public_constructor_rejected_no_post_error_component",
+      "resource": null,
+      "rust": {
+        "adapter_error": "rust_component_error:invalid_byte_range_parameter",
+        "boolean_assertion": "held",
+        "capture_assertion": "held",
+        "request_base64": "aW5pdGlhbGl6ZWQtdmFsaWRhdGVCeXRlUmFuZ2UJCTc4Nzg3OAo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "aW52YWxpZF9ieXRlX3JhbmdlX3BhcmFtZXRlcgo="
+      },
+      "source": "operators/validateByteRange.json",
+      "source_sha256": "5446ed90c8119625783f1f0a83e95617d7e2b77f2a3d59b7fe758e11c972c221",
+      "state": "held"
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/base64Decode.json",
+    "ordinal": 5,
+    "source_sha256": "482ab5bba59b5de5bee0fb27155288eee72f7d12ee56edf53cb27e9a1816538e",
+    "source_case": {
+      "type": "tfn",
+      "input": "VGVzdENhc2U=\\u0000VGVzdENhc2U=",
+      "name": "base64Decode",
+      "ret": 1,
+      "output": "TestCase"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "paired_component_agreement",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "5465737443617365",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/base64Decode.json#5",
+      "input_hex": "5647567a64454e686332553d005647567a64454e686332553d",
+      "legacy_ordinal": 6,
+      "native": {
+        "actual_output_hex": "5465737443617365",
+        "execution_state": "observed",
+        "output_assertion": "pass",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MTMwMzM2NjMyMzYzNTY1NjY2MjM0NjEzNDM1MzIzMDMzMzUzNTM5MzkzNTM3MzQzMzY2MzA2NDYxMzQ2NDMzNjIzMDYyMzYzMTY2MzYzMjYxMzM2MjYxMzQ2NTM1NjEzMTMzMzgzNTM3MzQzMTMxMzAzOTMwMzczMTM5NjQ2Ngk3NDY2NmUJNjI2MTczNjUzNjM0NDQ2NTYzNmY2NDY1CQk1NjQ3NTY3YTY0NDU0ZTY4NjMzMjU1M2QwMDU2NDc1NjdhNjQ0NTRlNjg2MzMyNTUzZAkzMAk1NjQ3NTY3YTY0NDU0ZTY4NjMzMjU1M2QwMDU2NDc1NjdhNjQ0NTRlNjg2MzMyNTUzZAo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLWEwM2YyNjVlZmI0YTQ1MjAzNTU5OTU3NDNmMGRhNGQzYjBiNjFmNjJhM2JhNGU1YTEzODU3NDExMDkwNzE5ZGYJNTY0NzU2N2E2NDQ1NGU2ODYzMzI1NTNkMDA1NjQ3NTY3YTY0NDU0ZTY4NjMzMjU1M2QJT0sJNTQ2NTczNzQ0MzYxNzM2NQo="
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "5465737443617365",
+        "execution_state": "observed",
+        "output_assertion": "pass",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tYmFzZTY0RGVjb2RlCTU2NDc1NjdhNjQ0NTRlNjg2MzMyNTUzZDAwNTY0NzU2N2E2NDQ1NGU2ODYzMzI1NTNkCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NTQ2NTczNzQ0MzYxNzM2NQo="
+      },
+      "source": "transformations/base64Decode.json",
+      "source_case": {
+        "input": "VGVzdENhc2U=\\u0000VGVzdENhc2U=",
+        "name": "base64Decode",
+        "output": "TestCase",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 5,
+      "source_sha256": "482ab5bba59b5de5bee0fb27155288eee72f7d12ee56edf53cb27e9a1816538e",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/escapeSeqDecode.json",
+    "ordinal": 5,
+    "source_sha256": "0686a357ee36f5b59af25305d036a82566331e801e56a0387095df4a2b44fe86",
+    "source_case": {
+      "input": "\\8\\9\\666\\xag\\xga\\0123",
+      "type": "tfn",
+      "name": "escapeSeqDecode",
+      "ret": 1,
+      "output": "89\\xb6\\xag\\xga\\x0a3"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "reference_harness_indeterminate_conversion",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": null,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "unsupported_conversion:indeterminate_upstream_sscanf",
+        "output": "unsupported_conversion:indeterminate_upstream_sscanf"
+      },
+      "execution_state": "held",
+      "expected_output_hex": null,
+      "fixture_ret": 1,
+      "id": "transformations:transformations/escapeSeqDecode.json#5",
+      "input_hex": null,
+      "legacy_ordinal": 6,
+      "native": null,
+      "output_assertion_kind": "observable_bytes",
+      "reason": "unsupported_conversion:indeterminate_upstream_sscanf",
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": null,
+      "source": "transformations/escapeSeqDecode.json",
+      "source_case": {
+        "input": "\\8\\9\\666\\xag\\xga\\0123",
+        "name": "escapeSeqDecode",
+        "output": "89\\xb6\\xag\\xga\\x0a3",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 5,
+      "source_sha256": "0686a357ee36f5b59af25305d036a82566331e801e56a0387095df4a2b44fe86",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 2,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "a_b.c",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "a_b_c"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "615f625f63",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#2",
+      "input_hex": "615f622e63",
+      "legacy_ordinal": 3,
+      "native": {
+        "actual_output_hex": "615f622e63",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQzODMzMzYzOTMzMzczNzM4NjI2NTYyNjQzNDMwMzQzNDM0MzQzNTMyMzY2MjMyNjU2MzMyMzA2MzM0Mzc2MzM0MzkzMjM0MzA2NDMwMzMzOTY2MzUzNzMzNjU2MTM2MzIzNDYxMzUzNjMzNjYzODM5NjUzMzMxMzIzNjYxMzE2MQk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk2MTVmNjIyZTYzCTMwCTYxNWY2MjJlNjMK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLTgzNjkzNzc4YmViZDQwNDQ0NDUyNmIyZWMyMGM0N2M0OTI0MGQwMzlmNTczZWE2MjRhNTYzZjg5ZTMxMjZhMWEJNjE1ZjYyMmU2MwlPSwk2MTVmNjIyZTYzCg=="
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "615f622e63",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTYxNWY2MjJlNjMK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NjE1ZjYyMmU2Mwo="
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "a_b.c",
+        "name": "phpArgsNames",
+        "output": "a_b_c",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 2,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 3,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "a[_b c.",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "a__b c."
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "615f5f6220632e",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#3",
+      "input_hex": "615b5f6220632e",
+      "legacy_ordinal": 4,
+      "native": {
+        "actual_output_hex": "615b5f6220632e",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQzNDM4NjMzMzM3NjQ2MTYzNjUzNzM0NjU2MjYxMzAzOTYyMzkzMTM4MzUzOTMzMzIzODM5NjEzNDYzNjUzMTY1MzEzMjMxMzM2MjM2MzgzODY1NjYzMDM4NjE2MTM2MzMzNjYyMzUzODMyNjY2NDMwMzQzODY0NjEzNTYyNjEzMgk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk2MTViNWY2MjIwNjMyZQkzMAk2MTViNWY2MjIwNjMyZQo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLTQ4YzM3ZGFjZTc0ZWJhMDliOTE4NTkzMjg5YTRjZTFlMTIxM2I2ODhlZjA4YWE2MzZiNTgyZmQwNDhkYTViYTIJNjE1YjVmNjIyMDYzMmUJT0sJNjE1YjVmNjIyMDYzMmUK"
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "615b5f6220632e",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTYxNWI1ZjYyMjA2MzJlCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NjE1YjVmNjIyMDYzMmUK"
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "a[_b c.",
+        "name": "phpArgsNames",
+        "output": "a__b c.",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 3,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 4,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": ". a_b]c",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "__a_b]c"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "5f5f615f625d63",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#4",
+      "input_hex": "2e20615f625d63",
+      "legacy_ordinal": 5,
+      "native": {
+        "actual_output_hex": "2e20615f625d63",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MzM4NjU2MTYyMzIzNDYyNjEzNDY0MzYzMTM5MzgzNzMyNjY2NDYxMzQ2NTYyMzkzNzYxNjEzOTM0NjEzMTMwNjQzNDM3MzEzNzMzMzg2NTY0MzYzNjM2MzIzNDY1MzQzOTMxMzkzNDM0NjIzMDM5MzgzMjMxMzY2NTY1MzkzNwk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQkyZTIwNjE1ZjYyNWQ2MwkzMAkyZTIwNjE1ZjYyNWQ2Mwo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLWM4ZWFiMjRiYTRkNjE5ODcyZmRhNGViOTdhYTk0YTEwZDQ3MTczOGVkNjY2MjRlNDkxOTQ0YjA5ODIxNmVlOTcJMmUyMDYxNWY2MjVkNjMJT0sJMmUyMDYxNWY2MjVkNjMK"
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "2e20615f625d63",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTJlMjA2MTVmNjI1ZDYzCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "MmUyMDYxNWY2MjVkNjMK"
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": ". a_b]c",
+        "name": "phpArgsNames",
+        "output": "__a_b]c",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 4,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 5,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "a_b c d_",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "a_b_c_d_"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "615f625f635f645f",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#5",
+      "input_hex": "615f62206320645f",
+      "legacy_ordinal": 6,
+      "native": {
+        "actual_output_hex": "615f62206320645f",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQzMjY2MzkzOTYyMzEzNDM1MzMzODM3MzYzNDMzMzgzNjMyMzI2MzY0MzczMDM1MzM2MzMxMzQzNzM1NjUzMDM5NjE2MzM3NjIzNDM4MzMzMDM5MzY2MzYyMzIzMDM5MzEzODMwMzA2NTYyMzU2NTMyNjU2MjM2MzkzODMyMzU2NQk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk2MTVmNjIyMDYzMjA2NDVmCTMwCTYxNWY2MjIwNjMyMDY0NWYK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLTJmOTliMTQ1Mzg3NjQzODYyMmNkNzA1M2MxNDc1ZTA5YWM3YjQ4MzA5NmNiMjA5MTgwMGViNWUyZWI2OTgyNWUJNjE1ZjYyMjA2MzIwNjQ1ZglPSwk2MTVmNjIyMDYzMjA2NDVmCg=="
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "615f62206320645f",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTYxNWY2MjIwNjMyMDY0NWYK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NjE1ZjYyMjA2MzIwNjQ1Zgo="
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "a_b c d_",
+        "name": "phpArgsNames",
+        "output": "a_b_c_d_",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 5,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 6,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "[a_[b][]c d_",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": ""
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#6",
+      "input_hex": "5b615f5b625d5b5d6320645f",
+      "legacy_ordinal": 7,
+      "native": {
+        "actual_output_hex": "5b615f5b625d5b5d6320645f",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2NTMzMzYzOTMzNjU2MTY0NjEzODMwMzM2NjM0MzU2NTMxMzkzMjY0NjUzMjM4MzE2MTY2NjQzMjM2MzAzNzYyMzczNDY0NjE2MTMwMzkzNTM1NjY2NjYxNjEzNzMxMzYzODM3NjM2MzMxMzI2NjM1MzMzODYzNjYzMDM1NjIzMAk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk1YjYxNWY1YjYyNWQ1YjVkNjMyMDY0NWYJMzAJNWI2MTVmNWI2MjVkNWI1ZDYzMjA2NDVmCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLWUzNjkzZWFkYTgwM2Y0NWUxOTJkZTI4MWFmZDI2MDdiNzRkYWEwOTU1ZmZhYTcxNjg3Y2MxMmY1MzhjZjA1YjAJNWI2MTVmNWI2MjVkNWI1ZDYzMjA2NDVmCU9LCTViNjE1ZjViNjI1ZDViNWQ2MzIwNjQ1Zgo="
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "5b615f5b625d5b5d6320645f",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTViNjE1ZjViNjI1ZDViNWQ2MzIwNjQ1Zgo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NWI2MTVmNWI2MjVkNWI1ZDYzMjA2NDVmCg=="
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "[a_[b][]c d_",
+        "name": "phpArgsNames",
+        "output": "",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 6,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 7,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "a_[b][ ]c d_",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "a_[b][]"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "615f5b625d5b5d",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#7",
+      "input_hex": "615f5b625d5b205d6320645f",
+      "legacy_ordinal": 8,
+      "native": {
+        "actual_output_hex": "615f5b625d5b205d6320645f",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2NDM3MzgzMjM1MzUzOTYyMzkzNDMwMzEzNjMxMzUzNzY2NjMzMDY2Mzg2NDY2MzI2MzMxNjQzMzYzMzI2NDM4NjUzNjMyMzEzNTM1NjQzMDM2MzgzNTM5NjEzNDM3MzEzOTM5Mzk2NjM4NjQ2NDY2MzMzODM0MzI2NTYzMzE2NQk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk2MTVmNWI2MjVkNWIyMDVkNjMyMDY0NWYJMzAJNjE1ZjViNjI1ZDViMjA1ZDYzMjA2NDVmCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLWQ3ODI1NTliOTQwMTYxNTdmYzBmOGRmMmMxZDNjMmQ4ZTYyMTU1ZDA2ODU5YTQ3MTk5OWY4ZGRmMzg0MmVjMWUJNjE1ZjViNjI1ZDViMjA1ZDYzMjA2NDVmCU9LCTYxNWY1YjYyNWQ1YjIwNWQ2MzIwNjQ1Zgo="
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "615f5b625d5b205d6320645f",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTYxNWY1YjYyNWQ1YjIwNWQ2MzIwNjQ1Zgo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NjE1ZjViNjI1ZDViMjA1ZDYzMjA2NDVmCg=="
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "a_[b][ ]c d_",
+        "name": "phpArgsNames",
+        "output": "a_[b][]",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 7,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 8,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "][ ",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "]_ "
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "5d5f20",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#8",
+      "input_hex": "5d5b20",
+      "legacy_ordinal": 9,
+      "native": {
+        "actual_output_hex": "5d5b20",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2MzYzNjU2NTM1NjIzODMyMzk2NTM3MzY2NTMzNjIzMzM1NjEzNjM5MzMzMjYyMzk2NTM0MzQzNjM1MzUzMjYzNjQzNjMzMzczMTY2MzQzODM0MzI2NjMzMzAzMDMxMzA2NjM0MzI2MzMzMzkzNTY1NjMzMzY2NjIzNDM0MzkzOAk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk1ZDViMjAJMzAJNWQ1YjIwCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLWNjZWU1YjgyOWU3NmUzYjM1YTY5MzJiOWU0NDY1NTJjZDYzNzFmNDg0MmYzMDAxMGY0MmMzOTVlYzNmYjQ0OTgJNWQ1YjIwCU9LCTVkNWIyMAo="
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "5d5b20",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTVkNWIyMAo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NWQ1YjIwCg=="
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "][ ",
+        "name": "phpArgsNames",
+        "output": "]_ ",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 8,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 9,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "][ a.",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "]_ a."
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "5d5f20612e",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#9",
+      "input_hex": "5d5b20612e",
+      "legacy_ordinal": 10,
+      "native": {
+        "actual_output_hex": "5d5b20612e",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQ2NDY0NjI2NjMzMzUzMTM2MzQzODY0MzkzMjM5NjY2MjMzMzE2NjM5NjQ2NjM4NjIzNjM1NjYzNzY1MzYzNDYxMzI2MzM4NjE2MzM1MzQzNzYyNjQ2NDM2MzYzOTMzMzUzODMyMzI2NDMyMzMzMTM5NjQzNDY2NjMzNzM3MzIzMQk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk1ZDViMjA2MTJlCTMwCTVkNWIyMDYxMmUK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLWRkYmYzNTE2NDhkOTI5ZmIzMWY5ZGY4YjY1ZjdlNjRhMmM4YWM1NDdiZGQ2NjkzNTgyMmQyMzE5ZDRmYzc3MjEJNWQ1YjIwNjEyZQlPSwk1ZDViMjA2MTJlCg=="
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "5d5b20612e",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTVkNWIyMDYxMmUK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NWQ1YjIwNjEyZQo="
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "][ a.",
+        "name": "phpArgsNames",
+        "output": "]_ a.",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 9,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 10,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "   ] [a][c][f. _ ]",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "]_[a][c][f. _ ]"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "5d5f5b615d5b635d5b662e205f205d",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#10",
+      "input_hex": "2020205d205b615d5b635d5b662e205f205d",
+      "legacy_ordinal": 11,
+      "native": {
+        "actual_output_hex": "2020205d205b615d5b635d5b662e205f205d",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQzNzY0NjUzMjYzMzA2MjM0MzQzODM0NjI2NjMzMzkzNjYxMzQzNjM1MzkzODM0NjE2NTMyMzEzNDM1MzYzMjMzNjQ2MTY2NjM2MjM3MzU2NjMxMzg2NDMwNjIzOTYzNjI2MjMwNjUzNjM0MzYzMzY0NjE2MTYyNjIzOTM3MzUzNAk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQkyMDIwMjA1ZDIwNWI2MTVkNWI2MzVkNWI2NjJlMjA1ZjIwNWQJMzAJMjAyMDIwNWQyMDViNjE1ZDViNjM1ZDViNjYyZTIwNWYyMDVkCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLTdkZTJjMGI0NDg0YmYzOTZhNDY1OTg0YWUyMTQ1NjIzZGFmY2I3NWYxOGQwYjljYmIwZTY0NjNkYWFiYjk3NTQJMjAyMDIwNWQyMDViNjE1ZDViNjM1ZDViNjYyZTIwNWYyMDVkCU9LCTIwMjAyMDVkMjA1YjYxNWQ1YjYzNWQ1YjY2MmUyMDVmMjA1ZAo="
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "2020205d205b615d5b635d5b662e205f205d",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTIwMjAyMDVkMjA1YjYxNWQ1YjYzNWQ1YjY2MmUyMDVmMjA1ZAo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "MjAyMDIwNWQyMDViNjE1ZDViNjM1ZDViNjYyZTIwNWYyMDVkCg=="
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "   ] [a][c][f. _ ]",
+        "name": "phpArgsNames",
+        "output": "]_[a][c][f. _ ]",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 10,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 11,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "a[]b",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "a[]"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "615b5d",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#11",
+      "input_hex": "615b5d62",
+      "legacy_ordinal": 12,
+      "native": {
+        "actual_output_hex": "615b5d62",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQzMDM1NjUzMTY1NjIzOTY0NjU2MjMxNjUzNzMxMzczMjMzMzgzMzM4MzA2MjY0NjIzMDY2MzIzOTMwMzQ2MTY2MzczMTMwMzgzOTM0MzEzNjM4MzkzOTM4NjYzMDM1NjQzODYzNjQzMTY2MzEzMTM4MzQzNTM4NjEzNDM2MzYzMwk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk2MTViNWQ2MgkzMAk2MTViNWQ2Mgo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLTA1ZTFlYjlkZWIxZTcxNzIzODM4MGJkYjBmMjkwNGFmNzEwODk0MTY4OTk4ZjA1ZDhjZDFmMTE4NDU4YTQ2NjMJNjE1YjVkNjIJT0sJNjE1YjVkNjIK"
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "615b5d62",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTYxNWI1ZDYyCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NjE1YjVkNjIK"
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "a[]b",
+        "name": "phpArgsNames",
+        "output": "a[]",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 11,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  },
+  {
+    "category": "transformations",
+    "source": "transformations/phpArgsNames.json",
+    "ordinal": 12,
+    "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+    "source_case": {
+      "input": "sc ript._[a[_xss]",
+      "name": "phpArgsNames",
+      "type": "tfn",
+      "ret": 1,
+      "output": "sc_ript__[a[_xss]"
+    },
+    "registration": "unknown_no_original_harness_receipt",
+    "declaration": "authenticated_original_occurrence",
+    "classification": "shared_reference_expectation_deviation",
+    "internal_assertions": {
+      "ret": "not_asserted_by_upstream_harness"
+    },
+    "execution_evidence": {
+      "compatible": true,
+      "component_return": null,
+      "component_return_state": "not_observed_by_client_or_UNIT",
+      "conversion": "unit_test.cc repeated replaceAll: x then u; low byte",
+      "conversion_assertions": {
+        "input": "defined",
+        "output": "defined"
+      },
+      "execution_state": "executed",
+      "expected_output_hex": "73635f726970745f5f5b615b5f7873735d",
+      "fixture_ret": 1,
+      "id": "transformations:transformations/phpArgsNames.json#12",
+      "input_hex": "736320726970742e5f5b615b5f7873735d",
+      "legacy_ordinal": 13,
+      "native": {
+        "actual_output_hex": "736320726970742e5f5b615b5f7873735d",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "NzQ3MjYxNmU3MzY2NmY3MjZkMmQzNTM4MzI2MTYxNjU2NjM4NjUzNzY1NjYzMDY0MzkzMTY2NjUzNjMyMzMzNDY1MzMzNzYyMzU2NTM4NjM2NjYyMzMzMDM2NjMzMjM5NjY2NjY2NjEzMzMxNjEzOTM5MzY2NjM5NjM2MjMwMzIzMzMxNjEzMDM2MzAzNjYyMzczMAk3NDY2NmUJNzA2ODcwNDE3MjY3NzM0ZTYxNmQ2NTczCQk3MzYzMjA3MjY5NzA3NDJlNWY1YjYxNWI1Zjc4NzM3MzVkCTMwCTczNjMyMDcyNjk3MDc0MmU1ZjViNjE1YjVmNzg3MzczNWQK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "dHJhbnNmb3JtLTU4MmFhZWY4ZTdlZjBkOTFmZTYyMzRlMzdiNWU4Y2ZiMzA2YzI5ZmZmYTMxYTk5NmY5Y2IwMjMxYTA2MDZiNzAJNzM2MzIwNzI2OTcwNzQyZTVmNWI2MTViNWY3ODczNzM1ZAlPSwk3MzYzMjA3MjY5NzA3NDJlNWY1YjYxNWI1Zjc4NzM3MzVkCg=="
+      },
+      "output_assertion_kind": "observable_bytes",
+      "reason": null,
+      "ret_assertion": "internal_not_asserted_by_upstream",
+      "rust": {
+        "actual_output_hex": "736320726970742e5f5b615b5f7873735d",
+        "execution_state": "observed",
+        "output_assertion": "fail",
+        "request_base64": "ZmFjdG9yeS10cmFuc2Zvcm0tcGhwQXJnc05hbWVzCTczNjMyMDcyNjk3MDc0MmU1ZjViNjE1YjVmNzg3MzczNWQK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "NzM2MzIwNzI2OTcwNzQyZTVmNWI2MTViNWY3ODczNzM1ZAo="
+      },
+      "source": "transformations/phpArgsNames.json",
+      "source_case": {
+        "input": "sc ript._[a[_xss]",
+        "name": "phpArgsNames",
+        "output": "sc_ript__[a[_xss]",
+        "ret": 1,
+        "type": "tfn"
+      },
+      "source_position": 12,
+      "source_sha256": "f7c5c65fa49338d121689c92a04a12cd61f028009d4abc566b90fa730836ccdc",
+      "upstream_harness_result_ret": 1
+    }
+  }
+]

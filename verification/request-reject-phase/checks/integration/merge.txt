@@ -1,0 +1,16 @@
+bcae5cf45d9a8b674d21109e6f9c80b217af6c50
+100644 6525073c9fb1fb74dad027b543874997b46b4995 1	crates/modsec/src/lib.rs
+100644 f7eb73f1814084f8f74b4a42ae17b3e08b678a68 2	crates/modsec/src/lib.rs
+100644 6288584d9025dd84ec8a7dd55a6efc093ecf1672 3	crates/modsec/src/lib.rs
+100644 92958c65f0ad4bf56da7a91404a652c4a5bdf2c3 1	crates/modsec/tests/request_body_contracts.rs
+100644 22aa708b09a91498267e659ec09bf8e05022b977 2	crates/modsec/tests/request_body_contracts.rs
+100644 72c7e3ed1f575d1f533c1ea04ff941680e6c73fa 3	crates/modsec/tests/request_body_contracts.rs
+
+Auto-merging crates/modsec/src/compile.rs
+Auto-merging crates/modsec/src/evaluate.rs
+Auto-merging crates/modsec/src/lib.rs
+CONFLICT (content): Merge conflict in crates/modsec/src/lib.rs
+Auto-merging crates/modsec/src/state.rs
+Auto-merging crates/modsec/src/variables.rs
+Auto-merging crates/modsec/tests/request_body_contracts.rs
+CONFLICT (content): Merge conflict in crates/modsec/tests/request_body_contracts.rs
