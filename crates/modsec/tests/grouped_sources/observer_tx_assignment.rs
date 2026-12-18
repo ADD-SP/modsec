@@ -319,8 +319,99 @@ fn legacy_phase_hook_still_receives_context_events_once() {
     assert_eq!(observer.0.lock().unwrap().len(), 2);
 }
 
+// A real typed phase-two failure, independent of body parser completion policy.
+#[derive(Debug)]
+struct PhaseTwoCause;
+
+impl std::fmt::Display for PhaseTwoCause {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("phase-two provider failure")
+    }
+}
+
+impl std::error::Error for PhaseTwoCause {}
+
+#[derive(Debug)]
+struct PhaseTwoFailure;
+
+impl modsec::Operator for PhaseTwoFailure {
+    fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, modsec::OperatorError> {
+        Err(modsec::OperatorError("phase-two provider failure".into()))
+    }
+
+    fn try_evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, modsec::OperatorFailure> {
+        Err(modsec::OperatorFailure::new(PhaseTwoCause))
+    }
+}
+
+fn failing_phase_two_operators() -> modsec::OperatorRegistry {
+    let mut operators = modsec::OperatorRegistry::new();
+    operators
+        .register("phaseTwoFailure", PhaseTwoFailure)
+        .unwrap();
+    operators
+}
+
+fn assert_phase_two_failure(result: Result<modsec::Outcome, modsec::TransactionError>) {
+    use std::error::Error;
+    let error = result.unwrap_err();
+    assert!(matches!(
+        error,
+        modsec::TransactionError::OperatorFailure(_)
+    ));
+    assert!(
+        error
+            .source()
+            .and_then(Error::source)
+            .unwrap()
+            .is::<PhaseTwoCause>()
+    );
+}
+
 #[test]
 fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
+    use modsec::Header;
+    let observer = Messages::default();
+    let rules = Engine
+        .load_with_operators(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:630,phase:1,pass,msg:'prefix'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:632,phase:1,pass,msg:'also retained'\"\n",
+            "SecRule REQUEST_METHOD \"@phaseTwoFailure x\" \"id:631,phase:2,pass,msg:'failed'\"\n",
+        ), &failing_phase_two_operators())
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"not multipart"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_phase_two_failure(tx.process_request_body());
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        vec![630, 632]
+    );
+    assert_eq!(tx.message_contexts().len(), tx.messages().len());
+    for (record, context) in tx.messages().iter().zip(tx.message_contexts()) {
+        assert_eq!(context.transaction_id, tx.observer_transaction_id());
+        assert_eq!(context.phase, 1);
+        assert_eq!(context.decision, modsec::RuleMessageDecision::Ordinary);
+        assert_eq!(context.status, None);
+        assert!(record.message.as_deref().is_some());
+    }
+    let e = observer.0.lock().unwrap();
+    assert_eq!(e.len(), 2);
+    assert_eq!((e[0].1, e[0].2, e[0].3), (1, 0, 630));
+    assert_eq!((e[1].1, e[1].2, e[1].3), (1, 1, 632));
+}
+
+#[test]
+fn malformed_multipart_completes_and_observes_phase_two_message() {
     use modsec::Header;
     let observer = Messages::default();
     let rules = Engine
@@ -342,26 +433,27 @@ fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
             .with_request_body(b"not multipart"),
     );
     tx.process_request_headers().unwrap();
-    assert!(matches!(
-        tx.process_request_body(),
-        Err(modsec::TransactionError::RequestBodyProcessing(_))
-    ));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
     assert_eq!(
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        vec![630, 632]
+        vec![630, 632, 631]
     );
     assert_eq!(tx.message_contexts().len(), tx.messages().len());
     for (record, context) in tx.messages().iter().zip(tx.message_contexts()) {
         assert_eq!(context.transaction_id, tx.observer_transaction_id());
-        assert_eq!(context.phase, 1);
+        assert_eq!(context.phase, if record.rule_id == 631 { 2 } else { 1 });
         assert_eq!(context.decision, modsec::RuleMessageDecision::Ordinary);
         assert_eq!(context.status, None);
         assert!(record.message.as_deref().is_some());
     }
     let e = observer.0.lock().unwrap();
-    assert_eq!(e.len(), 2);
+    assert_eq!(e.len(), 3);
     assert_eq!((e[0].1, e[0].2, e[0].3), (1, 0, 630));
     assert_eq!((e[1].1, e[1].2, e[1].3), (1, 1, 632));
+    assert_eq!((e[2].1, e[2].2, e[2].3), (2, 2, 631));
 }
 
 #[test]
@@ -589,6 +681,48 @@ fn query_candidate_chain_member_assignment_is_observed_at_write_point() {
 fn query_candidate_chain_write_remains_observed_before_later_typed_error() {
     let observer = QueryChainEvents::default();
     let rules = Engine
+        .load_with_operators(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:643,phase:1,pass,nolog,chain\"\n",
+                "SecRule ARGS:fruit \"@streq apple\" \"id:647,setvar:TX.picked=plum\"\n",
+                "SecRule REQUEST_METHOD \"@phaseTwoFailure x\" \"id:644,phase:2,pass,nolog\"\n",
+            ),
+            &failing_phase_two_operators(),
+        )
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("picked"), Ok(Some(b"plum".as_slice())));
+    // The provider failure aborts phase two, not multipart inspection.
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let mut error_tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=apple")
+            .with_headers(&headers)
+            .with_request_body(b"not multipart"),
+    );
+    error_tx.process_request_headers().unwrap();
+    assert_phase_two_failure(error_tx.process_request_body());
+    assert_eq!(error_tx.tx_get("picked"), Ok(Some(b"plum".as_slice())));
+    let events = observer.0.lock().unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .filter(|event| event.starts_with("chain:"))
+            .count(),
+        2
+    );
+    assert!(events.contains(&"chain:1:647:1:picked:plum".to_owned()));
+}
+
+#[test]
+fn query_candidate_chain_write_remains_observed_after_malformed_multipart() {
+    let observer = QueryChainEvents::default();
+    let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:643,phase:1,pass,nolog,chain\"\n",
@@ -600,7 +734,7 @@ fn query_candidate_chain_write_remains_observed_before_later_typed_error() {
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
     tx.process_request_headers().unwrap();
     assert_eq!(tx.tx_get("picked"), Ok(Some(b"plum".as_slice())));
-    // The malformed multipart body produces the regular typed body error.
+    // Native completes this malformed body and preserves the earlier chain write.
     let headers = [modsec::Header {
         name: b"Content-Type",
         value: b"multipart/form-data; boundary=b",
@@ -611,10 +745,10 @@ fn query_candidate_chain_write_remains_observed_before_later_typed_error() {
             .with_request_body(b"not multipart"),
     );
     error_tx.process_request_headers().unwrap();
-    assert!(matches!(
-        error_tx.process_request_body(),
-        Err(modsec::TransactionError::RequestBodyProcessing(_))
-    ));
+    assert_eq!(
+        error_tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
     assert_eq!(error_tx.tx_get("picked"), Ok(Some(b"plum".as_slice())));
     let events = observer.0.lock().unwrap();
     assert_eq!(
