@@ -957,13 +957,14 @@ fn prepared_rounds(
             PreparedTransformation::Custom(_) => apply_prepared_failure(&current, transformation)?,
         };
         let status = native_change_status(transformation, &current, &next);
-        // Even an unreported application feeds its output to the next transform.
-        // Preserve established round collection behavior for unknown built-ins
-        // until their native return semantics are verified transformation-wise.
+        // Round emission and native status observation are separate concerns:
+        // Round collection is not the native status observation. For unknown
+        // built-ins, preserve the established output-based round behavior,
+        // without passing that inference to the observer as native status.
         let applied = match status {
             NativeChangeStatus::Changed => true,
             NativeChangeStatus::Unchanged => false,
-            NativeChangeStatus::Unknown => false,
+            NativeChangeStatus::Unknown => current != next,
         };
         if !applications_only || applied {
             rounds.push(next.clone());
