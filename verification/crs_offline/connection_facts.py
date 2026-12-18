@@ -15,7 +15,7 @@ from typing import Mapping
 class Fact:
     value: str | int | None
     source: str
-    certainty: str  # fixture, configured, dynamic, or unbound
+    certainty: str  # fixture, default, configured, dynamic, or unbound
 
 
 @dataclass(frozen=True)
@@ -102,7 +102,7 @@ def connection_facts(input_data: Mapping[str, object], *,
                          "nginx-parsed Host selected by connector; parser projection unmodeled; otherwise nginx server_name",
                          "dynamic" if host is not None else "configured"),
         configured_server_name=Fact(server_name, "nginx server_name configuration", "configured"),
-        request_host=Fact(host, "original FTW Host header", "fixture" if host is not None else "dynamic"),
-        request_scheme=Fact(protocol, "original FTW protocol field/default", "fixture" if "protocol" in input_data else "dynamic"),
-        request_protocol=Fact(version, "original FTW version field/default", "fixture" if "version" in input_data else "dynamic"),
+        request_host=Fact(host, "original FTW Host header (absence preserved)", "fixture"),
+        request_scheme=Fact(protocol, "original FTW protocol field/default", "fixture" if input_data.get("protocol") is not None else "default"),
+        request_protocol=Fact(version, "original FTW version field/default", "fixture" if input_data.get("version") is not None else "default"),
     )

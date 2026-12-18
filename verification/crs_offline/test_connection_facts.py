@@ -30,10 +30,10 @@ class ConnectionFactsKAT(unittest.TestCase):
     def test_absent_host_uses_configured_server_name_not_a_fabricated_header(self):
         facts = connection_facts({}, server_port=8080).as_mapping()
         self.assertIsNone(facts["request_host"].value)
-        self.assertEqual(facts["request_host"].certainty, "dynamic")
+        self.assertEqual(facts["request_host"].certainty, "fixture")
         self.assertEqual(facts["server_name"].value, "localhost")
         self.assertEqual(facts["request_scheme"].value, "http")
-        self.assertEqual(facts["request_scheme"].certainty, "dynamic")
+        self.assertEqual(facts["request_scheme"].certainty, "default")
 
     def test_ordered_host_header_wins_and_duplicate_values_remain_ordered(self):
         facts = connection_facts({"ordered_headers": [
