@@ -1,6 +1,20 @@
 //! Local source-indexed replay adapter. Input is hex framed by the Python corpus
 //! driver; it is deliberately separate from the production engine.
-use modsec::{Engine, Header, Outcome, Request};
+use modsec::{
+    DebugObservation, DebugObservationLevel, Engine, Header, Observer, Outcome, PhaseEvent, Request,
+};
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Debug, Default)]
+struct DebugCapture(Arc<Mutex<String>>);
+impl Observer for DebugCapture {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_debug(&self, event: DebugObservation<'_>) {
+        if let Ok(mut text) = self.0.lock() {
+            text.push_str(&format!("[{}] {}\n", event.level, event.event));
+        }
+    }
+}
 use std::io::{self, BufRead};
 
 fn decode(s: &str) -> Result<Vec<u8>, &'static str> {
@@ -32,6 +46,11 @@ enum ReplayError {
 }
 
 fn process(line: &str) -> String {
+    process_with_debug(line, false)
+}
+
+fn process_with_debug(line: &str, capture_debug: bool) -> String {
+    let capture = DebugCapture::default();
     let result = (|| -> Result<String, ReplayError> {
         let mut it = line.split('\t');
         let rule_count: usize = it
@@ -153,6 +172,13 @@ fn process(line: &str) -> String {
         if response_body_count.is_some() {
             request = request.with_response_body(&response_body);
         }
+        let ruleset = if capture_debug {
+            ruleset
+                .with_phase_observer(capture.clone())
+                .with_debug_observation_level(DebugObservationLevel::RuleProcessing)
+        } else {
+            ruleset
+        };
         let mut tx = ruleset.transaction(request);
         fn describe(outcome: Outcome) -> String {
             match outcome {
@@ -232,11 +258,25 @@ fn process(line: &str) -> String {
         let accepted = !stages.iter().any(|stage| stage.contains("=deny("));
         Ok(format!("accepted={accepted};stages={}", stages.join("|")))
     })();
-    match result {
+    let output = match result {
         Ok(s) => format!("observed\t{s}"),
         Err(ReplayError::Frame(e)) => format!("frame_error\t{e}"),
         Err(ReplayError::Load(e)) => format!("load_error\t{e}"),
         Err(ReplayError::Execution(e)) => format!("execution_error\t{e}"),
+    };
+    if capture_debug {
+        match capture.0.lock() {
+            Ok(text) => format!(
+                "{output}\t{}",
+                text.as_bytes()
+                    .iter()
+                    .map(|b| format!("{b:02x}"))
+                    .collect::<String>()
+            ),
+            Err(_) => "frame_error\tdebug_capture_poisoned\t".to_owned(),
+        }
+    } else {
+        output
     }
 }
 
@@ -272,9 +312,17 @@ fn parse_optional_hex(value: Option<&str>, field: &str) -> Result<Option<Vec<u8>
 /// Replay a line-oriented batch without sharing transaction state. Each input line
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
+    let capture_debug = std::env::args().nth(1).as_deref() == Some("--debug-observations");
     for line in io::stdin().lock().lines() {
         match line {
-            Ok(s) => println!("{}", process(&s)),
+            Ok(s) => println!(
+                "{}",
+                if capture_debug {
+                    process_with_debug(&s, true)
+                } else {
+                    process(&s)
+                }
+            ),
             Err(_) => break,
         }
     }
@@ -296,6 +344,18 @@ mod tests {
             "2f"
         )
     }
+    #[test]
+    fn opt_in_debug_preserves_legacy_and_error_framing() {
+        let input = frame("SecRuleEngine On\nSecDebugLogLevel 9", "GET");
+        let legacy = process(&input);
+        let captured = super::process_with_debug(&input, true);
+        let (observed, hex) = captured.rsplit_once('\t').unwrap();
+        assert_eq!(observed, legacy);
+        let text = String::from_utf8(super::decode(hex).unwrap()).unwrap();
+        assert!(!text.is_empty());
+        assert!(super::process_with_debug("invalid", true).starts_with("frame_error\t"));
+    }
+
     #[test]
     fn positive_negative_and_reused_rule_identity() {
         let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
