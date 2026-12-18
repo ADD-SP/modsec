@@ -1,0 +1,11 @@
+Observed stdout message excerpt at 8add0b629cdfd7111680555b147fc91fe4f02d77:
+Input: grouped-before.conf
+URI: /plants?tree=maple&flower=cedar&tree=cedar
+Rust:
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+Native:
+MSG plant-label|ARGS_GET:flower|cedar|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/cedar|birch|3|ARGS_GET:flower|cedar|ARGS_GET:tree|maple
+The final pattern hit follows grouped original contexts, not raw URI order.
+The complete post-fix observations are grouped-after-rust.txt and grouped-native.txt.

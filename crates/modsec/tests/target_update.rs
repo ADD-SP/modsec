@@ -4,6 +4,8 @@ mod action_update;
 mod bare_id_target;
 #[path = "target_update_group/outer_quoted_targets.rs"]
 mod outer_quoted_targets;
+#[path = "target_update_group/query_tx_append.rs"]
+mod query_tx_append;
 #[path = "target_update_group/target_exclusions.rs"]
 mod target_exclusions;
 

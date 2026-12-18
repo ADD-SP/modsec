@@ -1,0 +1,308 @@
+key-0 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:0|maple|TX:0|maple
+MSG readback|maple|1|TX:0|maple|TX:0|maple
+TX leaf None
+TX hit Some([49])
+TX name Some([84, 88, 58, 48])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 48])
+TX values Some([109, 97, 112, 108, 101])
+
+key-1 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:0|maple|TX:0|maple
+MSG readback|maple|1|TX:0|maple|TX:0|maple
+TX leaf None
+TX hit Some([49])
+TX name Some([84, 88, 58, 48])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 48])
+TX values Some([109, 97, 112, 108, 101])
+
+key-2 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:7leaf|maple|TX:7leaf|maple
+MSG readback|maple|1|TX:7leaf|maple|TX:7leaf|maple
+TX leaf None
+TX hit Some([49])
+TX name Some([84, 88, 58, 55, 108, 101, 97, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 55, 108, 101, 97, 102])
+TX values Some([109, 97, 112, 108, 101])
+
+key-3 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:7leaf|maple|TX:7leaf|maple
+MSG readback|maple|1|TX:7leaf|maple|TX:7leaf|maple
+TX leaf None
+TX hit Some([49])
+TX name Some([84, 88, 58, 55, 108, 101, 97, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 55, 108, 101, 97, 102])
+TX values Some([109, 97, 112, 108, 101])
+
+key-4 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:_leaf|maple|TX:_leaf|maple
+MSG readback|maple|1|TX:_leaf|maple|TX:_leaf|maple
+TX leaf None
+TX hit Some([49])
+TX name Some([84, 88, 58, 95, 108, 101, 97, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 95, 108, 101, 97, 102])
+TX values Some([109, 97, 112, 108, 101])
+
+key-5 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:_leaf|maple|TX:_leaf|maple
+MSG readback|maple|1|TX:_leaf|maple|TX:_leaf|maple
+TX leaf None
+TX hit Some([49])
+TX name Some([84, 88, 58, 95, 108, 101, 97, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 95, 108, 101, 97, 102])
+TX values Some([109, 97, 112, 108, 101])
+
+key-6 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:LeAf|maple|TX:LeAf|maple
+MSG readback|maple|1|TX:LeAf|maple|TX:LeAf|maple
+TX leaf Some([109, 97, 112, 108, 101])
+TX hit Some([49])
+TX name Some([84, 88, 58, 76, 101, 65, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 76, 101, 65, 102])
+TX values Some([109, 97, 112, 108, 101])
+
+key-7 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:LeAf|maple|TX:LeAf|maple
+MSG readback|maple|1|TX:LeAf|maple|TX:LeAf|maple
+TX leaf Some([109, 97, 112, 108, 101])
+TX hit Some([49])
+TX name Some([84, 88, 58, 76, 101, 65, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 76, 101, 65, 102])
+TX values Some([109, 97, 112, 108, 101])
+
+replay-8 /plants?tree=cedar&tree=maple&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+MSG readback|/cedar/maple/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([99, 101, 100, 97, 114])
+
+replay-9 /plants?tree=maple&tree=cedar&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:tree|maple|ARGS_GET:tree|cedar
+MSG readback|/cedar/cedar/maple|birch|3|ARGS_GET:tree|maple|ARGS_GET:tree|cedar
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([99, 101, 100, 97, 114])
+
+replay-10 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:LeAf|maple|TX:LeAf|maple
+MSG readback|/maple|birch|1|TX:LeAf|maple|TX:LeAf|maple
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([49])
+TX name Some([84, 88, 58, 76, 101, 65, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 76, 101, 65, 102])
+TX values Some([109, 97, 112, 108, 101])
+
+replay-11 /plants?tree=cedar&tree=maple&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+MSG readback|/cedar/maple/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([99, 101, 100, 97, 114])
+
+replay-12 /plants?tree=maple&tree=cedar&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:tree|maple|ARGS_GET:tree|cedar
+MSG readback|/cedar/cedar/maple|birch|3|ARGS_GET:tree|maple|ARGS_GET:tree|cedar
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([99, 101, 100, 97, 114])
+
+replay-13 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit None
+TX name None
+TX value None
+TX names None
+TX values None
+
+replay-14 /plants?tree=cedar&tree=maple&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+MSG readback|/cedar/maple/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([99, 101, 100, 97, 114])
+
+replay-15 /plants?tree=maple&tree=cedar&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([109, 97, 112, 108, 101])
+
+replay-16 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:LeAf|maple|TX:LeAf|maple
+MSG readback|/maple|birch|1|TX:LeAf|maple|TX:LeAf|maple
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([49])
+TX name Some([84, 88, 58, 76, 101, 65, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([84, 88, 58, 76, 101, 65, 102])
+TX values Some([109, 97, 112, 108, 101])
+
+replay-17 /plants?tree=cedar&tree=maple&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+MSG readback|/cedar/maple/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|cedar
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([99, 101, 100, 97, 114])
+
+replay-18 /plants?tree=maple&tree=cedar&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/cedar|birch|3|ARGS_GET:tree|cedar|ARGS_GET:tree|maple
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([109, 97, 112, 108, 101])
+
+replay-19 /plants?tree=birch
+LOAD true
+PHASE Ok(Continue)
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit None
+TX name None
+TX value None
+TX names None
+TX values None
+
+composed /plants?tree=cedar&tree=maple&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:LeAf|maple|ARGS_GET:tree|cedar
+MSG plant-label|TX:LeAf|cedar|ARGS_GET:tree|cedar
+MSG readback|cedar|10|TX:LeAf|cedar|ARGS_GET:tree|cedar
+TX leaf Some([99, 101, 100, 97, 114])
+TX hit Some([49, 48])
+TX name Some([84, 88, 58, 76, 101, 65, 102])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([99, 101, 100, 97, 114])
+
+capture-True /plants?tree=maple&tree=cedar&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:LeAf|maple|ARGS_GET:tree|cedar
+MSG readback|maple|5|TX:LeAf|maple|ARGS_GET:tree|cedar
+TX leaf Some([109, 97, 112, 108, 101])
+TX hit Some([53])
+TX name Some([84, 88, 58, 76, 101, 65, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([99, 101, 100, 97, 114])
+
+capture-False /plants?tree=maple&tree=cedar&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:LeAf|cedar|ARGS_GET:tree|maple
+MSG readback|cedar|5|TX:LeAf|cedar|ARGS_GET:tree|maple
+TX leaf Some([99, 101, 100, 97, 114])
+TX hit Some([53])
+TX name Some([84, 88, 58, 76, 101, 65, 102])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([109, 97, 112, 108, 101])
+
+plural-23 /plants?tree=maple&tree=cedar&flower=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:LeAf|cedar|ARGS_GET:tree|cedar
+MSG readback|cedar|5|TX:LeAf|cedar|ARGS_GET:tree|cedar
+TX leaf Some([99, 101, 100, 97, 114])
+TX hit Some([53])
+TX name Some([84, 88, 58, 76, 101, 65, 102])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([99, 101, 100, 97, 114])
+
+plural-24 /plants?tree=maple&tree=cedar&flower=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|TX:LeAf|maple|ARGS_GET:tree|maple
+MSG readback|maple|5|TX:LeAf|maple|ARGS_GET:tree|maple
+TX leaf Some([109, 97, 112, 108, 101])
+TX hit Some([53])
+TX name Some([84, 88, 58, 76, 101, 65, 102])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([109, 97, 112, 108, 101])
+
+grouped /plants?tree=maple&flower=maple&tree=cedar
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:flower|maple|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/maple|birch|3|ARGS_GET:flower|maple|ARGS_GET:tree|maple
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 108, 111, 119, 101, 114])
+TX value Some([109, 97, 112, 108, 101])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([109, 97, 112, 108, 101])

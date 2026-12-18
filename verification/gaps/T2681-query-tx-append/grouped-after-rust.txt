@@ -1,0 +1,10 @@
+LOAD true
+PHASE Ok(Continue)
+MSG plant-label|ARGS_GET:flower|cedar|ARGS_GET:tree|maple
+MSG readback|/maple/cedar/cedar|birch|3|ARGS_GET:flower|cedar|ARGS_GET:tree|maple
+TX leaf Some([98, 105, 114, 99, 104])
+TX hit Some([51])
+TX name Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 102, 108, 111, 119, 101, 114])
+TX value Some([99, 101, 100, 97, 114])
+TX names Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 116, 114, 101, 101])
+TX values Some([109, 97, 112, 108, 101])
