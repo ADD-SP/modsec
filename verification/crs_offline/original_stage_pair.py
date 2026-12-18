@@ -20,6 +20,7 @@ from urllib.parse import unquote_plus
 from explicit_execution import execute
 from engine_stage import assess_stage_output, encode_stage_records
 from host_response import plan_stages
+from host_response_materialization import materialize_response
 from stored_observations import ObservationError, parse_stored_snapshots
 from source_provenance import inspect as inspect_source_provenance
 
@@ -190,6 +191,7 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
     detail: list[dict[str, Any]] = []
     bridge_stages = []
     for stage, plan in zip(stages, plans):
+        response = materialize_response(stage.get("input", {}))
         original = stage.get("input")
         if not isinstance(original, dict):
             raise SourceError("stage input is not a mapping")
@@ -197,13 +199,14 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         holds.extend(f"unsupported_input:{key}" for key in sorted(set(original) - ALLOWED_INPUTS))
         holds.extend(f"host_unsupported:{name}" for name in plan.unsupported)
         holds.extend(f"host_fault:{name}" for name in plan.faults)
-        if plan.response is None:
+        holds.extend(f"response_error:{name}" for name in response.errors)
+        if response.status is None:
             holds.append("host_response_unavailable")
         if "encoded_request" in original or "follow_redirect" in original:
             holds.append("go_ftw_encoded_or_redirect_semantics_unavailable")
         if "data" in original and "body" in original:
             holds.append("request_data_and_body_both_present")
-        if plan.response is None:
+        if response.status is None:
             # Hold the source stage without fabricating a response payload.
             detail.append({"identity": stage["identity"], "source_input": original,
                            "expectation_present": stage.get("expectation_present", False),
@@ -224,9 +227,11 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             detail.append({"identity": stage["identity"], "source_input": original,
                            "expectation_present": stage.get("expectation_present", False),
                            "expectation": stage.get("expectation"), "dispatch": "held",
-                           "hold_reasons": holds, "host_plan": {"status": plan.response.status,
-                               "headers": list(plan.response.headers), "body_hex": plan.response.body.hex(),
-                               "source": plan.response.source, "phases": list(plan.phases)}})
+                           "hold_reasons": holds, "host_plan": {"status": response.status,
+                               "headers": list(response.headers or ()), "body_hex": (response.body or b"").hex(),
+                               "source": response.source, "phases": list(plan.phases),
+                               "materialization_unsupported": list(response.unsupported),
+                               "materialization_errors": list(response.errors)}})
             continue
         # go-ftw 2.3.0 defaults AutocompleteHeaders=true; AddStandardHeaders
         # appends Connection: close and Content-Length for nonempty/method bodies.
@@ -260,10 +265,10 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             "server_addr": b"127.0.0.1",
             "server_port": str(original.get("port", 80)).encode("ascii"),
             "headers": pairs, "body": body,
-            "response_status": plan.response.status,
+            "response_status": response.status,
             "response_protocol": version,
-            "response_headers": list(plan.response.headers),
-            "response_body": plan.response.body,
+            "response_headers": list(response.headers or ()),
+            "response_body": response.body,
         }
         blocking_holds = [reason for reason in holds
                           if reason != "connection_local_address_is_adapter_metadata"]
@@ -271,9 +276,11 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             detail.append({"identity": stage["identity"], "source_input": original,
                            "expectation_present": stage.get("expectation_present", False),
                            "expectation": stage.get("expectation"), "dispatch": "held",
-                           "hold_reasons": holds, "host_plan": {"status": plan.response.status,
-                               "headers": list(plan.response.headers), "body_hex": plan.response.body.hex(),
-                               "source": plan.response.source, "phases": list(plan.phases)}})
+                           "hold_reasons": holds, "host_plan": {"status": response.status,
+                               "headers": list(response.headers or ()), "body_hex": (response.body or b"").hex(),
+                               "source": response.source, "phases": list(plan.phases),
+                               "materialization_unsupported": list(response.unsupported),
+                               "materialization_errors": list(response.errors)}})
             continue
         encoded = {key: [[_byte_text(a, key).hex(), _byte_text(b, key).hex()]
                           for a, b in value] if key in {"headers", "response_headers"}
@@ -283,9 +290,9 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             "method": method.decode("utf-8"), "uri": uri.decode("utf-8"),
             "version": version.decode("utf-8"),
             "headers": [[key, value] for key, value in pairs],
-            "body": body.decode("utf-8"), "response_status": plan.response.status,
-            "response_headers": [list(pair) for pair in plan.response.headers],
-            "response_body": plan.response.body.decode("utf-8"),
+            "body": body.decode("utf-8"), "response_status": response.status,
+            "response_headers": [list(pair) for pair in (response.headers or ())],
+            "response_body": (response.body or b"").decode("utf-8"),
         }
         bridge_stages.append(SimpleNamespace(index=len(bridge_stages), input=bridge_input,
             predictions=stage.get("expectation"),
@@ -295,13 +302,15 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         detail.append({"identity": stage["identity"], "source_input": original,
                        "expectation_present": stage.get("expectation_present", False),
                        "expectation": stage.get("expectation"), "dispatch": "ready",
-                       "hold_reasons": holds, "host_plan": {"status": plan.response.status,
-                           "headers": list(plan.response.headers), "body_hex": plan.response.body.hex(),
-                           "source": plan.response.source, "phases": list(plan.phases)},
+                       "hold_reasons": holds, "host_plan": {"status": response.status,
+                           "headers": list(response.headers or ()), "body_hex": (response.body or b"").hex(),
+                           "source": response.source, "phases": list(plan.phases),
+                           "materialization_unsupported": list(response.unsupported),
+                           "materialization_errors": list(response.errors)},
                        "materialized_request": {key: (value.hex() if isinstance(value, bytes) else value)
                            for key, value in fields.items() if key not in {"headers", "response_headers"}},
                        "request_headers": [[key, value] for key, value in pairs],
-                       "response_headers": [list(pair) for pair in plan.response.headers]})
+                       "response_headers": [list(pair) for pair in (response.headers or ())]})
     if len(bridge_stages) != len(stages):
         bridge_case = None
         stage_wire = b""

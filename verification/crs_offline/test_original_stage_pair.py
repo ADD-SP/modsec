@@ -29,7 +29,9 @@ class OriginalStagePairTests(unittest.TestCase):
             [b"Connection".hex(), b"close".hex()]])
         self.assertEqual(records[0]["input"]["response_status"], 200)
         self.assertEqual(records[0]["input"]["response_body"], "")
-        self.assertEqual(details[0]["host_plan"]["source"], "albedo-default")
+        self.assertEqual(details[0]["host_plan"]["source"], "albedo-0.3.0:server.handleDefault/non-reflection")
+        self.assertIn("net_http_generated_headers_exact_values_and_order",
+                      details[0]["host_plan"]["materialization_unsupported"])
         self.assertEqual(details[0]["host_plan"]["phases"], [
             "REQUEST_HEADERS", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"])
         self.assertEqual(details[0]["source_input"], source_input)
@@ -37,6 +39,16 @@ class OriginalStagePairTests(unittest.TestCase):
         self.assertIsNotNone(bridge_case)
         self.assertIn(b"STAGE\t0", stage_wire)
         self.assertIn(b"RESPONSE_STATUS\t0\t200", stage_wire)
+
+    def test_explicit_mismatching_response_is_preserved_in_engine_record(self):
+        source_input = {"method": "GET", "uri": "/ordinary", "response_status": 503,
+                        "response_headers": [["X-Actual", "yes"]], "response_body": "actual"}
+        test = {"stages": [stage(0, source_input, {"status": 200})]}
+        records, details, _, _ = materialize_test(test)
+        self.assertEqual(records[0]["input"]["response_status"], 503)
+        self.assertEqual(records[0]["input"]["response_body"], b"actual".hex())
+        self.assertEqual(details[0]["source_input"], source_input)
+        self.assertEqual(details[0]["host_plan"]["status"], 503)
 
     def test_materializes_standard_post_defaults_and_retains_body(self):
         source_input = {"method": "POST", "uri": "/submit", "data": "x=1",
