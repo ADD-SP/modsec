@@ -121,3 +121,43 @@ multiMatch、ctl 与宿主附加行为。
 不表示新增官方兼容性结论。无依赖、锁文件或 unsafe 契约变动，上述完整清单
 仍适用。新集成检查、独立审查和 Safety 在记录实测结果前均为 HELD；原排除
 范围继续 HELD，总体差距仍为 PARTIAL。
+
+## 当前主线协调与实测检查（2026-12-18）
+
+在 029c3611e4a1d9a39caa06d34996facbaf6ef8b6 合入实际主线
+f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284。两处文本冲突分别保留
+state.rs 的 inbound_data_error/urlencoded_error 方法与 variables.rs 的两个
+选择器分支；没有重写投影或表单生产器。随后在
+da68e799e359c2d2bd22767735952fa73283be0d 无冲突合入实际主线
+18cdda9eef2608c349c956f50ba6fffc28e1704b，保留其审计序列化实现。
+没有依赖、锁文件或 unsafe 对象变更；前述完整间接影响清单仍适用。
+
+job4928 在 029c3611 分别通过 body70、lib331、messages295、示例、
+Clippy 和 fmt。额外调用已移除的 phase_diagnostics 测试二进制在执行前失败；
+相关模块已合并在 message_logging 并实际通过。此为命令选择错误，不是引擎
+失败。原始错误保留在 checks/current-main/removed-target-error.log。
+job4930 在 da68e799 首先纠正为 message_logging ctl_rule_engine，6 项通过
+（过滤289项），随后 body70、messages295、audit78、lib331及子进程测试、
+§2.1示例、受影响包 all-target Clippy -D warnings、nightly fmt 均分别通过。
+英文版列出完整逐项命令；原始日志位于 checks/current-main/。
+归档 e75b2e9c-31fb-4fec-928e-1c8e80b44655，SHA256
+a0b096ee9d6ea840bfa01135dca0a1ea3a854311e27733854f81307edb1c462b。
+旧 workspace 结果仅适用于其记录版本，本次没有声称重新执行 workspace，
+已重跑变更及受影响套件。
+
+干净构建使用 create_container(clean=true)，初始检出029c3611，无预热或共享
+sccache；应用到da68e799的二进制源代码差异（SHA256
+499667903697c256cbe304e8b3883f6afbcbb0d0cdc8d0c3ddb08e58d4f3d624）。
+传输 cargo vendor --locked --offline 生成的纯源码归档（SHA256
+aba17b3ef06506476ccb3beefeee7e061b4088caf7fb9941453ffe3cb07b8599）。
+以英文版所列 local-vendor 配置执行 build -p modsec --locked --offline，
+通过，见 clean-build.log。保留继承的Cargo设置，未删除target或全局覆盖lint。
+
+官方复跑：job4928 使用run.sh的g++命令构建native.cpp，在未经修改的
+ModSecurity v3.0.17上运行相同五个控制及普通夹具，均退出0。native-*.log
+保留每次调用、保留字节、干预及关联阶段消息；源代码、配置、原始输入及
+规范化限制同前。这些是作者实测，不代替独立复验，不声称新增流式兼容性。
+
+专职Safety最新c0c53afe报告（review6406522183）仍将Geo证据标记为不足。
+此门槛未解决，作者测试不能替代。两位独立审查及Safety须核对当前发布head，
+合并仍HELD。§5.5总体PARTIAL，所有原排除范围继续HELD。

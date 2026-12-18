@@ -209,3 +209,58 @@ No dependency/lock or unsafe contract changes; the complete inventory above
 remains applicable. Fresh integrated checks and independent review/Safety are
 HELD until their actual results are recorded. Previously excluded scope remains
 HELD; the overall gap remains PARTIAL.
+
+## Current-main reconciliation and measured checks (2026-12-18)
+
+Integrated actual main f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284 in
+029c3611e4a1d9a39caa06d34996facbaf6ef8b6. Two textual conflicts were resolved
+by preserving both independent scalar producers: state.rs retains
+inbound_data_error and urlencoded_error methods; variables.rs retains both
+selector arms. No projection/form producer rewrite. Then integrated actual main
+18cdda9eef2608c349c956f50ba6fffc28e1704b without conflict in
+da68e799e359c2d2bd22767735952fa73283be0d; its audit serialization is unchanged.
+No dependency/lock changes or new unsafe objects. Complete indirect inventory
+above remains applicable.
+
+Job job-0000000000004928 at 029c3611 passed body70, lib331, messages295,
+example, Clippy and fmt separately. An extra invocation of the removed
+phase_diagnostics test binary failed before execution; its suites are grouped in
+message_logging and already ran there. This is a command-selection error, not an
+engine failure. Preserved error: checks/current-main/removed-target-error.log.
+Corrected selector ran first in job-0000000000004930 at da68e799:
+- cargo test -p modsec --test message_logging ctl_rule_engine --locked --offline:
+  6 passed (289 filtered).
+- cargo test -p modsec --test request_body_contracts --locked --offline: 70 passed.
+- cargo test -p modsec --test message_logging --locked --offline: 295 passed.
+- cargo test -p modsec --test audit_harness --locked --offline: 78 passed.
+- cargo test -p modsec --lib --locked --offline: 331 passed plus subprocess cases.
+- cargo run -p modsec --example three_transactions --locked --offline: passed (§2.1).
+- cargo clippy -p modsec --all-targets --locked --offline -- -D warnings: passed.
+- cargo +nightly fmt --all -- --check: passed.
+Raw logs: checks/current-main/. Archive e75b2e9c-31fb-4fec-928e-1c8e80b44655,
+SHA256 a0b096ee9d6ea840bfa01135dca0a1ea3a854311e27733854f81307edb1c462b.
+Earlier workspace results remain limited to their recorded revision; no fresh
+workspace execution is claimed here. Changed/affected suites were rerun.
+
+Clean build: create_container(clean=true), initial checkout 029c3611, preheated_from
+null, no shared sccache. Applied binary source delta from that checkout to
+da68e799 (SHA256 499667903697c256cbe304e8b3883f6afbcbb0d0cdc8d0c3ddb08e58d4f3d624).
+Transferred source-only cargo vendor --locked --offline archive (SHA256
+aba17b3ef06506476ccb3beefeee7e061b4088caf7fb9941453ffe3cb07b8599).
+Command: cargo --config 'source.crates-io.replace-with="local-vendor"' --config
+'source.local-vendor.directory="/tmp/t2779-vendor-final"' build -p modsec --locked --offline.
+Passed; clean-build.log records compilation. Inherited Cargo settings retained;
+no target deletion or global lint override.
+
+Reference rerun: job4928 compiled native.cpp using the run.sh g++ command and
+ran its same five controls/ordinary fixtures against unmodified runtime
+ModSecurity v3.0.17; all exited zero. Raw native-*.log files here preserve each
+call, retained bytes, intervention and associated phase messages; source,
+configuration, raw inputs and normalization limits remain as above. These are
+author measurements, not independent confirmation or new streaming parity.
+
+Dedicated Safety's latest c0c53afe report (review 6406522183) still marks Geo
+evidence insufficient. This is an unresolved gate, not superseded by author
+tests. Both independent reviews and Safety must assess current published head;
+merge remains HELD. General §5.5 status stays PARTIAL and every previously
+excluded scope remains HELD.

@@ -54,3 +54,17 @@ Permanent regression: reject_submission::submission_rejects_late_inactive_phase_
 Commands and raw failing/passing logs: verification/request-reject-phase/checks/main-reconciliation/.
 No new reference compatibility claim. Overall PARTIAL; fresh checks, independent
 review/Safety and all previously excluded scope HELD until separately reported.
+
+### 2026-12-18 scalar/main integration follow-up
+Main f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284 integrated as
+029c3611e4a1d9a39caa06d34996facbaf6ef8b6, preserving independent
+INBOUND_DATA_ERROR and URLENCODED_ERROR state methods and selector arms.
+Main 18cdda9eef2608c349c956f50ba6fffc28e1704b integrated without conflict as
+da68e799e359c2d2bd22767735952fa73283be0d. Exact commands, clean locked build,
+body70/messages295/audit78/lib331/ctl6, §2.1, Clippy/fmt and raw reference reruns
+are recorded in bilingual request-reject-phase README and checks/current-main/.
+Removed test-target invocation failure is retained and corrected using the grouped
+message_logging module selector; no dropped assertions or producer-specific bypass.
+No dependency/lock or unsafe contract changes. Dedicated latest Safety report
+6406522183 still has insufficient Geo evidence; current-head reviews/Safety/merge
+HELD. Status remains PARTIAL; excluded and unexecuted scope remains HELD.
