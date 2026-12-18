@@ -52,3 +52,14 @@ The control now explicitly asserts enabled malformed completion, empty FILES
 through phase 3, absent processor status and no host-label publication, following
 the current enabled caller policy. This update does not claim native status
 parity and does not change production behavior. A targeted rerun passed (1).
+
+## Repaired-main integration
+
+The final tree integrates repaired main `3e669376db4b040c38b95ff487cce227ea5f2b3b`
+(#1304). Its multipart adaptation is not duplicated: the disabled branch keeps
+main's completed metadata and error-publication policy and additionally retains
+completed sizes. This supersedes the earlier integration branch's special
+`TooManyFields` error suppression. The bound regression still verifies retained
+sizes, names and filenames; no native error-status parity is claimed for that
+local resource bound. The host-metadata malformed expectation update above is
+retained. Independent native confirmation remains pending.
