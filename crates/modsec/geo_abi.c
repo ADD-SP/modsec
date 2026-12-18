@@ -13,6 +13,8 @@ struct modsec_geo_handle { int kind; void *db; };
 struct modsec_geo_field { const unsigned char *data; size_t len; };
 struct modsec_geo_result {
     struct modsec_geo_field text[5];
+    /* Keeps legacy record strings alive until Rust has copied this result. */
+    unsigned char text_storage[5][256];
     double coordinates[2];
     unsigned int coordinate_mask;
 };
@@ -29,11 +31,6 @@ void *modsec_geo_open(const char *path, int *status) {
     if (!snapshot) {
         if (source) fclose(source);
         free(db);
-        GeoIP *legacy = GeoIP_open(path, GEOIP_MEMORY_CACHE);
-        if (legacy && GeoIP_database_edition(legacy) == GEOIP_CITY_EDITION_REV1) {
-            handle->kind = 1; handle->db = legacy; *status = 0; return handle;
-        }
-        if (legacy) GeoIP_delete(legacy);
         free(handle); *status = MMDB_FILE_OPEN_ERROR; return NULL;
     }
     unsigned char buffer[16384];
@@ -48,16 +45,18 @@ void *modsec_geo_open(const char *path, int *status) {
     char private_path[64];
     snprintf(private_path, sizeof(private_path), "/proc/self/fd/%d", fileno(snapshot));
     *status = failed ? MMDB_IO_ERROR : MMDB_open(private_path, MMDB_MODE_MMAP, db);
-    fclose(snapshot);
     if (*status != MMDB_SUCCESS) {
         free(db);
-        GeoIP *legacy = GeoIP_open(path, GEOIP_MEMORY_CACHE);
+        /* Only try legacy parsing from the completed private snapshot. */
+        GeoIP *legacy = failed ? NULL : GeoIP_open(private_path, GEOIP_MEMORY_CACHE);
+        fclose(snapshot);
         if (legacy && GeoIP_database_edition(legacy) == GEOIP_CITY_EDITION_REV1) {
             handle->kind = 1; handle->db = legacy; *status = 0; return handle;
         }
         if (legacy) GeoIP_delete(legacy);
         free(handle); return NULL;
     }
+    fclose(snapshot);
     handle->db = db;
     return handle;
 }
@@ -87,13 +86,19 @@ int modsec_geo_lookup(const void *handle, const char *address,
         const char *values[5] = {r->country_code, r->country_name,
             r->continent_code, r->city, r->postal_code};
         for (int i = 0; i < 5; ++i) if (values[i]) {
-            out->text[i].data = (const unsigned char *)values[i];
-            out->text[i].len = strlen(values[i]);
+            size_t len = strnlen(values[i], sizeof(out->text_storage[i]));
+            if (len == sizeof(out->text_storage[i])) {
+                GeoIPRecord_delete(r);
+                return -MMDB_INVALID_DATA_ERROR;
+            }
+            memcpy(out->text_storage[i], values[i], len);
+            out->text[i].data = out->text_storage[i];
+            out->text[i].len = len;
         }
-        if (r->latitude != 0 || r->longitude != 0) {
-            out->coordinates[0] = r->latitude; out->coordinates[1] = r->longitude;
-            out->coordinate_mask = 3;
-        }
+        /* GeoIPRecord provides both numeric fields but no presence bits; zero
+           is valid data (notably the geographic origin), so preserve both. */
+        out->coordinates[0] = r->latitude; out->coordinates[1] = r->longitude;
+        out->coordinate_mask = 3;
         GeoIPRecord_delete(r);
         return 1;
     }
