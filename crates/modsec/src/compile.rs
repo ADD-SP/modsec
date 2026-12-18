@@ -4540,7 +4540,7 @@ pub(super) fn compile(
             .and_then(|(_, metadata)| metadata.severity.clone());
         // Defaults apply to the completed phase table, including rules
         // declared before their phase's SecDefaultAction. Appended actions
-        // preserve native ordering after explicit rule actions.
+        // preserve native ordering after explicit rule assignments.
         if let Some((_, metadata)) = phase_defaults
             .get(rule.phase.checked_sub(1).unwrap_or(u8::MAX) as usize)
             .and_then(Option::as_ref)
@@ -4550,27 +4550,23 @@ pub(super) fn compile(
                 .iter()
                 .cloned()
                 .map(|expression| RuleAction::SetVar { expression });
-            if rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction) {
-                // Native runs default assignments after explicit SecAction
-                // assignments but before its effective disruptive action. Appending
-                // them after Deny/Redirect/Allow loses these observable effects
-                // because those actions can return to the host immediately.
-                let position = rule
-                    .actions
-                    .iter()
-                    .position(|action| {
-                        matches!(
-                            action,
-                            RuleAction::Deny { .. }
-                                | RuleAction::Redirect { .. }
-                                | RuleAction::Allow(_)
-                        )
-                    })
-                    .unwrap_or(rule.actions.len());
-                rule.actions.splice(position..position, assignments);
-            } else {
-                rule.actions.extend(assignments);
-            }
+            // Native runs phase-default assignments after explicit assignments
+            // and before the effective disruptive action for both conditional
+            // rules and SecAction. Appending them after Deny/Redirect loses the
+            // effects when evaluation returns the intervention to the host.
+            let position = rule
+                .actions
+                .iter()
+                .position(|action| {
+                    matches!(
+                        action,
+                        RuleAction::Deny { .. }
+                            | RuleAction::Redirect { .. }
+                            | RuleAction::Allow(_)
+                    )
+                })
+                .unwrap_or(rule.actions.len());
+            rule.actions.splice(position..position, assignments);
         }
         if let Some((_, metadata)) = phase_defaults
             .get(rule.phase.checked_sub(1).unwrap_or(u8::MAX) as usize)
