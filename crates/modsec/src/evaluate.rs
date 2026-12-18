@@ -3721,7 +3721,7 @@ pub(super) fn request_headers(
                         let reference_text = format!("&TX:{name}");
                         let reference = crate::state::TxReference::parse_rule(&reference_text)?;
                         let count = state.lookup(reference)?.count.to_string();
-                        let rounds = if multi_match {
+                        let mut rounds = if multi_match {
                             crate::transformations::prepared_transformation_rounds_with_map(
                                 count.as_bytes(),
                                 transformations,
@@ -3740,6 +3740,11 @@ pub(super) fn request_headers(
                                 .into_owned(),
                             ]
                         };
+                        // Evaluate the original subject and changed transformation
+                        // results; non-adjacent repeats remain separate rounds.
+                        if multi_match {
+                            rounds.dedup();
+                        }
                         let rhs = state.expand_operator_operand_with_request(
                             parameter.as_bytes(),
                             Some(request.method()),
