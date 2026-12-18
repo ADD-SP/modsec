@@ -2,7 +2,8 @@
 """Verify CRS source provenance by exact Git checkout or pinned archive manifest.
 
 The supplied tree is treated as read-only. A matching name/version is not
-proof of provenance; only an exact Git HEAD match is reported as verified.
+proof of provenance; verification requires an exact clean Git checkout or an
+exact match to the pinned archive manifest.
 """
 from __future__ import annotations
 
