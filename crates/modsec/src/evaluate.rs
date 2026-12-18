@@ -2644,7 +2644,7 @@ pub(super) fn request_headers(
                                                 // physical key, qualified by its source family.
                                                 // Do not derive identity from transformed values or
                                                 // change candidate/capture traversal to obtain it.
-                                                if !is_chain
+                                                if (!is_chain || (phase == 1 && selector.eq_ignore_ascii_case("ARGS_GET")))
                                                     && !chain_member
                                                     && !multi_match
                                                     && !*negated
