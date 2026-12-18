@@ -6845,10 +6845,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.ruleset.audit_log_format,
             ));
         }
-        if self.request_headers_intervened
-            || self.processing_failed
-            || self.finalized_audit_record().is_none()
-        {
+        if self.processing_failed || self.finalized_audit_record().is_none() {
             return Ok(None);
         }
         let Some(facts) = self.finalized_audit_record() else {
@@ -6932,7 +6929,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         quoted(&mut out, values[2]);
         out.push_str(&format!(",\"host_port\":{host_port},\"unique_id\":"));
         quoted(&mut out, context.transaction_id);
-        out.push_str(",\"is_interrupted\":false,\"request\":{\"method\":");
+        out.push_str(if self.request_headers_intervened {
+            ",\"is_interrupted\":true,\"request\":{\"method\":"
+        } else {
+            ",\"is_interrupted\":false,\"request\":{\"method\":"
+        });
         quoted(&mut out, method);
         out.push_str(",\"http_version\":");
         quoted(&mut out, protocol);
