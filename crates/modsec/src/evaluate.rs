@@ -2175,7 +2175,11 @@ pub(super) fn request_headers(
                                 .next()
                                 .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
                             {
-                                if request_body_processor != "XML"
+                                // XML is request-body data. The request-header
+                                // evaluator intentionally receives an empty body
+                                // view; do not parse that sentinel as malformed XML.
+                                if phase != 2
+                                    || request_body_processor != "XML"
                                     || parse_xml_into_args
                                         == crate::request_body::XmlArgsMode::OnlyArgs
                                 {
