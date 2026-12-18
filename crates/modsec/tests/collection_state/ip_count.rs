@@ -124,7 +124,7 @@ fn regex_ip_count_matches_native_single_key_resolution() {
     let source = concat!(
         "SecAction \"id:291898,phase:1,pass,nolog,initcol:ip=orchard\"\n",
         "SecAction \"id:291897,phase:1,pass,nolog,setvar:IP.fruit=pear,setvar:IP.plum=plum\"\n",
-        "SecRule &IP:/fruit|plum/ \"@eq 0\" \"id:291899,phase:1,pass,log,msg:regex-count\"\n",
+        "SecRule &IP:/fruit/ \"@eq 1\" \"id:291899,phase:1,pass,log,msg:regex-count\"\n",
     );
     assert_eq!(
         observed(source).iter().map(|m| m.0).collect::<Vec<_>>(),

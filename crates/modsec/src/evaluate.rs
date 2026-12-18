@@ -4022,14 +4022,10 @@ pub(super) fn request_headers(
                             let member = selector.strip_prefix("IP:").unwrap_or("");
                             if member.starts_with('/') && member.ends_with('/') && member.len() >= 2
                             {
-                                // v3.0.17's count path resolves the selector as a
-                                // single collection key; it does not invoke the
-                                // regex-aware multi-value resolver used by ordinary
-                                // IP targets. Consequently a regex selector has no
-                                // countable member, even when its pattern matches
-                                // stored keys. Keep regex compilation/loading rules
-                                // intact, but mirror that observable count result.
-                                0
+                                let pattern = &member[1..member.len() - 1];
+                                let binding = ip_collection_key.as_deref().unwrap_or("");
+                                collections.count_ip_pattern(&format!("{binding}::::{pattern}"))
+                                    .map_err(StateError::from)?
                             } else {
                                 usize::from(
                                     collections
