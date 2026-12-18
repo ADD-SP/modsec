@@ -20,6 +20,7 @@ from urllib.parse import unquote_plus
 from explicit_execution import execute
 from engine_stage import assess_stage_output, encode_stage_records
 from host_response import plan_stages
+from host_request import map_request
 from host_response_materialization import materialize_response
 from stored_observations import ObservationError, parse_stored_snapshots
 from source_provenance import inspect as inspect_source_provenance
@@ -195,7 +196,8 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         original = stage.get("input")
         if not isinstance(original, dict):
             raise SourceError("stage input is not a mapping")
-        holds = ["connection_local_address_is_adapter_metadata"]
+        setup_metadata = ["connection_local_address_is_adapter_metadata"]
+        holds = []
         holds.extend(f"unsupported_input:{key}" for key in sorted(set(original) - ALLOWED_INPUTS))
         holds.extend(f"host_unsupported:{name}" for name in plan.unsupported)
         holds.extend(f"host_fault:{name}" for name in plan.faults)
@@ -217,23 +219,23 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             detail.append({"identity": stage["identity"], "source_input": original,
                            "expectation_present": stage.get("expectation_present", False),
                            "expectation": stage.get("expectation"), "dispatch": "held",
-                           "hold_reasons": holds, "host_plan": {"response": None,
+                           "hold_reasons": holds, "setup_metadata": setup_metadata,
+                           "host_plan": {"response": None,
                                "phases": list(plan.phases), "faults": list(plan.faults),
                                "unsupported": list(plan.unsupported)}})
             continue
         try:
-            method = _byte_text(original.get("method", "GET"), "method")
-            uri = _byte_text(original.get("uri", "/"), "uri")
-            version = _byte_text(original.get("version", "HTTP/1.1"), "version")
-            body_value = original.get("data", original.get("body", ""))
-            body = _byte_text(body_value, "data/body")
-            pairs = _header_pairs(original)
-        except SourceError as error:
+            request = map_request(original)
+            method, uri, version, body = (request.method.encode(), request.uri.encode(),
+                                          request.version.encode(), request.body)
+            pairs = list(request.wire_headers)
+        except (SourceError, ValueError) as error:
             holds.append("materialization_error:" + str(error))
             detail.append({"identity": stage["identity"], "source_input": original,
                            "expectation_present": stage.get("expectation_present", False),
                            "expectation": stage.get("expectation"), "dispatch": "held",
-                           "hold_reasons": holds, "host_plan": {"status": response.status,
+                           "hold_reasons": holds, "setup_metadata": setup_metadata,
+                           "host_plan": {"status": response.status,
                                "headers": list(response.headers or ()), "body_hex": (response.body or b"").hex(),
                                "source": response.source, "phases": list(plan.phases),
                                "materialization_unsupported": list(response.unsupported),
@@ -242,8 +244,6 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         # go-ftw 2.3.0 defaults AutocompleteHeaders=true; AddStandardHeaders
         # appends Connection: close and Content-Length for nonempty/method bodies.
         # go-ftw adds this default before encoding nonempty form data.
-        if body and not any(name.lower() == "content-type" for name, _ in pairs):
-            pairs.append(("Content-Type", "application/x-www-form-urlencoded"))
         form_data = any(name.lower() == "content-type" and
                         "application/x-www-form-urlencoded" in value.lower() for name, value in pairs)
         if body and form_data:
@@ -253,12 +253,8 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             except UnicodeDecodeError:
                 holds.append("go_ftw_form_data_encoding_requires_text")
         body_method = method.upper() in {b"POST", b"PUT", b"PATCH", b"DELETE"}
-        if not any(name.lower() == "connection" for name, _ in pairs):
-            pairs.append(("Connection", "close"))
-        if ((body or body_method) and not any(name.lower() == "content-length" for name, _ in pairs)):
-            pairs.append(("Content-Length", str(len(body))))
-        destination = original.get("dest_addr", "localhost")
-        destination_protocol = original.get("protocol", "http")
+        destination = request.dest_addr
+        destination_protocol = request.protocol
         if not isinstance(destination, str) or destination not in {"localhost", "127.0.0.1", "::1"}:
             holds.append("destination_not_local_albedo_default")
         if destination_protocol != "http":
@@ -269,20 +265,20 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             "method": method, "uri": uri, "protocol": version,
             "remote_addr": b"127.0.0.1", "remote_port": b"12345",
             "server_addr": b"127.0.0.1",
-            "server_port": str(original.get("port", 80)).encode("ascii"),
+            "server_port": str(request.port).encode("ascii"),
             "headers": pairs, "body": body,
             "response_status": response.status,
             "response_protocol": version,
             "response_headers": list(response.headers or ()),
             "response_body": response.body,
         }
-        blocking_holds = [reason for reason in holds
-                          if reason != "connection_local_address_is_adapter_metadata"]
+        blocking_holds = holds
         if blocking_holds:
             detail.append({"identity": stage["identity"], "source_input": original,
                            "expectation_present": stage.get("expectation_present", False),
                            "expectation": stage.get("expectation"), "dispatch": "held",
-                           "hold_reasons": holds, "host_plan": {"status": response.status,
+                           "hold_reasons": holds, "setup_metadata": setup_metadata,
+                           "host_plan": {"status": response.status,
                                "headers": list(response.headers or ()), "body_hex": (response.body or b"").hex(),
                                "source": response.source, "phases": list(plan.phases),
                                "materialization_unsupported": list(response.unsupported),
@@ -308,6 +304,12 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         detail.append({"identity": stage["identity"], "source_input": original,
                        "expectation_present": stage.get("expectation_present", False),
                        "expectation": stage.get("expectation"), "dispatch": "ready",
+                       "setup_metadata": setup_metadata,
+                       "request_derivation": {"source_fields_present": sorted(request.present),
+                           "header_sources": list(request.header_sources),
+                           "headers_are_generated_request_facts": True,
+                           "connection_facts": {"destination": request.dest_addr,
+                               "protocol": request.protocol, "port": request.port}},
                        "hold_reasons": holds, "host_plan": {"status": response.status,
                            "headers": list(response.headers or ()), "body_hex": (response.body or b"").hex(),
                            "source": response.source, "phases": list(plan.phases),
