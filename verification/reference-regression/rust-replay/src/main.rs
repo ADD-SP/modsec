@@ -784,7 +784,7 @@ mod tests {
     #[test]
     fn typed_phase_error_retains_cause_and_never_calls_later_phases() {
         let input = frame(
-            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,setvar:session.score=+1\"",
+            "SecRuleEngine On\nSecAction \"id:851,phase:1,pass,setvar:tx.score=9223372036854775807,setvar:tx.score=+1\"",
             "GET",
         );
         let output = super::process_with_contract(&input, true, true, true);
@@ -812,6 +812,17 @@ mod tests {
         assert!(debug.starts_with("State("), "{debug}");
         // A fresh, ordinary successful transaction must not inherit the error.
         assert!(process(&frame("SecRuleEngine On", "GET")).starts_with("observed\t"));
+    }
+
+    #[test]
+    fn unbound_collection_assignment_is_not_a_phase_error() {
+        let input = frame(
+            "SecRuleEngine On\nSecAction \"id:852,phase:1,pass,setvar:session.score=+1\"",
+            "GET",
+        );
+        let output = super::process_with_contract(&input, true, true, true);
+        assert!(output.starts_with("observed\taccepted=true;"), "{output}");
+        assert!(output.contains("logging=continue"), "{output}");
     }
 
     #[test]
