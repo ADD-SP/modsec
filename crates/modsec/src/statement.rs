@@ -224,7 +224,7 @@ peg::parser! {
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / component_signature_keyword() /
             "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" / audit_log_format_keyword() /
-            "SecTmpSaveUploadedFiles" / "SecUploadDir" / "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
+            "SecTmpSaveUploadedFiles" / "SecUploadKeepFiles" / "SecUploadDir" / "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
             pcre_match_limit_keyword() / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
@@ -458,6 +458,7 @@ pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
         "SecAuditLogDirMode",
         "SecAuditLog2",
         "SecTmpSaveUploadedFiles",
+        "SecUploadKeepFiles",
         "SecUploadFileMode",
         "SecUploadDir",
         "SecRequestBodyAccess",

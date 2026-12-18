@@ -1,0 +1,254 @@
+{
+  "adapter": "verification/unit-replay/paired_operators.py",
+  "fixture": "test/test-cases/unit/operator-libinjection-error.json",
+  "fixture_count": 4,
+  "fixture_sha256": "53aababefb65107cec12b9c086e07db59e972ab81a6d20e9bb1189d8aa398cb2",
+  "format": "t3158-operator-no-override-replay-v1",
+  "native": {
+    "path": "/tmp/t3158-native",
+    "sha256": "8612e4df110ce4c8b9ae1dbfbaba24e378f530907fa758d109a2d7b8a118266a"
+  },
+  "override_policy": "not supplied; override rows are not faithful original UNIT executions",
+  "rows": [
+    {
+      "boolean_compatible": true,
+      "capture_compatible": true,
+      "case": {
+        "capture": 1,
+        "input": "<div<div>",
+        "libinjection_override": "error",
+        "name": "detectXSS",
+        "output": "<div<div>",
+        "param": "",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": true,
+      "effective_input_hex": "3c6469763c6469763e",
+      "effective_param_hex": "",
+      "initialization_compatible": true,
+      "initialization_scope": "public_engine_load",
+      "native": {
+        "boolean_assertion": "fail",
+        "capture_assertion": "fail",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzUzNjMwMzczOTMyNjEzOTMyNjIzNjM1MzU2NTM1Mzc2NTY2MzQzMjY0MzQzMDMxNjM2NTM4MzMzNjM2MzgzMzM1NjMzODM0NjY2NjM5MzkzOTMzNjEzMTMxNjU2MzMxMzMzNTM3MzEzMjM1NjUzODYxNjI2NjY1MzMzOTMxMzMJNmY3MAk2NDY1NzQ2NTYzNzQ1ODUzNTMJCTNjNjQ2OTc2M2M2NDY5NzYzZQkzMQkzYzY0Njk3NjNjNjQ2OTc2M2UK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "b3BlcmF0b3ItNTYwNzkyYTkyYjY1NWU1N2VmNDJkNDAxY2U4MzY2ODM1Yzg0ZmY5OTkzYTExZWMxMzU3MTI1ZThhYmZlMzkxMwkzYzY0Njk3NjNjNjQ2OTc2M2UJMQlOT19NQVRDSAkJCg=="
+      },
+      "position": 0,
+      "re_groups": "not_declared",
+      "reason": null,
+      "resource": null,
+      "rust": {
+        "boolean_assertion": "fail",
+        "capture_assertion": "fail",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "request_base64": "cGFpcmVkLW9wZXJhdG9yCWRldGVjdFhTUwkzYzY0Njk3NjNjNjQ2OTc2M2UJCTEK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "cmVzdWx0CTEJMAkK"
+      },
+      "source": "test/test-cases/unit/operator-libinjection-error.json",
+      "source_expected": {
+        "capture": true,
+        "output_hex": "3c6469763c6469763e",
+        "ret": 1
+      },
+      "source_sha256": "53aababefb65107cec12b9c086e07db59e972ab81a6d20e9bb1189d8aa398cb2",
+      "state": "executed"
+    },
+    {
+      "boolean_compatible": true,
+      "capture_compatible": true,
+      "case": {
+        "capture": 1,
+        "input": "''''''",
+        "libinjection_override": "error",
+        "name": "detectSQLi",
+        "output": "''''''",
+        "param": "",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": true,
+      "effective_input_hex": "272727272727",
+      "effective_param_hex": "",
+      "initialization_compatible": true,
+      "initialization_scope": "public_engine_load",
+      "native": {
+        "boolean_assertion": "fail",
+        "capture_assertion": "fail",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": false
+        },
+        "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzI2NDYzMzg2MzMxNjM2MzMwMzYzOTM3MzE2NDM2NjYzNjMzMzY2NDMwMzEzNjMwMzU2NTMwMzQ2MzYzMzIzOTMyMzc2MjYxMzIzNTY1MzMzNDM1NjQ2NDY0Mzc2NTYzMzE2NjY2MzI2NDY0MzAzNzM5NjM2NTYzNjE2NDYxMzEJNmY3MAk2NDY1NzQ2NTYzNzQ1MzUxNGM2OQkJMjcyNzI3MjcyNzI3CTMxCTI3MjcyNzI3MjcyNwo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "b3BlcmF0b3ItMmRjOGMxY2MwNjk3MWQ2ZjYzNmQwMTYwNWUwNGNjMjkyN2JhMjVlMzQ1ZGRkN2VjMWZmMmRkMDc5Y2VjYWRhMQkyNzI3MjcyNzI3MjcJMQlOT19NQVRDSAkJCg=="
+      },
+      "position": 1,
+      "re_groups": "not_declared",
+      "reason": null,
+      "resource": null,
+      "rust": {
+        "boolean_assertion": "fail",
+        "capture_assertion": "fail",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": false
+        },
+        "request_base64": "cGFpcmVkLW9wZXJhdG9yCWRldGVjdFNRTGkJMjcyNzI3MjcyNzI3CQkxCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "cmVzdWx0CTEJMAkK"
+      },
+      "source": "test/test-cases/unit/operator-libinjection-error.json",
+      "source_expected": {
+        "capture": true,
+        "output_hex": "272727272727",
+        "ret": 1
+      },
+      "source_sha256": "53aababefb65107cec12b9c086e07db59e972ab81a6d20e9bb1189d8aa398cb2",
+      "state": "executed"
+    },
+    {
+      "boolean_compatible": true,
+      "capture_compatible": false,
+      "case": {
+        "capture": 1,
+        "input": "<script>alert(1)</script>",
+        "name": "detectXSS",
+        "output": "<script>alert(1)</script>",
+        "param": "",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": false,
+      "effective_input_hex": "3c7363726970743e616c6572742831293c2f7363726970743e",
+      "effective_param_hex": "",
+      "initialization_compatible": true,
+      "initialization_scope": "public_engine_load",
+      "native": {
+        "boolean_assertion": "pass",
+        "capture_assertion": "pass",
+        "observation": {
+          "captured_hex": "3c7363726970743e616c6572742831293c2f7363726970743e",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzUzNjMwMzczOTMyNjEzOTMyNjIzNjM1MzU2NTM1Mzc2NTY2MzQzMjY0MzQzMDMxNjM2NTM4MzMzNjM2MzgzMzM1NjMzODM0NjY2NjM5MzkzOTMzNjEzMTMxNjU2MzMxMzMzNTM3MzEzMjM1NjUzODYxNjI2NjY1MzMzOTMxMzMJNmY3MAk2NDY1NzQ2NTYzNzQ1ODUzNTMJCTNjNzM2MzcyNjk3MDc0M2U2MTZjNjU3Mjc0MjgzMTI5M2MyZjczNjM3MjY5NzA3NDNlCTMxCTNjNzM2MzcyNjk3MDc0M2U2MTZjNjU3Mjc0MjgzMTI5M2MyZjczNjM3MjY5NzA3NDNlCg==",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "b3BlcmF0b3ItNTYwNzkyYTkyYjY1NWU1N2VmNDJkNDAxY2U4MzY2ODM1Yzg0ZmY5OTkzYTExZWMxMzU3MTI1ZThhYmZlMzkxMwkzYzczNjM3MjY5NzA3NDNlNjE2YzY1NzI3NDI4MzEyOTNjMmY3MzYzNzI2OTcwNzQzZQkxCU1BVENICTNjNzM2MzcyNjk3MDc0M2U2MTZjNjU3Mjc0MjgzMTI5M2MyZjczNjM3MjY5NzA3NDNlCQo="
+      },
+      "position": 2,
+      "re_groups": "not_declared",
+      "reason": null,
+      "resource": null,
+      "rust": {
+        "boolean_assertion": "pass",
+        "capture_assertion": "fail",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "request_base64": "cGFpcmVkLW9wZXJhdG9yCWRldGVjdFhTUwkzYzczNjM3MjY5NzA3NDNlNjE2YzY1NzI3NDI4MzEyOTNjMmY3MzYzNzI2OTcwNzQzZQkJMQo=",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "cmVzdWx0CTEJMQkK"
+      },
+      "source": "test/test-cases/unit/operator-libinjection-error.json",
+      "source_expected": {
+        "capture": true,
+        "output_hex": "3c7363726970743e616c6572742831293c2f7363726970743e",
+        "ret": 1
+      },
+      "source_sha256": "53aababefb65107cec12b9c086e07db59e972ab81a6d20e9bb1189d8aa398cb2",
+      "state": "executed"
+    },
+    {
+      "boolean_compatible": true,
+      "capture_compatible": false,
+      "case": {
+        "capture": 1,
+        "input": "ascii(substring(version() from 1 for 1))",
+        "name": "detectSQLi",
+        "output": "f(f(f",
+        "param": "",
+        "ret": 1,
+        "type": "op"
+      },
+      "compatible": false,
+      "effective_input_hex": "617363696928737562737472696e672876657273696f6e28292066726f6d203120666f7220312929",
+      "effective_param_hex": "",
+      "initialization_compatible": true,
+      "initialization_scope": "public_engine_load",
+      "native": {
+        "boolean_assertion": "pass",
+        "capture_assertion": "pass",
+        "observation": {
+          "captured_hex": "6628662866",
+          "initialization_error_hex": "",
+          "initialized": true,
+          "matched": true
+        },
+        "request_base64": "NmY3MDY1NzI2MTc0NmY3MjJkMzI2NDYzMzg2MzMxNjM2MzMwMzYzOTM3MzE2NDM2NjYzNjMzMzY2NDMwMzEzNjMwMzU2NTMwMzQ2MzYzMzIzOTMyMzc2MjYxMzIzNTY1MzMzNDM1NjQ2NDY0Mzc2NTYzMzE2NjY2MzI2NDY0MzAzNzM5NjM2NTYzNjE2NDYxMzEJNmY3MAk2NDY1NzQ2NTYzNzQ1MzUxNGM2OQkJNjE3MzYzNjk2OTI4NzM3NTYyNzM3NDcyNjk2ZTY3Mjg3NjY1NzI3MzY5NmY2ZTI4MjkyMDY2NzI2ZjZkMjAzMTIwNjY2ZjcyMjAzMTI5MjkJMzEJNjE3MzYzNjk2OTI4NzM3NTYyNzM3NDcyNjk2ZTY3Mjg3NjY1NzI3MzY5NmY2ZTI4MjkyMDY2NzI2ZjZkMjAzMTIwNjY2ZjcyMjAzMTI5MjkK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "b3BlcmF0b3ItMmRjOGMxY2MwNjk3MWQ2ZjYzNmQwMTYwNWUwNGNjMjkyN2JhMjVlMzQ1ZGRkN2VjMWZmMmRkMDc5Y2VjYWRhMQk2MTczNjM2OTY5Mjg3Mzc1NjI3Mzc0NzI2OTZlNjcyODc2NjU3MjczNjk2ZjZlMjgyOTIwNjY3MjZmNmQyMDMxMjA2NjZmNzIyMDMxMjkyOQkxCU1BVENICTY2Mjg2NjI4NjYJCg=="
+      },
+      "position": 3,
+      "re_groups": "not_declared",
+      "reason": null,
+      "resource": null,
+      "rust": {
+        "boolean_assertion": "pass",
+        "capture_assertion": "fail",
+        "observation": {
+          "captured_hex": "",
+          "initialization_error_hex": null,
+          "initialized": true,
+          "matched": true
+        },
+        "request_base64": "cGFpcmVkLW9wZXJhdG9yCWRldGVjdFNRTGkJNjE3MzYzNjk2OTI4NzM3NTYyNzM3NDcyNjk2ZTY3Mjg3NjY1NzI3MzY5NmY2ZTI4MjkyMDY2NzI2ZjZkMjAzMTIwNjY2ZjcyMjAzMTI5MjkJCTEK",
+        "returncode": 0,
+        "stderr_base64": "",
+        "stdout_base64": "cmVzdWx0CTEJMQkK"
+      },
+      "source": "test/test-cases/unit/operator-libinjection-error.json",
+      "source_expected": {
+        "capture": true,
+        "output_hex": "6628662866",
+        "ret": 1
+      },
+      "source_sha256": "53aababefb65107cec12b9c086e07db59e972ab81a6d20e9bb1189d8aa398cb2",
+      "state": "executed"
+    }
+  ],
+  "rust": {
+    "path": "/workspace/target/debug/modsec-unit-replay",
+    "sha256": "5a886fe1562c9771fd9f9440e0718ff64f64487edacb87b44637c6ae6bf8ad8d"
+  },
+  "source_archive_sha256": "f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50",
+  "source_root": "/opt/modsecurity-3.0.17"
+}

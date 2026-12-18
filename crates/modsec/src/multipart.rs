@@ -163,11 +163,13 @@ fn parse_into<'a>(
         } else {
             marker_start
         };
-        if !headers.lines_contains(b"filename=") {
+        let ordinary_filename = disposition_parameter(headers, b"filename");
+        let extended_filename = disposition_parameter(headers, b"filename*");
+        if ordinary_filename.is_none() && extended_filename.is_none() {
             *no_files_length += end - value_start;
         }
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
-        if let Some(extended) = disposition_parameter(headers, b"filename*")
+        if let Some(extended) = extended_filename
             && let Some((charset, language)) = extended_prefix(extended)
         {
             let encoded = extended.rsplit(|b| *b == b'\'').next().unwrap_or_default();
@@ -183,7 +185,7 @@ fn parse_into<'a>(
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
         if name.is_empty() {
             // Native finalization ignores parts with an empty field name.
-        } else if headers.lines_contains(b"filename=") {
+        } else if ordinary_filename.is_some() || extended_filename.is_some() {
             if let Some(file_name) = disposition_filename(headers) {
                 file_payloads.push(&data[value_start..end]);
                 file_sizes.push((name.to_vec(), end - value_start));
@@ -356,17 +358,6 @@ impl ByteSplit for [u8] {
         Some((&self[..n], &self[n + 1..]))
     }
 }
-trait HeaderLines {
-    fn lines_contains(&self, needle: &[u8]) -> bool;
-}
-impl HeaderLines for [u8] {
-    fn lines_contains(&self, needle: &[u8]) -> bool {
-        self.split(|b| *b == b'\n').any(|line| {
-            line.windows(needle.len())
-                .any(|w| w.eq_ignore_ascii_case(needle))
-        })
-    }
-}
 fn trim(s: &[u8]) -> &[u8] {
     s.trim_ascii()
 }
@@ -467,6 +458,25 @@ mod tests {
             let end = start + body.len();
             assert!((start..end).contains(&(metadata[0].file_name.as_ptr() as usize)));
         }
+    }
+
+    #[test]
+    fn quoted_filename_parameter_spacing_is_parsed_as_file_metadata() {
+        for spacing in ["", " ", "\t", " \t"] {
+            let body = format!(
+                "--b\r\nContent-Disposition: form-data; name=\"upload\"; filename={spacing}\"leaf.txt\"\r\n\r\npayload\r\n--b--\r\n"
+            );
+            let parsed = parse_with_headers(body.as_bytes(), b"multipart/form-data; boundary=b");
+            assert!(parsed.error.is_none());
+            assert!(parsed.data.0.is_empty());
+            assert_eq!(parsed.data.4, vec![(b"upload".to_vec(), 7)]);
+            assert_eq!(parsed.data.6[0].file_name, b"leaf.txt");
+        }
+        // Whitespace around the parameter name/delimiter is accepted too.
+        let body = b"--b\r\nContent-Disposition: form-data; name=\"upload\"; filename \t=\t\"leaf.txt\"\r\n\r\npayload\r\n--b--\r\n";
+        let parsed = parse_with_headers(body, b"multipart/form-data; boundary=b");
+        assert_eq!(parsed.data.6[0].file_name, b"leaf.txt");
+        assert!(parsed.data.0.is_empty());
     }
 
     #[test]

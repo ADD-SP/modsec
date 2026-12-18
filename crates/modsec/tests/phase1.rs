@@ -2389,6 +2389,56 @@ fn regex_operand_with_absent_tx_macro_is_empty_at_runtime() {
 }
 
 #[test]
+fn regex_selected_tx_macro_expands_operator_operand_in_public_api() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:22960,phase:1,pass,nolog,setvar:TX.restricted_headers=/name1/\"\n",
+        "SecRule REQUEST_HEADERS_NAMES \"^.*$\" \"id:22961,phase:1,deny,status:437,capture,setvar:TX.header_name_%{TX.0}=/%{TX.0}/,chain\"\n",
+        "SecRule TX:/^HEADER_NAME_/ \"@within %{TX:/esTrictEd_headers/}\" \"setvar:TX.matched=1\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"name1",
+        value: b"value1",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 437,
+            rule_id: 22961
+        }
+    );
+
+    // Official issue-2296 record #7 pairs an uppercase selector with the
+    // ordinary case-insensitive member spelling; both paths must retain the
+    // same TX candidate and deny status.
+    let record_seven = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:22964,phase:1,pass,nolog,setvar:TX.restricted_headers=/name1/\"\n",
+        "SecRule REQUEST_HEADERS_NAMES \"^.*$\" \"id:22965,phase:1,deny,status:437,capture,setvar:TX.header_name_%{TX.0}=/%{TX.0}/,chain\"\n",
+        "SecRule TX:/^HEADER_NAME_/ \"@within %{tx.restricted_headers}\" \"setvar:TX.matched=1,log\"\n",
+    )).unwrap();
+    let mut tx = record_seven.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 437,
+            rule_id: 22965
+        }
+    );
+
+    // Ordinary exact TX interpolation remains a benign nonmatching control.
+    let control = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:22962,phase:1,pass,nolog,setvar:TX.restricted_headers=/other/\"\n",
+        "SecRule REQUEST_HEADERS_NAMES \"^.*$\" \"id:22963,phase:1,deny,status:438,capture,setvar:TX.header_name_%{TX.0}=/%{TX.0}/,chain\"\n",
+        "SecRule TX:/^HEADER_NAME_/ \"@within %{tx.restricted_headers}\" \"setvar:TX.matched=1\"\n",
+    )).unwrap();
+    let mut tx = control.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn tx_regex_positive_negative_and_missing_values() {
     let positive = Engine
         .load(concat!(

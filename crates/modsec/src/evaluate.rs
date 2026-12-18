@@ -4070,10 +4070,9 @@ pub(super) fn request_headers(
                                     collections
                                         .get(
                                             Collection::Ip,
-                                            &format!(
-                                                "{}:{}",
+                                            &crate::collections::ip_storage_key(
                                                 ip_collection_key.as_deref().unwrap_or(""),
-                                                member.to_ascii_lowercase()
+                                                member,
                                             ),
                                         )
                                         .map_err(StateError::from)?
@@ -4425,7 +4424,7 @@ pub(super) fn request_headers(
                         let value = collections
                             .get(
                                 Collection::Ip,
-                                &format!("{key}:{}", name.to_ascii_lowercase()),
+                                &crate::collections::ip_storage_key(key, name),
                             )
                             .map_err(StateError::from)?;
                         let matched = match value.as_deref() {
@@ -6275,7 +6274,7 @@ pub(super) fn request_headers(
                                         collections
                                             .store_or_update(
                                                 Collection::Ip,
-                                                format!("{key}:{}", name.to_ascii_lowercase()),
+                                                crate::collections::ip_storage_key(key, name),
                                                 expanded,
                                             )
                                             .map_err(StateError::from)?;
@@ -6370,7 +6369,7 @@ pub(super) fn request_headers(
                                     collections
                                         .store_or_update(
                                             Collection::Ip,
-                                            format!("{key}:{}", name.to_ascii_lowercase()),
+                                            crate::collections::ip_storage_key(key, name),
                                             expanded,
                                         )
                                         .map_err(StateError::from)?;
@@ -6698,9 +6697,9 @@ pub(super) fn request_headers(
                                     collections
                                         .set_expiry_after(
                                             Collection::Ip,
-                                            format!(
-                                                "{}:{member}",
-                                                ip_collection_key.as_deref().unwrap_or("")
+                                            crate::collections::ip_storage_key(
+                                                ip_collection_key.as_deref().unwrap_or(""),
+                                                &member,
                                             ),
                                             now,
                                             ttl,

@@ -792,7 +792,7 @@ impl TransactionState {
                 }
                 let member = std::str::from_utf8(member)
                     .map_err(|_| StateError::InvalidMacro("non-UTF-8 IP member".to_owned()))?;
-                let key = format!("{}:{}", ip_key.unwrap_or(""), member.to_ascii_lowercase());
+                let key = crate::collections::ip_storage_key(ip_key.unwrap_or(""), member);
                 // The caller supplies one original runtime-string token. Its
                 // collection value is data, not another expansion template.
                 // In particular, stored `%{...}` bytes must survive readback.
@@ -1279,6 +1279,33 @@ impl TransactionState {
                 .iter()
                 .position(|b| matches!(b, b':' | b'.'));
             let family = separator.map_or(reference, |index| &reference[..index]);
+            if family.eq_ignore_ascii_case("TX")
+                && separator.is_some_and(|index| reference.as_bytes()[index] == b':')
+                && reference
+                    .get(separator.unwrap_or_default() + 1..)
+                    .is_some_and(|member| member.starts_with('/') && member.ends_with('/'))
+            {
+                let index = separator.unwrap_or_default();
+                let member = &reference[index + 1..];
+                let pattern = &member[1..member.len() - 1];
+                let regex = pcre2::bytes::RegexBuilder::new()
+                    .caseless(true)
+                    .build(pattern)
+                    .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?;
+                for (key, value) in &self.values {
+                    // Expansion is fallible: PCRE2 execution failures (for
+                    // example a match/depth limit) must not silently erase a
+                    // TX member by treating the failure as a nonmatch.
+                    if regex
+                        .is_match(key.as_bytes())
+                        .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?
+                    {
+                        output.extend_from_slice(value);
+                    }
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             if [
                 "ARGS",
                 "ARGS_GET",
@@ -2615,6 +2642,27 @@ mod tests {
             state.get("detection_paranoia_level").unwrap(),
             Some(b"1".as_slice())
         );
+    }
+
+    #[test]
+    fn regex_selected_tx_macros_expand_case_insensitively_and_reject_bad_patterns() {
+        let mut state = TransactionState::default();
+        state.set("TX.header_name_1", "name1").unwrap();
+        state.set("TX.HEADER_NAME_2", "restricted").unwrap();
+        state.set("TX.other", "ignored").unwrap();
+        assert_eq!(
+            state.expand("%{TX:/^header_name_/}").unwrap(),
+            "name1restricted"
+        );
+        assert_eq!(
+            state.expand("%{tx:/^HEADER_NAME_/}").unwrap(),
+            "name1restricted"
+        );
+        assert_eq!(state.expand("%{TX:/not_present/}").unwrap(), "");
+        assert!(matches!(
+            state.expand("%{TX:/[/}"),
+            Err(StateError::InvalidMacro(_))
+        ));
     }
 
     #[test]
