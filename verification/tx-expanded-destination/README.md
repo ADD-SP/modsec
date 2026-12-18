@@ -125,3 +125,20 @@ python3 verification/modsecurity-regression/paired.py \
 The native library is pristine v3.0.17 through its public API, with no oracle
 instrumentation or input/expectation edits. No traffic, hooks, real session data,
 credentials or external targets are used.
+
+## Current-main composition update (2026-12-18)
+
+Merge `ca92cae644423d57b47e4904b8ab5b3b66f24908` integrates public main
+`c796b2d5439975be9dea8c5e321856ba6953ab2b` (#1410). The merge is clean;
+production TX repair, both Gap histories and all distinct evidence are retained.
+Main adds rule-result diagnostics in `evaluate.rs`; no TX assignment code,
+Cargo.lock, dependency or unsafe contract changes were needed. The added
+`host_debug::expanded_tx_destination_readback_emits_real_rule_results_without_changing_state`
+test composes punctuation assignment, RHS readback and later true/false rule
+results with transaction-associated host observations. Its locked offline
+`message_logging` execution passed (1 selected test); the initial command used
+an incorrect target `phase_diagnostics`, ran no tests, and was corrected.
+Broader checks are tracked separately in the PR/job evidence. Existing pristine
+paired inputs/results and clean affected build remain bounded historical
+evidence, not a new all-channel parity claim. Debug gaps stay open pending
+independent scope assessment; §2.2 remains unmet.

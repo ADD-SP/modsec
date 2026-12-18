@@ -94,3 +94,16 @@ FFI 不变量不变（原先已支持任意字节 haystack）。未修改 FFI/un
 后者退出 1，须查看原断言，不得误作兼容通过。输入、命令和原始结果均已保存。
 原版通过未经插桩的公开 API 调用，不改输入/预期；不使用流量、钩子、真实会话
 数据、凭证或外部目标。
+
+## 当前主线组合更新（2026-12-18）
+
+合并 `ca92cae644423d57b47e4904b8ab5b3b66f24908` 纳入公开主线
+`c796b2d5439975be9dea8c5e321856ba6953ab2b`（#1410），无冲突；保留
+TX 生产修复、两条 Gap 历史及各自证据。主线在 evaluate.rs 增加规则结果诊断，
+无需改动 TX 赋值、Cargo.lock、依赖或 unsafe 契约。新增
+`host_debug::expanded_tx_destination_readback_emits_real_rule_results_without_changing_state`
+测试组合标点名字赋值、右侧读回、后续真假规则结果及事务关联的宿主观察。
+离线锁定的 message_logging 目标实际运行并通过该 1 项；首次误用
+phase_diagnostics 目标未运行测试，随后已更正。更广检查单独保存在 PR/任务
+证据。原版成对输入/结果及干净构建仍为有界历史证据，并非新的全通道一致性
+结论。诊断 Gap 保持开放，待独立范围核对；§2.2 仍未满足。
