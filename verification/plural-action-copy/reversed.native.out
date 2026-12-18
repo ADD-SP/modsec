@@ -1,0 +1,17 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/plural-action-copy/reversed.conf bytes=448 load=3 error=""
+callback id=93531 message="TX:fruit_nectarine|TX:fruit_kiwi" data=""
+callback id=93532 message="copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=" data=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=93531 message="TX:fruit_nectarine|TX:fruit_kiwi" data=""
+id=93532 message="copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=" data=""
+callback id=93531 message="TX:fruit_nectarine|TX:fruit_kiwi" data=""
+callback id=93532 message="copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=" data=""
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=93531 message="TX:fruit_nectarine|TX:fruit_kiwi" data=""
+id=93532 message="copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=" data=""
+callback id=93531 message="TX:fruit_nectarine|TX:fruit_kiwi" data=""
+callback id=93532 message="copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=" data=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=93531 message="TX:fruit_nectarine|TX:fruit_kiwi" data=""
+id=93532 message="copy=TX:fruit_nectarine;scalar=TX:fruit_kiwi;rounds=2;plural=" data=""

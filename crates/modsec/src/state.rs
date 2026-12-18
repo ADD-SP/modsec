@@ -39,6 +39,8 @@ pub struct TransactionState {
     plural_matched: Option<(Vec<u8>, Vec<u8>)>,
     web_app_id: Option<Vec<u8>>,
     highest_severity: i32,
+    pcre_error: bool,
+    pcre_limits_exceeded: bool,
     request_body_processor_error: Option<bool>,
     inbound_data_error: Option<bool>,
     request_body_error: Option<bool>,
@@ -59,6 +61,8 @@ impl Default for TransactionState {
             plural_matched: None,
             web_app_id: None,
             highest_severity: 255,
+            pcre_error: false,
+            pcre_limits_exceeded: false,
             request_body_processor_error: None,
             inbound_data_error: None,
             request_body_error: None,
@@ -68,6 +72,23 @@ impl Default for TransactionState {
 }
 
 impl TransactionState {
+    /// Returns the transaction's PCRE error marker.
+    ///
+    /// Ordinary matches and misses leave this initially clear marker unchanged.
+    /// Backend execution errors still return a structured transaction error;
+    /// native error-marker classification is not implemented yet.
+    pub fn pcre_error(&self) -> bool {
+        self.pcre_error
+    }
+
+    /// Returns the transaction's PCRE limit-exceeded marker.
+    ///
+    /// This is separate from the user-writable `TX.MSC_PCRE_LIMITS_EXCEEDED`
+    /// member. Error-path classification is not implemented yet.
+    pub fn pcre_limits_exceeded(&self) -> bool {
+        self.pcre_limits_exceeded
+    }
+
     pub(crate) fn skip_remaining(&self) -> usize {
         self.skip_remaining
     }
@@ -1104,6 +1125,18 @@ impl TransactionState {
                 {
                     output.extend_from_slice(value.bytes.as_ref());
                 }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("MSC_PCRE_ERROR")
+                || reference.eq_ignore_ascii_case("MSC_PCRE_LIMITS_EXCEEDED")
+            {
+                let value = if reference.eq_ignore_ascii_case("MSC_PCRE_ERROR") {
+                    self.pcre_error()
+                } else {
+                    self.pcre_limits_exceeded()
+                };
+                output.extend_from_slice(if value { b"1" } else { b"0" });
                 remaining = &after[end + 1..];
                 continue;
             }

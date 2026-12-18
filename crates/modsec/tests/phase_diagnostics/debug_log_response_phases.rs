@@ -63,6 +63,7 @@ fn level_four_records_actual_phase_three_and_four_evaluator_results() {
     // not start at one (the companion test also allocates a transaction).
     let transactions: Vec<_> = output
         .lines()
+        .filter(|line| line.contains("rule_evaluated:"))
         .filter_map(|line| line.strip_prefix("transaction:"))
         .filter_map(|line| line.split_once(' '))
         .map(|(id, _)| id.to_owned())

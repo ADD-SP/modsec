@@ -1,0 +1,11 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/plural-action-copy/qualified-miss.conf bytes=451 load=3 error=""
+callback id=93532 message="copy=;scalar=;rounds=;plural=" data=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=93532 message="copy=;scalar=;rounds=;plural=" data=""
+callback id=93532 message="copy=;scalar=;rounds=;plural=" data=""
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=93532 message="copy=;scalar=;rounds=;plural=" data=""
+callback id=93532 message="copy=;scalar=;rounds=;plural=" data=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=93532 message="copy=;scalar=;rounds=;plural=" data=""
