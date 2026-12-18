@@ -187,11 +187,14 @@ could not load the configured database, so no public rule evaluation occurred.
 The REG projection's expected strings themselves are debug-log assertions;
 they do not independently establish every field's transaction behavior.
 
-PR #1548 (implementation head `92f9b5bc8827aa2533aefa6b0909eda220797b74`)
+PR #1548 (current implementation checkpoint `0205ac5dceb909ee14706fd482dc556c275e67f7`)
 adds local GeoIP City Rev1 support to the existing adapter's remaining fields:
-COUNTRY_CODE3, REGION, AREA_CODE and DMA_CODE. An unchanged 4 KiB database
-fixture from the official v3.0.17 archive is checked in with its SHA-256 and
-origin. The author regression loads it and applies ordinary `SecRule` matches
+COUNTRY_CODE3, REGION, AREA_CODE and DMA_CODE. The archive's 4 KiB fixture is
+not checked into the repository because its third-party redistribution terms
+are not established. The test uses only the local Appendix A installation at
+`/opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat` and verifies
+its SHA-256 (`53a17782d60818a1860fb9a8a140dc6fc6807f02b01aef6f75c15e0f8bfa1583`)
+before use. The author regression loads it and applies ordinary `SecRule` matches
 to all exposed text/numeric fields and coordinates for the fixture address;
 also asserts an unmapped-address miss and 8 concurrent rule-set users. The
 per-case debug-log projection is not used as the sole proof of field behavior.
