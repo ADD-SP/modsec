@@ -48,8 +48,9 @@ def evaluate(present, original, *, log_ids=None, host_status=None):
     not inferred from a status or expectation. `host_status` must be an observed
     host HTTP result, never an intervention or an input response status. This
     module's stored-execution bridge supplies None for that unavailable channel.
-    Plural positive IDs with more than one item remain held: no local upstream
-    harness establishes whether their combination is AND or OR.
+    Plural ID predicates use the pinned go-ftw 2.3.0 semantics: positives
+    require all IDs, negatives require none. Empty plural lists impose no
+    requirement. This is established by runner/check_logs.go and its tests.
     """
     assertions = []
     def add(path, state, reason, **values):
@@ -83,10 +84,6 @@ def evaluate(present, original, *, log_ids=None, host_status=None):
                         ids = [integer(v) for v in value['items']]
                     else:
                         ids = [integer(value)]
-                    if not ids:
-                        raise ValueError('empty ID list semantics unresolved')
-                    if name == 'expect_ids' and len(ids) > 1:
-                        raise ValueError('multi-positive AND/OR semantics not established by local harness')
                     if log_ids is None:
                         raise ValueError('complete associated log channel unobserved')
                     if not isinstance(log_ids, list) or any(type(v) is not int or v < 0 for v in log_ids):

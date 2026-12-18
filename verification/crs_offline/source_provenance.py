@@ -25,9 +25,16 @@ def inspect(root: Path) -> dict[str, object]:
             ["git", "-C", str(root), "rev-parse", "--verify", "HEAD"],
             check=True, capture_output=True, text=True,
         ).stdout.strip()
+        # A matching commit does not identify the bytes in a dirty worktree.
+        # Include ignored files too because the fingerprint below includes them.
+        status = subprocess.run(
+            ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--ignored=matching"],
+            check=True, capture_output=True, text=True,
+        ).stdout
         git_error = None
     except (OSError, subprocess.CalledProcessError) as error:
         head = None
+        status = None
         git_error = str(error)
     files = sorted(p for p in root.rglob("*") if p.is_file() and ".git" not in p.parts)
     digest = hashlib.sha256()
@@ -38,12 +45,15 @@ def inspect(root: Path) -> dict[str, object]:
         digest.update(rel)
         digest.update(len(content).to_bytes(8, "big"))
         digest.update(hashlib.sha256(content).digest())
-    verified = head == PINNED
+    clean_worktree = status == ""
+    verified = head == PINNED and clean_worktree
     return {
         "schema": "crs-source-provenance-v1",
         "authorized_path": str(root),
         "required_commit": PINNED,
         "observed_git_head": head,
+        "clean_worktree": clean_worktree,
+        "git_status": status,
         "git_error": git_error,
         "status": "verified_commit" if verified else "held_provenance_unverified",
         "tree_file_count": len(files),
