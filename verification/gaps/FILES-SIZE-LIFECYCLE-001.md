@@ -28,3 +28,18 @@
   request/response phase progression and fresh transaction isolation. No full
   multipart grammar, extraction, extended filename syntax or filesystem claim.
 - Independent confirmation remains pending; this record is not closed.
+
+## Current-main integration follow-up
+
+Integrating main `235bfe7b8b110b4a720fd8807dfcdb67f0d372ce` exposed a
+return-type mismatch in the disabled-body metadata branch: #1275 changed
+`parse_with_headers` from `Result` to completed data plus an optional stopping
+reason. The disabled branch now consumes that structure and retains completed
+sizes/metadata on `TooManyFields`, matching the enabled branch's local-bound
+policy. Syntax errors retain the disabled branch's existing error-publication
+policy; no broader malformed-body parity is claimed. The existing enabled-body
+malformed control now asserts #1275's successful completion rather than the
+superseded typed failure. Permanent shared-harness regression covers 1, 10,000,
+and 10,001 inert in-memory parts, later size/name/filename reads, repeated body
+processing, and a malformed disabled-body control. This is integration and
+retention evidence, not new native equivalence or independent confirmation.

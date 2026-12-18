@@ -8065,13 +8065,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
                     .map(|header| header.value)
                     .unwrap_or_default();
-                match multipart::parse_with_headers(body, content_type) {
-                    Ok((_, _, _, sizes, _, metadata)) => {
+                let parsed = multipart::parse_with_headers(body, content_type);
+                match parsed.error {
+                    None | Some(multipart::MultipartError::TooManyFields) => {
+                        let (_, _, _, sizes, _, metadata) = parsed.data;
                         self.request_body_file_sizes = Some(sizes);
                         self.request_body_file_metadata = Some(metadata);
                         self.state.set_request_body_processor_error(false);
                     }
-                    Err(error) => {
+                    Some(error) => {
                         // No phase-2 rules run, but parser failure remains
                         // observable to the host and subsequent phases.
                         self.request_body_error = true;

@@ -171,10 +171,8 @@ fn selected_size_macros_feed_later_tx_reads_and_error_paths_stay_explicit() {
             .with_request_body(b"ordinary incomplete form"),
     );
     invalid.process_request_headers().unwrap();
-    assert!(matches!(
-        invalid.process_request_body(),
-        Err(modsec::TransactionError::RequestBodyProcessing(_))
-    ));
+    // The integrated malformed-body completion policy comes from #1275.
+    assert_eq!(invalid.process_request_body().unwrap(), Outcome::Continue);
     assert!(invalid.messages().is_empty());
     assert!(
         Engine
@@ -193,4 +191,51 @@ fn selected_size_macros_feed_later_tx_reads_and_error_paths_stay_explicit() {
             modsec::state::StateError::InvalidMacro(_)
         ))
     ));
+}
+
+#[test]
+fn disabled_body_metadata_retains_completed_parts_at_local_bound() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecRequestBodyAccess Off\n",
+        "SecAction \"id:905,phase:3,pass,log,msg:'retained',logdata:'%{FILES_COMBINED_SIZE};%{FILES_SIZES.herb};%{FILES.herb};%{FILES_NAMES}'\"\n"
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=garden",
+    }];
+    for fields in [1, 10_000, 10_001] {
+        // Only inert in-memory metadata; no file storage or actual uploads.
+        let mut body = b"--garden\r\nContent-Disposition: form-data; name=\"herb\"; filename=\"leaf.txt\"\r\n\r\nleaf\r\n".to_vec();
+        for _ in 1..fields {
+            body.extend_from_slice(
+                b"--garden\r\nContent-Disposition: form-data; name=\"text\"\r\n\r\nx\r\n",
+            );
+        }
+        body.extend_from_slice(b"--garden--\r\n");
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(&body),
+        );
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        tx.process_response_headers().unwrap();
+        assert_eq!(
+            tx.message_logdata_bytes(0),
+            Some(b"4;4;leaf.txt;herb".as_slice()),
+            "{fields}"
+        );
+        assert_eq!(tx.messages().len(), 1);
+    }
+    // Preserve the existing disabled-inspection error publication policy.
+    let mut malformed = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"ordinary incomplete form"),
+    );
+    malformed.process_request_headers().unwrap();
+    assert_eq!(malformed.process_request_body().unwrap(), Outcome::Continue);
+    malformed.process_response_headers().unwrap();
+    assert_eq!(malformed.message_logdata_bytes(0), Some(b";;;".as_slice()));
 }
