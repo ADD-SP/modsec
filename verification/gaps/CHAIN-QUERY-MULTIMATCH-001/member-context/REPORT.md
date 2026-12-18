@@ -99,15 +99,30 @@ except mapping absent Rust message fields to native empty strings is performed.
 Raw native stderr is preserved but is **not** an error-log equivalence oracle.
 Host TX stderr is additional Rust evidence, not a native private-state claim.
 
-The initial AFTER archive's `environment.txt` binds production SHA
-`9fdfe81d8b07b2871749c4ee188f6a704105162a`, with then-uncommitted evidence/client
-refactoring. Later `0afbbf159e068aa0f5bb51d27a81ed713eaeeebe` narrows the new
-delivery/final-round behavior to the measured query path (no new URI scheduling
-claim); the final archived run/environment supersedes the initial archive.
-The source, inputs, inherited Cargo configuration, compiler versions, native
-runtime identity, dependency flags, archive hash and dynamic-library resolution
-are recorded. The native archive SHA-256 matches Appendix A. No RUSTFLAGS
-override, dependency update, routine cleaning or target-directory deletion occurs.
+The final adjacent AFTER raw files and `environment.txt` bind the tested
+production/evidence revision `d5d5340c03b76b667ca39da9801fa75204bb8747`.
+They supersede the initial run at `9fdfe81d8b07b2871749c4ee188f6a704105162a`.
+The final run includes the query-only delivery/final-context restriction from
+`0afbbf159e068aa0f5bb51d27a81ed713eaeeebe` and all three load rejections in
+`rejected-results.txt`. The subsequent evidence-only commit changes no source
+or test input. Full independent re-execution remains pending.
+
+Author job `job-0000000000004777` passed on that exact revision:
+locked clean affected build (isolated `/tmp/t2748-clean-target`, inherited Cargo
+settings), `cargo test --workspace --locked` (2,401 passed, zero failed,
+15 existing ignored/held tests), the section 2.1 example, nightly format check,
+affected all-target Clippy with `-D warnings`, comparator known-answer controls,
+and the complete fresh paired reproduction (2,112 transactions, zero differences;
+three agreed load rejections). Ignored tests are not passed or compatible.
+Raw workspace log artifact: `9b537152-c35c-4222-8cd8-c55485b90b63`.
+Complete fresh reproduction archive: `260b0448-268b-4875-b2d9-ead759ecd020`,
+SHA-256 `c815920325bd8dae83bb53780b760d5e01b4677d3dc586c8dbf186bb3ebb46f8`.
+Other check logs are archived by the same job.
+
+The saved environment records inherited Cargo configuration, compiler versions,
+native runtime identity, dependency flags and dynamic-library resolution.
+The native archive SHA-256 matches Appendix A. No RUSTFLAGS override,
+dependency update, routine cleaning or target-directory deletion occurs.
 
 Main was refreshed and merged at `3a44711c811231d7eaf3ce4c4c279f67829a24f6`.
 Since the assigned baseline, changes affect physical numeric action-envelope
