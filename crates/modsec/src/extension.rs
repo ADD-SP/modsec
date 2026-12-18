@@ -368,6 +368,8 @@ mod variable_registration_tests {
     fn native_resolver_names_cannot_be_shadowed() {
         let mut registry = VariableRegistry::new();
         for name in [
+            "MSC_PCRE_ERROR",
+            "msc_pcre_limits_exceeded",
             "REQBODY_ERROR",
             "REQBODY_PROCESSOR_ERROR",
             "REQBODY_ERROR_MSG",
