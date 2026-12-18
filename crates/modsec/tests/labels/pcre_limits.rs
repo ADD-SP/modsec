@@ -37,13 +37,15 @@ fn match_limit_default_precedence_invalid_values_and_ruleset_isolation() {
         fruit_result(&omitted).unwrap(),
         fruit_result(&explicit_default).unwrap()
     );
-    assert!(
-        engine
-            .load("SecPcreMatchLimit 0\nSecRuleEngine On\n")
-            .is_err()
+    assert_eq!(
+        fruit_result(&fruit_rules("SecPcreMatchLimit 0\n")).unwrap(),
+        fruit_result(&omitted).unwrap()
     );
     assert!(engine.load("SecPcreMatchLimit nope\n").is_err());
-    assert!(engine.load("SecPcreMatchLimit 10000001\n").is_err());
+    assert_eq!(
+        fruit_result(&fruit_rules("SecPcreMatchLimit 10000001\n")).unwrap(),
+        fruit_result(&omitted).unwrap()
+    );
     assert!(engine.load("SecPcreMatchLimitRecursion nope\n").is_err());
 
     let last_high = fruit_rules("SecPcreMatchLimit 1\nSecPcreMatchLimit 1000\n");
@@ -87,7 +89,7 @@ fn ordinary_fruit_label_regex_matches_with_capture_and_without() {
 #[test]
 fn static_and_expanded_operands_share_ruleset_policy_and_capture_results() {
     for operator in ["@rx", "@rxGlobal"] {
-        for limit in [1, 25, 1000, 10_000_000] {
+        for limit in [0, 1, 25, 1000, 10_000_000, 10_000_001, u32::MAX] {
             for dynamic in [false, true] {
                 let operand = if dynamic {
                     "%{TX.pattern}"
@@ -99,6 +101,7 @@ fn static_and_expanded_operands_share_ruleset_policy_and_capture_results() {
                      SecAction \"id:73110,phase:1,pass,nolog,setvar:TX.pattern=^/(apple|pear|plum)$\"\n\
                      SecRule REQUEST_URI \"{operator} {operand}\" \"id:73111,phase:1,deny,status:409,nolog,capture\"\n"
                 )).unwrap();
+                assert_eq!(rules.pcre_match_limit(), limit);
                 for (uri, expected) in [
                     (
                         b"/pear".as_slice(),
@@ -199,4 +202,42 @@ fn expanded_budget_precedence_clone_and_ruleset_isolation_are_observable() {
             }
         );
     }
+}
+
+#[test]
+fn match_limit_admission_uses_unsigned_decimal_syntax() {
+    for value in ["4294967296", "+25", "-1", "nope", "\"25\"", "25 extra"] {
+        assert!(
+            Engine
+                .load(&format!("SecPcreMatchLimit {value}\n"))
+                .is_err(),
+            "{value}"
+        );
+    }
+    for name in ["SecPcreMatchLimit", "sEcPcReMaTcHlImIt"] {
+        for value in ["0", "00025", "10000001", "4294967295"] {
+            let rules = fruit_rules(&format!("{name} {value}\n"));
+            assert_eq!(rules.pcre_match_limit(), value.parse::<u32>().unwrap());
+            assert_eq!(
+                fruit_result(&rules).unwrap(),
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 73010
+                }
+            );
+        }
+    }
+}
+
+#[test]
+fn match_limit_public_configuration_keeps_last_value_and_rulesets_independent() {
+    let default = fruit_rules("");
+    let zero = fruit_rules("SecPcreMatchLimit 25\nSecPcreMatchLimit 0\n");
+    let high = fruit_rules("SecPcreMatchLimit 0\nSecPcreMatchLimit 10000001\n");
+    assert_eq!(default.pcre_match_limit(), 1000);
+    assert_eq!(zero.pcre_match_limit(), 0);
+    assert_eq!(high.pcre_match_limit(), 10_000_001);
+    let cloned = zero.clone();
+    assert_eq!(cloned.pcre_match_limit(), 0);
+    assert_eq!(fruit_result(&cloned).unwrap(), fruit_result(&high).unwrap());
 }

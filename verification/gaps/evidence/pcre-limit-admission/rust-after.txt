@@ -1,0 +1,102 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 2.43s
+     Running tests/label_semantics.rs (target/debug/build/modsec/f9b3c08cec08591c/out/label_semantics-f9b3c08cec08591c)
+
+running 8 tests
+test pcre_limits::expanded_operand_keeps_limit_on_interpreter_path_and_errors_are_not_nonmatches ... ok
+test pcre_limits::expanded_budget_precedence_clone_and_ruleset_isolation_are_observable ... ok
+test pcre_limits::low_match_limit_uses_native_jit_accounting_for_benign_fruit_rule ... ok
+test pcre_limits::match_limit_admission_uses_unsigned_decimal_syntax ... ok
+test pcre_limits::match_limit_default_precedence_invalid_values_and_ruleset_isolation ... ok
+test pcre_limits::match_limit_public_configuration_keeps_last_value_and_rulesets_independent ... ok
+test pcre_limits::ordinary_fruit_label_regex_matches_with_capture_and_without ... ok
+operator=@rx limit=0 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=0 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=0 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=0 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=0 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=0 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=1 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=1 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=1 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=1 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=1 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=1 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=25 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=25 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=25 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=25 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=25 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=25 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=1000 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=1000 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=1000 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=1000 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=1000 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=1000 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=10000000 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=10000000 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=10000000 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=10000000 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=10000000 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=10000000 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=10000001 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=10000001 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=10000001 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=10000001 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=10000001 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=10000001 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=4294967295 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=4294967295 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=4294967295 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rx limit=4294967295 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rx limit=4294967295 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rx limit=4294967295 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=0 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=0 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=0 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=0 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=0 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=0 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=1 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=1 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=1 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=1 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=1 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=1 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=25 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=25 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=25 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=25 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=25 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=25 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=1000 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=1000 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=1000 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=1000 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=1000 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=1000 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=10000000 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=10000000 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=10000000 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=10000000 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=10000000 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=10000000 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=10000001 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=10000001 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=10000001 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=10000001 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=10000001 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=10000001 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=4294967295 dynamic=false uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=4294967295 dynamic=false uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=4294967295 dynamic=false uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+operator=@rxGlobal limit=4294967295 dynamic=true uri=/pear outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 101, 97, 114]) capture1=Some([112, 101, 97, 114])
+operator=@rxGlobal limit=4294967295 dynamic=true uri=/fig outcome=Ok(Continue) capture0=None capture1=None
+operator=@rxGlobal limit=4294967295 dynamic=true uri=/plum outcome=Ok(Deny { status: 409, rule_id: 73111 }) capture0=Some([47, 112, 108, 117, 109]) capture1=Some([112, 108, 117, 109])
+test pcre_limits::static_and_expanded_operands_share_ruleset_policy_and_capture_results ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 133 filtered out; finished in 0.02s
+
