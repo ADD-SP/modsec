@@ -186,3 +186,23 @@ fn attached_request_body_is_not_published_when_request_body_phase_is_skipped() {
     assert_eq!(tx.tx_get("leaked").unwrap(), None);
     assert_eq!(tx.request_body(), Some(b"apple".as_slice()));
 }
+
+#[test]
+fn omitted_limit_action_keeps_discarded_body_empty_through_later_projection() {
+    let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit 3\nSecRule REQUEST_BODY \"@rx ^$\" \"id:1,phase:2,pass,setvar:tx.p2=1\"\nSecRule REQUEST_BODY \"@rx ^$\" \"id:2,phase:3,pass,setvar:tx.p3=1\"\nSecRule REQUEST_BODY \"@streq apple\" \"id:3,phase:5,pass,setvar:tx.leaked=1\"\n").unwrap();
+    assert_eq!(
+        rules.request_body_policy().action,
+        modsec::BodyLimitAction::Unspecified
+    );
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"apple"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(scalar(&tx, b"REQUEST_BODY"), b"");
+    assert_eq!(tx.tx_get("p2").unwrap(), Some(b"1".as_slice()));
+    tx.process_response_headers().unwrap();
+    assert_eq!(tx.tx_get("p3").unwrap(), Some(b"1".as_slice()));
+    tx.process_logging().unwrap();
+    assert_eq!(scalar(&tx, b"REQUEST_BODY"), b"");
+    assert_eq!(tx.tx_get("leaked").unwrap(), None);
+    assert_eq!(tx.request_body(), Some(b"apple".as_slice()));
+}

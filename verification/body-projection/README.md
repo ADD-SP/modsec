@@ -191,3 +191,20 @@ above remains applicable; cumulative audit writer changes belong to incorporated
 main, not a new body-specific implementation. Dedicated incremental exact-head
 Review and Safety findings are required; earlier executions are not relabeled
 as current-head executions. `REQUEST-BODY-REJECT-PHASE-001` remains held.
+
+### Omitted-limit-action reconciliation (2026-12-18, 4e0e1dbd)
+
+Integrated actual main `4e0e1dbd0e5932818f38956d6496db51ea15131a`
+cleanly. Its changes since c83e7dbf set the request-body action default to
+Unspecified, preserve omitted-action chunk discard without intervention, and
+add omitted-action/composed regressions. None removes readback or changes the
+late-phase resolver: comparing main directly against an unmerged PR would show
+the PR-only additions as deletions, not an actual main-side edit to them.
+
+The reconciled delta against main still contains only borrowed body readback,
+late empty/published request snapshots, and empty response scalar presence.
+Main's Unspecified default and explicit Reject distinction remain unchanged.
+A new permanent regression combines omitted-action oversized discard with
+phase-2/3 predicates, phase-5 non-leakage, borrowed scalar readback and the
+unchanged original attachment. Existing explicit Reject/access-off controls
+remain intact. No dependency, unsafe contract or indirect inventory change.
