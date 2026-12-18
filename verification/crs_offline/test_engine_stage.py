@@ -117,25 +117,30 @@ class EngineStageTests(unittest.TestCase):
         missing_member = stage_predicate_dispositions(
             {"log": {"expect_ids": [911100, 911101]}}, True,
             {"complete": True, "stored_log_ids": {0: [911100]}}, 0)
-        self.assertEqual(missing_member[0]["disposition"], "failed")
+        self.assertEqual(missing_member[0]["disposition"], "passed")
+        self.assertEqual(missing_member[0]["aggregate_disposition"], "failed")
         absent = stage_predicate_dispositions(
             {"log": {"no_expect_ids": [911100, 911101]}}, True,
             {"complete": True, "stored_log_ids": {0: [911100]}}, 0)
         self.assertEqual(absent[0]["disposition"], "failed")
+        self.assertEqual(absent[0]["aggregate_disposition"], "failed")
 
     def test_plural_predicates_retain_element_evidence_and_whole_list_verdict(self):
         from engine_stage import stage_predicate_dispositions
         complete = {"complete": True, "stored_log_ids": {0: [41, 99]}}
         partial = stage_predicate_dispositions(
             {"log": {"expect_ids": [41, 42]}}, True, complete, 0)
-        self.assertEqual([row["disposition"] for row in partial], ["failed", "failed"])
+        self.assertEqual([row["disposition"] for row in partial], ["passed", "failed"])
+        self.assertEqual([row["aggregate_disposition"] for row in partial], ["failed", "failed"])
         self.assertEqual([row["element_index"] for row in partial], [0, 1])
         none = stage_predicate_dispositions(
             {"log": {"no_expect_ids": [42, 43]}}, True, complete, 0)
         self.assertEqual([row["disposition"] for row in none], ["passed", "passed"])
+        self.assertEqual([row["aggregate_disposition"] for row in none], ["passed", "passed"])
         forbidden = stage_predicate_dispositions(
             {"log": {"no_expect_ids": [42, 99]}}, True, complete, 0)
         self.assertEqual([row["disposition"] for row in forbidden], ["passed", "failed"])
+        self.assertEqual([row["aggregate_disposition"] for row in forbidden], ["failed", "failed"])
 
     def test_unsupported_fields_and_assertions_are_not_hidden(self):
         with tempfile.TemporaryDirectory() as directory:
