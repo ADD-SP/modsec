@@ -4462,6 +4462,8 @@ pub(super) fn request_headers(
                     // committing the already collected starter success contexts.
                     let mut starter = rule.clone();
                     starter.condition = condition.clone();
+                    // This temporary member contains declaration actions only.
+                    starter.phase_default_actions = 0..0;
                     starter.actions =
                         member_actions.map_or_else(Vec::new, |(actions, _, _)| actions.to_vec());
                     starter.chain = false;
@@ -4485,6 +4487,7 @@ pub(super) fn request_headers(
                     // once, and only after all remaining predicates succeed.
                     let mut member = rule.clone();
                     member.condition = condition.clone();
+                    member.phase_default_actions = 0..0;
                     member.transformations = transformations.to_vec();
                     member.multi_match = true;
                     member.chain = false;
@@ -4899,6 +4902,7 @@ pub(super) fn request_headers(
                 completion = rule.clone();
                 completion.log = false;
                 completion.delivery_log = false;
+                completion.phase_default_actions = 0..0;
                 completion.actions = conditions(&rule.condition).skip(1)
                 .filter_map(|(_, _, _, actions)| actions)
                 .flat_map(|(actions, _, _)| actions.iter())
