@@ -13,7 +13,7 @@ class ResidualOperators(unittest.TestCase):
         rows, sources = residual.selected(root)
         self.assertEqual(len(rows), 4)
         self.assertEqual(len(sources), 2)
-        self.assertEqual(rows[-1][1]['input'], r'\x00')
+        self.assertEqual(rows[-1][1]['input'], '\0')
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory)
             (target / 'operators').mkdir()
