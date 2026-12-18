@@ -24,7 +24,7 @@
     "normal_regression": "PASS: cargo test --locked -p modsec --test request_body_contracts; 101 passed.",
     "unrelated_phase1": "PASS: cargo test --locked -p modsec --test phase1; 131 passed.",
     "clippy": "PASS: cargo clippy --locked -p modsec --lib -- -D warnings.",
-    "format": "PASS after cargo +nightly fmt --all; rerun pending.",
+    "format": "PASS: cargo +nightly fmt --all -- --check.",
     "independent_replay": "PENDING; original held fixtures are not authorized for execution."
   },
   "unsafe_ffi_impact": "No unsafe code, FFI, native linkage, dependencies, or native-facing APIs changed."
