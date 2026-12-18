@@ -76,6 +76,10 @@ int main(int argc, char **argv) try {
                 };
                 observe_headers("request",tx.m_variableRequestHeaders);
                 observe_headers("response",tx.m_variableResponseHeaders);
+                std::cout << "metadata_snapshot\t" << phase << "\n";
+                for(const auto &m : tx.m_rulesMessages) {
+                    std::cout << "message_metadata\t" << phase << "\t" << m.m_rule.m_ruleId << "\t" << m.m_severity << "\t" << hex(m.m_rule.m_ver) << "\t" << hex(m.m_rule.m_rev) << "\t" << m.m_rule.m_accuracy << "\t" << m.m_rule.m_maturity << "\n";
+                }
             }
             if(it.log) logs+=it.log;
             free(it.url); free(it.log);

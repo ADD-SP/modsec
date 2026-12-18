@@ -1,0 +1,217 @@
+load=1
+cookie=orchard=peach; orchard=plum
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|plum
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie=plum severity=0
+record=286002 msg=later-read data=peach|peach|fruit|plum severity=0
+cookie=orchard=peach; orchard=plum
+uri=/garden?resource=peach&resource=plum
+method=GET headers=1
+copy=plum|plum|fruit|plum
+record=286001 msg=fruit data=colon=plum;dot=plum;rule=;cookie=plum severity=0
+record=286002 msg=later-read data=plum|plum|fruit|plum severity=0
+cookie=orchard=peach; orchard=plum
+uri=/garden?RESOURCE=plum&resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|plum
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie=plum severity=0
+record=286002 msg=later-read data=peach|peach|fruit|plum severity=0
+cookie=orchard=peach; orchard=plum
+uri=/garden?resource=
+method=GET headers=1
+copy=||fruit|plum
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie=plum severity=0
+record=286002 msg=later-read data=||fruit|plum severity=0
+cookie=orchard=peach; orchard=plum
+uri=/garden
+method=GET headers=1
+copy=||fruit|plum
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie=plum severity=0
+record=286002 msg=later-read data=||fruit|plum severity=0
+cookie=orchard=peach; orchard=plum
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|plum
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie=plum severity=0
+record=286002 msg=later-read data=peach|peach|fruit|plum severity=0
+cookie=orchard=plum; ORCHARD=peach
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|peach
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie=peach severity=0
+record=286002 msg=later-read data=peach|peach|fruit|peach severity=0
+cookie=orchard=plum; ORCHARD=peach
+uri=/garden?resource=peach&resource=plum
+method=GET headers=1
+copy=plum|plum|fruit|peach
+record=286001 msg=fruit data=colon=plum;dot=plum;rule=;cookie=peach severity=0
+record=286002 msg=later-read data=plum|plum|fruit|peach severity=0
+cookie=orchard=plum; ORCHARD=peach
+uri=/garden?RESOURCE=plum&resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|peach
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie=peach severity=0
+record=286002 msg=later-read data=peach|peach|fruit|peach severity=0
+cookie=orchard=plum; ORCHARD=peach
+uri=/garden?resource=
+method=GET headers=1
+copy=||fruit|peach
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie=peach severity=0
+record=286002 msg=later-read data=||fruit|peach severity=0
+cookie=orchard=plum; ORCHARD=peach
+uri=/garden
+method=GET headers=1
+copy=||fruit|peach
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie=peach severity=0
+record=286002 msg=later-read data=||fruit|peach severity=0
+cookie=orchard=plum; ORCHARD=peach
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|peach
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie=peach severity=0
+record=286002 msg=later-read data=peach|peach|fruit|peach severity=0
+cookie=orchard=peach; orchard=
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=orchard=peach; orchard=
+uri=/garden?resource=peach&resource=plum
+method=GET headers=1
+copy=plum|plum|fruit|
+record=286001 msg=fruit data=colon=plum;dot=plum;rule=;cookie= severity=0
+record=286002 msg=later-read data=plum|plum|fruit| severity=0
+cookie=orchard=peach; orchard=
+uri=/garden?RESOURCE=plum&resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=orchard=peach; orchard=
+uri=/garden?resource=
+method=GET headers=1
+copy=||fruit|
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie= severity=0
+record=286002 msg=later-read data=||fruit| severity=0
+cookie=orchard=peach; orchard=
+uri=/garden
+method=GET headers=1
+copy=||fruit|
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie= severity=0
+record=286002 msg=later-read data=||fruit| severity=0
+cookie=orchard=peach; orchard=
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=orchard=
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=orchard=
+uri=/garden?resource=peach&resource=plum
+method=GET headers=1
+copy=plum|plum|fruit|
+record=286001 msg=fruit data=colon=plum;dot=plum;rule=;cookie= severity=0
+record=286002 msg=later-read data=plum|plum|fruit| severity=0
+cookie=orchard=
+uri=/garden?RESOURCE=plum&resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=orchard=
+uri=/garden?resource=
+method=GET headers=1
+copy=||fruit|
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie= severity=0
+record=286002 msg=later-read data=||fruit| severity=0
+cookie=orchard=
+uri=/garden
+method=GET headers=1
+copy=||fruit|
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie= severity=0
+record=286002 msg=later-read data=||fruit| severity=0
+cookie=orchard=
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=other=plum
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=other=plum
+uri=/garden?resource=peach&resource=plum
+method=GET headers=1
+copy=plum|plum|fruit|
+record=286001 msg=fruit data=colon=plum;dot=plum;rule=;cookie= severity=0
+record=286002 msg=later-read data=plum|plum|fruit| severity=0
+cookie=other=plum
+uri=/garden?RESOURCE=plum&resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=other=plum
+uri=/garden?resource=
+method=GET headers=1
+copy=||fruit|
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie= severity=0
+record=286002 msg=later-read data=||fruit| severity=0
+cookie=other=plum
+uri=/garden
+method=GET headers=1
+copy=||fruit|
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie= severity=0
+record=286002 msg=later-read data=||fruit| severity=0
+cookie=other=plum
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=
+uri=/garden?resource=peach&resource=plum
+method=GET headers=1
+copy=plum|plum|fruit|
+record=286001 msg=fruit data=colon=plum;dot=plum;rule=;cookie= severity=0
+record=286002 msg=later-read data=plum|plum|fruit| severity=0
+cookie=
+uri=/garden?RESOURCE=plum&resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0
+cookie=
+uri=/garden?resource=
+method=GET headers=1
+copy=||fruit|
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie= severity=0
+record=286002 msg=later-read data=||fruit| severity=0
+cookie=
+uri=/garden
+method=GET headers=1
+copy=||fruit|
+record=286001 msg=fruit data=colon=;dot=;rule=;cookie= severity=0
+record=286002 msg=later-read data=||fruit| severity=0
+cookie=
+uri=/garden?resource=peach
+method=GET headers=1
+copy=peach|peach|fruit|
+record=286001 msg=fruit data=colon=peach;dot=peach;rule=;cookie= severity=0
+record=286002 msg=later-read data=peach|peach|fruit| severity=0

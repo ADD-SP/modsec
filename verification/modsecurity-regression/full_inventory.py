@@ -82,6 +82,11 @@ class IsolatedRunner:
         self.copy(Path('/etc/passwd'), '/etc/passwd')
         self.copy(Path('/etc/ld.so.cache'), '/etc/ld.so.cache')
         self.copy(Path('/etc/localtime'), '/etc/localtime')
+        # TZ=UTC is a named zone for the public Rust clock API, not a POSIX
+        # fallback. Supply identical real TZif bytes to both confined clients.
+        timezone = Path('/usr/share/zoneinfo/UTC')
+        self.copy(timezone, '/usr/share/zoneinfo/UTC')
+        self.environment_files = {'/usr/share/zoneinfo/UTC': dict(sha256=digest(timezone.read_bytes()))}
         shutil.copytree(SOURCE / 'test/test-cases', self.template / 'test/test-cases')
         self.capabilities = self.reference_capabilities()
         # Resolve and configure before forking; fail closed when unavailable.
