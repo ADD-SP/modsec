@@ -616,6 +616,13 @@ impl<'a> RuleDebugTrace<'a> {
         );
     }
 
+    fn rule_skipped_by_allow(&mut self, rule: &Rule, phase: u8) {
+        self.emit(
+            9,
+            &format!("rule_skipped:phase:{phase}:rule:{}:reason:allow", rule.id),
+        );
+    }
+
     fn operator_started(&mut self, rule: &Rule) {
         // Only ordinary scalar request and elementary TX selectors are covered.
         // Emit at condition entry, including empty selection, not once per value.
@@ -1156,6 +1163,9 @@ pub(super) fn request_headers(
             continue;
         }
         if state.allow_scope.is_some() {
+            if let Some(trace) = rule_outcomes.as_deref_mut() {
+                trace.rule_skipped_by_allow(rule, phase);
+            }
             continue;
         }
         if rule
