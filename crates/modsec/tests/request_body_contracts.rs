@@ -45,3 +45,5 @@ mod reject_submission;
 
 #[path = "request_body_contracts/host_attachment.rs"]
 mod host_attachment;
+#[path = "request_body_contracts/urlencoded_error.rs"]
+mod urlencoded_error;

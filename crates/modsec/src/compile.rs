@@ -1952,6 +1952,23 @@ pub(super) fn compile(
                             .map_err(|e| LoadError::new(line, e.to_string()))
                     })
                     .transpose()?;
+                // This native scalar has no keyed or regex selector grammar.
+                // Reject malformed scalar selection as syntax, not a missing
+                // variable capability, before collection lowering.
+                if crate::target_list::parse(&variable).is_ok_and(|targets| {
+                    targets.iter().any(|target| {
+                        let name = target.variable.trim_start_matches('&');
+                        (name.eq_ignore_ascii_case("URLENCODED_ERROR") && target.selector.is_some())
+                            || name.split_once('.').is_some_and(|(family, _)| {
+                                family.eq_ignore_ascii_case("URLENCODED_ERROR")
+                            })
+                    })
+                }) {
+                    return Err(LoadError::new(
+                        line,
+                        "URLENCODED_ERROR does not accept a selector",
+                    ));
+                }
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
@@ -1976,6 +1993,7 @@ pub(super) fn compile(
                         "MSC_PCRE_LIMITS_EXCEEDED",
                         "INBOUND_DATA_ERROR",
                         "REQBODY_ERROR",
+                        "URLENCODED_ERROR",
                         "REQBODY_PROCESSOR",
                         "REQBODY_PROCESSOR_ERROR",
                         "REQBODY_ERROR_MSG",
@@ -3230,6 +3248,7 @@ pub(super) fn compile(
                                     | "MSC_PCRE_ERROR"
                                     | "MSC_PCRE_LIMITS_EXCEEDED"
                                     | "REQBODY_ERROR"
+                                    | "URLENCODED_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
                                     | "INBOUND_DATA_ERROR"
                                     | "REQBODY_ERROR_MSG"
