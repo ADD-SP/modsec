@@ -70,7 +70,7 @@ unsafe 标记实现。
 
 间接受影响的项目对象完整清单：
 1. `modsec::detector::detect_sqli` 安全函数及内部 unsafe extern
-   `modsec_detect_sqli` 调用、detector_abi.c 桥及固定 SQLi 实现。
+   `modsec_detect_sqli` 调用、crates/modsec/detector_abi.c 桥及固定 SQLi 实现。
 2. `modsec::detector::detect_xss` 安全函数及内部 unsafe extern
    `modsec_detect_xss` 调用、同一桥及固定 XSS 实现。
 

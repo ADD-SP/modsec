@@ -110,8 +110,8 @@ The latter also covers full fallback consumed by removeNulls and loader error.
 
 ## Checks and limits
 
-- Affected component command above: 4 passed (including 246-layout existing
-  coverage inside the existing layout test); `component-tests.log`.
+- Affected component command above: 4 passed (including existing layout
+  regression cases); `component-tests.log`.
 - Affected phase1 command above: 5 passed; `phase1-tests.log`.
 - Clean uncached `cargo build -p modsec --locked`: passed in `clean=true`
   scratch (no preheat/shared sccache), baseline checkout plus exact source patch
@@ -141,7 +141,7 @@ There are no project-owned unsafe marker impls affected.
 
 Indirect project-owned unsafe/FFI byte consumers (length/content may change):
 1. Safe `modsec::detector::detect_sqli(&[u8])`, its internal unsafe call to
-   extern `modsec_detect_sqli`, C bridge in `vendor/libinjection/detector_abi.c`
+   extern `modsec_detect_sqli`, C bridge in `crates/modsec/detector_abi.c`
    and pinned SQLi entry implementation.
 2. Safe `modsec::detector::detect_xss(&[u8])`, its internal unsafe call to
    extern `modsec_detect_xss`, same bridge and pinned XSS entry implementation.
