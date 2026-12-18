@@ -1106,6 +1106,26 @@ pub(super) fn request_headers(
                             && selectors[0].split_once(':').is_some_and(|(family, key)|
                                 (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET"))
                                     && key.len() >= 2 && key.starts_with('/') && key.ends_with('/')));
+                // Appending an ordinary query member does not change how the
+                // original name-pattern selector groups its own successful values.
+                // Added selectors keep their independent declaration-order suffix.
+                let updated_query_value_pattern = phase == 1
+                    && request.form_arguments().is_none()
+                    && !is_chain
+                    && !multi_match
+                    && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
+                    if !updated_target_indices.is_empty()
+                        && selectors.iter().enumerate().filter(|(index, _)| !updated_target_indices.contains(index)).count() == 1
+                        && selectors.iter().enumerate().all(|(index, selector)| selector.split_once(':').is_some_and(|(family, key)|
+                            family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                                && (if updated_target_indices.contains(&index) {
+                                    !key.starts_with('/') && !key.ends_with('/')
+                                } else {
+                                    key.len() >= 2 && key.starts_with('/') && key.ends_with('/')
+                                }))));
+                let query_value_pattern_effects =
+                    standalone_query_value_pattern || updated_query_value_pattern;
                 // Ordinary keyed query rules, optionally unioned with the scalar
                 // request method, execute TX writes once per successful candidate
                 // in native candidate order. Chains and multiMatch have separate
@@ -1130,7 +1150,7 @@ pub(super) fn request_headers(
                                 && selectors.iter().any(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                             && (!*negated || matches!(operator, MethodOperator::String(_))))
                     );
-                ordinary_pattern_query_effects |= standalone_query_value_pattern;
+                ordinary_pattern_query_effects |= query_value_pattern_effects;
                 // Bare query traversal already groups physical occurrences by
                 // source name. Keep each successful regex snapshot paired with
                 // that occurrence, both for TX RHS replay and the final capture.
@@ -1149,7 +1169,7 @@ pub(super) fn request_headers(
                     ordinary_bare_query_capture && ordinary_bare_query_rule(rule, request, phase);
                 ordinary_query_capture_replay |= (ordinary_query_effects
                     || ordinary_bare_query_capture
-                    || standalone_query_value_pattern)
+                    || query_value_pattern_effects)
                     && member_capture;
                 ordinary_mixed_effects |= ordinary_query_effects
                     && matches!(condition,
@@ -2121,7 +2141,7 @@ pub(super) fn request_headers(
                                                 && (ordinary_query_effects
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
-                                                    || standalone_query_value_pattern
+                                                    || query_value_pattern_effects
                                                     || standalone_form_value_pattern
                                                     || chain_member
                                                     || captures.is_none()
@@ -2620,6 +2640,7 @@ pub(super) fn request_headers(
                         // aggregation point so compiled and fallback resolution
                         // share one projection without double-reversing readback.
                         if !updated_target_indices.is_empty()
+                            && !updated_query_value_pattern
                             && same_keyed_query_contexts(&original_target_contexts)
                             && !chain_member
                             && !multi_match
@@ -2666,7 +2687,7 @@ pub(super) fn request_headers(
                             && !chain_member
                             && !multi_match
                             && !ordinary_name_pattern
-                            && !standalone_query_value_pattern
+                            && !query_value_pattern_effects
                             && !standalone_form_value_pattern
                         {
                             leaf_matched_contexts.reverse();
@@ -4599,6 +4620,7 @@ pub(super) fn request_headers(
                 if !has_explicit_target_union(rule)
                     && !ordinary_header_projection
                     && !is_slash_query_name_selector(rule)
+                    && !ordinary_pattern_query_effects
                 {
                     state.set_plural_matched(None);
                 }
@@ -4827,6 +4849,16 @@ pub(super) fn request_headers(
                             candidate_contexts =
                                 bare_query_context_indices(matched_values, request)
                                     .into_iter()
+                                    .map(|index| (index, &matched_values[index]))
+                                    .collect();
+                        } else if ordinary_pattern_query_effects && has_target_updates {
+                            // Only original-pattern matches are grouped here. Appended
+                            // selectors remain after that prefix in declaration order.
+                            let original_len = original_target_contexts.len();
+                            candidate_contexts =
+                                bare_name_context_indices(&matched_values[..original_len])
+                                    .into_iter()
+                                    .chain(original_len..matched_values.len())
                                     .map(|index| (index, &matched_values[index]))
                                     .collect();
                         } else if reverse_named_argument_effects

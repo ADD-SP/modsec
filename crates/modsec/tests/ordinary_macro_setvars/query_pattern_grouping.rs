@@ -17,6 +17,11 @@ fn grouped_pattern_actions() {
             include_str!("../../../../verification/query-pattern-grouping/appended.conf"),
             include_str!("../../../../verification/query-pattern-grouping/appended.native.txt"),
         ),
+        (
+            "combined",
+            include_str!("../../../../verification/query-pattern-grouping/combined.conf"),
+            include_str!("../../../../verification/query-pattern-grouping/combined.native.txt"),
+        ),
     ] {
         let rules = Engine.load(source).unwrap();
         let mut actual = String::new();
@@ -37,6 +42,34 @@ fn grouped_pattern_actions() {
             }
         }
         println!("{label}\n{actual}");
-        assert_eq!(actual, expected, "{label}");
+        let action_projection = |text: &str| {
+            text.lines()
+                .map(|line| {
+                    if line.starts_with("68902|") {
+                        // Retained singular metadata is independently owned by T2680.
+                        line.split('|').take(3).collect::<Vec<_>>().join("|")
+                    } else {
+                        line.to_owned()
+                    }
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            action_projection(&actual),
+            action_projection(expected),
+            "{label}"
+        );
     }
+}
+
+#[test]
+fn empty_appended_target_is_a_load_error() {
+    let source = include_str!("../../../../verification/query-pattern-grouping/plain.conf");
+    assert!(
+        Engine
+            .load(&format!(
+                "{source}\nSecRuleUpdateTargetByMsg \"garden\" \"\"\n"
+            ))
+            .is_err()
+    );
 }

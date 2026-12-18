@@ -4,3 +4,9 @@
 /garden?plot_a=pear
 /garden?other=pear
 /garden
+/garden?plot_a=pear&plot_b=plum&plot_a=lime&plot_b=rose
+/garden?plot_b=plum&plot_a=pear&plot_b=rose&plot_a=lime
+/garden?plot_a=pear&plot_a=pear
+/garden?plot_a=&plot_b=plum&plot_a=lime
+/garden?plot_a=pear&plot_b=plum&plot_a=lime&absent=iris
+/garden?absent=iris
