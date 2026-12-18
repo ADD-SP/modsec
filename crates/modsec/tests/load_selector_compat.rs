@@ -4,7 +4,9 @@ use modsec::{Engine, target_list};
 fn query_selector_alternation_matches_native_load_boundary() {
     let engine = Engine::default();
     let rule = |selector: &str| {
-        format!("SecRuleEngine On\nSecRule {selector} \"@streq pear\" \"id:881001,phase:1,pass,nolog\"\n")
+        format!(
+            "SecRuleEngine On\nSecRule {selector} \"@streq pear\" \"id:881001,phase:1,pass,nolog\"\n"
+        )
     };
     assert!(engine.load(&rule("ARGS_GET:/^(apple|pear)$/")).is_err());
     for valid in [
