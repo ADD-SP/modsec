@@ -1,0 +1,18 @@
+{
+  "status": "open",
+  "task": "T-2883",
+  "discovered_sha": "960803a7f41c46230d80b8ed88a07e58c821bc21",
+  "implemented_sha": "4ad5cafaf16aac581306e1db61a98595cd4b0e76",
+  "verification": "Author verified; independent verification pending; not closed",
+  "evidence": [
+    "verification/audit-json-sections/REPORT.md",
+    "verification/audit-json-sections/baseline.txt"
+  ],
+  "parent": "AUDIT-CONFIGURED-RUNTIME-RESIDUALS-001",
+  "id": "AUDIT-JSON-ORDINARY-SECTIONS-001",
+  "category": "missing capability",
+  "scope": "Ordinary JSON B/F header members and inert D/G/I/J/K selections",
+  "expected_and_actual": "Native accepts ordinary default/recommended selections and emits ordered header members; baseline Rust errors UnsupportedSection(B/F)",
+  "root_cause": "Admission/renderer missing header family and native JSON no-field parts",
+  "regressions": "audit_harness::json_sections::*; concurrent_audit::configured_tests::configured_json_default_and_recommended_sections_are_persisted"
+}

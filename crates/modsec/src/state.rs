@@ -849,64 +849,42 @@ impl TransactionState {
         )
     }
 
-    /// Expand only transaction variables for a computed RESOURCE binding key.
+    /// Expand computed RESOURCE keys without reparsing expanded value bytes.
+    /// Request-member macros use the same last-value projection as setvar RHS.
     pub(crate) fn expand_resource_key(
         &self,
         input: &[u8],
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
     ) -> Result<Vec<u8>, StateError> {
-        let mut rest = input;
-        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
-            let after = &rest[start + 2..];
-            let end = after.iter().position(|b| *b == b'}').ok_or_else(|| {
-                StateError::InvalidMacro(String::from_utf8_lossy(&rest[start..]).into_owned())
-            })?;
-            let reference = std::str::from_utf8(&after[..end])
-                .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
-            let name = reference
-                .get(..3)
-                .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
-                .map(|_| &reference[3..]);
-            let tx_name = name.is_some_and(|name| {
-                !name.is_empty()
-                    && name
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
-                    && !name.starts_with('-')
-                    && !name.ends_with('-')
-            });
-            let header_name = reference.find([':', '.']).is_some_and(|separator| {
-                reference[..separator].eq_ignore_ascii_case("REQUEST_HEADERS")
-                    && reference[separator + 1..]
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-                    && separator + 1 < reference.len()
-            });
-            if !tx_name && !header_name {
-                return Err(StateError::InvalidMacro(reference.to_owned()));
-            }
-            rest = &after[end + 1..];
-        }
-        let mut substituted = Vec::with_capacity(input.len());
+        let mut output = Vec::with_capacity(input.len());
         let mut remaining = input;
         while let Some(start) = remaining.windows(2).position(|pair| pair == b"%{") {
-            substituted.extend_from_slice(&remaining[..start]);
+            output.extend_from_slice(&remaining[..start]);
             let after = &remaining[start + 2..];
             let end = after.iter().position(|byte| *byte == b'}').ok_or_else(|| {
                 StateError::InvalidMacro(String::from_utf8_lossy(&remaining[start..]).into_owned())
             })?;
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
-            let keyed_header = reference.find([':', '.']).filter(|separator| {
-                reference[..*separator].eq_ignore_ascii_case("REQUEST_HEADERS")
-            });
-            if let Some(separator) = keyed_header {
-                let label = &reference[separator + 1..];
+            let separator = reference
+                .find([':', '.'])
+                .ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+            let family = &reference[..separator];
+            let member = &reference[separator + 1..];
+            if member.is_empty() {
+                return Err(StateError::InvalidMacro(reference.to_owned()));
+            }
+            if family.eq_ignore_ascii_case("TX") && reference.as_bytes()[separator] == b'.' {
+                let key = normalize_rule_name(member)?;
+                if let Some(value) = self.values.get(&key) {
+                    output.extend_from_slice(value);
+                }
+            } else if family.eq_ignore_ascii_case("REQUEST_HEADERS") {
                 let request =
                     request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
                 let mut selector = b"REQUEST_HEADERS:".to_vec();
-                selector.extend_from_slice(label.as_bytes());
+                selector.extend_from_slice(member.as_bytes());
                 if let Some(value) = crate::RequestVariables::try_resolve(request, &selector)
                     .map_err(|source| StateError::VariableResolution {
                         reference: reference.to_owned(),
@@ -914,28 +892,25 @@ impl TransactionState {
                     })?
                     .and_then(|values| values.into_iter().last())
                 {
-                    substituted.extend_from_slice(&value.bytes);
+                    output.extend_from_slice(&value.bytes);
                 }
+            } else if ["ARGS", "ARGS_GET", "ARGS_POST", "REQUEST_COOKIES"]
+                .iter()
+                .any(|name| family.eq_ignore_ascii_case(name))
+            {
+                output.extend_from_slice(&self.expand_bytes_with_request(
+                    &remaining[start..start + end + 3],
+                    None,
+                    request_method,
+                    request,
+                )?);
             } else {
-                let reference = std::str::from_utf8(&after[..end])
-                    .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
-                let name = reference
-                    .get(..3)
-                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
-                    .map(|_| &reference[3..]);
-                if let Some(name) = name {
-                    let key = normalize_rule_name(name)?;
-                    if let Some(value) = self.values.get(&key) {
-                        substituted.extend_from_slice(value);
-                    }
-                } else {
-                    substituted.extend_from_slice(&remaining[start..start + end + 3]);
-                }
+                return Err(StateError::InvalidMacro(reference.to_owned()));
             }
             remaining = &after[end + 1..];
         }
-        substituted.extend_from_slice(remaining);
-        self.expand_bytes_with_request(&substituted, None, request_method, request)
+        output.extend_from_slice(remaining);
+        Ok(output)
     }
 
     /// Apply ordinary GLOBAL or unbound SESSION member operations.
@@ -2029,6 +2004,28 @@ impl TransactionState {
             self.store_value(name, key, expanded);
             Ok(())
         }
+    }
+
+    /// Expand a persistent IP operand using native runtime-string boundaries
+    /// and the effective metadata of the executing rule. Expanded bytes are
+    /// data, never a new template (including the optional closing percent).
+    pub(crate) fn expand_ip_assignment_value(
+        &self,
+        input: &[u8],
+        matched: MatchedContext<'_>,
+        request: &crate::Request<'_>,
+        macro_context: AssignmentMacroContext<'_>,
+    ) -> Result<Vec<u8>, StateError> {
+        crate::retained_text::expand(input, |token| {
+            self.expand_bytes_with_rule_revision(
+                token,
+                matched,
+                Some(request.method()),
+                Some(request),
+                macro_context,
+                false,
+            )
+        })
     }
 
     fn expand_bytes_with_rule_revision(

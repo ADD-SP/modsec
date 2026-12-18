@@ -1,0 +1,2382 @@
+[
+  {
+    "case": "ordinary--collision",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/collision.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|2|/pear:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|2|/pear:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|2|/pear:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|2|/pear:/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|2|/pear:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|2|/pear:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|2|/pear:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|2|/pear:/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--duplicates",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/duplicates.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|3|/pear:/lime:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|3|/pear:/lime:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|3|/pear:/lime:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|3|/pear:/lime:/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|3|/pear:/lime:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|3|/pear:/lime:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|3|/pear:/lime:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|3|/pear:/lime:/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--query_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/query_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|2|/lime:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|2|/lime:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|2|/lime:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|2|/lime:/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|2|/lime:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|2|/lime:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|2|/lime:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|2|/lime:/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--body_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove",
+      "/workspace/verification/evidence/T2881-selected/inputs/body_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--miss_query",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_query.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--miss_body",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_body.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--all_miss",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/all_miss.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--equal",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?json.apple=pear&json.apple=pear",
+      "/workspace/verification/evidence/T2881-selected/inputs/equal.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|3|/pear:/pear:/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|3|/pear:/pear:/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|3|/pear:/pear:/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|3|/pear:/pear:/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|3|/pear:/pear:/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|3|/pear:/pear:/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|3|/pear:/pear:/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|3|/pear:/pear:/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--case",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?JSON.Apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/case.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:JSON.Apple|quince|quince|3|/pear:/lime:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|3|/pear:/lime:/quince:||\t",
+      "retained\thit-quince-\tARGS:JSON.Apple|quince|quince|3|/pear:/lime:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|3|/pear:/lime:/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:JSON.Apple|quince|quince|3|/pear:/lime:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|3|/pear:/lime:/quince:||\t",
+      "retained\thit-quince-\tARGS:JSON.Apple|quince|quince|3|/pear:/lime:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|3|/pear:/lime:/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--form",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/form.body",
+      "application/x-www-form-urlencoded",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|3|/lime:/pear:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|3|/lime:/pear:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|3|/lime:/pear:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|3|/lime:/pear:/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|3|/lime:/pear:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|3|/lime:/pear:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|3|/lime:/pear:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|3|/lime:/pear:/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--no_body_parse",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/no_body_parse.body",
+      "text/plain",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|2|/lime:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|2|/lime:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|2|/lime:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|2|/lime:/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|2|/lime:/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|2|/lime:/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|2|/lime:/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|2|/lime:/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "ordinary--absent",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/ordinary.conf",
+      "/grove?other=plum",
+      "/workspace/verification/evidence/T2881-selected/inputs/absent.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--collision",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/collision.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--duplicates",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/duplicates.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--query_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/query_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--body_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove",
+      "/workspace/verification/evidence/T2881-selected/inputs/body_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--miss_query",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_query.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--miss_body",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_body.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--all_miss",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/all_miss.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--equal",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?json.apple=pear&json.apple=pear",
+      "/workspace/verification/evidence/T2881-selected/inputs/equal.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--case",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?JSON.Apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/case.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--form",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/form.body",
+      "application/x-www-form-urlencoded",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--no_body_parse",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/no_body_parse.body",
+      "text/plain",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "capture--absent",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/capture.conf",
+      "/grove?other=plum",
+      "/workspace/verification/evidence/T2881-selected/inputs/absent.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--collision",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/collision.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|2|/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|2|/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "rust": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|2|/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|2|/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--duplicates",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/duplicates.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "rust": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--query_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/query_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "rust": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--body_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove",
+      "/workspace/verification/evidence/T2881-selected/inputs/body_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|1|/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "callback\tlater\t||PEAR|1|/PEAR:PEAR|PEAR|PEAR\t",
+      "retained\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|1|/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "retained\tlater\t||PEAR|1|/PEAR:PEAR|PEAR|PEAR\t"
+    ],
+    "rust": [
+      "callback\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|1|/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "callback\tlater\t||PEAR|1|/PEAR:PEAR|PEAR|PEAR\t",
+      "retained\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|1|/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "retained\tlater\t||PEAR|1|/PEAR:PEAR|PEAR|PEAR\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--miss_query",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_query.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|1|/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "callback\tlater\t||PEAR|1|/PEAR:PEAR|PEAR|PEAR\t",
+      "retained\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|1|/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "retained\tlater\t||PEAR|1|/PEAR:PEAR|PEAR|PEAR\t"
+    ],
+    "rust": [
+      "callback\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|1|/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "callback\tlater\t||PEAR|1|/PEAR:PEAR|PEAR|PEAR\t",
+      "retained\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|1|/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "retained\tlater\t||PEAR|1|/PEAR:PEAR|PEAR|PEAR\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--miss_body",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_body.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|1|/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|1|/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|1|/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|1|/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "rust": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|1|/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|1|/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|1|/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|1|/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--all_miss",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/all_miss.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--equal",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?json.apple=pear&json.apple=pear",
+      "/workspace/verification/evidence/T2881-selected/inputs/equal.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|3|/PEAR:PEAR/PEAR:PEAR/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "callback\tlater\t||PEAR|3|/PEAR:PEAR/PEAR:PEAR/PEAR:PEAR|PEAR|PEAR\t",
+      "retained\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|3|/PEAR:PEAR/PEAR:PEAR/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "retained\tlater\t||PEAR|3|/PEAR:PEAR/PEAR:PEAR/PEAR:PEAR|PEAR|PEAR\t"
+    ],
+    "rust": [
+      "callback\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|3|/PEAR:PEAR/PEAR:PEAR/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "callback\tlater\t||PEAR|3|/PEAR:PEAR/PEAR:PEAR/PEAR:PEAR|PEAR|PEAR\t",
+      "retained\thit-PEAR-PEAR\tARGS:json.apple|PEAR|PEAR|3|/PEAR:PEAR/PEAR:PEAR/PEAR:PEAR|PEAR|PEAR\ttag-PEAR-PEAR;",
+      "retained\tlater\t||PEAR|3|/PEAR:PEAR/PEAR:PEAR/PEAR:PEAR|PEAR|PEAR\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--case",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?JSON.Apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/case.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-QUINCE-QUINCE\tARGS:JSON.Apple|QUINCE|QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:JSON.Apple|QUINCE|QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "rust": [
+      "callback\thit-QUINCE-QUINCE\tARGS:JSON.Apple|QUINCE|QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:JSON.Apple|QUINCE|QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|3|/PEAR:PEAR/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--form",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/form.body",
+      "application/x-www-form-urlencoded",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|3|/LIME:LIME/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|3|/LIME:LIME/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|3|/LIME:LIME/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|3|/LIME:LIME/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "rust": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|3|/LIME:LIME/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|3|/LIME:LIME/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|3|/LIME:LIME/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|3|/LIME:LIME/PEAR:PEAR/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--no_body_parse",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/no_body_parse.body",
+      "text/plain",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "rust": [
+      "callback\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "callback\tlater\t||QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t",
+      "retained\thit-QUINCE-QUINCE\tARGS:json.apple|QUINCE|QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\ttag-QUINCE-QUINCE;",
+      "retained\tlater\t||QUINCE|2|/LIME:LIME/QUINCE:QUINCE|QUINCE|QUINCE\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "upper_capture--absent",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/upper_capture.conf",
+      "/grove?other=plum",
+      "/workspace/verification/evidence/T2881-selected/inputs/absent.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--collision",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/collision.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--duplicates",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/duplicates.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--query_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/query_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--body_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove",
+      "/workspace/verification/evidence/T2881-selected/inputs/body_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--miss_query",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_query.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--miss_body",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_body.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--all_miss",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/all_miss.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--equal",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?json.apple=pear&json.apple=pear",
+      "/workspace/verification/evidence/T2881-selected/inputs/equal.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|3|/pear:/pear:/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|3|/pear:/pear:/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|3|/pear:/pear:/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|3|/pear:/pear:/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|3|/pear:/pear:/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|3|/pear:/pear:/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|3|/pear:/pear:/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|3|/pear:/pear:/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--case",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?JSON.Apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/case.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--form",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/form.body",
+      "application/x-www-form-urlencoded",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "rust": [
+      "callback\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "callback\tlater\t||pear|1|/pear:||\t",
+      "retained\thit-pear-\tARGS:json.apple|pear|pear|1|/pear:||\ttag-pear-;",
+      "retained\tlater\t||pear|1|/pear:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--no_body_parse",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/no_body_parse.body",
+      "text/plain",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_body--absent",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_body.conf",
+      "/grove?other=plum",
+      "/workspace/verification/evidence/T2881-selected/inputs/absent.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--collision",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/collision.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--duplicates",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/duplicates.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--query_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/query_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--body_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove",
+      "/workspace/verification/evidence/T2881-selected/inputs/body_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--miss_query",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_query.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--miss_body",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_body.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--all_miss",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/all_miss.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--equal",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?json.apple=pear&json.apple=pear",
+      "/workspace/verification/evidence/T2881-selected/inputs/equal.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--case",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?JSON.Apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/case.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:JSON.Apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:JSON.Apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:JSON.Apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:JSON.Apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--form",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/form.body",
+      "application/x-www-form-urlencoded",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--no_body_parse",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/no_body_parse.body",
+      "text/plain",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "rust": [
+      "callback\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "callback\tlater\t||quince|1|/quince:||\t",
+      "retained\thit-quince-\tARGS:json.apple|quince|quince|1|/quince:||\ttag-quince-;",
+      "retained\tlater\t||quince|1|/quince:||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "one_query--absent",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/one_query.conf",
+      "/grove?other=plum",
+      "/workspace/verification/evidence/T2881-selected/inputs/absent.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--collision",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/collision.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--duplicates",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/duplicates.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--query_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/query_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--body_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove",
+      "/workspace/verification/evidence/T2881-selected/inputs/body_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--miss_query",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_query.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--miss_body",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_body.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--all_miss",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/all_miss.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--equal",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?json.apple=pear&json.apple=pear",
+      "/workspace/verification/evidence/T2881-selected/inputs/equal.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|2|/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|2|/pear:pear/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|2|/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|2|/pear:pear/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|2|/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|2|/pear:pear/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|2|/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|2|/pear:pear/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--case",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?JSON.Apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/case.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--form",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/form.body",
+      "application/x-www-form-urlencoded",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--no_body_parse",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/no_body_parse.body",
+      "text/plain",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase1_capture--absent",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase1_capture.conf",
+      "/grove?other=plum",
+      "/workspace/verification/evidence/T2881-selected/inputs/absent.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--collision",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/collision.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--duplicates",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/duplicates.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--query_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/query_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--body_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove",
+      "/workspace/verification/evidence/T2881-selected/inputs/body_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--miss_query",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_query.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--miss_body",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_body.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--all_miss",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/all_miss.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--equal",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?json.apple=pear&json.apple=pear",
+      "/workspace/verification/evidence/T2881-selected/inputs/equal.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--case",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?JSON.Apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/case.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--form",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/form.body",
+      "application/x-www-form-urlencoded",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--no_body_parse",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/no_body_parse.body",
+      "text/plain",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase3_capture--absent",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase3_capture.conf",
+      "/grove?other=plum",
+      "/workspace/verification/evidence/T2881-selected/inputs/absent.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--collision",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/collision.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--duplicates",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/duplicates.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--query_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/query_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--body_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove",
+      "/workspace/verification/evidence/T2881-selected/inputs/body_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--miss_query",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_query.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|1|/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|1|/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|1|/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--miss_body",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_body.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|1|/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|1|/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|1|/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--all_miss",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/all_miss.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--equal",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?json.apple=pear&json.apple=pear",
+      "/workspace/verification/evidence/T2881-selected/inputs/equal.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "callback\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear|pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\ttag-pear-pear;",
+      "retained\tlater\t||pear|3|/pear:pear/pear:pear/pear:pear|pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--case",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?JSON.Apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/case.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince|quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/pear:pear/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--form",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/form.body",
+      "application/x-www-form-urlencoded",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|3|/lime:lime/pear:pear/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--no_body_parse",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/no_body_parse.body",
+      "text/plain",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "callback\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince|quince|2|/lime:lime/quince:quince|quince|quince\ttag-quince-quince;",
+      "retained\tlater\t||quince|2|/lime:lime/quince:quince|quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "phase5_capture--absent",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/phase5_capture.conf",
+      "/grove?other=plum",
+      "/workspace/verification/evidence/T2881-selected/inputs/absent.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--collision",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/collision.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--duplicates",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/duplicates.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--query_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/query_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--body_only",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove",
+      "/workspace/verification/evidence/T2881-selected/inputs/body_only.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "callback\tlater\t|||||pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "retained\tlater\t|||||pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "callback\tlater\t|||||pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "retained\tlater\t|||||pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--miss_query",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_query.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "callback\tlater\t|||||pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "retained\tlater\t|||||pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "callback\tlater\t|||||pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "retained\tlater\t|||||pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--miss_body",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/miss_body.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--all_miss",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?json.apple=",
+      "/workspace/verification/evidence/T2881-selected/inputs/all_miss.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--equal",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?json.apple=pear&json.apple=pear",
+      "/workspace/verification/evidence/T2881-selected/inputs/equal.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "callback\tlater\t|||||pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "retained\tlater\t|||||pear|pear\t"
+    ],
+    "rust": [
+      "callback\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "callback\tlater\t|||||pear|pear\t",
+      "retained\thit-pear-pear\tARGS:json.apple|pear||||pear|pear\ttag-pear-pear;",
+      "retained\tlater\t|||||pear|pear\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--case",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?JSON.Apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/case.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:JSON.Apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:JSON.Apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--form",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?json.apple=quince",
+      "/workspace/verification/evidence/T2881-selected/inputs/form.body",
+      "application/x-www-form-urlencoded",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--no_body_parse",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?json.apple=quince&json.apple=lime",
+      "/workspace/verification/evidence/T2881-selected/inputs/no_body_parse.body",
+      "text/plain",
+      "unused"
+    ],
+    "native": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "rust": [
+      "callback\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "callback\tlater\t|||||quince|quince\t",
+      "retained\thit-quince-quince\tARGS:json.apple|quince||||quince|quince\ttag-quince-quince;",
+      "retained\tlater\t|||||quince|quince\t"
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_actions--absent",
+    "args": [
+      "/workspace/verification/evidence/T2881-selected/inputs/no_actions.conf",
+      "/grove?other=plum",
+      "/workspace/verification/evidence/T2881-selected/inputs/absent.body",
+      "application/json",
+      "unused"
+    ],
+    "native": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "rust": [
+      "callback\tlater\t||||||\t",
+      "retained\tlater\t||||||\t"
+    ],
+    "equal": true
+  }
+]

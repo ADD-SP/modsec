@@ -284,6 +284,8 @@ pub mod regex;
 pub mod request_body;
 pub mod request_body_buffer;
 pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
+mod request_body_append;
+pub use request_body_append::RequestBodyAppend;
 pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError, RequestBodySegments};
 mod retained_text;
 pub mod source_map;
@@ -2154,6 +2156,7 @@ pub struct RuleSet {
     mode: RuleEngineMode,
     mode_was_configured: bool,
     audit_engine: AuditEngineMode,
+    audit_control_active: bool,
     audit_log_parts: Vec<AuditLogPart>,
     audit_log_format: AuditLogFormat,
     audit_log_type: AuditLogType,
@@ -3910,10 +3913,11 @@ impl Engine {
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
         // ModSecurity's implicit default differs from its recommended config.
-        // The latter explicitly declares ABIJDEFHZ; omission defaults to ABFHZ.
+        // The latter explicitly declares ABIJDEFHZ; omission defaults to ABCFHZ.
         let mut audit_log_parts = vec![
             AuditLogPart::A,
             AuditLogPart::B,
+            AuditLogPart::C,
             AuditLogPart::F,
             AuditLogPart::H,
             AuditLogPart::Z,
@@ -5059,6 +5063,7 @@ impl Engine {
             mode: compiled.mode,
             mode_was_configured: compiled.mode_was_configured,
             audit_engine,
+            audit_control_active: compiled.audit_control_active,
             audit_log_parts,
             audit_log_format,
             audit_log_type,
@@ -5619,7 +5624,7 @@ impl Error for ResponseSegmentError {
     }
 }
 
-/// Result of submitting one complete request-body chunk before phase two.
+/// Result of a request-body append or single submission before phase two.
 /// A rejection is a host decision, not a request to run subsequent phases.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RequestBodySubmission {
@@ -5627,7 +5632,7 @@ pub struct RequestBodySubmission {
     pub append_succeeded: bool,
     /// Independent host intervention requested at submission.
     pub intervention_status: Option<u16>,
-    /// Bytes retained from this complete chunk for subsequent processing.
+    /// Cumulative bytes retained for subsequent processing.
     pub retained_len: usize,
 }
 
@@ -6529,8 +6534,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize a finalized ordinary transaction as a compact native-shaped JSON object in memory.
-    /// This explicitly bounded API supports selected A, C, E, H and Z parts;
-    /// any other selected part returns `UnsupportedSection`. No destination
+    /// This bounded API supports ordinary A/B/C/E/F/H/Z projections;
+    /// D/G/I/J/K select no JSON fields, matching native JSON. No destination
     /// is opened and no sink is called. `transaction_id` supplies `unique_id`,
     /// `boundary` supplies deployment `server_id`, and `timestamp` supplies
     /// `time_stamp`; mandatory request/response and connection facts come from
@@ -6580,18 +6585,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let Some(facts) = self.finalized_audit_record() else {
             return Ok(None);
         };
-        if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
-            !matches!(
-                p,
-                AuditLogPart::A
-                    | AuditLogPart::C
-                    | AuditLogPart::E
-                    | AuditLogPart::H
-                    | AuditLogPart::Z
-            )
-        }) {
-            return Err(AuditTextError::UnsupportedSection(part));
-        }
+        // Native JSON has no fields for D/G/I/J/K. These selections are
+        // intentionally inert, unlike Native's framed empty sections.
         let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
             self.remote_addr(),
             self.remote_port(),
@@ -6696,8 +6691,36 @@ impl<'s, 'r> Transaction<'s, 'r> {
             out.push_str(",\"body\":");
             quoted(&mut out, &body);
         }
-        out.push_str("},\"response\":{\"http_code\":");
-        out.push_str(&status.to_string());
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::B) {
+            out.push_str(",\"headers\":{");
+            for (index, header) in native_header_order(self.request.headers())
+                .iter()
+                .enumerate()
+            {
+                if index != 0 {
+                    out.push(',');
+                }
+                // Request headers use native's printable-ASCII projection,
+                // including visible hexadecimal escapes for non-ASCII octets.
+                fn printable(bytes: &[u8]) -> String {
+                    use std::fmt::Write;
+                    let mut text = String::new();
+                    for &byte in bytes {
+                        if (32..=126).contains(&byte) {
+                            text.push(char::from(byte));
+                        } else {
+                            let _ = write!(text, "\\x{byte:02x}");
+                        }
+                    }
+                    text
+                }
+                quoted(&mut out, &printable(header.name));
+                out.push(':');
+                quoted(&mut out, &printable(header.value));
+            }
+            out.push('}');
+        }
+        out.push_str("},\"response\":{");
         if facts.sections.iter().any(|s| s.part == AuditLogPart::E) {
             let body = facts
                 .sections
@@ -6723,8 +6746,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 body
             };
             let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
-            out.push_str(",\"body\":");
+            out.push_str("\"body\":");
             quoted(&mut out, body);
+        }
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::E) {
+            out.push(',');
+        }
+        out.push_str("\"http_code\":");
+        out.push_str(&status.to_string());
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::F) {
+            let headers = self
+                .request
+                .response_headers()
+                .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::F))?;
+            out.push_str(",\"headers\":{");
+            for (index, header) in native_header_order(headers).iter().enumerate() {
+                if index != 0 {
+                    out.push(',');
+                }
+                let name =
+                    std::str::from_utf8(header.name).map_err(|_| AuditTextError::InvalidContext)?;
+                let value = std::str::from_utf8(header.value)
+                    .map_err(|_| AuditTextError::InvalidContext)?;
+                quoted(&mut out, name);
+                out.push(':');
+                quoted(&mut out, value);
+            }
+            out.push('}');
         }
         out.push('}');
         if facts.sections.iter().any(|s| s.part == AuditLogPart::H) {
@@ -7416,6 +7464,71 @@ impl<'s, 'r> Transaction<'s, 'r> {
             byte_len: body.len(),
         });
         Ok(())
+    }
+
+    /// Open an exclusive multi-chunk host-input session before phase two.
+    ///
+    /// The first retained chunk is borrowed; additional bytes use reusable caller
+    /// storage. Opening a session clears storage only after lifecycle validation.
+    /// Dropping or finishing the session attaches retained bytes, but does not run
+    /// phase two. No append leaves the body absent and permits another session.
+    /// Existing whole-body attachment and single-submission semantics are unchanged.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request, RequestBodyBuffer};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRequestBodyLimit 8\nSecRequestBodyLimitAction Reject\n")?;
+    /// let mut storage = RequestBodyBuffer::new();
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// let mut input = tx.begin_request_body_append(&mut storage)?;
+    /// input.append(b"bana")?;
+    /// let crossing = input.append(b"naaaa")?;
+    /// assert_eq!(crossing.intervention_status, Some(403));
+    /// assert_eq!(input.body(), Some(b"bana".as_slice()));
+    /// input.finish();
+    /// // Stop on intervention unless intentionally continuing for retained readback.
+    /// assert_eq!(tx.request_body(), Some(b"bana".as_slice()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// # Errors
+    /// Returns a typed attachment error for a present body, unprocessed headers,
+    /// a phase-one intervention, a failed transaction, or any body/later phase call.
+    /// Engine Off is allowed, as with [`Self::submit_request_body`].
+    pub fn begin_request_body_append<'t>(
+        &'t mut self,
+        storage: &'r mut RequestBodyBuffer,
+    ) -> Result<RequestBodyAppend<'t, 's, 'r>, TransactionError> {
+        let error = if self.request.request_body().is_some() {
+            Some(RequestBodyAttachError::AlreadyPresent)
+        } else if !self.processed {
+            Some(RequestBodyAttachError::HeadersNotProcessed)
+        } else if self.processing_failed
+            || self.request_body_call_count != 0
+            || self.response_headers_call_count != 0
+            || self.response_body_call_count != 0
+            || self.logging_call_count != 0
+            || self.request_headers_intervened
+            || self.body_processed
+            || self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.request_body_decision.is_some()
+        {
+            Some(RequestBodyAttachError::TooLate)
+        } else {
+            None
+        };
+        if let Some(error) = error {
+            return Err(TransactionError::RequestBodyUnavailable(error));
+        }
+        storage.clear();
+        Ok(RequestBodyAppend {
+            tx: self,
+            storage: Some(storage),
+            first: None,
+            coalesced: false,
+        })
     }
 
     /// Submit one complete borrowed request-body chunk, separating append policy

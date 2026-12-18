@@ -27,3 +27,27 @@ For Reject cases, the crossing append was followed by an intervention query, whi
 ## Consequence for Rust API
 
 `RequestBodyBuffer` is fallible caller-side staging, not a native append emulation or streaming limit guard. Appending staged chunks intentionally performs no rule evaluation, observer notification or transaction state mutation. Attach the completed contiguous bytes once via the existing `set_request_body`; that preserves the borrowed whole-body interface and defers policy evaluation to normal transaction processing. Therefore native append-time limit rejection/partial-retention semantics are not claimed for staging chunks; callers requiring those native semantics must not infer them from per-chunk staging. Whole-body `set_request_body` behavior remains unchanged.
+
+## T-2885 bounded implementation (independent verification pending)
+
+The earlier staging-only consequence above remains true for `RequestBodyBuffer` and
+`RequestBodySegments`, but is no longer the only public option. A scoped
+`Transaction::begin_request_body_append` session applies per-append ordinary limits,
+retains prior prefixes, latches inbound error and reports host intervention independently
+of phase processing. First retained bytes remain borrowed; caller-owned storage is used
+only on coalescing. Finishing or normal drop attaches retained bytes. See
+`request-body-append.md` and its Chinese counterpart for lifecycle/ownership and limits.
+
+Actual paired evidence: `REQUEST-BODY-CHUNK-APPEND-001/t2885/` (source checkpoint
+`cd03d2e8fd3ab54d21ce65e7f93001639777efde`; evidence commit records the Cargo example
+registration). Run `./run.sh` there. It reuses the unchanged native harness/configs,
+records 22 paired executions and separately tests the comparator's fault detection.
+The comparison covers append returns, lengths, consumed interventions, phase returns,
+body readback, inbound/processor error flags and ordinary fruit matching. It does not
+establish all processor, log/audit or arbitrary lifecycle compatibility. The permanent
+`request_body_contracts::append_lifecycle` tests add prior-prefix/fitting-after-reject,
+empty/binary input, ownership, thread transfer and lifecycle/error regressions.
+
+Status remains bounded/open pending independent review and integrated reproduction;
+no self-closure. Incremental parsing, disk/file input, response append, scatter/gather
+phase evaluation and general processor/limit equivalence remain outside this slice.

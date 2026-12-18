@@ -28,11 +28,17 @@ impl Error for RequestBodyBufferError {
 
 /// Caller-owned, contiguous storage for assembling request-body chunks before phase two.
 ///
-/// This helper does not run engine policy or phases while appending. The host attaches
-/// [`as_slice`](Self::as_slice) once using `Transaction::set_request_body`; body limits
-/// and inspection policy therefore run at the usual phase-two point. Keep this buffer
-/// alive and immutable while the transaction or any request-body decision borrows it.
-/// An empty buffer is still a present body when attached; not attaching it means absent.
+/// Used directly, [`append`](Self::append) only stages bytes: attach
+/// [`as_slice`](Self::as_slice) once with [`crate::Transaction::set_request_body`]
+/// and policy runs at phase two. Alternatively, lend this buffer to
+/// [`crate::Transaction::begin_request_body_append`]: that session applies ordinary
+/// body limits at each append, borrows the first retained chunk, and uses this
+/// storage only when coalescing multiple nonempty chunks. Neither mode runs rules
+/// or processors while appending.
+///
+/// Keep storage alive and immutable while the transaction or any body decision
+/// borrows it, including after the append session finishes or drops. Attaching an
+/// empty buffer means present-empty; a session with no append leaves the body absent.
 #[derive(Debug, Default)]
 pub struct RequestBodyBuffer(Vec<u8>);
 
@@ -131,6 +137,27 @@ impl RequestBodyBuffer {
             .try_reserve(new_len - self.0.len())
             .map_err(RequestBodyBufferError::Allocation)?;
         self.0.extend_from_slice(chunk);
+        Ok(())
+    }
+    /// Replace storage with two retained slices after one reservation.
+    /// The reservation covers the total post-clear length, accounting for current
+    /// length because try_reserve accepts an additional length. All fallible work
+    /// precedes clear/copy; safe borrows exclude slices aliasing this mutable buffer.
+    pub(crate) fn replace_pair(
+        &mut self,
+        first: &[u8],
+        last: &[u8],
+    ) -> Result<(), RequestBodyBufferError> {
+        let len = first
+            .len()
+            .checked_add(last.len())
+            .ok_or(RequestBodyBufferError::LengthOverflow)?;
+        self.0
+            .try_reserve(len.saturating_sub(self.0.len()))
+            .map_err(RequestBodyBufferError::Allocation)?;
+        self.0.clear();
+        self.0.extend_from_slice(first);
+        self.0.extend_from_slice(last);
         Ok(())
     }
     /// Borrow the concatenated bytes without copying.

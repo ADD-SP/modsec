@@ -1,0 +1,628 @@
+[
+  {
+    "case_id": "action-ctl_audit_engine.json#1",
+    "source_sha256": "4adb2714f38ad895ca9eb43cd7467c2515131eb51b98f6d8ec5075c66942796e",
+    "sides": {
+      "native": {
+        "kind": "execution",
+        "audit_predicate": {
+          "expected": "--A--",
+          "explicit": true,
+          "outcome": "passed",
+          "observed": "---VQdq7CDS---A--\n[18/Dec/2026:10:13:42 +0000] 179758882296.161121 200.249.12.31 2313 200.249.12.31 80\n---VQdq7CDS---B--\nGET /test.pl?parm1=test1&parm2=test2 HTTP/1.1\nHost: www.modsecurity.org\nUser-Agent: Mozilla/5.0 (Windows; U; Windows NT 6.1; en-US; rv:1.9.1.5) Gecko/20091102 Firefox/3.5.5 (.NET CLR 3.5.30729)\nAccept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\nAccept-Language: en-us,en;q=0.5\nContent-Length: 0\nAccept-Encoding: gzip,deflate\nKeep-Alive: 300\nConnection: keep-alive\nPragma: no-cache\nCache-Control: no-cache\n\n---VQdq7CDS---F--\nHTTP/1.1 200\nContent-Length: 0\n\n---VQdq7CDS---H--\n\n---VQdq7CDS---Z--\n\n",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/modsec_test_ctl_auditengine_auditlog_1.log",
+            "file_present": true,
+            "bytes_hex": "2d2d2d56516471374344532d2d2d412d2d0a5b31382f4465632f323032363a31303a31333a3432202b303030305d203137393735383838323239362e313631313231203230302e3234392e31322e33312032333133203230302e3234392e31322e33312038300a2d2d2d56516471374344532d2d2d422d2d0a474554202f746573742e706c3f7061726d313d7465737431267061726d323d746573743220485454502f312e310a486f73743a207777772e6d6f6473656375726974792e6f72670a557365722d4167656e743a204d6f7a696c6c612f352e30202857696e646f77733b20553b2057696e646f7773204e5420362e313b20656e2d55533b2072763a312e392e312e3529204765636b6f2f32303039313130322046697265666f782f332e352e3520282e4e455420434c5220332e352e3330373239290a4163636570742d436861727365743a2049534f2d383835392d312c7574662d383b713d302e372c2a3b713d302e370a4163636570743a20746578742f68746d6c2c6170706c69636174696f6e2f7868746d6c2b786d6c2c6170706c69636174696f6e2f786d6c3b713d302e392c2a2f2a3b713d302e380a4163636570742d4c616e67756167653a20656e2d75732c656e3b713d302e350a436f6e74656e742d4c656e6774683a20300a4163636570742d456e636f64696e673a20677a69702c6465666c6174650a4b6565702d416c6976653a203330300a436f6e6e656374696f6e3a206b6565702d616c6976650a507261676d613a206e6f2d63616368650a43616368652d436f6e74726f6c3a206e6f2d63616368650a0a2d2d2d56516471374344532d2d2d462d2d0a485454502f312e31203230300a436f6e74656e742d4c656e6774683a20300a0a2d2d2d56516471374344532d2d2d482d2d0a0a2d2d2d56516471374344532d2d2d5a2d2d0a0a",
+            "diagnostics": []
+          },
+          "execution_kind": "execution",
+          "predicate_matched": true,
+          "predicate_outcome": "passed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      },
+      "rust": {
+        "kind": "acceptance",
+        "audit_predicate": {
+          "expected": "--A--",
+          "explicit": true,
+          "outcome": "failed",
+          "observed": "",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/modsec_test_ctl_auditengine_auditlog_1.log",
+            "file_present": false,
+            "bytes_hex": "",
+            "diagnostics": []
+          },
+          "execution_kind": "acceptance",
+          "predicate_matched": false,
+          "predicate_outcome": "failed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      }
+    }
+  },
+  {
+    "case_id": "auditlog.json#5",
+    "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+    "sides": {
+      "native": {
+        "kind": "execution",
+        "audit_predicate": {
+          "expected": "id \"1556",
+          "explicit": true,
+          "outcome": "passed",
+          "observed": "---VQdq7CDS---A--\n[18/Dec/2026:10:13:42 +0000] 17975888220.867715 200.249.12.31 2313 200.249.12.31 80\n---VQdq7CDS---B--\nGET /test.pl?param1=test&param2=test2 HTTP/1.1\nHost: www.modsecurity.org\nUser-Agent: Mozilla/5.0 (Windows; U; Windows NT 6.1; en-US; rv:1.9.1.5) Gecko/20091102 Firefox/3.5.5 (.NET CLR 3.5.30729)\nAccept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\nAccept-Language: en-us,en;q=0.5\nContent-Length: 0\nAccept-Encoding: gzip,deflate\nKeep-Alive: 300\nConnection: keep-alive\nPragma: no-cache\nCache-Control: no-cache\n\n---VQdq7CDS---F--\nHTTP/1.1 403\nContent-Length: 0\n\n---VQdq7CDS---H--\nModSecurity: Access denied with code 403 (phase 1). Matched \"Operator `Contains' with parameter `test' against variable `ARGS:param2' (Value: `test2' ) [file \"auditlog.json\"] [line \"3\"] [id \"1556\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"200.249.12.31\"] [uri \"/test.pl\"] [unique_id \"17975888220.867715\"] [ref \"o0,4v20,4o0,4v32,5\"]\n\n---VQdq7CDS---Z--\n\n",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_auditlog_1.log",
+            "file_present": true,
+            "bytes_hex": "2d2d2d56516471374344532d2d2d412d2d0a5b31382f4465632f323032363a31303a31333a3432202b303030305d2031373937353838383232302e383637373135203230302e3234392e31322e33312032333133203230302e3234392e31322e33312038300a2d2d2d56516471374344532d2d2d422d2d0a474554202f746573742e706c3f706172616d313d7465737426706172616d323d746573743220485454502f312e310a486f73743a207777772e6d6f6473656375726974792e6f72670a557365722d4167656e743a204d6f7a696c6c612f352e30202857696e646f77733b20553b2057696e646f7773204e5420362e313b20656e2d55533b2072763a312e392e312e3529204765636b6f2f32303039313130322046697265666f782f332e352e3520282e4e455420434c5220332e352e3330373239290a4163636570742d436861727365743a2049534f2d383835392d312c7574662d383b713d302e372c2a3b713d302e370a4163636570743a20746578742f68746d6c2c6170706c69636174696f6e2f7868746d6c2b786d6c2c6170706c69636174696f6e2f786d6c3b713d302e392c2a2f2a3b713d302e380a4163636570742d4c616e67756167653a20656e2d75732c656e3b713d302e350a436f6e74656e742d4c656e6774683a20300a4163636570742d456e636f64696e673a20677a69702c6465666c6174650a4b6565702d416c6976653a203330300a436f6e6e656374696f6e3a206b6565702d616c6976650a507261676d613a206e6f2d63616368650a43616368652d436f6e74726f6c3a206e6f2d63616368650a0a2d2d2d56516471374344532d2d2d462d2d0a485454502f312e31203430330a436f6e74656e742d4c656e6774683a20300a0a2d2d2d56516471374344532d2d2d482d2d0a4d6f6453656375726974793a204163636573732064656e696564207769746820636f646520343033202870686173652031292e204d61746368656420224f70657261746f722060436f6e7461696e7327207769746820706172616d657465722060746573742720616761696e7374207661726961626c652060415247533a706172616d3227202856616c75653a20607465737432272029205b66696c65202261756469746c6f672e6a736f6e225d205b6c696e65202233225d205b6964202231353536225d205b7265762022225d205b6d73672022225d205b646174612022225d205b7365766572697479202230225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b686f73746e616d6520223230302e3234392e31322e3331225d205b75726920222f746573742e706c225d205b756e697175655f6964202231373937353838383232302e383637373135225d205b72656620226f302c347632302c346f302c347633322c35225d0a0a2d2d2d56516471374344532d2d2d5a2d2d0a0a",
+            "diagnostics": []
+          },
+          "execution_kind": "execution",
+          "predicate_matched": true,
+          "predicate_outcome": "passed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      },
+      "rust": {
+        "kind": "stage_execution_error",
+        "audit_predicate": {
+          "expected": "id \"1556",
+          "explicit": true,
+          "outcome": "failed",
+          "observed": "",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_auditlog_1.log",
+            "file_present": true,
+            "bytes_hex": "",
+            "diagnostics": []
+          },
+          "execution_kind": "stage_execution_error",
+          "predicate_matched": false,
+          "predicate_outcome": "failed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "typed_engine_error_observed",
+          "attempted": "logging",
+          "completed": [
+            {
+              "stage": "request_headers",
+              "result": "deny",
+              "status": 403,
+              "rule_id": 1556
+            },
+            {
+              "stage": "request_body",
+              "result": "continue"
+            },
+            {
+              "stage": "response_headers",
+              "result": "continue"
+            },
+            {
+              "stage": "response_body",
+              "result": "continue"
+            }
+          ],
+          "continuation": "unobserved",
+          "skipped": [],
+          "error": {
+            "origin": "engine_phase",
+            "type": "TransactionError::ConfiguredAudit",
+            "debug": "ConfiguredAudit(UnavailableRecord)"
+          }
+        }
+      }
+    }
+  },
+  {
+    "case_id": "auditlog.json#6",
+    "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+    "sides": {
+      "native": {
+        "kind": "execution",
+        "audit_predicate": {
+          "expected": "\\[msg \"testmsg\"\\] \\[data \"testdata\"\\] \\[severity \"7\"\\] \\[ver \"\"\\] \\[maturity \"0\"\\] \\[accuracy \"0\"\\] \\[tag \"testtag1\"\\] \\[tag \"testtag2\"\\]",
+          "explicit": true,
+          "outcome": "passed",
+          "observed": "---VQdq7CDS---A--\n[18/Dec/2026:10:13:42 +0000] 179758882224.799367 200.249.12.31 2313 200.249.12.31 80\n---VQdq7CDS---B--\nGET /test.pl?param1=test&param2=tEst2 HTTP/1.1\nHost: www.modsecurity.org\nUser-Agent: Mozilla/5.0 (Windows; U; Windows NT 6.1; en-US; rv:1.9.1.5) Gecko/20091102 Firefox/3.5.5 (.NET CLR 3.5.30729)\nAccept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\nAccept-Language: en-us,en;q=0.5\nContent-Length: 0\nAccept-Encoding: gzip,deflate\nKeep-Alive: 300\nConnection: keep-alive\nPragma: no-cache\nCache-Control: no-cache\n\n---VQdq7CDS---F--\nHTTP/1.1 403\nContent-Length: 0\n\n---VQdq7CDS---H--\nModSecurity: Warning. Matched \"Operator `Contains' with parameter `test2' against variable `ARGS:param2' (Value: `tEst2' ) [file \"auditlog.json\"] [line \"3\"] [id \"1557\"] [rev \"\"] [msg \"testmsg\"] [data \"testdata\"] [severity \"7\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"testtag1\"] [tag \"testtag2\"] [hostname \"200.249.12.31\"] [uri \"/test.pl\"] [unique_id \"179758882224.799367\"] [ref \"o0,5v32,5t:lowercase\"]\n\n---VQdq7CDS---Z--\n\n",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_multimatch_1.log",
+            "file_present": true,
+            "bytes_hex": "2d2d2d56516471374344532d2d2d412d2d0a5b31382f4465632f323032363a31303a31333a3432202b303030305d203137393735383838323232342e373939333637203230302e3234392e31322e33312032333133203230302e3234392e31322e33312038300a2d2d2d56516471374344532d2d2d422d2d0a474554202f746573742e706c3f706172616d313d7465737426706172616d323d744573743220485454502f312e310a486f73743a207777772e6d6f6473656375726974792e6f72670a557365722d4167656e743a204d6f7a696c6c612f352e30202857696e646f77733b20553b2057696e646f7773204e5420362e313b20656e2d55533b2072763a312e392e312e3529204765636b6f2f32303039313130322046697265666f782f332e352e3520282e4e455420434c5220332e352e3330373239290a4163636570742d436861727365743a2049534f2d383835392d312c7574662d383b713d302e372c2a3b713d302e370a4163636570743a20746578742f68746d6c2c6170706c69636174696f6e2f7868746d6c2b786d6c2c6170706c69636174696f6e2f786d6c3b713d302e392c2a2f2a3b713d302e380a4163636570742d4c616e67756167653a20656e2d75732c656e3b713d302e350a436f6e74656e742d4c656e6774683a20300a4163636570742d456e636f64696e673a20677a69702c6465666c6174650a4b6565702d416c6976653a203330300a436f6e6e656374696f6e3a206b6565702d616c6976650a507261676d613a206e6f2d63616368650a43616368652d436f6e74726f6c3a206e6f2d63616368650a0a2d2d2d56516471374344532d2d2d462d2d0a485454502f312e31203430330a436f6e74656e742d4c656e6774683a20300a0a2d2d2d56516471374344532d2d2d482d2d0a4d6f6453656375726974793a205761726e696e672e204d61746368656420224f70657261746f722060436f6e7461696e7327207769746820706172616d65746572206074657374322720616761696e7374207661726961626c652060415247533a706172616d3227202856616c75653a20607445737432272029205b66696c65202261756469746c6f672e6a736f6e225d205b6c696e65202233225d205b6964202231353537225d205b7265762022225d205b6d73672022746573746d7367225d205b6461746120227465737464617461225d205b7365766572697479202237225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b74616720227465737474616731225d205b74616720227465737474616732225d205b686f73746e616d6520223230302e3234392e31322e3331225d205b75726920222f746573742e706c225d205b756e697175655f696420223137393735383838323232342e373939333637225d205b72656620226f302c357633322c35743a6c6f77657263617365225d0a0a2d2d2d56516471374344532d2d2d5a2d2d0a0a",
+            "diagnostics": []
+          },
+          "execution_kind": "execution",
+          "predicate_matched": true,
+          "predicate_outcome": "passed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      },
+      "rust": {
+        "kind": "stage_execution_error",
+        "audit_predicate": {
+          "expected": "\\[msg \"testmsg\"\\] \\[data \"testdata\"\\] \\[severity \"7\"\\] \\[ver \"\"\\] \\[maturity \"0\"\\] \\[accuracy \"0\"\\] \\[tag \"testtag1\"\\] \\[tag \"testtag2\"\\]",
+          "explicit": true,
+          "outcome": "failed",
+          "observed": "",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_multimatch_1.log",
+            "file_present": true,
+            "bytes_hex": "",
+            "diagnostics": []
+          },
+          "execution_kind": "stage_execution_error",
+          "predicate_matched": false,
+          "predicate_outcome": "failed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "typed_engine_error_observed",
+          "attempted": "logging",
+          "completed": [
+            {
+              "stage": "request_headers",
+              "result": "deny",
+              "status": 403,
+              "rule_id": 1557
+            },
+            {
+              "stage": "request_body",
+              "result": "continue"
+            },
+            {
+              "stage": "response_headers",
+              "result": "continue"
+            },
+            {
+              "stage": "response_body",
+              "result": "continue"
+            }
+          ],
+          "continuation": "unobserved",
+          "skipped": [],
+          "error": {
+            "origin": "engine_phase",
+            "type": "TransactionError::ConfiguredAudit",
+            "debug": "ConfiguredAudit(UnavailableRecord)"
+          }
+        }
+      }
+    }
+  },
+  {
+    "case_id": "auditlog.json#7",
+    "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+    "sides": {
+      "native": {
+        "kind": "execution",
+        "audit_predicate": {
+          "expected": "\\[msg \"testmsg\"\\] \\[data \"testdata\"\\] \\[severity \"7\"\\] \\[ver \"\"\\] \\[maturity \"0\"\\] \\[accuracy \"0\"\\] \\[tag \"testtag1\"\\] \\[tag \"testtag2\"\\]",
+          "explicit": true,
+          "outcome": "passed",
+          "observed": "---VQdq7CDS---A--\n[18/Dec/2026:10:13:42 +0000] 179758882214.136793 200.249.12.31 2313 200.249.12.31 80\n---VQdq7CDS---B--\nGET /test.pl?param1=test&param2=%20tEst2 HTTP/1.1\nHost: www.modsecurity.org\nUser-Agent: Mozilla/5.0 (Windows; U; Windows NT 6.1; en-US; rv:1.9.1.5) Gecko/20091102 Firefox/3.5.5 (.NET CLR 3.5.30729)\nAccept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\nAccept-Language: en-us,en;q=0.5\nContent-Length: 0\nAccept-Encoding: gzip,deflate\nKeep-Alive: 300\nConnection: keep-alive\nPragma: no-cache\nCache-Control: no-cache\n\n---VQdq7CDS---F--\nHTTP/1.1 403\nContent-Length: 0\n\n---VQdq7CDS---H--\nModSecurity: Warning. Matched \"Operator `StrEq' with parameter `tEst2' against variable `ARGS:param2' (Value: ` tEst2' ) [file \"auditlog.json\"] [line \"3\"] [id \"1558\"] [rev \"\"] [msg \"testmsg\"] [data \"testdata\"] [severity \"7\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"testtag1\"] [tag \"testtag2\"] [hostname \"200.249.12.31\"] [uri \"/test.pl\"] [unique_id \"179758882214.136793\"] [ref \"v32,6t:trim\"]\n\n---VQdq7CDS---Z--\n\n",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_multimatch_2.log",
+            "file_present": true,
+            "bytes_hex": "2d2d2d56516471374344532d2d2d412d2d0a5b31382f4465632f323032363a31303a31333a3432202b303030305d203137393735383838323231342e313336373933203230302e3234392e31322e33312032333133203230302e3234392e31322e33312038300a2d2d2d56516471374344532d2d2d422d2d0a474554202f746573742e706c3f706172616d313d7465737426706172616d323d253230744573743220485454502f312e310a486f73743a207777772e6d6f6473656375726974792e6f72670a557365722d4167656e743a204d6f7a696c6c612f352e30202857696e646f77733b20553b2057696e646f7773204e5420362e313b20656e2d55533b2072763a312e392e312e3529204765636b6f2f32303039313130322046697265666f782f332e352e3520282e4e455420434c5220332e352e3330373239290a4163636570742d436861727365743a2049534f2d383835392d312c7574662d383b713d302e372c2a3b713d302e370a4163636570743a20746578742f68746d6c2c6170706c69636174696f6e2f7868746d6c2b786d6c2c6170706c69636174696f6e2f786d6c3b713d302e392c2a2f2a3b713d302e380a4163636570742d4c616e67756167653a20656e2d75732c656e3b713d302e350a436f6e74656e742d4c656e6774683a20300a4163636570742d456e636f64696e673a20677a69702c6465666c6174650a4b6565702d416c6976653a203330300a436f6e6e656374696f6e3a206b6565702d616c6976650a507261676d613a206e6f2d63616368650a43616368652d436f6e74726f6c3a206e6f2d63616368650a0a2d2d2d56516471374344532d2d2d462d2d0a485454502f312e31203430330a436f6e74656e742d4c656e6774683a20300a0a2d2d2d56516471374344532d2d2d482d2d0a4d6f6453656375726974793a205761726e696e672e204d61746368656420224f70657261746f722060537472457127207769746820706172616d65746572206074457374322720616761696e7374207661726961626c652060415247533a706172616d3227202856616c75653a2060207445737432272029205b66696c65202261756469746c6f672e6a736f6e225d205b6c696e65202233225d205b6964202231353538225d205b7265762022225d205b6d73672022746573746d7367225d205b6461746120227465737464617461225d205b7365766572697479202237225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b74616720227465737474616731225d205b74616720227465737474616732225d205b686f73746e616d6520223230302e3234392e31322e3331225d205b75726920222f746573742e706c225d205b756e697175655f696420223137393735383838323231342e313336373933225d205b72656620227633322c36743a7472696d225d0a0a2d2d2d56516471374344532d2d2d5a2d2d0a0a",
+            "diagnostics": []
+          },
+          "execution_kind": "execution",
+          "predicate_matched": true,
+          "predicate_outcome": "passed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      },
+      "rust": {
+        "kind": "stage_execution_error",
+        "audit_predicate": {
+          "expected": "\\[msg \"testmsg\"\\] \\[data \"testdata\"\\] \\[severity \"7\"\\] \\[ver \"\"\\] \\[maturity \"0\"\\] \\[accuracy \"0\"\\] \\[tag \"testtag1\"\\] \\[tag \"testtag2\"\\]",
+          "explicit": true,
+          "outcome": "failed",
+          "observed": "",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_multimatch_2.log",
+            "file_present": true,
+            "bytes_hex": "",
+            "diagnostics": []
+          },
+          "execution_kind": "stage_execution_error",
+          "predicate_matched": false,
+          "predicate_outcome": "failed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "typed_engine_error_observed",
+          "attempted": "logging",
+          "completed": [
+            {
+              "stage": "request_headers",
+              "result": "deny",
+              "status": 403,
+              "rule_id": 1558
+            },
+            {
+              "stage": "request_body",
+              "result": "continue"
+            },
+            {
+              "stage": "response_headers",
+              "result": "continue"
+            },
+            {
+              "stage": "response_body",
+              "result": "continue"
+            }
+          ],
+          "continuation": "unobserved",
+          "skipped": [],
+          "error": {
+            "origin": "engine_phase",
+            "type": "TransactionError::ConfiguredAudit",
+            "debug": "ConfiguredAudit(UnavailableRecord)"
+          }
+        }
+      }
+    }
+  },
+  {
+    "case_id": "auditlog.json#8",
+    "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+    "sides": {
+      "native": {
+        "kind": "execution",
+        "audit_predicate": {
+          "expected": "\\[msg \"testmsg\"\\] \\[data \"testdata\"\\] \\[severity \"7\"\\] \\[ver \"\"\\] \\[maturity \"0\"\\] \\[accuracy \"0\"\\] \\[tag \"testtag1\"\\] \\[tag \"testtag2\"\\]",
+          "explicit": true,
+          "outcome": "passed",
+          "observed": "---VQdq7CDS---A--\n[18/Dec/2026:10:13:42 +0000] 179758882235.783032 200.249.12.31 2313 200.249.12.31 80\n---VQdq7CDS---B--\nGET /test.pl?param1=test&param2=tEst2 HTTP/1.1\nHost: www.modsecurity.org\nUser-Agent: Mozilla/5.0 (Windows; U; Windows NT 6.1; en-US; rv:1.9.1.5) Gecko/20091102 Firefox/3.5.5 (.NET CLR 3.5.30729)\nAccept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\nAccept-Language: en-us,en;q=0.5\nContent-Length: 0\nAccept-Encoding: gzip,deflate\nKeep-Alive: 300\nConnection: keep-alive\nPragma: no-cache\nCache-Control: no-cache\n\n---VQdq7CDS---F--\nHTTP/1.1 403\nContent-Length: 0\n\n---VQdq7CDS---H--\nModSecurity: Warning. Matched \"Operator `Contains' with parameter `test2' against variable `ARGS:param2' (Value: `tEst2' ) [file \"auditlog.json\"] [line \"3\"] [id \"1559\"] [rev \"\"] [msg \"testmsg\"] [data \"testdata\"] [severity \"7\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"testtag1\"] [tag \"testtag2\"] [hostname \"200.249.12.31\"] [uri \"/test.pl\"] [unique_id \"179758882235.783032\"] [ref \"o0,5v32,5t:lowercase\"]\n\n---VQdq7CDS---Z--\n\n",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_multimatch_3.log",
+            "file_present": true,
+            "bytes_hex": "2d2d2d56516471374344532d2d2d412d2d0a5b31382f4465632f323032363a31303a31333a3432202b303030305d203137393735383838323233352e373833303332203230302e3234392e31322e33312032333133203230302e3234392e31322e33312038300a2d2d2d56516471374344532d2d2d422d2d0a474554202f746573742e706c3f706172616d313d7465737426706172616d323d744573743220485454502f312e310a486f73743a207777772e6d6f6473656375726974792e6f72670a557365722d4167656e743a204d6f7a696c6c612f352e30202857696e646f77733b20553b2057696e646f7773204e5420362e313b20656e2d55533b2072763a312e392e312e3529204765636b6f2f32303039313130322046697265666f782f332e352e3520282e4e455420434c5220332e352e3330373239290a4163636570742d436861727365743a2049534f2d383835392d312c7574662d383b713d302e372c2a3b713d302e370a4163636570743a20746578742f68746d6c2c6170706c69636174696f6e2f7868746d6c2b786d6c2c6170706c69636174696f6e2f786d6c3b713d302e392c2a2f2a3b713d302e380a4163636570742d4c616e67756167653a20656e2d75732c656e3b713d302e350a436f6e74656e742d4c656e6774683a20300a4163636570742d456e636f64696e673a20677a69702c6465666c6174650a4b6565702d416c6976653a203330300a436f6e6e656374696f6e3a206b6565702d616c6976650a507261676d613a206e6f2d63616368650a43616368652d436f6e74726f6c3a206e6f2d63616368650a0a2d2d2d56516471374344532d2d2d462d2d0a485454502f312e31203430330a436f6e74656e742d4c656e6774683a20300a0a2d2d2d56516471374344532d2d2d482d2d0a4d6f6453656375726974793a205761726e696e672e204d61746368656420224f70657261746f722060436f6e7461696e7327207769746820706172616d65746572206074657374322720616761696e7374207661726961626c652060415247533a706172616d3227202856616c75653a20607445737432272029205b66696c65202261756469746c6f672e6a736f6e225d205b6c696e65202233225d205b6964202231353539225d205b7265762022225d205b6d73672022746573746d7367225d205b6461746120227465737464617461225d205b7365766572697479202237225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b74616720227465737474616731225d205b74616720227465737474616732225d205b686f73746e616d6520223230302e3234392e31322e3331225d205b75726920222f746573742e706c225d205b756e697175655f696420223137393735383838323233352e373833303332225d205b72656620226f302c357633322c35743a6c6f77657263617365225d0a0a2d2d2d56516471374344532d2d2d5a2d2d0a0a",
+            "diagnostics": []
+          },
+          "execution_kind": "execution",
+          "predicate_matched": true,
+          "predicate_outcome": "passed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      },
+      "rust": {
+        "kind": "stage_execution_error",
+        "audit_predicate": {
+          "expected": "\\[msg \"testmsg\"\\] \\[data \"testdata\"\\] \\[severity \"7\"\\] \\[ver \"\"\\] \\[maturity \"0\"\\] \\[accuracy \"0\"\\] \\[tag \"testtag1\"\\] \\[tag \"testtag2\"\\]",
+          "explicit": true,
+          "outcome": "failed",
+          "observed": "",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_multimatch_3.log",
+            "file_present": true,
+            "bytes_hex": "",
+            "diagnostics": []
+          },
+          "execution_kind": "stage_execution_error",
+          "predicate_matched": false,
+          "predicate_outcome": "failed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "typed_engine_error_observed",
+          "attempted": "logging",
+          "completed": [
+            {
+              "stage": "request_headers",
+              "result": "deny",
+              "status": 403,
+              "rule_id": 1559
+            },
+            {
+              "stage": "request_body",
+              "result": "continue"
+            },
+            {
+              "stage": "response_headers",
+              "result": "continue"
+            },
+            {
+              "stage": "response_body",
+              "result": "continue"
+            }
+          ],
+          "continuation": "unobserved",
+          "skipped": [],
+          "error": {
+            "origin": "engine_phase",
+            "type": "TransactionError::ConfiguredAudit",
+            "debug": "ConfiguredAudit(UnavailableRecord)"
+          }
+        }
+      }
+    }
+  },
+  {
+    "case_id": "auditlog.json#9",
+    "source_sha256": "d231abc7b45d0f9f7d449168bd48143d23d7e3ab03b71336e567fcb80c2a4cf7",
+    "sides": {
+      "native": {
+        "kind": "execution",
+        "audit_predicate": {
+          "expected": "\\[msg \"testmsg\"\\] \\[data \"testdata\"\\] \\[severity \"7\"\\] \\[ver \"\"\\] \\[maturity \"0\"\\] \\[accuracy \"0\"\\] \\[tag \"testtag1\"\\] \\[tag \"testtag2\"\\]",
+          "explicit": true,
+          "outcome": "passed",
+          "observed": "---VQdq7CDS---A--\n[18/Dec/2026:10:13:42 +0000] 179758882293.631578 200.249.12.31 2313 200.249.12.31 80\n---VQdq7CDS---B--\nGET /test.pl?param1=test&param2=%20tEst2 HTTP/1.1\nHost: www.modsecurity.org\nUser-Agent: Mozilla/5.0 (Windows; U; Windows NT 6.1; en-US; rv:1.9.1.5) Gecko/20091102 Firefox/3.5.5 (.NET CLR 3.5.30729)\nAccept-Charset: ISO-8859-1,utf-8;q=0.7,*;q=0.7\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\nAccept-Language: en-us,en;q=0.5\nContent-Length: 0\nAccept-Encoding: gzip,deflate\nKeep-Alive: 300\nConnection: keep-alive\nPragma: no-cache\nCache-Control: no-cache\n\n---VQdq7CDS---F--\nHTTP/1.1 403\nContent-Length: 0\n\n---VQdq7CDS---H--\nModSecurity: Warning. Matched \"Operator `StrEq' with parameter `tEst2' against variable `ARGS:param2' (Value: ` tEst2' ) [file \"auditlog.json\"] [line \"3\"] [id \"1560\"] [rev \"\"] [msg \"testmsg\"] [data \"testdata\"] [severity \"7\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"testtag1\"] [tag \"testtag2\"] [hostname \"200.249.12.31\"] [uri \"/test.pl\"] [unique_id \"179758882293.631578\"] [ref \"v32,6t:trim\"]\n\n---VQdq7CDS---Z--\n\n",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_multimatch_4.log",
+            "file_present": true,
+            "bytes_hex": "2d2d2d56516471374344532d2d2d412d2d0a5b31382f4465632f323032363a31303a31333a3432202b303030305d203137393735383838323239332e363331353738203230302e3234392e31322e33312032333133203230302e3234392e31322e33312038300a2d2d2d56516471374344532d2d2d422d2d0a474554202f746573742e706c3f706172616d313d7465737426706172616d323d253230744573743220485454502f312e310a486f73743a207777772e6d6f6473656375726974792e6f72670a557365722d4167656e743a204d6f7a696c6c612f352e30202857696e646f77733b20553b2057696e646f7773204e5420362e313b20656e2d55533b2072763a312e392e312e3529204765636b6f2f32303039313130322046697265666f782f332e352e3520282e4e455420434c5220332e352e3330373239290a4163636570742d436861727365743a2049534f2d383835392d312c7574662d383b713d302e372c2a3b713d302e370a4163636570743a20746578742f68746d6c2c6170706c69636174696f6e2f7868746d6c2b786d6c2c6170706c69636174696f6e2f786d6c3b713d302e392c2a2f2a3b713d302e380a4163636570742d4c616e67756167653a20656e2d75732c656e3b713d302e350a436f6e74656e742d4c656e6774683a20300a4163636570742d456e636f64696e673a20677a69702c6465666c6174650a4b6565702d416c6976653a203330300a436f6e6e656374696f6e3a206b6565702d616c6976650a507261676d613a206e6f2d63616368650a43616368652d436f6e74726f6c3a206e6f2d63616368650a0a2d2d2d56516471374344532d2d2d462d2d0a485454502f312e31203430330a436f6e74656e742d4c656e6774683a20300a0a2d2d2d56516471374344532d2d2d482d2d0a4d6f6453656375726974793a205761726e696e672e204d61746368656420224f70657261746f722060537472457127207769746820706172616d65746572206074457374322720616761696e7374207661726961626c652060415247533a706172616d3227202856616c75653a2060207445737432272029205b66696c65202261756469746c6f672e6a736f6e225d205b6c696e65202233225d205b6964202231353630225d205b7265762022225d205b6d73672022746573746d7367225d205b6461746120227465737464617461225d205b7365766572697479202237225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b74616720227465737474616731225d205b74616720227465737474616732225d205b686f73746e616d6520223230302e3234392e31322e3331225d205b75726920222f746573742e706c225d205b756e697175655f696420223137393735383838323239332e363331353738225d205b72656620227633322c36743a7472696d225d0a0a2d2d2d56516471374344532d2d2d5a2d2d0a0a",
+            "diagnostics": []
+          },
+          "execution_kind": "execution",
+          "predicate_matched": true,
+          "predicate_outcome": "passed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      },
+      "rust": {
+        "kind": "stage_execution_error",
+        "audit_predicate": {
+          "expected": "\\[msg \"testmsg\"\\] \\[data \"testdata\"\\] \\[severity \"7\"\\] \\[ver \"\"\\] \\[maturity \"0\"\\] \\[accuracy \"0\"\\] \\[tag \"testtag1\"\\] \\[tag \"testtag2\"\\]",
+          "explicit": true,
+          "outcome": "failed",
+          "observed": "",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit_multimatch_4.log",
+            "file_present": true,
+            "bytes_hex": "",
+            "diagnostics": []
+          },
+          "execution_kind": "stage_execution_error",
+          "predicate_matched": false,
+          "predicate_outcome": "failed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "typed_engine_error_observed",
+          "attempted": "logging",
+          "completed": [
+            {
+              "stage": "request_headers",
+              "result": "deny",
+              "status": 403,
+              "rule_id": 1560
+            },
+            {
+              "stage": "request_body",
+              "result": "continue"
+            },
+            {
+              "stage": "response_headers",
+              "result": "continue"
+            },
+            {
+              "stage": "response_body",
+              "result": "continue"
+            }
+          ],
+          "continuation": "unobserved",
+          "skipped": [],
+          "error": {
+            "origin": "engine_phase",
+            "type": "TransactionError::ConfiguredAudit",
+            "debug": "ConfiguredAudit(UnavailableRecord)"
+          }
+        }
+      }
+    }
+  },
+  {
+    "case_id": "issue-2000.json#1",
+    "source_sha256": "59b5d57730bb619dc1dba2ffdd8d0e81a3ff3a56b540fc8b3beb21a2671b42a4",
+    "sides": {
+      "native": {
+        "kind": "execution",
+        "audit_predicate": {
+          "expected": "id \"1234",
+          "explicit": true,
+          "outcome": "passed",
+          "observed": "---VQdq7CDS---A--\n[18/Dec/2026:10:13:42 +0000] 179758882216.478543 127.0.0.1 123 127.0.0.1 80\n---VQdq7CDS---B--\nGET index.php?foo=bar&a=xxx HTTP/\nHost: localhost\nUser-Agent: curl/7.38.0\nAccept: */*\nContent-Length: 0\n\n---VQdq7CDS---F--\nHTTP/ 403\nContent-Length: 0\n\n---VQdq7CDS---H--\nModSecurity: Access denied with code 403 (phase 1). Matched \"Operator `Rx' with parameter `^bar$' against variable `ARGS:foo' (Value: `bar' ) [file \"issue-2000.json\"] [line \"10\"] [id \"1234\"] [rev \"\"] [msg \"\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"index.php\"] [unique_id \"179758882216.478543\"] [ref \"o0,3v18,3\"]\n\n---VQdq7CDS---Z--\n\n",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit.log",
+            "file_present": true,
+            "bytes_hex": "2d2d2d56516471374344532d2d2d412d2d0a5b31382f4465632f323032363a31303a31333a3432202b303030305d203137393735383838323231362e343738353433203132372e302e302e3120313233203132372e302e302e312038300a2d2d2d56516471374344532d2d2d422d2d0a47455420696e6465782e7068703f666f6f3d62617226613d78787820485454502f0a486f73743a206c6f63616c686f73740a557365722d4167656e743a206375726c2f372e33382e300a4163636570743a202a2f2a0a436f6e74656e742d4c656e6774683a20300a0a2d2d2d56516471374344532d2d2d462d2d0a485454502f203430330a436f6e74656e742d4c656e6774683a20300a0a2d2d2d56516471374344532d2d2d482d2d0a4d6f6453656375726974793a204163636573732064656e696564207769746820636f646520343033202870686173652031292e204d61746368656420224f70657261746f722060527827207769746820706172616d6574657220605e626172242720616761696e7374207661726961626c652060415247533a666f6f27202856616c75653a2060626172272029205b66696c65202269737375652d323030302e6a736f6e225d205b6c696e6520223130225d205b6964202231323334225d205b7265762022225d205b6d73672022225d205b646174612022225d205b7365766572697479202230225d205b7665722022225d205b6d61747572697479202230225d205b6163637572616379202230225d205b686f73746e616d6520223132372e302e302e31225d205b7572692022696e6465782e706870225d205b756e697175655f696420223137393735383838323231362e343738353433225d205b72656620226f302c337631382c33225d0a0a2d2d2d56516471374344532d2d2d5a2d2d0a0a",
+            "diagnostics": []
+          },
+          "execution_kind": "execution",
+          "predicate_matched": true,
+          "predicate_outcome": "passed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      },
+      "rust": {
+        "kind": "stage_execution_error",
+        "audit_predicate": {
+          "expected": "id \"1234",
+          "explicit": true,
+          "outcome": "failed",
+          "observed": "",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit.log",
+            "file_present": true,
+            "bytes_hex": "",
+            "diagnostics": []
+          },
+          "execution_kind": "stage_execution_error",
+          "predicate_matched": false,
+          "predicate_outcome": "failed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "typed_engine_error_observed",
+          "attempted": "logging",
+          "completed": [
+            {
+              "stage": "request_headers",
+              "result": "deny",
+              "status": 403,
+              "rule_id": 1234
+            },
+            {
+              "stage": "request_body",
+              "result": "continue"
+            },
+            {
+              "stage": "response_headers",
+              "result": "continue"
+            },
+            {
+              "stage": "response_body",
+              "result": "continue"
+            }
+          ],
+          "continuation": "unobserved",
+          "skipped": [],
+          "error": {
+            "origin": "engine_phase",
+            "type": "TransactionError::ConfiguredAudit",
+            "debug": "ConfiguredAudit(UnavailableRecord)"
+          }
+        }
+      }
+    }
+  },
+  {
+    "case_id": "issue-2196.json#1",
+    "source_sha256": "acea0e82fb1caa42fe8064687de75dc30850160b444ac610733ba3f8ec01d087",
+    "sides": {
+      "native": {
+        "kind": "execution",
+        "audit_predicate": {
+          "expected": "\\A[\\s\\S]{0}\\z",
+          "explicit": true,
+          "outcome": "passed",
+          "observed": "",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit.log",
+            "file_present": true,
+            "bytes_hex": "",
+            "diagnostics": []
+          },
+          "execution_kind": "execution",
+          "predicate_matched": true,
+          "predicate_outcome": "passed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      },
+      "rust": {
+        "kind": "acceptance",
+        "audit_predicate": {
+          "expected": "\\A[\\s\\S]{0}\\z",
+          "explicit": true,
+          "outcome": "passed",
+          "observed": "",
+          "assertion_class": "host_observable",
+          "available": true,
+          "capture": {
+            "source": "isolated_configured_file",
+            "path": "/tmp/test/modsec_audit.log",
+            "file_present": true,
+            "bytes_hex": "",
+            "diagnostics": []
+          },
+          "execution_kind": "acceptance",
+          "predicate_matched": true,
+          "predicate_outcome": "passed",
+          "subject_contract": "isolated_configured_file"
+        },
+        "execution_evidence": {
+          "termination": "all_phases_observed",
+          "continuation": "observed"
+        }
+      }
+    }
+  }
+]

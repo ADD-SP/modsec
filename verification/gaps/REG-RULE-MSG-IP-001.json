@@ -1,0 +1,29 @@
+{
+  "id": "REG-RULE-MSG-IP-001",
+  "category": "semantic_difference",
+  "status": "open",
+  "scope": "Ordinary IP assignment RHS current RULE.msg; optional closing percent and persistent state readback",
+  "discovered_sha": "f8ad1b77bf09c71dbd91f3227fae2976e87d600c",
+  "case_ids": [
+    "variable-RULE.json#7"
+  ],
+  "expected": "Native completes phase 3 and stores message123",
+  "actual": "Prior Rust phase 3 returns State(InvalidMacro(\"RULE.msg\")); first local context fix stored an extra trailing percent",
+  "root_cause": "IP operands used generic macro expansion without current-rule metadata or runtime-string token boundaries",
+  "task": "T-2896",
+  "fix_sha": "fac0bb132",
+  "author_verification": "127 affected tests pass; original and derivative readback paired, all phases observed and targeted messages equal",
+  "independent_reverification": "pending; do not close until merged and independently reverified",
+  "limits": [
+    "IP operands only; other persistent families not claimed verified",
+    "Original debug assertions separate; no debug equivalence claim"
+  ],
+  "evidence": [
+    {
+      "id": "719ef917-a286-4cb3-8a13-b7fe931310af",
+      "sha256": "fb9b517e93df041de901e3517c465a800c645311801ad5ca8c3131d501cf1b8e",
+      "scope": "14 native/Rust pairs, intermediate failed attempts, compiler/linkage metadata, clean build and affected tests"
+    }
+  ],
+  "reproduce": "verification/rule-msg-ip/README.md"
+}

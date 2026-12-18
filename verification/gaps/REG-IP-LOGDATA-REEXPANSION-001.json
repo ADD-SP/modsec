@@ -1,0 +1,29 @@
+{
+  "id": "REG-IP-LOGDATA-REEXPANSION-001",
+  "category": "semantic_difference",
+  "status": "open",
+  "scope": "Retained IP logdata macro projection reparses stored macro-looking bytes",
+  "discovered_sha": "5e9efc17aa2e44bfd68ed81c20b19360dd901b89",
+  "case_ids": [
+    "T2896/single-pass"
+  ],
+  "expected": "IP.copy stores literal %{TX.fruit}; later IP logdata retains literal %{TX.fruit}",
+  "actual": "Both engines store literal bytes (confirmed by ordinary regex readback); Rust retained logdata is pear while native is literal %{TX.fruit}",
+  "root_cause": "Existing retained-logdata staging inserts IP bytes before generic expansion",
+  "task": "T-2896",
+  "fix_sha": null,
+  "author_verification": "Confirmed local paired difference; targeted probe reports difference and exits 1",
+  "independent_reverification": "pending",
+  "limits": [
+    "Separate from assignment State error and token-boundary fix",
+    "No production fix in this bounded IP operand delivery"
+  ],
+  "evidence": [
+    {
+      "id": "719ef917-a286-4cb3-8a13-b7fe931310af",
+      "sha256": "fb9b517e93df041de901e3517c465a800c645311801ad5ca8c3131d501cf1b8e",
+      "scope": "14 native/Rust pairs, intermediate failed attempts, compiler/linkage metadata, clean build and affected tests"
+    }
+  ],
+  "reproduce": "verification/rule-msg-ip/reproduce.py single-pass case"
+}

@@ -87,9 +87,9 @@ loader loops every JSON array position and appends it, but parsing also calls
 `json2bin`; running that conversion on the known indeterminate original would
 not provide reliable deterministic evidence. `countall` is only an option flag,
 not a safe discovery-only path. Reconciliation therefore **does not establish
-original-harness registration or §2.2/§5.2 completion**. A reliable original
-per-occurrence registration receipt and the held capabilities/exclusions remain
-explicit blockers. The old 4329 headline must not replace the source denominator.
+original-harness registration or §2.2/§5.2 completion**. The held capabilities/exclusions remain incomplete. Original executable
+registration receipts are not themselves required when a faithful §5.2 adapter
+establishes the original assertions and applicable observable results. The old 4329 headline must not replace the source denominator.
 
 ## Checks and change inventory
 
@@ -102,3 +102,12 @@ Python adapters with captured-process callbacks, not native or Rust executables.
 It reaches only existing local resource authentication. No project-owned unsafe
 function/block/impl or its contract/invariants is affected. Broader stage/log/state
 compatibility and independent conclusions are not claimed.
+
+## T-2890 follow-up (not closure)
+
+[Selection crosswalk and actual benign receipts](SELECTION.md) now prove the
+pristine structural selection of all 4336 source positions without conversion,
+and retain original-runner receipts for 13 phpArgsNames originals. Eleven shared
+expectation failures are independently visible in the original runner and both
+public clients. The historic 4329 identity mapping remains unproven. Missing
+internal callbacks or original-runner receipts alone do not require instrumentation.
