@@ -703,7 +703,7 @@ fn configured_runtime_rejects_unauthorized_or_missing_configuration_without_io()
     let scratch = Scratch::new();
     assert!(matches!(
         Engine
-            .load("SecAuditEngine On\nSecAuditLog a\n")
+            .load("SecAuditEngine On\n")
             .unwrap()
             .with_configured_audit(&scratch.0),
         Err(ConfiguredAuditError::Configuration)

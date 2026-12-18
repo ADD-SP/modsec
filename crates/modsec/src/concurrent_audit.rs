@@ -75,7 +75,7 @@ fn new_file(path: &Path) -> io::Result<File> {
     options.open(path)
 }
 #[derive(Debug)]
-struct Index {
+pub(crate) struct Index {
     file: Option<File>,
     failed: bool,
 }
@@ -479,9 +479,9 @@ impl std::fmt::Display for ConfiguredAuditError {
                 f.write_str("configured audit delivery previously failed; retry disabled")
             }
             Self::Identity(error) => error.fmt(f),
-            Self::Configuration => {
-                f.write_str("configured audit requires concurrent Native format and a storage path")
-            }
+            Self::Configuration => f.write_str(
+                "configured audit requires a Serial log path or Concurrent storage path",
+            ),
             Self::OutsideRoot => {
                 f.write_str("configured audit path is outside the authorized private parent")
             }
@@ -562,14 +562,14 @@ fn authorized_path(parent: &Path, configured: &str) -> Result<PathBuf, Configure
 }
 /// A nonfatal configured-writer initialization diagnostic.
 ///
-/// Parsing alone does not perform I/O. After explicit authorization, index-open
-/// and storage-directory initialization failures disable this writer, as in native,
+/// Parsing alone does not perform I/O. After explicit authorization, Serial log-open,
+/// index-open and storage-directory initialization failures disable this writer, as in native,
 /// without rejecting the rules. Authorization failures remain fatal.
 #[derive(Debug, Clone)]
 pub struct ConfiguredAuditDiagnostic {
-    /// Configured index or storage directory that could not be initialized.
+    /// Configured Serial log, index or storage directory that could not be initialized.
     pub path: PathBuf,
-    /// Failed initialization operation (index open or storage directory creation).
+    /// Failed initialization operation (log/index open or storage directory creation).
     pub operation: &'static str,
     /// Original filesystem failure, retained without string parsing.
     pub source: std::sync::Arc<io::Error>,
@@ -589,6 +589,83 @@ impl std::error::Error for ConfiguredAuditDiagnostic {
         Some(self.source.as_ref())
     }
 }
+/// One explicitly authorized, process-local configured writer.
+#[derive(Debug)]
+pub(crate) enum ConfiguredAuditWriter {
+    Concurrent(ConcurrentAuditStore),
+    Serial(Mutex<Index>),
+}
+
+impl ConfiguredAuditWriter {
+    pub(crate) fn persist(&self, tx: &Transaction<'_, '_>) -> Result<(), ConfiguredAuditError> {
+        match self {
+            Self::Concurrent(store) => store.persist(tx),
+            Self::Serial(state) => {
+                let record = configured_record(tx)?;
+                let mut state = state.lock().map_err(|_| {
+                    ConfiguredAuditError::Storage(ConcurrentAuditError::IndexUnavailable)
+                })?;
+                if state.failed {
+                    return Err(ConfiguredAuditError::Storage(
+                        ConcurrentAuditError::IndexUnavailable,
+                    ));
+                }
+                if let Some(file) = &mut state.file
+                    && let Err(error) = file.write_all(&record).and_then(|()| file.flush())
+                {
+                    state.failed = true;
+                    return Err(configured_io("write serial record", error));
+                }
+                Ok(())
+            }
+        }
+    }
+}
+
+fn configured_record(tx: &Transaction<'_, '_>) -> Result<Vec<u8>, ConfiguredAuditError> {
+    if let Some(error) = tx.configured_audit_identity_failure {
+        return Err(ConfiguredAuditError::Identity(error));
+    }
+    let started = tx
+        .configured_audit_started
+        .ok_or(ConfiguredAuditError::Configuration)?;
+    let (timestamp, utc_offset_minutes) =
+        crate::clock::audit_stamp_at(started).map_err(ConfiguredAuditError::Clock)?;
+    let boundary = format!("audit{:x}", tx.observer_transaction_id);
+    let record = match tx.ruleset.audit_log_format {
+        crate::AuditLogFormat::Native => tx.serialize_audit_serial(AuditSerialContext {
+            boundary: &boundary,
+            timestamp: &timestamp,
+            utc_offset_minutes,
+            time_provenance: crate::AuditTimeProvenance::HostClock,
+        }),
+        crate::AuditLogFormat::Json => {
+            let timestamp =
+                crate::clock::audit_json_stamp_at(started).map_err(ConfiguredAuditError::Clock)?;
+            let id = tx
+                .correlation_id()
+                .and_then(|id| std::str::from_utf8(id).ok())
+                .ok_or(ConfiguredAuditError::Serialization(
+                    crate::AuditTextError::InvalidContext,
+                ))?;
+            // A stable process-scoped server label, separate from transaction
+            // identity/boundary. Native's machine fingerprint is not reproduced.
+            let server_id = format!("modsec-{}", std::process::id());
+            tx.serialize_audit_json_with_protocol(
+                crate::AuditTextContext {
+                    transaction_id: id,
+                    boundary: &server_id,
+                    timestamp: &timestamp,
+                },
+                tx.protocol().map(|p| p.strip_prefix(b"HTTP/").unwrap_or(p)),
+            )
+        }
+    };
+    record
+        .map_err(ConfiguredAuditError::Serialization)?
+        .ok_or(ConfiguredAuditError::UnavailableRecord)
+}
+
 impl crate::RuleSet {
     /// Read nonfatal diagnostics from the latest authorized writer initialization.
     ///
@@ -598,10 +675,10 @@ impl crate::RuleSet {
         &self.configured_audit_diagnostics
     }
 
-    /// Authorize automatic configured concurrent audit persistence in a private tree.
+    /// Authorize automatic configured Serial or Concurrent audit persistence in a private tree.
     ///
     /// Loading rules alone still performs no audit filesystem I/O. This consuming
-    /// opt-in opens configured indexes for append and creates/reuses StorageDir.
+    /// opt-in opens the Serial log for append, or Concurrent indexes and StorageDir.
     /// With an initially Off audit engine no writer is initialized, as in native.
     /// Transactions then serialize and write their eligible record automatically in
     /// `process_logging`, once per transaction; callers need no sink/store dispatch.
@@ -613,16 +690,19 @@ impl crate::RuleSet {
     /// with no symlinks or parent components. The host must not mutate this tree
     /// while any ruleset clone or transaction uses it. Only one writer may own the
     /// tree; no cross-process coordination, rotation or crash recovery is promised.
-    /// Index-open and storage-directory initialization failures accept the rules
+    /// Serial log-open, index-open and storage-directory initialization failures accept the rules
     /// with a diagnostic accessible via `configured_audit_diagnostics`, but disable
     /// persistence for this ruleset. Later phases succeed without records; no
     /// implicit retry creates missing parents. Configuration and authorization
     /// failures remain errors. The host owns cleanup. No hooks run.
     ///
-    /// Native-format Concurrent output is supported; unsupported serializers fail
+    /// Native and bounded JSON output are supported; unsupported selected sections fail
     /// at logging rather than silently discarding output. Supply complete connection
     /// and request protocol facts. Omitted identities are generated once at transaction
-    /// creation (explicit host identities win). Ordinary serializer limits still apply.
+    /// creation (explicit host identities win). JSON requires Host/status facts and
+    /// uses C-locale creation time, an HTTP-version suffix and a process-scoped
+    /// server label (not native's machine fingerprint). Serial ignores secondary
+    /// and storage paths. Ordinary serializer limits still apply.
     /// Initialization failures can leave already created files/directories behind.
     ///
     /// ```
@@ -657,10 +737,37 @@ impl crate::RuleSet {
             format: self.audit_log_format,
             path: String::new(),
         });
-        if destination.log_type != AuditLogType::Concurrent
-            || destination.format != crate::AuditLogFormat::Native
-        {
-            return Err(ConfiguredAuditError::Configuration);
+        if destination.log_type == AuditLogType::Serial {
+            if destination.path.is_empty() {
+                return Err(ConfiguredAuditError::Configuration);
+            }
+            let parent = std::fs::canonicalize(parent.as_ref())
+                .map_err(|error| configured_io("resolve authorized parent", error))?;
+            if !parent.is_dir() {
+                return Err(ConfiguredAuditError::Configuration);
+            }
+            // Serial ignores StorageDir and the secondary path, as native does.
+            let path = authorized_path(&parent, &destination.path)?;
+            self.configured_audit = None;
+            self.configured_audit_diagnostics.clear();
+            match append_file(&path, 0o666) {
+                Ok(file) => {
+                    self.configured_audit = Some(std::sync::Arc::new(
+                        ConfiguredAuditWriter::Serial(Mutex::new(Index {
+                            file: Some(file),
+                            failed: false,
+                        })),
+                    ))
+                }
+                Err(source) => self
+                    .configured_audit_diagnostics
+                    .push(ConfiguredAuditDiagnostic {
+                        path,
+                        operation: "open configured serial log",
+                        source: std::sync::Arc::new(source),
+                    }),
+            }
+            return Ok(self);
         }
         let storage = self
             .audit_storage_dir
@@ -728,18 +835,20 @@ impl crate::RuleSet {
                 return Ok(self);
             }
         }
-        self.configured_audit = Some(std::sync::Arc::new(ConcurrentAuditStore {
-            root,
-            destination,
-            index: Mutex::new(Index {
-                file,
-                failed: false,
-            }),
-            append: true,
-            directory_mode: self.audit_directory_mode,
-            file_mode: self.audit_file_mode,
-            _primary_index: primary_file,
-        }));
+        self.configured_audit = Some(std::sync::Arc::new(ConfiguredAuditWriter::Concurrent(
+            ConcurrentAuditStore {
+                root,
+                destination,
+                index: Mutex::new(Index {
+                    file,
+                    failed: false,
+                }),
+                append: true,
+                directory_mode: self.audit_directory_mode,
+                file_mode: self.audit_file_mode,
+                _primary_index: primary_file,
+            },
+        )));
         Ok(self)
     }
 }
@@ -777,10 +886,7 @@ impl ConcurrentAuditStore {
             utc_offset_minutes,
             time_provenance: crate::AuditTimeProvenance::HostClock,
         };
-        let record = tx
-            .serialize_audit_serial(context)
-            .map_err(ConfiguredAuditError::Serialization)?
-            .ok_or(ConfiguredAuditError::UnavailableRecord)?;
+        let record = configured_record(tx)?;
         let metadata = tx
             .http_audit_index()
             .map_err(ConfiguredAuditError::Serialization)?
@@ -863,6 +969,9 @@ mod configured_tests {
         let scratch = Scratch::new();
         let rules = scratch.rules("");
         let store = rules.configured_audit.as_ref().unwrap();
+        let ConfiguredAuditWriter::Concurrent(store) = store.as_ref() else {
+            panic!("expected concurrent writer");
+        };
         // Controlled local index failure, retaining only test-owned fixture data.
         store.index.lock().unwrap().file = Some(File::open(scratch.0.join("index.log")).unwrap());
         let mut tx = rules.transaction(request());
@@ -995,6 +1104,273 @@ mod configured_tests {
             std::fs::read(scratch.0.join("index.log"))
                 .unwrap()
                 .is_empty()
+        );
+    }
+    #[test]
+    fn configured_serial_and_json_bytes_reopen_selection_and_idempotency() {
+        for kind in ["Serial", "Concurrent"] {
+            for format in ["Native", "JSON"] {
+                let scratch = Scratch::new();
+                let config = format!(
+                    "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType {kind}\nSecAuditLogFormat {format}\nSecAuditLog index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n"
+                );
+                let mut expected = Vec::new();
+                let headers = [crate::Header {
+                    name: b"Host",
+                    value: b"basket.invalid",
+                }];
+                for _ in 0..2 {
+                    let rules = Engine
+                        .load(&config)
+                        .unwrap()
+                        .with_configured_audit(&scratch.0)
+                        .unwrap();
+                    for id in [b"apple".as_slice(), b"pear"] {
+                        let mut tx = rules.transaction(
+                            request()
+                                .with_unique_id(id)
+                                .with_headers(&headers)
+                                .with_response_status(200),
+                        );
+                        tx.process_request_headers().unwrap();
+                        tx.process_logging().unwrap();
+                        let record = configured_record(&tx).unwrap();
+                        assert!(record.windows(id.len()).any(|w| w == id));
+                        if format == "JSON" {
+                            let text = std::str::from_utf8(&record).unwrap();
+                            assert!(text.contains("\"http_version\":\"1.1\""));
+                            assert!(text.contains("\"hostname\":\"basket.invalid\""));
+                            assert!(text.ends_with("}}}\n"));
+                        } else {
+                            assert!(record.starts_with(b"--"));
+                            assert!(record.ends_with(b"---Z--\n\n"));
+                        }
+                        expected.extend_from_slice(&record);
+                        let before = std::fs::read(scratch.0.join("index.log")).unwrap();
+                        tx.process_logging().unwrap();
+                        assert_eq!(std::fs::read(scratch.0.join("index.log")).unwrap(), before);
+                    }
+                }
+                if kind == "Serial" {
+                    assert_eq!(
+                        std::fs::read(scratch.0.join("index.log")).unwrap(),
+                        expected
+                    );
+                    assert!(!scratch.0.join("records").exists());
+                } else {
+                    let index = std::fs::read_to_string(scratch.0.join("index.log")).unwrap();
+                    assert_eq!(index.lines().count(), 4);
+                    let mut actual = Vec::new();
+                    // Group appended segments by path, retaining index row order
+                    // and validating the recorded byte lengths and hashes.
+                    let mut offsets = std::collections::HashMap::new();
+                    for row in index.lines() {
+                        let fields: Vec<_> = row.split_whitespace().collect();
+                        let path = fields[fields.len() - 4];
+                        let len: usize = fields[fields.len() - 2]
+                            .trim_end_matches(".000000")
+                            .parse()
+                            .unwrap();
+                        let offset = offsets.entry(path.to_owned()).or_insert(0);
+                        let bytes = std::fs::read(path).unwrap();
+                        let segment = &bytes[*offset..*offset + len];
+                        assert_eq!(
+                            format!(
+                                "md5:{}",
+                                md5::Md5::digest(segment)
+                                    .iter()
+                                    .map(|b| format!("{b:02x}"))
+                                    .collect::<String>()
+                            ),
+                            fields[fields.len() - 1]
+                        );
+                        actual.extend_from_slice(segment);
+                        *offset += len;
+                    }
+                    assert_eq!(actual, expected);
+                }
+            }
+        }
+        for mode in ["Off", "RelevantOnly"] {
+            let scratch = Scratch::new();
+            let rules = Engine
+                .load(&format!(
+                    "SecAuditEngine {mode}\nSecAuditLog index.log\nSecAuditLogParts AZ\n"
+                ))
+                .unwrap()
+                .with_configured_audit(&scratch.0)
+                .unwrap();
+            let mut tx = rules.transaction(request());
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+            assert!(
+                !scratch.0.join("index.log").exists()
+                    || std::fs::read(scratch.0.join("index.log"))
+                        .unwrap()
+                        .is_empty()
+            );
+        }
+    }
+
+    #[test]
+    fn configured_serial_typed_serialization_and_write_errors_are_sticky() {
+        let scratch = Scratch::new();
+        let rules = Engine
+            .load("SecAuditEngine On\nSecAuditLog index.log\nSecAuditLogParts AZ\n")
+            .unwrap()
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        let mut incomplete = rules.transaction(Request::new("GET"));
+        incomplete.process_request_headers().unwrap();
+        assert!(matches!(
+            incomplete.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Serialization(
+                    crate::AuditTextError::IncompleteConnectionFacts
+                )
+            ))
+        ));
+        assert!(matches!(
+            incomplete.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::PreviousFailure
+            ))
+        ));
+        assert!(
+            std::fs::read(scratch.0.join("index.log"))
+                .unwrap()
+                .is_empty()
+        );
+        let ConfiguredAuditWriter::Serial(state) =
+            rules.configured_audit.as_ref().unwrap().as_ref()
+        else {
+            panic!("expected Serial");
+        };
+        // A read-only handle deterministically exercises write failure without
+        // special files, tree mutation during writing or permission tricks.
+        state.lock().unwrap().file = Some(File::open(scratch.0.join("index.log")).unwrap());
+        let mut tx = rules.transaction(request());
+        tx.process_request_headers().unwrap();
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Storage(ConcurrentAuditError::Io {
+                    operation: "write serial record",
+                    ..
+                })
+            ))
+        ));
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::PreviousFailure
+            ))
+        ));
+        let mut next = rules.transaction(request());
+        next.process_request_headers().unwrap();
+        assert!(matches!(
+            next.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Storage(ConcurrentAuditError::IndexUnavailable)
+            ))
+        ));
+    }
+    #[test]
+    fn configured_serial_initialization_authorization_and_json_errors() {
+        for path in ["missing/audit.log", "directory"] {
+            let scratch = Scratch::new();
+            std::fs::create_dir(scratch.0.join("directory")).unwrap();
+            let rules = Engine
+                .load(&format!(
+                    "SecAuditEngine On\nSecAuditLog {path}\nSecAuditLogParts AZ\n"
+                ))
+                .unwrap()
+                .with_configured_audit(&scratch.0)
+                .unwrap();
+            assert!(rules.configured_audit.is_none());
+            let diagnostics = rules.configured_audit_diagnostics();
+            assert_eq!(diagnostics.len(), 1);
+            assert_eq!(diagnostics[0].operation, "open configured serial log");
+            assert!(std::error::Error::source(&diagnostics[0]).is_some());
+            let mut tx = rules.transaction(request());
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+            tx.process_logging().unwrap();
+            assert!(!scratch.0.join("missing").exists());
+        }
+        let scratch = Scratch::new();
+        assert!(matches!(
+            Engine
+                .load("SecAuditEngine On\nSecAuditLog ../audit.log\n")
+                .unwrap()
+                .with_configured_audit(&scratch.0),
+            Err(ConfiguredAuditError::OutsideRoot)
+        ));
+        let rules = Engine.load("SecAuditEngine On\nSecAuditLog audit.log\nSecAuditLogFormat JSON\nSecAuditLogParts ABZ\n")
+            .unwrap().with_configured_audit(&scratch.0).unwrap();
+        let mut tx = rules.transaction(request());
+        tx.process_request_headers().unwrap();
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::Serialization(crate::AuditTextError::UnsupportedSection(
+                    crate::AuditLogPart::B
+                ))
+            ))
+        ));
+        assert!(matches!(
+            tx.process_logging(),
+            Err(crate::TransactionError::ConfiguredAudit(
+                ConfiguredAuditError::PreviousFailure
+            ))
+        ));
+        assert!(
+            std::fs::read(scratch.0.join("audit.log"))
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn configured_serial_clones_share_complete_threaded_json_appends() {
+        let scratch = Scratch::new();
+        let rules = Engine.load("SecAuditEngine On\nSecAuditLog audit.log\nSecAuditLogFormat JSON\nSecAuditLogParts AZ\n")
+            .unwrap().with_configured_audit(&scratch.0).unwrap();
+        std::thread::scope(|scope| {
+            for i in 0..8 {
+                let rules = rules.clone();
+                scope.spawn(move || {
+                    let id = format!("fruit{i}");
+                    let headers = [crate::Header {
+                        name: b"Host",
+                        value: b"basket.invalid",
+                    }];
+                    let mut tx = rules.transaction(
+                        request()
+                            .with_unique_id(id.as_bytes())
+                            .with_headers(&headers)
+                            .with_response_status(200),
+                    );
+                    tx.process_request_headers().unwrap();
+                    tx.process_logging().unwrap();
+                    tx.process_logging().unwrap();
+                });
+            }
+        });
+        let bytes = std::fs::read_to_string(scratch.0.join("audit.log")).unwrap();
+        assert_eq!(bytes.lines().count(), 8);
+        for i in 0..8 {
+            assert_eq!(
+                bytes
+                    .matches(&format!("\"unique_id\":\"fruit{i}\""))
+                    .count(),
+                1
+            );
+        }
+        assert!(
+            bytes
+                .lines()
+                .all(|line| line.starts_with("{\"transaction\":{") && line.ends_with("}}}"))
         );
     }
 }
