@@ -7,6 +7,7 @@ from pathlib import Path
 def check(native, rust):
     assert len(native) == len(rust) == 20
     for n, r in zip(native, rust):
+        assert len(n) == 8 and len(r) == 7, (n, r)
         assert n[:5] == r[:5], (n, r)
         assert int(n[1]) == len(bytes.fromhex(n[2]))
         assert int(n[3]) == len(bytes.fromhex(n[4]))
