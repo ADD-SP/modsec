@@ -1,0 +1,32 @@
+ModSecurity v3.0.17 (Linux)
+load=2
+tx=1 method=HEAD
+uri-result=1
+stage=1
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "3"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683259.985499"] [ref ""]
+result=1 intervention=1 status=409 fruit=melon
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "3"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683259.985499"] [ref ""]
+retained=ModSecurity: Access denied with code %d (phase 1). Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `HEAD' ) [file "ordinary-local"] [line "4"] [id "276502"] [rev ""] [msg "melon"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683259.985499"] [ref "v0,4"]
+intervention-log=[client ] ModSecurity: Access denied with code 409 (phase 1). Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `HEAD' ) [file "ordinary-local"] [line "4"] [id "276502"] [rev ""] [msg "melon"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683259.985499"] [ref "v0,4"]
+tx=2 method=GET
+uri-result=1
+stage=1
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "3"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "17975668320.483119"] [ref ""]
+result=1 intervention=0 status=0 fruit=plum
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "3"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "17975668320.483119"] [ref ""]
+stage=2
+result=1 intervention=0 status=0 fruit=plum
+stage=3
+result=1 intervention=0 status=0 fruit=plum
+stage=4
+result=1 intervention=0 status=0 fruit=plum
+stage=5
+result=1 intervention=0 status=0 fruit=plum
+tx=3 method=HEAD
+uri-result=1
+stage=1
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "3"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683255.538158"] [ref ""]
+result=1 intervention=1 status=409 fruit=melon
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "3"] [id "276501"] [rev ""] [msg "plum"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "11"] [hostname ""] [uri "/fruit"] [unique_id "179756683255.538158"] [ref ""]
+retained=ModSecurity: Access denied with code %d (phase 1). Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `HEAD' ) [file "ordinary-local"] [line "4"] [id "276502"] [rev ""] [msg "melon"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683255.538158"] [ref "v0,4"]
+intervention-log=[client ] ModSecurity: Access denied with code 409 (phase 1). Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `HEAD' ) [file "ordinary-local"] [line "4"] [id "276502"] [rev ""] [msg "melon"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683255.538158"] [ref "v0,4"]

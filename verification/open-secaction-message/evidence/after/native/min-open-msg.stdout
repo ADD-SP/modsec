@@ -1,0 +1,44 @@
+ModSecurity v3.0.17 (Linux)
+load=1
+tx=1 method=HEAD
+uri-result=1
+stage=1
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "1"] [id "276501"] [rev ""] [msg "plum\x0a"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683032.192018"] [ref ""]
+result=1 intervention=0 status=0 fruit=<absent>
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "1"] [id "276501"] [rev ""] [msg "plum\x0a"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683032.192018"] [ref ""]
+stage=2
+result=1 intervention=0 status=0 fruit=<absent>
+stage=3
+result=1 intervention=0 status=0 fruit=<absent>
+stage=4
+result=1 intervention=0 status=0 fruit=<absent>
+stage=5
+result=1 intervention=0 status=0 fruit=<absent>
+tx=2 method=GET
+uri-result=1
+stage=1
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "1"] [id "276501"] [rev ""] [msg "plum\x0a"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683028.320128"] [ref ""]
+result=1 intervention=0 status=0 fruit=<absent>
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "1"] [id "276501"] [rev ""] [msg "plum\x0a"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683028.320128"] [ref ""]
+stage=2
+result=1 intervention=0 status=0 fruit=<absent>
+stage=3
+result=1 intervention=0 status=0 fruit=<absent>
+stage=4
+result=1 intervention=0 status=0 fruit=<absent>
+stage=5
+result=1 intervention=0 status=0 fruit=<absent>
+tx=3 method=HEAD
+uri-result=1
+stage=1
+log=ModSecurity: Warning.  [file "ordinary-local"] [line "1"] [id "276501"] [rev ""] [msg "plum\x0a"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683094.330451"] [ref ""]
+result=1 intervention=0 status=0 fruit=<absent>
+retained=ModSecurity: Warning.  [file "ordinary-local"] [line "1"] [id "276501"] [rev ""] [msg "plum\x0a"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179756683094.330451"] [ref ""]
+stage=2
+result=1 intervention=0 status=0 fruit=<absent>
+stage=3
+result=1 intervention=0 status=0 fruit=<absent>
+stage=4
+result=1 intervention=0 status=0 fruit=<absent>
+stage=5
+result=1 intervention=0 status=0 fruit=<absent>

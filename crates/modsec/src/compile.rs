@@ -431,6 +431,7 @@ pub(super) enum Statement {
     },
     Action {
         actions: String,
+        terminal_message: Option<String>,
         line: usize,
     },
     DefaultAction {
@@ -1252,7 +1253,11 @@ pub(super) fn compile(
                     updated_setvars,
                 ));
             }
-            Statement::Action { actions, line } => {
+            Statement::Action {
+                actions,
+                terminal_message,
+                line,
+            } => {
                 // A literal SecAction is independent but native parsing keeps
                 // an ordinary chain pending across it.
                 let mut id = None;
@@ -1269,8 +1274,12 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled = Vec::new();
-                let parsed = crate::action_list::parse(&actions)
-                    .map_err(|cause| LoadError::action_list(line, &actions, cause))?;
+                let parsed = if actions.is_empty() && terminal_message.is_some() {
+                    Vec::new()
+                } else {
+                    crate::action_list::parse(&actions)
+                        .map_err(|cause| LoadError::action_list(line, &actions, cause))?
+                };
                 for entry in parsed {
                     let action = entry.name;
                     let raw_argument = entry.argument;
@@ -1628,6 +1637,9 @@ pub(super) fn compile(
                             ));
                         }
                     }
+                }
+                if terminal_message.is_some() {
+                    message = terminal_message;
                 }
                 // A standalone SecAction may omit id entirely. Zero is only
                 // the private sentinel for an absent ID; explicit zero remains

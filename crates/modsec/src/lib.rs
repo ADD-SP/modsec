@@ -4645,11 +4645,30 @@ impl Engine {
                 }))
             };
             if let Ok(action) = statement::parse_action(text) {
-                let mut action_text = action.actions.trim_matches('"').to_owned();
+                // Strip exactly the available envelope, retaining literal quotes
+                // owned by terminal predicate text rather than trim-matching.
+                let closed = action.actions.ends_with('"');
+                let payload = &action.actions[1..action.actions.len() - usize::from(closed)];
+                let mut action_text = payload.to_owned();
                 let numeric_tail = numeric_tail(&action_text, action.actions_span.start + 1)?;
                 if let Some(end) = numeric_tail {
                     action_text.truncate(end);
                 }
+                let terminal_message = if (!closed || action_list::parse(&action_text).is_err())
+                    && let Some(ending) = physical_ending.as_deref()
+                    && let Some((prefix, label)) = action_list::open_message(&action_text)
+                {
+                    let mut message = label.to_owned();
+                    if closed {
+                        message.push('"');
+                    }
+                    message.push_str(ending);
+                    let prefix = prefix.to_owned();
+                    action_text = prefix;
+                    Some(message)
+                } else {
+                    None
+                };
                 let recovered = resource_ending.and_then(|ending| {
                     action_list::recover_terminal_resource(
                         &action_text,
@@ -4662,6 +4681,7 @@ impl Engine {
                 let resource_tail = recovered.is_some();
                 statements.push(compile::Statement::Action {
                     actions: recovered.unwrap_or(action_text),
+                    terminal_message,
                     line,
                 });
                 if numeric_tail.is_some() || resource_tail {
