@@ -30,5 +30,13 @@ name = "request_body_append_probe"
 path = "../../verification/gaps/REQUEST-BODY-CHUNK-APPEND-001/t2885/rust-client.rs"
 
 [[example]]
+name = "legacy_body_submission"
+path = "../../verification/legacy-body-submission/client.rs"
+
+[[example]]
+name = "legacy_body_submission_baseline"
+path = "../../verification/legacy-body-submission/baseline.rs"
+
+[[example]]
 name = "audit_missing_facts"
 path = "../../verification/audit-missing-facts/client.rs"

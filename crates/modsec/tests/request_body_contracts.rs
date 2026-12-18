@@ -55,3 +55,6 @@ mod urlencoded_error;
 
 #[path = "request_body_contracts/append_lifecycle.rs"]
 mod append_lifecycle;
+
+#[path = "request_body_contracts/attached_submission.rs"]
+mod attached_submission;

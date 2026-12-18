@@ -1,0 +1,6 @@
+construction: submit=Err(RequestBodyUnavailable(AlreadyPresent)) retained=Some([98, 97, 110, 97, 110, 97, 97, 97, 97])
+construction: phase2=Ok(RequestBodyRejected { status: 403 }) bodyphase=None
+set: submit=Err(RequestBodyUnavailable(AlreadyPresent)) retained=Some([98, 97, 110, 97, 110, 97, 97, 97, 97])
+set: phase2=Ok(RequestBodyRejected { status: 403 }) bodyphase=None
+attach: submit=Err(RequestBodyUnavailable(AlreadyPresent)) retained=Some([98, 97, 110, 97, 110, 97, 97, 97, 97])
+attach: phase2=Ok(RequestBodyRejected { status: 403 }) bodyphase=None

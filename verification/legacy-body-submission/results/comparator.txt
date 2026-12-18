@@ -1,0 +1,21 @@
+known answer and 3 fault controls passed
+reject/construction: 5 actual pairs passed
+reject/attach: 5 actual pairs passed
+reject/set: 5 actual pairs passed
+partial/construction: 5 actual pairs passed
+partial/attach: 5 actual pairs passed
+partial/set: 5 actual pairs passed
+detection/construction: 5 actual pairs passed
+detection/attach: 5 actual pairs passed
+detection/set: 5 actual pairs passed
+off/construction: 5 actual pairs passed
+off/attach: 5 actual pairs passed
+access-off/construction: 5 actual pairs passed
+access-off/attach: 5 actual pairs passed
+access-off/set: 5 actual pairs passed
+phase-deny/construction: 5 actual pairs passed
+phase-deny/attach: 5 actual pairs passed
+phase-deny/set: 5 actual pairs passed
+phase-deny-message/construction: 5 actual pairs passed
+phase-deny-message/attach: 5 actual pairs passed
+phase-deny-message/set: 5 actual pairs passed

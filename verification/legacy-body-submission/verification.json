@@ -1,0 +1,41 @@
+{
+  "gap_id": "REQUEST-BODY-REJECT-PHASE-001",
+  "task_id": "T-2911",
+  "status": "partial-independent-revalidation-pending",
+  "initial_checkout": "72a6711b58d7353cdafdbf7d7ab3dac61b101c69",
+  "integrated_base": "e004aee19701ef9de863d23c588474fc4e8ffa43",
+  "production_sha": "375e458826bdb0751208b243f129b9c6d09d53d5",
+  "actual_pairs": 100,
+  "comparison": "100 agree on recorded single-chunk stage observations; not randomized unique count",
+  "commands": {
+    "baseline": "CARGO_NET_OFFLINE=true cargo run -p modsec --example legacy_body_submission_baseline --locked",
+    "pairs": "bash verification/legacy-body-submission/run.sh",
+    "target_tests": "CARGO_NET_OFFLINE=true cargo test -p modsec --test request_body_contracts --locked attached_submission"
+  },
+  "unsafe_scope": {
+    "direct": [],
+    "indirect": [
+      "modsec::detector::detect_sqli",
+      "modsec::detector::detect_xss",
+      "modsec::geo::GeoDatabase::open",
+      "modsec::geo::GeoDatabase::lookup",
+      "modsec::geo::GeoDatabase::drop",
+      "unsafe impl Send for modsec::geo::GeoDatabase",
+      "unsafe impl Sync for modsec::geo::GeoDatabase"
+    ],
+    "reason": "Existing native-input paths become reachable after attached submission with retained bytes; borrow/thread/lifecycle obligations unchanged. Independent Safety must confirm every object and exact head."
+  },
+  "dependencies": "no dependency or Cargo.lock changes",
+  "remaining": [
+    "independent review and per-object Safety",
+    "unconsumed intervention ordering",
+    "arbitrary processor compatibility",
+    "file/disk input",
+    "incremental processing"
+  ],
+  "tool_failures": [
+    "initial-harness-build-failure.txt",
+    "initial-pair-failure.txt"
+  ],
+  "tool_correction": "native intervention.log rule messages must join server callback messages before comparison with Rust retained messages; no rule message dropped"
+}
