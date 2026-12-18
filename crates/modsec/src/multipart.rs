@@ -50,18 +50,26 @@ pub(crate) struct MultipartParse<'a> {
     /// Boundary lines and the framing newline before each boundary are excluded.
     pub(crate) no_files_length: usize,
     pub(crate) file_payloads: Vec<&'a [u8]>,
+    /// At least one parsed framing line used LF without a preceding CR.
+    pub(crate) lf_line: bool,
+    /// Parsed framing contains both CRLF and bare-LF line endings.
+    pub(crate) crlf_lf_lines: bool,
 }
 
 pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> MultipartParse<'a> {
     let mut data = ParsedMultipart::default();
     let mut no_files_length = 0;
     let mut file_payloads = Vec::new();
+    let mut saw_lf = false;
+    let mut saw_crlf = false;
     let error = parse_into(
         body,
         content_type,
         &mut data,
         &mut no_files_length,
         &mut file_payloads,
+        &mut saw_lf,
+        &mut saw_crlf,
     )
     .err();
     MultipartParse {
@@ -69,6 +77,10 @@ pub(crate) fn parse_with_headers<'a>(body: &'a [u8], content_type: &[u8]) -> Mul
         error,
         no_files_length,
         file_payloads,
+        // Framing is byte-oriented. These facts are transaction-local and
+        // intentionally absent when no multipart body was parsed.
+        lf_line: saw_lf,
+        crlf_lf_lines: saw_lf && saw_crlf,
     }
 }
 
@@ -78,6 +90,8 @@ fn parse_into<'a>(
     parsed: &mut ParsedMultipart<'a>,
     no_files_length: &mut usize,
     file_payloads: &mut Vec<&'a [u8]>,
+    saw_lf: &mut bool,
+    saw_crlf: &mut bool,
 ) -> Result<(), MultipartError> {
     let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
     let strict_error =
@@ -123,10 +137,13 @@ fn parse_into<'a>(
             Err(MultipartError::MalformedPart)
         };
     }
+    let opening = data;
     data = strip_line_ending(data).ok_or(MultipartError::MalformedPart)?;
+    record_line_ending(&opening[..opening.len() - data.len()], saw_lf, saw_crlf);
     loop {
         let (headers, value_start) =
             split_part_headers(data).ok_or(MultipartError::MalformedPart)?;
+        record_line_endings(&data[..value_start], saw_lf, saw_crlf);
         // Native accounts for every header line and its terminating blank
         // line, including headers of file parts, before classifying the value.
         *no_files_length += value_start;
@@ -148,6 +165,7 @@ fn parse_into<'a>(
         } else {
             marker_start
         };
+        record_line_endings(&data[end..marker_start + 1], saw_lf, saw_crlf);
         let ordinary_filename = disposition_parameter(headers, b"filename");
         let extended_filename = disposition_parameter(headers, b"filename*");
         if ordinary_filename.is_none() && extended_filename.is_none() {
@@ -191,7 +209,9 @@ fn parse_into<'a>(
         }
         let after = &data[marker_start + marker.len()..];
         if let Some(tail) = after.strip_prefix(b"--") {
+            let before = tail;
             let tail = strip_line_ending(tail).unwrap_or(tail);
+            record_line_ending(&before[..before.len() - tail.len()], saw_lf, saw_crlf);
             if !tail.is_empty() {
                 return Err(MultipartError::MalformedPart);
             }
@@ -199,6 +219,7 @@ fn parse_into<'a>(
             return Ok(());
         }
         data = strip_line_ending(after).ok_or(MultipartError::MalformedPart)?;
+        record_line_ending(after, saw_lf, saw_crlf);
     }
 }
 
@@ -262,6 +283,26 @@ fn parameter_has_leading_value_space(header: &[u8], wanted: &[u8]) -> bool {
 fn strip_line_ending(data: &[u8]) -> Option<&[u8]> {
     data.strip_prefix(b"\r\n")
         .or_else(|| data.strip_prefix(b"\n"))
+}
+
+fn record_line_ending(ending: &[u8], saw_lf: &mut bool, saw_crlf: &mut bool) {
+    if ending == b"\n" {
+        *saw_lf = true;
+    } else if ending == b"\r\n" {
+        *saw_crlf = true;
+    }
+}
+
+fn record_line_endings(bytes: &[u8], saw_lf: &mut bool, saw_crlf: &mut bool) {
+    for (index, byte) in bytes.iter().enumerate() {
+        if *byte == b'\n' {
+            if index > 0 && bytes[index - 1] == b'\r' {
+                *saw_crlf = true;
+            } else {
+                *saw_lf = true;
+            }
+        }
+    }
 }
 
 fn split_part_headers(data: &[u8]) -> Option<(&[u8], usize)> {
@@ -350,6 +391,55 @@ fn trim(s: &[u8]) -> &[u8] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn records_bare_lf_and_mixed_line_endings_for_parsed_multipart() {
+        for (body, expected_lf, expected_mixed) in [
+            (
+                b"--b\r\nContent-Disposition: form-data; name=\"x\"\r\n\r\na\r\n--b--\r\n"
+                    .as_slice(),
+                false,
+                false,
+            ),
+            (
+                b"--b\nContent-Disposition: form-data; name=\"x\"\n\na\n--b--\n".as_slice(),
+                true,
+                false,
+            ),
+            (
+                b"--b\r\nContent-Disposition: form-data; name=\"x\"\n\na\n--b--\r\n".as_slice(),
+                true,
+                true,
+            ),
+        ] {
+            let parsed = parse_with_headers(body, b"multipart/form-data; boundary=b");
+            assert_eq!(parsed.error, None);
+            assert_eq!(parsed.lf_line, expected_lf);
+            assert_eq!(parsed.crlf_lf_lines, expected_mixed);
+        }
+
+        // Newlines in an opaque part payload are not multipart framing facts.
+        for payload in [b"left\nright".as_slice(), b"left\r\nright\nnext"] {
+            let mut body = b"--b\r\nContent-Disposition: form-data; name=\"x\"\r\n\r\n".to_vec();
+            body.extend_from_slice(payload);
+            body.extend_from_slice(b"\r\n--b--\r\n");
+            let parsed = parse_with_headers(&body, b"multipart/form-data; boundary=b");
+            assert_eq!(parsed.error, None);
+            assert!(!parsed.lf_line);
+            assert!(!parsed.crlf_lf_lines);
+        }
+
+        // Strict parameter handling remains observable even when parsing later
+        // fails, and framing facts accumulated before the failure are retained.
+        let parsed = parse_with_headers(
+            b"--b\r\nContent-Disposition: form-data; name=\"x\"\n\na\n--b",
+            b"multipart/form-data; boundary=\"b\"",
+        );
+        assert_eq!(parsed.error, Some(MultipartError::MalformedPart));
+        assert!(parsed.lf_line);
+        assert!(parsed.crlf_lf_lines);
+        assert!(parsed.data.7);
+    }
 
     #[test]
     fn non_file_length_includes_headers_and_excludes_file_values_and_framing() {

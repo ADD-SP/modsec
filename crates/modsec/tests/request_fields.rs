@@ -1,6 +1,56 @@
 use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
 #[test]
+fn multipart_line_ending_flags_are_rule_visible_and_transaction_local() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule MULTIPART_LF_LINE \"@streq 1\" \"id:319601,phase:2,pass,nolog,setvar:TX.lf=%{MATCHED_VAR}\"\nSecRule MULTIPART_CRLF_LF_LINES \"@streq 1\" \"id:319602,phase:2,pass,nolog,setvar:TX.mixed=%{MATCHED_VAR}\"\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    for (body, lf, mixed) in [
+        (
+            &b"--b\r\nContent-Disposition: form-data; name=\"x\"\r\n\r\nx\r\n--b--\r\n"[..],
+            None,
+            None,
+        ),
+        (
+            &b"--b\nContent-Disposition: form-data; name=\"x\"\n\nx\n--b--\n"[..],
+            Some(b"1".as_slice()),
+            None,
+        ),
+        (
+            &b"--b\r\nContent-Disposition: form-data; name=\"x\"\n\nx\n--b--\r\n"[..],
+            Some(b"1".as_slice()),
+            Some(b"1".as_slice()),
+        ),
+    ] {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert_eq!(
+            tx.readback(b"TX:lf")
+                .unwrap()
+                .unwrap_or_default()
+                .first()
+                .map(|v| v.bytes.as_ref()),
+            lf
+        );
+        assert_eq!(
+            tx.readback(b"TX:mixed")
+                .unwrap()
+                .unwrap_or_default()
+                .first()
+                .map(|v| v.bytes.as_ref()),
+            mixed
+        );
+    }
+}
+
+#[test]
 fn unqualified_argument_selectors_preserve_member_identity() {
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS \"@streq apple\" \"id:220001,phase:1,pass,nolog,setvar:TX.arg=%{MATCHED_VAR_NAME}\"\nSecRule TX:arg \"@streq ARGS:fruit\" \"id:220002,phase:1,deny,status:403\"\nSecRule ARGS_NAMES \"@streq fruit\" \"id:220003,phase:1,pass,nolog,setvar:TX.arg_name=%{MATCHED_VAR_NAME}\"\nSecRule TX:arg_name \"@streq ARGS_NAMES:fruit\" \"id:220004,phase:1,deny,status:403\"\nSecRule ARGS:fruit \"@streq apple\" \"id:220005,phase:1,pass,nolog,setvar:TX.keyed=%{MATCHED_VAR_NAME}\"\nSecRule TX:keyed \"@streq ARGS:fruit\" \"id:220006,phase:1,deny,status:403\"\n").unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
