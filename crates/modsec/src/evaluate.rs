@@ -48,7 +48,8 @@ fn argument_context_indices(
     let combined = family.eq_ignore_ascii_case("ARGS_NAMES")
         || (family.eq_ignore_ascii_case("ARGS") && key.is_empty());
     let query = family.eq_ignore_ascii_case("ARGS_GET_NAMES");
-    let form = family.eq_ignore_ascii_case("ARGS_POST_NAMES");
+    let form = family.eq_ignore_ascii_case("ARGS_POST_NAMES")
+        || (family.eq_ignore_ascii_case("ARGS_POST") && key.is_empty());
     if !(combined || query || form) || (!key.is_empty() && (!pattern || query)) {
         return bare_name_context_indices(contexts);
     }
@@ -943,6 +944,14 @@ fn form_value_pattern(condition: &RuleCondition) -> bool {
             family.eq_ignore_ascii_case("ARGS_POST") && key.starts_with('/') && key.ends_with('/')))
 }
 
+// A single unmodified form-value collection has dictionary-group traversal.
+// Appended selectors, unions, chains and multiMatch use their separate paths.
+fn ordinary_bare_form_values(condition: &RuleCondition) -> bool {
+    matches!(condition, RuleCondition::RequestVariables { selectors, negated: false, updated_target_indices, .. }
+        if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("ARGS_POST")
+            && updated_target_indices.is_empty())
+}
+
 fn ordinary_query_effect_selector(selector: &str) -> bool {
     selector.split_once(':').is_some_and(|(family, key)| {
         ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
@@ -1333,11 +1342,12 @@ pub(super) fn request_headers(
                             |(family, key)| (family.eq_ignore_ascii_case("ARGS_NAMES")
                                 || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
                                 && key.starts_with('/') && key.ends_with('/')));
-                // Form value patterns retain one capture snapshot per physical hit.
-                // Unlike literal keyed forms, replay preserves occurrence order.
-                let standalone_form_value_pattern =
-                    !is_chain && !multi_match && form_value_pattern(condition);
-                ordinary_post_capture_replay |= standalone_form_value_pattern && member_capture;
+                // Bare and pattern form values retain captures per physical hit.
+                // Source-name projection later keeps each snapshot with its field.
+                let standalone_form_values = !is_chain
+                    && !multi_match
+                    && (form_value_pattern(condition) || ordinary_bare_form_values(condition));
+                ordinary_post_capture_replay |= standalone_form_values && member_capture;
                 let mut query_effects = Vec::new();
                 let (leaf_matches, leaf_matched) = match condition {
                     // `conditions` recursively flattens groups, so reaching this arm
@@ -2385,7 +2395,7 @@ pub(super) fn request_headers(
                                                     || ordinary_bare_query_capture
                                                     || standalone_argument_name_pattern
                                                     || argument_value_pattern_effects
-                                                    || standalone_form_value_pattern
+                                                    || standalone_form_values
                                                     || chain_member
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
@@ -2522,7 +2532,7 @@ pub(super) fn request_headers(
                                             }
                                             Some(key)
                                                 if standalone_argument_value_pattern
-                                                    || standalone_form_value_pattern
+                                                    || (standalone_form_values && selector.contains(':'))
                                                     // Appended selectors retain physical identity too;
                                                     // preserve the declared collection family.
                                                     || (!is_chain && !multi_match && !*negated
@@ -2639,21 +2649,23 @@ pub(super) fn request_headers(
                                             }
                                             Some(key)
                                                 if !selector.contains(':')
-                                                    && selector
-                                                        .eq_ignore_ascii_case("ARGS_GET") =>
+                                                    && (selector.eq_ignore_ascii_case("ARGS_GET")
+                                                        || selector.eq_ignore_ascii_case("ARGS_POST")) =>
                                             {
-                                                // Ordinary standalone query collections retain the
+                                                // Ordinary standalone argument collections retain the
                                                 // physical key, qualified by its source family.
                                                 // Do not derive identity from transformed values or
                                                 // change candidate/capture traversal to obtain it.
-                                                if phase == 1
+                                                if (!is_chain || (phase == 1 && selector.eq_ignore_ascii_case("ARGS_GET")))
                                                     && !chain_member
                                                     && !multi_match
                                                     && !*negated
                                                     && !has_target_updates
                                                     && selectors.len() == 1
                                                 {
-                                                    [b"ARGS_GET:".as_slice(), key].concat()
+                                                    [if selector.eq_ignore_ascii_case("ARGS_GET") { b"ARGS_GET:".as_slice() } else { b"ARGS_POST:".as_slice() }, key].concat()
+                                                } else if selector.eq_ignore_ascii_case("ARGS_POST") {
+                                                    selector.as_bytes().to_vec()
                                                 } else {
                                                     key.to_vec()
                                                 }
@@ -3030,7 +3042,8 @@ pub(super) fn request_headers(
                         // that the declared selector was keyed. Bare query hits
                         // keep their existing occurrence order even for one key.
                         let ordinary_keyed_query = !(selectors.len() == 1
-                            && selectors[0].eq_ignore_ascii_case("ARGS_GET"))
+                            && (selectors[0].eq_ignore_ascii_case("ARGS_GET")
+                                || selectors[0].eq_ignore_ascii_case("ARGS_POST")))
                             && same_keyed_query_contexts(&leaf_matched_contexts);
                         let ordinary_name_pattern = matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
@@ -3043,7 +3056,7 @@ pub(super) fn request_headers(
                             && !multi_match
                             && !ordinary_name_pattern
                             && !argument_value_pattern_effects
-                            && !standalone_form_value_pattern
+                            && !standalone_form_values
                         {
                             leaf_matched_contexts.reverse();
                             leaf_query_captures.reverse();
@@ -3101,7 +3114,7 @@ pub(super) fn request_headers(
                         if !chain_member
                             && !multi_match
                             && selectors.len() == 1
-                            && (standalone_form_value_pattern
+                            && (standalone_form_values
                                 || selectors.iter().any(|selector| {
                                     matches!(
                                         selector.to_ascii_uppercase().as_str(),
@@ -3135,8 +3148,7 @@ pub(super) fn request_headers(
                             };
                             if let Some(index) = indices.last().copied() {
                                 matched_context = Some(leaf_matched_contexts[index].clone());
-                                if (standalone_argument_name_pattern
-                                    || standalone_form_value_pattern)
+                                if (standalone_argument_name_pattern || standalone_form_values)
                                     && let Some((ranges, subject)) = leaf_query_captures.get(index)
                                 {
                                     captures = ranges.clone();
@@ -4855,21 +4867,30 @@ pub(super) fn request_headers(
             // dictionary context in text. This is not necessarily the last physical
             // occurrence: repeated caseless names remain in their first-seen group.
             // Keep condition/capture context, physical matches and TX replay intact.
-            let aggregate_argument_rule = !is_chain
-                && !rule.multi_match
-                && matches!(&rule.condition,
-                    RuleCondition::RequestVariables { selectors, updated_target_indices, .. }
-                        if selectors.len() == 1
-                            && selectors[0].eq_ignore_ascii_case("ARGS")
-                            && updated_target_indices.is_empty());
-            let aggregate_argument_metadata = aggregate_argument_rule
-                .then(|| {
-                    argument_context_indices(&matched_values, request, "ARGS")
-                        .last()
-                        .and_then(|index| matched_values.get(*index))
-                        .cloned()
-                })
-                .flatten();
+            let aggregate_argument_selector = if !is_chain && !rule.multi_match {
+                match &rule.condition {
+                    RuleCondition::RequestVariables {
+                        selectors,
+                        updated_target_indices,
+                        ..
+                    } if selectors.len() == 1
+                        && (selectors[0].eq_ignore_ascii_case("ARGS")
+                            || ordinary_bare_form_values(&rule.condition))
+                        && updated_target_indices.is_empty() =>
+                    {
+                        Some(selectors[0].as_str())
+                    }
+                    _ => None,
+                }
+            } else {
+                None
+            };
+            let aggregate_argument_metadata = aggregate_argument_selector.and_then(|selector| {
+                argument_context_indices(&matched_values, request, selector)
+                    .last()
+                    .and_then(|index| matched_values.get(*index))
+                    .cloned()
+            });
             let retained_metadata_match = if ordinary_mixed_effects {
                 matched_values.last().cloned()
             } else {
@@ -5246,14 +5267,16 @@ pub(super) fn request_headers(
                                 .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS")
                                     && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))
                     );
-                let form_value_pattern_effects =
-                    !is_chain && !rule.multi_match && form_value_pattern(&rule.condition);
+                let form_value_effects = !is_chain
+                    && !rule.multi_match
+                    && (form_value_pattern(&rule.condition)
+                        || ordinary_bare_form_values(&rule.condition));
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
                         || pattern_named_argument_effects
                         || ordinary_pattern_argument_effects
-                        || form_value_pattern_effects
+                        || form_value_effects
                         || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
@@ -5356,11 +5379,13 @@ pub(super) fn request_headers(
                         } else if bare_named_argument_effects
                             || pattern_named_argument_effects
                             || ordinary_pattern_argument_effects
-                            || form_value_pattern_effects
+                            || form_value_effects
                         {
                             let indices = if !is_chain
                                 && !rule.multi_match
-                                && (bare_named_argument_effects || pattern_named_argument_effects)
+                                && (bare_named_argument_effects
+                                    || pattern_named_argument_effects
+                                    || ordinary_bare_form_values(&rule.condition))
                             {
                                 // These flags require exactly one RequestVariables selector.
                                 if let RuleCondition::RequestVariables { selectors, .. } =
@@ -6392,6 +6417,21 @@ pub(super) fn request_headers(
                                     state
                                         .ordinary_retained
                                         .push(messages[messages.len() - 1].clone());
+                                    state.audit_message_facts.push(
+                                        crate::audit_message::RetainedFacts {
+                                            origin: rule.message_origin.clone(),
+                                            phase,
+                                            disruptive: true,
+                                            text: None,
+                                            tags: None,
+                                            reason: retained_match_reason(
+                                                rule,
+                                                request.method(),
+                                                matched_values,
+                                                &argument_substring_matches,
+                                            ),
+                                        },
+                                    );
                                     state.ordinary_server_log.push(false);
                                     state.ordinary_logdata.push(None);
                                     message_logdata_bytes.push(None);
@@ -6632,7 +6672,7 @@ pub(super) fn request_headers(
                                 state
                                     .expand_message_with_request(
                                         template.as_bytes(),
-                                        if aggregate_argument_rule
+                                        if aggregate_argument_selector.is_some()
                                             || matches!(
                                                 &rule.condition,
                                                 RuleCondition::TxSelected { negated: false, .. }
@@ -6707,6 +6747,21 @@ pub(super) fn request_headers(
                         {
                             state.ordinary_relevant |= message.audit_logging != Some(false);
                             state.ordinary_retained.push(message.clone());
+                            state
+                                .audit_message_facts
+                                .push(crate::audit_message::RetainedFacts {
+                                    origin: rule.message_origin.clone(),
+                                    phase,
+                                    disruptive: false,
+                                    text: retained_message_bytes.clone(),
+                                    tags: retained_tags_bytes.clone(),
+                                    reason: retained_match_reason(
+                                        rule,
+                                        request.method(),
+                                        matched_values,
+                                        &argument_substring_matches,
+                                    ),
+                                });
                             state.ordinary_server_log.push(true);
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }

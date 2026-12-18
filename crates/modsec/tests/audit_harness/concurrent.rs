@@ -717,13 +717,17 @@ fn configured_runtime_rejects_unauthorized_or_missing_configuration_without_io()
     ));
     assert!(!scratch.0.join("index.log").exists());
     let bad = Engine.load("SecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLog missing/index.log\nSecAuditLogStorageDir records\nSecAuditLogParts AZ\n").unwrap();
-    assert!(matches!(
-        bad.with_configured_audit(&scratch.0),
-        Err(ConfiguredAuditError::Storage(ConcurrentAuditError::Io {
-            operation: "open configured index",
-            ..
-        }))
-    ));
+    let rules = bad.with_configured_audit(&scratch.0).unwrap();
+    assert_eq!(rules.configured_audit_diagnostics().len(), 1);
+    let diagnostic = &rules.configured_audit_diagnostics()[0];
+    assert_eq!(diagnostic.source.kind(), std::io::ErrorKind::NotFound);
+    assert!(diagnostic.to_string().contains("Failed to open file"));
+    let mut tx = rules.transaction(configured_request(b"missing"));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
     assert!(!scratch.0.join("records").exists());
 }
 #[test]
@@ -793,4 +797,149 @@ fn configured_runtime_storage_only_writes_records_without_an_index() {
     assert_eq!(files.len(), 1);
     assert!(std::fs::read_to_string(&files[0]).unwrap().contains("pear"));
     assert_eq!(std::fs::read_dir(&scratch.0).unwrap().count(), 1);
+}
+
+#[test]
+fn configured_missing_secondary_parent_disables_writer_until_explicit_retry() {
+    let scratch = Scratch::new();
+    let rules = configured_rules(&scratch.0, "SecAuditLog2 missing/second.log\n")
+        .with_configured_audit(&scratch.0)
+        .unwrap();
+    assert_eq!(rules.configured_audit_diagnostics().len(), 1);
+    assert!(
+        rules.configured_audit_diagnostics()[0]
+            .path
+            .ends_with("missing/second.log")
+    );
+    assert!(
+        std::fs::read(scratch.0.join("index.log"))
+            .unwrap()
+            .is_empty()
+    );
+    // Creating the parent later must not silently re-enable this ruleset's writer.
+    std::fs::create_dir(scratch.0.join("missing")).unwrap();
+    let mut tx = rules.transaction(configured_request(b"secondary"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert!(!scratch.0.join("records").exists());
+    assert!(!scratch.0.join("missing/second.log").exists());
+    drop(tx);
+    let rules = rules.with_configured_audit(&scratch.0).unwrap();
+    assert!(rules.configured_audit_diagnostics().is_empty());
+    let mut tx = rules.transaction(configured_request(b"retry"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(indexed_records(&scratch.0, "missing/second.log").len(), 1);
+}
+
+#[test]
+fn configured_h_persists_zero_rule_and_matched_records() {
+    for extra in [
+        "",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:279506,phase:1,pass,log,msg:'garden',logdata:'%{UNIQUE_ID}'\"\n",
+    ] {
+        let scratch = Scratch::new();
+        let rules = configured_rules(&scratch.0, &format!("SecAuditLogParts AHZ\n{extra}"))
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        let mut tx = rules.transaction(configured_request(b"h-garden"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        tx.process_logging().unwrap();
+        let rows = indexed_records(&scratch.0, "index.log");
+        assert_eq!(rows.len(), 1);
+        let record = std::fs::read(&rows[0].0).unwrap();
+        assert_eq!(record.len(), rows[0].1);
+        let record = String::from_utf8(record).unwrap();
+        assert!(record.contains("---H--\n"));
+        if !extra.is_empty() {
+            for field in [
+                "[id \"279506\"]",
+                "[msg \"garden\"]",
+                "[data \"h-garden\"]",
+                "[uri \"/garden\"]",
+                "[unique_id \"h-garden\"]",
+            ] {
+                assert!(record.contains(field), "{field}: {record}");
+            }
+        }
+    }
+}
+
+#[test]
+fn configured_initialization_failures_are_nonfatal_and_retain_typed_diagnostics() {
+    for case in [
+        "directory-primary",
+        "directory-secondary",
+        "missing-storage-parent",
+        "blocked-storage-parent",
+    ] {
+        let scratch = Scratch::new();
+        let (extra, path, operation, kind) = match case {
+            "directory-primary" => {
+                std::fs::create_dir(scratch.0.join("index.log")).unwrap();
+                (
+                    "",
+                    "index.log",
+                    "open configured index",
+                    std::io::ErrorKind::IsADirectory,
+                )
+            }
+            "directory-secondary" => {
+                std::fs::create_dir(scratch.0.join("second.log")).unwrap();
+                (
+                    "SecAuditLog2 second.log\n",
+                    "second.log",
+                    "open configured secondary index",
+                    std::io::ErrorKind::IsADirectory,
+                )
+            }
+            "missing-storage-parent" => (
+                "SecAuditLogStorageDir missing/records\n",
+                "missing/records",
+                "create configured storage directory",
+                std::io::ErrorKind::NotFound,
+            ),
+            _ => {
+                std::fs::write(scratch.0.join("blocked"), b"garden\n").unwrap();
+                (
+                    "SecAuditLogStorageDir blocked/records\n",
+                    "blocked/records",
+                    "create configured storage directory",
+                    std::io::ErrorKind::NotADirectory,
+                )
+            }
+        };
+        let rules = configured_rules(&scratch.0, extra)
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        let [diagnostic] = rules.configured_audit_diagnostics() else {
+            panic!("one initialization diagnostic required for {case}")
+        };
+        assert_eq!(diagnostic.path, scratch.0.join(path), "{case}");
+        assert_eq!(diagnostic.operation, operation, "{case}");
+        assert_eq!(diagnostic.source.kind(), kind, "{case}");
+        for id in [b"apple".as_slice(), b"pear"] {
+            let mut tx = rules.transaction(configured_request(id));
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+            tx.process_logging().unwrap();
+        }
+        assert!(!scratch.0.join("records").exists(), "{case}");
+        assert!(!scratch.0.join("missing").exists(), "{case}");
+        if case != "directory-primary" {
+            assert!(
+                std::fs::read(scratch.0.join("index.log"))
+                    .unwrap()
+                    .is_empty(),
+                "{case}"
+            );
+        }
+        if case == "blocked-storage-parent" {
+            assert_eq!(
+                std::fs::read(scratch.0.join("blocked")).unwrap(),
+                b"garden\n"
+            );
+        }
+    }
 }

@@ -1,0 +1,16 @@
+file	/tmp/t2800/hit.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:28002:Some("after"):None
+file	/tmp/t2800/miss.conf
+load	accept
+stage	1	0	Continue
+stage	2	0	Continue
+stage	3	0	Continue
+stage	4	0	Continue
+stage	5	0	Continue
+message	1:28002:Some("after"):None

@@ -25,3 +25,6 @@ mod name_pattern_effects;
 
 #[path = "../arguments/aggregate_args_retained.rs"]
 mod aggregate_args_retained;
+
+#[path = "../arguments/bare_argument_context.rs"]
+mod bare_argument_context;

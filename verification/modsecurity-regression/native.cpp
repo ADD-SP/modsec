@@ -4,6 +4,7 @@
 #include <modsecurity/transaction.h>
 #include <modsecurity/rule_message.h>
 #include <modsecurity/debug_log.h>
+#include <modsecurity/audit_log.h>
 #include <cstdlib>
 #include <iostream>
 #include <sstream>
@@ -76,6 +77,10 @@ int main() try {
             std::cout << "message\t" << m.getPhase() << ":" << m.m_rule.m_ruleId << ":" << (m.m_isDisruptive ? 1 : 0) << ":" << hex(m.m_message) << ":" << hex(m.m_data) << ":" << tags << "\n";
         }
     }
+    // Upstream getAuditLogContent("") returns empty. No audit destination is
+    // admitted by this client; never read a path supplied by arbitrary rules.
+    if (!rules.m_auditLog->m_path1.empty()) throw std::runtime_error("audit destination outside admitted contract");
+    std::cout << "audit\t\n";
     std::cout << "debug\t" << hex(debug->text) << "\nerror\t" << hex(logs) << "\n";
     return 0;
 } catch(const std::exception &e) { std::cerr << e.what() << "\n"; return 2; }
