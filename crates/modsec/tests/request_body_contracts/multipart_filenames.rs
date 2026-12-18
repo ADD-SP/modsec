@@ -65,6 +65,35 @@ fn multipart_filename_extended_charset_and_language_are_resolved_by_field() {
 }
 
 #[test]
+fn filename_charset_variable_projects_real_fields_and_omits_missing_parameters() {
+    // Charset is reported from each parsed filename*, without validating that
+    // the charset is known. Ordinary filename and filename* with an empty
+    // language contribute no language value.
+    let body = b"--f\r\nContent-Disposition: form-data; name=\"one\"; filename*=UTF-8'en'one.txt\r\n\r\nx\r\n--f\r\nContent-Disposition: form-data; name=\"two\"; filename*=f-8''two.txt\r\n\r\ny\r\n--f\r\nContent-Disposition: form-data; name=\"plain\"; filename=plain.txt\r\n\r\nz\r\n--f--\r\n";
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &MULTIPART_FILENAME_CHARSET \"@eq 2\" \"id:304219,phase:2,pass\"\n",
+            "SecRule MULTIPART_FILENAME_CHARSET:one \"@streq UTF-8\" \"id:304220,phase:2,pass\"\n",
+            "SecRule MULTIPART_FILENAME_CHARSET:two \"@streq f-8\" \"id:304221,phase:2,pass\"\n",
+            "SecRule &MULTIPART_FILENAME_LANGUAGE \"@eq 1\" \"id:304222,phase:2,pass\"\n",
+            "SecRule MULTIPART_FILENAME_LANGUAGE:one \"@streq en\" \"id:304223,phase:2,deny,status:403\"\n",
+            "SecRule MULTIPART_FILENAME_LANGUAGE:two \"@rx .+\" \"id:304224,phase:2,deny,status:404\"\n",
+            "SecRule MULTIPART_FILENAME_CHARSET:plain \"@rx .+\" \"id:304225,phase:2,deny,status:405\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(request(body));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 304223
+        }
+    );
+}
+
+#[test]
 fn filename_parameters_only_come_from_parsed_part_headers() {
     let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"\r\n\r\nContent-Disposition: form-data; name=\"fake\"; filename*=fake'xx'bad\r\n--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf-8'en'file.txt\r\n\r\nx\r\n--f\r\nContent-Disposition: form-data; name=\"absent\"; filename*=broken\r\n\r\ny\r\n--f--\r\n";
     let rules = Engine.load(concat!(
