@@ -118,3 +118,22 @@ The file threshold is `SecDebugLogLevel >= 4`; the independent host threshold
 is Execution or higher. Full native wording and all native debug events remain
 outside this projection. See `verification/operator-rendering/` for fresh benign
 public-API paired evidence and normalization limits.
+
+## Ordinary rule results
+
+At execution level (4), a completed ordinary non-chain, non-multiMatch predicate
+now emits `rule_result:phase:<phase>:rule:<id>: Rule returned 0.` or `1.`.
+The native result wording is backed by the actual condition result, including
+negation and empty selections, and precedes action execution. It is available
+through `Observer::on_debug` and configured debug files using their independent
+level gates. Transaction association remains in the callback/file prefix; phase
+and rule association are in the event. No input value is rendered or operator
+re-evaluated. Existing `operator_result` and `rule_evaluated` events remain.
+
+Scope is ordinary pass/SetVar/skipAfter rules in reached phases, independently of
+log/nolog. A failed condition has no boolean result, and skipped/removed rules,
+SecAction, chains, multiMatch and other action policies are not added to this
+projection. This repairs a missing observable fact, not all native diagnostic
+strings or internal assertion compatibility. Paired unchanged ordinary REG
+counterexamples and reproduction are in `verification/ordinary-rule-results/`;
+`REG-ORDINARY-RULE-RESULT-001` remains open pending independent confirmation.
