@@ -28,7 +28,7 @@ PRELUDE = "SecDebugLogLevel 9\n"
 PHASES = ["request_headers", "request_body", "response_headers", "response_body", "logging"]
 LIMITATIONS = [
     "Rust host debug stream is bounded, not native CustomDebugLog: negative regex results are held",
-    "No native error/server or audit byte stream adapter; nonempty predicates are held",
+    "Native reference is not run; audit observations are only actual Rust public serializer bytes",
     "No reference execution or compatibility conclusion",
     "Connection and URI setup use Request, not separately returning native phase calls",
 ]
@@ -120,7 +120,7 @@ def prepared_case(record):
     return case
 
 
-def evaluate(expected, actual, debug, pcre=matcher.pcre_search):
+def evaluate(expected, actual, debug, pcre=matcher.pcre_search, audit=""):
     """Preserve each original predicate and exact subject; never pass a hold."""
     checks = {}
     completed = actual.get("kind") in ("acceptance", "rejection") and [s.get("stage") for s in actual.get("stages", [])] == PHASES
@@ -152,6 +152,17 @@ def evaluate(expected, actual, debug, pcre=matcher.pcre_search):
             # Empty PCRE2 search matches any stream; audit predicate is skipped
             # upstream when empty. This does not assert that logs are empty.
             check.update(outcome="passed", reason="upstream_empty_predicate", observed=None)
+        elif key == "audit_log" and isinstance(value, str):
+            # The full replay bridge exposes bytes produced by the public Rust
+            # serializer. Empty means the engine supplied no record; do not
+            # replace it with fixture/reference text.
+            check["observed"] = audit
+            try:
+                check["predicate_matched"] = pcre(value.encode(), audit.encode())
+                check["predicate_outcome"] = "passed" if check["predicate_matched"] else "failed"
+                check["outcome"] = "passed" if value == "" or check["predicate_matched"] else "failed"
+            except (ValueError, RuntimeError) as error:
+                check["reason"] = "predicate_error: " + str(error)
         else:
             check["reason"] = "assertion_stream_or_mapping_unavailable"
     return checks
@@ -169,14 +180,17 @@ def replay(record, executable, pcre=matcher.pcre_search):
         case = prepared_case(record)
         frame = bridge.frame(case)
         result["execution"] = {"prelude": PRELUDE, "rules_source": bridge.engine_rule_source(case["rules"]), "frame": frame}
-        child = subprocess.run([str(executable), "--debug-observations"], input=frame + "\n", text=True,
+        child = subprocess.run([str(executable), "--regression-full-observations"], input=frame + "\n", text=True,
                                capture_output=True, timeout=30, check=False)
         result["raw"] = {"stdout": child.stdout, "stderr": child.stderr, "returncode": child.returncode}
         lines = child.stdout.splitlines()
-        if child.returncode or len(lines) != 1 or len(lines[0].split("\t")) != 3:
+        if child.returncode or len(lines) != 1 or len(lines[0].split("\t")) != 6:
             raise ValueError("bridge_process_or_framing_fault")
-        status, observation, debug_hex = lines[0].split("\t")
+        status, observation, debug_hex, _messages, _classes, host_hex = lines[0].split("\t")
         debug = bytes.fromhex(debug_hex).decode("utf-8")
+        host = bytes.fromhex(host_hex).decode("utf-8")
+        audit_values = [line.split("\t", 1)[1] for line in host.splitlines() if line.startswith("audit_candidate\t")]
+        audit = bytes.fromhex(audit_values[-1]).decode("utf-8") if audit_values else ""
         if status == "observed":
             actual = bridge.parse_observation(observation)
         elif status == "load_error":
@@ -186,8 +200,8 @@ def replay(record, executable, pcre=matcher.pcre_search):
         else:
             raise ValueError("bridge_frame_fault: " + observation)
         result["actual"] = actual
-        result["logs"] = {"debug": debug, "debug_source": "public bounded Observer stream", "error": None, "audit": None}
-        result["checks"] = evaluate(record["expected"], actual, debug, pcre)
+        result["logs"] = {"debug": debug, "debug_source": "public bounded Observer stream", "error": None, "audit": audit, "audit_source": "public serializer bytes"}
+        result["checks"] = evaluate(record["expected"], actual, debug, pcre, audit)
         # The old bridge supplies response status in advance. A request-stage
         # intervention changes the upstream r.status: never score that case.
         if any("status" in s for s in actual.get("stages", [])[:2]):
