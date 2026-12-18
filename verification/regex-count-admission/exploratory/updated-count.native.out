@@ -1,0 +1,18 @@
+LOAD|OK
+TX|0|/?fruit=one
+CALL|879501|Birch|ARGS~1
+CALL|879502|readback|1;'[ARGS~1]';ARGS
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|879501|Birch|ARGS~1
+META|1|879501|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS' (Value: `1' )|o0,1
+KEEP|1|879502|readback|1;'[ARGS~1]';ARGS
+META|1|879502|0|
+REASON||
+TXREAD|count|1
+TXREAD|last|ARGS
+TXREAD|walk|'[ARGS~1]'
+TXREAD|snap|
+IDENTITY|OWNED

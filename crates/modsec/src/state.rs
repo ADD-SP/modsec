@@ -48,6 +48,7 @@ pub struct TransactionState {
     pcre_limits_exceeded: bool,
     request_body_processor_error: Option<bool>,
     inbound_data_error: Option<bool>,
+    urlencoded_error: bool,
     request_body_error: Option<bool>,
     // SecLang skip counts span phase boundaries within this transaction.
     skip_remaining: usize,
@@ -75,6 +76,7 @@ impl Default for TransactionState {
             pcre_limits_exceeded: false,
             request_body_processor_error: None,
             inbound_data_error: None,
+            urlencoded_error: false,
             request_body_error: None,
             skip_remaining: 0,
         }
@@ -129,6 +131,18 @@ impl TransactionState {
     /// Returns the body processor outcome, preserving unset versus false.
     pub(crate) fn request_body_processor_error(&self) -> Option<bool> {
         self.request_body_processor_error
+    }
+
+    pub(crate) fn inbound_data_error(&self) -> Option<bool> {
+        self.inbound_data_error
+    }
+
+    pub(crate) fn record_urlencoded_error(&mut self, value: bool) {
+        self.urlencoded_error |= value;
+    }
+
+    pub(crate) fn urlencoded_error(&self) -> bool {
+        self.urlencoded_error
     }
 
     pub(crate) fn set_inbound_data_error(&mut self, value: bool) {
@@ -1218,6 +1232,11 @@ impl TransactionState {
             }
             if reference.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                 output.extend_from_slice(self.highest_severity.to_string().as_bytes());
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("URLENCODED_ERROR") {
+                output.extend_from_slice(if self.urlencoded_error { b"1" } else { b"0" });
                 remaining = &after[end + 1..];
                 continue;
             }

@@ -1,0 +1,88 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 2.29s
+     Running tests/audit_harness.rs (target/debug/build/modsec/7f266aa71583c120/out/audit_harness-7f266aa71583c120)
+
+running 78 tests
+test concurrent::bounded_parallel_transactions_preserve_bytes_index_and_identity ... ok
+test concurrent::configured_h_persists_zero_rule_and_matched_records ... ok
+test concurrent::configured_initialization_failures_are_nonfatal_and_retain_typed_diagnostics ... ok
+test concurrent::configured_missing_secondary_parent_disables_writer_until_explicit_retry ... ok
+test concurrent::configured_recommended_and_placeholder_parts_have_byte_exact_readback ... ok
+test concurrent::configured_runtime_generates_missing_identity_and_reports_incomplete_facts ... ok
+test concurrent::configured_runtime_off_and_relevant_selection_do_not_write_records ... ok
+test concurrent::configured_runtime_rejects_unauthorized_or_missing_configuration_without_io ... ok
+test concurrent::configured_runtime_ordinary_punctuation_id_and_existing_permissions_are_retained ... ok
+test concurrent::configured_runtime_relative_paths_and_secondary_only ... ok
+test concurrent::configured_runtime_secondary_index_reopen_and_ordinary_modes ... ok
+test concurrent::configured_runtime_storage_only_writes_records_without_an_index ... ok
+test concurrent::configured_runtime_uses_paths_and_http_index_without_explicit_dispatch ... ok
+test concurrent::http_index_az_snapshot_fields_and_absent_headers ... ok
+test concurrent::http_index_errors_and_parallel_identity_association ... ok
+test concurrent::http_index_response_stream_and_auth_variants ... ok
+test concurrent::metadata_boundaries_empty_record_and_typed_errors_do_not_overwrite ... ok
+test concurrent::opt_in_logging_selection_and_no_automatic_delivery ... ok
+test concurrent::http_index_submitted_response_bodies_and_segments_preserve_stream_length ... ok
+test destination::invalid_and_missing_destination_are_explicit_and_isolated ... ok
+test destination::audit_format_native_is_effective_and_other_values_do_not_degrade ... ok
+test destination::serial_dispatch_uses_native_policy_not_a_mandatory_rule_match ... ok
+test destination::storage_directory_does_not_authorize_or_change_host_dispatch ... ok
+test destination::serial_route_and_quoted_destination_dispatch_only_for_eligible_records ... ok
+test finalized_record::audit_log_section_keeps_its_original_struct_literal_contract ... ok
+test finalized_record::eligible_facts_sink_error_is_returned_unchanged ... ok
+test destination::storage_directory_native_load_matrix_and_metadata_are_isolated ... ok
+test finalized_record::facts_handoff_requires_finalization_and_preserves_transaction_order ... ok
+test finalized_record::finalized_view_is_gated_selected_ordered_and_transaction_local ... ok
+test finalized_record::finalized_h_message_projection_distinguishes_selection_and_aligns_repeated_phases ... ok
+test finalized_record::phase_three_selected_h_and_sink_keep_original_logdata_occurrences ... ok
+test finalized_record::selected_h_keeps_nonempty_utf8_logdata_bytes_in_sync_with_transaction ... ok
+test finalized_record::selected_h_exposes_occurrence_aligned_original_logdata_bytes ... ok
+test finalized_record::selected_h_projects_occurrence_phase_and_original_message_and_tag_bytes ... ok
+test log_parts::audit_parts_reject_unknown_and_empty_values_and_distinguish_default_from_recommended ... ok
+test finalized_record::selected_h_retains_late_default_and_explicit_rule_messages ... ok
+test log_parts::body_sections_follow_native_access_and_processed_prefix_behavior ... ok
+test log_parts::audit_parts_select_ordered_host_visible_facts_only_when_audit_enabled ... ok
+test log_parts::ctl_audit_log_parts_applies_two_matching_modifiers_in_order ... ok
+test log_parts::repeated_audit_parts_replace_selection_and_missing_facts_stay_empty ... ok
+test log_parts::ctl_audit_log_parts_changes_only_matching_transaction_projection ... ok
+test log_parts::selected_body_sections_borrow_attached_bodies_without_exposing_unselected_facts ... ok
+test section_h::empty_h_is_not_an_unsupported_section_and_serial_has_exact_framing ... ok
+test section_h::json_h_has_native_schema_producer_and_messages_with_escaped_fields ... ok
+test section_h::json_h_invalid_utf8_message_is_typed_while_native_preserves_octets ... ok
+test section_h::unselected_h_stays_absent_and_other_sections_still_error ... ok
+test serial_parts::recommended_parts_serialize_without_inventing_placeholder_content ... ok
+test section_h::native_h_retains_message_metadata_uri_identity_and_actual_save_order ... ok
+test text::absent_identity_requires_opt_in_generated_correlation_and_validation_is_typed ... ok
+test text::delivery_without_destination_or_finalized_record_never_calls_sink ... ok
+test text::disabled_audit_does_not_require_identity ... ok
+test text::does_not_serialize_request_header_intervention ... ok
+test text::explicit_delivery_reports_sink_failure_and_allows_repeated_attempts ... ok
+test serial_parts::selected_native_placeholders_have_exact_framing_and_canonical_order ... ok
+test text::json_audit_is_a_z_only_transaction_bound_and_escaped ... ok
+test text::json_audit_requires_measured_mandatory_a_facts ... ok
+test text::json_audit_omits_response_bytes_when_response_mime_is_unselected ... ok
+test text::json_audit_serializes_selected_ordinary_bodies_only ... ok
+test text::json_audit_uses_processed_partial_body_prefixes ... ok
+test text::json_serializer_requires_json_format_selection ... ok
+test text::missing_connection_fact_pair_is_typed_error ... ok
+test text::native_f_protocol_tracks_request_protocol_without_erasing_empty_or_missing_facts ... ok
+test text::native_serial_body_bytes_ignore_access_off ... ok
+test text::native_serial_emits_selected_request_and_response_bodies ... ok
+test text::native_serial_escapes_cr_and_lf_only_in_selected_response_body_text ... ok
+test text::native_serial_uses_processed_partial_body_prefixes ... ok
+test text::native_serial_omits_empty_absent_and_unselected_body_sections ... ok
+test text::native_shaped_serial_binds_effective_identity_and_reuses_it ... ok
+test text::omitted_audit_configuration_has_no_serializable_record ... ok
+test text::selected_unsupported_parts_and_bad_context_are_explicit ... ok
+test text::serial_b_final_section_matches_native_framing_before_z ... ok
+test text::serial_b_only_and_text_b_f_sections_have_exact_bytes_and_changed_facts ... ok
+test text::serial_emits_selected_b_and_f_sections_in_finalized_order ... ok
+test text::serial_f_only_has_exact_framing_and_missing_response_headers_are_typed ... ok
+test text::serial_timestamp_calendar_projection_is_validated_through_public_serialization ... ok
+test text::serial_timestamp_rejects_impossible_calendar_and_clock_fields ... ok
+test text::serializes_finalized_a_z_bytes_per_transaction ... ok
+test text::text_bf_sections_have_exact_status_ordered_headers_and_framing ... ok
+
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

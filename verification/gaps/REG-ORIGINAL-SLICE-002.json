@@ -171,8 +171,12 @@
       "root_cause": "Rust compilation rejects URLENCODED_ERROR; pristine native accepts the same original rules. No equivalence inferred for unexecuted transactions.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": null,
-      "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "independent_retest": "pending; author implementation and measurements do not close the Gap",
+      "fix_sha": null,
+      "implementation_task": "T-2814",
+      "implementation_scope": "Query and ordinary form scalar (including body access Off), counts, macros, host readback; existing body policy/processor contracts unchanged.",
+      "implementation_evidence": "verification/urlencoded-error/REPORT.md",
+      "implementation_sha": "0c8aab1c64c99d29a470a4add6878c1fe5a603d7"
     },
     {
       "id": "REG-SECRULE-MULTIMATCH-001",

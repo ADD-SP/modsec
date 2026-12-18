@@ -1952,6 +1952,23 @@ pub(super) fn compile(
                             .map_err(|e| LoadError::new(line, e.to_string()))
                     })
                     .transpose()?;
+                // This native scalar has no keyed or regex selector grammar.
+                // Reject malformed scalar selection as syntax, not a missing
+                // variable capability, before collection lowering.
+                if crate::target_list::parse(&variable).is_ok_and(|targets| {
+                    targets.iter().any(|target| {
+                        let name = target.variable.trim_start_matches('&');
+                        (name.eq_ignore_ascii_case("URLENCODED_ERROR") && target.selector.is_some())
+                            || name.split_once('.').is_some_and(|(family, _)| {
+                                family.eq_ignore_ascii_case("URLENCODED_ERROR")
+                            })
+                    })
+                }) {
+                    return Err(LoadError::new(
+                        line,
+                        "URLENCODED_ERROR does not accept a selector",
+                    ));
+                }
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
@@ -1974,7 +1991,9 @@ pub(super) fn compile(
                         "ARGS_POST_NAMES",
                         "MSC_PCRE_ERROR",
                         "MSC_PCRE_LIMITS_EXCEEDED",
+                        "INBOUND_DATA_ERROR",
                         "REQBODY_ERROR",
+                        "URLENCODED_ERROR",
                         "REQBODY_PROCESSOR",
                         "REQBODY_PROCESSOR_ERROR",
                         "REQBODY_ERROR_MSG",
@@ -2867,15 +2886,14 @@ pub(super) fn compile(
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
                         ) if is_plain_string_count_family(family) => operator,
-                        MethodOperator::Regex { global: false, .. }
-                            if family.starts_with("REQUEST_HEADERS") =>
-                        {
-                            operator
-                        }
+                        // Count selectors produce decimal bytes, just like the
+                        // already-supported header/TX counts. Ordinary regex
+                        // admission does not depend on the collection family.
+                        MethodOperator::Regex { global: false, .. } => operator,
                         _ => {
                             return Err(LoadError::new(
                                 line,
-                                "collection count supports numeric and ordinary string operators",
+                                "collection count supports numeric, ordinary string, and non-global regex operators",
                             ));
                         }
                     };
@@ -3229,6 +3247,7 @@ pub(super) fn compile(
                                     | "MSC_PCRE_ERROR"
                                     | "MSC_PCRE_LIMITS_EXCEEDED"
                                     | "REQBODY_ERROR"
+                                    | "URLENCODED_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
                                     | "INBOUND_DATA_ERROR"
                                     | "REQBODY_ERROR_MSG"

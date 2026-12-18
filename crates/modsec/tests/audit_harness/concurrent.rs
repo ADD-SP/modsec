@@ -867,6 +867,49 @@ fn configured_h_persists_zero_rule_and_matched_records() {
 }
 
 #[test]
+fn configured_recommended_and_placeholder_parts_have_byte_exact_readback() {
+    let scratch = Scratch::new();
+    let rules = configured_rules(&scratch.0, "SecAuditLogParts AKJIHGFEDCBZ\n")
+        .with_configured_audit(&scratch.0)
+        .unwrap();
+    let mut tx = rules.transaction(
+        configured_request(b"pear")
+            .with_response_headers(&[])
+            .with_response_protocol(b"HTTP/1.1")
+            .with_response_status(200)
+            .with_request_body(b"pear\x00\xff"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let records = indexed_records(&scratch.0, "index.log");
+    assert_eq!(records.len(), 1);
+    let bytes = std::fs::read(&records[0].0).unwrap();
+    assert_eq!(bytes.len(), records[0].1);
+    assert!(bytes.windows(8).any(|part| part == b"pear\x00\xff\n\n"));
+    let markers = [
+        b"---D--\n\n".as_slice(),
+        b"---G--\n\n",
+        b"---H--\n\n",
+        b"---I--\n\n",
+        b"---J--\n\n",
+        b"---K--\n\n",
+        b"---Z--\n\n",
+    ];
+    let mut previous = 0;
+    for marker in markers {
+        let position = bytes
+            .windows(marker.len())
+            .position(|part| part == marker)
+            .unwrap();
+        assert!(position > previous);
+        previous = position;
+    }
+    tx.process_logging().unwrap();
+    assert_eq!(indexed_records(&scratch.0, "index.log").len(), 1);
+    assert_eq!(std::fs::read(&records[0].0).unwrap(), bytes);
+}
+
+#[test]
 fn configured_initialization_failures_are_nonfatal_and_retain_typed_diagnostics() {
     for case in [
         "directory-primary",
@@ -941,5 +984,166 @@ fn configured_initialization_failures_are_nonfatal_and_retain_typed_diagnostics(
                 b"garden\n"
             );
         }
+    }
+}
+
+#[test]
+fn configured_absolute_index_failures_stop_initialization_in_native_order() {
+    // Native relative paths use CWD, whereas authorization resolves relative paths
+    // beneath the host root. Absolute paths make the paired contract unambiguous.
+    for (primary, secondary, directories, blocked, failed_path, operation, kind) in [
+        (
+            Some("index.log"),
+            Some("second.log"),
+            vec!["second.log"],
+            None,
+            "second.log",
+            "open configured secondary index",
+            std::io::ErrorKind::IsADirectory,
+        ),
+        (
+            Some("index.log"),
+            Some("second.log"),
+            vec!["second.log", "records"],
+            None,
+            "second.log",
+            "open configured secondary index",
+            std::io::ErrorKind::IsADirectory,
+        ),
+        (
+            None,
+            Some("second.log"),
+            vec!["second.log"],
+            None,
+            "second.log",
+            "open configured index",
+            std::io::ErrorKind::IsADirectory,
+        ),
+        (
+            None,
+            Some("missing/second.log"),
+            vec![],
+            None,
+            "missing/second.log",
+            "open configured index",
+            std::io::ErrorKind::NotFound,
+        ),
+        (
+            Some("index.log"),
+            Some("blocked/second.log"),
+            vec![],
+            Some("blocked"),
+            "blocked/second.log",
+            "open configured secondary index",
+            std::io::ErrorKind::NotADirectory,
+        ),
+        (
+            Some("index.log"),
+            Some("second.log"),
+            vec!["index.log", "second.log"],
+            None,
+            "index.log",
+            "open configured index",
+            std::io::ErrorKind::IsADirectory,
+        ),
+        (
+            Some("missing/index.log"),
+            Some("second.log"),
+            vec![],
+            None,
+            "missing/index.log",
+            "open configured index",
+            std::io::ErrorKind::NotFound,
+        ),
+    ] {
+        let scratch = Scratch::new();
+        for directory in &directories {
+            std::fs::create_dir(scratch.0.join(directory)).unwrap();
+        }
+        if let Some(blocked) = blocked {
+            std::fs::write(scratch.0.join(blocked), b"garden\n").unwrap();
+        }
+        let mut config = format!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\nSecAuditLogParts AZ\nSecAuditLogStorageDir {}\n",
+            scratch.0.join("records").display()
+        );
+        for (directive, path) in [("SecAuditLog", primary), ("SecAuditLog2", secondary)] {
+            if let Some(path) = path {
+                config.push_str(&format!("{directive} {}\n", scratch.0.join(path).display()));
+            }
+        }
+        let rules = Engine
+            .load(&config)
+            .unwrap()
+            .with_configured_audit(&scratch.0)
+            .unwrap();
+        let [diagnostic] = rules.configured_audit_diagnostics() else {
+            panic!("one initialization diagnostic required: {config}")
+        };
+        assert_eq!(diagnostic.path, scratch.0.join(failed_path));
+        assert_eq!(diagnostic.operation, operation);
+        assert_eq!(diagnostic.source.kind(), kind);
+        for id in [b"apple".as_slice(), b"pear"] {
+            let mut tx = rules.transaction(configured_request(id));
+            tx.process_request_headers().unwrap();
+            tx.process_logging().unwrap();
+            assert!(tx.configured_audit_runtime_diagnostics().is_empty());
+        }
+        if directories.contains(&"records") {
+            assert_eq!(
+                std::fs::read_dir(scratch.0.join("records"))
+                    .unwrap()
+                    .count(),
+                0
+            );
+        } else {
+            assert!(!scratch.0.join("records").exists());
+        }
+        if failed_path == "index.log" || failed_path == "missing/index.log" {
+            // Failure opening primary must not even create the secondary index.
+            if !directories.contains(&"second.log") {
+                assert!(!scratch.0.join("second.log").exists());
+            }
+        } else if primary.is_some() {
+            assert!(
+                std::fs::read(scratch.0.join("index.log"))
+                    .unwrap()
+                    .is_empty()
+            );
+        }
+        if let Some(blocked) = blocked {
+            assert_eq!(std::fs::read(scratch.0.join(blocked)).unwrap(), b"garden\n");
+        }
+    }
+}
+
+#[test]
+fn configured_existing_storage_file_defers_failure_to_each_transaction() {
+    let scratch = Scratch::new();
+    std::fs::write(scratch.0.join("records"), b"garden\n").unwrap();
+    let rules = configured_rules(&scratch.0, "SecAuditLog2 second.log\n")
+        .with_configured_audit(&scratch.0)
+        .unwrap();
+    assert!(rules.configured_audit_diagnostics().is_empty());
+    for id in [b"apple".as_slice(), b"pear"] {
+        let mut tx = rules.transaction(configured_request(id));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        let [modsec::concurrent_audit::ConcurrentAuditError::Io { operation, source }] =
+            tx.configured_audit_runtime_diagnostics()
+        else {
+            panic!("one typed runtime diagnostic required")
+        };
+        assert_eq!(*operation, "create record directory");
+        assert_eq!(source.kind(), std::io::ErrorKind::NotADirectory);
+        tx.process_logging().unwrap();
+        assert_eq!(tx.configured_audit_runtime_diagnostics().len(), 1);
+    }
+    assert_eq!(
+        std::fs::read(scratch.0.join("records")).unwrap(),
+        b"garden\n"
+    );
+    for index in ["index.log", "second.log"] {
+        assert!(std::fs::read(scratch.0.join(index)).unwrap().is_empty());
     }
 }
