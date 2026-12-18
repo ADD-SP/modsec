@@ -1131,3 +1131,6 @@ mod interior_structured_callback;
 
 #[path = "chained_rules/terminal_query_rounds.rs"]
 mod terminal_query_rounds;
+
+#[path = "chained_rules/current_query_positions.rs"]
+mod current_query_positions;
