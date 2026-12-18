@@ -156,3 +156,12 @@ XML FFI wrapper exists. The new diagnostic C++ client owns strings, rule sets
 and transactions within each scope and frees intervention strings after use;
 it is not production code. Second reviewer and dedicated Safety routing have
 been requested through Driver; merge remains conditional on current-head reports.
+
+## T-2837 reconciliation
+
+The repair is already present on assigned main
+`f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284` via PR #1340.
+[TRANSFORM-BASE64-NUL-001](TRANSFORM-BASE64-NUL-001.md) now links this provenance
+and additional boundary regressions/pristine native-paired author evidence.
+Neither record is self-closed; independent reconciliation/revalidation remains
+pending. No production decoder change is proposed in T-2837.
