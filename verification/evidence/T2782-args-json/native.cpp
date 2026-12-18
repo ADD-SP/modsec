@@ -7,7 +7,9 @@
 #include <modsecurity/rule_message.h>
 static void callback(void *, const void *p) {
     auto &m = *static_cast<const modsecurity::RuleMessage *>(p);
-    std::cout << "callback\t" << m.m_message << "\t" << m.m_data << "\n";
+    std::cout << "callback\t" << m.m_message << "\t" << m.m_data << "\t";
+    for (auto &tag : m.m_tags) std::cout << tag << ";";
+    std::cout << "\n";
 }
 int main(int argc, char **argv) {
     if (argc != 6) return 2;
@@ -25,7 +27,12 @@ int main(int argc, char **argv) {
     tx.appendRequestBody(reinterpret_cast<const unsigned char *>(data.data()), data.size());
     int b = tx.processRequestBody();
     tx.processResponseHeaders(200, "HTTP/1.1");
+    tx.processResponseBody();
+    tx.processLogging();
     std::cout << "phases\t" << h << "\t" << b << "\n";
-    for (auto &m : tx.m_rulesMessages)
-        std::cout << "retained\t" << m.m_message << "\t" << m.m_data << "\n";
+    for (auto &m : tx.m_rulesMessages) {
+        std::cout << "retained\t" << m.m_message << "\t" << m.m_data << "\t";
+        for (auto &tag : m.m_tags) std::cout << tag << ";";
+        std::cout << "\n";
+    }
 }
