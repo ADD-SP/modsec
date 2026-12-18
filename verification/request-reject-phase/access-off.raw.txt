@@ -1,0 +1,240 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD config=/tmp/t2779-access-off.conf result=5 error=""
+STATE case=whole stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=connection result=1 elapsed_ns=3452
+STATE case=whole stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=uri result=1 elapsed_ns=11843
+STATE case=whole stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=header-host result=1 elapsed_ns=17123
+STATE case=whole stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=header-content-type result=1 elapsed_ns=2899
+STATE case=whole stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=phase1 result=1 elapsed_ns=10880
+STATE case=whole stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=whole index=0 bytes=6 text="banana"
+CALL case=whole stage=append-0 result=1 elapsed_ns=7981
+STATE case=whole stage=append-0 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=phase2 result=1 elapsed_ns=2643
+STATE case=whole stage=phase2 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=phase3 result=1 elapsed_ns=11206
+STATE case=whole stage=phase3 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=whole stage=logging result=1 elapsed_ns=2572
+STATE case=whole stage=logging body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=split stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=connection result=1 elapsed_ns=958
+STATE case=split stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=uri result=1 elapsed_ns=2730
+STATE case=split stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=header-host result=1 elapsed_ns=2597
+STATE case=split stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=header-content-type result=1 elapsed_ns=1550
+STATE case=split stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=phase1 result=1 elapsed_ns=1211
+STATE case=split stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split index=0 bytes=2 text="ba"
+CALL case=split stage=append-0 result=1 elapsed_ns=317
+STATE case=split stage=append-0 body_length=2 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split index=1 bytes=2 text="na"
+CALL case=split stage=append-1 result=1 elapsed_ns=169
+STATE case=split stage=append-1 body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split index=2 bytes=2 text="na"
+CALL case=split stage=append-2 result=1 elapsed_ns=77
+STATE case=split stage=append-2 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=phase2 result=1 elapsed_ns=912
+STATE case=split stage=phase2 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=phase3 result=1 elapsed_ns=1074
+STATE case=split stage=phase3 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split stage=logging result=1 elapsed_ns=560
+STATE case=split stage=logging body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=split-empty stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=connection result=1 elapsed_ns=592
+STATE case=split-empty stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=uri result=1 elapsed_ns=2150
+STATE case=split-empty stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=header-host result=1 elapsed_ns=1875
+STATE case=split-empty stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=header-content-type result=1 elapsed_ns=1369
+STATE case=split-empty stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=phase1 result=1 elapsed_ns=956
+STATE case=split-empty stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split-empty index=0 bytes=2 text="ba"
+CALL case=split-empty stage=append-0 result=1 elapsed_ns=233
+STATE case=split-empty stage=append-0 body_length=2 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split-empty index=1 bytes=0 text=""
+CALL case=split-empty stage=append-1 result=1 elapsed_ns=120
+STATE case=split-empty stage=append-1 body_length=2 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=split-empty index=2 bytes=4 text="nana"
+CALL case=split-empty stage=append-2 result=1 elapsed_ns=122
+STATE case=split-empty stage=append-2 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=phase2 result=1 elapsed_ns=882
+STATE case=split-empty stage=phase2 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=phase3 result=1 elapsed_ns=890
+STATE case=split-empty stage=phase3 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=split-empty stage=logging result=1 elapsed_ns=513
+STATE case=split-empty stage=logging body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=empty-only stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=connection result=1 elapsed_ns=562
+STATE case=empty-only stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=uri result=1 elapsed_ns=1740
+STATE case=empty-only stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=header-host result=1 elapsed_ns=1766
+STATE case=empty-only stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=header-content-type result=1 elapsed_ns=1095
+STATE case=empty-only stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=phase1 result=1 elapsed_ns=797
+STATE case=empty-only stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=empty-only index=0 bytes=0 text=""
+CALL case=empty-only stage=append-0 result=1 elapsed_ns=173
+STATE case=empty-only stage=append-0 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=phase2 result=1 elapsed_ns=563
+STATE case=empty-only stage=phase2 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=phase3 result=1 elapsed_ns=1072
+STATE case=empty-only stage=phase3 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=empty-only stage=logging result=1 elapsed_ns=441
+STATE case=empty-only stage=logging body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=absent stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=connection result=1 elapsed_ns=483
+STATE case=absent stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=uri result=1 elapsed_ns=1723
+STATE case=absent stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=header-host result=1 elapsed_ns=1660
+STATE case=absent stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=header-content-type result=1 elapsed_ns=1177
+STATE case=absent stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=phase1 result=1 elapsed_ns=894
+STATE case=absent stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=phase2 result=1 elapsed_ns=635
+STATE case=absent stage=phase2 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=phase3 result=1 elapsed_ns=924
+STATE case=absent stage=phase3 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=absent stage=logging result=1 elapsed_ns=434
+STATE case=absent stage=logging body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=boundary-whole stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=connection result=1 elapsed_ns=543
+STATE case=boundary-whole stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=uri result=1 elapsed_ns=1514
+STATE case=boundary-whole stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=header-host result=1 elapsed_ns=1696
+STATE case=boundary-whole stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=header-content-type result=1 elapsed_ns=1186
+STATE case=boundary-whole stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=phase1 result=1 elapsed_ns=856
+STATE case=boundary-whole stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=boundary-whole index=0 bytes=8 text="bananaaa"
+CALL case=boundary-whole stage=append-0 result=1 elapsed_ns=204
+STATE case=boundary-whole stage=append-0 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=phase2 result=1 elapsed_ns=536
+STATE case=boundary-whole stage=phase2 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=phase3 result=1 elapsed_ns=951
+STATE case=boundary-whole stage=phase3 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-whole stage=logging result=1 elapsed_ns=475
+STATE case=boundary-whole stage=logging body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=boundary-split stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=connection result=1 elapsed_ns=579
+STATE case=boundary-split stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=uri result=1 elapsed_ns=1629
+STATE case=boundary-split stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=header-host result=1 elapsed_ns=1885
+STATE case=boundary-split stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=header-content-type result=1 elapsed_ns=1198
+STATE case=boundary-split stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=phase1 result=1 elapsed_ns=1245
+STATE case=boundary-split stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=boundary-split index=0 bytes=4 text="bana"
+CALL case=boundary-split stage=append-0 result=1 elapsed_ns=304
+STATE case=boundary-split stage=append-0 body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=boundary-split index=1 bytes=4 text="naaa"
+CALL case=boundary-split stage=append-1 result=1 elapsed_ns=103
+STATE case=boundary-split stage=append-1 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=phase2 result=1 elapsed_ns=671
+STATE case=boundary-split stage=phase2 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=phase3 result=1 elapsed_ns=1330
+STATE case=boundary-split stage=phase3 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=boundary-split stage=logging result=1 elapsed_ns=850
+STATE case=boundary-split stage=logging body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=beyond-whole stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=connection result=1 elapsed_ns=588
+STATE case=beyond-whole stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=uri result=1 elapsed_ns=1551
+STATE case=beyond-whole stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=header-host result=1 elapsed_ns=2055
+STATE case=beyond-whole stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=header-content-type result=1 elapsed_ns=1042
+STATE case=beyond-whole stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=phase1 result=1 elapsed_ns=1170
+STATE case=beyond-whole stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-whole index=0 bytes=9 text="bananaaaa"
+CALL case=beyond-whole stage=append-0 result=1 elapsed_ns=2625
+STATE case=beyond-whole stage=append-0 body_length=0 logs=0 intervention=1 status=403 disruptive=1 pause=0 url="" log="Request body limit is marked to reject the request"
+CALL case=beyond-whole stage=phase2 result=1 elapsed_ns=680
+STATE case=beyond-whole stage=phase2 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=phase3 result=1 elapsed_ns=1172
+STATE case=beyond-whole stage=phase3 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-whole stage=logging result=1 elapsed_ns=535
+STATE case=beyond-whole stage=logging body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=beyond-split stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=connection result=1 elapsed_ns=540
+STATE case=beyond-split stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=uri result=1 elapsed_ns=1374
+STATE case=beyond-split stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=header-host result=1 elapsed_ns=1626
+STATE case=beyond-split stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=header-content-type result=1 elapsed_ns=993
+STATE case=beyond-split stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=phase1 result=1 elapsed_ns=791
+STATE case=beyond-split stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-split index=0 bytes=4 text="bana"
+CALL case=beyond-split stage=append-0 result=1 elapsed_ns=236
+STATE case=beyond-split stage=append-0 body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-split index=1 bytes=5 text="naaaa"
+CALL case=beyond-split stage=append-1 result=1 elapsed_ns=390
+STATE case=beyond-split stage=append-1 body_length=4 logs=0 intervention=1 status=403 disruptive=1 pause=0 url="" log="Request body limit is marked to reject the request"
+CALL case=beyond-split stage=phase2 result=1 elapsed_ns=556
+STATE case=beyond-split stage=phase2 body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=phase3 result=1 elapsed_ns=977
+STATE case=beyond-split stage=phase3 body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-split stage=logging result=1 elapsed_ns=475
+STATE case=beyond-split stage=logging body_length=4 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=beyond-after-boundary stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=connection result=1 elapsed_ns=630
+STATE case=beyond-after-boundary stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=uri result=1 elapsed_ns=1401
+STATE case=beyond-after-boundary stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=header-host result=1 elapsed_ns=1526
+STATE case=beyond-after-boundary stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=header-content-type result=1 elapsed_ns=1191
+STATE case=beyond-after-boundary stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=phase1 result=1 elapsed_ns=846
+STATE case=beyond-after-boundary stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-after-boundary index=0 bytes=8 text="bananaaa"
+CALL case=beyond-after-boundary stage=append-0 result=1 elapsed_ns=204
+STATE case=beyond-after-boundary stage=append-0 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=beyond-after-boundary index=1 bytes=1 text="a"
+CALL case=beyond-after-boundary stage=append-1 result=1 elapsed_ns=267
+STATE case=beyond-after-boundary stage=append-1 body_length=8 logs=0 intervention=1 status=403 disruptive=1 pause=0 url="" log="Request body limit is marked to reject the request"
+CALL case=beyond-after-boundary stage=phase2 result=1 elapsed_ns=439
+STATE case=beyond-after-boundary stage=phase2 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=phase3 result=1 elapsed_ns=1020
+STATE case=beyond-after-boundary stage=phase3 body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=beyond-after-boundary stage=logging result=1 elapsed_ns=429
+STATE case=beyond-after-boundary stage=logging body_length=8 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+STATE case=fresh-whole stage=construct body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=connection result=1 elapsed_ns=509
+STATE case=fresh-whole stage=connection body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=uri result=1 elapsed_ns=1333
+STATE case=fresh-whole stage=uri body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=header-host result=1 elapsed_ns=1522
+STATE case=fresh-whole stage=header-host body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=header-content-type result=1 elapsed_ns=1081
+STATE case=fresh-whole stage=header-content-type body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=phase1 result=1 elapsed_ns=792
+STATE case=fresh-whole stage=phase1 body_length=0 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+PIECE case=fresh-whole index=0 bytes=6 text="banana"
+CALL case=fresh-whole stage=append-0 result=1 elapsed_ns=167
+STATE case=fresh-whole stage=append-0 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=phase2 result=1 elapsed_ns=685
+STATE case=fresh-whole stage=phase2 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=phase3 result=1 elapsed_ns=1053
+STATE case=fresh-whole stage=phase3 body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+CALL case=fresh-whole stage=logging result=1 elapsed_ns=466
+STATE case=fresh-whole stage=logging body_length=6 logs=0 intervention=0 status=200 disruptive=0 pause=0 url="" log=""

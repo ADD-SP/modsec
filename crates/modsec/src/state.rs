@@ -133,6 +133,10 @@ impl TransactionState {
         self.request_body_processor_error
     }
 
+    pub(crate) fn inbound_data_error(&self) -> Option<bool> {
+        self.inbound_data_error
+    }
+
     pub(crate) fn record_urlencoded_error(&mut self, value: bool) {
         self.urlencoded_error |= value;
     }

@@ -1,0 +1,78 @@
+{
+  "fixed_engine_revision": "f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284",
+  "declared": {
+    "operators": 3955,
+    "transformations": 381
+  },
+  "total": 4336,
+  "registration": {
+    "unknown_no_original_harness_receipt": 4336
+  },
+  "classifications": {
+    "paired_component_agreement": 4308,
+    "explicit_scope_exclusion_not_executed": 12,
+    "public_adapter_capability_limitation": 4,
+    "reference_harness_indeterminate_conversion": 1,
+    "shared_reference_expectation_deviation": 11
+  },
+  "historical_headline": 4329,
+  "historical_delta": 7,
+  "historical_reconciliation": "unproven_headline_not_a_registration_denominator",
+  "complete_original_suite_execution": false,
+  "scope": "component observations only; no full stage/log/state compatibility claim",
+  "outcomes": {
+    "operators": {
+      "native": {
+        "actual_observed": 3943,
+        "original_assertions": {
+          "pass": 3943,
+          "held": 12
+        }
+      },
+      "rust": {
+        "actual_observed": 3939,
+        "original_assertions": {
+          "pass": 3939,
+          "held": 16
+        }
+      }
+    },
+    "transformations": {
+      "native": {
+        "actual_observed": 380,
+        "original_assertions": {
+          "pass": 369,
+          "held": 1,
+          "fail": 11
+        }
+      },
+      "rust": {
+        "actual_observed": 380,
+        "original_assertions": {
+          "pass": 369,
+          "held": 1,
+          "fail": 11
+        }
+      }
+    }
+  },
+  "provenance": {
+    "operators": {
+      "checkout": "f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284",
+      "fixed_code_equal_to": "f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284",
+      "commands_sha256": "a40f7d02aecbcc262be686088b005725ef072e2ac2b0b56abf3c61cdab7050cc"
+    },
+    "transformations": {
+      "checkout": "f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284",
+      "fixed_code_equal_to": "f0f4cdafcf2447e3d4be0454cd8eaad6e0a6c284",
+      "commands_sha256": "7036a56029cecba8cf11187a0fc0e860d87e9aa82fc92a6396edbd365b5d31ee"
+    }
+  },
+  "ledger_sha256": "6798f78481aa6a279c972cf4517bc739dc5bd49f8b845061a11778a199cf37cc",
+  "inputs": {
+    "/tmp/t2844/operators/sources.json": "924da913a8a26666398016cf803b9d547b0af47e4a2156e4505d8604d074b297",
+    "/tmp/t2844/operators/replay/results.jsonl": "4433bde4d80ce5cd5573ad74250b42814313b3befbf890fbce34a15aab815f17",
+    "/tmp/t2844/transformations/replay/sources.json": "d0d54cf9ccda06536cf1e7dae8fff016183f547701418a33f1404641879a039a",
+    "/tmp/t2844/transformations/replay/results.jsonl": "a61942303b6359228e6599da4606d13bad61774edd8508760c8f728beda8928f"
+  }
+}

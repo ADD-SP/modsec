@@ -99,3 +99,9 @@ bounded fix does not change `fruit_operator_batch.py`, the producer, or #643.
 ## Retained projection snapshots
 
 `project_outcomes.project` and `paired_report.report` return recursively detached metadata snapshots. Caller mutation of nested source/expectation records, producer rows, or receipt containers after construction cannot rewrite the retained original claims; ordering and occurrence ordinals remain distinct. Synthetic fruit-label tests cover an unchanged control, explicit versus absent expectations, and post-construction mutation. This is a report-boundary aliasing fix only; it does not alter producer evidence, convert expectations into observations, or validate unmeasured data.
+
+## Fixed-SHA occurrence accounting
+
+See [RECONCILIATION.md](RECONCILIATION.md) for T-2844 fixed-version reruns,
+per-occurrence actual/assertion ledgers and the still-unknown original-harness
+registration denominator. Historical residual counts are not current evidence.

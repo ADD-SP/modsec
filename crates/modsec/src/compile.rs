@@ -2063,6 +2063,7 @@ pub(super) fn compile(
                         "ARGS_POST_NAMES",
                         "MSC_PCRE_ERROR",
                         "MSC_PCRE_LIMITS_EXCEEDED",
+                        "INBOUND_DATA_ERROR",
                         "REQBODY_ERROR",
                         "URLENCODED_ERROR",
                         "REQBODY_PROCESSOR",
@@ -2960,15 +2961,14 @@ pub(super) fn compile(
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
                         ) if is_plain_string_count_family(family) => operator,
-                        MethodOperator::Regex { global: false, .. }
-                            if family.starts_with("REQUEST_HEADERS") =>
-                        {
-                            operator
-                        }
+                        // Count selectors produce decimal bytes, just like the
+                        // already-supported header/TX counts. Ordinary regex
+                        // admission does not depend on the collection family.
+                        MethodOperator::Regex { global: false, .. } => operator,
                         _ => {
                             return Err(LoadError::new(
                                 line,
-                                "collection count supports numeric and ordinary string operators",
+                                "collection count supports numeric, ordinary string, and non-global regex operators",
                             ));
                         }
                     };
