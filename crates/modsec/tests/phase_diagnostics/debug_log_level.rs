@@ -196,7 +196,9 @@ fn level_four_writes_measured_phase_events_for_matching_and_nonmatching_transact
             .count(),
         1
     );
-    assert_eq!(output.lines().count(), 13);
+    assert_eq!(output.lines().count(), 15);
+    assert_eq!(output.matches("Rule returned 1.").count(), 1);
+    assert_eq!(output.matches("Rule returned 0.").count(), 1);
     assert_eq!(output.matches("operator_call:").count(), 2);
     assert_eq!(output.matches("operator_result:").count(), 2);
     assert_eq!(
@@ -295,7 +297,9 @@ fn level_four_pairs_fruit_message_markers_with_the_matching_transaction() {
     );
     assert_ne!(evaluation_records[0].0, evaluation_records[2].0);
     assert_ne!(evaluation_records[2].0, evaluation_records[4].0);
-    assert_eq!(output.lines().count(), 32);
+    assert_eq!(output.lines().count(), 38);
+    assert_eq!(output.matches("Rule returned 1.").count(), 2);
+    assert_eq!(output.matches("Rule returned 0.").count(), 4);
     assert_eq!(output.matches("operator_call:").count(), 6);
     assert_eq!(output.matches("operator_result:").count(), 6);
     assert_eq!(
@@ -377,4 +381,40 @@ fn level_four_records_phase_two_ordinary_evaluation_only() {
         records[4].split_whitespace().next()
     );
     fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn ordinary_rule_result_wording_is_level_four_and_does_not_render_subjects() {
+    for level in [0, 3, 4, 9] {
+        let path = temp_path("ordinary-rule-result");
+        let source = format!(
+            "SecDebugLog {}\nSecDebugLogLevel {level}\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq BLOOM\" \"id:291031,phase:1,pass,nolog\"\n",
+            path.display()
+        );
+        let rules = Engine.load(&source).unwrap();
+        for method in ["BLOOM", "DRIFT"] {
+            rules
+                .transaction(Request::new(method))
+                .process_request_headers()
+                .unwrap();
+        }
+        let output = fs::read_to_string(&path).unwrap();
+        let results = output
+            .lines()
+            .filter(|line| line.contains("rule_result:"))
+            .collect::<Vec<_>>();
+        if level < 4 {
+            assert!(results.is_empty());
+        } else {
+            assert_eq!(results.len(), 2);
+            assert!(results[0].ends_with("rule_result:phase:1:rule:291031: Rule returned 1."));
+            assert!(results[1].ends_with("rule_result:phase:1:rule:291031: Rule returned 0."));
+            assert!(
+                results
+                    .iter()
+                    .all(|line| !line.contains("BLOOM") && !line.contains("DRIFT"))
+            );
+        }
+        fs::remove_file(path).unwrap();
+    }
 }
