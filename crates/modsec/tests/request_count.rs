@@ -2187,3 +2187,6 @@ fn combined_args_single_pattern_count_retains_public_metadata() {
 mod target_updates;
 #[path = "request_count/tx_capture.rs"]
 mod tx_capture;
+
+#[path = "request_count/tx_multimatch.rs"]
+mod tx_multimatch;
