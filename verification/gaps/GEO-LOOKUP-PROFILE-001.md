@@ -170,3 +170,51 @@ measured ordinary scope. Multiple successful lookups/duplicate accumulation,
 malformed patterns, backend/reload behavior and other exclusions in the new
 README remain open. #1345 ARGS-only metadata coordination is recorded there;
 no unrelated backend/reload issue is closed by this work.
+
+## T-3228 legacy GeoIP City field implementation (OPEN pending independent confirmation)
+
+The existing open configured-backend gap includes a missing local legacy
+GeoIP City path. Relevant public T-3221 REG projection records are
+`variable-GEO.json#1` and `#3` through `#12` (source archive
+`a1045fdf-f8f4-45c2-a39f-25cbcdc8f0b0`, per-case projection
+`6636c40c-f791-4875-831a-3dc9e6d4a231`). The local pristine v3.0.17 cases use
+`SecGeoLookupDb test-cases/data/geo/GeoIPCity.dat` and expect values for
+LONGITUDE, LATITUDE, COUNTRY_CODE3, COUNTRY_CODE, COUNTRY_CONTINENT,
+AREA_CODE, DMA_CODE, POSTAL_CODE, REGION and CITY. In the published projection
+the Rust outcome is load rejection for these cases while native assertions
+pass. These are not merely debug-log formatting differences: the Rust engine
+could not load the configured database, so no public rule evaluation occurred.
+The REG projection's expected strings themselves are debug-log assertions;
+they do not independently establish every field's transaction behavior.
+
+PR #1548 (current implementation checkpoint `0205ac5dceb909ee14706fd482dc556c275e67f7`)
+adds local GeoIP City Rev1 support to the existing adapter's remaining fields:
+COUNTRY_CODE3, REGION, AREA_CODE and DMA_CODE. The archive's 4 KiB fixture is
+not checked into the repository because its third-party redistribution terms
+are not established. The test uses only the local Appendix A installation at
+`/opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat` and verifies
+its SHA-256 (`53a17782d60818a1860fb9a8a140dc6fc6807f02b01aef6f75c15e0f8bfa1583`)
+before use. The author regression loads it and applies ordinary `SecRule` matches
+to all exposed text/numeric fields and coordinates for the fixture address;
+also asserts an unmapped-address miss and 8 concurrent rule-set users. The
+per-case debug-log projection is not used as the sole proof of field behavior.
+The `libGeoIP` legacy owner remains memory-cached and protected by the existing
+per-database mutex; no new Cargo dependency was added. Native library/license,
+Linux `/proc/self/fd` portability boundary, and bilingual documentation are in
+the PR.
+
+The implementation omits zero `latitude`, `longitude`, `area_code`, and
+`dma_code` values: inspection of pristine v3.0.17
+`src/utils/geo_lookup.cc` confirms each is guarded by a truth/nonzero check
+before publishing. The nonzero fixture case verifies positive projection; a
+database record carrying all-zero values was not available in the supplied
+local fixture, so that boundary is based on the directly inspected upstream
+guard rather than a synthesized database.
+
+PR tests are author-run, not independent confirmation. T-3221 still records the
+pre-change result; no independent integrated rerun is claimed here. Backend
+selection when optional components are absent, country-only/other legacy
+database variants, unknown region fallback, malformed records, reload
+semantics, and complete public audit/debug output parity remain OPEN/HELD.
+The PR modifies the existing FFI result layout and requires separate complete
+§6.4 review of every affected unsafe/FFI object before merge.

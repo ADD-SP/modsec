@@ -113,6 +113,89 @@ fn fixture() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/geo-city.mmdb")
 }
 
+fn legacy_fixture() -> std::path::PathBuf {
+    // Use only the installed, unmodified Appendix A fixture. Its third-party
+    // redistribution terms are not established, so it must not be vendored.
+    std::path::PathBuf::from("/opt/modsecurity-3.0.17/test/test-cases/data/geo/GeoIPCity.dat")
+}
+
+#[test]
+fn legacy_geoip_city_database_populates_fields_and_handles_misses() {
+    let legacy_path = legacy_fixture();
+    let expected_sha = "53a17782d60818a1860fb9a8a140dc6fc6807f02b01aef6f75c15e0f8bfa1583";
+    let digest = std::process::Command::new("sha256sum")
+        .arg(&legacy_path)
+        .output()
+        .expect("sha256sum is available in the Appendix A Linux test environment");
+    assert!(digest.status.success());
+    assert!(String::from_utf8_lossy(&digest.stdout).starts_with(expected_sha));
+    let rules = Engine
+        .load(&format!(
+            "SecRuleEngine On\nSecGeoLookupDb {}\n\
+             SecRule REQUEST_HEADERS:X-Address \"@geoLookup\" \"id:281001,phase:1,pass,log\"\n\
+             SecRule GEO:COUNTRY_CODE \"@streq US\" \"id:281002,phase:1,pass,log\"\n\
+             SecRule GEO:COUNTRY_NAME \"@streq United States\" \"id:281003,phase:1,pass,log\"\n\
+             SecRule GEO:CITY \"@streq El Segundo\" \"id:281004,phase:1,pass,log\"\n\
+             SecRule GEO:POSTAL_CODE \"@streq 90245\" \"id:281005,phase:1,pass,log\"\n\
+             SecRule GEO:LATITUDE \"@streq 33.916401\" \"id:281006,phase:1,pass,log\"\n\
+             SecRule GEO:LONGITUDE \"@streq -118.403999\" \"id:281007,phase:1,pass,log\"\n\
+             SecRule GEO:COUNTRY_CODE3 \"@streq USA\" \"id:281008,phase:1,pass,log\"\n\
+             SecRule GEO:REGION \"@streq California\" \"id:281009,phase:1,pass,log\"\n\
+             SecRule GEO:AREA_CODE \"@streq 310\" \"id:281010,phase:1,pass,log\"\n\
+             SecRule GEO:DMA_CODE \"@streq 803\" \"id:281011,phase:1,pass,log\"\n",
+            legacy_path.display()
+        ))
+        .unwrap();
+
+    for (address, expected) in [("64.17.254.216", 11), ("192.0.2.1", 0)] {
+        let headers = [Header {
+            name: b"X-Address",
+            value: address.as_bytes(),
+        }];
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect();
+        if expected == 11 {
+            assert_eq!(
+                ids,
+                [
+                    281001, 281002, 281003, 281004, 281005, 281006, 281007, 281008, 281009, 281010,
+                    281011
+                ]
+            );
+        } else {
+            assert!(ids.is_empty());
+        }
+    }
+
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..8)
+            .map(|_| {
+                let rules = &rules;
+                scope.spawn(move || {
+                    for _ in 0..16 {
+                        let headers = [Header {
+                            name: b"X-Address",
+                            value: b"64.17.254.216",
+                        }];
+                        let mut tx = rules
+                            .transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+                        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                        assert_eq!(tx.messages().len(), 11);
+                    }
+                })
+            })
+            .collect();
+        for worker in workers {
+            worker.join().unwrap();
+        }
+    });
+}
+
 #[test]
 fn configured_maxmind_lookup_populates_real_fields_and_drives_geo_rules() {
     let rules = Engine.load(&format!(
