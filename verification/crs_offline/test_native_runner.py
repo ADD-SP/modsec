@@ -434,13 +434,27 @@ SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:910031,phase:1,pass,log,msg:'nume
             self.assertNotIn(b"rule\t910030",result.stdout)
 
     def test_nonstandard_protocol_tokens_follow_process_uri_public_api(self):
+        import base64
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from engine_stage import encode
         rules='''SecRuleEngine On
 SecRule REQUEST_PROTOCOL "@contains HTTP/" "id:910032,phase:1,pass,log,msg:'protocol present'"
 '''
         for token in (b"HTTP\\1.0", b"JUNK/1.0"):
-            frame=b"MRQ4"+b"".join(struct.pack(">I",len(x))+x for x in (b"GET",b"/",token,b"127.0.0.1",b"80"))+struct.pack(">I",0)+struct.pack(">I",0)
+            raw=b"GET / "+token+b"\r\n\r\n"
+            fixture=b"tests:\n- test_id: odd-version\n  stages:\n  - input:\n      encoded_request: "+base64.b64encode(raw)+b"\n"
             with tempfile.TemporaryDirectory() as tmp:
                 path=Path(tmp)/"protocol.conf"; path.write_text(rules)
+                fixture_path=Path(tmp)/"protocol.yaml"; fixture_path.write_bytes(fixture)
+                wire, unsupported=encode(rules.encode(),fixture_path,"odd-version")
+                self.assertEqual(unsupported,[])
+                fields=[line.split("\t") for line in wire.decode().splitlines()]
+                stage=next(row for row in fields if row[0]=="STAGE")
+                headers=[(bytes.fromhex(row[2]),bytes.fromhex(row[3])) for row in fields if row[0]=="HEADER"]
+                body=bytes.fromhex(next((row[2] for row in fields if row[0]=="BODY"),""))
+                def item(value): return struct.pack(">I",len(value))+value
+                frame=b"MRQ1"+item(bytes.fromhex(stage[2]))+item(bytes.fromhex(stage[3]))+item(bytes.fromhex(stage[4]))+struct.pack(">I",len(headers))+b"".join(item(k)+item(v) for k,v in headers)+item(body)
                 result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
             self.assertEqual(result.returncode,0,result.stderr.decode())
             self.assertIn(b"rule\t910032",result.stdout)
