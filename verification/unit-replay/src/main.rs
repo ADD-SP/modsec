@@ -156,7 +156,13 @@ fn main() {
             [_, flag, root, receipt]
                 if flag == "--file-evidence" && receipt == "--load-receipts-v1" =>
             {
-                (Some(std::path::PathBuf::from(root)), true, false, true, false)
+                (
+                    Some(std::path::PathBuf::from(root)),
+                    true,
+                    false,
+                    true,
+                    false,
+                )
             }
             [_, flag, root, host] if flag == "--file-profile" && host == "--ftw-host" => (
                 Some(std::path::PathBuf::from(root)),
