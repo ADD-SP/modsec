@@ -2997,6 +2997,19 @@ impl<'a> ConfigSource<'a> {
 
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
+
+fn trim_outer_quotes(value: &str) -> &str {
+    let bytes = value.as_bytes();
+    if bytes.len() >= 2
+        && ((bytes[0] == b'"' && bytes[bytes.len() - 1] == b'"')
+            || (bytes[0] == b'\'' && bytes[bytes.len() - 1] == b'\''))
+    {
+        &value[1..value.len() - 1]
+    } else {
+        value
+    }
+}
+
 impl Engine {
     /// Compile an engine-mode unit followed by an ordinary method or labeled
     /// query-argument text rule unit.
@@ -4665,7 +4678,7 @@ impl Engine {
                 })?;
                 statements.push(compile::Statement::TargetUpdate {
                     rule_id: update.rule_id,
-                    targets: update.targets.trim_matches(['"', '\'']).to_owned(),
+                    targets: trim_outer_quotes(update.targets).to_owned(),
                     line,
                 });
                 message_origin_updates.push(line);
@@ -4676,7 +4689,7 @@ impl Engine {
                     .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateTargetByTag syntax"))?;
                 statements.push(compile::Statement::TagTargetUpdate {
                     tag: update.tag.to_owned(),
-                    target: update.target.trim_matches(['"', '\'']).to_owned(),
+                    target: trim_outer_quotes(update.target).to_owned(),
                     line,
                 });
                 message_origin_updates.push(line);
@@ -4691,7 +4704,7 @@ impl Engine {
                     .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateTargetByMsg syntax"))?;
                 statements.push(compile::Statement::MsgTargetUpdate {
                     message: update.message.to_owned(),
-                    target: update.target.trim_matches(['"', '\'']).to_owned(),
+                    target: trim_outer_quotes(update.target).to_owned(),
                     line,
                 });
                 message_origin_updates.push(line);
