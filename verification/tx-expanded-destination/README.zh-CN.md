@@ -107,3 +107,17 @@ TX 生产修复、两条 Gap 历史及各自证据。主线在 evaluate.rs 增�
 phase_diagnostics 目标未运行测试，随后已更正。更广检查单独保存在 PR/任务
 证据。原版成对输入/结果及干净构建仍为有界历史证据，并非新的全通道一致性
 结论。诊断 Gap 保持开放，待独立范围核对；§2.2 仍未满足。
+
+### 条件规则阶段默认动作组合（#1411）
+
+合并 `1653775111e531afd3e385f6ba2ff27a8cf0b2eb` 纳入公开主线
+`5cf41ea36c70c20f1af4de2e80ce788845ff7aed`。条件规则默认动作顺序修改位于
+`compile.rs`；TX 目标实现、两份 Gap 历史、依赖与 unsafe 契约均保持不变。
+共享测试目标中的新增回归
+`default_action_setvar::conditional_defaults_preserve_expanded_tx_punctuation_before_disruption`
+覆盖前置/后置默认声明、deny/redirect/pass、干预前标点目标赋值与 RHS 复制、
+第二阶段选择器回读，以及 POST/GET/POST 隔离。锁定依赖离线定向执行通过（1 例）。
+首次命令误用不存在的 `--test default_actions`，未运行测试；正确目标为
+`default_action_groups`。集成 workspace、Clippy 与格式检查结果另记于 PR/任务证据。
+此前原版配对与干净构建证据保留原版本归属，仅复用于未变化范围。
+不关闭 Gap，不声称满足 §2.2。

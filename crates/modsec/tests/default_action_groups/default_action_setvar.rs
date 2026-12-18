@@ -486,3 +486,59 @@ fn conditional_disruptive_defaults_remain_phase_scoped_and_validate_errors() {
         assert!(Engine.load(&source).is_err(), "{assignment}");
     }
 }
+
+#[test]
+fn conditional_defaults_preserve_expanded_tx_punctuation_before_disruption() {
+    for action in ["deny,status:425", "redirect:/garden,status:307", "pass"] {
+        for late in [false, true] {
+            let default = "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.%{TX.key}=pear,setvar:TX.copy=%{TX.fruit.-}\"\n";
+            let declaration = format!(
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:289751,phase:1,{action},setvar:TX.key=fruit.-\"\n"
+            );
+            let source = format!(
+                "SecRuleEngine On\n{}{}SecRule TX:fruit.- \"@streq pear\" \"id:289752,phase:2,deny,status:419\"\n",
+                if late { &declaration } else { default },
+                if late { default } else { &declaration },
+            );
+            let rules = Engine.load(&source).unwrap();
+            for method in ["POST", "GET", "POST"] {
+                let mut tx = rules.transaction(Request::new(method));
+                let outcome = tx.process_request_headers().unwrap();
+                if method == "GET" {
+                    assert_eq!(outcome, Outcome::Continue);
+                    assert_eq!(tx.tx_get("TX.copy").unwrap(), None);
+                    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+                    continue;
+                }
+                assert_eq!(tx.tx_get("TX.copy").unwrap(), Some(&b"pear"[..]));
+                match action {
+                    "deny,status:425" => assert_eq!(
+                        outcome,
+                        Outcome::Deny {
+                            status: 425,
+                            rule_id: 289751
+                        }
+                    ),
+                    "redirect:/garden,status:307" => assert_eq!(
+                        outcome,
+                        Outcome::Redirect {
+                            status: 307,
+                            rule_id: 289751,
+                            path: "/garden".into()
+                        }
+                    ),
+                    _ => {
+                        assert_eq!(outcome, Outcome::Continue);
+                        assert_eq!(
+                            tx.process_request_body().unwrap(),
+                            Outcome::Deny {
+                                status: 419,
+                                rule_id: 289752
+                            }
+                        );
+                    }
+                }
+            }
+        }
+    }
+}

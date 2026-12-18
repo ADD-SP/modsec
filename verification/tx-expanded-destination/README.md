@@ -142,3 +142,19 @@ Broader checks are tracked separately in the PR/job evidence. Existing pristine
 paired inputs/results and clean affected build remain bounded historical
 evidence, not a new all-channel parity claim. Debug gaps stay open pending
 independent scope assessment; §2.2 remains unmet.
+
+### Conditional phase-default composition (#1411)
+
+Merge `1653775111e531afd3e385f6ba2ff27a8cf0b2eb` integrates public main
+`5cf41ea36c70c20f1af4de2e80ce788845ff7aed`. Its conditional phase-default
+ordering change is in `compile.rs`; TX destination implementation, both Gap
+histories, dependencies and unsafe contracts are unchanged. The new shared-target
+`default_action_setvar::conditional_defaults_preserve_expanded_tx_punctuation_before_disruption`
+regression covers early/late defaults, deny/redirect/pass, punctuation destination
+assignment and RHS copy before intervention, phase-2 selector readback, and
+POST/GET/POST isolation. Targeted locked offline execution passed (1 test).
+An initial `--test default_actions` command named a nonexistent target and ran no
+tests; the corrected target is `default_action_groups`. Integrated workspace,
+Clippy and formatting outcomes are tracked separately in the PR/job evidence.
+Prior paired/native and clean-build evidence remains revision-attributed and
+reusable only for unchanged scope. No Gap closure or §2.2 claim.
