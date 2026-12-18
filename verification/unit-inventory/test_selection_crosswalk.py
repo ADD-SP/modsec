@@ -16,6 +16,15 @@ class SelectionTests(unittest.TestCase):
                           ('operators/z.json', 2, 1), ('transformations/a.json', 0, 0)])
         self.assertTrue(all(r['registration_receipt'] is None and r['execution_receipt'] is None for r in rows))
 
+    def test_original_assertion_contract_is_not_internal_metadata(self):
+        contract = s.assertion_contract({'type': 'op', 'capture': 1, 'output': 'pear', 're_groups': ['ignored']})
+        self.assertEqual(contract['ret'], 'matched_boolean_assertion')
+        self.assertEqual(contract['capture_observation'], 'TX.0_if_capture_enabled')
+        self.assertEqual(contract['re_groups'], 'not_loaded_or_asserted')
+        self.assertEqual(s.assertion_contract({'type': 'tfn', 'ret': 0})['ret'],
+                         'not_asserted_constant_result_ret_1_is_diagnostic_only')
+        self.assertIn('dispatch', s.assertion_contract({'type': 'unknown'}))
+
     def test_numeric_suffix_does_not_select_a_row(self):
         files = {'transformations/a.json': b'[{"name":"t"},{"name":"t"}]'}
         self.assertEqual(s.select(files, 'transformations/a.json:1'), s.select(files, 'transformations/a.json:999'))

@@ -43,6 +43,23 @@ def sources(archive, manifest):
     return found, audit
 
 
+def assertion_contract(case):
+    """Mirror checks, separating internal metadata from observable assertions.
+
+    The output condition is retained as a condition, not resolved by running
+    json2bin. Operator capture may expose TX.0; re_groups is never loaded.
+    """
+    if case.get('type') == 'op':
+        return {'ret': 'matched_boolean_assertion',
+                'output': 'asserted_if_capture_or_nonempty_converted_output',
+                'capture_observation': 'TX.0_if_capture_enabled',
+                're_groups': 'not_loaded_or_asserted'}
+    if case.get('type') == 'tfn':
+        return {'output': 'transformed_bytes_assertion',
+                'ret': 'not_asserted_constant_result_ret_1_is_diagnostic_only'}
+    return {'dispatch': 'unknown_type_no_component_assertion'}
+
+
 def select(files, target='default'):
     """Model original nonrecursive load_tests and map<string,vector> iteration.
 
@@ -73,6 +90,7 @@ def select(files, target='default'):
             key = name + ':' + case['name'].split('\0', 1)[0]
             groups[key].append({'source': name, 'source_sha256': digest(raw),
                                 'ordinal': ordinal, 'map_key': key,
+                                'assertion_contract': assertion_contract(case),
                                 'vector_index': len(groups[key]),
                                 'eligibility': 'selected_by_pristine_loader_structure',
                                 'registration_receipt': None, 'execution_receipt': None})
