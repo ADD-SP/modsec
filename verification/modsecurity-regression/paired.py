@@ -281,7 +281,12 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
         result['sides'][side] = entry
         try:
             runner = subprocess.run if full is None else lambda command, **kwargs: full.run(record['case_id'], side, command, **kwargs)
-            child = runner(command, input=frames[side], text=True, capture_output=True, timeout=30, check=False)
+            # REG's harness executes from the upstream test directory. Keep
+            # that effective cwd scoped to each child (never chdir this process).
+            # The isolated runner recreates that directory as /test itself.
+            cwd = None if full is not None else full_inventory.SOURCE / 'test'
+            child = runner(command, input=frames[side], text=True, capture_output=True,
+                           timeout=30, check=False, **({'cwd': cwd} if cwd is not None else {}))
             entry['raw'] = dict(stdout=child.stdout, stderr=child.stderr, returncode=child.returncode)
             if child.returncode:
                 raise ValueError('process_fault')

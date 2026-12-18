@@ -19,6 +19,8 @@ import sys
 
 import adapt
 
+REFERENCE_TEST_CWD = Path("/opt/modsecurity-3.0.17/test")
+
 SHARED = Path(__file__).resolve().parents[1] / "reference-regression"
 sys.path.insert(0, str(SHARED))
 import run_rust_batch as bridge  # noqa: E402
@@ -184,7 +186,8 @@ def replay(record, executable, pcre=matcher.pcre_search):
         frame = bridge.frame(case)
         result["execution"] = {"prelude": PRELUDE, "rules_source": bridge.engine_rule_source(case["rules"]), "frame": frame}
         child = subprocess.run([str(executable), "--regression-full-observations"], input=frame + "\n", text=True,
-                               capture_output=True, timeout=30, check=False)
+                               capture_output=True, timeout=30, check=False,
+                               cwd=REFERENCE_TEST_CWD)
         result["raw"] = {"stdout": child.stdout, "stderr": child.stderr, "returncode": child.returncode}
         lines = child.stdout.splitlines()
         if child.returncode or len(lines) != 1 or len(lines[0].split("\t")) != 6:
