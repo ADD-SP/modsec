@@ -70,6 +70,16 @@ uninitialized destination when no hexadecimal prefix is consumed. Executing it w
 invoke undefined behavior, so neither input nor output is run or guessed. This is a
 concrete safety boundary, not a test adapter failure.
 
+## §5.5 observed differences
+
+The Rust capture mismatches on operator ordinals 2 and 3 are observed compatibility
+differences, not merely pending cases. They are tracked as `UNIT-OP-CAPTURE-001` in
+`verification/gaps/UNIT-OP-CAPTURE-001.md`, with unchanged fixture identity, per-row
+actuals, and evidence reference. They remain open; this report does not claim a fix or
+independent re-verification. The override-dependent rows are pending faithful execution,
+not counted as observed mismatches. The `escapeSeqDecode` hold and unsafe conversion
+omission remain pending limitations; no output is inferred for either.
+
 ## Commands and outcomes
 
 ```sh
@@ -88,7 +98,12 @@ cargo build --offline --locked -p modsec-unit-replay
 An initial attempt to invoke the two Python unittest modules from repository root failed
 because their sibling imports require their respective test directories on `sys.path`;
 the correctly scoped commands above passed. No Rust source was changed, so no Cargo,
-Clippy or formatting checks apply. Scope remains incomplete: 19 transformation output
-occurrences paired on the Rust side; 19 corresponding `ret` checks unrepresentable; 4
-operator occurrences pending Rust execution; 4,336 separate language-suite occurrences
-are carried forward, not rerun here. This does not claim complete original UNIT coverage.
+Clippy or formatting checks apply. Scope remains incomplete: all 4 operator fixture inputs
+have paired no-override native and Rust observations; ordinals 2–3 expose capture
+differences and ordinals 0–1 do not represent the source's injected-error state. Thus 2
+ordinary operator occurrences have paired outcomes (including the two capture
+differences), while 2 override-dependent occurrences remain pending faithful injected-
+state execution. Separately, 19 transformation output occurrences were paired on the Rust
+side; 19 corresponding `ret` checks are unrepresentable. The 4,336 language-suite
+occurrences are carried forward, not rerun here. This does not claim complete original
+UNIT coverage.
