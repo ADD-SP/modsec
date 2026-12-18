@@ -781,7 +781,12 @@ impl RequestVariables {
                     }])
                 }
             }
-            b"RESPONSE_BODY" => request.response_body().and_then(one),
+            // Like REQUEST_BODY, this scalar exists before publication. An
+            // unavailable body snapshot is an empty scalar, not no candidate.
+            b"RESPONSE_BODY" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Borrowed(request.response_body().unwrap_or_default()),
+            }]),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
             b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(header_names),
             b"RESPONSE_HEADERS_COUNT" => request

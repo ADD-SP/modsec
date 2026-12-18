@@ -353,8 +353,8 @@ fn public_readback_preserves_repeated_query_bytes_and_tx_compatibility() {
     );
     assert_eq!(tx.readback(b"ARGS:missing").unwrap(), Some(vec![]));
     assert_eq!(
-        tx.readback(b"REQUEST_BODY").unwrap_err(),
-        TransactionReadError::UnsupportedSelector(b"REQUEST_BODY".to_vec())
+        tx.readback(b"REQUEST_BODY:key").unwrap_err(),
+        TransactionReadError::UnsupportedSelector(b"REQUEST_BODY:key".to_vec())
     );
     tx.tx_set("fruit", b"mango").unwrap();
     assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"mango".as_slice()));

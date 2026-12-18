@@ -36,6 +36,8 @@ mod full_request_order;
 #[path = "request_body_contracts/multipart_file_sizes.rs"]
 mod multipart_file_sizes;
 
+#[path = "body_contracts/body_projection.rs"]
+mod body_projection;
 #[path = "request_body_contracts/form_error_state.rs"]
 mod form_error_state;
 

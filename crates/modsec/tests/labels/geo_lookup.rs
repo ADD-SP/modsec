@@ -560,3 +560,70 @@ fn ignored_geo_operand_keeps_configured_lookup_and_field_effects() {
         }
     }
 }
+
+#[test]
+fn standalone_shared_database_returns_owned_results_across_threads() {
+    use modsec::GeoDatabase;
+    use std::sync::{Arc, Barrier};
+
+    let db = Arc::new(GeoDatabase::open(&fixture()).unwrap());
+    assert_eq!(db.as_ref(), db.as_ref());
+    assert_ne!(db.as_ref(), &GeoDatabase::open(&fixture()).unwrap());
+    let start = Arc::new(Barrier::new(8));
+    let workers: Vec<_> = (0..8)
+        .map(|_| {
+            let db = Arc::clone(&db);
+            let start = Arc::clone(&start);
+            std::thread::spawn(move || {
+                start.wait();
+                let mut retained = Vec::new();
+                for _ in 0..64 {
+                    for address in [
+                        b"200.249.12.31".as_slice(),
+                        b"::200.249.12.31",
+                        b"200.249.12.255",
+                    ] {
+                        let fields = db.lookup(address).unwrap().unwrap();
+                        assert_eq!(fields["CITY"], b"Recife");
+                        assert_eq!(fields["COUNTRY_CODE"], b"BR");
+                        retained.push(fields);
+                    }
+                    for address in [
+                        b"".as_slice(),
+                        b"localhost",
+                        b"\xff",
+                        b"200.249.12.31\0",
+                        b"200.249.13.0",
+                        b"::1",
+                    ] {
+                        assert_eq!(db.lookup(address).unwrap(), None);
+                    }
+                    assert!(GeoDatabase::open(&fixture().with_extension("missing")).is_err());
+                }
+                retained
+            })
+        })
+        .collect();
+    drop(db);
+    let results: Vec<_> = workers
+        .into_iter()
+        .flat_map(|w| w.join().unwrap())
+        .collect();
+    // The final worker has closed the database. No returned field borrows it.
+    assert_eq!(results.len(), 8 * 64 * 3);
+    for fields in results {
+        assert_eq!(fields["CITY"], b"Recife");
+        assert_eq!(fields["COUNTRY_CODE"], b"BR");
+    }
+
+    let db = GeoDatabase::open(&fixture()).unwrap();
+    std::thread::spawn(move || {
+        assert_eq!(
+            db.lookup(b"200.249.12.31").unwrap().unwrap()["CITY"],
+            b"Recife"
+        );
+        // Close on a thread different from open.
+    })
+    .join()
+    .unwrap();
+}

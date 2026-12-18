@@ -77,3 +77,6 @@ mod pcre_status;
 
 #[path = "labels/geo_lookup.rs"]
 mod geo_lookup;
+
+#[path = "labels/body_geo_safety.rs"]
+mod body_geo_safety;
