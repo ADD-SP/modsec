@@ -2092,3 +2092,54 @@ fn request_protocol_count_is_a_single_scalar_across_phases_and_transactions() {
 
 #[path = "request_count/headers.rs"]
 mod headers;
+
+#[test]
+fn combined_args_pattern_count_selects_matching_query_members() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS:/^fruit$/ \"@eq 2\" \"id:220131,phase:1,pass,log,msg:'combined-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.count=%{MATCHED_VAR}\"\n",
+            "SecRule TX:count \"@streq 2\" \"id:220132,phase:1,pass,log,msg:'count-readback'\"\n",
+        ))
+        .expect("combined patterned count rules load");
+    let args = [
+        Argument {
+            name: b"other",
+            value: b"plum",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"apple",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [220131, 220132]
+    );
+    assert_eq!(
+        messages[0].logdata.as_deref(),
+        Some("2;ARGS:regex(^fruit$)")
+    );
+
+    for args in [
+        &[][..],
+        &[Argument {
+            name: b"other",
+            value: b"apple",
+        }][..],
+    ] {
+        let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(args), None));
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().is_empty());
+    }
+}

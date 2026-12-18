@@ -3181,7 +3181,8 @@ pub(super) fn request_headers(
                                     .is_some(),
                             )
                         } else if selector.split_once(':').is_some_and(|(family, name)| {
-                            (family.eq_ignore_ascii_case("ARGS_GET")
+                            (family.eq_ignore_ascii_case("ARGS")
+                                || family.eq_ignore_ascii_case("ARGS_GET")
                                 || family.eq_ignore_ascii_case("ARGS_POST")
                                 || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                 || family.eq_ignore_ascii_case("ARGS_NAMES")
@@ -3348,7 +3349,8 @@ pub(super) fn request_headers(
                         let matched_name = selector
                             .split_once(':')
                             .and_then(|(family, name)| {
-                                ((family.eq_ignore_ascii_case("ARGS_GET")
+                                ((family.eq_ignore_ascii_case("ARGS")
+                                    || family.eq_ignore_ascii_case("ARGS_GET")
                                     || family.eq_ignore_ascii_case("ARGS_POST")
                                     || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                     || family.eq_ignore_ascii_case("REQUEST_HEADERS")
