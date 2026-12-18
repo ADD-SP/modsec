@@ -1044,7 +1044,7 @@ fn multipart_part_header_selector_uses_field_key_not_raw_header_name() {
         tx.process_request_body().unwrap()
     };
     assert_eq!(
-        run("MULTIPART_PART_HEADERS:fruit", "@streq persimmon", 209923),
+        run("MULTIPART_PART_HEADERS:fruit", "@streq X-Label: persimmon", 209923),
         modsec::Outcome::Deny {
             status: 418,
             rule_id: 209923
@@ -1052,14 +1052,14 @@ fn multipart_part_header_selector_uses_field_key_not_raw_header_name() {
     );
     // v3.0.17's keyed selector exposes the first occurrence of a repeated header name.
     assert_ne!(
-        run("MULTIPART_PART_HEADERS:fruit", "@streq quince", 209924),
+        run("MULTIPART_PART_HEADERS:fruit", "@streq X-Label: quince", 209924),
         modsec::Outcome::Deny {
             status: 418,
             rule_id: 209924
         }
     );
     assert_eq!(
-        run("MULTIPART_PART_HEADERS:shade", "@streq amber", 209925),
+        run("MULTIPART_PART_HEADERS:shade", "@streq X-Label: amber", 209925),
         modsec::Outcome::Deny {
             status: 418,
             rule_id: 209925
@@ -1079,6 +1079,25 @@ fn multipart_part_header_selector_uses_field_key_not_raw_header_name() {
             rule_id: 209926
         }
     );
+}
+
+#[test]
+fn multipart_part_headers_expose_native_serialized_header_lines() {
+    let headers = [Header { name: b"Content-Type", value: b"multipart/form-data; boundary=b" }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"parm1\"\r\nContent-Type: image/jpeg\r\n\r\n1\r\n--b\r\nContent-Disposition: form-data; name=\"parm2\"\r\n\r\n2\r\n--b--\r\n";
+    for (selector, pattern, should_deny, id) in [
+        ("MULTIPART_PART_HEADERS", "content-type:.*jpeg", true, 209956),
+        ("MULTIPART_PART_HEADERS:parm1", "content-type:.*jpeg", true, 209957),
+        ("MULTIPART_PART_HEADERS:parm2", "content-type:.*jpeg", false, 209958),
+    ] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecRule {selector} \"@rx {pattern}\" \"id:{id},phase:2,deny,status:403,t:lowercase\"\n"
+        )).unwrap();
+        let mut tx = rules.transaction(Request::new("POST").with_headers(&headers).with_request_body(body));
+        tx.process_request_headers().unwrap();
+        let out = tx.process_request_body().unwrap();
+        assert_eq!(matches!(out, Outcome::Deny { .. }), should_deny, "{selector}");
+    }
 }
 
 #[test]
