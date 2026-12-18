@@ -555,7 +555,7 @@ fn serial_emits_selected_b_and_f_sections_in_finalized_order() {
         .unwrap();
     assert_eq!(
         bytes,
-        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\n\n---fruitbnd---Z--\n\n"
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\n---fruitbnd---F--\nHTTP/1.1 207\nX-Fruit: plum\n\n---fruitbnd---Z--\n\n"
     );
     let b_marker = b"---fruitbnd---B--\n";
     let f_marker = b"---fruitbnd---F--\n";
@@ -568,8 +568,8 @@ fn serial_emits_selected_b_and_f_sections_in_finalized_order() {
     );
     assert!(
         bytes
-            .windows(b"HTTP/2 207\nX-Fruit: plum\n".len())
-            .any(|w| w == b"HTTP/2 207\nX-Fruit: plum\n")
+            .windows(b"HTTP/1.1 207\nX-Fruit: plum\n".len())
+            .any(|w| w == b"HTTP/1.1 207\nX-Fruit: plum\n")
     );
     assert!(
         bytes
@@ -734,6 +734,7 @@ fn serial_f_only_has_exact_framing_and_missing_response_headers_are_typed() {
         .unwrap();
     let make_tx = |attach| {
         let request = Request::with_uri(b"GET", b"/fruit")
+            .with_protocol(b"HTTP/1.1")
             .with_unique_id(b"fruit-id")
             .with_remote_addr(b"192.0.2.1")
             .with_remote_port(b"1234")
@@ -756,7 +757,7 @@ fn serial_f_only_has_exact_framing_and_missing_response_headers_are_typed() {
             .serialize_audit_serial(serial_context())
             .unwrap()
             .unwrap(),
-        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\n\n---fruitbnd---Z--\n\n"
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---F--\nHTTP/1.1 207\nX-Fruit: plum\n\n---fruitbnd---Z--\n\n"
     );
     assert_eq!(
         make_tx(true)
@@ -788,6 +789,7 @@ fn serial_f_only_has_exact_framing_and_missing_response_headers_are_typed() {
     let empty: [Header<'_>; 0] = [];
     let mut tx = rules.transaction(
         Request::with_uri(b"GET", b"/fruit")
+            .with_protocol(b"HTTP/1.1")
             .with_unique_id(b"fruit-id")
             .with_remote_addr(b"192.0.2.1")
             .with_remote_port(b"1234")
@@ -801,7 +803,7 @@ fn serial_f_only_has_exact_framing_and_missing_response_headers_are_typed() {
     tx.process_logging().unwrap();
     assert_eq!(
         tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
-        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---F--\nHTTP/2 207\n\n---fruitbnd---Z--\n\n"
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---F--\nHTTP/1.1 207\n\n---fruitbnd---Z--\n\n"
     );
 }
 
@@ -856,7 +858,7 @@ fn text_bf_sections_have_exact_status_ordered_headers_and_framing() {
     );
     assert_eq!(
         tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
-        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\nX-Fruit: grape\n\n---fruitbnd---Z--\n\n"
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\n---fruitbnd---F--\nHTTP/1.1 207\nX-Fruit: plum\nX-Fruit: grape\n\n---fruitbnd---Z--\n\n"
     );
     let native = tx
         .serialize_audit_text_native(AuditTextContext {
@@ -935,7 +937,7 @@ fn native_f_protocol_tracks_request_protocol_without_erasing_empty_or_missing_fa
         native,
         b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nHTTP/1.0 202\nX-Fruit: plum\nX-Fruit: pear\n\n--fruit-Z--\n"
     );
-    // Legacy and Serial APIs continue to use response protocol bytes.
+    // Legacy keeps response bytes; Native Serial follows the request version.
     let legacy = swapped.serialize_audit_text(context).unwrap().unwrap();
     assert!(legacy.windows(12).any(|bytes| bytes == b"HTTP/1.1 202"));
     assert!(
@@ -944,7 +946,7 @@ fn native_f_protocol_tracks_request_protocol_without_erasing_empty_or_missing_fa
             .unwrap()
             .unwrap()
             .windows(12)
-            .any(|bytes| bytes == b"HTTP/1.1 202")
+            .any(|bytes| bytes == b"HTTP/1.0 202")
     );
 
     // Equal protocol control, and explicitly supplied empty response protocol.
@@ -981,6 +983,13 @@ fn native_f_protocol_tracks_request_protocol_without_erasing_empty_or_missing_fa
         ))
     );
 
+    assert_eq!(
+        missing.serialize_audit_serial(serial_context()),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::F
+        ))
+    );
+
     // BF and full Serial controls protect the request projection and Serial path.
     let bf = render("BFZ", Some(b"HTTP/1.0"), b"HTTP/1.1", true);
     let bf_native = bf.serialize_audit_text_native(context).unwrap().unwrap();
@@ -994,7 +1003,7 @@ fn native_f_protocol_tracks_request_protocol_without_erasing_empty_or_missing_fa
         .serialize_audit_serial(serial_context())
         .unwrap()
         .unwrap();
-    assert!(serial.windows(12).any(|bytes| bytes == b"HTTP/1.1 202"));
+    assert!(serial.windows(12).any(|bytes| bytes == b"HTTP/1.0 202"));
 }
 
 #[test]

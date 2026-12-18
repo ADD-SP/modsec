@@ -69,8 +69,12 @@ This integration deliberately does not enable filesystem access merely by loadin
 rules. Native supports A/B/C/E/F/H/Z and the existing empty D/G/I/J/K placeholders.
 JSON supports ordinary A/B/C/E/F/H/Z and inert D/G/I/J/K selections, including
 default ABCFHZ and recommended ABIJDEFHZ. B/F preserve ordered duplicate header
-members. Selected F requires an explicit response-header slice (empty is valid). Supply complete
-connection/protocol facts, and for JSON a Host header and response status.
+members. Native selected F requires an explicit response-header slice (empty is valid)
+and complete connection/protocol facts. Configured JSON instead uses v3.0.17's
+initial values for absent connection members (empty addresses, zero ports) and an
+empty F header object when response headers were not attached. Present facts are
+never replaced: invalid UTF-8 or invalid/out-of-range ports still return typed
+serialization errors. JSON still requires protocol, Host header and response status.
 Configured JSON strips the HTTP/ prefix from the protocol, uses the transaction
 creation clock in C-locale %c form, and supplies the effective transaction identity.
 The explicit host-context serializer API is unchanged. JSON server_id is a stable
