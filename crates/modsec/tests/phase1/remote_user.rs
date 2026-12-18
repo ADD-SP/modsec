@@ -11,7 +11,14 @@ fn remote_user_is_host_supplied_and_missing_values_do_not_match() {
 
     let mut present = rules.transaction(Request::new("GET").with_remote_user(b"synthetic-label"));
     present.process_request_headers().expect("phase should run");
-    assert_eq!(present.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [332201]);
+    assert_eq!(
+        present
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [332201]
+    );
     let value = present.readback(b"REMOTE_USER").unwrap().unwrap();
     assert_eq!(value.len(), 1);
     assert_eq!(value[0].bytes.as_ref(), b"synthetic-label");
@@ -30,8 +37,13 @@ fn remote_user_is_host_supplied_and_missing_values_do_not_match() {
     assert!(absent.messages().is_empty(), "absent labels must not match");
 
     let mut different = rules.transaction(Request::new("GET").with_remote_user(b"other-label"));
-    different.process_request_headers().expect("phase should run");
-    assert!(different.messages().is_empty(), "different labels must not match");
+    different
+        .process_request_headers()
+        .expect("phase should run");
+    assert!(
+        different.messages().is_empty(),
+        "different labels must not match"
+    );
 }
 
 #[test]
