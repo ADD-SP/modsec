@@ -1,14 +1,43 @@
 {
   "id": "T2474-002",
   "category": "missing functionality",
-  "status": "open",
+  "status": "implemented; independently verified at the cited tested head within the recorded scope",
   "discovered_sha": "35edd5acd79b9e51ffdb0e0553ad7c517436b43a",
   "scope": "Whole TX collection as an ordinary string-operator target",
   "source": "v3.0.17 regression/misc.json zero-based ordinal 0, line 3",
   "input": "../ordinary-directive/record-rules.conf",
   "expected": "Native public loader accepts both original rules",
-  "actual": "Rust rejects line 3 with LoadErrorKind::Unsupported: unsupported variable",
+  "actual": "Current Rust public API accepts the original rules; independent reproduction also accepts and executes the ordinary whole-TX target cases below. The captured rejection predates the fix and is stale.",
   "evidence": "../ordinary-directive/rust-load-after.out",
   "related": "T2474-001",
-  "limits": "Load-only original. No original transactions or official test driver executed. Whole-TX evaluation is not implemented or claimed by this change."
+  "history": {
+    "stale_record_reason": "The gap was captured at discovered_sha. Ordinary whole-TX evaluation was implemented in a5280cd113fd19f55c58252f0736733122541042 (Evaluate ordinary whole TX collection targets through selected values; 2026-12-17 18:07:42 UTC). Its public regressions and native evidence are in that commit. Documentation/evidence was recorded in 30adf90c604fca58d3ea6cb2a55ffc27403f6887. Later semantic correction retained whole-TX bucket-group identity for actions in c090f0a22; final matched-candidate logdata in 9cd40edf84d73127ba0b09805ca42daabec6a778. Current checkout ce2ace480e65aad1dc8fee13a05b2c7f72cf98b9 contains these changes. The original stale rejection output remains preserved at ../ordinary-directive/rust-load-after.out."
+  },
+  "verification": {
+    "independent": true,
+    "sha": "577cdd71b5388ad27ef7e197c57e89f444b88001",
+    "commands": [
+      "bash verification/ordinary-directive/reproduce.sh",
+      "cargo test -p modsec --locked --test label_semantics whole_tx -- --nocapture",
+      "cargo test -p modsec --locked --test label_semantics whole_tx::whole_tx_values_actions_later_reads_and_transaction_isolation -- --exact --nocapture",
+      "g++ -std=c++17 verification/whole-tx/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/whole-tx-native",
+      "/tmp/whole-tx-native text verification/whole-tx/fruit.conf",
+      "/tmp/whole-tx-native text verification/whole-tx/boundary.conf",
+      "cargo build -p modsec --locked (fresh clean container; no preheat/shared sccache)",
+      "python3 -m json.tool verification/gaps/T-2474-whole-tx.json"
+    ],
+    "results": "Independent agent 6323 verified exact PR head 577cdd71b5388ad27ef7e197c57e89f444b88001 (comment 7826579865). Five whole_tx tests passed (129 filtered); the exact original regression passed, with POST/GET/POST Rust IDs 248002,248003,248005,248006,248007 / 248008 / same POST set. Independent native probe using pkg-config ModSecurity 3.0.17 passed fruit and boundary configurations; native POST/GET/POST messages and IDs/order matched Rust, including TX:apple|pear and TX:plum|guava; boundary POST [248010,248011,248012], GET empty; no intervention. Earlier implementer reproduction `bash verification/ordinary-directive/reproduce.sh` exited 0; native fruit fixture loaded 8 directives and Rust/native public behavior matched. Fresh isolated clean-container `cargo build -p modsec --locked` at this updated evidence revision exited 0 (22.18s); only two existing build-script provenance warnings were emitted, no compilation failure. JSON syntax validation passed.",
+    "independent_verification_pending": null,
+    "independent_evidence": {
+      "reviewer": "agent-6323",
+      "pr_comment": 7826579865,
+      "exact_head": "577cdd71b5388ad27ef7e197c57e89f444b88001"
+    },
+    "clean_build": {
+      "command": "cargo build -p modsec --locked",
+      "environment": "fresh clean container; no preheat/shared sccache",
+      "exit_code": 0
+    }
+  },
+  "limits": "Confirmed stale rejection and independently verified the listed isolated fixtures, Rust public API cases and native ModSecurity v3.0.17 comparisons only. Focused whole-TX test target and clean locked crate build passed. No full official regression driver, CRS, detector/security suite, or broad compatibility claim. The earlier reviewer could not compare the declared base diff because that commit object was absent in its checkout. This was resolved by merging refreshed main ef6e9b41b427c1f2c9091473ac29f71cad4be730: the merge-base delta from main is this gap-record update only. A two-dot comparison to the PR original base bf37af9123b72001f22a90d3dbdc87395e851b07 also includes unrelated mainline changes (ordinary-key-spelling work); these are not PR-authored changes."
 }
