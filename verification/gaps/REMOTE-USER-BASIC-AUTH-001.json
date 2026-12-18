@@ -5,7 +5,7 @@
   "scope": "REMOTE_USER variable resolution",
   "discovered_sha": "4e5526a977e8348b2e1430319cc6048821a04636",
   "expected": "Match the observable REMOTE_USER behavior of pristine ModSecurity v3.0.17 for allowed, non-credential metadata inputs.",
-  "actual": "Native accepts the rule (load=1); for both retained benign cases\u2014no request header and an unrelated X-Ordinary header\u2014the request-header phase produced no intervention (status=0), no rule-message records, and no rule 1001 match. Rust rejects the same rule at load with 'remote-user.conf: line 2: unsupported variable'; therefore no Rust transaction results exist and these are not equivalent paired executions.",
+  "actual": "Native accepts the newline-delimited rule. In no-header and unrelated-header cases it produces no intervention (intervention return 0; initialized status remains 200). Rust rejects the rule at load as unsupported variable; no Rust transaction result exists. These are not equivalent paired executions.",
   "source": {
     "version": "ModSecurity v3.0.17",
     "path": "/opt/modsecurity-3.0.17/src/variables/remote_user.cc",
@@ -14,40 +14,32 @@
   },
   "evidence": {
     "native_absence_probe": {
-      "artifact": "b621a2d6-de73-4d59-8aed-a64c79249168",
-      "source": "Native C++ program using ModSecurity, RulesSet, Transaction and rule_message headers; pristine installed /usr/local library (runtime version not independently confirmed).",
-      "rule": "SecRuleEngine On; SecRule REMOTE_USER \"@streq x\" \"id:1001,phase:1,deny,status:403,log,msg:'remote user matched',logdata:'remote user data'\"",
-      "command": "c++ -std=c++17 -I/usr/local/include /tmp/remote_user_probe.cpp -L/usr/local/lib -lmodsecurity -Wl,-rpath,/usr/local/lib -o /tmp/remote_user_probe && /tmp/remote_user_probe",
+      "source_path": "verification/gaps/REMOTE-USER-BASIC-AUTH-001/native_probe.cpp",
+      "source": "Self-contained C++ program using ModSecurity, RulesSet and Transaction APIs. Rule text contains actual LF separators (the C++ string uses \\n escapes). It has no rule-message observer and collects no records; record counts are not measured or claimed.",
+      "version_confirmation": "pkg-config --modversion modsecurity => 3.0.17; pkg-config --cflags --libs modsecurity => -I/usr/local/include -lmodsecurity. Linked runtime path is /usr/local/lib; installed runtime is /usr/local/lib/libmodsecurity.so.3.0.17.",
+      "rule": "SecRuleEngine On\nSecRule REMOTE_USER \"@streq x\" \"id:1001,phase:1,deny,status:403,log,msg:'remote user matched'\"\n",
+      "build_command": "c++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/REMOTE-USER-BASIC-AUTH-001/native_probe.cpp $(pkg-config --libs modsecurity) -Wl,-rpath,/usr/local/lib -o /tmp/remote_user_probe",
+      "run_command": "/tmp/remote_user_probe",
+      "raw_output_path": "verification/gaps/REMOTE-USER-BASIC-AUTH-001/native_probe.out",
       "observations": [
-        {
-          "case": "no-header",
-          "load": 1,
-          "intervention": 0,
-          "status": 0,
-          "records": 0
-        },
-        {
-          "case": "unrelated-header (X-Ordinary: value)",
-          "load": 1,
-          "intervention": 0,
-          "status": 0,
-          "records": 0
-        }
+        {"case": "no-header", "load": 1, "intervention_return": 0, "status": 200},
+        {"case": "unrelated-header (X-Ordinary: value)", "load": 1, "intervention_return": 0, "status": 200}
       ],
-      "meaning": "For these inputs only: no intervention, no rule match/message; not a comprehensive absent-versus-empty semantic characterization."
+      "meaning": "For these two inputs only: accepted rule load and no intervention. No rule-message observer was installed, so no record-count conclusion is made."
     },
     "rust_load_probe": {
-      "artifact": "b621a2d6-de73-4d59-8aed-a64c79249168",
-      "command": "mkdir -p crates/modsec/examples; cp /tmp/remote_user_probe.rs crates/modsec/examples/remote_user_probe.rs; cargo run -p modsec --example remote_user_probe; remove temporary example",
+      "source_path": null,
+      "reproducible_source": false,
+      "evidence": "Prior probe report only: the same rule was rejected during Rust load with 'remote-user.conf: line 2: unsupported variable'. The ephemeral probe source was not preserved; no Rust source or transaction output is available in this commit. No Rust transaction was formed.",
       "result": "load rejected: remote-user.conf: line 2: unsupported variable",
-      "meaning": "No Rust transaction was formed; no paired transaction comparison is possible."
+      "meaning": "Load-rejection evidence only, not a paired transaction comparison."
     },
     "limitations": [
-      "Native runtime/package version was not independently confirmed.",
-      "Empty Authorization and populated/Basic values were held; no credentials or accounts were used.",
+      "Empty Authorization and all populated/Basic Authorization cases are explicitly held; no credentials or accounts were used.",
       "Native observations do not establish behavior for empty values or general REMOTE_USER semantics.",
-      "Rust rejects at load, so transaction behavior cannot be compared."
+      "Rust rejects at load, so transaction behavior cannot be compared.",
+      "No rule-message observer was used; native record counts were not collected."
     ]
   },
-  "resolution": "Open: retained native benign absence observations and Rust load rejection establish the current capability gap, not full paired semantics. Do not infer unsupported cases or claim production resolution. Populated behavior remains held because source derives it from Basic Authorization and credential-bearing tests are prohibited."
+  "resolution": "Open: reproducible benign native absence observations and reported Rust load rejection establish a capability gap only. Do not infer unsupported cases or claim production resolution or general compatibility. Populated behavior remains held because source derives it from Basic Authorization and credential-bearing tests are prohibited."
 }

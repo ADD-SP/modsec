@@ -1,0 +1,9 @@
+$ pkg-config --modversion modsecurity
+3.0.17
+$ pkg-config --cflags --libs modsecurity
+-I/usr/local/include -lmodsecurity
+$ c++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/REMOTE-USER-BASIC-AUTH-001/native_probe.cpp $(pkg-config --libs modsecurity) -Wl,-rpath,/usr/local/lib -o /tmp/remote_user_probe && /tmp/remote_user_probe
+LOAD 1
+INTERVENTION 0 STATUS 200
+LOAD 1
+INTERVENTION 0 STATUS 200
