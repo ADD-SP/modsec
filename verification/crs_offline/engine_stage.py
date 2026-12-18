@@ -120,14 +120,17 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
             continue
         if predicate.endswith("_ids") and isinstance(value, list) and value and state == "supported":
             actual = assessment.get("stored_log_ids", {}).get(stage_index)
-            diagnostics = None
-            if isinstance(actual, list):
+            if complete and isinstance(actual, list):
                 positive = predicate == "expect_ids"
-                diagnostics = [((expected in actual) == positive) for expected in value]
+                matched = all(expected in actual for expected in value) if positive else not any(
+                    expected in actual for expected in value)
+                disposition = "passed" if matched else "failed"
+                reason = "matched complete original plural ID predicate"
+            else:
+                disposition = "incomplete" if not complete else "unsupported"
+                reason = "stage transcript is not complete" if not complete else "stored rule channel unavailable"
             records.append({"stage_index": stage_index, "path": path, "element_index": None,
-                            "expected": value, "disposition": "held",
-                            "reason": "nonempty plural ID combination semantics are unresolved",
-                            "per_id_diagnostic": diagnostics})
+                            "expected": value, "disposition": disposition, "reason": reason})
             continue
         for ordinal, expected in enumerate(values):
             if state == "invalid":

@@ -66,11 +66,11 @@ class OriginalStagePairTests(unittest.TestCase):
         self.assertEqual([item["result"] for item in result], ["held", "held"])
         self.assertEqual(_expectation_result(None, False, [], 200)[0]["result"], "held")
 
-    def test_nonempty_plural_log_assertion_is_held_in_paired_report(self):
+    def test_nonempty_plural_log_assertion_uses_complete_all_members_result(self):
         result = _assertions({"log": {"expect_ids": [911100]}}, [911100])
         self.assertEqual(len(result), 1)
-        self.assertEqual(result[0]["disposition"], "held")
-        self.assertEqual(result[0]["per_id_diagnostic"], [True])
+        self.assertEqual(result[0]["disposition"], "passed")
+        self.assertEqual(_assertions({"log": {"expect_ids": [911100, 911101]}}, [911100])[0]["disposition"], "failed")
 
     def test_source_binding_checks_manifest_hash_original_bytes_and_stage_identity(self):
         with tempfile.TemporaryDirectory() as directory:

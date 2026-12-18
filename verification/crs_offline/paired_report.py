@@ -107,11 +107,17 @@ def _assertions(expectation: object, actual: object) -> list[dict[str, Any]]:
         values = raw if isinstance(raw, list) else [raw]
         if name.endswith("_ids") and values:
             valid_values = all(_nat(value) for value in values)
-            per_id = [((value in actual) == name.startswith("expect"))
-                      for value in values] if valid_values and isinstance(actual, list) else None
-            result.append({"predicate": name, "disposition": "held",
-                           "reason": "nonempty_plural_id_combination_semantics_unresolved",
-                           "expected": values, "per_id_diagnostic": per_id})
+            if not valid_values:
+                disposition = "malformed"
+            elif not isinstance(actual, list):
+                disposition = "held"
+            else:
+                present = [value in actual for value in values]
+                passed = all(present) if name == "expect_ids" else not any(present)
+                disposition = "passed" if passed else "failed"
+            result.append({"predicate": name, "disposition": disposition,
+                           "reason": "go-ftw 2.3.0 all/none list semantics" if disposition in {"passed", "failed"} else None,
+                           "expected": values})
             continue
         for index, expected in enumerate(values):
             valid = _nat(expected)

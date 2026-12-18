@@ -94,10 +94,18 @@ def evaluate(present, original, *, log_ids=None, host_status=None):
                             per_id=[])
                         continue
                     if name.endswith('_ids'):
-                        add(path, 'held', 'nonempty plural ID combination semantics are unresolved',
-                            expected=ids, observed=list(log_ids) if isinstance(log_ids, list) else None,
-                            per_id=[(v in log_ids) == name.startswith('expect')
-                                    for v in ids] if isinstance(log_ids, list) else None)
+                        if log_ids is None:
+                            raise ValueError('complete associated log channel unobserved')
+                        if not isinstance(log_ids, list) or any(type(v) is not int or v < 0 for v in log_ids):
+                            raise ValueError('malformed log channel')
+                        if name == 'expect_ids':
+                            passed = all(v in log_ids for v in ids)
+                        else:
+                            passed = not any(v in log_ids for v in ids)
+                        add(path, 'pass' if passed else 'fail',
+                            'go-ftw 2.3.0 all-members ID predicate' if name == 'expect_ids'
+                            else 'go-ftw 2.3.0 no-members ID predicate',
+                            expected=ids, observed=list(log_ids))
                         continue
                     if log_ids is None:
                         raise ValueError('complete associated log channel unobserved')
@@ -348,7 +356,7 @@ def score(source, source_path, bindings, execution):
             'limits': ['Conditional ID scores concern complete public callback channels, not an error-log sink.',
                        'No host HTTP result is present; status inputs and interventions are never substituted.',
                        'Native loader read receipts and upstream defaults/reflect behavior remain unverified.',
-                       'No original go-ftw matcher source available: regex, multi-positive combination and unknown predicates held.']}
+                       'Pinned go-ftw 2.3.0 ID-list semantics are used; regex/text matcher and unknown predicates remain held.']}
 
 
 def main():

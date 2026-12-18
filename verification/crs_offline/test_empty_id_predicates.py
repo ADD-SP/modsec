@@ -38,13 +38,13 @@ class EmptyIdPredicateTests(unittest.TestCase):
         self.assertEqual(verdict(evaluate(True, expected, log_ids=[])), 'fail')
         self.assertEqual(verdict(evaluate(True, expected)), 'held')
 
-    def test_nonempty_plural_expectation_is_held_not_scored_per_element(self):
-        expected = expectation(expect_ids=[41])
-        assertions = evaluate(True, expected, log_ids=[41])
-        self.assertEqual(assertions[0]['result'], 'held')
-        self.assertIn('combination semantics are unresolved', assertions[0]['reason'])
-        self.assertEqual(assertions[0]['per_id'], [True])
-        self.assertEqual(verdict(assertions), 'held')
+    def test_nonempty_plural_expectations_use_pinned_all_none_semantics(self):
+        expected = expectation(expect_ids=[41, 42])
+        self.assertEqual(evaluate(True, expected, log_ids=[41, 42])[0]['result'], 'pass')
+        self.assertEqual(evaluate(True, expected, log_ids=[41])[0]['result'], 'fail')
+        forbidden = expectation(no_expect_ids=[41, 42])
+        self.assertEqual(evaluate(True, forbidden, log_ids=[])[0]['result'], 'pass')
+        self.assertEqual(evaluate(True, forbidden, log_ids=[42])[0]['result'], 'fail')
 
 
 if __name__ == '__main__':
