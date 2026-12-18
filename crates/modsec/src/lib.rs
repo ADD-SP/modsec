@@ -781,7 +781,7 @@ pub enum DebugObservationLevel {
     /// No host debug callbacks (the default).
     #[default]
     Off,
-    /// Supported ordinary phase, rule-outcome, and retention diagnostics (level 4).
+    /// Supported ordinary phase, operator-entry, rule-outcome, and retention diagnostics (level 4).
     Execution,
     /// Execution diagnostics plus the disabled-audit-engine notice (level 5).
     Audit,
@@ -797,6 +797,9 @@ pub enum DebugObservationLevel {
 /// Ordinary configured-removal and evaluation records are delivered during evaluation,
 /// in rule order relative to actual log delivery, not replayed after the phase.
 /// Retention summaries remain phase-end diagnostics, not additional log deliveries.
+/// Bounded ordinary operator-entry records include operator/target categories,
+/// configured operand length/kind and negation, never operand text or input values.
+/// Entry precedes resolution, including empty selection; it is not a per-value call trace.
 #[derive(Debug, Clone, Copy)]
 pub struct DebugObservation<'a> {
     /// Opaque process-local transaction correlation token.

@@ -1,0 +1,63 @@
+transaction tx=1 method=GET
+debug tx=1 level=4 phase_started:1
+debug tx=1 level=4 rule_execution_started:phase:1:rule:266501:kind:unconditional
+debug tx=1 level=4 operator_execution_started:phase:1:rule:266502:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=1 level=4 rule_evaluated:phase:1:rule:266502:matched:true
+log tx=1 phase=1 rule=266502 msg=Some("fern")
+debug tx=1 level=4 operator_execution_started:phase:1:rule:266503:operator:string:Streq:target:TX:selection:whole:operand:literal:configured_bytes:4:negated:false
+debug tx=1 level=4 rule_evaluated:phase:1:rule:266503:matched:true
+log tx=1 phase=1 rule=266503 msg=Some("lily")
+debug tx=1 level=4 operator_execution_started:phase:1:rule:266504:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=1 level=4 rule_evaluated:phase:1:rule:266504:matched:false
+debug tx=1 level=4 operator_execution_started:phase:1:rule:266505:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=1 level=4 rule_evaluated:phase:1:rule:266505:matched:true
+log tx=1 phase=1 rule=266505 msg=Some("rose")
+debug tx=1 level=4 message_retained:phase:1:rule:266502:occurrence:0
+debug tx=1 level=4 message_retained:phase:1:rule:266503:occurrence:1
+debug tx=1 level=4 message_retained:phase:1:rule:266505:occurrence:2
+debug tx=1 level=4 phase_finished:1
+result=Continue
+retained rule=266502 msg=Some("fern")
+retained rule=266503 msg=Some("lily")
+retained rule=266505 msg=Some("rose")
+transaction tx=2 method=POST
+debug tx=2 level=4 phase_started:1
+debug tx=2 level=4 rule_execution_started:phase:1:rule:266501:kind:unconditional
+debug tx=2 level=4 operator_execution_started:phase:1:rule:266502:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=2 level=4 rule_evaluated:phase:1:rule:266502:matched:false
+debug tx=2 level=4 operator_execution_started:phase:1:rule:266503:operator:string:Streq:target:TX:selection:whole:operand:literal:configured_bytes:4:negated:false
+debug tx=2 level=4 rule_evaluated:phase:1:rule:266503:matched:true
+log tx=2 phase=1 rule=266503 msg=Some("lily")
+debug tx=2 level=4 operator_execution_started:phase:1:rule:266504:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=2 level=4 rule_evaluated:phase:1:rule:266504:matched:false
+debug tx=2 level=4 operator_execution_started:phase:1:rule:266505:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=2 level=4 rule_evaluated:phase:1:rule:266505:matched:true
+log tx=2 phase=1 rule=266505 msg=Some("rose")
+debug tx=2 level=4 message_retained:phase:1:rule:266503:occurrence:0
+debug tx=2 level=4 message_retained:phase:1:rule:266505:occurrence:1
+debug tx=2 level=4 phase_finished:1
+result=Continue
+retained rule=266503 msg=Some("lily")
+retained rule=266505 msg=Some("rose")
+transaction tx=3 method=GET
+debug tx=3 level=4 phase_started:1
+debug tx=3 level=4 rule_execution_started:phase:1:rule:266501:kind:unconditional
+debug tx=3 level=4 operator_execution_started:phase:1:rule:266502:operator:string:Streq:target:REQUEST_METHOD:selection:scalar:operand:literal:configured_bytes:3:negated:false
+debug tx=3 level=4 rule_evaluated:phase:1:rule:266502:matched:true
+log tx=3 phase=1 rule=266502 msg=Some("fern")
+debug tx=3 level=4 operator_execution_started:phase:1:rule:266503:operator:string:Streq:target:TX:selection:whole:operand:literal:configured_bytes:4:negated:false
+debug tx=3 level=4 rule_evaluated:phase:1:rule:266503:matched:true
+log tx=3 phase=1 rule=266503 msg=Some("lily")
+debug tx=3 level=4 operator_execution_started:phase:1:rule:266504:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=3 level=4 rule_evaluated:phase:1:rule:266504:matched:false
+debug tx=3 level=4 operator_execution_started:phase:1:rule:266505:operator:string:Streq:target:TX:selection:literal:operand:literal:configured_bytes:4:negated:false
+debug tx=3 level=4 rule_evaluated:phase:1:rule:266505:matched:true
+log tx=3 phase=1 rule=266505 msg=Some("rose")
+debug tx=3 level=4 message_retained:phase:1:rule:266502:occurrence:0
+debug tx=3 level=4 message_retained:phase:1:rule:266503:occurrence:1
+debug tx=3 level=4 message_retained:phase:1:rule:266505:occurrence:2
+debug tx=3 level=4 phase_finished:1
+result=Continue
+retained rule=266502 msg=Some("fern")
+retained rule=266503 msg=Some("lily")
+retained rule=266505 msg=Some("rose")

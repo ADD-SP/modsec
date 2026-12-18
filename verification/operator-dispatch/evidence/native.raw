@@ -1,0 +1,24 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=5
+transaction=1 method=GET
+log phase=1 rule=266502 msg="fern"
+log phase=1 rule=266503 msg="lily"
+log phase=1 rule=266505 msg="rose"
+result=1
+retained rule=266502 msg="fern"
+retained rule=266503 msg="lily"
+retained rule=266505 msg="rose"
+transaction=2 method=POST
+log phase=1 rule=266503 msg="lily"
+log phase=1 rule=266505 msg="rose"
+result=1
+retained rule=266503 msg="lily"
+retained rule=266505 msg="rose"
+transaction=3 method=GET
+log phase=1 rule=266502 msg="fern"
+log phase=1 rule=266503 msg="lily"
+log phase=1 rule=266505 msg="rose"
+result=1
+retained rule=266502 msg="fern"
+retained rule=266503 msg="lily"
+retained rule=266505 msg="rose"

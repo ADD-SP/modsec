@@ -1,0 +1,61 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 3 bytes=537 error=
+INPUT 0 GET /box?box_%37=GUAVA
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GUAVA' against variable `ARGS_GET:box_7' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "3"] [id "81241"] [rev ""] [msg "box-label"] [data "ARGS_GET:box_7|ARGS_GET:box_7|GUAVA|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693717.363463"] [ref "v15,5"]
+OBS 0 headers 81241 box-label ARGS_GET:box_7|ARGS_GET:box_7|GUAVA|GUAVA
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "4"] [id "81242"] [rev ""] [msg "later-box"] [data "1|GUAVA|ARGS_GET:box_7"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693717.363463"] [ref "o0,5"]
+OBS 0 body 81242 later-box 1|GUAVA|ARGS_GET:box_7
+INPUT 1 GET /box?box_7=FIG&box_8=GUAVA
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GUAVA' against variable `ARGS_GET:box_8' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "3"] [id "81241"] [rev ""] [msg "box-label"] [data "ARGS_GET:box_8|ARGS_GET:box_8|GUAVA|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693728.455912"] [ref "v25,5"]
+OBS 1 headers 81241 box-label ARGS_GET:box_8|ARGS_GET:box_8|GUAVA|GUAVA
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "4"] [id "81242"] [rev ""] [msg "later-box"] [data "1|GUAVA|ARGS_GET:box_8"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693728.455912"] [ref "o0,5"]
+OBS 1 body 81242 later-box 1|GUAVA|ARGS_GET:box_8
+INPUT 2 GET /box?reserve=GUAVA
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GUAVA' against variable `ARGS_GET:reserve' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "3"] [id "81241"] [rev ""] [msg "box-label"] [data "ARGS_GET:reserve|ARGS_GET:reserve|GUAVA|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "17975569379.133911"] [ref "v17,5"]
+OBS 2 headers 81241 box-label ARGS_GET:reserve|ARGS_GET:reserve|GUAVA|GUAVA
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "4"] [id "81242"] [rev ""] [msg "later-box"] [data "1|GUAVA|ARGS_GET:reserve"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "17975569379.133911"] [ref "o0,5"]
+OBS 2 body 81242 later-box 1|GUAVA|ARGS_GET:reserve
+INPUT 3 GET /box?box_7=GUAVA&reserve=GUAVA
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GUAVA' against variable `ARGS_GET:reserve' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "3"] [id "81241"] [rev ""] [msg "box-label"] [data "ARGS_GET:box_7|ARGS_GET:reserve|GUAVA|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693764.363103"] [ref "v15,5v29,5"]
+OBS 3 headers 81241 box-label ARGS_GET:box_7|ARGS_GET:reserve|GUAVA|GUAVA
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "4"] [id "81242"] [rev ""] [msg "later-box"] [data "2|GUAVA|ARGS_GET:reserve"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693764.363103"] [ref "o0,5"]
+OBS 3 body 81242 later-box 2|GUAVA|ARGS_GET:reserve
+INPUT 4 GET /box?reserve=GUAVA&box_7=GUAVA
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GUAVA' against variable `ARGS_GET:reserve' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "3"] [id "81241"] [rev ""] [msg "box-label"] [data "ARGS_GET:box_7|ARGS_GET:reserve|GUAVA|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693761.653791"] [ref "v29,5v17,5"]
+OBS 4 headers 81241 box-label ARGS_GET:box_7|ARGS_GET:reserve|GUAVA|GUAVA
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `GUAVA' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "4"] [id "81242"] [rev ""] [msg "later-box"] [data "2|GUAVA|ARGS_GET:reserve"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693761.653791"] [ref "o0,5"]
+OBS 4 body 81242 later-box 2|GUAVA|ARGS_GET:reserve
+INPUT 5 GET /box?box_7=FIG&reserve=FIG
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "4"] [id "81242"] [rev ""] [msg "later-box"] [data "0|empty|none"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693785.216497"] [ref "o0,5"]
+OBS 5 body 81242 later-box 0|empty|none
+INPUT 6 GET /box
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2657/fixtures/boundary.conf"] [line "4"] [id "81242"] [rev ""] [msg "later-box"] [data "0|empty|none"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/box"] [unique_id "179755693792.832879"] [ref "o0,5"]
+OBS 6 body 81242 later-box 0|empty|none

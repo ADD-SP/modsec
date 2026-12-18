@@ -506,6 +506,77 @@ impl<'a> RuleDebugTrace<'a> {
         );
     }
 
+    fn operator_started(&mut self, rule: &Rule) {
+        // Only ordinary scalar request and elementary TX selectors are covered.
+        // Emit at condition entry, including empty selection, not once per value.
+        // Never copy a request value, collection key, or expanded operand here.
+        if !ordinary_debug_rule(rule) {
+            return;
+        }
+        let (operator, parameter, negated, target, selection) = match &rule.condition {
+            RuleCondition::RequestVariables {
+                selectors,
+                operator,
+                parameter,
+                negated,
+                ..
+            } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD") => {
+                (operator, parameter, negated, "REQUEST_METHOD", "scalar")
+            }
+            RuleCondition::RequestVariables {
+                selectors,
+                operator,
+                parameter,
+                negated,
+                ..
+            } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_URI") => {
+                (operator, parameter, negated, "REQUEST_URI", "scalar")
+            }
+            RuleCondition::TxValue {
+                operator,
+                parameter,
+                negated,
+                updated_targets,
+                ..
+            } if updated_targets.is_empty() => (operator, parameter, negated, "TX", "literal"),
+            RuleCondition::TxSelected {
+                operator,
+                parameter,
+                negated,
+                regex: None,
+                targets,
+                ..
+            } if matches!(targets.as_slice(), [crate::TxProjection::Whole]) => {
+                (operator, parameter, negated, "TX", "whole")
+            }
+            _ => return,
+        };
+        let kind = match operator {
+            MethodOperator::String(op) => format!("string:{op:?}"),
+            MethodOperator::Numeric(op) => format!("numeric:{op:?}"),
+            MethodOperator::Regex { .. } => "regex".to_owned(),
+            MethodOperator::Custom(_) => "custom".to_owned(),
+            MethodOperator::UnconditionalMatch => "unconditional".to_owned(),
+            MethodOperator::NoMatch => "no_match".to_owned(),
+            MethodOperator::Phrase(_) => "phrase".to_owned(),
+            MethodOperator::ValidateByteRange(_) => "byte_range".to_owned(),
+            MethodOperator::ValidateUrlEncoding => "url_encoding".to_owned(),
+            MethodOperator::ValidateUtf8Encoding => "utf8_encoding".to_owned(),
+            MethodOperator::IpMatch(_) => "ip_match".to_owned(),
+            MethodOperator::DetectSqli => "sqli".to_owned(),
+            MethodOperator::DetectXss => "xss".to_owned(),
+        };
+        let operand = if parameter.contains("%{") {
+            "dynamic"
+        } else {
+            "literal"
+        };
+        self.emit(4, &format!(
+            "operator_execution_started:phase:{}:rule:{}:operator:{kind}:target:{target}:selection:{selection}:operand:{operand}:configured_bytes:{}:negated:{negated}",
+            self.phase, rule.id, parameter.len()
+        ));
+    }
+
     fn unconditional_started(&mut self, id: u64) {
         self.emit(
             4,
@@ -865,6 +936,9 @@ pub(super) fn request_headers(
                     .any(|(start, end)| (u64::from(*start)..=u64::from(*end)).contains(&rule.id))
         }) {
             continue;
+        }
+        if let Some(trace) = rule_outcomes.as_deref_mut() {
+            trace.operator_started(rule);
         }
         let mut captures = None;
         let header_projection = ordinary_header(rule);
@@ -2181,7 +2255,22 @@ pub(super) fn request_headers(
                                             }
                                             Some(key)
                                                 if standalone_query_value_pattern
-                                                    || standalone_form_value_pattern =>
+                                                    || standalone_form_value_pattern
+                                                    // An original query pattern keeps its physical
+                                                    // key even when target updates append selectors.
+                                                    // Project metadata only; do not change candidate
+                                                    // selection, scheduling, counts or captures.
+                                                    || (phase == 1
+                                                        && !is_chain
+                                                        && !multi_match
+                                                        && !*negated
+                                                        && !updated_target_indices.is_empty()
+                                                        && !updated_target_indices.contains(&selector_index)
+                                                        && selector.split_once(':').is_some_and(|(family, key)|
+                                                            family.eq_ignore_ascii_case("ARGS_GET")
+                                                                && key.len() >= 2
+                                                                && key.starts_with('/')
+                                                                && key.ends_with('/'))) =>
                                             {
                                                 let family = selector
                                                     .split_once(':')
