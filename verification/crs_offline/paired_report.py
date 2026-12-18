@@ -105,6 +105,14 @@ def _assertions(expectation: object, actual: object) -> list[dict[str, Any]]:
             continue
         raw = log[name]
         values = raw if isinstance(raw, list) else [raw]
+        if name.endswith("_ids") and values:
+            valid_values = all(_nat(value) for value in values)
+            per_id = [((value in actual) == name.startswith("expect"))
+                      for value in values] if valid_values and isinstance(actual, list) else None
+            result.append({"predicate": name, "disposition": "held",
+                           "reason": "nonempty_plural_id_combination_semantics_unresolved",
+                           "expected": values, "per_id_diagnostic": per_id})
+            continue
         for index, expected in enumerate(values):
             valid = _nat(expected)
             present = expected in actual if valid and isinstance(actual, list) else False

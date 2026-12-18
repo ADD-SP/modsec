@@ -93,6 +93,12 @@ def evaluate(present, original, *, log_ids=None, host_status=None):
                             expected=[], observed=list(log_ids) if isinstance(log_ids, list) else None,
                             per_id=[])
                         continue
+                    if name.endswith('_ids'):
+                        add(path, 'held', 'nonempty plural ID combination semantics are unresolved',
+                            expected=ids, observed=list(log_ids) if isinstance(log_ids, list) else None,
+                            per_id=[(v in log_ids) == name.startswith('expect')
+                                    for v in ids] if isinstance(log_ids, list) else None)
+                        continue
                     if log_ids is None:
                         raise ValueError('complete associated log channel unobserved')
                     if not isinstance(log_ids, list) or any(type(v) is not int or v < 0 for v in log_ids):

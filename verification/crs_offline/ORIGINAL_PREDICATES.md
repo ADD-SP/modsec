@@ -51,6 +51,12 @@ Native loader read receipts, official connector/termination, error-log marker
 association, harness defaults/reflect behavior, cross-omitted-test persistence,
 audit sink equivalence and unsupported source semantics remain held.
 
+Nonempty plural `expect_ids` and `no_expect_ids` are intentionally held as
+original assertions until the pinned go-ftw version's slice-combination
+semantics are verified. Per-element membership is emitted only as a diagnostic
+and must not be promoted to an original assertion pass/fail. Empty plural lists
+remain no-ops where the pinned source contract establishes that behavior.
+
 ## Reproduce without executing clients
 
 Use Python 3.13+ and the existing `../crs-source-reader/requirements.lock`.

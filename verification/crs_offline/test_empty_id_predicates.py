@@ -33,10 +33,18 @@ class EmptyIdPredicateTests(unittest.TestCase):
                 self.assertEqual(verdict(result), 'pass')
 
     def test_nonempty_controls_still_require_and_check_observed_ids(self):
-        expected = expectation(expect_ids=[41], no_expect_ids=[42])
+        expected = mapping([('log', mapping([('expect_id', scalar(41, 'int'))]))])
         self.assertEqual(verdict(evaluate(True, expected, log_ids=[41])), 'pass')
         self.assertEqual(verdict(evaluate(True, expected, log_ids=[])), 'fail')
         self.assertEqual(verdict(evaluate(True, expected)), 'held')
+
+    def test_nonempty_plural_expectation_is_held_not_scored_per_element(self):
+        expected = expectation(expect_ids=[41])
+        assertions = evaluate(True, expected, log_ids=[41])
+        self.assertEqual(assertions[0]['result'], 'held')
+        self.assertIn('combination semantics are unresolved', assertions[0]['reason'])
+        self.assertEqual(assertions[0]['per_id'], [True])
+        self.assertEqual(verdict(assertions), 'held')
 
 
 if __name__ == '__main__':

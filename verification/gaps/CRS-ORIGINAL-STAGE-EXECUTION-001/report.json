@@ -251,33 +251,35 @@
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
                   "observed": [],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
                   "observed": [],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             }
           },
           "paired_stored_ids_equal": true,
@@ -1459,33 +1461,35 @@
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
                   "observed": [],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
                   "observed": [],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             }
           },
           "paired_stored_ids_equal": true,
@@ -2667,33 +2671,35 @@
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
                   "observed": [],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
                   "observed": [],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             }
           },
           "paired_stored_ids_equal": true,
@@ -3878,33 +3884,35 @@
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
                   "observed": [],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.no_expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
                   "observed": [],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             }
           },
           "paired_stored_ids_equal": true,
@@ -5117,7 +5125,7 @@
               "predicates": [
                 {
                   "predicate": "log.expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
@@ -5127,16 +5135,17 @@
                   ],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             },
             "native": {
               "predicates": [
                 {
                   "predicate": "log.expect_ids",
-                  "result": "pass",
+                  "result": "held",
                   "expected": [
                     911100
                   ],
@@ -5146,10 +5155,11 @@
                   ],
                   "per_id": [
                     true
-                  ]
+                  ],
+                  "reason": "nonempty plural ID combination semantics unresolved; per-ID result is diagnostic only"
                 }
               ],
-              "outcome": "pass"
+              "outcome": "held"
             }
           },
           "paired_stored_ids_equal": true,
@@ -6208,5 +6218,5 @@
     "host_body_policy": "--ftw-host follows verified pinned connector pre-access call, including empty body",
     "stored_channel": "per-phase ordered stored snapshots; callback channel excluded"
   },
-  "assertion_semantics": "All five original decoded source log-ID predicates pass against each engine actual stored-message snapshots. The third Rust stage stream also matches both explicit clients. This does not report an upstream FTW/server test result or a compatibility pass."
+  "assertion_semantics": "All five original decoded source log-ID predicates are nonempty plural *_ids assertions and are held because original combination semantics are unresolved. Per-ID observations are retained only as diagnostics. The third Rust stage stream also matches both explicit clients. This does not report an upstream FTW/server test result or a compatibility pass."
 }

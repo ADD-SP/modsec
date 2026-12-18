@@ -118,6 +118,17 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
                             "expected": value, "disposition": "passed",
                             "reason": "empty ID list is ignored by go-ftw"})
             continue
+        if predicate.endswith("_ids") and isinstance(value, list) and value and state == "supported":
+            actual = assessment.get("stored_log_ids", {}).get(stage_index)
+            diagnostics = None
+            if isinstance(actual, list):
+                positive = predicate == "expect_ids"
+                diagnostics = [((expected in actual) == positive) for expected in value]
+            records.append({"stage_index": stage_index, "path": path, "element_index": None,
+                            "expected": value, "disposition": "held",
+                            "reason": "nonempty plural ID combination semantics are unresolved",
+                            "per_id_diagnostic": diagnostics})
+            continue
         for ordinal, expected in enumerate(values):
             if state == "invalid":
                 disposition, reason = "malformed", "predicate value has invalid type"

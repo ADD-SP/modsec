@@ -6,6 +6,7 @@ from pathlib import Path
 
 from original_stage_pair import (SourceError, _expectation_result, materialize_test,
                                  read_inventory)
+from paired_report import _assertions
 
 
 def stage(index, source_input, expectation=None, expectation_present=True):
@@ -64,6 +65,12 @@ class OriginalStagePairTests(unittest.TestCase):
         result = _expectation_result({"status": 200, "response_contains": "ok"}, True, [], 200)
         self.assertEqual([item["result"] for item in result], ["held", "held"])
         self.assertEqual(_expectation_result(None, False, [], 200)[0]["result"], "held")
+
+    def test_nonempty_plural_log_assertion_is_held_in_paired_report(self):
+        result = _assertions({"log": {"expect_ids": [911100]}}, [911100])
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["disposition"], "held")
+        self.assertEqual(result[0]["per_id_diagnostic"], [True])
 
     def test_source_binding_checks_manifest_hash_original_bytes_and_stage_identity(self):
         with tempfile.TemporaryDirectory() as directory:
