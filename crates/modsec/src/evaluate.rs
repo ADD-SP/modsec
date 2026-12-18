@@ -2400,7 +2400,7 @@ pub(super) fn request_headers(
                                     }
                                     has_candidate = true;
                                     let candidates: Vec<Vec<u8>> = if multi_match {
-                                        crate::transformations::prepared_transformation_rounds_with_map(
+                                        crate::transformations::prepared_multimatch_rounds_with_map(
                                         &value.bytes,
                                         transformations,
                                         unicode_map,
@@ -2416,42 +2416,7 @@ pub(super) fn request_headers(
                                             .into_owned(),
                                         ]
                                     };
-                                    let mut previous_candidate: Option<&[u8]> = None;
-                                    // Compare only adjacent rounds within this physical candidate.
-                                    // Equal-valued physical occurrences remain independent subjects.
-                                    // Argument names, like methods and headers, do not rerun
-                                    // an operator/action round when a transformation leaves
-                                    // the current subject unchanged. A later return to the
-                                    // same bytes after a changed round is still a new round.
-                                    let argument_name_rounds =
-                                        ["ARGS_NAMES", "ARGS_GET_NAMES", "ARGS_POST_NAMES"]
-                                            .iter()
-                                            .any(|family| {
-                                                selector
-                                                    .split_once(':')
-                                                    .map_or(selector.as_str(), |(family, _)| family)
-                                                    .eq_ignore_ascii_case(family)
-                                            });
-                                    let distinct_adjacent_rounds = argument_name_rounds
-                                        || selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                                        || selector
-                                            .split_once(':')
-                                            .map_or(selector.as_str(), |(family, _)| family)
-                                            .eq_ignore_ascii_case("REQUEST_HEADERS");
-                                    let mut previous_distinct_round: Option<&[u8]> = None;
                                     for candidate in &candidates {
-                                        // Methods and header values emit one round for each distinct
-                                        // adjacent transformation result. Returning to an earlier
-                                        // spelling after another round is a new successful round.
-                                        if multi_match
-                                            && distinct_adjacent_rounds
-                                            && previous_distinct_round == Some(candidate.as_slice())
-                                        {
-                                            continue;
-                                        }
-                                        if multi_match && distinct_adjacent_rounds {
-                                            previous_distinct_round = Some(candidate);
-                                        }
                                         let mut substring_offset = None;
                                         // Keep the physical hit snapshot separate from the retained
                                         // rule capture (literal headers can retain the first hit).
@@ -2992,36 +2957,19 @@ pub(super) fn request_headers(
                                                     capture_subject.clone(),
                                                 ));
                                             }
-                                            let retain_round = !multi_match
-                                                || !(((early_uri_rounds && member_position == 0)
-                                                    || standalone_uri_rounds
-                                                    || interior_uri_rounds)
-                                                    && selector
-                                                        .eq_ignore_ascii_case("REQUEST_URI"))
-                                                    && !selector.eq_ignore_ascii_case("ARGS_GET")
-                                                    && !selector.split_once(':').is_some_and(
-                                                        |(family, key)| {
-                                                            family.eq_ignore_ascii_case("ARGS_GET")
-                                                                && !key.is_empty()
-                                                        },
+                                            leaf_matched_contexts
+                                                .push((candidate.to_vec(), matched_name));
+                                            leaf_query_captures.push(
+                                                if header_projection.is_some() {
+                                                    (
+                                                        header_candidate_captures,
+                                                        Some(candidate.to_vec()),
                                                     )
-                                                || previous_candidate != Some(candidate.as_slice());
-                                            if retain_round {
-                                                leaf_matched_contexts
-                                                    .push((candidate.to_vec(), matched_name));
-                                                leaf_query_captures.push(
-                                                    if header_projection.is_some() {
-                                                        (
-                                                            header_candidate_captures,
-                                                            Some(candidate.to_vec()),
-                                                        )
-                                                    } else {
-                                                        (captures.clone(), capture_subject.clone())
-                                                    },
-                                                );
-                                            }
+                                                } else {
+                                                    (captures.clone(), capture_subject.clone())
+                                                },
+                                            );
                                         }
-                                        previous_candidate = Some(candidate);
                                         // ModSecurity applies regex negation to each candidate
                                         // before reducing a collection with OR.
                                         if !matches!(operator, MethodOperator::Phrase(_)) {
