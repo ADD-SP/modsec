@@ -283,6 +283,7 @@ pub mod request_body;
 pub mod request_body_buffer;
 pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
 pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError, RequestBodySegments};
+mod retained_text;
 pub mod source_map;
 pub mod state;
 pub mod statement;
