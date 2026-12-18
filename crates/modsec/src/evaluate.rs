@@ -485,7 +485,10 @@ impl<'a> RuleDebugTrace<'a> {
     fn unconditional_started(&mut self, id: u64) {
         self.emit(
             4,
-            &format!("rule_execution_started:phase:{}:rule:{id}:kind:unconditional", self.phase),
+            &format!(
+                "rule_execution_started:phase:{}:rule:{id}:kind:unconditional",
+                self.phase
+            ),
         );
     }
 }
